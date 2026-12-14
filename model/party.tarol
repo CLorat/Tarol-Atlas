@@ -134,6 +134,10 @@ aggregate Requirement {
   regime: Regime? en "Asks for the regime" de "Fordert das Regelwerk"
   areas: List<BusinessArea>
   sites: List<Site>
+  spaces: List<Space>
+  spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  systemTypes: List<SystemType> en "System types" de "Anlagentypen"
 
   searchable title title
 
@@ -141,7 +145,7 @@ aggregate Requirement {
     InForce initial en "In force" de "Gültig",
     Withdrawn en "Withdrawn" de "Zurückgezogen"
 
-  event Recorded version 2 en "Recorded" de "Aufgenommen" {
+  event Recorded version 3 en "Recorded" de "Aufgenommen" {
     party: InterestedParty
     owner: Team
     title: RequirementTitle
@@ -152,10 +156,14 @@ aggregate Requirement {
     regime: Regime?
     areas: List<BusinessArea>
     sites: List<Site>
-    upcast from 1 { regime <- null }
+    spaces: List<Space>
+    spaceTypes: List<SpaceType>
+    systems: List<TechnicalSystem>
+    systemTypes: List<SystemType>
+    upcast from 2 { spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
     -> InForce
   }
-  event Changed version 2 en "Changed" de "Geändert" {
+  event Changed version 3 en "Changed" de "Geändert" {
     title: RequirementTitle
     description: Description?
     source: RequirementSource
@@ -164,7 +172,11 @@ aggregate Requirement {
     regime: Regime?
     areas: List<BusinessArea>
     sites: List<Site>
-    upcast from 1 { regime <- null }
+    spaces: List<Space>
+    spaceTypes: List<SpaceType>
+    systems: List<TechnicalSystem>
+    systemTypes: List<SystemType>
+    upcast from 2 { spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
@@ -175,8 +187,9 @@ aggregate Requirement {
   error RequirementOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 
-/// A requirement of an active party, met by an active team. The business areas and sites are not checked (a list of
-/// references can't be read).
+/// A requirement of an active party, met by an active team. Where it applies: business areas, sites, spaces, space types,
+/// technical systems and system types (D-22); a type stands for every space or system of it. The references are not
+/// checked (a list of references can't be read).
 command RecordRequirement creates Requirement {
   label en "Record a requirement" de "Anforderung aufnehmen"
   party: InterestedParty
@@ -189,6 +202,10 @@ command RecordRequirement creates Requirement {
   regime: Regime?
   areas: List<BusinessArea>
   sites: List<Site>
+  spaces: List<Space>
+  spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  systemTypes: List<SystemType> en "System types" de "Anlagentypen"
   reads InterestedParty at input.party
   reads Team at input.owner
   guard activeParty: InterestedParty.state == InterestedParty.Active raises PartyNotActive
@@ -206,6 +223,10 @@ command ChangeRequirement on Requirement {
   regime: Regime?
   areas: List<BusinessArea>
   sites: List<Site>
+  spaces: List<Space>
+  spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  systemTypes: List<SystemType> en "System types" de "Anlagentypen"
   emits Changed from input
 }
 
@@ -232,8 +253,9 @@ view RequirementDetails of Requirement {
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.
-list Requirements of Requirement version 2 {
-  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, owner, owner.name, areas, sites, state
-  filter party, partyKind, source, addressed, regime, owner, areas, sites, state
+list Requirements of Requirement version 3 {
+  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, owner, owner.name,
+    areas, sites, spaces, spaceTypes, systems, systemTypes, state
+  filter party, partyKind, source, addressed, regime, owner, areas, sites, spaces, spaceTypes, systems, systemTypes, state
   picker
 }

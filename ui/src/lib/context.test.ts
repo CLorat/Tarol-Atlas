@@ -14,11 +14,12 @@ const party = (
     state,
     requirements,
 });
+type Where = Partial<Pick<RequirementsRow, 'areas' | 'sites' | 'spaces' | 'spaceTypes' | 'systems' | 'systemTypes'>>;
 const requirement = (
     title: string,
     source: RequirementsRow['source'],
     addressed: boolean,
-    where: { areas?: string[]; sites?: string[] } = { areas: ['Transport'] },
+    where: Where = { areas: ['Transport'] },
     state: RequirementsRow['state'] = 'InForce',
 ): RequirementsRow => ({
     id: title,
@@ -31,6 +32,10 @@ const requirement = (
     owner: 'c',
     areas: where.areas ?? [],
     sites: where.sites ?? [],
+    spaces: where.spaces ?? [],
+    spaceTypes: where.spaceTypes ?? [],
+    systems: where.systems ?? [],
+    systemTypes: where.systemTypes ?? [],
     state,
     interestedPartiesRequirementsWhere: state === 'InForce',
     retireInterestedPartyNoActiveRequirementsWhere: state === 'InForce',
@@ -63,7 +68,7 @@ describe('party context', () => {
         expect(c.partiesWithoutRequirements.map((p) => p.name)).toEqual(['Insurer', 'Neighbours']);
     });
 
-    it('lists addressed requirements in force that name no area and no site', () => {
+    it('lists addressed requirements in force that name no area, site, space, technical system or type of either', () => {
         const c = partyContext(
             [],
             [
@@ -71,6 +76,10 @@ describe('party context', () => {
                 requirement('Arbeitsschutz', 'Law', false, {}),
                 requirement('At a site', 'Contract', true, { sites: ['HAM'] }),
                 requirement('In an area', 'Contract', true, { areas: ['IT'] }),
+                requirement('In a space', 'Law', true, { spaces: ['Server room'] }),
+                requirement('Of a space type', 'Law', true, { spaceTypes: ['Cold room'] }),
+                requirement('Of a system', 'Law', true, { systems: ['ERP'] }),
+                requirement('Of a system type', 'Law', true, { systemTypes: ['Refrigeration'] }),
                 requirement('Withdrawn', 'Law', true, {}, 'Withdrawn'),
             ],
         );

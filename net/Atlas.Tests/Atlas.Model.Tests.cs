@@ -319,7 +319,7 @@ public sealed class AtlasModelTests
         await asked.CatchUp();
         var outcome3 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireInterestedParty: {outcome3.Result}");
-        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PartyNotActive");
         Assert.Equal(RequirementErrors.PartyNotActive, Assert.IsType<Error>(violation4).Code);
     }
@@ -337,7 +337,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var requirement = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -359,7 +359,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
@@ -380,7 +380,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
         var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
@@ -1338,5 +1338,37 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SystemTypeRetiredChosen");
         Assert.Equal(TechnicalSystemErrors.SystemTypeRetiredChosen, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ARequirementAppliesToSystemTypesAndSpaces()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(facility, new PartyName("Environmental authority"), PartyKind.Authority, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var authority = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var cold = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordRequirement(authority, facility, new RequirementTitle("Leak checks on refrigeration"), Option.None, RequirementSource.Law, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { cold }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { cooling }), Actor.User("ada"));
+        var requirement = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var recorded5 = Assert.Single(outcome5.Events.OfType<Requirement.Recorded>());
+        Assert.Equal(authority, recorded5.Party);
+        Assert.Equal(facility, recorded5.Owner);
+        Assert.Equal("Leak checks on refrigeration", recorded5.Title.Value);
+        Assert.Equal(RequirementSource.Law, recorded5.Source);
+        Assert.Equal(new Id<BusinessArea>[] { }, recorded5.Areas);
+        Assert.Equal(new Id<Site>[] { }, recorded5.Sites);
+        Assert.Equal(new Id<Space>[] { }, recorded5.Spaces);
+        Assert.Equal(new Id<SpaceType>[] { cold }, recorded5.SpaceTypes);
+        Assert.Equal(new Id<TechnicalSystem>[] { }, recorded5.Systems);
+        Assert.Equal(new Id<SystemType>[] { cooling }, recorded5.SystemTypes);
     }
 }

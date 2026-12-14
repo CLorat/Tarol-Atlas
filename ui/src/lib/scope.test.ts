@@ -8,6 +8,9 @@ import type {
     ScopeDetails,
     ScopesRow,
     SitesRow,
+    SpacesRow,
+    SystemNeedsRow,
+    TechnicalSystemsRow,
 } from './api';
 import { statement, undecided } from './scope';
 
@@ -66,7 +69,7 @@ const process = (
 });
 const requirement = (
     title: string,
-    where: { areas?: string[]; sites?: string[] },
+    where: Partial<Record<'areas' | 'sites' | 'spaces' | 'spaceTypes' | 'systems' | 'systemTypes', string[]>>,
     addressed = true,
     state: RequirementsRow['state'] = 'InForce',
     source: RequirementsRow['source'] = 'Law',
@@ -82,6 +85,10 @@ const requirement = (
     owner: 'o',
     areas: (where.areas ?? []).map(uuid),
     sites: (where.sites ?? []).map(uuid),
+    spaces: (where.spaces ?? []).map(uuid),
+    spaceTypes: (where.spaceTypes ?? []).map(uuid),
+    systems: (where.systems ?? []).map(uuid),
+    systemTypes: (where.systemTypes ?? []).map(uuid),
     state,
     interestedPartiesRequirementsWhere: state === 'InForce',
     retireInterestedPartyNoActiveRequirementsWhere: state === 'InForce',
@@ -137,6 +144,71 @@ describe('scope statement', () => {
         ];
         const s = statement(scope(), areas, [], sites, rs);
         expect(s.requirements.map((r) => r.title)).toEqual(['Run a QMS', 'Run an ISMS', 'GDPR', 'At HAM']);
+    });
+
+    it('takes in a requirement that reaches the scope through a space at its sites or a system its processes need (D-22)', () => {
+        const space = (name: string, at: string, type: string, state: SpacesRow['state'] = 'Active'): SpacesRow => ({
+            id: uuid(name),
+            name,
+            site: uuid(at),
+            parent: null,
+            type: uuid(type),
+            owner: 'o',
+            state,
+            sitesSpacesWhere: true,
+            spaceTypesSpacesWhere: true,
+            retireSpaceNoActiveSubSpacesWhere: true,
+        });
+        const system = (
+            name: string,
+            type: string,
+            state: TechnicalSystemsRow['state'] = 'InUse',
+        ): TechnicalSystemsRow => ({
+            id: uuid(name),
+            name,
+            type: uuid(type),
+            vendor: null,
+            owner: 'o',
+            state,
+            systemTypesSystemsWhere: true,
+        });
+        const need = (of: string, by: string, state: SystemNeedsRow['state'] = 'Active'): SystemNeedsRow => ({
+            id: `${by}/${of}`,
+            process: by,
+            technicalSystem: uuid(of),
+            importance: 'Needed',
+            state,
+            technicalSystemsNeedsWhere: true,
+            retireTechnicalSystemNotNeededWhere: true,
+        });
+        const assets = {
+            spaces: [
+                space('Server room', 'HAM', 'Server rooms'),
+                space('Old cage', 'HAM', 'Cages', 'Retired'),
+                space('FRA yard', 'FRA', 'Yards'),
+            ],
+            systems: [system('TMS', 'IT systems'), system('Fridge', 'Cooling'), system('Old', 'Legacy', 'Retired')],
+            systemNeeds: [need('TMS', 'Line haul'), need('Fridge', 'Repairs'), need('Old', 'Line haul')],
+        };
+        const ps = [process('Line haul', 'Transport'), process('Repairs', 'Garage')];
+        const rs = [
+            requirement('In the server room', { spaces: ['Server room'] }),
+            requirement('Of every server room', { spaceTypes: ['Server rooms'] }),
+            requirement('Of the TMS', { systems: ['TMS'] }),
+            requirement('Of every IT system', { systemTypes: ['IT systems'] }),
+            requirement('Of retired cages', { spaceTypes: ['Cages'] }),
+            requirement('At the FRA yard', { spaces: ['FRA yard'] }),
+            requirement('Of the fridge, for repairs out of scope', { systems: ['Fridge'] }),
+            requirement('Of retired systems', { systemTypes: ['Legacy'] }),
+        ];
+        expect(statement(scope(), areas, ps, sites, rs).requirements).toEqual([]);
+        const s = statement(scope(), areas, ps, sites, rs, [], assets);
+        expect(s.requirements.map((r) => r.title)).toEqual([
+            'In the server room',
+            'Of every IT system',
+            'Of every server room',
+            'Of the TMS',
+        ]);
     });
 
     it('names the regimes the active processes of its areas fall under, each with those processes (D-17)', () => {

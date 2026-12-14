@@ -66,6 +66,8 @@ test('a scope is set for no standard: its regimes come from its processes, the s
         'Contract',
     ]);
     await expect(requirements).toContainText('Run a certified quality management system');
+    // D-22: the F-gas leak checks name no area or site; the scope takes them in through the refrigeration its cold chain needs
+    await expect(requirements).toContainText('Leak checks on refrigeration systems by certified staff');
 });
 
 test('printed, the statement stands alone', async ({ page }) => {

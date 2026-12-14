@@ -2528,7 +2528,11 @@
         "owner": "Team",
         "party": "InterestedParty",
         "regime": "Regime",
-        "sites": "Site"
+        "sites": "Site",
+        "spaces": "Space",
+        "spaceTypes": "SpaceType",
+        "systems": "TechnicalSystem",
+        "systemTypes": "SystemType"
       },
       "related": [
         {
@@ -2560,6 +2564,10 @@
         "ownerName",
         "areas",
         "sites",
+        "spaces",
+        "spaceTypes",
+        "systems",
+        "systemTypes",
         "state"
       ],
       "references": {
@@ -2567,7 +2575,11 @@
         "owner": "Team",
         "party": "InterestedParty",
         "regime": "Regime",
-        "sites": "Site"
+        "sites": "Site",
+        "spaces": "Space",
+        "spaceTypes": "SpaceType",
+        "systems": "TechnicalSystem",
+        "systemTypes": "SystemType"
       },
       "copies": {
         "ownerName": "owner",
@@ -2705,6 +2717,11 @@
           "request": "needs",
           "column": "space",
           "label": "related.SpaceDetails.Needs"
+        },
+        {
+          "request": "requirements",
+          "column": "spaces",
+          "label": "related.SpaceDetails.Requirements"
         }
       ]
     },
@@ -2744,6 +2761,11 @@
           "request": "spaces",
           "column": "type",
           "label": "related.SpaceTypeDetails.Spaces"
+        },
+        {
+          "request": "requirements",
+          "column": "spaceTypes",
+          "label": "related.SpaceTypeDetails.Requirements"
         }
       ]
     },
@@ -2801,6 +2823,11 @@
           "request": "technicalSystems",
           "column": "type",
           "label": "related.SystemTypeDetails.TechnicalSystems"
+        },
+        {
+          "request": "requirements",
+          "column": "systemTypes",
+          "label": "related.SystemTypeDetails.Requirements"
         }
       ]
     },
@@ -2906,6 +2933,11 @@
           "request": "systemNeeds",
           "column": "technicalSystem",
           "label": "related.TechnicalSystemDetails.SystemNeeds"
+        },
+        {
+          "request": "requirements",
+          "column": "systems",
+          "label": "related.TechnicalSystemDetails.Requirements"
         }
       ]
     },

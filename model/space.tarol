@@ -129,6 +129,7 @@ view SpaceTypeDetails of SpaceType {
   shows all
   title name
   related Spaces by type en "Spaces" de "Räume"
+  related Requirements by spaceTypes en "Requirements for every space of this type" de "Anforderungen an jeden Raum dieses Typs"
 }
 
 /// Every space type with the number of active spaces of it.
@@ -255,6 +256,7 @@ view SpaceDetails of Space {
   title name
   related Spaces by parent en "Divided into" de "Unterteilt in"
   related Needs by space en "Needed by" de "Benötigt von"
+  related Requirements by spaces en "Requirements" de "Anforderungen"
 }
 
 /// Every space with its site, the space it is part of, its type, owner and the number of processes that need it.

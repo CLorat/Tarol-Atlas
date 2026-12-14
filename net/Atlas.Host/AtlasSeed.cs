@@ -246,7 +246,12 @@ public static class AtlasSeed
                 TeamOf(x.GetProperty("owner").GetString()!, title), V(RequirementTitle.Create(title)),
                 Text(x, "description", v => V(Description.Create(v))), Enum.Parse<RequirementSource>(x.GetProperty("source").GetString()!),
                 Text(x, "reference", v => V(RequirementReference.Create(v))), x.GetProperty("addressed").GetBoolean(),
-                Text(x, "regime", v => RegimeOf(v, title)), Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title))), title);
+                Text(x, "regime", v => RegimeOf(v, title)), Strings(x, "areas", v => AreaOf(v, title)), Strings(x, "sites", v => SiteOf(v, title)),
+                // what it applies to beyond areas and sites (D-22): a space as "site/name", space types, technical systems, system types
+                Strings(x, "spaces", v => v.Split('/', 2) is [var site, var space] ? SpaceOf(site, space, title) : throw new InvalidOperationException($"{title}: a space is site/name, not {v}")),
+                Strings(x, "space-types", v => spaceTypes.TryGetValue(v, out var st) ? st : throw new InvalidOperationException($"{title}: unknown space type {v}")),
+                Strings(x, "systems", v => systems.TryGetValue(v, out var sy) ? sy : throw new InvalidOperationException($"{title}: unknown technical system {v}")),
+                Strings(x, "system-types", v => systemTypes.TryGetValue(v, out var yt) ? yt : throw new InvalidOperationException($"{title}: unknown system type {v}"))), title);
         }
         Id<Requirement> RequirementOf(string title, string where)
             => requirements.TryGetValue(title, out var id) ? id : throw new InvalidOperationException($"{where}: unknown requirement {title}");

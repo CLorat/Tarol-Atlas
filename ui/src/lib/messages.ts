@@ -43,7 +43,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.review': 'Review {issue} (due {date})',
     'overview.todo.reviewDate': 'Set a review date for {issue}',
     'overview.todo.processes': 'Describe the value-creating processes of {domain}',
-    'overview.todo.place': 'Say where {requirement} applies (business areas or sites)',
+    'overview.todo.place':
+        'Say where {requirement} applies (business areas, sites, spaces or technical systems, or their types)',
     'overview.todo.requirements': 'Record the requirements of {party}',
     'overview.todo.approve': 'Have {policy} approved ({approver})',
     'overview.todo.fill': 'Name who fills the role {role}',

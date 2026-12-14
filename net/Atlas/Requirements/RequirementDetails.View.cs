@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/requirements/{requirement}")]
-public sealed record RequirementDetails(Guid Id, Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, RequirementState State) : IView<Requirement, RequirementDetails>
+public sealed record RequirementDetails(Guid Id, Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes, RequirementState State) : IView<Requirement, RequirementDetails>
 {
-    public static RequirementDetails From(Requirement requirement) => new(requirement.Id.Value, requirement.Party, requirement.Owner, requirement.Title, requirement.Description, requirement.Source, requirement.Reference, requirement.Addressed, requirement.Regime, requirement.Areas, requirement.Sites, requirement.State);
+    public static RequirementDetails From(Requirement requirement) => new(requirement.Id.Value, requirement.Party, requirement.Owner, requirement.Title, requirement.Description, requirement.Source, requirement.Reference, requirement.Addressed, requirement.Regime, requirement.Areas, requirement.Sites, requirement.Spaces, requirement.SpaceTypes, requirement.Systems, requirement.SystemTypes, requirement.State);
 }

@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process and the space (by site and name). Technical systems name their type (a system type, configured as data) and owner team, system needs the process and the system (D-21). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team, sites and protection needs (level, confidentiality, integrity, availability; D-21); policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process and the space (by site and name). Technical systems name their type (a system type, configured as data) and owner team, system needs the process and the system (D-21). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team, sites and protection needs (level, confidentiality, integrity, availability; D-21); policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for and what they apply to beyond areas and sites: spaces (by site and name), space types, technical systems and system types (D-22; the F-gas and GDP references are example data [unverified]). Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -1943,6 +1943,12 @@
       "kind": "Public",
       "owner": "Facility",
       "description": "Residents next to HAM-2: noise and lorry traffic at night."
+    },
+    {
+      "name": "Environmental authority",
+      "kind": "Authority",
+      "owner": "Facility",
+      "description": "Supervises refrigerants and the climate rules for the Hamburg sites."
     }
   ],
   "requirements": [
@@ -1994,6 +2000,12 @@
       ],
       "sites": [
         "HAM-2"
+      ],
+      "spaces": [
+        "HAM-2/High-value cage"
+      ],
+      "systems": [
+        "Access control"
       ]
     },
     {
@@ -2096,6 +2108,10 @@
         "IT",
         "Transport",
         "Warehousing"
+      ],
+      "systems": [
+        "HR system",
+        "E-mail and office"
       ]
     },
     {
@@ -2124,6 +2140,10 @@
         "HAM-W",
         "BRE",
         "FRA"
+      ],
+      "space-types": [
+        "Workshop bay",
+        "Dangerous goods store"
       ]
     },
     {
@@ -2150,6 +2170,9 @@
       ],
       "sites": [
         "HAM"
+      ],
+      "system-types": [
+        "IT system"
       ]
     },
     {
@@ -2163,6 +2186,48 @@
         "Purchasing",
         "Transport"
       ]
+    },
+    {
+      "title": "Leak checks on refrigeration systems by certified staff",
+      "party": "Environmental authority",
+      "owner": "Facility",
+      "source": "Law",
+      "reference": "Regulation (EU) 2024/573 (F-gas), Art. 5",
+      "addressed": true,
+      "system-types": [
+        "Refrigeration"
+      ],
+      "description": "Every refrigeration system with fluorinated gases is checked for leaks at fixed intervals and the checks are recorded."
+    },
+    {
+      "title": "Qualify and temperature-map storage areas and their equipment",
+      "party": "Pharma customers",
+      "owner": "Warehousing",
+      "source": "Standard",
+      "reference": "EU GDP guidelines 2013/C 343/01, ch. 3",
+      "addressed": true,
+      "regime": "EU GDP guidelines 2013/C 343/01",
+      "space-types": [
+        "Cold room"
+      ],
+      "systems": [
+        "Cold store refrigeration",
+        "Temperature monitoring"
+      ],
+      "description": "Cold rooms are temperature-mapped before use and after changes; the cooling and monitoring equipment is qualified."
+    },
+    {
+      "title": "Qualified temperature-controlled vehicles with calibrated recorders",
+      "party": "Pharma customers",
+      "owner": "Fleet garage",
+      "source": "Standard",
+      "reference": "EU GDP guidelines 2013/C 343/01, ch. 9",
+      "addressed": true,
+      "regime": "EU GDP guidelines 2013/C 343/01",
+      "system-types": [
+        "Temperature-controlled transport"
+      ],
+      "description": "Trailers that carry medicines keep 15–25 °C and their temperature recorders are calibrated."
     }
   ],
   "scopes": [

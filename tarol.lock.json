@@ -1282,7 +1282,7 @@
       "fields": []
     },
     "Atlas/requirement.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "title",
@@ -1323,6 +1323,26 @@
           "name": "sites",
           "type": "List<Site>",
           "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false
+        },
+        {
+          "name": "spaceTypes",
+          "type": "List<SpaceType>",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false
+        },
+        {
+          "name": "systemTypes",
+          "type": "List<SystemType>",
+          "pii": false
         }
       ]
     },
@@ -1337,7 +1357,7 @@
       ]
     },
     "Atlas/requirement.recorded": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "party",
@@ -1387,6 +1407,26 @@
         {
           "name": "sites",
           "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false
+        },
+        {
+          "name": "spaceTypes",
+          "type": "List<SpaceType>",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false
+        },
+        {
+          "name": "systemTypes",
+          "type": "List<SystemType>",
           "pii": false
         }
       ]
@@ -2762,7 +2802,7 @@
       ]
     },
     "Atlas/Requirements": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "title",
@@ -2808,6 +2848,30 @@
         {
           "name": "sites",
           "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "spaceTypes",
+          "type": "List<SpaceType>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "systemTypes",
+          "type": "List<SystemType>",
           "pii": false,
           "column": "uuid[]"
         },

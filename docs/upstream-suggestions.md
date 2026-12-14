@@ -123,6 +123,23 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** the web app computes it from the two needs lists, which copy the process's ratings
   (`ui/src/lib/protection.ts`, the Protection needs page); its rule fails once on purpose in `protection.test.ts`.
 
+### 37. A test command without a required list input passes `check`, then `generate` throws
+
+* **Met in:** D-22 (`RecordRequirement` gained four list inputs; the existing tests didn't set them).
+* **What happens:** `tarol check` reports no error; `tarol generate` stops with "ARequirementNeedsAnActiveParty:
+  RecordRequirement needs spaces" **[verified]** (`@clorat/tarol` 0.1.0-preview.25).
+* **Suggestion:** refuse it in `check` with the test, the command and the missing input; or default a list input left out
+  to the empty list, as an optional input defaults to none.
+* **Meanwhile:** every test sets the four lists, `spaces <- []` and so on.
+
+### 38. `then emits` with a boolean field generates a test that xUnit refuses
+
+* **Met in:** D-22 (`then emits Recorded { … addressed <- true … }`).
+* **What happens:** the generated test asserts `Assert.Equal(true, recorded5.Addressed)`; the build refuses it with
+  xUnit2004 (warnings are errors) **[verified]**.
+* **Suggestion:** emit `Assert.True` / `Assert.False` for a boolean literal.
+* **Meanwhile:** the test leaves the boolean out of its `then emits`.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

@@ -19,25 +19,30 @@ public partial class Requirement : AggregateRoot<Requirement>
     public Option<Id<Regime>> Regime { get; private set; }
     public IReadOnlyList<Id<BusinessArea>> Areas { get; private set; } = [];
     public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
+    public IReadOnlyList<Id<Space>> Spaces { get; private set; } = [];
+    public IReadOnlyList<Id<SpaceType>> SpaceTypes { get; private set; } = [];
+    public IReadOnlyList<Id<TechnicalSystem>> Systems { get; private set; } = [];
+    public IReadOnlyList<Id<SystemType>> SystemTypes { get; private set; } = [];
     public RequirementState State { get; private set; }
 
     /// <summary>
-    /// A requirement of an active party, met by an active team. The business areas and sites are not checked (a list of
-    /// references can't be read).
+    /// A requirement of an active party, met by an active team. Where it applies: business areas, sites, spaces, space types,
+    /// technical systems and system types (D-22); a type stands for every space or system of it. The references are not
+    /// checked (a list of references can't be read).
     /// </summary>
-    public static Result<Requirement> RecordRequirement(Id<InterestedParty> party, Id<Team> owner, RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, InterestedParty interestedParty, Team team, DateTimeOffset now)
+    public static Result<Requirement> RecordRequirement(Id<InterestedParty> party, Id<Team> owner, RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes, InterestedParty interestedParty, Team team, DateTimeOffset now)
     {
         if (interestedParty.State != InterestedPartyState.Active) return Error.Conflict(RequirementErrors.PartyNotActive);
         if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
         var requirement = new Requirement(Id<Requirement>.New(now));
-        requirement.Raise(new Recorded(party, owner, title, description, source, reference, addressed, regime, areas, sites));
+        requirement.Raise(new Recorded(party, owner, title, description, source, reference, addressed, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
         return requirement;
     }
 
-    public Result ChangeRequirement(RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites)
+    public Result ChangeRequirement(RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes)
     {
         if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
-        return Raise(new Changed(title, description, source, reference, addressed, regime, areas, sites));
+        return Raise(new Changed(title, description, source, reference, addressed, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
     }
 
     public Result ChangeRequirementOwner(Id<Team> owner, Team team)

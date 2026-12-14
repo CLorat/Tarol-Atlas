@@ -11,6 +11,9 @@ import type {
     ScopeDetails,
     ScopesRow,
     SitesRow,
+    SpacesRow,
+    SystemNeedsRow,
+    TechnicalSystemsRow,
 } from './api';
 
 interface Named {
@@ -33,7 +36,8 @@ export interface Statement {
     }[];
     /**
      * The requirements in force that the management system addresses (4.2 c) and that apply to a business area or site in
-     * the scope, standards first, then laws, contracts and the rest, each by title. A scope is integrated (D-14): ISO/IEC
+     * the scope, or to an asset in it (D-22): an active space at a site in scope or its type, a technical system in use that
+     * an active process of an area in scope needs, or its type. Standards first, then laws, contracts and the rest, each by title. A scope is integrated (D-14): ISO/IEC
      * 27001, ISO 9001 or GDP are among these requirements, not a property of the scope.
      */
     readonly requirements: readonly {
@@ -50,6 +54,13 @@ export interface Statement {
     readonly regimes: readonly (Named & { readonly kind: RegimeKind | null; readonly processes: readonly string[] })[];
 }
 
+/** The assets a scope reaches through its sites and the processes of its areas (D-22); without them only areas and sites count. */
+export interface Assets {
+    readonly spaces: readonly SpacesRow[];
+    readonly systems: readonly TechnicalSystemsRow[];
+    readonly systemNeeds: readonly SystemNeedsRow[];
+}
+
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
 const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Other: 3 };
 
@@ -61,6 +72,7 @@ export function statement(
     sites: readonly SitesRow[],
     requirements: readonly RequirementsRow[],
     regimes: readonly RegimesRow[] = [],
+    assets: Assets = { spaces: [], systems: [], systemNeeds: [] },
 ): Statement {
     const area = new Map(areas.map((a) => [a.id, a]));
     const site = new Map(sites.map((s) => [s.id, s]));
@@ -79,12 +91,26 @@ export function statement(
         ...scope.excludedAreas.map((x) => x.area),
         ...scope.excludedSites.map((x) => x.site),
     ]);
+    const spacesIn = assets.spaces.filter((x) => x.state === 'Active' && inSites.has(x.site));
+    const processesIn = new Set(processes.filter((p) => p.state === 'Active' && inAreas.has(p.area)).map((p) => p.id));
+    const needed = new Set(
+        assets.systemNeeds
+            .filter((n) => n.state === 'Active' && processesIn.has(n.process))
+            .map((n) => n.technicalSystem),
+    );
+    const systemsIn = assets.systems.filter((x) => x.state === 'InUse' && needed.has(x.id));
+    const reached = new Set<string>([
+        ...spacesIn.flatMap((x) => [x.id, x.type]),
+        ...systemsIn.flatMap((x) => [x.id, x.type]),
+    ]);
+    const throughAssets = (r: RequirementsRow): boolean =>
+        [...r.spaces, ...r.spaceTypes, ...r.systems, ...r.systemTypes].some((id) => reached.has(id));
     const taken = requirements
         .filter(
             (r) =>
                 r.state === 'InForce' &&
                 r.addressed &&
-                (r.areas.some((a) => inAreas.has(a)) || r.sites.some((s) => inSites.has(s))),
+                (r.areas.some((a) => inAreas.has(a)) || r.sites.some((s) => inSites.has(s)) || throughAssets(r)),
         )
         .map((r) => ({
             id: r.id,

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// D-20 and D-21 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 11 technical systems and 25 system needs. The tests run in order on one server.
+// D-20, D-21 and D-22 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 11 technical systems and 25 system needs; requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -124,4 +124,32 @@ test('the refrigeration earns its protection from the cold chain, and systems ar
     await page.goto('/#/system-types');
     await expect(rows(page)).toHaveCount(5);
     await expect(row(page, 'IT system')).toContainText('6');
+});
+
+test('a requirement applies to technical systems, spaces and their types (D-22)', async ({ page }) => {
+    // a system type carries the requirements for every system of that type
+    await page.goto('/#/system-types');
+    await page.getByRole('link', { name: 'Refrigeration', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Refrigeration', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Requirements for every system of this type' })).toContainText(
+        'Leak checks on refrigeration systems by certified staff',
+    );
+    // a system carries its own
+    await page.goto('/#/technical-systems');
+    await page.getByRole('link', { name: 'Cold store refrigeration', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Cold store refrigeration', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Requirements' })).toContainText(
+        'Qualify and temperature-map storage areas and their equipment',
+    );
+    // a space and a space type too
+    await page.goto('/#/spaces');
+    await open(page, 'High-value cage');
+    await expect(page.getByRole('region', { name: 'Requirements' })).toContainText(
+        'Secure the warehouse for high-value goods',
+    );
+    await page.goto('/#/space-types');
+    await page.getByRole('link', { name: 'Cold room', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Requirements for every space of this type' })).toContainText(
+        'Qualify and temperature-map storage areas and their equipment',
+    );
 });
