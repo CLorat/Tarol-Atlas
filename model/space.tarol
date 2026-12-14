@@ -7,13 +7,6 @@ value SpaceTypeName: String (length 1..100) en "Name" de "Name"
 /// A space's name as people use it at the site: `Cold store 1`, `HR offices`, `Hall B`.
 value SpaceName: String (length 1..150) en "Name" de "Name"
 
-/// How sensitive a space is (D-20): who may enter is decided by this, not by what the space is.
-enum ProtectionLevel:
-  Public en "Public" de "Öffentlich",
-  Internal en "Internal" de "Intern",
-  Restricted en "Restricted" de "Eingeschränkt",
-  HighSecurity en "High security" de "Hochsicherheit"
-
 /// How much a process depends on what it needs (ADR-007 Q-8).
 enum NeedImportance:
   Needed en "Needed" de "Notwendig",
@@ -83,7 +76,7 @@ list SiteCategories of SiteCategory version 1 {
 }
 
 /// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`. What a space is; how
-/// sensitive it is says its protection level.
+/// sensitive it is follows from the processes that need it (D-21).
 aggregate SpaceType {
   name: SpaceTypeName
   description: Description?
@@ -147,14 +140,13 @@ list SpaceTypes of SpaceType version 1 {
 }
 
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
-/// type says what it is, its protection level how sensitive it is; a team answers for it. Processes name the spaces they
-/// need. A space stays at its site; one under another space is at the same site.
+/// type says what it is; a team answers for it. Processes name the spaces they need, and a space earns the highest protection
+/// level and needs of those processes (D-21). A space stays at its site; one under another space is at the same site.
 aggregate Space {
   site: Site
   parent: Space? en "Part of" de "Teil von"
   type: SpaceType
   name: SpaceName
-  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   owner: Team
   description: Description?
 
@@ -166,21 +158,21 @@ aggregate Space {
 
   unique (site, name) ignoring case raises SpaceNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     site: Site
     parent: Space?
     type: SpaceType
     name: SpaceName
-    protection: ProtectionLevel
     owner: Team
     description: Description?
+    upcast from 1 { }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: SpaceName }
-  event Changed en "Changed" de "Geändert" {
+  event Changed version 2 en "Changed" de "Geändert" {
     type: SpaceType
-    protection: ProtectionLevel
     description: Description?
+    upcast from 1 { }
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -200,7 +192,6 @@ command AddSpace creates Space {
   site: Site
   type: SpaceType
   name: SpaceName
-  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   owner: Team
   description: Description?
   reads Site at input.site
@@ -218,7 +209,6 @@ command AddSubSpace creates Space {
   parent: Space en "Part of" de "Teil von"
   type: SpaceType
   name: SpaceName
-  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   owner: Team
   description: Description?
   reads Space at input.parent
@@ -235,11 +225,10 @@ command RenameSpace on Space {
   emits Renamed from input
 }
 
-/// Its type, protection level and description.
+/// Its type and description.
 command ChangeSpace on Space {
   label en "Change" de "Ändern"
   type: SpaceType
-  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   description: Description?
   emits Changed from input
 }
@@ -268,16 +257,17 @@ view SpaceDetails of Space {
   related Needs by space en "Needed by" de "Benötigt von"
 }
 
-/// Every space with its site, the space it is part of, its type, protection level and owner.
-list Spaces of Space version 1 {
+/// Every space with its site, the space it is part of, its type, owner and the number of processes that need it.
+list Spaces of Space version 2 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35)
-  columns name sort default, site, site.name, parent, type, type.name, protection, owner, owner.name, state
-  filter site, parent, type, protection, owner, state
+  columns name sort default, site, site.name, parent, type, type.name, owner, owner.name, state,
+    count Needs by space where state == Active as needs en "Needed by" de "Benötigt von"
+  filter site, parent, type, owner, state
   picker
 }
 
-/// What a process needs (D-20, ADR-007 Q-8): for now a space, `Storage and cold chain` needs `Cold store 1`; applications,
-/// devices and vehicles follow as their own classes. Needed or only helpful, with a note on what for.
+/// A space a process needs (D-20, ADR-007 Q-8): `Storage and cold chain` needs `Cold store 1`, needed or only helpful, with a
+/// note on what for. Each asset class has its own need (D-21: applications have `ApplicationNeed`).
 aggregate Need {
   process: BusinessProcess
   space: Space
@@ -337,8 +327,10 @@ view NeedDetails of Need {
   shows all
 }
 
-/// Every need: which process needs which space, and how much.
-list Needs of Need version 1 {
-  columns process sort default, process.name, space, space.name, importance, state
+/// Every need: which process needs which space, and how much; with the process's protection needs, which the space earns
+/// (D-21).
+list Needs of Need version 2 {
+  columns process sort default, process.name, space, space.name, importance, state,
+    process.protection, process.confidentiality, process.integrity, process.availability
   filter process, space, importance, state
 }

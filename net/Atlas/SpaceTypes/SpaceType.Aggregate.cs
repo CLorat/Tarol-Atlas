@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>
 /// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`. What a space is; how
-/// sensitive it is says its protection level.
+/// sensitive it is follows from the processes that need it (D-21).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = SpaceTypeErrors.SpaceTypeNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SpaceTypeState.Retired)])]

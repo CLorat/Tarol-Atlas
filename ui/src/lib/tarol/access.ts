@@ -4,6 +4,9 @@ export const access = {
   achieveObjective: {
     editor: "always"
   },
+  addApplication: {
+    editor: "always"
+  },
   addCommunication: {
     editor: "always"
   },
@@ -23,6 +26,22 @@ export const access = {
     editor: "always"
   },
   adoptRegime: {
+    editor: "always"
+  },
+  applicationDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  applicationNeedDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  applicationNeeds: {
+    viewer: "always",
+    editor: "always"
+  },
+  applications: {
+    viewer: "always",
     editor: "always"
   },
   approvePolicy: {
@@ -53,6 +72,15 @@ export const access = {
     editor: "always"
   },
   cancelManagementReview: {
+    editor: "always"
+  },
+  changeApplication: {
+    editor: "always"
+  },
+  changeApplicationNeed: {
+    editor: "always"
+  },
+  changeApplicationOwner: {
     editor: "always"
   },
   changeBusinessArea: {
@@ -197,6 +225,9 @@ export const access = {
   draftPolicy: {
     editor: "always"
   },
+  dropApplicationNeed: {
+    editor: "always"
+  },
   dropNeed: {
     editor: "always"
   },
@@ -307,6 +338,9 @@ export const access = {
   raiseIssue: {
     editor: "always"
   },
+  recordApplicationNeed: {
+    editor: "always"
+  },
   recordClause: {
     editor: "always"
   },
@@ -331,6 +365,9 @@ export const access = {
     editor: "always"
   },
   removeSiteExclusion: {
+    editor: "always"
+  },
+  renameApplication: {
     editor: "always"
   },
   renameBusinessArea: {
@@ -375,6 +412,9 @@ export const access = {
   },
   requirements: {
     viewer: "always",
+    editor: "always"
+  },
+  retireApplication: {
     editor: "always"
   },
   retireBusinessArea: {
@@ -431,6 +471,9 @@ export const access = {
     editor: "always"
   },
   setProcessDomains: {
+    editor: "always"
+  },
+  setProcessProtection: {
     editor: "always"
   },
   setProcessRegimes: {

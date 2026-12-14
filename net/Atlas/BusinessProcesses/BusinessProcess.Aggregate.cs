@@ -21,19 +21,23 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     public Option<ProcessBoundary> Boundary { get; private set; }
     public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
     public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
+    public ProtectionLevel Protection { get; private set; }
+    public ProtectionNeed Confidentiality { get; private set; }
+    public ProtectionNeed Integrity { get; private set; }
+    public ProtectionNeed Availability { get; private set; }
     public BusinessProcessState State { get; private set; }
 
     /// <summary>
     /// A new process in an active business area, supporting at least one business domain (the sites' and domains' ids are not
     /// checked: a list of references can't be read).
     /// </summary>
-    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, ProcessKind kind, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, BusinessArea businessArea, Team team, DateTimeOffset now)
+    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, ProcessKind kind, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, ProtectionLevel protection, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, BusinessArea businessArea, Team team, DateTimeOffset now)
     {
         if (businessArea.State != BusinessAreaState.Active) return Error.Conflict(BusinessProcessErrors.AreaNotActive);
         if (team.State != TeamState.Active) return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
         if (!domains.Any()) return Error.Conflict(BusinessProcessErrors.NoDomain);
         var businessProcess = new BusinessProcess(Id<BusinessProcess>.New(now));
-        businessProcess.Raise(new Defined(area, owner, name, kind, domains, description, inputs, outputs, boundary, sites, regimes));
+        businessProcess.Raise(new Defined(area, owner, name, kind, domains, description, inputs, outputs, boundary, sites, regimes, protection, confidentiality, integrity, availability));
         return businessProcess;
     }
 
@@ -79,6 +83,16 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     {
         if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new RegimesSet(regimes));
+    }
+
+    /// <summary>
+    /// How sensitive it is and what harm a breach of confidentiality, integrity or availability would do (D-21). The spaces
+    /// and applications it needs earn the highest of these.
+    /// </summary>
+    public Result SetProcessProtection(ProtectionLevel protection, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        return Raise(new ProtectionSet(protection, confidentiality, integrity, availability));
     }
 
     /// <summary>Into another active business area.</summary>

@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class BusinessProcess
 {
-    [EventType("business_process.defined", 3)]
-    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : Event;
+    [EventType("business_process.defined", 4)]
+    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes, ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
     private void On(Defined e)
     {
         Area = e.Area;
@@ -18,6 +18,10 @@ public partial class BusinessProcess
         Boundary = e.Boundary;
         Sites = e.Sites;
         Regimes = e.Regimes;
+        Protection = e.Protection;
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
         State = BusinessProcessState.Active;
     }
 
@@ -44,6 +48,15 @@ public partial class BusinessProcess
 
     public sealed record RegimesSet(IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(RegimesSet e) => Regimes = e.Regimes;
+
+    public sealed record ProtectionSet(ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : Event;
+    private void On(ProtectionSet e)
+    {
+        Protection = e.Protection;
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
+    }
 
     public sealed record Moved(Id<BusinessArea> Area) : Event;
     private void On(Moved e) => Area = e.Area;

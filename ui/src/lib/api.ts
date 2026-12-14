@@ -11,6 +11,10 @@ export interface ReadRequest {
   readonly stream?: string;
 }
 
+/** The id of a Application (a UUID string). */
+export type ApplicationId = Id<'Application'>;
+/** The id of a ApplicationNeed (a UUID string). */
+export type ApplicationNeedId = Id<'ApplicationNeed'>;
 /** The id of a BusinessArea (a UUID string). */
 export type BusinessAreaId = Id<'BusinessArea'>;
 /** The id of a BusinessDomain (a UUID string). */
@@ -62,6 +66,14 @@ export interface AchieveObjective {
   outcome: Description | null;
 }
 
+export interface AddApplication {
+  owner: IdOfTeam;
+  name: ApplicationName;
+  hosting: HostingKind;
+  vendor: Vendor | null;
+  description: Description | null;
+}
+
 export interface AddCommunication {
   owner: IdOfTeam;
   subject: CommunicationSubject;
@@ -98,7 +110,6 @@ export interface AddSpace {
   owner: IdOfTeam;
   type: IdOfSpaceType;
   name: SpaceName;
-  protection: ProtectionLevel;
   description: Description | null;
 }
 
@@ -107,7 +118,6 @@ export interface AddSubSpace {
   owner: IdOfTeam;
   type: IdOfSpaceType;
   name: SpaceName;
-  protection: ProtectionLevel;
   description: Description | null;
 }
 
@@ -119,6 +129,58 @@ export interface AdoptRegime {
   kind: RegimeKind;
   reference: RequirementReference | null;
   description: Description | null;
+}
+
+export interface ApplicationDetails {
+  id: string;
+  name: ApplicationName;
+  hosting: HostingKind;
+  vendor: Vendor | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: ApplicationState;
+}
+
+export type ApplicationName = string;
+
+export interface ApplicationNeedDetails {
+  id: string;
+  process: IdOfBusinessProcess;
+  application: IdOfApplication;
+  importance: NeedImportance;
+  note: Description | null;
+  state: ApplicationNeedState;
+}
+
+export type ApplicationNeedState = "Active" | "Dropped";
+
+export interface ApplicationNeedsRow {
+  id: string;
+  process: string;
+  application: string;
+  importance: NeedImportance;
+  state: ApplicationNeedState;
+  applicationsNeedsWhere: boolean;
+  retireApplicationNotNeededWhere: boolean;
+  processName?: string;
+  applicationName?: string;
+  processProtection?: ProtectionLevel;
+  processConfidentiality?: ProtectionNeed;
+  processIntegrity?: ProtectionNeed;
+  processAvailability?: ProtectionNeed;
+}
+
+export type ApplicationState = "InUse" | "Retired";
+
+export interface ApplicationsRow {
+  id: string;
+  name: string;
+  hosting: HostingKind;
+  vendor: string | null;
+  owner: string;
+  state: ApplicationState;
+  ownerName?: string;
+  needs?: number;
 }
 
 export interface ApprovePolicy {
@@ -209,6 +271,10 @@ export interface BusinessProcessDetails {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
+  protection: ProtectionLevel;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   state: BusinessProcessState;
 }
 
@@ -223,6 +289,10 @@ export interface BusinessProcessesRow {
   owner: string;
   sites: string[];
   regimes: string[];
+  protection: ProtectionLevel;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   state: BusinessProcessState;
   businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
@@ -233,6 +303,21 @@ export interface BusinessProcessesRow {
 }
 
 export type CancelManagementReview = object;
+
+export interface ChangeApplication {
+  hosting: HostingKind;
+  vendor: Vendor | null;
+  description: Description | null;
+}
+
+export interface ChangeApplicationNeed {
+  importance: NeedImportance;
+  note: Description | null;
+}
+
+export interface ChangeApplicationOwner {
+  owner: IdOfTeam;
+}
 
 export interface ChangeBusinessArea {
   head: IdOfPerson | null;
@@ -384,7 +469,6 @@ export interface ChangeSiteOwner {
 
 export interface ChangeSpace {
   type: IdOfSpaceType;
-  protection: ProtectionLevel;
   description: Description | null;
 }
 
@@ -495,6 +579,10 @@ export interface DefineProcess {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
+  protection: ProtectionLevel;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
 }
 
 export interface DefineSiteCategory {
@@ -549,6 +637,8 @@ export interface DraftPolicy {
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
 }
+
+export type DropApplicationNeed = object;
 
 export type DropNeed = object;
 
@@ -614,6 +704,10 @@ export interface HoldManagementReview {
   decisions: Description | null;
   actions: Description | null;
 }
+
+export type HostingKind = "Saas" | "ProviderHosted" | "OnPremises" | "OnDevices";
+
+export type IdOfApplication = ApplicationId;
 
 export type IdOfBusinessArea = BusinessAreaId;
 
@@ -787,8 +881,13 @@ export interface NeedsRow {
   space: string;
   importance: NeedImportance;
   state: NeedState;
+  spacesNeedsWhere: boolean;
   processName?: string;
   spaceName?: string;
+  processProtection?: ProtectionLevel;
+  processConfidentiality?: ProtectionNeed;
+  processIntegrity?: ProtectionNeed;
+  processAvailability?: ProtectionNeed;
 }
 
 export interface ObjectiveDetails {
@@ -936,6 +1035,8 @@ export type ProcessOutputs = string;
 
 export type ProtectionLevel = "Public" | "Internal" | "Restricted" | "HighSecurity";
 
+export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
+
 export interface RaiseIssue {
   owner: IdOfTeam;
   title: IssueTitle;
@@ -945,6 +1046,13 @@ export interface RaiseIssue {
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
   reviewOn: string | null;
+}
+
+export interface RecordApplicationNeed {
+  process: IdOfBusinessProcess;
+  application: IdOfApplication;
+  importance: NeedImportance;
+  note: Description | null;
 }
 
 export interface RecordClause {
@@ -1015,6 +1123,10 @@ export interface RemoveScopeInterface {
 
 export interface RemoveSiteExclusion {
   site: IdOfSite;
+}
+
+export interface RenameApplication {
+  name: ApplicationName;
 }
 
 export interface RenameBusinessArea {
@@ -1110,6 +1222,8 @@ export interface RequirementsRow {
   ownerName?: string;
 }
 
+export type RetireApplication = object;
+
 export type RetireBusinessArea = object;
 
 export type RetireBusinessDomain = object;
@@ -1204,6 +1318,13 @@ export interface SetProcessDomains {
   domains: IdOfBusinessDomain[];
 }
 
+export interface SetProcessProtection {
+  protection: ProtectionLevel;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
+}
+
 export interface SetProcessRegimes {
   regimes: IdOfRegime[];
 }
@@ -1283,7 +1404,6 @@ export interface SpaceDetails {
   parent: IdOfSpace | null;
   type: IdOfSpaceType;
   name: SpaceName;
-  protection: ProtectionLevel;
   owner: IdOfTeam;
   description: Description | null;
   state: SpaceState;
@@ -1317,7 +1437,6 @@ export interface SpacesRow {
   site: string;
   parent: string | null;
   type: string;
-  protection: ProtectionLevel;
   owner: string;
   state: SpaceState;
   sitesSpacesWhere: boolean;
@@ -1326,6 +1445,7 @@ export interface SpacesRow {
   siteName?: string;
   typeName?: string;
   ownerName?: string;
+  needs?: number;
 }
 
 export interface TeamDetails {
@@ -1363,6 +1483,8 @@ export interface TeamsRow {
 
 export type Url = string;
 
+export type Vendor = string;
+
 export type WithdrawClause = object;
 
 export type WithdrawRequirement = object;
@@ -1374,6 +1496,12 @@ export type AchieveObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of AchieveObjective. */
 export type AchieveObjectiveInput = { readonly objective: ObjectiveId } & AchieveObjective;
+
+/** The codes AddApplication answers with, as the backend declares them (x-tarol-errors). */
+export type AddApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddApplication. */
+export type AddApplicationInput = AddApplication;
 
 /** The codes AddCommunication answers with, as the backend declares them (x-tarol-errors). */
 export type AddCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1416,6 +1544,56 @@ export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of AdoptRegime. */
 export type AdoptRegimeInput = AdoptRegime;
+
+/** The codes ApplicationDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationDetailsCode = "Application.NotFound" | "Auth.Forbidden";
+
+/** The codes ApplicationNeedDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationNeedDetailsCode = "ApplicationNeed.NotFound" | "Auth.Forbidden";
+
+/** The codes ApplicationNeeds answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationNeedsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ApplicationNeeds. */
+export type ApplicationNeedsQuery = {
+  /** Equal to the row's process; absent: any */
+  readonly process?: string | undefined;
+  /** Equal to the row's application; absent: any */
+  readonly application?: string | undefined;
+  /** Equal to the row's importance; absent: any */
+  readonly importance?: "Needed" | "Helpful" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Dropped" | undefined;
+  /** The order (default Process); the id breaks ties */
+  readonly sort?: "Process" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes Applications answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Applications. */
+export type ApplicationsQuery = {
+  /** Equal to the row's hosting; absent: any */
+  readonly hosting?: "Saas" | "ProviderHosted" | "OnPremises" | "OnDevices" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes ApprovePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.ApprovedInTheFuture" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
@@ -1487,6 +1665,8 @@ export type BusinessProcessesQuery = {
   readonly sites?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's regimes; absent: any */
   readonly regimes?: readonly string[] | undefined;
+  /** Equal to the row's protection; absent: any */
+  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1504,6 +1684,24 @@ export type CancelManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplica
 
 /** The input of CancelManagementReview. */
 export type CancelManagementReviewInput = { readonly managementReview: ManagementReviewId } & CancelManagementReview;
+
+/** The codes ChangeApplication answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeApplication. */
+export type ChangeApplicationInput = { readonly application: ApplicationId } & ChangeApplication;
+
+/** The codes ChangeApplicationNeed answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationNeedCode = "ApplicationNeed.ApplicationNeedDropped" | "ApplicationNeed.ApplicationNeedExists" | "ApplicationNeed.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeApplicationNeed. */
+export type ChangeApplicationNeedInput = { readonly applicationNeed: ApplicationNeedId } & ChangeApplicationNeed;
+
+/** The codes ChangeApplicationOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationOwnerCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeApplicationOwner. */
+export type ChangeApplicationOwnerInput = { readonly application: ApplicationId } & ChangeApplicationOwner;
 
 /** The codes ChangeBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Stream.VersionConflict";
@@ -1807,6 +2005,12 @@ export type DraftPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of DraftPolicy. */
 export type DraftPolicyInput = DraftPolicy;
 
+/** The codes DropApplicationNeed answers with, as the backend declares them (x-tarol-errors). */
+export type DropApplicationNeedCode = "ApplicationNeed.ApplicationNeedDropped" | "ApplicationNeed.ApplicationNeedExists" | "ApplicationNeed.NotFound" | "ApplicationNeedState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DropApplicationNeed. */
+export type DropApplicationNeedInput = { readonly applicationNeed: ApplicationNeedId } & DropApplicationNeed;
+
 /** The codes DropNeed answers with, as the backend declares them (x-tarol-errors). */
 export type DropNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "NeedState.NotAllowed" | "Stream.VersionConflict";
 
@@ -2098,6 +2302,12 @@ export type RaiseIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of RaiseIssue. */
 export type RaiseIssueInput = RaiseIssue;
 
+/** The codes RecordApplicationNeed answers with, as the backend declares them (x-tarol-errors). */
+export type RecordApplicationNeedCode = "Application.NotFound" | "ApplicationNeed.ApplicationNeedExists" | "ApplicationNeed.ApplicationNotInUse" | "ApplicationNeed.NeedingProcessNotActive" | "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordApplicationNeed. */
+export type RecordApplicationNeedInput = RecordApplicationNeed;
+
 /** The codes RecordClause answers with, as the backend declares them (x-tarol-errors). */
 export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Stream.VersionConflict";
 
@@ -2157,6 +2367,12 @@ export type RemoveSiteExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 
 /** The input of RemoveSiteExclusion. */
 export type RemoveSiteExclusionInput = { readonly scope: ScopeId } & RemoveSiteExclusion;
+
+/** The codes RenameApplication answers with, as the backend declares them (x-tarol-errors). */
+export type RenameApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameApplication. */
+export type RenameApplicationInput = { readonly application: ApplicationId } & RenameApplication;
 
 /** The codes RenameBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RenameBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2265,6 +2481,12 @@ export type RequirementsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes RetireApplication answers with, as the backend declares them (x-tarol-errors). */
+export type RetireApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Application.StillNeeded" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
+
+/** The input of RetireApplication. */
+export type RetireApplicationInput = { readonly application: ApplicationId } & RetireApplication;
 
 /** The codes RetireBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.HasActiveProcesses" | "BusinessArea.NotFound" | "BusinessAreaState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
@@ -2388,6 +2610,12 @@ export type SetProcessDomainsCode = "Auth.Forbidden" | "BusinessProcess.NoDomain
 /** The input of SetProcessDomains. */
 export type SetProcessDomainsInput = { readonly businessProcess: BusinessProcessId } & SetProcessDomains;
 
+/** The codes SetProcessProtection answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessProtectionCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessProtection. */
+export type SetProcessProtectionInput = { readonly businessProcess: BusinessProcessId } & SetProcessProtection;
+
 /** The codes SetProcessRegimes answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessRegimesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2502,8 +2730,6 @@ export type SpacesQuery = {
   readonly parent?: string | undefined;
   /** Equal to the row's type; absent: any */
   readonly type?: string | undefined;
-  /** Equal to the row's protection; absent: any */
-  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -2656,12 +2882,15 @@ export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
  */
 export const shapes = {
   enums: {
+    ApplicationNeedState: ["Active", "Dropped"],
+    ApplicationState: ["InUse", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessDomainState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
+    HostingKind: ["Saas", "ProviderHosted", "OnPremises", "OnDevices"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     IssueKind: ["Internal", "External"],
@@ -2676,6 +2905,7 @@ export const shapes = {
     PolicyState: ["Draft", "InForce", "Retired"],
     ProcessKind: ["ValueCreating", "Management", "Supporting"],
     ProtectionLevel: ["Public", "Internal", "Restricted", "HighSecurity"],
+    ProtectionNeed: ["Normal", "High", "VeryHigh"],
     RegimeKind: ["Standard", "Law", "Guideline", "Scheme"],
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
@@ -2698,6 +2928,31 @@ export const shapes = {
       },
       fields: {
         outcome: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addApplication: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        hosting: {
+          type: "enum",
+          enum: "HostingKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -2826,10 +3081,6 @@ export const shapes = {
         name: {
           type: "text",
         },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
         description: {
           type: "text",
           nullable: true,
@@ -2854,10 +3105,6 @@ export const shapes = {
         },
         name: {
           type: "text",
-        },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
         },
         description: {
           type: "text",
@@ -2916,6 +3163,63 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    changeApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        hosting: {
+          type: "enum",
+          enum: "HostingKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeApplicationNeed: {
+      kind: "change",
+      params: {
+        applicationNeed: {
+          type: "id",
+          id: "ApplicationNeed",
+        },
+      },
+      fields: {
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeApplicationOwner: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
     },
     changeBusinessArea: {
       kind: "change",
@@ -3518,10 +3822,6 @@ export const shapes = {
           type: "id",
           id: "SpaceType",
         },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
         description: {
           type: "text",
           nullable: true,
@@ -3686,6 +3986,22 @@ export const shapes = {
             type: "id",
             id: "Regime",
           },
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
         },
       },
     },
@@ -3870,6 +4186,16 @@ export const shapes = {
           },
         },
       },
+    },
+    dropApplicationNeed: {
+      kind: "change",
+      params: {
+        applicationNeed: {
+          type: "id",
+          id: "ApplicationNeed",
+        },
+      },
+      fields: {},
     },
     dropNeed: {
       kind: "change",
@@ -4207,6 +4533,28 @@ export const shapes = {
         },
       },
     },
+    recordApplicationNeed: {
+      kind: "creation",
+      params: {},
+      fields: {
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     recordClause: {
       kind: "creation",
       params: {},
@@ -4345,6 +4693,20 @@ export const shapes = {
         site: {
           type: "id",
           id: "Site",
+        },
+      },
+    },
+    renameApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
         },
       },
     },
@@ -4527,6 +4889,16 @@ export const shapes = {
           },
         },
       },
+    },
+    retireApplication: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {},
     },
     retireBusinessArea: {
       kind: "change",
@@ -4752,6 +5124,33 @@ export const shapes = {
         },
       },
     },
+    setProcessProtection: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+      },
+    },
     setProcessRegimes: {
       kind: "change",
       params: {
@@ -4898,6 +5297,207 @@ export const shapes = {
     },
   },
   reads: {
+    applicationDetails: {
+      kind: "view",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        hosting: {
+          type: "enum",
+          enum: "HostingKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationState",
+        },
+      },
+    },
+    applicationNeedDetails: {
+      kind: "view",
+      params: {
+        applicationNeed: {
+          type: "id",
+          id: "ApplicationNeed",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationNeedState",
+        },
+      },
+    },
+    applicationNeeds: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "uuid",
+        },
+        application: {
+          type: "uuid",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationNeedState",
+        },
+        applicationsNeedsWhere: {
+          type: "boolean",
+        },
+        retireApplicationNotNeededWhere: {
+          type: "boolean",
+        },
+        processName: {
+          type: "text",
+          optional: true,
+        },
+        applicationName: {
+          type: "text",
+          optional: true,
+        },
+        processProtection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          optional: true,
+        },
+        processConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          optional: true,
+        },
+        processIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          optional: true,
+        },
+        processAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          optional: true,
+        },
+      },
+      filters: {
+        process: {
+          type: "uuid",
+          optional: true,
+        },
+        application: {
+          type: "uuid",
+          optional: true,
+        },
+        importance: {
+          type: "enum",
+          values: ["Needed", "Helpful"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Dropped"],
+          optional: true,
+        },
+      },
+      sort: ["Process"],
+    },
+    applications: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        hosting: {
+          type: "enum",
+          enum: "HostingKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationState",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        needs: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        hosting: {
+          type: "enum",
+          values: ["Saas", "ProviderHosted", "OnPremises", "OnDevices"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
     businessAreaDetails: {
       kind: "view",
       params: {
@@ -5116,6 +5716,22 @@ export const shapes = {
             id: "Regime",
           },
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
@@ -5159,6 +5775,22 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
         },
         state: {
           type: "enum",
@@ -5218,6 +5850,11 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+          optional: true,
+        },
+        protection: {
+          type: "enum",
+          values: ["Public", "Internal", "Restricted", "HighSecurity"],
           optional: true,
         },
         state: {
@@ -5928,12 +6565,35 @@ export const shapes = {
           type: "enum",
           enum: "NeedState",
         },
+        spacesNeedsWhere: {
+          type: "boolean",
+        },
         processName: {
           type: "text",
           optional: true,
         },
         spaceName: {
           type: "text",
+          optional: true,
+        },
+        processProtection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          optional: true,
+        },
+        processConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          optional: true,
+        },
+        processIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          optional: true,
+        },
+        processAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
           optional: true,
         },
       },
@@ -7009,10 +7669,6 @@ export const shapes = {
         name: {
           type: "text",
         },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
         owner: {
           type: "id",
           id: "Team",
@@ -7100,10 +7756,6 @@ export const shapes = {
         type: {
           type: "uuid",
         },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
         owner: {
           type: "uuid",
         },
@@ -7132,6 +7784,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        needs: {
+          type: "integer",
+          optional: true,
+        },
       },
       filters: {
         site: {
@@ -7144,11 +7800,6 @@ export const shapes = {
         },
         type: {
           type: "uuid",
-          optional: true,
-        },
-        protection: {
-          type: "enum",
-          values: ["Public", "Internal", "Restricted", "HighSecurity"],
           optional: true,
         },
         owner: {
@@ -7470,6 +8121,8 @@ export const shapes = {
 export const requests = {
   /** POST /api/objectives/{objective}/achieve-objective */
   achieveObjective: ({ objective, ...body }: AchieveObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/achieve-objective`, body }),
+  /** POST /api/applications */
+  addApplication: (body: AddApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications`, body }),
   /** POST /api/communications */
   addCommunication: (body: AddCommunicationInput): ChangeRequest<Created<CommunicationId>> => ({ method: 'POST', path: `/api/communications`, body }),
   /** POST /api/interested-parties */
@@ -7484,6 +8137,14 @@ export const requests = {
   addSubSpace: (body: AddSubSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces/inside`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
+  /** GET /api/applications/{application} */
+  applicationDetails: ({ application }: { readonly application: ApplicationId }): ReadRequest => ({ path: `/api/applications/${enc(application)}`, subject: application, stream: "Application" }),
+  /** GET /api/application-needs/{applicationNeed} */
+  applicationNeedDetails: ({ applicationNeed }: { readonly applicationNeed: ApplicationNeedId }): ReadRequest => ({ path: `/api/application-needs/${enc(applicationNeed)}`, subject: applicationNeed, stream: "ApplicationNeed" }),
+  /** GET /api/application-needs */
+  applicationNeeds: (query: ApplicationNeedsQuery = {}): ReadRequest => ({ path: `/api/application-needs`, query }),
+  /** GET /api/applications */
+  applications: (query: ApplicationsQuery = {}): ReadRequest => ({ path: `/api/applications`, query }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
   /** GET /api/business-areas/{businessArea} */
@@ -7500,6 +8161,12 @@ export const requests = {
   businessProcesses: (query: BusinessProcessesQuery = {}): ReadRequest => ({ path: `/api/business-processes`, query }),
   /** POST /api/management-reviews/{managementReview}/cancel-management-review */
   cancelManagementReview: ({ managementReview, ...body }: CancelManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/cancel-management-review`, body }),
+  /** POST /api/applications/{application}/change-application */
+  changeApplication: ({ application, ...body }: ChangeApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application`, body }),
+  /** POST /api/application-needs/{applicationNeed}/change-application-need */
+  changeApplicationNeed: ({ applicationNeed, ...body }: ChangeApplicationNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/application-needs/${enc(applicationNeed)}/change-application-need`, body }),
+  /** POST /api/applications/{application}/change-application-owner */
+  changeApplicationOwner: ({ application, ...body }: ChangeApplicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application-owner`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area */
   changeBusinessArea: ({ businessArea, ...body }: ChangeBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/change-business-area`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area-owner */
@@ -7592,6 +8259,8 @@ export const requests = {
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
   /** POST /api/policies */
   draftPolicy: (body: DraftPolicyInput): ChangeRequest<Created<PolicyId>> => ({ method: 'POST', path: `/api/policies`, body }),
+  /** POST /api/application-needs/{applicationNeed}/drop-application-need */
+  dropApplicationNeed: ({ applicationNeed, ...body }: DropApplicationNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/application-needs/${enc(applicationNeed)}/drop-application-need`, body }),
   /** POST /api/needs/{need}/drop-need */
   dropNeed: ({ need, ...body }: DropNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/drop-need`, body }),
   /** POST /api/business-areas */
@@ -7654,6 +8323,8 @@ export const requests = {
   policyDetails: ({ policy }: { readonly policy: PolicyId }): ReadRequest => ({ path: `/api/policies/${enc(policy)}`, subject: policy, stream: "Policy" }),
   /** POST /api/issues */
   raiseIssue: (body: RaiseIssueInput): ChangeRequest<Created<IssueId>> => ({ method: 'POST', path: `/api/issues`, body }),
+  /** POST /api/application-needs */
+  recordApplicationNeed: (body: RecordApplicationNeedInput): ChangeRequest<Created<ApplicationNeedId>> => ({ method: 'POST', path: `/api/application-needs`, body }),
   /** POST /api/clauses */
   recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
   /** POST /api/needs */
@@ -7670,6 +8341,8 @@ export const requests = {
   removeScopeInterface: ({ scope, ...body }: RemoveScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-scope-interface`, body }),
   /** POST /api/scopes/{scope}/remove-site-exclusion */
   removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
+  /** POST /api/applications/{application}/rename-application */
+  renameApplication: ({ application, ...body }: RenameApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/rename-application`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/rename-business-domain */
@@ -7698,6 +8371,8 @@ export const requests = {
   requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
   /** GET /api/requirements */
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
+  /** POST /api/applications/{application}/retire-application */
+  retireApplication: ({ application, ...body }: RetireApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/retire-application`, body }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/retire-business-domain */
@@ -7734,6 +8409,8 @@ export const requests = {
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
   setProcessDomains: ({ businessProcess, ...body }: SetProcessDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-domains`, body }),
+  /** POST /api/business-processes/{businessProcess}/set-process-protection */
+  setProcessProtection: ({ businessProcess, ...body }: SetProcessProtectionInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-protection`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
   setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
@@ -7787,6 +8464,13 @@ export const rules = {
   achieveObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addApplication: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "hosting": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addCommunication: {
     "owner": [{"rule":"Required","code":"Required"}],
     "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -7819,7 +8503,6 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "protection": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addSubSpace: {
@@ -7827,7 +8510,6 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "protection": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
@@ -7840,6 +8522,18 @@ export const rules = {
   approvePolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
+  },
+  changeApplication: {
+    "hosting": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeApplicationNeed: {
+    "importance": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeApplicationOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
   },
   changeBusinessArea: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -7964,7 +8658,6 @@ export const rules = {
   },
   changeSpace: {
     "type": [{"rule":"Required","code":"Required"}],
-    "protection": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSpaceOwner: {
@@ -7997,6 +8690,10 @@ export const rules = {
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "sites": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
   },
   defineSiteCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -8104,6 +8801,12 @@ export const rules = {
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  recordApplicationNeed: {
+    "process": [{"rule":"Required","code":"Required"}],
+    "application": [{"rule":"Required","code":"Required"}],
+    "importance": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   recordClause: {
     "regime": [{"rule":"Required","code":"Required"}],
     "code": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
@@ -8136,6 +8839,9 @@ export const rules = {
   },
   removeSiteExclusion: {
     "site": [{"rule":"Required","code":"Required"}],
+  },
+  renameApplication: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameBusinessArea: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -8193,6 +8899,12 @@ export const rules = {
   setProcessDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
+  setProcessProtection: {
+    "protection": [{"rule":"Required","code":"Required"}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
+  },
   setProcessRegimes: {
     "regimes": [{"rule":"Required","code":"Required"}],
   },
@@ -8224,6 +8936,7 @@ export const limits = {
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
   achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  addApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8231,6 +8944,10 @@ export const errors = {
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
+  applicationNeedDetails: ["ApplicationNeed.NotFound", "Auth.Forbidden"],
+  applicationNeeds: ["Auth.Forbidden", "Projection.Building"],
+  applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
@@ -8239,6 +8956,9 @@ export const errors = {
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  changeApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeApplicationNeed: ["ApplicationNeed.ApplicationNeedDropped", "ApplicationNeed.ApplicationNeedExists", "ApplicationNeed.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeApplicationOwner: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8285,6 +9005,7 @@ export const errors = {
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
+  dropApplicationNeed: ["ApplicationNeed.ApplicationNeedDropped", "ApplicationNeed.ApplicationNeedExists", "ApplicationNeed.NotFound", "ApplicationNeedState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
@@ -8316,6 +9037,7 @@ export const errors = {
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  recordApplicationNeed: ["Application.NotFound", "ApplicationNeed.ApplicationNeedExists", "ApplicationNeed.ApplicationNotInUse", "ApplicationNeed.NeedingProcessNotActive", "Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -8324,6 +9046,7 @@ export const errors = {
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  renameApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
@@ -8338,6 +9061,7 @@ export const errors = {
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairLeft", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "Person.NotFound", "Stream.VersionConflict"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
+  retireApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Application.StillNeeded", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -8356,6 +9080,7 @@ export const errors = {
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setProcessProtection: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -8388,6 +9113,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/achieve-objective */
       achieveObjective: (input: AchieveObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, AchieveObjectiveCode>> =>
         client.change(requests.achieveObjective(input), options) as Promise<Result<undefined, AchieveObjectiveCode>>,
+      /** POST /api/applications */
+      addApplication: (input: AddApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, AddApplicationCode>> =>
+        client.change<Created<ApplicationId>>(requests.addApplication(input), options) as Promise<Result<Created<ApplicationId>, AddApplicationCode>>,
       /** POST /api/communications */
       addCommunication: (input: AddCommunicationInput, options?: ChangeOptions): Promise<Result<Created<CommunicationId>, AddCommunicationCode>> =>
         client.change<Created<CommunicationId>>(requests.addCommunication(input), options) as Promise<Result<Created<CommunicationId>, AddCommunicationCode>>,
@@ -8415,6 +9143,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
+      /** POST /api/applications/{application}/change-application */
+      changeApplication: (input: ChangeApplicationInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationCode>> =>
+        client.change(requests.changeApplication(input), options) as Promise<Result<undefined, ChangeApplicationCode>>,
+      /** POST /api/application-needs/{applicationNeed}/change-application-need */
+      changeApplicationNeed: (input: ChangeApplicationNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationNeedCode>> =>
+        client.change(requests.changeApplicationNeed(input), options) as Promise<Result<undefined, ChangeApplicationNeedCode>>,
+      /** POST /api/applications/{application}/change-application-owner */
+      changeApplicationOwner: (input: ChangeApplicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationOwnerCode>> =>
+        client.change(requests.changeApplicationOwner(input), options) as Promise<Result<undefined, ChangeApplicationOwnerCode>>,
       /** POST /api/business-areas/{businessArea}/change-business-area */
       changeBusinessArea: (input: ChangeBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, ChangeBusinessAreaCode>> =>
         client.change(requests.changeBusinessArea(input), options) as Promise<Result<undefined, ChangeBusinessAreaCode>>,
@@ -8541,6 +9278,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies */
       draftPolicy: (input: DraftPolicyInput, options?: ChangeOptions): Promise<Result<Created<PolicyId>, DraftPolicyCode>> =>
         client.change<Created<PolicyId>>(requests.draftPolicy(input), options) as Promise<Result<Created<PolicyId>, DraftPolicyCode>>,
+      /** POST /api/application-needs/{applicationNeed}/drop-application-need */
+      dropApplicationNeed: (input: DropApplicationNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropApplicationNeedCode>> =>
+        client.change(requests.dropApplicationNeed(input), options) as Promise<Result<undefined, DropApplicationNeedCode>>,
       /** POST /api/needs/{need}/drop-need */
       dropNeed: (input: DropNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropNeedCode>> =>
         client.change(requests.dropNeed(input), options) as Promise<Result<undefined, DropNeedCode>>,
@@ -8583,6 +9323,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues */
       raiseIssue: (input: RaiseIssueInput, options?: ChangeOptions): Promise<Result<Created<IssueId>, RaiseIssueCode>> =>
         client.change<Created<IssueId>>(requests.raiseIssue(input), options) as Promise<Result<Created<IssueId>, RaiseIssueCode>>,
+      /** POST /api/application-needs */
+      recordApplicationNeed: (input: RecordApplicationNeedInput, options?: ChangeOptions): Promise<Result<Created<ApplicationNeedId>, RecordApplicationNeedCode>> =>
+        client.change<Created<ApplicationNeedId>>(requests.recordApplicationNeed(input), options) as Promise<Result<Created<ApplicationNeedId>, RecordApplicationNeedCode>>,
       /** POST /api/clauses */
       recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
         client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,
@@ -8601,6 +9344,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/remove-site-exclusion */
       removeSiteExclusion: (input: RemoveSiteExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveSiteExclusionCode>> =>
         client.change(requests.removeSiteExclusion(input), options) as Promise<Result<undefined, RemoveSiteExclusionCode>>,
+      /** POST /api/applications/{application}/rename-application */
+      renameApplication: (input: RenameApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RenameApplicationCode>> =>
+        client.change(requests.renameApplication(input), options) as Promise<Result<undefined, RenameApplicationCode>>,
       /** POST /api/business-areas/{businessArea}/rename-business-area */
       renameBusinessArea: (input: RenameBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessAreaCode>> =>
         client.change(requests.renameBusinessArea(input), options) as Promise<Result<undefined, RenameBusinessAreaCode>>,
@@ -8637,6 +9383,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/replan-management-review */
       replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
         client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
+      /** POST /api/applications/{application}/retire-application */
+      retireApplication: (input: RetireApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireApplicationCode>> =>
+        client.change(requests.retireApplication(input), options) as Promise<Result<undefined, RetireApplicationCode>>,
       /** POST /api/business-areas/{businessArea}/retire-business-area */
       retireBusinessArea: (input: RetireBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessAreaCode>> =>
         client.change(requests.retireBusinessArea(input), options) as Promise<Result<undefined, RetireBusinessAreaCode>>,
@@ -8685,6 +9434,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/set-process-domains */
       setProcessDomains: (input: SetProcessDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDomainsCode>> =>
         client.change(requests.setProcessDomains(input), options) as Promise<Result<undefined, SetProcessDomainsCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-protection */
+      setProcessProtection: (input: SetProcessProtectionInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessProtectionCode>> =>
+        client.change(requests.setProcessProtection(input), options) as Promise<Result<undefined, SetProcessProtectionCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-regimes */
       setProcessRegimes: (input: SetProcessRegimesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessRegimesCode>> =>
         client.change(requests.setProcessRegimes(input), options) as Promise<Result<undefined, SetProcessRegimesCode>>,
@@ -8714,6 +9466,26 @@ export function tarol(client: TarolClient) {
         client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
     },
     queries: {
+      /** GET /api/applications/{application} */
+      applicationDetails: (p: { readonly application: ApplicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationDetails, ApplicationDetailsCode>> => {
+        const r = requests.applicationDetails(p);
+        return client.read<ApplicationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ApplicationDetails, ApplicationDetailsCode>>;
+      },
+      /** GET /api/application-needs/{applicationNeed} */
+      applicationNeedDetails: (p: { readonly applicationNeed: ApplicationNeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationNeedDetails, ApplicationNeedDetailsCode>> => {
+        const r = requests.applicationNeedDetails(p);
+        return client.read<ApplicationNeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ApplicationNeedDetails, ApplicationNeedDetailsCode>>;
+      },
+      /** GET /api/application-needs */
+      applicationNeeds: (query?: ApplicationNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationNeedsRow>, ApplicationNeedsCode>> => {
+        const r = requests.applicationNeeds(query);
+        return client.read<Page<ApplicationNeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationNeedsRow>, ApplicationNeedsCode>>;
+      },
+      /** GET /api/applications */
+      applications: (query?: ApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationsRow>, ApplicationsCode>> => {
+        const r = requests.applications(query);
+        return client.read<Page<ApplicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationsRow>, ApplicationsCode>>;
+      },
       /** GET /api/business-areas/{businessArea} */
       businessAreaDetails: (p: { readonly businessArea: BusinessAreaId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessAreaDetails, BusinessAreaDetailsCode>> => {
         const r = requests.businessAreaDetails(p);

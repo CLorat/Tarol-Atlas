@@ -4,6 +4,6 @@ namespace Atlas;
 /// <summary>The searchable aggregates of Atlas: <c>AddSearch(s => s.AddAtlas())</c> and an index, served by <c>MapTarolSearch()</c>.</summary>
 public static class AtlasSearch
 {
-    /// <summary>Adds BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Policy, ManagementRole, Regime, Clause, Scope, Site, SiteCategory, SpaceType, Space, Objective, ManagementReview, Communication, Person, Team to global search. Raise <c>Version</c> when a searchable member changes.</summary>
-    public static SearchRegistry AddAtlas(this SearchRegistry search) => search.Add<BusinessDomain>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>().Add<Policy>().Add<ManagementRole>().Add<Regime>().Add<Clause>().Add<Scope>().Add<Site>().Add<SiteCategory>().Add<SpaceType>().Add<Space>().Add<Objective>().Add<ManagementReview>().Add<Communication>().Add<Person>().Add<Team>();
+    /// <summary>Adds Application, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Policy, ManagementRole, Regime, Clause, Scope, Site, SiteCategory, SpaceType, Space, Objective, ManagementReview, Communication, Person, Team to global search. Raise <c>Version</c> when a searchable member changes.</summary>
+    public static SearchRegistry AddAtlas(this SearchRegistry search) => search.Add<Application>().Add<BusinessDomain>().Add<BusinessArea>().Add<BusinessProcess>().Add<Issue>().Add<InterestedParty>().Add<Requirement>().Add<Policy>().Add<ManagementRole>().Add<Regime>().Add<Clause>().Add<Scope>().Add<Site>().Add<SiteCategory>().Add<SpaceType>().Add<Space>().Add<Objective>().Add<ManagementReview>().Add<Communication>().Add<Person>().Add<Team>();
 }

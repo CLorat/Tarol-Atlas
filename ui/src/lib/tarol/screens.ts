@@ -267,6 +267,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetProcessProtection",
+        request: "setProcessProtection",
+        label: "command.SetProcessProtection",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
         operation: "RetireProcess",
         request: "retireProcess",
         label: "command.RetireProcess",
@@ -401,22 +408,6 @@ export const screens = [
             query: {
               state: "Active"
             }
-          },
-          {
-            key: "restricted",
-            label: "tab.SpacesScreen.restricted",
-            query: {
-              protection: "Restricted",
-              state: "Active"
-            }
-          },
-          {
-            key: "high-security",
-            label: "tab.SpacesScreen.high-security",
-            query: {
-              protection: "HighSecurity",
-              state: "Active"
-            }
           }
         ]
       },
@@ -469,6 +460,160 @@ export const screens = [
         request: "retireSpace",
         label: "command.RetireSpace",
         aggregate: "Space",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "ApplicationsScreen",
+    context: "Atlas",
+    route: "/applications",
+    title: "screen.ApplicationsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Applications",
+        request: "applications",
+        aggregate: "Application",
+        route: "/applications",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.ApplicationsScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          },
+          {
+            key: "saas",
+            label: "tab.ApplicationsScreen.saas",
+            query: {
+              hosting: "Saas",
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ApplicationDetails",
+        request: "applicationDetails",
+        aggregate: "Application",
+        route: "/applications/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddApplication",
+        request: "addApplication",
+        label: "command.AddApplication",
+        aggregate: "Application",
+        kind: "create"
+      },
+      {
+        operation: "RenameApplication",
+        request: "renameApplication",
+        label: "command.RenameApplication",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "ChangeApplication",
+        request: "changeApplication",
+        label: "command.ChangeApplication",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "ChangeApplicationOwner",
+        request: "changeApplicationOwner",
+        label: "command.ChangeApplicationOwner",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "RetireApplication",
+        request: "retireApplication",
+        label: "command.RetireApplication",
+        aggregate: "Application",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "ApplicationNeedsScreen",
+    context: "Atlas",
+    route: "/application-needs",
+    title: "screen.ApplicationNeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ApplicationNeeds",
+        request: "applicationNeeds",
+        aggregate: "ApplicationNeed",
+        route: "/application-needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ApplicationNeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "needed",
+            label: "tab.ApplicationNeedsScreen.needed",
+            query: {
+              importance: "Needed",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ApplicationNeedDetails",
+        request: "applicationNeedDetails",
+        aggregate: "ApplicationNeed",
+        route: "/application-needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordApplicationNeed",
+        request: "recordApplicationNeed",
+        label: "command.RecordApplicationNeed",
+        aggregate: "ApplicationNeed",
+        kind: "create"
+      },
+      {
+        operation: "ChangeApplicationNeed",
+        request: "changeApplicationNeed",
+        label: "command.ChangeApplicationNeed",
+        aggregate: "ApplicationNeed",
+        kind: "change"
+      },
+      {
+        operation: "DropApplicationNeed",
+        request: "dropApplicationNeed",
+        label: "command.DropApplicationNeed",
+        aggregate: "ApplicationNeed",
         kind: "change"
       }
     ],
@@ -1809,6 +1954,76 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  applicationDetails: {
+    kind: "view",
+    aggregate: "Application",
+    title: "name",
+    references: {
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "applicationNeeds",
+        column: "application",
+        label: "related.ApplicationDetails.ApplicationNeeds"
+      }
+    ]
+  },
+  applicationNeedDetails: {
+    kind: "view",
+    aggregate: "ApplicationNeed",
+    references: {
+      application: "Application",
+      process: "BusinessProcess"
+    }
+  },
+  applicationNeeds: {
+    kind: "list",
+    aggregate: "ApplicationNeed",
+    columns: [
+      "process",
+      "processName",
+      "application",
+      "applicationName",
+      "importance",
+      "state",
+      "processProtection",
+      "processConfidentiality",
+      "processIntegrity",
+      "processAvailability"
+    ],
+    references: {
+      application: "Application",
+      process: "BusinessProcess"
+    },
+    copies: {
+      applicationName: "application",
+      processAvailability: "process",
+      processConfidentiality: "process",
+      processIntegrity: "process",
+      processName: "process",
+      processProtection: "process"
+    }
+  },
+  applications: {
+    kind: "list",
+    aggregate: "Application",
+    columns: [
+      "name",
+      "hosting",
+      "vendor",
+      "owner",
+      "ownerName",
+      "state",
+      "needs"
+    ],
+    references: {
+      owner: "Team"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   businessAreaDetails: {
     kind: "view",
     aggregate: "BusinessArea",
@@ -1911,6 +2126,11 @@ export const reads = {
         request: "needs",
         column: "process",
         label: "related.BusinessProcessDetails.Needs"
+      },
+      {
+        request: "applicationNeeds",
+        column: "process",
+        label: "related.BusinessProcessDetails.ApplicationNeeds"
       }
     ]
   },
@@ -1927,6 +2147,10 @@ export const reads = {
       "ownerName",
       "sites",
       "regimes",
+      "protection",
+      "confidentiality",
+      "integrity",
+      "availability",
       "state"
     ],
     references: {
@@ -2149,14 +2373,22 @@ export const reads = {
       "space",
       "spaceName",
       "importance",
-      "state"
+      "state",
+      "processProtection",
+      "processConfidentiality",
+      "processIntegrity",
+      "processAvailability"
     ],
     references: {
       process: "BusinessProcess",
       space: "Space"
     },
     copies: {
+      processAvailability: "process",
+      processConfidentiality: "process",
+      processIntegrity: "process",
       processName: "process",
+      processProtection: "process",
       spaceName: "space"
     }
   },
@@ -2516,10 +2748,10 @@ export const reads = {
       "parent",
       "type",
       "typeName",
-      "protection",
       "owner",
       "ownerName",
-      "state"
+      "state",
+      "needs"
     ],
     references: {
       owner: "Team",
@@ -2638,6 +2870,14 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
+  Application: {
+    list: "applications",
+    label: "name"
+  },
+  ApplicationNeed: {
+    list: "applicationNeeds",
+    label: "processName"
+  },
   BusinessArea: {
     list: "businessAreas",
     label: "name"
@@ -2729,6 +2969,9 @@ export const hints = {
   achieveObjective: {
     outcome: "multiline"
   },
+  addApplication: {
+    description: "multiline"
+  },
   addInterestedParty: {
     description: "multiline"
   },
@@ -2743,6 +2986,12 @@ export const hints = {
   },
   adoptRegime: {
     description: "multiline"
+  },
+  changeApplication: {
+    description: "multiline"
+  },
+  changeApplicationNeed: {
+    note: "multiline"
   },
   changeBusinessArea: {
     description: "multiline"
@@ -2848,6 +3097,9 @@ export const hints = {
   raiseIssue: {
     description: "multiline"
   },
+  recordApplicationNeed: {
+    note: "multiline"
+  },
   recordClause: {
     description: "multiline"
   },
@@ -2868,6 +3120,9 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addApplication: {
+    "Application.ApplicationNameTaken": "name"
+  },
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
   },
@@ -2910,6 +3165,9 @@ export const errorFields = {
   planManagementReview: {
     "ManagementReview.ReviewTitleTaken": "title"
   },
+  renameApplication: {
+    "Application.ApplicationNameTaken": "name"
+  },
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
   },
@@ -2944,6 +3202,7 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
+  application: "Application",
   business_area: "BusinessArea",
   business_domain: "BusinessDomain",
   business_process: "BusinessProcess",

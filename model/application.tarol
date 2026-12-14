@@ -1,0 +1,179 @@
+context Atlas
+
+/// An application's name as people know it: `TMS`, `WMS`, `Microsoft 365`.
+value ApplicationName: String (length 1..150) en "Name" de "Name"
+/// Who makes or sells it: `SAP`, `Microsoft`, `in-house`.
+value Vendor: String (length 1..150) en "Vendor" de "Hersteller"
+
+/// How an application runs (D-21): bought as a service, hosted by a provider for us, run on our own servers, or installed
+/// on devices (scanners, laptops, on-board units).
+enum HostingKind:
+  Saas en "Software as a service" de "Software as a Service",
+  ProviderHosted en "Hosted by a provider" de "Beim Dienstleister betrieben",
+  OnPremises en "On premises" de "Im eigenen Haus",
+  OnDevices en "On devices" de "Auf Geräten"
+
+/// An application the business works with (D-21, plan step 7): the transport management system, the warehouse management
+/// system, the e-mail. It is an asset like a space: a team answers for it, processes record that they need it, and it earns
+/// the highest protection level and needs of those processes. IT is one supplier of applications among others.
+aggregate Application {
+  name: ApplicationName
+  hosting: HostingKind en "Runs as" de "Betrieb"
+  vendor: Vendor?
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises ApplicationNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: ApplicationName
+    hosting: HostingKind
+    vendor: Vendor?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: ApplicationName }
+  event Changed en "Changed" de "Geändert" { hosting: HostingKind  vendor: Vendor?  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises ApplicationRetired
+  error ApplicationNameTaken conflict en "Another application has this name." de "Eine andere Anwendung hat diesen Namen."
+  error ApplicationRetired conflict en "The application is no longer used; it can't be changed." de "Die Anwendung wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error ApplicationOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error StillNeeded conflict en "A process still needs the application; drop those needs first." de "Ein Prozess benötigt die Anwendung noch; bitte diese Bedarfe zuerst entfallen lassen."
+}
+
+command AddApplication creates Application {
+  label en "Add an application" de "Anwendung anlegen"
+  name: ApplicationName
+  hosting: HostingKind en "Runs as" de "Betrieb"
+  vendor: Vendor?
+  owner: Team
+  description: Description?
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
+  emits Added from input
+}
+
+command RenameApplication on Application {
+  label en "Rename" de "Umbenennen"
+  name: ApplicationName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// How it runs, who makes it, what it is for.
+command ChangeApplication on Application {
+  label en "Change" de "Ändern"
+  hosting: HostingKind en "Runs as" de "Betrieb"
+  vendor: Vendor?
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeApplicationOwner on Application {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used, once no process needs it.
+command RetireApplication on Application {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  guard notNeeded: not any(ApplicationNeeds where application == this and state != Dropped) raises StillNeeded
+  emits Retired { }
+}
+
+view ApplicationDetails of Application {
+  shows all
+  title name
+  related ApplicationNeeds by application en "Needed by" de "Benötigt von"
+}
+
+/// Every application with how it runs, its owner and the number of processes that need it.
+list Applications of Application version 1 {
+  columns name sort default, hosting, vendor, owner, owner.name, state,
+    count ApplicationNeeds by application where state == Active as needs en "Needed by" de "Benötigt von"
+  filter hosting, owner, state
+  picker
+}
+
+/// An application a process needs (D-21): `Line haul` needs the TMS, needed or only helpful, with a note on what for. Like
+/// a space's need, its own class, so that a process names an application once.
+aggregate ApplicationNeed {
+  process: BusinessProcess
+  application: Application
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Dropped en "No longer needed" de "Nicht mehr benötigt"
+
+  unique (process, application) raises ApplicationNeedExists released in Dropped
+
+  event Recorded en "Recorded" de "Erfasst" {
+    process: BusinessProcess
+    application: Application
+    importance: NeedImportance
+    note: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" { importance: NeedImportance  note: Description? }
+  event Dropped en "Dropped" de "Entfallen" { -> Dropped }
+
+  frozen in Dropped raises ApplicationNeedDropped
+  error ApplicationNeedExists conflict en "The process already needs this application." de "Der Prozess benötigt diese Anwendung schon."
+  error ApplicationNeedDropped conflict en "The need is dropped; record it again instead." de "Der Bedarf ist entfallen; bitte neu erfassen."
+  error NeedingProcessNotActive conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+  error ApplicationNotInUse conflict en "That application is no longer used; choose one in use." de "Diese Anwendung wird nicht mehr verwendet; bitte eine verwendete wählen."
+}
+
+command RecordApplicationNeed creates ApplicationNeed {
+  label en "Record an application need" de "Anwendungsbedarf erfassen"
+  process: BusinessProcess
+  application: Application
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  reads BusinessProcess at input.process
+  reads Application at input.application
+  guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises NeedingProcessNotActive
+  guard inUse: Application.state == Application.InUse raises ApplicationNotInUse
+  emits Recorded from input
+}
+
+command ChangeApplicationNeed on ApplicationNeed {
+  label en "Change" de "Ändern"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  emits Changed from input
+}
+
+command DropApplicationNeed on ApplicationNeed {
+  label en "Drop" de "Entfallen lassen"
+  transitions Active -> Dropped
+  emits Dropped { }
+}
+
+view ApplicationNeedDetails of ApplicationNeed {
+  shows all
+}
+
+/// Every application need, with the process's protection needs, which the application earns (D-21).
+list ApplicationNeeds of ApplicationNeed version 1 {
+  columns process sort default, process.name, application, application.name, importance, state,
+    process.protection, process.confidentiality, process.integrity, process.availability
+  filter process, application, importance, state
+}

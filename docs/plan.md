@@ -18,7 +18,7 @@ PR usable on its own. **It waits for the parent's go**, and for the owner's answ
 | # | What | Usable result | Questions |
 |---|---|---|---|
 | 6 | **Processes, the rest**: sub-processes (two levels), processes in scopes (a scope may narrow an area to some processes) | the scope statement names processes, not only areas | Q-12, Q-25 |
-| 7 | **Applications and needs**: Need (process → space, needed or helpful) is done with spaces (D-20); next, Application (name, owner, C/I/A, lifecycle) as a second asset the same Need points to, operational roles with head counts (a role kind) | "what does Line haul need, and who owns each piece?" | Q-1, Q-2, Q-5, Q-8 … Q-10, Q-21 |
+| 7 | **Applications and needs**: spaces and their needs (D-20), applications and their needs with protection needs set on the process and earned by the assets (D-21) are done; next, operational roles with head counts (a role kind), devices and vehicles as further asset classes | "what does Line haul need, and who owns each piece?" | Q-1, Q-2, Q-5, Q-8 … Q-10, Q-21 |
 | 8 | **Rooms** at sites (done as spaces, D-20) | the server room, the cold store as needed assets | — |
 | 9 | **Physical assets and devices**, fleets by default, fitted in | "the telematics boxes in the trailers" | Q-3 |
 | 10 | **What stops**: the impact of an outage over needs | "telematics down → Line haul impaired" | — |

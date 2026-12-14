@@ -14,6 +14,7 @@
     import Due from './lib/Due.svelte';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
+    import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import { app, search } from './lib/tarol/screens';
@@ -59,6 +60,16 @@
 {#snippet overviewPage()}<Overview />{/snippet}
 {#snippet landscapePage()}<Landscape />{/snippet}
 {#snippet duePage()}<Due />{/snippet}
+{#snippet protectionPage()}<ProtectionNeeds />{/snippet}
+{#snippet assetsNav()}
+    <li>
+        <a href="#/protection-needs" aria-current={current === '#/protection-needs' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="protection" /></span><span class="t-nav-label">
+                {t('protection.title')}
+            </span>
+        </a>
+    </li>
+{/snippet}
 {#snippet policiesIcon()}<NavIcon name="PoliciesScreen" />{/snippet}
 {#snippet rolesIcon()}<NavIcon name="RolesScreen" />{/snippet}
 {#snippet objectivesIcon()}<NavIcon name="ObjectivesScreen" />{/snippet}
@@ -90,6 +101,8 @@
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
 {#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
+{#snippet applicationsIcon()}<NavIcon name="ApplicationsScreen" />{/snippet}
+{#snippet applicationNeedsIcon()}<NavIcon name="ApplicationNeedsScreen" />{/snippet}
 {#snippet categoriesIcon()}<NavIcon name="SiteCategoriesScreen" />{/snippet}
 {#snippet spaceTypesIcon()}<NavIcon name="SpaceTypesScreen" />{/snippet}
 
@@ -107,10 +120,11 @@
         '/overview': overviewPage,
         '/landscape': landscapePage,
         '/due': duePage,
+        '/protection-needs': protectionPage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}
-    navGroups={{ Context: contextNav }}
+    navGroups={{ Context: contextNav, Assets: assetsNav }}
     icons={{
         BusinessDomainsScreen: domainsIcon,
         BusinessAreasScreen: areasIcon,
@@ -128,6 +142,8 @@
         CommunicationScreen: communicationIcon,
         SpacesScreen: spacesIcon,
         NeedsScreen: needsIcon,
+        ApplicationsScreen: applicationsIcon,
+        ApplicationNeedsScreen: applicationNeedsIcon,
         SiteCategoriesScreen: categoriesIcon,
         SpaceTypesScreen: spaceTypesIcon,
         OrganisationScreen: organisationIcon,

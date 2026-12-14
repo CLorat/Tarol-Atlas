@@ -2,11 +2,32 @@
 namespace Atlas;
 
 /// <summary>
+/// How an application runs (D-21): bought as a service, hosted by a provider for us, run on our own servers, or installed
+/// on devices (scanners, laptops, on-board units).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<HostingKind>))]
+public enum HostingKind { Saas, ProviderHosted, OnPremises, OnDevices }
+
+/// <summary>
 /// What a process does for the business (D-19, after the DQS whitepaper's map): it creates the value the customer pays
 /// for, it steers, or it provides what the others need. Chosen per process: a domain has processes of every kind.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ProcessKind>))]
 public enum ProcessKind { ValueCreating, Management, Supporting }
+
+/// <summary>
+/// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
+/// it needs follows from this. A space or application earns the highest level of the processes that need it.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
+public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
+
+/// <summary>
+/// A protection need for confidentiality, integrity or availability (D-21), on the usual three-step scale: what harm a
+/// breach would do to the process. An asset earns the highest need of the processes that need it.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
+public enum ProtectionNeed { Normal, High, VeryHigh }
 
 /// <summary>Whether an issue comes from inside the organisation or from its surroundings (ISO/IEC 27001 4.1).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<IssueKind>))]
@@ -33,10 +54,6 @@ public enum RegimeKind { Standard, Law, Guideline, Scheme }
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<InterfaceKind>))]
 public enum InterfaceKind { Interface, Dependency }
-
-/// <summary>How sensitive a space is (D-20): who may enter is decided by this, not by what the space is.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
-public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 
 /// <summary>How much a process depends on what it needs (ADR-007 Q-8).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<NeedImportance>))]

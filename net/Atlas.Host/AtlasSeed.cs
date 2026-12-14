@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces and what the processes need, and
+/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the applications and what the processes need of them, and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -157,7 +157,8 @@ public static class AtlasSeed
                 V(ProcessName.Create(name)), Enum.Parse<ProcessKind>(x.GetProperty("kind").GetString()!),
                 Strings(x, "domains", v => DomainOf(v, name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
                 Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
-                Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name))), name);
+                Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name)),
+                Enum.Parse<ProtectionLevel>(x.GetProperty("protection").GetString()!), Need(x, "confidentiality"), Need(x, "integrity"), Need(x, "availability")), name);
         }
 
         Id<BusinessProcess> ProcessOf(string name, string where)
@@ -175,18 +176,36 @@ public static class AtlasSeed
             var where = $"{site}/{name}";
             var typeName = x.GetProperty("type").GetString()!;
             var type = spaceTypes.TryGetValue(typeName, out var t) ? t : throw new InvalidOperationException($"{where}: unknown space type {typeName}");
-            var protection = Enum.Parse<ProtectionLevel>(x.GetProperty("protection").GetString()!);
             var owner = TeamOf(x.GetProperty("owner").GetString()!, where);
             var description = Text(x, "description", v => V(Description.Create(v)));
             spaces[where] = Text(x, "parent", v => v) is { IsSome: true } parent
-                ? (Id<Space>)await Create(new AddSubSpace(SpaceOf(site, parent.GetValueOrThrow(), where), owner, type, V(SpaceName.Create(name)), protection, description), where)
-                : (Id<Space>)await Create(new AddSpace(SiteOf(site, where), owner, type, V(SpaceName.Create(name)), protection, description), where);
+                ? (Id<Space>)await Create(new AddSubSpace(SpaceOf(site, parent.GetValueOrThrow(), where), owner, type, V(SpaceName.Create(name)), description), where)
+                : (Id<Space>)await Create(new AddSpace(SiteOf(site, where), owner, type, V(SpaceName.Create(name)), description), where);
         }
         foreach (var x in Items(root, "needs"))
         {
             var process = x.GetProperty("process").GetString()!;
             var where = $"{process} needs {x.GetProperty("site").GetString()}/{x.GetProperty("space").GetString()}";
             await Create(new RecordNeed(ProcessOf(process, where), SpaceOf(x.GetProperty("site").GetString()!, x.GetProperty("space").GetString()!, where),
+                Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
+        }
+
+        // the applications and what each process needs of them (D-21)
+        var applications = new Dictionary<string, Id<Application>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "applications"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            applications[name] = (Id<Application>)await Create(new AddApplication(TeamOf(x.GetProperty("owner").GetString()!, name), V(ApplicationName.Create(name)),
+                Enum.Parse<HostingKind>(x.GetProperty("hosting").GetString()!), Text(x, "vendor", v => V(Vendor.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        foreach (var x in Items(root, "application-needs"))
+        {
+            var process = x.GetProperty("process").GetString()!;
+            var application = x.GetProperty("application").GetString()!;
+            var where = $"{process} needs {application}";
+            await Create(new RecordApplicationNeed(ProcessOf(process, where),
+                applications.TryGetValue(application, out var a) ? a : throw new InvalidOperationException($"{where}: unknown application {application}"),
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
@@ -311,6 +330,10 @@ public static class AtlasSeed
         => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
             ? DateOnly.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture)
             : null;
+
+    // a protection need of a process (D-21): Normal, High or VeryHigh
+    private static ProtectionNeed Need(JsonElement e, string name)
+        => Enum.Parse<ProtectionNeed>(e.GetProperty(name).GetString()!);
 
     // a list of strings, each made into a value; missing: empty
     private static T[] Strings<T>(JsonElement e, string name, Func<string, T> make)

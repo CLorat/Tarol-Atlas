@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// What a process needs (D-20, ADR-007 Q-8): for now a space, `Storage and cold chain` needs `Cold store 1`; applications,
-/// devices and vehicles follow as their own classes. Needed or only helpful, with a note on what for.
+/// A space a process needs (D-20, ADR-007 Q-8): `Storage and cold chain` needs `Cold store 1`, needed or only helpful, with a
+/// note on what for. Each asset class has its own need (D-21: applications have `ApplicationNeed`).
 /// </summary>
 [Unique(nameof(Process), nameof(Space), Error = NeedErrors.NeedExists, ReleasedIn = [nameof(NeedState.Dropped)])]
 public partial class Need : AggregateRoot<Need>

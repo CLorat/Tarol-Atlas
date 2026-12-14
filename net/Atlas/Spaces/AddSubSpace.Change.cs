@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>A space inside an active space, at its site: `Cold store 1` in `Hall B`.</summary>
 [Endpoint("POST /api/spaces/inside")]
-public sealed partial record AddSubSpace([Read] Id<Space> Parent, [Read] Id<Team> Owner, Id<SpaceType> Type, SpaceName Name, ProtectionLevel Protection, Option<Description> Description) : ICreation<Space>, IValidatable
+public sealed partial record AddSubSpace([Read] Id<Space> Parent, [Read] Id<Team> Owner, Id<SpaceType> Type, SpaceName Name, Option<Description> Description) : ICreation<Space>, IValidatable
 {
-    public Result<Space> Execute(ChangeContext context) => Space.AddSubSpace(Parent, Type, Name, Protection, Owner, Description, context.Read<Space>(), context.Read<Team>(), context.Now);
+    public Result<Space> Execute(ChangeContext context) => Space.AddSubSpace(Parent, Type, Name, Owner, Description, context.Read<Space>(), context.Read<Team>(), context.Now);
 }

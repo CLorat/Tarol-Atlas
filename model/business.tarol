@@ -21,6 +21,21 @@ enum ProcessKind:
   Management en "Management" de "Management",
   Supporting en "Supporting" de "Unterstützend"
 
+/// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
+/// it needs follows from this. A space or application earns the highest level of the processes that need it.
+enum ProtectionLevel:
+  Public en "Public" de "Öffentlich",
+  Internal en "Internal" de "Intern",
+  Restricted en "Restricted" de "Eingeschränkt",
+  HighSecurity en "High security" de "Hochsicherheit"
+
+/// A protection need for confidentiality, integrity or availability (D-21), on the usual three-step scale: what harm a
+/// breach would do to the process. An asset earns the highest need of the processes that need it.
+enum ProtectionNeed:
+  Normal en "Normal" de "Normal",
+  High en "High" de "Hoch",
+  VeryHigh en "Very high" de "Sehr hoch"
+
 /// A business domain (D-19): a pillar of the business, `Warehousing` or `Transport`, described once. Every team supports one
 /// directly or indirectly, so it has no owner team. The value-creating processes are grouped by domain in the landscape.
 aggregate BusinessDomain {
@@ -221,6 +236,10 @@ aggregate BusinessProcess {
   boundary: ProcessBoundary?
   sites: List<Site>
   regimes: List<Regime> en "Falls under" de "Unterliegt"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
 
   searchable title name
 
@@ -228,7 +247,7 @@ aggregate BusinessProcess {
     Active initial en "Active" de "Aktiv",
     Retired en "Retired" de "Aufgegeben"
 
-  event Defined version 3 en "Defined" de "Beschrieben" {
+  event Defined version 4 en "Defined" de "Beschrieben" {
     area: BusinessArea
     owner: Team
     name: ProcessName
@@ -240,7 +259,11 @@ aggregate BusinessProcess {
     boundary: ProcessBoundary?
     sites: List<Site>
     regimes: List<Regime>
-    upcast from 2 { kind <- "ValueCreating"  domains <- [] }
+    protection: ProtectionLevel
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+    upcast from 3 { protection <- "Internal"  confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ProcessName }
@@ -254,6 +277,12 @@ aggregate BusinessProcess {
   }
   event SitesSet en "Sites set" de "Standorte gesetzt" { sites: List<Site> }
   event RegimesSet en "Regimes set" de "Regelwerke gesetzt" { regimes: List<Regime> }
+  event ProtectionSet en "Protection set" de "Schutzbedarf festgelegt" {
+    protection: ProtectionLevel
+    confidentiality: ProtectionNeed
+    integrity: ProtectionNeed
+    availability: ProtectionNeed
+  }
   event Moved en "Moved" de "Verschoben" { area: BusinessArea }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -280,6 +309,10 @@ command DefineProcess creates BusinessProcess {
   boundary: ProcessBoundary?
   sites: List<Site>
   regimes: List<Regime>
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
   reads BusinessArea at input.area
   reads Team at input.owner
   guard activeArea: BusinessArea.state == BusinessArea.Active raises AreaNotActive
@@ -335,6 +368,17 @@ command SetProcessRegimes on BusinessProcess {
   emits RegimesSet from input
 }
 
+/// How sensitive it is and what harm a breach of confidentiality, integrity or availability would do (D-21). The spaces
+/// and applications it needs earn the highest of these.
+command SetProcessProtection on BusinessProcess {
+  label en "Set protection needs" de "Schutzbedarf festlegen"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed en "Integrity" de "Integrität"
+  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
+  emits ProtectionSet from input
+}
+
 /// Into another active business area.
 command MoveProcess on BusinessProcess {
   label en "Move to another area" de "In anderen Bereich verschieben"
@@ -363,12 +407,15 @@ command RetireProcess on BusinessProcess {
 view BusinessProcessDetails of BusinessProcess {
   shows all
   title name
-  related Needs by process en "Needs" de "Bedarfe"
+  related Needs by process en "Spaces it needs" de "Benötigte Räume"
+  related ApplicationNeeds by process en "Applications it needs" de "Benötigte Anwendungen"
 }
 
-/// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
-list BusinessProcesses of BusinessProcess version 3 {
-  columns name sort default, kind, domains, area, area.name, owner, owner.name, sites, regimes, state
-  filter kind, domains, area, owner, sites, regimes, state
+/// Every process with its kind, the domains it supports, its business area, owner, sites, the regimes it falls under and
+/// its protection needs.
+list BusinessProcesses of BusinessProcess version 4 {
+  columns name sort default, kind, domains, area, area.name, owner, owner.name, sites, regimes,
+    protection, confidentiality, integrity, availability, state
+  filter kind, domains, area, owner, sites, regimes, protection, state
   picker
 }

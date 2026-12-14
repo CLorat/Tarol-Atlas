@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// D-20 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 needs of the processes. The tests run in order on one server.
+// D-20 and D-21 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
+// stores and a high-value cage inside), 19 + 3 space needs, 10 applications and 23 application needs. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -25,21 +25,56 @@ test('a site is divided into spaces, and a space into further spaces', async ({ 
     await expect(inside).toContainText('High-value cage');
 });
 
-test('sensitive spaces are found by their protection level, not by their type', async ({ page }) => {
-    await page.goto('/#/spaces');
-    await page.getByRole('tab', { name: 'High security' }).click();
-    await expect(rows(page)).toHaveCount(2);
-    await expect(row(page, 'Server room')).toContainText('Server room');
-    await page.getByRole('tab', { name: 'Restricted' }).click();
-    await expect(row(page, 'HR offices')).toContainText('Office area');
-    await expect(row(page, 'Management floor')).toContainText('Office area');
+test('a space earns the protection needs of the processes that need it, and of the spaces inside it', async ({ page }) => {
+    await page.goto('/#/protection-needs');
+    const spaces = page.locator('section', { has: page.getByRole('heading', { name: 'Spaces', level: 2 }) });
+    const line = (name: string) =>
+        spaces.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
+    await expect(line('HR offices')).toContainText('Restricted');
+    await expect(line('HR offices')).toContainText('Hiring and qualification');
+    await expect(line('Server room')).toContainText('High security');
+    // the hall earns from the high-value cage inside it
+    await expect(line('Hall B')).toContainText('High security');
+    await expect(line('Hall B')).toContainText('through Cold store 1, Cold store 2, High-value cage');
+});
+
+test('an application earns the highest needs of the processes that need it', async ({ page }) => {
+    await page.goto('/#/protection-needs');
+    const applications = page.locator('section', {
+        has: page.getByRole('heading', { name: 'Applications', level: 2 }),
+    });
+    const tms = applications.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'TMS', exact: true }) });
+    // Dispatch brings confidentiality High, Line haul and Dispatch availability Very high, Dangerous goods integrity Very high
+    await expect(tms.locator('td')).toHaveText([
+        'TMS',
+        'Software as a service',
+        'Restricted',
+        'High',
+        'Very high',
+        'Very high',
+        /Line haul/,
+    ]);
+    await page.goto('/#/applications');
+    await expect(row(page, 'TMS')).toContainText('4');
+});
+
+test('an application a process needs is not retired', async ({ page }) => {
+    await page.goto('/#/applications');
+    await row(page, 'ERP').getByRole('link', { name: 'ERP', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Needed by' })).toContainText('Carrier procurement');
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Retire' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Retire' });
+    await dialog.getByRole('button', { name: 'Retire' }).click();
+    await expect(dialog).toContainText('still needs the application');
 });
 
 test('a process shows the spaces it needs, and a space the processes that need it', async ({ page }) => {
     await page.goto('/#/processes');
     await page.getByRole('link', { name: 'Storage and cold chain', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Storage and cold chain', level: 1 })).toBeVisible();
-    const needs = page.getByRole('region', { name: 'Needs' });
+    const needs = page.getByRole('region', { name: 'Spaces it needs' });
     await expect(needs).toContainText('Cold store 1');
     await expect(needs).toContainText('High-value cage');
     await page.goto('/#/spaces');
