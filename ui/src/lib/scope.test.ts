@@ -59,6 +59,10 @@ const process = (
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
+    protection: 'Internal',
+    confidentiality: 'Normal',
+    integrity: 'Normal',
+    availability: 'Normal',
 });
 const requirement = (
     title: string,

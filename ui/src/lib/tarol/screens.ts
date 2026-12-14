@@ -267,6 +267,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetProcessProtection",
+        request: "setProcessProtection",
+        label: "command.SetProcessProtection",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
         operation: "RetireProcess",
         request: "retireProcess",
         label: "command.RetireProcess",
@@ -401,22 +408,6 @@ export const screens = [
             query: {
               state: "Active"
             }
-          },
-          {
-            key: "restricted",
-            label: "tab.SpacesScreen.restricted",
-            query: {
-              protection: "Restricted",
-              state: "Active"
-            }
-          },
-          {
-            key: "high-security",
-            label: "tab.SpacesScreen.high-security",
-            query: {
-              protection: "HighSecurity",
-              state: "Active"
-            }
           }
         ]
       },
@@ -469,6 +460,152 @@ export const screens = [
         request: "retireSpace",
         label: "command.RetireSpace",
         aggregate: "Space",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "TechnicalSystemsScreen",
+    context: "Atlas",
+    route: "/technical-systems",
+    title: "screen.TechnicalSystemsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "TechnicalSystems",
+        request: "technicalSystems",
+        aggregate: "TechnicalSystem",
+        route: "/technical-systems",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.TechnicalSystemsScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "TechnicalSystemDetails",
+        request: "technicalSystemDetails",
+        aggregate: "TechnicalSystem",
+        route: "/technical-systems/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddTechnicalSystem",
+        request: "addTechnicalSystem",
+        label: "command.AddTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "create"
+      },
+      {
+        operation: "RenameTechnicalSystem",
+        request: "renameTechnicalSystem",
+        label: "command.RenameTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "ChangeTechnicalSystem",
+        request: "changeTechnicalSystem",
+        label: "command.ChangeTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "ChangeTechnicalSystemOwner",
+        request: "changeTechnicalSystemOwner",
+        label: "command.ChangeTechnicalSystemOwner",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "RetireTechnicalSystem",
+        request: "retireTechnicalSystem",
+        label: "command.RetireTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "SystemNeedsScreen",
+    context: "Atlas",
+    route: "/system-needs",
+    title: "screen.SystemNeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SystemNeeds",
+        request: "systemNeeds",
+        aggregate: "SystemNeed",
+        route: "/system-needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SystemNeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "needed",
+            label: "tab.SystemNeedsScreen.needed",
+            query: {
+              importance: "Needed",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SystemNeedDetails",
+        request: "systemNeedDetails",
+        aggregate: "SystemNeed",
+        route: "/system-needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordSystemNeed",
+        request: "recordSystemNeed",
+        label: "command.RecordSystemNeed",
+        aggregate: "SystemNeed",
+        kind: "create"
+      },
+      {
+        operation: "ChangeSystemNeed",
+        request: "changeSystemNeed",
+        label: "command.ChangeSystemNeed",
+        aggregate: "SystemNeed",
+        kind: "change"
+      },
+      {
+        operation: "DropSystemNeed",
+        request: "dropSystemNeed",
+        label: "command.DropSystemNeed",
+        aggregate: "SystemNeed",
         kind: "change"
       }
     ],
@@ -1787,6 +1924,75 @@ export const screens = [
       hidden: false,
       group: "Configuration"
     }
+  },
+  {
+    name: "SystemTypesScreen",
+    context: "Atlas",
+    route: "/system-types",
+    title: "screen.SystemTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SystemTypes",
+        request: "systemTypes",
+        aggregate: "SystemType",
+        route: "/system-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SystemTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SystemTypeDetails",
+        request: "systemTypeDetails",
+        aggregate: "SystemType",
+        route: "/system-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineSystemType",
+        request: "defineSystemType",
+        label: "command.DefineSystemType",
+        aggregate: "SystemType",
+        kind: "create"
+      },
+      {
+        operation: "RenameSystemType",
+        request: "renameSystemType",
+        label: "command.RenameSystemType",
+        aggregate: "SystemType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeSystemType",
+        request: "describeSystemType",
+        label: "command.DescribeSystemType",
+        aggregate: "SystemType",
+        kind: "change"
+      },
+      {
+        operation: "RetireSystemType",
+        request: "retireSystemType",
+        label: "command.RetireSystemType",
+        aggregate: "SystemType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    }
   }
 ] as const;
 
@@ -1911,6 +2117,11 @@ export const reads = {
         request: "needs",
         column: "process",
         label: "related.BusinessProcessDetails.Needs"
+      },
+      {
+        request: "systemNeeds",
+        column: "process",
+        label: "related.BusinessProcessDetails.SystemNeeds"
       }
     ]
   },
@@ -1927,6 +2138,10 @@ export const reads = {
       "ownerName",
       "sites",
       "regimes",
+      "protection",
+      "confidentiality",
+      "integrity",
+      "availability",
       "state"
     ],
     references: {
@@ -2149,14 +2364,22 @@ export const reads = {
       "space",
       "spaceName",
       "importance",
-      "state"
+      "state",
+      "processProtection",
+      "processConfidentiality",
+      "processIntegrity",
+      "processAvailability"
     ],
     references: {
       process: "BusinessProcess",
       space: "Space"
     },
     copies: {
+      processAvailability: "process",
+      processConfidentiality: "process",
+      processIntegrity: "process",
       processName: "process",
+      processProtection: "process",
       spaceName: "space"
     }
   },
@@ -2516,10 +2739,10 @@ export const reads = {
       "parent",
       "type",
       "typeName",
-      "protection",
       "owner",
       "ownerName",
-      "state"
+      "state",
+      "needs"
     ],
     references: {
       owner: "Team",
@@ -2552,6 +2775,63 @@ export const reads = {
       "name",
       "state",
       "spaces"
+    ]
+  },
+  systemNeedDetails: {
+    kind: "view",
+    aggregate: "SystemNeed",
+    references: {
+      process: "BusinessProcess",
+      technicalSystem: "TechnicalSystem"
+    }
+  },
+  systemNeeds: {
+    kind: "list",
+    aggregate: "SystemNeed",
+    columns: [
+      "process",
+      "processName",
+      "technicalSystem",
+      "technicalSystemName",
+      "importance",
+      "state",
+      "processProtection",
+      "processConfidentiality",
+      "processIntegrity",
+      "processAvailability"
+    ],
+    references: {
+      process: "BusinessProcess",
+      technicalSystem: "TechnicalSystem"
+    },
+    copies: {
+      processAvailability: "process",
+      processConfidentiality: "process",
+      processIntegrity: "process",
+      processName: "process",
+      processProtection: "process",
+      technicalSystemName: "technicalSystem"
+    }
+  },
+  systemTypeDetails: {
+    kind: "view",
+    aggregate: "SystemType",
+    title: "name",
+    related: [
+      {
+        request: "technicalSystems",
+        column: "type",
+        label: "related.SystemTypeDetails.TechnicalSystems"
+      }
+    ]
+  },
+  systemTypes: {
+    kind: "list",
+    aggregate: "SystemType",
+    columns: [
+      "name",
+      "state",
+      "systems"
     ]
   },
   teamDetails: {
@@ -2632,6 +2912,44 @@ export const reads = {
     },
     copies: {
       leadName: "lead"
+    }
+  },
+  technicalSystemDetails: {
+    kind: "view",
+    aggregate: "TechnicalSystem",
+    title: "name",
+    references: {
+      owner: "Team",
+      type: "SystemType"
+    },
+    related: [
+      {
+        request: "systemNeeds",
+        column: "technicalSystem",
+        label: "related.TechnicalSystemDetails.SystemNeeds"
+      }
+    ]
+  },
+  technicalSystems: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "type",
+      "typeName",
+      "vendor",
+      "owner",
+      "ownerName",
+      "state",
+      "needs"
+    ],
+    references: {
+      owner: "Team",
+      type: "SystemType"
+    },
+    copies: {
+      ownerName: "owner",
+      typeName: "type"
     }
   }
 } as const;
@@ -2718,8 +3036,20 @@ export const pickers = {
     list: "spaceTypes",
     label: "name"
   },
+  SystemNeed: {
+    list: "systemNeeds",
+    label: "processName"
+  },
+  SystemType: {
+    list: "systemTypes",
+    label: "name"
+  },
   Team: {
     list: "teams",
+    label: "name"
+  },
+  TechnicalSystem: {
+    list: "technicalSystems",
     label: "name"
   }
 } as const;
@@ -2739,6 +3069,9 @@ export const hints = {
     description: "multiline"
   },
   addSubSpace: {
+    description: "multiline"
+  },
+  addTechnicalSystem: {
     description: "multiline"
   },
   adoptRegime: {
@@ -2785,9 +3118,15 @@ export const hints = {
   changeSpace: {
     description: "multiline"
   },
+  changeSystemNeed: {
+    note: "multiline"
+  },
   changeTeam: {
     description: "multiline",
     onCall: "multiline"
+  },
+  changeTechnicalSystem: {
+    description: "multiline"
   },
   defineBusinessDomain: {
     description: "multiline"
@@ -2801,6 +3140,9 @@ export const hints = {
     description: "multiline"
   },
   defineSpaceType: {
+    description: "multiline"
+  },
+  defineSystemType: {
     description: "multiline"
   },
   describeBusinessDomain: {
@@ -2818,6 +3160,9 @@ export const hints = {
     description: "multiline"
   },
   describeSpaceType: {
+    description: "multiline"
+  },
+  describeSystemType: {
     description: "multiline"
   },
   draftPolicy: {
@@ -2857,6 +3202,9 @@ export const hints = {
   recordRequirement: {
     description: "multiline"
   },
+  recordSystemNeed: {
+    note: "multiline"
+  },
   setObjective: {
     description: "multiline",
     plan: "multiline"
@@ -2870,6 +3218,9 @@ export const hints = {
 export const errorFields = {
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  addTechnicalSystem: {
+    "TechnicalSystem.SystemNameTaken": "name"
   },
   adoptRegime: {
     "Regime.RegimeNameTaken": "name"
@@ -2891,6 +3242,9 @@ export const errorFields = {
   },
   defineSpaceType: {
     "SpaceType.SpaceTypeNameTaken": "name"
+  },
+  defineSystemType: {
+    "SystemType.SystemTypeNameTaken": "name"
   },
   draftPolicy: {
     "Policy.PolicyTitleTaken": "title"
@@ -2931,8 +3285,14 @@ export const errorFields = {
   renameSpaceType: {
     "SpaceType.SpaceTypeNameTaken": "name"
   },
+  renameSystemType: {
+    "SystemType.SystemTypeNameTaken": "name"
+  },
   renameTeam: {
     "Team.NameTaken": "name"
+  },
+  renameTechnicalSystem: {
+    "TechnicalSystem.SystemNameTaken": "name"
   },
   setScope: {
     "Scope.ScopeNameTaken": "name"
@@ -2963,5 +3323,7 @@ export const search: Readonly<Record<string, string>> = {
   site_category: "SiteCategory",
   space: "Space",
   space_type: "SpaceType",
-  team: "Team"
+  system_type: "SystemType",
+  team: "Team",
+  technical_system: "TechnicalSystem"
 };

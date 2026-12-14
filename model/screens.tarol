@@ -32,7 +32,7 @@ screen ProcessesScreen {
   tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
   tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
   tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
-  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, SetProcessProtection, RetireProcess
 }
 
 screen IssuesScreen {
@@ -173,14 +173,31 @@ screen SpacesScreen {
   navigation group "Assets" en "Assets" de "Werte"
   shows Spaces, SpaceDetails
   tab "active" Spaces where state = Active en "Active" de "Aktiv"
-  tab "restricted" Spaces where protection = Restricted and state = Active en "Restricted" de "Eingeschränkt"
-  tab "high-security" Spaces where protection = HighSecurity and state = Active en "High security" de "Hochsicherheit"
   actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
+}
+
+screen TechnicalSystemsScreen {
+  route "/technical-systems"
+  title en "Technical systems" de "Technische Anlagen"
+  navigation group "Assets"
+  shows TechnicalSystems, TechnicalSystemDetails
+  tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
+  actions AddTechnicalSystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+}
+
+screen SystemNeedsScreen {
+  route "/system-needs"
+  title en "System needs" de "Anlagenbedarfe"
+  navigation group "Assets"
+  shows SystemNeeds, SystemNeedDetails
+  tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
+  tab "needed" SystemNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
+  actions RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
 }
 
 screen NeedsScreen {
   route "/needs"
-  title en "Needs" de "Bedarfe"
+  title en "Space needs" de "Raumbedarfe"
   navigation group "Assets"
   shows Needs, NeedDetails
   tab "active" Needs where state = Active en "Active" de "Aktiv"
@@ -204,6 +221,15 @@ screen SpaceTypesScreen {
   shows SpaceTypes, SpaceTypeDetails
   tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
+}
+
+screen SystemTypesScreen {
+  route "/system-types"
+  title en "System types" de "Anlagentypen"
+  navigation group "Configuration"
+  shows SystemTypes, SystemTypeDetails
+  tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
 }
 
 screen TeamsScreen {

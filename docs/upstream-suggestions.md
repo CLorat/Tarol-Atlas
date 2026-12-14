@@ -112,6 +112,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** allow copying a column from the list's own rows (projected in the same handler), at least for a name.
 * **Meanwhile:** the `parent` column alone.
 
+### 36. A rollup of the highest value of an enum
+
+* **Met in:** D-21 (a space or technical system earns the highest protection level and needs of the processes that need it).
+* **What happens:** a list's rollup counts or collects; it can't take the highest of an enum column of the counted list,
+  nor read a copied column (`process.confidentiality`) in its `where` (the skill's `cannot-say.md`, N-23 there)
+  **[verified by reading]**. So the Spaces and Technical systems lists can't show, filter or sort by what an asset earns.
+* **Suggestion:** `max Needs.processConfidentiality by space as confidentiality` over an enum in declaration order (and
+  over the spaces inside, transitively, for a hierarchy), kept in step like a count.
+* **Meanwhile:** the web app computes it from the two needs lists, which copy the process's ratings
+  (`ui/src/lib/protection.ts`, the Protection needs page); its rule fails once on purpose in `protection.test.ts`.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

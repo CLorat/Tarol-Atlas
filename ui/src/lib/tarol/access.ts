@@ -22,6 +22,9 @@ export const access = {
   addSubSpace: {
     editor: "always"
   },
+  addTechnicalSystem: {
+    editor: "always"
+  },
   adoptRegime: {
     editor: "always"
   },
@@ -136,7 +139,16 @@ export const access = {
   changeSpaceOwner: {
     editor: "always"
   },
+  changeSystemNeed: {
+    editor: "always"
+  },
   changeTeam: {
+    editor: "always"
+  },
+  changeTechnicalSystem: {
+    editor: "always"
+  },
+  changeTechnicalSystemOwner: {
     editor: "always"
   },
   classifyProcess: {
@@ -176,6 +188,9 @@ export const access = {
   defineSpaceType: {
     editor: "always"
   },
+  defineSystemType: {
+    editor: "always"
+  },
   describeBusinessDomain: {
     editor: "always"
   },
@@ -191,6 +206,9 @@ export const access = {
   describeSpaceType: {
     editor: "always"
   },
+  describeSystemType: {
+    editor: "always"
+  },
   disbandTeam: {
     editor: "always"
   },
@@ -198,6 +216,9 @@ export const access = {
     editor: "always"
   },
   dropNeed: {
+    editor: "always"
+  },
+  dropSystemNeed: {
     editor: "always"
   },
   establishBusinessArea: {
@@ -316,6 +337,9 @@ export const access = {
   recordRequirement: {
     editor: "always"
   },
+  recordSystemNeed: {
+    editor: "always"
+  },
   regimeDetails: {
     viewer: "always",
     editor: "always"
@@ -360,7 +384,13 @@ export const access = {
   renameSpaceType: {
     editor: "always"
   },
+  renameSystemType: {
+    editor: "always"
+  },
   renameTeam: {
+    editor: "always"
+  },
+  renameTechnicalSystem: {
     editor: "always"
   },
   reopenIssue: {
@@ -410,6 +440,12 @@ export const access = {
   retireSpaceType: {
     editor: "always"
   },
+  retireSystemType: {
+    editor: "always"
+  },
+  retireTechnicalSystem: {
+    editor: "always"
+  },
   reviewIssue: {
     editor: "always"
   },
@@ -431,6 +467,9 @@ export const access = {
     editor: "always"
   },
   setProcessDomains: {
+    editor: "always"
+  },
+  setProcessProtection: {
     editor: "always"
   },
   setProcessRegimes: {
@@ -483,6 +522,22 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  systemNeedDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemNeeds: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemTypes: {
+    viewer: "always",
+    editor: "always"
+  },
   tarolFindings: {
     viewer: "always",
     editor: "always"
@@ -492,6 +547,14 @@ export const access = {
     editor: "always"
   },
   teams: {
+    viewer: "always",
+    editor: "always"
+  },
+  technicalSystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  technicalSystems: {
     viewer: "always",
     editor: "always"
   },

@@ -6,7 +6,7 @@ namespace Atlas;
 /// checked: a list of references can't be read).
 /// </summary>
 [Endpoint("POST /api/business-processes")]
-public sealed partial record DefineProcess([Read] Id<BusinessArea> Area, [Read] Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : ICreation<BusinessProcess>, IValidatable
+public sealed partial record DefineProcess([Read] Id<BusinessArea> Area, [Read] Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes, ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : ICreation<BusinessProcess>, IValidatable
 {
-    public Result<BusinessProcess> Execute(ChangeContext context) => BusinessProcess.DefineProcess(Area, Owner, Name, Kind, Domains, Description, Inputs, Outputs, Boundary, Sites, Regimes, context.Read<BusinessArea>(), context.Read<Team>(), context.Now);
+    public Result<BusinessProcess> Execute(ChangeContext context) => BusinessProcess.DefineProcess(Area, Owner, Name, Kind, Domains, Description, Inputs, Outputs, Boundary, Sites, Regimes, Protection, Confidentiality, Integrity, Availability, context.Read<BusinessArea>(), context.Read<Team>(), context.Now);
 }

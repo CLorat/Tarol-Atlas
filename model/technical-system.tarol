@@ -1,0 +1,244 @@
+context Atlas
+
+/// A technical system's name as people know it: `TMS`, `WMS`, `E-mail and office`.
+value SystemName: String (length 1..150) en "Name" de "Name"
+/// Who makes or sells it: `SAP`, `Microsoft`, `in-house`.
+value Vendor: String (length 1..150) en "Vendor" de "Hersteller"
+
+/// A system type's name: `IT system`, `Refrigeration`, `Temperature-controlled transport`.
+value SystemTypeName: String (length 1..100) en "Name" de "Name"
+
+/// A type of technical system (D-21), configured as data like space types: `IT system`, `Refrigeration`,
+/// `Temperature-controlled transport`, `Building technology`.
+aggregate SystemType {
+  name: SystemTypeName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises SystemTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: SystemTypeName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: SystemTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SystemTypeRetired
+  error SystemTypeNameTaken conflict en "Another system type has this name." de "Ein anderer Anlagentyp hat diesen Namen."
+  error SystemTypeRetired conflict en "The system type is no longer used; it can't be changed." de "Der Anlagentyp wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineSystemType creates SystemType {
+  label en "Add a system type" de "Anlagentyp anlegen"
+  name: SystemTypeName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameSystemType on SystemType {
+  label en "Rename" de "Umbenennen"
+  name: SystemTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeSystemType on SystemType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireSystemType on SystemType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view SystemTypeDetails of SystemType {
+  shows all
+  title name
+  related TechnicalSystems by type en "Technical systems" de "Technische Anlagen"
+}
+
+/// Every system type with the number of technical systems in use of it.
+list SystemTypes of SystemType version 1 {
+  columns name sort default, state,
+    count TechnicalSystems by type where state == InUse as systems en "Technical systems" de "Technische Anlagen"
+  filter state
+  picker
+}
+
+/// A technical system the business works with (D-21, plan step 7): the transport management system, the cold store
+/// refrigeration, the cold-chain trailer system. Its type says what kind it is (IT system, refrigeration, …), configured as
+/// data. What it consists of (applications, IoT devices, compressors, …) comes later. It is an asset like a space: a team
+/// answers for it, processes record that they need it, and it earns the highest protection level and needs of those
+/// processes. "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
+/// supplier of technical systems among others.
+aggregate TechnicalSystem {
+  name: SystemName
+  type: SystemType
+  vendor: Vendor?
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises SystemNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: SystemName
+    type: SystemType
+    vendor: Vendor?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: SystemName }
+  event Changed en "Changed" de "Geändert" { type: SystemType  vendor: Vendor?  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SystemRetired
+  error SystemNameTaken conflict en "Another technical system has this name." de "Eine andere technische Anlage hat diesen Namen."
+  error SystemRetired conflict en "The technical system is no longer used; it can't be changed." de "Die technische Anlage wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error SystemOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error SystemTypeRetiredChosen conflict en "That system type is no longer used; choose one in use." de "Dieser Anlagentyp wird nicht mehr verwendet; bitte einen verwendeten wählen."
+  error StillNeeded conflict en "A process still needs the technical system; drop those needs first." de "Ein Prozess benötigt die technische Anlage noch; bitte diese Bedarfe zuerst entfallen lassen."
+}
+
+command AddTechnicalSystem creates TechnicalSystem {
+  label en "Add a technical system" de "Technische Anlage anlegen"
+  name: SystemName
+  type: SystemType
+  vendor: Vendor?
+  owner: Team
+  description: Description?
+  reads Team at input.owner
+  reads SystemType at input.type
+  guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
+  guard activeType: SystemType.state == SystemType.Active raises SystemTypeRetiredChosen
+  emits Added from input
+}
+
+command RenameTechnicalSystem on TechnicalSystem {
+  label en "Rename" de "Umbenennen"
+  name: SystemName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its type, who makes it, what it is for.
+command ChangeTechnicalSystem on TechnicalSystem {
+  label en "Change" de "Ändern"
+  type: SystemType
+  vendor: Vendor?
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeTechnicalSystemOwner on TechnicalSystem {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used, once no process needs it.
+command RetireTechnicalSystem on TechnicalSystem {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  guard notNeeded: not any(SystemNeeds where technicalSystem == this and state != Dropped) raises StillNeeded
+  emits Retired { }
+}
+
+view TechnicalSystemDetails of TechnicalSystem {
+  shows all
+  title name
+  related SystemNeeds by technicalSystem en "Needed by" de "Benötigt von"
+}
+
+/// Every technical system with its type, vendor, its owner and the number of processes that need it.
+list TechnicalSystems of TechnicalSystem version 1 {
+  columns name sort default, type, type.name, vendor, owner, owner.name, state,
+    count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von"
+  filter type, owner, state
+  picker
+}
+
+/// A technical system a process needs (D-21): `Line haul` needs the TMS, needed or only helpful, with a note on what for. Like
+/// a space's need, its own class, so that a process names a system once.
+aggregate SystemNeed {
+  process: BusinessProcess
+  technicalSystem: TechnicalSystem
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Dropped en "No longer needed" de "Nicht mehr benötigt"
+
+  unique (process, technicalSystem) raises SystemNeedExists released in Dropped
+
+  event Recorded en "Recorded" de "Erfasst" {
+    process: BusinessProcess
+    technicalSystem: TechnicalSystem
+    importance: NeedImportance
+    note: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" { importance: NeedImportance  note: Description? }
+  event Dropped en "Dropped" de "Entfallen" { -> Dropped }
+
+  frozen in Dropped raises SystemNeedDropped
+  error SystemNeedExists conflict en "The process already needs this technical system." de "Der Prozess benötigt diese technische Anlage schon."
+  error SystemNeedDropped conflict en "The need is dropped; record it again instead." de "Der Bedarf ist entfallen; bitte neu erfassen."
+  error NeedingProcessNotActive conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+  error SystemNotInUse conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
+}
+
+command RecordSystemNeed creates SystemNeed {
+  label en "Record a system need" de "Anlagenbedarf erfassen"
+  process: BusinessProcess
+  technicalSystem: TechnicalSystem
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  reads BusinessProcess at input.process
+  reads TechnicalSystem at input.technicalSystem
+  guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises NeedingProcessNotActive
+  guard inUse: TechnicalSystem.state == TechnicalSystem.InUse raises SystemNotInUse
+  emits Recorded from input
+}
+
+command ChangeSystemNeed on SystemNeed {
+  label en "Change" de "Ändern"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  emits Changed from input
+}
+
+command DropSystemNeed on SystemNeed {
+  label en "Drop" de "Entfallen lassen"
+  transitions Active -> Dropped
+  emits Dropped { }
+}
+
+view SystemNeedDetails of SystemNeed {
+  shows all
+}
+
+/// Every system need, with the process's protection needs, which the technical system earns (D-21).
+list SystemNeeds of SystemNeed version 1 {
+  columns process sort default, process.name, technicalSystem, technicalSystem.name, importance, state,
+    process.protection, process.confidentiality, process.integrity, process.availability
+  filter process, technicalSystem, importance, state
+}

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/spaces/{space}")]
-public sealed record SpaceDetails(Guid Id, Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, ProtectionLevel Protection, Id<Team> Owner, Option<Description> Description, SpaceState State) : IView<Space, SpaceDetails>
+public sealed record SpaceDetails(Guid Id, Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, Id<Team> Owner, Option<Description> Description, SpaceState State) : IView<Space, SpaceDetails>
 {
-    public static SpaceDetails From(Space space) => new(space.Id.Value, space.Site, space.Parent, space.Type, space.Name, space.Protection, space.Owner, space.Description, space.State);
+    public static SpaceDetails From(Space space) => new(space.Id.Value, space.Site, space.Parent, space.Type, space.Name, space.Owner, space.Description, space.State);
 }

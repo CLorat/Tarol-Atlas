@@ -11,6 +11,10 @@
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
     import {
+        type SystemNeedsRow,
+        type TechnicalSystemsRow,
+        type NeedsRow,
+        type SpacesRow,
         requests,
         type BusinessAreasRow,
         type BusinessDomainsRow,
@@ -33,6 +37,7 @@
     import { businessToDos } from './landscape';
     import { due, leadership } from './leadership';
     import { overview } from './overview';
+    import { protectionNeeds } from './protection';
     import { undecided } from './scope';
 
     const t = getMessages();
@@ -53,6 +58,10 @@
     const roles = query<Page<ManagementRolesRow>>(() => requests.managementRoles({ limit: 200 }));
     const objectives = query<Page<ObjectivesRow>>(() => requests.objectives({ limit: 200 }));
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
+    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
+    const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
+    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
+    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
         siteCategories,
@@ -69,6 +78,10 @@
         roles,
         objectives,
         dueRows,
+        spaces,
+        spaceNeeds,
+        systems,
+        systemNeeds,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
@@ -95,8 +108,18 @@
             siteCategories.value?.items ?? [],
         ),
     );
+    // D-21: a space or technical system nothing needs has no protection need
+    const unneeded = $derived(
+        protectionNeeds(
+            spaces.value?.items ?? [],
+            spaceNeeds.value?.items ?? [],
+            systems.value?.items ?? [],
+            systemNeeds.value?.items ?? [],
+        ).unneeded,
+    );
     const nothingToDo = $derived(
-        o.teamsWithoutLead.length === 0 &&
+        unneeded.length === 0 &&
+            o.teamsWithoutLead.length === 0 &&
             o.teamsWithoutMembers.length === 0 &&
             b.issuesDue.length === 0 &&
             b.issuesWithoutReview.length === 0 &&
@@ -256,6 +279,13 @@
                         <li>
                             <a href="#/interested-parties/{p.id}">
                                 {t('overview.todo.requirements', { party: p.name })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each unneeded as u (u.id)}
+                        <li>
+                            <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
+                                {t(`overview.todo.need.${u.kind}`, { item: u.name })}
                             </a>
                         </li>
                     {/each}

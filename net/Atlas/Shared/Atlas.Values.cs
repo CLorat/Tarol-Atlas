@@ -8,6 +8,20 @@ namespace Atlas;
 [JsonConverter(typeof(JsonStringEnumConverter<ProcessKind>))]
 public enum ProcessKind { ValueCreating, Management, Supporting }
 
+/// <summary>
+/// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
+/// it needs follows from this. A space or technical system earns the highest level of the processes that need it.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
+public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
+
+/// <summary>
+/// A protection need for confidentiality, integrity or availability (D-21), on the usual three-step scale: what harm a
+/// breach would do to the process. An asset earns the highest need of the processes that need it.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
+public enum ProtectionNeed { Normal, High, VeryHigh }
+
 /// <summary>Whether an issue comes from inside the organisation or from its surroundings (ISO/IEC 27001 4.1).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<IssueKind>))]
 public enum IssueKind { Internal, External }
@@ -33,10 +47,6 @@ public enum RegimeKind { Standard, Law, Guideline, Scheme }
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<InterfaceKind>))]
 public enum InterfaceKind { Interface, Dependency }
-
-/// <summary>How sensitive a space is (D-20): who may enter is decided by this, not by what the space is.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
-public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 
 /// <summary>How much a process depends on what it needs (ADR-007 Q-8).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<NeedImportance>))]

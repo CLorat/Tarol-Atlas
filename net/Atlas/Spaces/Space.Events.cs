@@ -3,14 +3,14 @@ namespace Atlas;
 
 public partial class Space
 {
-    public sealed record Added(Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, ProtectionLevel Protection, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("space.added", 2)]
+    public sealed record Added(Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, Id<Team> Owner, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Site = e.Site;
         Parent = e.Parent;
         Type = e.Type;
         Name = e.Name;
-        Protection = e.Protection;
         Owner = e.Owner;
         Description = e.Description;
         State = SpaceState.Active;
@@ -19,11 +19,11 @@ public partial class Space
     public sealed record Renamed(SpaceName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Id<SpaceType> Type, ProtectionLevel Protection, Option<Description> Description) : Event;
+    [EventType("space.changed", 2)]
+    public sealed record Changed(Id<SpaceType> Type, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Type = e.Type;
-        Protection = e.Protection;
         Description = e.Description;
     }
 

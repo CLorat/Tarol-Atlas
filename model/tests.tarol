@@ -66,7 +66,7 @@ test AProcessNeedsAnActiveArea {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   given RetireBusinessArea on area by ada
-  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
+  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada
   then error AreaNotActive
 }
 
@@ -74,7 +74,7 @@ test AnAreaWithActiveProcessesStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada
   when RetireBusinessArea on area by ada
   then error HasActiveProcesses
 }
@@ -83,7 +83,7 @@ test AnAreaWithoutActiveProcessesGoes {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
   given RetireProcess on haul by ada
   when RetireBusinessArea on area by ada
   then state Retired
@@ -111,7 +111,7 @@ test AProcessNeedsAnActiveOwner {
   given FormTeam { name <- "Old dispatch"  members <- [] } by ada -> old
   given DisbandTeam on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
-  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
+  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada
   then error ProcessOwnerDisbanded
 }
 
@@ -286,7 +286,7 @@ test AProcessFallsUnderRegimes {
   given FormTeam { name <- "Warehousing"  members <- [] } by ada at 2026-12-13T10:00 -> warehousing
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [] } by ada -> area
   given AdoptRegime { owner <- warehousing  name <- "TAPA FSR 2023"  kind <- Scheme } by ada -> tapa
-  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> storage
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> storage
   when SetProcessRegimes { regimes <- [tapa] } on storage by ada
   then emits RegimesSet { regimes <- [tapa] }
 }
@@ -364,7 +364,7 @@ test ADomainNameIsUnique {
 test AProcessSupportsADomain {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
-  when DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- []  sites <- []  regimes <- [] } by ada
+  when DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- []  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada
   then error NoDomain
 }
 
@@ -372,7 +372,7 @@ test AProcessKeepsADomain {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> dispatch
   when SetProcessDomains { domains <- [] } on dispatch by ada
   then error NoDomain
 }
@@ -381,7 +381,7 @@ test AProcessIsClassifiedOnItsOwn {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-13T09:00 -> warehouse
   given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
-  given DefineProcess { area <- area  owner <- warehousing  name <- "Inventory control"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> inventory
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Inventory control"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> inventory
   when ClassifyProcess { kind <- Supporting } on inventory by ada
   then emits Classified { kind <- Supporting }
 }
@@ -391,7 +391,7 @@ test ASpaceIsAtAnOpenSite {
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given CloseSite on ham by ada
-  when AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  when AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- facility } by ada
   then error SiteNotOpen
 }
 
@@ -399,17 +399,17 @@ test ASpaceInsideIsAtItsParentsSite {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
-  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
-  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
-  then emits Added { site <- ham  parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility }
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
+  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
+  then emits Added { site <- ham  parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility }
 }
 
 test ASpaceNameIsUniqueAtItsSite {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
-  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada
-  when AddSpace { site <- ham  type <- hall  name <- "hall b"  protection <- Internal  owner <- facility } by ada
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada
+  when AddSpace { site <- ham  type <- hall  name <- "hall b"  owner <- facility } by ada
   then error SpaceNameTaken
 }
 
@@ -417,9 +417,9 @@ test ASpaceInsideARetiredSpaceIsRefused {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
-  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
   given RetireSpace on b by ada
-  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
   then error ParentRetired
 }
 
@@ -428,9 +428,9 @@ test ANeedIsOfAnActiveSpace {
   given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
-  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- warehousing } by ada -> store
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
-  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> storage
   given RetireSpace on store by ada
   when RecordNeed { process <- storage  space <- store  importance <- Needed } by ada
   then error SpaceNotActive
@@ -441,9 +441,9 @@ test AProcessNeedsASpaceOnce {
   given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
-  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  protection <- Restricted  owner <- warehousing } by ada -> store
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
-  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> storage
   given RecordNeed { process <- storage  space <- store  importance <- Needed } by ada
   when RecordNeed { process <- storage  space <- store  importance <- Helpful } by ada
   then error NeedExists
@@ -453,8 +453,69 @@ test ASpaceDividedIntoActiveSpacesStays {
   given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
-  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  protection <- Internal  owner <- facility } by ada -> b
-  given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  protection <- Restricted  owner <- facility } by ada
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
+  given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
   when RetireSpace on b by ada
   then error HasActiveSubSpaces
+}
+
+test AProcessSetsItsProtectionNeeds {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
+  given FormTeam { name <- "HR"  members <- [] } by ada -> hr
+  given EstablishBusinessArea { owner <- hr  name <- "People"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- hr  name <- "Hiring"  kind <- Supporting  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> hiring
+  when SetProcessProtection { protection <- Restricted  confidentiality <- High  integrity <- High  availability <- Normal } on hiring by ada
+  then emits ProtectionSet { protection <- Restricted  confidentiality <- High  integrity <- High  availability <- Normal }
+}
+
+test ASystemNameIsUnique {
+  given FormTeam { name <- "IT"  members <- [] } by ada at 2026-12-14T11:00 -> itTeam
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada
+  when AddTechnicalSystem { name <- "tms"  type <- itType  owner <- itTeam } by ada
+  then error SystemNameTaken
+}
+
+test AProcessNeedsASystemOnce {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
+  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada -> haul
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed } by ada
+  when RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Helpful } by ada
+  then error SystemNeedExists
+}
+
+test ANeedIsOfASystemInUse {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
+  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "Old TMS"  type <- itType  owner <- transport } by ada -> old
+  given RetireTechnicalSystem on old by ada
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
+  when RecordSystemNeed { process <- haul  technicalSystem <- old  importance <- Needed } by ada
+  then error SystemNotInUse
+}
+
+test ASystemAProcessNeedsStays {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
+  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed } by ada
+  when RetireTechnicalSystem on tms by ada
+  then error StillNeeded
+}
+
+test ASystemIsOfATypeInUse {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T11:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given RetireSystemType on cooling by ada
+  when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
+  then error SystemTypeRetiredChosen
 }

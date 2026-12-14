@@ -3,8 +3,8 @@ namespace Atlas;
 
 /// <summary>
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
-/// type says what it is, its protection level how sensitive it is; a team answers for it. Processes name the spaces they
-/// need. A space stays at its site; one under another space is at the same site.
+/// type says what it is; a team answers for it. Processes name the spaces they need, and a space earns the highest protection
+/// level and needs of those processes (D-21). A space stays at its site; one under another space is at the same site.
 /// </summary>
 [Searchable]
 [Unique(nameof(Site), nameof(Name), Error = SpaceErrors.SpaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SpaceState.Retired)])]
@@ -14,28 +14,27 @@ public partial class Space : AggregateRoot<Space>
     public Option<Id<Space>> Parent { get; private set; }
     public Id<SpaceType> Type { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public SpaceName Name { get; private set; }
-    public ProtectionLevel Protection { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public SpaceState State { get; private set; }
 
     /// <summary>A space directly at an open site: `Hall B`, `Office building`.</summary>
-    public static Result<Space> AddSpace(Id<Site> site, Id<SpaceType> type, SpaceName name, ProtectionLevel protection, Id<Team> owner, Option<Description> description, Site siteAggregate, Team team, DateTimeOffset now)
+    public static Result<Space> AddSpace(Id<Site> site, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Site siteAggregate, Team team, DateTimeOffset now)
     {
         if (siteAggregate.State != SiteState.Open) return Error.Conflict(SpaceErrors.SiteNotOpen);
         if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
         var space = new Space(Id<Space>.New(now));
-        space.Raise(new Added(site, default, type, name, protection, owner, description));
+        space.Raise(new Added(site, default, type, name, owner, description));
         return space;
     }
 
     /// <summary>A space inside an active space, at its site: `Cold store 1` in `Hall B`.</summary>
-    public static Result<Space> AddSubSpace(Id<Space> parent, Id<SpaceType> type, SpaceName name, ProtectionLevel protection, Id<Team> owner, Option<Description> description, Space spaceAggregate, Team team, DateTimeOffset now)
+    public static Result<Space> AddSubSpace(Id<Space> parent, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Space spaceAggregate, Team team, DateTimeOffset now)
     {
         if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(SpaceErrors.ParentRetired);
         if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
         var space = new Space(Id<Space>.New(now));
-        space.Raise(new Added(spaceAggregate.Site, parent, type, name, protection, owner, description));
+        space.Raise(new Added(spaceAggregate.Site, parent, type, name, owner, description));
         return space;
     }
 
@@ -46,11 +45,11 @@ public partial class Space : AggregateRoot<Space>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its type, protection level and description.</summary>
-    public Result ChangeSpace(Id<SpaceType> type, ProtectionLevel protection, Option<Description> description)
+    /// <summary>Its type and description.</summary>
+    public Result ChangeSpace(Id<SpaceType> type, Option<Description> description)
     {
         if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
-        return Raise(new Changed(type, protection, description));
+        return Raise(new Changed(type, description));
     }
 
     public Result ChangeSpaceOwner(Id<Team> owner, Team team)

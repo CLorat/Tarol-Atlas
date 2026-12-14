@@ -7,7 +7,7 @@ namespace Atlas.Tests;
 /// <summary>
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
 /// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
-/// domain yet, a process reads as value-creating for no domain, a policy touches no area or site; before D-20 a site drops its kind and is used as no category (the generated upcasters,
+/// domain yet, a policy touches no area or site; before D-20 a site drops its kind and is used as no category; before D-21 a process is internal with normal needs and a space drops its protection level (the generated upcasters,
 /// checked on payloads as the version before stored them).
 /// </summary>
 public sealed class UpcastTests
@@ -73,14 +73,35 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void AProcessDefinedBeforeDomainsIsValueCreatingForNoDomain()
+    public void AProcessDefinedBeforeProtectionNeedsIsInternalAndNormal()
     {
-        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[],"regimes":[]}""")!.AsObject();
-        new BusinessProcessDefinedV2ToV3().Upcast(payload);
+        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","kind":"ValueCreating","domains":["0193f3c2-5a00-7000-8000-000000000003"],"description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[],"regimes":[]}""")!.AsObject();
+        new BusinessProcessDefinedV3ToV4().Upcast(payload);
         var defined = payload.Deserialize<BusinessProcess.Defined>(Json)!;
         Assert.Equal("Line haul", defined.Name.Value);
-        Assert.Equal(ProcessKind.ValueCreating, defined.Kind);
-        Assert.Empty(defined.Domains);
+        Assert.Single(defined.Domains);
+        Assert.Equal(ProtectionLevel.Internal, defined.Protection);
+        Assert.Equal(ProtectionNeed.Normal, defined.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, defined.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, defined.Availability);
+    }
+
+    [Fact]
+    public void ASpaceAddedWithAProtectionLevelReadsWithoutIt()
+    {
+        var payload = JsonNode.Parse("""{"site":"0193f3c2-5a00-7000-8000-000000000001","parent":null,"type":"0193f3c2-5a00-7000-8000-000000000002","name":"HR offices","protection":"Restricted","owner":"0193f3c2-5a00-7000-8000-000000000003","description":null}""")!.AsObject();
+        new SpaceAddedV1ToV2().Upcast(payload);
+        var added = payload.Deserialize<Space.Added>(Json)!;
+        Assert.Equal("HR offices", added.Name.Value);
+    }
+
+    [Fact]
+    public void ASpaceChangedWithAProtectionLevelReadsWithoutIt()
+    {
+        var payload = JsonNode.Parse("""{"type":"0193f3c2-5a00-7000-8000-000000000002","protection":"HighSecurity","description":"Racks and the core switch."}""")!.AsObject();
+        new SpaceChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<Space.Changed>(Json)!;
+        Assert.Equal("Racks and the core switch.", changed.Description.GetValueOrThrow().Value);
     }
 
     [Fact]
