@@ -15,7 +15,7 @@ test('overview', async ({ page }) => {
 
 test('landscape', async ({ page }) => {
     await page.goto('/#/landscape');
-    await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Value creation, by business domain' })).toBeVisible();
     await page.screenshot({ path: join(out, 'landscape.png'), fullPage: true });
 });
 
@@ -41,6 +41,7 @@ test('regime', async ({ page }) => {
 
 for (const [path, name] of [
     ['#/business-areas', 'business-areas'],
+    ['#/business-domains', 'business-domains'],
     ['#/processes', 'processes'],
     ['#/issues', 'issues'],
     ['#/interested-parties', 'interested-parties'],

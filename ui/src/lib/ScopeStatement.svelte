@@ -100,7 +100,7 @@
                 <ul>
                     {#each s.areasIn as a (a.id)}
                         <li>
-                            <strong>{a.name}</strong> ({t(`enum.AreaKind.${a.kind}`)}){#if a.processes.length > 0}:
+                            <strong>{a.name}</strong>{#if a.processes.length > 0}:
                                 {a.processes.join(', ')}{/if}
                         </li>
                     {/each}

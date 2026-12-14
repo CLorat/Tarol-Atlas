@@ -1,25 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import type { BusinessAreasRow, BusinessProcessesRow, IssuesRow } from './api';
+import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow, IssuesRow } from './api';
 import { businessToDos, landscape } from './landscape';
 
-const area = (
-    name: string,
-    kind: BusinessAreasRow['kind'],
-    processes = 1,
-    state: BusinessAreasRow['state'] = 'Active',
-): BusinessAreasRow => ({ id: name, name, kind, owner: name, head: null, state, ownerName: name, processes });
+const domain = (name: string, state: BusinessDomainsRow['state'] = 'Active'): BusinessDomainsRow => ({
+    id: name,
+    name,
+    state,
+});
+const area = (name: string): BusinessAreasRow => ({
+    id: name,
+    name,
+    domains: [],
+    owner: name,
+    head: null,
+    state: 'Active',
+    ownerName: name,
+});
 const process = (
     name: string,
-    area: string,
+    kind: BusinessProcessesRow['kind'],
+    domains: string[],
     state: BusinessProcessesRow['state'] = 'Active',
 ): BusinessProcessesRow => ({
     id: name,
     name,
-    area,
-    owner: area,
+    kind,
+    domains,
+    area: 'Transport',
+    owner: 'Transport',
     sites: [],
     regimes: [],
     state,
+    businessDomainsProcessesWhere: state !== 'Retired',
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
@@ -36,30 +48,33 @@ const issue = (title: string, reviewOn: string | null, state: IssuesRow['state']
 });
 
 describe('landscape', () => {
-    it('puts the active areas in their band by name, each with its active processes by name', () => {
+    it('puts the value-creating processes in one pillar per active domain, the others in their band, each by name', () => {
         const map = landscape(
+            [domain('Warehousing'), domain('Transport'), domain('Old', 'Retired')],
+            [area('Transport')],
             [
-                area('Warehousing', 'Core'),
-                area('Transport', 'Core'),
-                area('IT', 'Supporting'),
-                area('Old', 'Core', 0, 'Retired'),
-            ],
-            [
-                process('Line haul', 'Transport'),
-                process('Dispatch', 'Transport'),
-                process('Gone', 'Transport', 'Retired'),
+                process('Line haul', 'ValueCreating', ['Transport']),
+                process('Dangerous goods', 'ValueCreating', ['Transport']),
+                process('Inbound', 'ValueCreating', ['Warehousing']),
+                process('Dispatch', 'Management', ['Transport']),
+                process('IT operations', 'Supporting', ['Warehousing', 'Transport', 'Old']),
+                process('Gone', 'ValueCreating', ['Transport'], 'Retired'),
             ],
         );
-        expect(map.Core.map((a) => a.name)).toEqual(['Transport', 'Warehousing']);
-        expect(map.Core[0]?.processes.map((p) => p.name)).toEqual(['Dispatch', 'Line haul']);
-        expect(map.Supporting.map((a) => a.name)).toEqual(['IT']);
-        expect(map.Management).toEqual([]);
+        expect(map.pillars.map((d) => d.name)).toEqual(['Transport', 'Warehousing']);
+        expect(map.pillars[0]?.processes.map((p) => p.name)).toEqual(['Dangerous goods', 'Line haul']);
+        expect(map.pillars[1]?.processes.map((p) => p.name)).toEqual(['Inbound']);
+        expect(map.Management.map((p) => [p.name, p.area, p.domains])).toEqual([
+            ['Dispatch', 'Transport', ['Transport']],
+        ]);
+        expect(map.Supporting[0]?.domains).toEqual(['Transport', 'Warehousing']);
     });
 });
 
 describe('business to-dos', () => {
     it('lists open issues due for review on or before today, the oldest first', () => {
         const d = businessToDos(
+            [],
             [],
             [
                 issue('Later', '2026-12-14'),
@@ -74,17 +89,17 @@ describe('business to-dos', () => {
         expect(d.issuesWithoutReview.map((i) => i.title)).toEqual(['Never']);
     });
 
-    it('lists active core areas without active processes', () => {
+    it('lists active domains without an active value-creating process', () => {
         const d = businessToDos(
+            [domain('Transport'), domain('Warehousing'), domain('Old', 'Retired')],
             [
-                area('Transport', 'Core', 2),
-                area('Warehousing', 'Core', 0),
-                area('IT', 'Supporting', 0),
-                area('Old', 'Core', 0, 'Retired'),
+                process('Line haul', 'ValueCreating', ['Transport']),
+                process('Inventory control', 'Supporting', ['Warehousing']),
+                process('Gone', 'ValueCreating', ['Warehousing'], 'Retired'),
             ],
             [],
             '2026-12-13',
         );
-        expect(d.coreAreasWithoutProcesses.map((a) => a.name)).toEqual(['Warehousing']);
+        expect(d.domainsWithoutValueProcesses.map((a) => a.name)).toEqual(['Warehousing']);
     });
 });

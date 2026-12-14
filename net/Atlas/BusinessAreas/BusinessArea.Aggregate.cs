@@ -2,8 +2,9 @@
 namespace Atlas;
 
 /// <summary>
-/// A business area (D-9): Transport and Warehousing at the core, HR, Fleet garage, Facility, IT and Purchasing supporting,
-/// Management steering. Its owner team answers for it; a scope (step 4) is chosen from business areas and their sites.
+/// A business area (D-9, D-19): a piece the business domains are cut into, `Transport`, `Fleet garage`, `IT`. It is not a
+/// department or a team: a team owns it and answers for it, others may contribute. It names the domains it serves; its
+/// processes have their own kind. A scope (step 4) is chosen from business areas and their sites.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = BusinessAreaErrors.AreaNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(BusinessAreaState.Retired)])]
@@ -11,16 +12,16 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
 {
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public BusinessAreaName Name { get; private set; }
-    public AreaKind Kind { get; private set; }
+    public IReadOnlyList<Id<BusinessDomain>> Domains { get; private set; } = [];
     public Option<Id<Person>> Head { get; private set; }
     public Option<Description> Description { get; private set; }
     public BusinessAreaState State { get; private set; }
 
-    public static Result<BusinessArea> EstablishBusinessArea(Id<Team> owner, BusinessAreaName name, AreaKind kind, Option<Id<Person>> head, Option<Description> description, Team team, DateTimeOffset now)
+    public static Result<BusinessArea> EstablishBusinessArea(Id<Team> owner, BusinessAreaName name, IReadOnlyList<Id<BusinessDomain>> domains, Option<Id<Person>> head, Option<Description> description, Team team, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
         var businessArea = new BusinessArea(Id<BusinessArea>.New(now));
-        businessArea.Raise(new Established(owner, name, kind, head, description));
+        businessArea.Raise(new Established(owner, name, domains, head, description));
         return businessArea;
     }
 
@@ -31,11 +32,18 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its kind, its head and what it does.</summary>
-    public Result ChangeBusinessArea(AreaKind kind, Option<Id<Person>> head, Option<Description> description)
+    /// <summary>Its head and what it does.</summary>
+    public Result ChangeBusinessArea(Option<Id<Person>> head, Option<Description> description)
     {
         if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
-        return Raise(new Changed(kind, head, description));
+        return Raise(new Changed(head, description));
+    }
+
+    /// <summary>The business domains it serves: `IT` serves both, `Fleet garage` only Transport.</summary>
+    public Result SetAreaDomains(IReadOnlyList<Id<BusinessDomain>> domains)
+    {
+        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        return Raise(new DomainsSet(domains));
     }
 
     public Result ChangeBusinessAreaOwner(Id<Team> owner, Team team)

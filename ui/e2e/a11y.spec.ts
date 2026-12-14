@@ -40,7 +40,7 @@ test('the organisation page', async ({ page }) => {
 
 test('the process landscape', async ({ page }) => {
     await page.goto('/#/landscape');
-    await expect(page.getByRole('region', { name: 'Core: value creation' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Value creation, by business domain' })).toBeVisible();
     await audit(page, 'landscape');
 });
 

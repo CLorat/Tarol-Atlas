@@ -4,6 +4,75 @@ import { access, may, type Operation } from './access.js';
 /** The model's screens: route, title (a message id), what each reads and which commands it offers. */
 export const screens = [
   {
+    name: "BusinessDomainsScreen",
+    context: "Atlas",
+    route: "/business-domains",
+    title: "screen.BusinessDomainsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "BusinessDomains",
+        request: "businessDomains",
+        aggregate: "BusinessDomain",
+        route: "/business-domains",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.BusinessDomainsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BusinessDomainDetails",
+        request: "businessDomainDetails",
+        aggregate: "BusinessDomain",
+        route: "/business-domains/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineBusinessDomain",
+        request: "defineBusinessDomain",
+        label: "command.DefineBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "create"
+      },
+      {
+        operation: "RenameBusinessDomain",
+        request: "renameBusinessDomain",
+        label: "command.RenameBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      },
+      {
+        operation: "DescribeBusinessDomain",
+        request: "describeBusinessDomain",
+        label: "command.DescribeBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      },
+      {
+        operation: "RetireBusinessDomain",
+        request: "retireBusinessDomain",
+        label: "command.RetireBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    }
+  },
+  {
     name: "BusinessAreasScreen",
     context: "Atlas",
     route: "/business-areas",
@@ -17,24 +86,10 @@ export const screens = [
         route: "/business-areas",
         tabs: [
           {
-            key: "core",
-            label: "tab.BusinessAreasScreen.core",
+            key: "active",
+            label: "tab.BusinessAreasScreen.active",
             query: {
-              kind: "Core"
-            }
-          },
-          {
-            key: "supporting",
-            label: "tab.BusinessAreasScreen.supporting",
-            query: {
-              kind: "Supporting"
-            }
-          },
-          {
-            key: "management",
-            label: "tab.BusinessAreasScreen.management",
-            query: {
-              kind: "Management"
+              state: "Active"
             }
           }
         ]
@@ -66,6 +121,13 @@ export const screens = [
         operation: "ChangeBusinessArea",
         request: "changeBusinessArea",
         label: "command.ChangeBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "SetAreaDomains",
+        request: "setAreaDomains",
+        label: "command.SetAreaDomains",
         aggregate: "BusinessArea",
         kind: "change"
       },
@@ -110,7 +172,23 @@ export const screens = [
             key: "core",
             label: "tab.ProcessesScreen.core",
             query: {
-              areaKind: "Core",
+              kind: "ValueCreating",
+              state: "Active"
+            }
+          },
+          {
+            key: "management",
+            label: "tab.ProcessesScreen.management",
+            query: {
+              kind: "Management",
+              state: "Active"
+            }
+          },
+          {
+            key: "supporting",
+            label: "tab.ProcessesScreen.supporting",
+            query: {
+              kind: "Supporting",
               state: "Active"
             }
           }
@@ -136,6 +214,20 @@ export const screens = [
         operation: "RenameProcess",
         request: "renameProcess",
         label: "command.RenameProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "ClassifyProcess",
+        request: "classifyProcess",
+        label: "command.ClassifyProcess",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
+        operation: "SetProcessDomains",
+        request: "setProcessDomains",
+        label: "command.SetProcessDomains",
         aggregate: "BusinessProcess",
         kind: "change"
       },
@@ -1408,6 +1500,7 @@ export const reads = {
     aggregate: "BusinessArea",
     title: "name",
     references: {
+      domains: "BusinessDomain",
       head: "Person",
       owner: "Team"
     },
@@ -1431,6 +1524,11 @@ export const reads = {
         request: "scopes",
         column: "areas",
         label: "related.BusinessAreaDetails.Scopes"
+      },
+      {
+        request: "policies",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Policies"
       }
     ]
   },
@@ -1439,7 +1537,7 @@ export const reads = {
     aggregate: "BusinessArea",
     columns: [
       "name",
-      "kind",
+      "domains",
       "owner",
       "ownerName",
       "head",
@@ -1448,6 +1546,7 @@ export const reads = {
       "processes"
     ],
     references: {
+      domains: "BusinessDomain",
       head: "Person",
       owner: "Team"
     },
@@ -1456,12 +1555,39 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  businessDomainDetails: {
+    kind: "view",
+    aggregate: "BusinessDomain",
+    title: "name",
+    related: [
+      {
+        request: "businessProcesses",
+        column: "domains",
+        label: "related.BusinessDomainDetails.BusinessProcesses"
+      },
+      {
+        request: "businessAreas",
+        column: "domains",
+        label: "related.BusinessDomainDetails.BusinessAreas"
+      }
+    ]
+  },
+  businessDomains: {
+    kind: "list",
+    aggregate: "BusinessDomain",
+    columns: [
+      "name",
+      "state",
+      "processes"
+    ]
+  },
   businessProcessDetails: {
     kind: "view",
     aggregate: "BusinessProcess",
     title: "name",
     references: {
       area: "BusinessArea",
+      domains: "BusinessDomain",
       owner: "Team",
       regimes: "Regime",
       sites: "Site"
@@ -1472,9 +1598,10 @@ export const reads = {
     aggregate: "BusinessProcess",
     columns: [
       "name",
+      "kind",
+      "domains",
       "area",
       "areaName",
-      "areaKind",
       "owner",
       "ownerName",
       "sites",
@@ -1483,12 +1610,12 @@ export const reads = {
     ],
     references: {
       area: "BusinessArea",
+      domains: "BusinessDomain",
       owner: "Team",
       regimes: "Regime",
       sites: "Site"
     },
     copies: {
-      areaKind: "area",
       areaName: "area",
       ownerName: "owner"
     }
@@ -1768,12 +1895,16 @@ export const reads = {
       "approvedOn",
       "reviewDays",
       "requirements",
+      "areas",
+      "sites",
       "state"
     ],
     references: {
       approver: "Person",
+      areas: "BusinessArea",
       owner: "Team",
-      requirements: "Requirement"
+      requirements: "Requirement",
+      sites: "Site"
     },
     copies: {
       approverName: "approver",
@@ -1786,8 +1917,10 @@ export const reads = {
     title: "title",
     references: {
       approver: "Person",
+      areas: "BusinessArea",
       owner: "Team",
-      requirements: "Requirement"
+      requirements: "Requirement",
+      sites: "Site"
     }
   },
   regimeDetails: {
@@ -2060,6 +2193,10 @@ export const pickers = {
     list: "businessAreas",
     label: "name"
   },
+  BusinessDomain: {
+    list: "businessDomains",
+    label: "name"
+  },
   BusinessProcess: {
     list: "businessProcesses",
     label: "name"
@@ -2175,10 +2312,16 @@ export const hints = {
     description: "multiline",
     onCall: "multiline"
   },
+  defineBusinessDomain: {
+    description: "multiline"
+  },
   defineProcess: {
     description: "multiline",
     inputs: "multiline",
     outputs: "multiline"
+  },
+  describeBusinessDomain: {
+    description: "multiline"
   },
   describeOrganisation: {
     description: "multiline"
@@ -2248,6 +2391,9 @@ export const errorFields = {
   changeScope: {
     "Scope.ScopeNameTaken": "name"
   },
+  defineBusinessDomain: {
+    "BusinessDomain.DomainNameTaken": "name"
+  },
   draftPolicy: {
     "Policy.PolicyTitleTaken": "title"
   },
@@ -2268,6 +2414,9 @@ export const errorFields = {
   },
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
+  },
+  renameBusinessDomain: {
+    "BusinessDomain.DomainNameTaken": "name"
   },
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
@@ -2292,6 +2441,7 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
   business_area: "BusinessArea",
+  business_domain: "BusinessDomain",
   business_process: "BusinessProcess",
   clause: "Clause",
   communication: "Communication",

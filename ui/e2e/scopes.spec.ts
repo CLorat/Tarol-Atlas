@@ -23,9 +23,7 @@ test('the overview counts the scopes and lists what a scope has not decided on',
 test('the scope statement shows what is in, what is out and why, and what crosses the boundary', async ({ page }) => {
     await openStatement(page, 'Nordwind Logistik');
     const inScope = page.getByRole('region', { name: 'In scope' });
-    await expect(inScope).toContainText(
-        'Transport (Core (value-creating)): Dangerous goods transport, Dispatch, Line haul',
-    );
+    await expect(inScope).toContainText('Transport: Dangerous goods transport, Dispatch, Line haul');
     await expect(inScope).toContainText('BRE, FRA, HAM, HAM-2');
     const out = page.getByRole('region', { name: 'Left out' });
     await expect(out.getByRole('row', { name: /Fleet garage/ })).toContainText(

@@ -76,6 +76,7 @@
     </li>
 {/snippet}
 {#snippet scopesIcon()}<NavIcon name="ScopesScreen" />{/snippet}
+{#snippet domainsIcon()}<NavIcon name="BusinessDomainsScreen" />{/snippet}
 {#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
 {#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
 {#snippet issuesIcon()}<NavIcon name="IssuesScreen" />{/snippet}
@@ -107,6 +108,7 @@
     }}
     navGroups={{ Context: contextNav }}
     icons={{
+        BusinessDomainsScreen: domainsIcon,
         BusinessAreasScreen: areasIcon,
         ProcessesScreen: processesIcon,
         IssuesScreen: issuesIcon,

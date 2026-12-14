@@ -30,6 +30,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  businessDomainDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  businessDomains: {
+    viewer: "always",
+    editor: "always"
+  },
   businessProcessDetails: {
     viewer: "always",
     editor: "always"
@@ -116,6 +124,9 @@ export const access = {
   changeTeam: {
     editor: "always"
   },
+  classifyProcess: {
+    editor: "always"
+  },
   clauseDetails: {
     viewer: "always",
     editor: "always"
@@ -138,7 +149,13 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  defineBusinessDomain: {
+    editor: "always"
+  },
   defineProcess: {
+    editor: "always"
+  },
+  describeBusinessDomain: {
     editor: "always"
   },
   describeOrganisation: {
@@ -278,6 +295,9 @@ export const access = {
   renameBusinessArea: {
     editor: "always"
   },
+  renameBusinessDomain: {
+    editor: "always"
+  },
   renameInterestedParty: {
     editor: "always"
   },
@@ -308,6 +328,9 @@ export const access = {
     editor: "always"
   },
   retireBusinessArea: {
+    editor: "always"
+  },
+  retireBusinessDomain: {
     editor: "always"
   },
   retireCommunication: {
@@ -342,7 +365,13 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  setAreaDomains: {
+    editor: "always"
+  },
   setObjective: {
+    editor: "always"
+  },
+  setProcessDomains: {
     editor: "always"
   },
   setProcessRegimes: {

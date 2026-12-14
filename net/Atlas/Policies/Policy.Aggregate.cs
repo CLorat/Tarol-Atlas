@@ -4,7 +4,8 @@ namespace Atlas;
 /// <summary>
 /// A policy (D-13, ISO/IEC 27001 5.2 and 7.5): its facts, not its text (a link to the document, ADR-007 Q-23); drafted by its owner team, approved by a named person in a version on a day,
 /// reviewed every so many days, linked to the requirements it answers (D-14: a law, a standard such as ISO/IEC 27001 or ISO
-/// 9001, a contract), not to a scope. Approving again (a new version, or the same after a review)
+/// 9001, a contract), not to a scope; it names the business areas and sites it touches (D-19: `Site security policy`
+/// touches Warehousing, Transport and Facility at every site). Approving again (a new version, or the same after a review)
 /// starts the next review period. Past its review day it is due: a to-do of its owner team.
 /// </summary>
 [Searchable]
@@ -18,24 +19,26 @@ public partial class Policy : AggregateRoot<Policy>
     public Option<Url> Document { get; private set; }
     public ReviewDays ReviewDays { get; private set; }
     public IReadOnlyList<Id<Requirement>> Requirements { get; private set; } = [];
+    public IReadOnlyList<Id<BusinessArea>> Areas { get; private set; } = [];
+    public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
     public Option<PolicyVersion> ApprovedVersion { get; private set; }
     public Option<DateOnly> ApprovedOn { get; private set; }
     public PolicyState State { get; private set; }
 
-    public static Result<Policy> DraftPolicy(Id<Team> owner, Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, Team team, Person person, DateTimeOffset now)
+    public static Result<Policy> DraftPolicy(Id<Team> owner, Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Team team, Person person, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
         if (person.State != PersonState.Active) return Error.Conflict(PolicyErrors.ApproverLeft);
         var policy = new Policy(Id<Policy>.New(now));
-        policy.Raise(new Drafted(owner, approver, title, description, document, reviewDays, requirements));
+        policy.Raise(new Drafted(owner, approver, title, description, document, reviewDays, requirements, areas, sites));
         return policy;
     }
 
-    public Result ChangePolicy(Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, Person person)
+    public Result ChangePolicy(Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Person person)
     {
         if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
         if (person.State != PersonState.Active) return Error.Conflict(PolicyErrors.ApproverLeft);
-        return Raise(new Changed(approver, title, description, document, reviewDays, requirements));
+        return Raise(new Changed(approver, title, description, document, reviewDays, requirements, areas, sites));
     }
 
     /// <summary>The approver approved this version on this day (today or earlier): the draft comes into force.</summary>

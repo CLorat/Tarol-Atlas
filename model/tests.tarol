@@ -57,30 +57,33 @@ test ATeamWithoutOpenSitesGoes {
 test AnAreaNeedsAnActiveOwner {
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given DisbandTeam on transport by ada
-  when EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada
+  when EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada
   then error AreaOwnerDisbanded
 }
 
 test AProcessNeedsAnActiveArea {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
-  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   given RetireBusinessArea on area by ada
-  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada
+  when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
   then error AreaNotActive
 }
 
 test AnAreaWithActiveProcessesStays {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
-  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
   when RetireBusinessArea on area by ada
   then error HasActiveProcesses
 }
 
 test AnAreaWithoutActiveProcessesGoes {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
-  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  sites <- []  regimes <- [] } by ada -> haul
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
   given RetireProcess on haul by ada
   when RetireBusinessArea on area by ada
   then state Retired
@@ -103,11 +106,12 @@ test AReopenedIssueIsOpen {
 }
 
 test AProcessNeedsAnActiveOwner {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
   given FormTeam { name <- "Old dispatch"  members <- [] } by ada -> old
   given DisbandTeam on old by ada
-  given EstablishBusinessArea { owner <- transport  name <- "Transport"  kind <- Core } by ada -> area
-  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  sites <- []  regimes <- [] } by ada
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
+  when DefineProcess { area <- area  owner <- old  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
   then error ProcessOwnerDisbanded
 }
 
@@ -147,7 +151,7 @@ test AWithdrawnRequirementIsFrozen {
 
 test AnAreaInScopeIsNotLeftOut {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
   when ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
@@ -156,7 +160,7 @@ test AnAreaInScopeIsNotLeftOut {
 
 test ALeftOutAreaIsNotTakenIn {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
   when SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
@@ -165,7 +169,7 @@ test ALeftOutAreaIsNotTakenIn {
 
 test AnAreaIsTakenInOnceItsExclusionIsRemoved {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
   given RemoveAreaExclusion { area <- garage } on isms by ada
@@ -175,7 +179,7 @@ test AnAreaIsTakenInOnceItsExclusionIsRemoved {
 
 test AnInterfaceIsNamedOnce {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given AddScopeInterface { kind <- Dependency  counterpart <- "Cloud TMS" } on isms by ada
   when AddScopeInterface { kind <- Interface  counterpart <- "Cloud TMS" } on isms by ada
@@ -184,7 +188,7 @@ test AnInterfaceIsNamedOnce {
 
 test AWithdrawnScopeIsFrozen {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  kind <- Supporting } by ada -> garage
+  given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given WithdrawScope on isms by ada
   when ChangeScope { name <- "Nordwind" } on isms by ada
@@ -195,14 +199,14 @@ test APolicyNeedsAnActiveApprover {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
   given PersonLeaves on henrike by ada
-  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada
+  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada
   then error ApproverLeft
 }
 
 test APolicyIsNotApprovedAhead {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   when ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-14 } on policy by ada at 2026-12-13T12:00
   then error ApprovedInTheFuture
 }
@@ -210,7 +214,7 @@ test APolicyIsNotApprovedAhead {
 test APolicyIsDueAfterItsReviewInterval {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then no finding policy-review-due on policy at 2027-12-13
   then finding policy-review-due on policy at 2027-12-14
@@ -219,7 +223,7 @@ test APolicyIsDueAfterItsReviewInterval {
 test AReapprovedPolicyIsNotDue {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   given ReviewPolicy { approvedVersion <- "1.1"  approvedOn <- 2027-12-01 } on policy by ada at 2027-12-01T09:00
   then no finding policy-review-due on policy at 2027-12-20
@@ -228,7 +232,7 @@ test AReapprovedPolicyIsNotDue {
 test ADraftIsNeverDue {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  requirements <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   then no finding policy-review-due on policy at 2028-01-01
 }
 
@@ -243,7 +247,7 @@ test ADeputyIsSomeoneElse {
 test ADraftIsApprovedBeforeItIsReviewed {
   given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
   given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- [] } by ada -> policy
+  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then error NotInForce
 }
@@ -278,10 +282,11 @@ test AClauseOfAFollowedRegime {
 }
 
 test AProcessFallsUnderRegimes {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
   given FormTeam { name <- "Warehousing"  members <- [] } by ada at 2026-12-13T10:00 -> warehousing
-  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  kind <- Core } by ada -> area
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [] } by ada -> area
   given AdoptRegime { owner <- warehousing  name <- "TAPA FSR 2023"  kind <- Scheme } by ada -> tapa
-  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  sites <- []  regimes <- [] } by ada -> storage
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> storage
   when SetProcessRegimes { regimes <- [tapa] } on storage by ada
   then emits RegimesSet { regimes <- [tapa] }
 }
@@ -348,4 +353,35 @@ test ACommunicationNeedsAnActiveOwner {
   given DisbandTeam on compliance by ada
   when AddCommunication { owner <- compliance  subject <- "Policy changes"  audience <- "All employees"  timing <- "On every change"  channel <- "Intranet"  regimes <- []  processes <- [] } by ada
   then error CommunicationOwnerDisbanded
+}
+
+test ADomainNameIsUnique {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-13T10:00
+  when DefineBusinessDomain { name <- "warehousing" } by ada
+  then error DomainNameTaken
+}
+
+test AProcessSupportsADomain {
+  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
+  when DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- []  sites <- []  regimes <- [] } by ada
+  then error NoDomain
+}
+
+test AProcessKeepsADomain {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
+  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  when SetProcessDomains { domains <- [] } on dispatch by ada
+  then error NoDomain
+}
+
+test AProcessIsClassifiedOnItsOwn {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-13T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Inventory control"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> inventory
+  when ClassifyProcess { kind <- Supporting } on inventory by ada
+  then emits Classified { kind <- Supporting }
 }

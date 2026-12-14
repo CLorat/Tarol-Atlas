@@ -2,11 +2,11 @@
 namespace Atlas;
 
 /// <summary>
-/// Where a business area stands in the process landscape (D-6, after the DQS whitepaper's map): the value-creating core,
-/// the support it needs, and the management that steers both.
+/// What a process does for the business (D-19, after the DQS whitepaper's map): it creates the value the customer pays
+/// for, it steers, or it provides what the others need. Chosen per process: a domain has processes of every kind.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<AreaKind>))]
-public enum AreaKind { Core, Supporting, Management }
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessKind>))]
+public enum ProcessKind { ValueCreating, Management, Supporting }
 
 /// <summary>Whether an issue comes from inside the organisation or from its surroundings (ISO/IEC 27001 4.1).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<IssueKind>))]

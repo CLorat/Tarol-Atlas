@@ -3,13 +3,15 @@ namespace Atlas;
 
 public partial class BusinessProcess
 {
-    [EventType("business_process.defined", 2)]
-    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : Event;
+    [EventType("business_process.defined", 3)]
+    public sealed record Defined(Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(Defined e)
     {
         Area = e.Area;
         Owner = e.Owner;
         Name = e.Name;
+        Kind = e.Kind;
+        Domains = e.Domains;
         Description = e.Description;
         Inputs = e.Inputs;
         Outputs = e.Outputs;
@@ -21,6 +23,12 @@ public partial class BusinessProcess
 
     public sealed record Renamed(ProcessName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
+
+    public sealed record Classified(ProcessKind Kind) : Event;
+    private void On(Classified e) => Kind = e.Kind;
+
+    public sealed record DomainsSet(IReadOnlyList<Id<BusinessDomain>> Domains) : Event;
+    private void On(DomainsSet e) => Domains = e.Domains;
 
     public sealed record Described(Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary) : Event;
     private void On(Described e)

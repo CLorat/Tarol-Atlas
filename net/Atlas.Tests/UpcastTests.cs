@@ -6,8 +6,9 @@ namespace Atlas.Tests;
 
 /// <summary>
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
-/// requirements; before D-17 a process falls under no regime and a requirement asks for none (the generated upcasters,
-/// checked on payloads as version 1 stored them).
+/// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
+/// domain yet, a process reads as value-creating for no domain, a policy touches no area or site (the generated upcasters,
+/// checked on payloads as the version before stored them).
 /// </summary>
 public sealed class UpcastTests
 {
@@ -23,12 +24,43 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void APolicyLinkedToScopesReadsWithNoRequirements()
+    public void APolicyDraftedBeforeAreasTouchesNone()
     {
-        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"scopes":["0193f3c2-5a00-7000-8000-000000000003"]}""")!.AsObject();
-        new PolicyDraftedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":["0193f3c2-5a00-7000-8000-000000000003"]}""")!.AsObject();
+        new PolicyDraftedV2ToV3().Upcast(payload);
         var drafted = payload.Deserialize<Policy.Drafted>(Json)!;
-        Assert.Empty(drafted.Requirements);
+        Assert.Single(drafted.Requirements);
+        Assert.Empty(drafted.Areas);
+        Assert.Empty(drafted.Sites);
+    }
+
+    [Fact]
+    public void APolicyChangedBeforeAreasTouchesNone()
+    {
+        var payload = JsonNode.Parse("""{"approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":[]}""")!.AsObject();
+        new PolicyChangedV2ToV3().Upcast(payload);
+        var changed = payload.Deserialize<Policy.Changed>(Json)!;
+        Assert.Empty(changed.Areas);
+        Assert.Empty(changed.Sites);
+    }
+
+    [Fact]
+    public void AnAreaEstablishedWithAKindReadsWithoutItAndServesNoDomain()
+    {
+        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","name":"Transport","kind":"Core","head":null,"description":null}""")!.AsObject();
+        new BusinessAreaEstablishedV1ToV2().Upcast(payload);
+        var established = payload.Deserialize<BusinessArea.Established>(Json)!;
+        Assert.Equal("Transport", established.Name.Value);
+        Assert.Empty(established.Domains);
+    }
+
+    [Fact]
+    public void AnAreaChangedWithAKindReadsWithoutIt()
+    {
+        var payload = JsonNode.Parse("""{"kind":"Supporting","head":null,"description":"Sites, buildings and rooms."}""")!.AsObject();
+        new BusinessAreaChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<BusinessArea.Changed>(Json)!;
+        Assert.Equal("Sites, buildings and rooms.", changed.Description.GetValueOrThrow().Value);
     }
 
     [Fact]
@@ -41,13 +73,14 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void AProcessDefinedBeforeRegimesFallsUnderNone()
+    public void AProcessDefinedBeforeDomainsIsValueCreatingForNoDomain()
     {
-        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[]}""")!.AsObject();
-        new BusinessProcessDefinedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"area":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","name":"Line haul","description":null,"inputs":null,"outputs":null,"boundary":null,"sites":[],"regimes":[]}""")!.AsObject();
+        new BusinessProcessDefinedV2ToV3().Upcast(payload);
         var defined = payload.Deserialize<BusinessProcess.Defined>(Json)!;
         Assert.Equal("Line haul", defined.Name.Value);
-        Assert.Empty(defined.Regimes);
+        Assert.Equal(ProcessKind.ValueCreating, defined.Kind);
+        Assert.Empty(defined.Domains);
     }
 
     [Fact]

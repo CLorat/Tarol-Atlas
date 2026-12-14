@@ -12,4 +12,7 @@ public static class BusinessProcessErrors
 
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string ProcessOwnerDisbanded = "BusinessProcess.ProcessOwnerDisbanded";
+
+    /// <summary>A process supports at least one business domain.</summary>
+    public const string NoDomain = "BusinessProcess.NoDomain";
 }

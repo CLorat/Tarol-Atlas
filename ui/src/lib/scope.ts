@@ -1,7 +1,6 @@
 // A scope's statement and the scopes' to-dos (ISO/IEC 27001 4.3), computed from the scope and the lists it names (pure, so it
 // is tested without a server).
 import type {
-    AreaKind,
     BusinessAreasRow,
     BusinessProcessesRow,
     InterfaceKind,
@@ -21,7 +20,7 @@ interface Named {
 
 /** What a scope statement shows: what is in, what is out and why, what is undecided, what crosses the boundary. */
 export interface Statement {
-    readonly areasIn: readonly (Named & { readonly kind: AreaKind; readonly processes: readonly string[] })[];
+    readonly areasIn: readonly (Named & { readonly processes: readonly string[] })[];
     readonly sitesIn: readonly Named[];
     readonly areasOut: readonly (Named & { readonly reason: string })[];
     readonly sitesOut: readonly (Named & { readonly reason: string })[];
@@ -52,7 +51,6 @@ export interface Statement {
 }
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
-const kindOrder: Record<AreaKind, number> = { Core: 0, Supporting: 1, Management: 2 };
 const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Other: 3 };
 
 /** A scope's statement from its details and the current lists; an id no list knows shows as the id. */
@@ -101,13 +99,12 @@ export function statement(
             .map((id) => ({
                 id,
                 name: areaName(id),
-                kind: area.get(id)?.kind ?? 'Supporting',
                 processes: processes
                     .filter((p) => p.area === id && p.state === 'Active')
                     .map((p) => p.name)
                     .sort((a, b) => a.localeCompare(b)),
             }))
-            .sort((a, b) => kindOrder[a.kind] - kindOrder[b.kind] || byName(a, b)),
+            .sort(byName),
         sitesIn: scope.sites.map((id) => ({ id, name: siteName(id) })).sort(byName),
         areasOut: scope.excludedAreas
             .map((x) => ({ id: x.area, name: areaName(x.area), reason: x.reason }))
