@@ -11,8 +11,8 @@
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
     import {
-        type ApplicationNeedsRow,
-        type ApplicationsRow,
+        type SystemNeedsRow,
+        type ItSystemsRow,
         type NeedsRow,
         type SpacesRow,
         requests,
@@ -60,8 +60,8 @@
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const applicationNeeds = query<Page<ApplicationNeedsRow>>(() => requests.applicationNeeds({ limit: 200 }));
+    const systems = query<Page<ItSystemsRow>>(() => requests.itSystems({ limit: 200 }));
+    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
         siteCategories,
@@ -80,8 +80,8 @@
         dueRows,
         spaces,
         spaceNeeds,
-        applications,
-        applicationNeeds,
+        systems,
+        systemNeeds,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
@@ -108,13 +108,13 @@
             siteCategories.value?.items ?? [],
         ),
     );
-    // D-21: a space or application nothing needs has no protection need
+    // D-21: a space or IT system nothing needs has no protection need
     const unneeded = $derived(
         protectionNeeds(
             spaces.value?.items ?? [],
             spaceNeeds.value?.items ?? [],
-            applications.value?.items ?? [],
-            applicationNeeds.value?.items ?? [],
+            systems.value?.items ?? [],
+            systemNeeds.value?.items ?? [],
         ).unneeded,
     );
     const nothingToDo = $derived(
@@ -284,7 +284,7 @@
                     {/each}
                     {#each unneeded as u (u.id)}
                         <li>
-                            <a href="#/{u.kind === 'space' ? 'spaces' : 'applications'}/{u.id}">
+                            <a href="#/{u.kind === 'space' ? 'spaces' : 'it-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
                             </a>
                         </li>

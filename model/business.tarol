@@ -22,7 +22,7 @@ enum ProcessKind:
   Supporting en "Supporting" de "Unterstützend"
 
 /// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
-/// it needs follows from this. A space or application earns the highest level of the processes that need it.
+/// it needs follows from this. A space or IT system earns the highest level of the processes that need it.
 enum ProtectionLevel:
   Public en "Public" de "Öffentlich",
   Internal en "Internal" de "Intern",
@@ -369,7 +369,7 @@ command SetProcessRegimes on BusinessProcess {
 }
 
 /// How sensitive it is and what harm a breach of confidentiality, integrity or availability would do (D-21). The spaces
-/// and applications it needs earn the highest of these.
+/// and IT systems it needs earn the highest of these.
 command SetProcessProtection on BusinessProcess {
   label en "Set protection needs" de "Schutzbedarf festlegen"
   protection: ProtectionLevel en "Protection level" de "Schutzstufe"
@@ -408,7 +408,7 @@ view BusinessProcessDetails of BusinessProcess {
   shows all
   title name
   related Needs by process en "Spaces it needs" de "Benötigte Räume"
-  related ApplicationNeeds by process en "Applications it needs" de "Benötigte Anwendungen"
+  related SystemNeeds by process en "IT systems it needs" de "Benötigte IT-Systeme"
 }
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites, the regimes it falls under and

@@ -267,7 +267,7 @@ list Spaces of Space version 2 {
 }
 
 /// A space a process needs (D-20, ADR-007 Q-8): `Storage and cold chain` needs `Cold store 1`, needed or only helpful, with a
-/// note on what for. Each asset class has its own need (D-21: applications have `ApplicationNeed`).
+/// note on what for. Each asset class has its own need (D-21: IT systems have `SystemNeed`).
 aggregate Need {
   process: BusinessProcess
   space: Space

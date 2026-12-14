@@ -38,9 +38,9 @@
         SpacesScreen: 'M3 4h18v16H3zM3 12h9M12 4v16M12 9h9',
         NeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM14 7h7v10h-7zM11 12h3',
         SiteCategoriesScreen: 'M3 12V4h8l10 10-8 8zM7.5 7.5v.01',
-        // a monitor (an application), a monitor with a cog (what processes need of applications), a shield over a grid
-        ApplicationsScreen: 'M3 4h18v12H3zM8 20h8M12 16v4',
-        ApplicationNeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM13 6h8v9h-8zM15 18h4M17 15v3',
+        // a monitor on a stand (an IT system), a process arrow before a monitor (what processes need of systems), a shield
+        ItSystemsScreen: 'M3 4h18v12H3zM8 20h8M12 16v4',
+        SystemNeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM13 6h8v9h-8zM15 18h4M17 15v3',
         protection: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8 10h8M8 14h8M12 7v11',
         SpaceTypesScreen: 'M4 4h7v7H4zM16.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M13 20l3.5-6 3.5 6zM4 14h7v6H4z',
     } as const;

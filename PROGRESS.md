@@ -23,7 +23,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
 | 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | done (#98) |
 | 7′ | **Spaces and needs**: sites used as several configurable categories and divided into spaces (configurable types, a protection level, an owner), spaces into further spaces; processes record the spaces they need (D-20) | done (#99) |
-| 7″ | **Applications and protection needs**: applications as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and applications earn the highest of the processes that need them (D-21) | in review |
+| 7″ | **IT systems and protection needs**: IT systems as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and systems earn the highest of the processes that need them (D-21) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -187,17 +187,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * Screenshots updated; new: `spaces.png`, `needs.png`, `site-categories.png`, `space-types.png`. Two creating commands on
   one route pass `check` (Tarol-Language 34); the Spaces list can't copy its parent's name (Tarol-Language 35).
 
-### Step 7″, applications and protection needs (D-21) [verified]
+### Step 7″, IT systems and protection needs (D-21) [verified]
 
 * `npx tarol check .` clean; `dotnet test`: 81 tests, among them 5 new model tests (a process sets its protection needs, a
-  unique application name, a process needs an application once, only an application in use is needed, an application a
-  process needs stays) and 3 upcasts (a process defined before protection needs, a space added and changed with a level).
-  With the retire guard broken on purpose in the generated code, `AnApplicationAProcessNeedsStays` fails; restored, it passes.
+  unique system name, a process needs a system once, only a system in use is needed, a system a process needs stays) and 3
+  upcasts (a process defined before protection needs, a space added and changed with a level). With the retire guard broken
+  on purpose in the generated code, the "system a process needs stays" test fails; restored, it passes.
 * `pnpm verify`: 20 unit tests; with "the highest" turned into "the lowest" on purpose, 2 of the 3 protection tests fail;
-  restored, they pass. `pnpm e2e`: 51 tests, among them the spaces' and applications' earned protection (the hall through
-  the cage), an application's needs, the refusal to retire an application a process needs.
-* Screenshots updated; new: `applications.png`, `application-needs.png`, `protection-needs.png`. The highest value can't be
-  rolled up in a list (Tarol-Language 36), so the web app computes it.
+  restored, they pass. `pnpm e2e`: 51 tests, among them the spaces' and systems' earned protection (the hall through the
+  cage), a system's needs, the refusal to retire a system a process needs.
+* Screenshots updated; new: `it-systems.png`, `system-needs.png`, `protection-needs.png`. The highest value can't be rolled
+  up in a list (Tarol-Language 36), so the web app computes it.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

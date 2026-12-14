@@ -1206,23 +1206,23 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
-    public async Task AnApplicationNameIsUnique()
+    public async Task ASystemNameIsUnique()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
         var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new AddApplication(itTeam, new ApplicationName("TMS"), HostingKind.Saas, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given AddApplication: {outcome2.Result}");
-        var application = (Id<Application>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddApplication(itTeam, new ApplicationName("tms"), HostingKind.OnPremises, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ApplicationNameTaken");
-        Assert.Equal(ApplicationErrors.ApplicationNameTaken, Assert.IsType<Error>(violation3).Code);
+        var outcome2 = await test.When(new AddItSystem(itTeam, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddItSystem: {outcome2.Result}");
+        var itSystem = (Id<ItSystem>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddItSystem(itTeam, new SystemName("tms"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error SystemNameTaken");
+        Assert.Equal(ItSystemErrors.SystemNameTaken, Assert.IsType<Error>(violation3).Code);
     }
 
     [Fact]
-    public async Task AProcessNeedsAnApplicationOnce()
+    public async Task AProcessNeedsASystemOnce()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
@@ -1232,28 +1232,28 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddApplication(transport, new ApplicationName("TMS"), HostingKind.Saas, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddApplication: {outcome3.Result}");
-        var tms = (Id<Application>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddItSystem(transport, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddItSystem: {outcome3.Result}");
+        var tms = (Id<ItSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
         var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }, ProtectionLevel.Internal, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineProcess: {outcome5.Result}");
         var haul = (Id<BusinessProcess>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new RecordApplicationNeed(haul, tms, NeedImportance.Needed, Option.None), Actor.User("ada"));
-        Assert.True(outcome6.Result.IsSuccess, $"given RecordApplicationNeed: {outcome6.Result}");
-        var applicationNeed = (Id<ApplicationNeed>)outcome6.Result.GetValueOrThrow().StreamId;
-        var outcome7 = await test.When(new RecordApplicationNeed(haul, tms, NeedImportance.Helpful, Option.None), Actor.User("ada"));
-        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error ApplicationNeedExists");
-        Assert.Equal(ApplicationNeedErrors.ApplicationNeedExists, Assert.IsType<Error>(violation7).Code);
+        var outcome6 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordSystemNeed: {outcome6.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Helpful, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SystemNeedExists");
+        Assert.Equal(SystemNeedErrors.SystemNeedExists, Assert.IsType<Error>(violation7).Code);
     }
 
     [Fact]
-    public async Task ANeedIsOfAnApplicationInUse()
+    public async Task ANeedIsOfASystemInUse()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var asked = ProjectionTest<ApplicationNeedsRow>.Over(test.Store);
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
@@ -1262,28 +1262,28 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddApplication(transport, new ApplicationName("Old TMS"), HostingKind.OnPremises, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddApplication: {outcome3.Result}");
-        var old = (Id<Application>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddItSystem(transport, new SystemName("Old TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddItSystem: {outcome3.Result}");
+        var old = (Id<ItSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
-        var outcome4 = await test.When(new RetireApplication(old), Actor.User("ada"));
-        Assert.True(outcome4.Result.IsSuccess, $"given RetireApplication: {outcome4.Result}");
+        var outcome4 = await test.When(new RetireItSystem(old), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireItSystem: {outcome4.Result}");
         var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
         var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }, ProtectionLevel.Internal, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
         var haul = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
-        var outcome7 = await test.When(new RecordApplicationNeed(haul, old, NeedImportance.Needed, Option.None), Actor.User("ada"));
-        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error ApplicationNotInUse");
-        Assert.Equal(ApplicationNeedErrors.ApplicationNotInUse, Assert.IsType<Error>(violation7).Code);
+        var outcome7 = await test.When(new RecordSystemNeed(haul, old, NeedImportance.Needed, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error SystemNotInUse");
+        Assert.Equal(SystemNeedErrors.SystemNotInUse, Assert.IsType<Error>(violation7).Code);
     }
 
     [Fact]
-    public async Task AnApplicationAProcessNeedsStays()
+    public async Task ASystemAProcessNeedsStays()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        var asked = ProjectionTest<ApplicationNeedsRow>.Over(test.Store);
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
@@ -1292,21 +1292,21 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddApplication(transport, new ApplicationName("TMS"), HostingKind.Saas, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given AddApplication: {outcome3.Result}");
-        var tms = (Id<Application>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddItSystem(transport, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddItSystem: {outcome3.Result}");
+        var tms = (Id<ItSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
         var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }, ProtectionLevel.Internal, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineProcess: {outcome5.Result}");
         var haul = (Id<BusinessProcess>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new RecordApplicationNeed(haul, tms, NeedImportance.Needed, Option.None), Actor.User("ada"));
-        Assert.True(outcome6.Result.IsSuccess, $"given RecordApplicationNeed: {outcome6.Result}");
-        var applicationNeed = (Id<ApplicationNeed>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordSystemNeed: {outcome6.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome6.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
-        var outcome7 = await test.When(new RetireApplication(tms), Actor.User("ada"));
+        var outcome7 = await test.When(new RetireItSystem(tms), Actor.User("ada"));
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error StillNeeded");
-        Assert.Equal(ApplicationErrors.StillNeeded, Assert.IsType<Error>(violation7).Code);
+        Assert.Equal(ItSystemErrors.StillNeeded, Assert.IsType<Error>(violation7).Code);
     }
 }

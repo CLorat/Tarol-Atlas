@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ApplicationNeedsRow, ApplicationsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
+import type { SystemNeedsRow, ItSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
 import { protectionNeeds } from './protection';
 
 const space = (name: string, parent: string | null = null, state: SpacesRow['state'] = 'Active'): SpacesRow => ({
@@ -35,24 +35,23 @@ const need = (
     processIntegrity: i,
     processAvailability: a,
 });
-const application = (name: string): ApplicationsRow => ({
+const system = (name: string): ItSystemsRow => ({
     id: name,
     name,
-    hosting: 'Saas',
     vendor: null,
     owner: 'IT',
     state: 'InUse',
 });
-const applicationNeed = (process: string, target: string, [p, c, i, a]: Rating): ApplicationNeedsRow => ({
+const systemNeed = (process: string, target: string, [p, c, i, a]: Rating): SystemNeedsRow => ({
     id: `${process}/${target}`,
     process,
-    application: target,
+    itSystem: target,
     importance: 'Needed',
     state: 'Active',
-    applicationsNeedsWhere: true,
-    retireApplicationNotNeededWhere: true,
+    itSystemsNeedsWhere: true,
+    retireItSystemNotNeededWhere: true,
     processName: process,
-    applicationName: target,
+    itSystemName: target,
     processProtection: p,
     processConfidentiality: c,
     processIntegrity: i,
@@ -106,23 +105,23 @@ describe('protection needs', () => {
         expect(unneeded).toEqual([{ kind: 'space', id: 'Yard', name: 'Yard' }]);
     });
 
-    it('gives an application the highest of the processes that need it', () => {
-        const { applications, unneeded } = protectionNeeds(
+    it('gives an IT system the highest of the processes that need it', () => {
+        const { systems, unneeded } = protectionNeeds(
             [],
             [],
-            [application('TMS'), application('ERP')],
+            [system('TMS'), system('ERP')],
             [
-                applicationNeed('Line haul', 'TMS', ['Internal', 'Normal', 'High', 'VeryHigh']),
-                applicationNeed('Dispatch', 'TMS', ['Internal', 'High', 'High', 'High']),
+                systemNeed('Line haul', 'TMS', ['Internal', 'Normal', 'High', 'VeryHigh']),
+                systemNeed('Dispatch', 'TMS', ['Internal', 'High', 'High', 'High']),
             ],
         );
-        expect(applications[0]).toMatchObject({
+        expect(systems[0]).toMatchObject({
             name: 'TMS',
             protection: 'Internal',
             confidentiality: 'High',
             integrity: 'High',
             availability: 'VeryHigh',
         });
-        expect(unneeded).toEqual([{ kind: 'application', id: 'ERP', name: 'ERP' }]);
+        expect(unneeded).toEqual([{ kind: 'system', id: 'ERP', name: 'ERP' }]);
     });
 });

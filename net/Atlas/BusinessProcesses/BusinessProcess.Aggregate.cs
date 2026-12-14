@@ -87,7 +87,7 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
 
     /// <summary>
     /// How sensitive it is and what harm a breach of confidentiality, integrity or availability would do (D-21). The spaces
-    /// and applications it needs earn the highest of these.
+    /// and IT systems it needs earn the highest of these.
     /// </summary>
     public Result SetProcessProtection(ProtectionLevel protection, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability)
     {

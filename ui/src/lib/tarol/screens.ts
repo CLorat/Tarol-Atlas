@@ -473,30 +473,22 @@ export const screens = [
     }
   },
   {
-    name: "ApplicationsScreen",
+    name: "ItSystemsScreen",
     context: "Atlas",
-    route: "/applications",
-    title: "screen.ApplicationsScreen",
+    route: "/it-systems",
+    title: "screen.ItSystemsScreen",
     reads: [
       {
         kind: "list",
-        operation: "Applications",
-        request: "applications",
-        aggregate: "Application",
-        route: "/applications",
+        operation: "ItSystems",
+        request: "itSystems",
+        aggregate: "ItSystem",
+        route: "/it-systems",
         tabs: [
           {
             key: "in-use",
-            label: "tab.ApplicationsScreen.in-use",
+            label: "tab.ItSystemsScreen.in-use",
             query: {
-              state: "InUse"
-            }
-          },
-          {
-            key: "saas",
-            label: "tab.ApplicationsScreen.saas",
-            query: {
-              hosting: "Saas",
               state: "InUse"
             }
           }
@@ -504,46 +496,46 @@ export const screens = [
       },
       {
         kind: "view",
-        operation: "ApplicationDetails",
-        request: "applicationDetails",
-        aggregate: "Application",
-        route: "/applications/:id"
+        operation: "ItSystemDetails",
+        request: "itSystemDetails",
+        aggregate: "ItSystem",
+        route: "/it-systems/:id"
       }
     ],
     actions: [
       {
-        operation: "AddApplication",
-        request: "addApplication",
-        label: "command.AddApplication",
-        aggregate: "Application",
+        operation: "AddItSystem",
+        request: "addItSystem",
+        label: "command.AddItSystem",
+        aggregate: "ItSystem",
         kind: "create"
       },
       {
-        operation: "RenameApplication",
-        request: "renameApplication",
-        label: "command.RenameApplication",
-        aggregate: "Application",
+        operation: "RenameItSystem",
+        request: "renameItSystem",
+        label: "command.RenameItSystem",
+        aggregate: "ItSystem",
         kind: "change"
       },
       {
-        operation: "ChangeApplication",
-        request: "changeApplication",
-        label: "command.ChangeApplication",
-        aggregate: "Application",
+        operation: "ChangeItSystem",
+        request: "changeItSystem",
+        label: "command.ChangeItSystem",
+        aggregate: "ItSystem",
         kind: "change"
       },
       {
-        operation: "ChangeApplicationOwner",
-        request: "changeApplicationOwner",
-        label: "command.ChangeApplicationOwner",
-        aggregate: "Application",
+        operation: "ChangeItSystemOwner",
+        request: "changeItSystemOwner",
+        label: "command.ChangeItSystemOwner",
+        aggregate: "ItSystem",
         kind: "change"
       },
       {
-        operation: "RetireApplication",
-        request: "retireApplication",
-        label: "command.RetireApplication",
-        aggregate: "Application",
+        operation: "RetireItSystem",
+        request: "retireItSystem",
+        label: "command.RetireItSystem",
+        aggregate: "ItSystem",
         kind: "change"
       }
     ],
@@ -557,28 +549,28 @@ export const screens = [
     }
   },
   {
-    name: "ApplicationNeedsScreen",
+    name: "SystemNeedsScreen",
     context: "Atlas",
-    route: "/application-needs",
-    title: "screen.ApplicationNeedsScreen",
+    route: "/system-needs",
+    title: "screen.SystemNeedsScreen",
     reads: [
       {
         kind: "list",
-        operation: "ApplicationNeeds",
-        request: "applicationNeeds",
-        aggregate: "ApplicationNeed",
-        route: "/application-needs",
+        operation: "SystemNeeds",
+        request: "systemNeeds",
+        aggregate: "SystemNeed",
+        route: "/system-needs",
         tabs: [
           {
             key: "active",
-            label: "tab.ApplicationNeedsScreen.active",
+            label: "tab.SystemNeedsScreen.active",
             query: {
               state: "Active"
             }
           },
           {
             key: "needed",
-            label: "tab.ApplicationNeedsScreen.needed",
+            label: "tab.SystemNeedsScreen.needed",
             query: {
               importance: "Needed",
               state: "Active"
@@ -588,32 +580,32 @@ export const screens = [
       },
       {
         kind: "view",
-        operation: "ApplicationNeedDetails",
-        request: "applicationNeedDetails",
-        aggregate: "ApplicationNeed",
-        route: "/application-needs/:id"
+        operation: "SystemNeedDetails",
+        request: "systemNeedDetails",
+        aggregate: "SystemNeed",
+        route: "/system-needs/:id"
       }
     ],
     actions: [
       {
-        operation: "RecordApplicationNeed",
-        request: "recordApplicationNeed",
-        label: "command.RecordApplicationNeed",
-        aggregate: "ApplicationNeed",
+        operation: "RecordSystemNeed",
+        request: "recordSystemNeed",
+        label: "command.RecordSystemNeed",
+        aggregate: "SystemNeed",
         kind: "create"
       },
       {
-        operation: "ChangeApplicationNeed",
-        request: "changeApplicationNeed",
-        label: "command.ChangeApplicationNeed",
-        aggregate: "ApplicationNeed",
+        operation: "ChangeSystemNeed",
+        request: "changeSystemNeed",
+        label: "command.ChangeSystemNeed",
+        aggregate: "SystemNeed",
         kind: "change"
       },
       {
-        operation: "DropApplicationNeed",
-        request: "dropApplicationNeed",
-        label: "command.DropApplicationNeed",
-        aggregate: "ApplicationNeed",
+        operation: "DropSystemNeed",
+        request: "dropSystemNeed",
+        label: "command.DropSystemNeed",
+        aggregate: "SystemNeed",
         kind: "change"
       }
     ],
@@ -1954,76 +1946,6 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
-  applicationDetails: {
-    kind: "view",
-    aggregate: "Application",
-    title: "name",
-    references: {
-      owner: "Team"
-    },
-    related: [
-      {
-        request: "applicationNeeds",
-        column: "application",
-        label: "related.ApplicationDetails.ApplicationNeeds"
-      }
-    ]
-  },
-  applicationNeedDetails: {
-    kind: "view",
-    aggregate: "ApplicationNeed",
-    references: {
-      application: "Application",
-      process: "BusinessProcess"
-    }
-  },
-  applicationNeeds: {
-    kind: "list",
-    aggregate: "ApplicationNeed",
-    columns: [
-      "process",
-      "processName",
-      "application",
-      "applicationName",
-      "importance",
-      "state",
-      "processProtection",
-      "processConfidentiality",
-      "processIntegrity",
-      "processAvailability"
-    ],
-    references: {
-      application: "Application",
-      process: "BusinessProcess"
-    },
-    copies: {
-      applicationName: "application",
-      processAvailability: "process",
-      processConfidentiality: "process",
-      processIntegrity: "process",
-      processName: "process",
-      processProtection: "process"
-    }
-  },
-  applications: {
-    kind: "list",
-    aggregate: "Application",
-    columns: [
-      "name",
-      "hosting",
-      "vendor",
-      "owner",
-      "ownerName",
-      "state",
-      "needs"
-    ],
-    references: {
-      owner: "Team"
-    },
-    copies: {
-      ownerName: "owner"
-    }
-  },
   businessAreaDetails: {
     kind: "view",
     aggregate: "BusinessArea",
@@ -2128,9 +2050,9 @@ export const reads = {
         label: "related.BusinessProcessDetails.Needs"
       },
       {
-        request: "applicationNeeds",
+        request: "systemNeeds",
         column: "process",
-        label: "related.BusinessProcessDetails.ApplicationNeeds"
+        label: "related.BusinessProcessDetails.SystemNeeds"
       }
     ]
   },
@@ -2284,6 +2206,39 @@ export const reads = {
       areas: "BusinessArea",
       owner: "Team",
       sites: "Site"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
+  itSystemDetails: {
+    kind: "view",
+    aggregate: "ItSystem",
+    title: "name",
+    references: {
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "systemNeeds",
+        column: "itSystem",
+        label: "related.ItSystemDetails.SystemNeeds"
+      }
+    ]
+  },
+  itSystems: {
+    kind: "list",
+    aggregate: "ItSystem",
+    columns: [
+      "name",
+      "vendor",
+      "owner",
+      "ownerName",
+      "state",
+      "needs"
+    ],
+    references: {
+      owner: "Team"
     },
     copies: {
       ownerName: "owner"
@@ -2786,6 +2741,42 @@ export const reads = {
       "spaces"
     ]
   },
+  systemNeedDetails: {
+    kind: "view",
+    aggregate: "SystemNeed",
+    references: {
+      itSystem: "ItSystem",
+      process: "BusinessProcess"
+    }
+  },
+  systemNeeds: {
+    kind: "list",
+    aggregate: "SystemNeed",
+    columns: [
+      "process",
+      "processName",
+      "itSystem",
+      "itSystemName",
+      "importance",
+      "state",
+      "processProtection",
+      "processConfidentiality",
+      "processIntegrity",
+      "processAvailability"
+    ],
+    references: {
+      itSystem: "ItSystem",
+      process: "BusinessProcess"
+    },
+    copies: {
+      itSystemName: "itSystem",
+      processAvailability: "process",
+      processConfidentiality: "process",
+      processIntegrity: "process",
+      processName: "process",
+      processProtection: "process"
+    }
+  },
   teamDetails: {
     kind: "view",
     aggregate: "Team",
@@ -2870,14 +2861,6 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
-  Application: {
-    list: "applications",
-    label: "name"
-  },
-  ApplicationNeed: {
-    list: "applicationNeeds",
-    label: "processName"
-  },
   BusinessArea: {
     list: "businessAreas",
     label: "name"
@@ -2905,6 +2888,10 @@ export const pickers = {
   Issue: {
     list: "issues",
     label: "title"
+  },
+  ItSystem: {
+    list: "itSystems",
+    label: "name"
   },
   ManagementReview: {
     list: "managementReviews",
@@ -2958,6 +2945,10 @@ export const pickers = {
     list: "spaceTypes",
     label: "name"
   },
+  SystemNeed: {
+    list: "systemNeeds",
+    label: "processName"
+  },
   Team: {
     list: "teams",
     label: "name"
@@ -2969,10 +2960,10 @@ export const hints = {
   achieveObjective: {
     outcome: "multiline"
   },
-  addApplication: {
+  addInterestedParty: {
     description: "multiline"
   },
-  addInterestedParty: {
+  addItSystem: {
     description: "multiline"
   },
   addScopeInterface: {
@@ -2987,12 +2978,6 @@ export const hints = {
   adoptRegime: {
     description: "multiline"
   },
-  changeApplication: {
-    description: "multiline"
-  },
-  changeApplicationNeed: {
-    note: "multiline"
-  },
   changeBusinessArea: {
     description: "multiline"
   },
@@ -3003,6 +2988,9 @@ export const hints = {
     description: "multiline"
   },
   changeIssue: {
+    description: "multiline"
+  },
+  changeItSystem: {
     description: "multiline"
   },
   changeNeed: {
@@ -3033,6 +3021,9 @@ export const hints = {
   },
   changeSpace: {
     description: "multiline"
+  },
+  changeSystemNeed: {
+    note: "multiline"
   },
   changeTeam: {
     description: "multiline",
@@ -3097,9 +3088,6 @@ export const hints = {
   raiseIssue: {
     description: "multiline"
   },
-  recordApplicationNeed: {
-    note: "multiline"
-  },
   recordClause: {
     description: "multiline"
   },
@@ -3108,6 +3096,9 @@ export const hints = {
   },
   recordRequirement: {
     description: "multiline"
+  },
+  recordSystemNeed: {
+    note: "multiline"
   },
   setObjective: {
     description: "multiline",
@@ -3120,11 +3111,11 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
-  addApplication: {
-    "Application.ApplicationNameTaken": "name"
-  },
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  addItSystem: {
+    "ItSystem.SystemNameTaken": "name"
   },
   adoptRegime: {
     "Regime.RegimeNameTaken": "name"
@@ -3165,9 +3156,6 @@ export const errorFields = {
   planManagementReview: {
     "ManagementReview.ReviewTitleTaken": "title"
   },
-  renameApplication: {
-    "Application.ApplicationNameTaken": "name"
-  },
   renameBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
   },
@@ -3176,6 +3164,9 @@ export const errorFields = {
   },
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  renameItSystem: {
+    "ItSystem.SystemNameTaken": "name"
   },
   renameRegime: {
     "Regime.RegimeNameTaken": "name"
@@ -3202,7 +3193,6 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
-  application: "Application",
   business_area: "BusinessArea",
   business_domain: "BusinessDomain",
   business_process: "BusinessProcess",
@@ -3210,6 +3200,7 @@ export const search: Readonly<Record<string, string>> = {
   communication: "Communication",
   interested_party: "InterestedParty",
   issue: "Issue",
+  it_system: "ItSystem",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
   objective: "Objective",

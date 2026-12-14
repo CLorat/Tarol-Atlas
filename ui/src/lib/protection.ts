@@ -1,7 +1,7 @@
-import type { ApplicationNeedsRow, ApplicationsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
+import type { SystemNeedsRow, ItSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
 
 // D-21: a process says how sensitive it is (a protection level) and what harm a breach of confidentiality, integrity or
-// availability would do; a space or application earns the highest of each among the active processes that need it, and a
+// availability would do; a space or IT system earns the highest of each among the active processes that need it, and a
 // space also the highest of the active spaces inside it. Computed here because a list can't roll up the highest value of an
 // enum yet (Tarol-Language 36).
 
@@ -19,7 +19,7 @@ export interface Earned {
 export interface AssetProtection extends Earned {
     readonly id: string;
     readonly name: string;
-    /** A space's site, an application's hosting kind. */
+    /** A space's site, an IT system's owner team. */
     readonly where: string;
     /** The active processes that need it directly, by name. */
     readonly neededBy: readonly string[];
@@ -29,10 +29,10 @@ export interface AssetProtection extends Earned {
 
 export interface ProtectionNeeds {
     readonly spaces: readonly AssetProtection[];
-    readonly applications: readonly AssetProtection[];
-    /** Active spaces and applications in use that nothing needs: no protection need is decided for them. */
+    readonly systems: readonly AssetProtection[];
+    /** Active spaces and IT systems in use that nothing needs: no protection need is decided for them. */
     readonly unneeded: readonly {
-        readonly kind: 'space' | 'application';
+        readonly kind: 'space' | 'system';
         readonly id: string;
         readonly name: string;
     }[];
@@ -48,7 +48,7 @@ const join = (a: Earned, b: Earned): Earned => ({
     availability: higher(needs, a.availability, b.availability),
 });
 
-const fromNeed = (n: NeedsRow | ApplicationNeedsRow): Earned => ({
+const fromNeed = (n: NeedsRow | SystemNeedsRow): Earned => ({
     protection: n.processProtection,
     confidentiality: n.processConfidentiality,
     integrity: n.processIntegrity,
@@ -70,8 +70,8 @@ const order = (a: AssetProtection, b: AssetProtection) =>
 export function protectionNeeds(
     spaces: readonly SpacesRow[],
     spaceNeeds: readonly NeedsRow[],
-    applications: readonly ApplicationsRow[],
-    applicationNeeds: readonly ApplicationNeedsRow[],
+    systems: readonly ItSystemsRow[],
+    systemNeeds: readonly SystemNeedsRow[],
 ): ProtectionNeeds {
     const active = spaces.filter((s) => s.state === 'Active');
     const ids = new Set(active.map((s) => s.id));
@@ -111,14 +111,14 @@ export function protectionNeeds(
         })
         .sort(order);
 
-    const inUse = applications.filter((a) => a.state === 'InUse');
-    const applicationRows = inUse
+    const inUse = systems.filter((a) => a.state === 'InUse');
+    const systemRows = inUse
         .map((a): AssetProtection => {
-            const mine = applicationNeeds.filter((n) => n.state === 'Active' && n.application === a.id);
+            const mine = systemNeeds.filter((n) => n.state === 'Active' && n.itSystem === a.id);
             return {
                 id: a.id,
                 name: a.name,
-                where: a.hosting,
+                where: a.ownerName ?? '',
                 neededBy: mine.map((n) => n.processName ?? ''),
                 through: [],
                 ...mine.map(fromNeed).reduce(join, {}),
@@ -128,12 +128,10 @@ export function protectionNeeds(
 
     return {
         spaces: spaceRows,
-        applications: applicationRows,
+        systems: systemRows,
         unneeded: [
             ...spaceRows.filter((s) => !rated(s)).map((s) => ({ kind: 'space' as const, id: s.id, name: s.name })),
-            ...applicationRows
-                .filter((a) => !rated(a))
-                .map((a) => ({ kind: 'application' as const, id: a.id, name: a.name })),
+            ...systemRows.filter((a) => !rated(a)).map((a) => ({ kind: 'system' as const, id: a.id, name: a.name })),
         ],
     };
 }

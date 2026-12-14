@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the applications and what the processes need of them, and
+/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the IT systems and what the processes need of them, and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -190,22 +190,21 @@ public static class AtlasSeed
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
-        // the applications and what each process needs of them (D-21)
-        var applications = new Dictionary<string, Id<Application>>(StringComparer.Ordinal);
-        foreach (var x in Items(root, "applications"))
+        // the IT systems and what each process needs of them (D-21)
+        var systems = new Dictionary<string, Id<ItSystem>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "it-systems"))
         {
             var name = x.GetProperty("name").GetString()!;
-            applications[name] = (Id<Application>)await Create(new AddApplication(TeamOf(x.GetProperty("owner").GetString()!, name), V(ApplicationName.Create(name)),
-                Enum.Parse<HostingKind>(x.GetProperty("hosting").GetString()!), Text(x, "vendor", v => V(Vendor.Create(v))),
-                Text(x, "description", v => V(Description.Create(v)))), name);
+            systems[name] = (Id<ItSystem>)await Create(new AddItSystem(TeamOf(x.GetProperty("owner").GetString()!, name), V(SystemName.Create(name)),
+                Text(x, "vendor", v => V(Vendor.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
         }
-        foreach (var x in Items(root, "application-needs"))
+        foreach (var x in Items(root, "system-needs"))
         {
             var process = x.GetProperty("process").GetString()!;
-            var application = x.GetProperty("application").GetString()!;
-            var where = $"{process} needs {application}";
-            await Create(new RecordApplicationNeed(ProcessOf(process, where),
-                applications.TryGetValue(application, out var a) ? a : throw new InvalidOperationException($"{where}: unknown application {application}"),
+            var system = x.GetProperty("system").GetString()!;
+            var where = $"{process} needs {system}";
+            await Create(new RecordSystemNeed(ProcessOf(process, where),
+                systems.TryGetValue(system, out var a) ? a : throw new InvalidOperationException($"{where}: unknown IT system {system}"),
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 

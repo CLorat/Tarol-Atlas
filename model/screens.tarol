@@ -176,24 +176,23 @@ screen SpacesScreen {
   actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
 }
 
-screen ApplicationsScreen {
-  route "/applications"
-  title en "Applications" de "Anwendungen"
+screen ItSystemsScreen {
+  route "/it-systems"
+  title en "IT systems" de "IT-Systeme"
   navigation group "Assets"
-  shows Applications, ApplicationDetails
-  tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
-  tab "saas" Applications where hosting = Saas and state = InUse en "Software as a service" de "Software as a Service"
-  actions AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
+  shows ItSystems, ItSystemDetails
+  tab "in-use" ItSystems where state = InUse en "In use" de "In Verwendung"
+  actions AddItSystem, RenameItSystem, ChangeItSystem, ChangeItSystemOwner, RetireItSystem
 }
 
-screen ApplicationNeedsScreen {
-  route "/application-needs"
-  title en "Application needs" de "Anwendungsbedarfe"
+screen SystemNeedsScreen {
+  route "/system-needs"
+  title en "System needs" de "Systembedarfe"
   navigation group "Assets"
-  shows ApplicationNeeds, ApplicationNeedDetails
-  tab "active" ApplicationNeeds where state = Active en "Active" de "Aktiv"
-  tab "needed" ApplicationNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
-  actions RecordApplicationNeed, ChangeApplicationNeed, DropApplicationNeed
+  shows SystemNeeds, SystemNeedDetails
+  tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
+  tab "needed" SystemNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
+  actions RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
 }
 
 screen NeedsScreen {

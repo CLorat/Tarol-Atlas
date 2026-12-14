@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // D-20 and D-21 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 10 applications and 23 application needs. The tests run in order on one server.
+// stores and a high-value cage inside), 19 + 3 space needs, 8 IT systems and 19 system needs. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -40,28 +40,28 @@ test('a space earns the protection needs of the processes that need it, and of t
     await expect(line('Hall B')).toContainText('through Cold store 1, Cold store 2, High-value cage');
 });
 
-test('an application earns the highest needs of the processes that need it', async ({ page }) => {
+test('an IT system earns the highest needs of the processes that need it', async ({ page }) => {
     await page.goto('/#/protection-needs');
-    const applications = page.locator('section', {
-        has: page.getByRole('heading', { name: 'Applications', level: 2 }),
+    const systems = page.locator('section', {
+        has: page.getByRole('heading', { name: 'IT systems', level: 2 }),
     });
-    const tms = applications.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'TMS', exact: true }) });
+    const tms = systems.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'TMS', exact: true }) });
     // Dispatch brings confidentiality High, Line haul and Dispatch availability Very high, Dangerous goods integrity Very high
     await expect(tms.locator('td')).toHaveText([
         'TMS',
-        'Software as a service',
+        'Transport',
         'Restricted',
         'High',
         'Very high',
         'Very high',
         /Line haul/,
     ]);
-    await page.goto('/#/applications');
+    await page.goto('/#/it-systems');
     await expect(row(page, 'TMS')).toContainText('4');
 });
 
-test('an application a process needs is not retired', async ({ page }) => {
-    await page.goto('/#/applications');
+test('an IT system a process needs is not retired', async ({ page }) => {
+    await page.goto('/#/it-systems');
     await row(page, 'ERP').getByRole('link', { name: 'ERP', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'ERP', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Needed by' })).toContainText('Carrier procurement');
@@ -69,7 +69,7 @@ test('an application a process needs is not retired', async ({ page }) => {
     await page.getByRole('menuitem', { name: 'Retire' }).click();
     const dialog = page.getByRole('dialog', { name: 'Retire' });
     await dialog.getByRole('button', { name: 'Retire' }).click();
-    await expect(dialog).toContainText('still needs the application');
+    await expect(dialog).toContainText('still needs the IT system');
 });
 
 test('a process shows the spaces it needs, and a space the processes that need it', async ({ page }) => {

@@ -101,8 +101,8 @@
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
 {#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
-{#snippet applicationsIcon()}<NavIcon name="ApplicationsScreen" />{/snippet}
-{#snippet applicationNeedsIcon()}<NavIcon name="ApplicationNeedsScreen" />{/snippet}
+{#snippet systemsIcon()}<NavIcon name="ItSystemsScreen" />{/snippet}
+{#snippet systemNeedsIcon()}<NavIcon name="SystemNeedsScreen" />{/snippet}
 {#snippet categoriesIcon()}<NavIcon name="SiteCategoriesScreen" />{/snippet}
 {#snippet spaceTypesIcon()}<NavIcon name="SpaceTypesScreen" />{/snippet}
 
@@ -142,8 +142,8 @@
         CommunicationScreen: communicationIcon,
         SpacesScreen: spacesIcon,
         NeedsScreen: needsIcon,
-        ApplicationsScreen: applicationsIcon,
-        ApplicationNeedsScreen: applicationNeedsIcon,
+        ItSystemsScreen: systemsIcon,
+        SystemNeedsScreen: systemNeedsIcon,
         SiteCategoriesScreen: categoriesIcon,
         SpaceTypesScreen: spaceTypesIcon,
         OrganisationScreen: organisationIcon,

@@ -1,123 +1,5 @@
 {
   "events": {
-    "Atlas/application_need.changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "importance",
-          "type": "NeedImportance",
-          "pii": false
-        },
-        {
-          "name": "note",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application_need.dropped": {
-      "version": 1,
-      "fields": []
-    },
-    "Atlas/application_need.recorded": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "process",
-          "type": "BusinessProcess",
-          "pii": false
-        },
-        {
-          "name": "application",
-          "type": "Application",
-          "pii": false
-        },
-        {
-          "name": "importance",
-          "type": "NeedImportance",
-          "pii": false
-        },
-        {
-          "name": "note",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application.added": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "ApplicationName",
-          "pii": false
-        },
-        {
-          "name": "hosting",
-          "type": "HostingKind",
-          "pii": false
-        },
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application.changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "hosting",
-          "type": "HostingKind",
-          "pii": false
-        },
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application.owner_changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application.renamed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "ApplicationName",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/application.retired": {
-      "version": 1,
-      "fields": []
-    },
     "Atlas/business_area.changed": {
       "version": 2,
       "fields": [
@@ -765,6 +647,70 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/it_system.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/it_system.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/it_system.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/it_system.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/it_system.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/management_review.cancelled": {
       "version": 1,
@@ -1888,6 +1834,50 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/system_need.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/system_need.dropped": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/system_need.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "itSystem",
+          "type": "ItSystem",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/team.changed": {
       "version": 1,
       "fields": [
@@ -2004,121 +1994,6 @@
     }
   },
   "lists": {
-    "Atlas/ApplicationNeeds": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "process",
-          "type": "BusinessProcess",
-          "pii": false
-        },
-        {
-          "name": "application",
-          "type": "Application",
-          "pii": false
-        },
-        {
-          "name": "importance",
-          "type": "NeedImportance",
-          "pii": false
-        },
-        {
-          "name": "state",
-          "type": "ApplicationNeedState",
-          "pii": false
-        },
-        {
-          "name": "processName",
-          "type": "ProcessName",
-          "pii": false,
-          "copied": "process.name from BusinessProcesses"
-        },
-        {
-          "name": "applicationName",
-          "type": "ApplicationName",
-          "pii": false,
-          "copied": "application.name from Applications"
-        },
-        {
-          "name": "processProtection",
-          "type": "ProtectionLevel",
-          "pii": false,
-          "copied": "process.protection from BusinessProcesses"
-        },
-        {
-          "name": "processConfidentiality",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.confidentiality from BusinessProcesses"
-        },
-        {
-          "name": "processIntegrity",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.integrity from BusinessProcesses"
-        },
-        {
-          "name": "processAvailability",
-          "type": "ProtectionNeed",
-          "pii": false,
-          "copied": "process.availability from BusinessProcesses"
-        },
-        {
-          "name": "applicationsNeedsWhere",
-          "type": "Bool",
-          "pii": false,
-          "derived": "state == Active"
-        },
-        {
-          "name": "retireApplicationNotNeededWhere",
-          "type": "Bool",
-          "pii": false,
-          "derived": "state != Dropped"
-        }
-      ]
-    },
-    "Atlas/Applications": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "name",
-          "type": "ApplicationName",
-          "pii": false
-        },
-        {
-          "name": "hosting",
-          "type": "HostingKind",
-          "pii": false
-        },
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "state",
-          "type": "ApplicationState",
-          "pii": false
-        },
-        {
-          "name": "ownerName",
-          "type": "TeamName",
-          "pii": false,
-          "copied": "owner.name from Teams"
-        },
-        {
-          "name": "needs",
-          "type": "Int",
-          "pii": false,
-          "rollup": "count ApplicationNeeds by application where state == Active"
-        }
-      ]
-    },
     "Atlas/BusinessAreas": {
       "version": 2,
       "columns": [
@@ -2470,6 +2345,43 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/ItSystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ItSystemState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "needs",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count SystemNeeds by itSystem where state == Active"
         }
       ]
     },
@@ -3157,6 +3069,79 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Spaces by type where state != Retired"
+        }
+      ]
+    },
+    "Atlas/SystemNeeds": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "itSystem",
+          "type": "ItSystem",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SystemNeedState",
+          "pii": false
+        },
+        {
+          "name": "processName",
+          "type": "ProcessName",
+          "pii": false,
+          "copied": "process.name from BusinessProcesses"
+        },
+        {
+          "name": "itSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "itSystem.name from ItSystems"
+        },
+        {
+          "name": "processProtection",
+          "type": "ProtectionLevel",
+          "pii": false,
+          "copied": "process.protection from BusinessProcesses"
+        },
+        {
+          "name": "processConfidentiality",
+          "type": "ProtectionNeed",
+          "pii": false,
+          "copied": "process.confidentiality from BusinessProcesses"
+        },
+        {
+          "name": "processIntegrity",
+          "type": "ProtectionNeed",
+          "pii": false,
+          "copied": "process.integrity from BusinessProcesses"
+        },
+        {
+          "name": "processAvailability",
+          "type": "ProtectionNeed",
+          "pii": false,
+          "copied": "process.availability from BusinessProcesses"
+        },
+        {
+          "name": "itSystemsNeedsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "retireItSystemNotNeededWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Dropped"
         }
       ]
     },

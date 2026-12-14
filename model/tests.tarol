@@ -468,42 +468,42 @@ test AProcessSetsItsProtectionNeeds {
   then emits ProtectionSet { protection <- Restricted  confidentiality <- High  integrity <- High  availability <- Normal }
 }
 
-test AnApplicationNameIsUnique {
+test ASystemNameIsUnique {
   given FormTeam { name <- "IT"  members <- [] } by ada at 2026-12-14T11:00 -> itTeam
-  given AddApplication { name <- "TMS"  hosting <- Saas  owner <- itTeam } by ada
-  when AddApplication { name <- "tms"  hosting <- OnPremises  owner <- itTeam } by ada
-  then error ApplicationNameTaken
+  given AddItSystem { name <- "TMS"  owner <- itTeam } by ada
+  when AddItSystem { name <- "tms"  owner <- itTeam } by ada
+  then error SystemNameTaken
 }
 
-test AProcessNeedsAnApplicationOnce {
+test AProcessNeedsASystemOnce {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddApplication { name <- "TMS"  hosting <- Saas  owner <- transport } by ada -> tms
+  given AddItSystem { name <- "TMS"  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada -> haul
-  given RecordApplicationNeed { process <- haul  application <- tms  importance <- Needed } by ada
-  when RecordApplicationNeed { process <- haul  application <- tms  importance <- Helpful } by ada
-  then error ApplicationNeedExists
+  given RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Needed } by ada
+  when RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Helpful } by ada
+  then error SystemNeedExists
 }
 
-test ANeedIsOfAnApplicationInUse {
+test ANeedIsOfASystemInUse {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddApplication { name <- "Old TMS"  hosting <- OnPremises  owner <- transport } by ada -> old
-  given RetireApplication on old by ada
+  given AddItSystem { name <- "Old TMS"  owner <- transport } by ada -> old
+  given RetireItSystem on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
-  when RecordApplicationNeed { process <- haul  application <- old  importance <- Needed } by ada
-  then error ApplicationNotInUse
+  when RecordSystemNeed { process <- haul  itSystem <- old  importance <- Needed } by ada
+  then error SystemNotInUse
 }
 
-test AnApplicationAProcessNeedsStays {
+test ASystemAProcessNeedsStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddApplication { name <- "TMS"  hosting <- Saas  owner <- transport } by ada -> tms
+  given AddItSystem { name <- "TMS"  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
-  given RecordApplicationNeed { process <- haul  application <- tms  importance <- Needed } by ada
-  when RetireApplication on tms by ada
+  given RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Needed } by ada
+  when RetireItSystem on tms by ada
   then error StillNeeded
 }

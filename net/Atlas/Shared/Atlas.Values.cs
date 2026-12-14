@@ -2,13 +2,6 @@
 namespace Atlas;
 
 /// <summary>
-/// How an application runs (D-21): bought as a service, hosted by a provider for us, run on our own servers, or installed
-/// on devices (scanners, laptops, on-board units).
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<HostingKind>))]
-public enum HostingKind { Saas, ProviderHosted, OnPremises, OnDevices }
-
-/// <summary>
 /// What a process does for the business (D-19, after the DQS whitepaper's map): it creates the value the customer pays
 /// for, it steers, or it provides what the others need. Chosen per process: a domain has processes of every kind.
 /// </summary>
@@ -17,7 +10,7 @@ public enum ProcessKind { ValueCreating, Management, Supporting }
 
 /// <summary>
 /// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
-/// it needs follows from this. A space or application earns the highest level of the processes that need it.
+/// it needs follows from this. A space or IT system earns the highest level of the processes that need it.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
 public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }

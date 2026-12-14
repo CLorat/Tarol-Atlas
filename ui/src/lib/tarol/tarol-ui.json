@@ -471,30 +471,22 @@
       }
     },
     {
-      "name": "ApplicationsScreen",
+      "name": "ItSystemsScreen",
       "context": "Atlas",
-      "route": "/applications",
-      "title": "screen.ApplicationsScreen",
+      "route": "/it-systems",
+      "title": "screen.ItSystemsScreen",
       "reads": [
         {
           "kind": "list",
-          "operation": "Applications",
-          "request": "applications",
-          "aggregate": "Application",
-          "route": "/applications",
+          "operation": "ItSystems",
+          "request": "itSystems",
+          "aggregate": "ItSystem",
+          "route": "/it-systems",
           "tabs": [
             {
               "key": "in-use",
-              "label": "tab.ApplicationsScreen.in-use",
+              "label": "tab.ItSystemsScreen.in-use",
               "query": {
-                "state": "InUse"
-              }
-            },
-            {
-              "key": "saas",
-              "label": "tab.ApplicationsScreen.saas",
-              "query": {
-                "hosting": "Saas",
                 "state": "InUse"
               }
             }
@@ -502,46 +494,46 @@
         },
         {
           "kind": "view",
-          "operation": "ApplicationDetails",
-          "request": "applicationDetails",
-          "aggregate": "Application",
-          "route": "/applications/:id"
+          "operation": "ItSystemDetails",
+          "request": "itSystemDetails",
+          "aggregate": "ItSystem",
+          "route": "/it-systems/:id"
         }
       ],
       "actions": [
         {
-          "operation": "AddApplication",
-          "request": "addApplication",
-          "label": "command.AddApplication",
-          "aggregate": "Application",
+          "operation": "AddItSystem",
+          "request": "addItSystem",
+          "label": "command.AddItSystem",
+          "aggregate": "ItSystem",
           "kind": "create"
         },
         {
-          "operation": "RenameApplication",
-          "request": "renameApplication",
-          "label": "command.RenameApplication",
-          "aggregate": "Application",
+          "operation": "RenameItSystem",
+          "request": "renameItSystem",
+          "label": "command.RenameItSystem",
+          "aggregate": "ItSystem",
           "kind": "change"
         },
         {
-          "operation": "ChangeApplication",
-          "request": "changeApplication",
-          "label": "command.ChangeApplication",
-          "aggregate": "Application",
+          "operation": "ChangeItSystem",
+          "request": "changeItSystem",
+          "label": "command.ChangeItSystem",
+          "aggregate": "ItSystem",
           "kind": "change"
         },
         {
-          "operation": "ChangeApplicationOwner",
-          "request": "changeApplicationOwner",
-          "label": "command.ChangeApplicationOwner",
-          "aggregate": "Application",
+          "operation": "ChangeItSystemOwner",
+          "request": "changeItSystemOwner",
+          "label": "command.ChangeItSystemOwner",
+          "aggregate": "ItSystem",
           "kind": "change"
         },
         {
-          "operation": "RetireApplication",
-          "request": "retireApplication",
-          "label": "command.RetireApplication",
-          "aggregate": "Application",
+          "operation": "RetireItSystem",
+          "request": "retireItSystem",
+          "label": "command.RetireItSystem",
+          "aggregate": "ItSystem",
           "kind": "change"
         }
       ],
@@ -555,28 +547,28 @@
       }
     },
     {
-      "name": "ApplicationNeedsScreen",
+      "name": "SystemNeedsScreen",
       "context": "Atlas",
-      "route": "/application-needs",
-      "title": "screen.ApplicationNeedsScreen",
+      "route": "/system-needs",
+      "title": "screen.SystemNeedsScreen",
       "reads": [
         {
           "kind": "list",
-          "operation": "ApplicationNeeds",
-          "request": "applicationNeeds",
-          "aggregate": "ApplicationNeed",
-          "route": "/application-needs",
+          "operation": "SystemNeeds",
+          "request": "systemNeeds",
+          "aggregate": "SystemNeed",
+          "route": "/system-needs",
           "tabs": [
             {
               "key": "active",
-              "label": "tab.ApplicationNeedsScreen.active",
+              "label": "tab.SystemNeedsScreen.active",
               "query": {
                 "state": "Active"
               }
             },
             {
               "key": "needed",
-              "label": "tab.ApplicationNeedsScreen.needed",
+              "label": "tab.SystemNeedsScreen.needed",
               "query": {
                 "importance": "Needed",
                 "state": "Active"
@@ -586,32 +578,32 @@
         },
         {
           "kind": "view",
-          "operation": "ApplicationNeedDetails",
-          "request": "applicationNeedDetails",
-          "aggregate": "ApplicationNeed",
-          "route": "/application-needs/:id"
+          "operation": "SystemNeedDetails",
+          "request": "systemNeedDetails",
+          "aggregate": "SystemNeed",
+          "route": "/system-needs/:id"
         }
       ],
       "actions": [
         {
-          "operation": "RecordApplicationNeed",
-          "request": "recordApplicationNeed",
-          "label": "command.RecordApplicationNeed",
-          "aggregate": "ApplicationNeed",
+          "operation": "RecordSystemNeed",
+          "request": "recordSystemNeed",
+          "label": "command.RecordSystemNeed",
+          "aggregate": "SystemNeed",
           "kind": "create"
         },
         {
-          "operation": "ChangeApplicationNeed",
-          "request": "changeApplicationNeed",
-          "label": "command.ChangeApplicationNeed",
-          "aggregate": "ApplicationNeed",
+          "operation": "ChangeSystemNeed",
+          "request": "changeSystemNeed",
+          "label": "command.ChangeSystemNeed",
+          "aggregate": "SystemNeed",
           "kind": "change"
         },
         {
-          "operation": "DropApplicationNeed",
-          "request": "dropApplicationNeed",
-          "label": "command.DropApplicationNeed",
-          "aggregate": "ApplicationNeed",
+          "operation": "DropSystemNeed",
+          "request": "dropSystemNeed",
+          "label": "command.DropSystemNeed",
+          "aggregate": "SystemNeed",
           "kind": "change"
         }
       ],
@@ -1933,76 +1925,6 @@
     }
   ],
   "reads": {
-    "applicationDetails": {
-      "kind": "view",
-      "aggregate": "Application",
-      "title": "name",
-      "references": {
-        "owner": "Team"
-      },
-      "related": [
-        {
-          "request": "applicationNeeds",
-          "column": "application",
-          "label": "related.ApplicationDetails.ApplicationNeeds"
-        }
-      ]
-    },
-    "applicationNeedDetails": {
-      "kind": "view",
-      "aggregate": "ApplicationNeed",
-      "references": {
-        "application": "Application",
-        "process": "BusinessProcess"
-      }
-    },
-    "applicationNeeds": {
-      "kind": "list",
-      "aggregate": "ApplicationNeed",
-      "columns": [
-        "process",
-        "processName",
-        "application",
-        "applicationName",
-        "importance",
-        "state",
-        "processProtection",
-        "processConfidentiality",
-        "processIntegrity",
-        "processAvailability"
-      ],
-      "references": {
-        "application": "Application",
-        "process": "BusinessProcess"
-      },
-      "copies": {
-        "applicationName": "application",
-        "processAvailability": "process",
-        "processConfidentiality": "process",
-        "processIntegrity": "process",
-        "processName": "process",
-        "processProtection": "process"
-      }
-    },
-    "applications": {
-      "kind": "list",
-      "aggregate": "Application",
-      "columns": [
-        "name",
-        "hosting",
-        "vendor",
-        "owner",
-        "ownerName",
-        "state",
-        "needs"
-      ],
-      "references": {
-        "owner": "Team"
-      },
-      "copies": {
-        "ownerName": "owner"
-      }
-    },
     "businessAreaDetails": {
       "kind": "view",
       "aggregate": "BusinessArea",
@@ -2107,9 +2029,9 @@
           "label": "related.BusinessProcessDetails.Needs"
         },
         {
-          "request": "applicationNeeds",
+          "request": "systemNeeds",
           "column": "process",
-          "label": "related.BusinessProcessDetails.ApplicationNeeds"
+          "label": "related.BusinessProcessDetails.SystemNeeds"
         }
       ]
     },
@@ -2263,6 +2185,39 @@
         "areas": "BusinessArea",
         "owner": "Team",
         "sites": "Site"
+      },
+      "copies": {
+        "ownerName": "owner"
+      }
+    },
+    "itSystemDetails": {
+      "kind": "view",
+      "aggregate": "ItSystem",
+      "title": "name",
+      "references": {
+        "owner": "Team"
+      },
+      "related": [
+        {
+          "request": "systemNeeds",
+          "column": "itSystem",
+          "label": "related.ItSystemDetails.SystemNeeds"
+        }
+      ]
+    },
+    "itSystems": {
+      "kind": "list",
+      "aggregate": "ItSystem",
+      "columns": [
+        "name",
+        "vendor",
+        "owner",
+        "ownerName",
+        "state",
+        "needs"
+      ],
+      "references": {
+        "owner": "Team"
       },
       "copies": {
         "ownerName": "owner"
@@ -2765,6 +2720,42 @@
         "spaces"
       ]
     },
+    "systemNeedDetails": {
+      "kind": "view",
+      "aggregate": "SystemNeed",
+      "references": {
+        "itSystem": "ItSystem",
+        "process": "BusinessProcess"
+      }
+    },
+    "systemNeeds": {
+      "kind": "list",
+      "aggregate": "SystemNeed",
+      "columns": [
+        "process",
+        "processName",
+        "itSystem",
+        "itSystemName",
+        "importance",
+        "state",
+        "processProtection",
+        "processConfidentiality",
+        "processIntegrity",
+        "processAvailability"
+      ],
+      "references": {
+        "itSystem": "ItSystem",
+        "process": "BusinessProcess"
+      },
+      "copies": {
+        "itSystemName": "itSystem",
+        "processAvailability": "process",
+        "processConfidentiality": "process",
+        "processIntegrity": "process",
+        "processName": "process",
+        "processProtection": "process"
+      }
+    },
     "teamDetails": {
       "kind": "view",
       "aggregate": "Team",
@@ -2847,14 +2838,6 @@
     }
   },
   "pickers": {
-    "Application": {
-      "list": "applications",
-      "label": "name"
-    },
-    "ApplicationNeed": {
-      "list": "applicationNeeds",
-      "label": "processName"
-    },
     "BusinessArea": {
       "list": "businessAreas",
       "label": "name"
@@ -2882,6 +2865,10 @@
     "Issue": {
       "list": "issues",
       "label": "title"
+    },
+    "ItSystem": {
+      "list": "itSystems",
+      "label": "name"
     },
     "ManagementReview": {
       "list": "managementReviews",
@@ -2935,6 +2922,10 @@
       "list": "spaceTypes",
       "label": "name"
     },
+    "SystemNeed": {
+      "list": "systemNeeds",
+      "label": "processName"
+    },
     "Team": {
       "list": "teams",
       "label": "name"
@@ -2944,10 +2935,10 @@
     "achieveObjective": {
       "outcome": "multiline"
     },
-    "addApplication": {
+    "addInterestedParty": {
       "description": "multiline"
     },
-    "addInterestedParty": {
+    "addItSystem": {
       "description": "multiline"
     },
     "addScopeInterface": {
@@ -2962,12 +2953,6 @@
     "adoptRegime": {
       "description": "multiline"
     },
-    "changeApplication": {
-      "description": "multiline"
-    },
-    "changeApplicationNeed": {
-      "note": "multiline"
-    },
     "changeBusinessArea": {
       "description": "multiline"
     },
@@ -2978,6 +2963,9 @@
       "description": "multiline"
     },
     "changeIssue": {
+      "description": "multiline"
+    },
+    "changeItSystem": {
       "description": "multiline"
     },
     "changeNeed": {
@@ -3008,6 +2996,9 @@
     },
     "changeSpace": {
       "description": "multiline"
+    },
+    "changeSystemNeed": {
+      "note": "multiline"
     },
     "changeTeam": {
       "description": "multiline",
@@ -3072,9 +3063,6 @@
     "raiseIssue": {
       "description": "multiline"
     },
-    "recordApplicationNeed": {
-      "note": "multiline"
-    },
     "recordClause": {
       "description": "multiline"
     },
@@ -3083,6 +3071,9 @@
     },
     "recordRequirement": {
       "description": "multiline"
+    },
+    "recordSystemNeed": {
+      "note": "multiline"
     },
     "setObjective": {
       "description": "multiline",
@@ -3093,11 +3084,11 @@
     }
   },
   "errorFields": {
-    "addApplication": {
-      "Application.ApplicationNameTaken": "name"
-    },
     "addInterestedParty": {
       "InterestedParty.PartyNameTaken": "name"
+    },
+    "addItSystem": {
+      "ItSystem.SystemNameTaken": "name"
     },
     "adoptRegime": {
       "Regime.RegimeNameTaken": "name"
@@ -3138,9 +3129,6 @@
     "planManagementReview": {
       "ManagementReview.ReviewTitleTaken": "title"
     },
-    "renameApplication": {
-      "Application.ApplicationNameTaken": "name"
-    },
     "renameBusinessArea": {
       "BusinessArea.AreaNameTaken": "name"
     },
@@ -3149,6 +3137,9 @@
     },
     "renameInterestedParty": {
       "InterestedParty.PartyNameTaken": "name"
+    },
+    "renameItSystem": {
+      "ItSystem.SystemNameTaken": "name"
     },
     "renameRegime": {
       "Regime.RegimeNameTaken": "name"
@@ -3173,13 +3164,13 @@
     "achieveObjective": {
       "editor": "always"
     },
-    "addApplication": {
-      "editor": "always"
-    },
     "addCommunication": {
       "editor": "always"
     },
     "addInterestedParty": {
+      "editor": "always"
+    },
+    "addItSystem": {
       "editor": "always"
     },
     "addPerson": {
@@ -3195,22 +3186,6 @@
       "editor": "always"
     },
     "adoptRegime": {
-      "editor": "always"
-    },
-    "applicationDetails": {
-      "viewer": "always",
-      "editor": "always"
-    },
-    "applicationNeedDetails": {
-      "viewer": "always",
-      "editor": "always"
-    },
-    "applicationNeeds": {
-      "viewer": "always",
-      "editor": "always"
-    },
-    "applications": {
-      "viewer": "always",
       "editor": "always"
     },
     "approvePolicy": {
@@ -3243,15 +3218,6 @@
     "cancelManagementReview": {
       "editor": "always"
     },
-    "changeApplication": {
-      "editor": "always"
-    },
-    "changeApplicationNeed": {
-      "editor": "always"
-    },
-    "changeApplicationOwner": {
-      "editor": "always"
-    },
     "changeBusinessArea": {
       "editor": "always"
     },
@@ -3277,6 +3243,12 @@
       "editor": "always"
     },
     "changeIssueOwner": {
+      "editor": "always"
+    },
+    "changeItSystem": {
+      "editor": "always"
+    },
+    "changeItSystemOwner": {
       "editor": "always"
     },
     "changeNeed": {
@@ -3331,6 +3303,9 @@
       "editor": "always"
     },
     "changeSpaceOwner": {
+      "editor": "always"
+    },
+    "changeSystemNeed": {
       "editor": "always"
     },
     "changeTeam": {
@@ -3394,10 +3369,10 @@
     "draftPolicy": {
       "editor": "always"
     },
-    "dropApplicationNeed": {
+    "dropNeed": {
       "editor": "always"
     },
-    "dropNeed": {
+    "dropSystemNeed": {
       "editor": "always"
     },
     "establishBusinessArea": {
@@ -3434,6 +3409,14 @@
       "editor": "always"
     },
     "issues": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "itSystemDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "itSystems": {
       "viewer": "always",
       "editor": "always"
     },
@@ -3507,9 +3490,6 @@
     "raiseIssue": {
       "editor": "always"
     },
-    "recordApplicationNeed": {
-      "editor": "always"
-    },
     "recordClause": {
       "editor": "always"
     },
@@ -3517,6 +3497,9 @@
       "editor": "always"
     },
     "recordRequirement": {
+      "editor": "always"
+    },
+    "recordSystemNeed": {
       "editor": "always"
     },
     "regimeDetails": {
@@ -3536,9 +3519,6 @@
     "removeSiteExclusion": {
       "editor": "always"
     },
-    "renameApplication": {
-      "editor": "always"
-    },
     "renameBusinessArea": {
       "editor": "always"
     },
@@ -3546,6 +3526,9 @@
       "editor": "always"
     },
     "renameInterestedParty": {
+      "editor": "always"
+    },
+    "renameItSystem": {
       "editor": "always"
     },
     "renameProcess": {
@@ -3583,9 +3566,6 @@
       "viewer": "always",
       "editor": "always"
     },
-    "retireApplication": {
-      "editor": "always"
-    },
     "retireBusinessArea": {
       "editor": "always"
     },
@@ -3596,6 +3576,9 @@
       "editor": "always"
     },
     "retireInterestedParty": {
+      "editor": "always"
+    },
+    "retireItSystem": {
       "editor": "always"
     },
     "retirePolicy": {
@@ -3695,6 +3678,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "systemNeedDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "systemNeeds": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "tarolFindings": {
       "viewer": "always",
       "editor": "always"
@@ -3759,7 +3750,6 @@
     }
   ],
   "search": {
-    "application": "Application",
     "business_area": "BusinessArea",
     "business_domain": "BusinessDomain",
     "business_process": "BusinessProcess",
@@ -3767,6 +3757,7 @@
     "communication": "Communication",
     "interested_party": "InterestedParty",
     "issue": "Issue",
+    "it_system": "ItSystem",
     "management_review": "ManagementReview",
     "management_role": "ManagementRole",
     "objective": "Objective",

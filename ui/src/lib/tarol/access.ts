@@ -4,13 +4,13 @@ export const access = {
   achieveObjective: {
     editor: "always"
   },
-  addApplication: {
-    editor: "always"
-  },
   addCommunication: {
     editor: "always"
   },
   addInterestedParty: {
+    editor: "always"
+  },
+  addItSystem: {
     editor: "always"
   },
   addPerson: {
@@ -26,22 +26,6 @@ export const access = {
     editor: "always"
   },
   adoptRegime: {
-    editor: "always"
-  },
-  applicationDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  applicationNeedDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  applicationNeeds: {
-    viewer: "always",
-    editor: "always"
-  },
-  applications: {
-    viewer: "always",
     editor: "always"
   },
   approvePolicy: {
@@ -74,15 +58,6 @@ export const access = {
   cancelManagementReview: {
     editor: "always"
   },
-  changeApplication: {
-    editor: "always"
-  },
-  changeApplicationNeed: {
-    editor: "always"
-  },
-  changeApplicationOwner: {
-    editor: "always"
-  },
   changeBusinessArea: {
     editor: "always"
   },
@@ -108,6 +83,12 @@ export const access = {
     editor: "always"
   },
   changeIssueOwner: {
+    editor: "always"
+  },
+  changeItSystem: {
+    editor: "always"
+  },
+  changeItSystemOwner: {
     editor: "always"
   },
   changeNeed: {
@@ -162,6 +143,9 @@ export const access = {
     editor: "always"
   },
   changeSpaceOwner: {
+    editor: "always"
+  },
+  changeSystemNeed: {
     editor: "always"
   },
   changeTeam: {
@@ -225,10 +209,10 @@ export const access = {
   draftPolicy: {
     editor: "always"
   },
-  dropApplicationNeed: {
+  dropNeed: {
     editor: "always"
   },
-  dropNeed: {
+  dropSystemNeed: {
     editor: "always"
   },
   establishBusinessArea: {
@@ -265,6 +249,14 @@ export const access = {
     editor: "always"
   },
   issues: {
+    viewer: "always",
+    editor: "always"
+  },
+  itSystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  itSystems: {
     viewer: "always",
     editor: "always"
   },
@@ -338,9 +330,6 @@ export const access = {
   raiseIssue: {
     editor: "always"
   },
-  recordApplicationNeed: {
-    editor: "always"
-  },
   recordClause: {
     editor: "always"
   },
@@ -348,6 +337,9 @@ export const access = {
     editor: "always"
   },
   recordRequirement: {
+    editor: "always"
+  },
+  recordSystemNeed: {
     editor: "always"
   },
   regimeDetails: {
@@ -367,9 +359,6 @@ export const access = {
   removeSiteExclusion: {
     editor: "always"
   },
-  renameApplication: {
-    editor: "always"
-  },
   renameBusinessArea: {
     editor: "always"
   },
@@ -377,6 +366,9 @@ export const access = {
     editor: "always"
   },
   renameInterestedParty: {
+    editor: "always"
+  },
+  renameItSystem: {
     editor: "always"
   },
   renameProcess: {
@@ -414,9 +406,6 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
-  retireApplication: {
-    editor: "always"
-  },
   retireBusinessArea: {
     editor: "always"
   },
@@ -427,6 +416,9 @@ export const access = {
     editor: "always"
   },
   retireInterestedParty: {
+    editor: "always"
+  },
+  retireItSystem: {
     editor: "always"
   },
   retirePolicy: {
@@ -523,6 +515,14 @@ export const access = {
     editor: "always"
   },
   spaceTypes: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemNeedDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemNeeds: {
     viewer: "always",
     editor: "always"
   },

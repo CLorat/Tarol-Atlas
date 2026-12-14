@@ -1,6 +1,6 @@
 <!--
   @component
-  Protection needs (D-21): every active space and application in use with the protection level and the confidentiality,
+  Protection needs (D-21): every active space and IT system in use with the protection level and the confidentiality,
   integrity and availability needs it earns from the processes that need it (a space also from the spaces inside it), and
   which processes those are. Changes happen on the process (Set protection needs) or the needs; this page only shows.
 -->
@@ -8,30 +8,28 @@
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
-    import { requests, type ApplicationNeedsRow, type ApplicationsRow, type NeedsRow, type SpacesRow } from './api';
+    import { requests, type SystemNeedsRow, type ItSystemsRow, type NeedsRow, type SpacesRow } from './api';
     import { protectionNeeds, type AssetProtection } from './protection';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const applicationNeeds = query<Page<ApplicationNeedsRow>>(() => requests.applicationNeeds({ limit: 200 }));
-    const failed = $derived(
-        spaces.violation ?? spaceNeeds.violation ?? applications.violation ?? applicationNeeds.violation,
-    );
+    const systems = query<Page<ItSystemsRow>>(() => requests.itSystems({ limit: 200 }));
+    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    const failed = $derived(spaces.violation ?? spaceNeeds.violation ?? systems.violation ?? systemNeeds.violation);
     const ready = $derived(
         spaces.value !== undefined &&
             spaceNeeds.value !== undefined &&
-            applications.value !== undefined &&
-            applicationNeeds.value !== undefined,
+            systems.value !== undefined &&
+            systemNeeds.value !== undefined,
     );
     const p = $derived(
         protectionNeeds(
             spaces.value?.items ?? [],
             spaceNeeds.value?.items ?? [],
-            applications.value?.items ?? [],
-            applicationNeeds.value?.items ?? [],
+            systems.value?.items ?? [],
+            systemNeeds.value?.items ?? [],
         ),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -39,7 +37,7 @@
     const need = (v: string | undefined): string => (v === undefined ? '—' : label(`enum.ProtectionNeed.${v}`));
 </script>
 
-{#snippet table(kind: 'spaces' | 'applications', rows: readonly AssetProtection[])}
+{#snippet table(kind: 'spaces' | 'systems', rows: readonly AssetProtection[])}
     <section aria-labelledby="protection-{kind}">
         <h2 id="protection-{kind}">{t(`protection.${kind}`)}</h2>
         {#if rows.length === 0}
@@ -60,8 +58,8 @@
                 <tbody>
                     {#each rows as r (r.id)}
                         <tr>
-                            <td><a href="#/{kind}/{r.id}">{r.name}</a></td>
-                            <td>{kind === 'applications' ? label(`enum.HostingKind.${r.where}`) : r.where}</td>
+                            <td><a href="#/{kind === 'systems' ? 'it-systems' : 'spaces'}/{r.id}">{r.name}</a></td>
+                            <td>{r.where}</td>
                             <td>{level(r.protection)}</td>
                             <td>{need(r.confidentiality)}</td>
                             <td>{need(r.integrity)}</td>
@@ -96,7 +94,7 @@
         <p aria-busy="true">{t('protection.loading')}</p>
     {:else}
         {@render table('spaces', p.spaces)}
-        {@render table('applications', p.applications)}
+        {@render table('systems', p.systems)}
     {/if}
 </article>
 
