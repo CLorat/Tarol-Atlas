@@ -410,6 +410,13 @@
           "kind": "create"
         },
         {
+          "operation": "AddSubsystem",
+          "request": "addSubsystem",
+          "label": "command.AddSubsystem",
+          "aggregate": "TechnicalSystem",
+          "kind": "create"
+        },
+        {
           "operation": "RenameTechnicalSystem",
           "request": "renameTechnicalSystem",
           "label": "command.RenameTechnicalSystem",
@@ -2754,9 +2761,15 @@
       "title": "name",
       "references": {
         "owner": "Team",
+        "parent": "TechnicalSystem",
         "type": "SystemType"
       },
       "related": [
+        {
+          "request": "technicalSystems",
+          "column": "parent",
+          "label": "related.TechnicalSystemDetails.TechnicalSystems"
+        },
         {
           "request": "systemNeeds",
           "column": "technicalSystem",
@@ -2774,6 +2787,7 @@
       "aggregate": "TechnicalSystem",
       "columns": [
         "name",
+        "parent",
         "type",
         "typeName",
         "vendor",
@@ -2784,6 +2798,7 @@
       ],
       "references": {
         "owner": "Team",
+        "parent": "TechnicalSystem",
         "type": "SystemType"
       },
       "copies": {
@@ -2900,6 +2915,9 @@
       "description": "multiline"
     },
     "addSubSpace": {
+      "description": "multiline"
+    },
+    "addSubsystem": {
       "description": "multiline"
     },
     "addTechnicalSystem": {
@@ -3051,6 +3069,9 @@
     "addInterestedParty": {
       "InterestedParty.PartyNameTaken": "name"
     },
+    "addSubsystem": {
+      "TechnicalSystem.SystemNameTaken": "name"
+    },
     "addTechnicalSystem": {
       "TechnicalSystem.SystemNameTaken": "name"
     },
@@ -3150,6 +3171,9 @@
       "editor": "always"
     },
     "addSubSpace": {
+      "editor": "always"
+    },
+    "addSubsystem": {
       "editor": "always"
     },
     "addTechnicalSystem": {

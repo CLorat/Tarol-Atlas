@@ -412,6 +412,13 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "AddSubsystem",
+        request: "addSubsystem",
+        label: "command.AddSubsystem",
+        aggregate: "TechnicalSystem",
+        kind: "create"
+      },
+      {
         operation: "RenameTechnicalSystem",
         request: "renameTechnicalSystem",
         label: "command.RenameTechnicalSystem",
@@ -2775,9 +2782,15 @@ export const reads = {
     title: "name",
     references: {
       owner: "Team",
+      parent: "TechnicalSystem",
       type: "SystemType"
     },
     related: [
+      {
+        request: "technicalSystems",
+        column: "parent",
+        label: "related.TechnicalSystemDetails.TechnicalSystems"
+      },
       {
         request: "systemNeeds",
         column: "technicalSystem",
@@ -2795,6 +2808,7 @@ export const reads = {
     aggregate: "TechnicalSystem",
     columns: [
       "name",
+      "parent",
       "type",
       "typeName",
       "vendor",
@@ -2805,6 +2819,7 @@ export const reads = {
     ],
     references: {
       owner: "Team",
+      parent: "TechnicalSystem",
       type: "SystemType"
     },
     copies: {
@@ -2925,6 +2940,9 @@ export const hints = {
     description: "multiline"
   },
   addSubSpace: {
+    description: "multiline"
+  },
+  addSubsystem: {
     description: "multiline"
   },
   addTechnicalSystem: {
@@ -3077,6 +3095,9 @@ export const hints = {
 export const errorFields = {
   addInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
+  },
+  addSubsystem: {
+    "TechnicalSystem.SystemNameTaken": "name"
   },
   addTechnicalSystem: {
     "TechnicalSystem.SystemNameTaken": "name"

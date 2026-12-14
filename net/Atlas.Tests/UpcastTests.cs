@@ -68,6 +68,16 @@ public sealed class UpcastTests
     }
 
     [Fact]
+    public void ASystemAddedBeforePartsIsAWhole()
+    {
+        var payload = JsonNode.Parse("""{"name":"TMS","type":"0193f3c2-5a00-7000-8000-000000000001","vendor":null,"owner":"0193f3c2-5a00-7000-8000-000000000002","description":null}""")!.AsObject();
+        new TechnicalSystemAddedV1ToV2().Upcast(payload);
+        var added = payload.Deserialize<TechnicalSystem.Added>(Json)!;
+        Assert.Equal("TMS", added.Name.Value);
+        Assert.True(added.Parent.IsNone);
+    }
+
+    [Fact]
     public void ATeamFormedWithAPersonAsLeadAndMembersHasNoLead()
     {
         var payload = JsonNode.Parse("""{"name":"Transport","description":null,"lead":"0193f3c2-5a00-7000-8000-000000000002","mail":null,"chat":null,"phone":null,"onCall":null,"onCallSchedule":null,"members":["0193f3c2-5a00-7000-8000-000000000002"]}""")!.AsObject();

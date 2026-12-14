@@ -150,6 +150,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `model/removed.tarol` keeps `Issue` and `Person` as aggregates with only their events, each a version 2
   whose upcast drops every field.
 
+### 40. A command can ask only one list
+
+* **Met in:** D-26 (a technical system's parts).
+* **What happens:** `RetireTechnicalSystem` already refuses while a process needs the system (`not any(SystemNeeds where …)`);
+  a second guard `not any(TechnicalSystems where parent == this and state != Retired)` is refused: "its guards ask 2 reverse
+  questions …; a command asks one before it decides" **[verified]**. The skill lists it in `cannot-say.md` as not filed.
+* **Suggestion:** allow a guard per list (each a count of one list), or one guard over two lists.
+* **Meanwhile:** the needs keep the guard; a part in use of a retired system is a to-do on the overview.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

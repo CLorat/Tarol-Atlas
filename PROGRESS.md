@@ -27,7 +27,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7‴ | **Requirements on assets**: a requirement applies to spaces, space types, technical systems and system types besides areas and sites; each shows its requirements, and a scope takes them in through its assets (D-22) | done (#101) |
 | 7⁗ | **Protection needs on the needs**: a process sets the protection level on each need of a space or kind of space, and C/I/A on each need of a technical system; a need of a kind of space raises every such space at the process's sites (D-23) | done (#102) |
 | 7⁵ | **Issues and people taken out**: until the assets are settled; management roles lead teams, approve policies and chair reviews, no named people (D-24) | done (#103) |
-| 7⁶ | **Subdomains**: a business domain is divided into subdomains, one level deep; the landscape groups them inside their domain's pillar, and a subdomain counts toward its domain (D-25) | in review |
+| 7⁶ | **Subdomains**: a business domain is divided into subdomains, one level deep; the landscape groups them inside their domain's pillar, and a subdomain counts toward its domain (D-25) | done (#104) |
+| 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -247,6 +248,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   own, on purpose, one test each fails; restored, they pass. `pnpm e2e`: 53 tests, among them the pillars with their
   subdomains, the domain page's subdomains and the refusal to retire Transport.
 * Screenshots updated (`landscape.png`, `business-domains.png`).
+
+### Step 7⁷, parts of technical systems (D-26) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 101 tests, among them 3 new model tests (a part is part of its whole, has parts
+  of its own, a part of a retired system is refused) and an upcast (a system added before parts is a whole). With the
+  whole-in-use guard broken on purpose in the generated code, its test fails; restored, it passes. A second list guard on
+  retiring is refused by `tarol check` (Tarol-Language 40).
+* `pnpm verify`: 25 unit tests; with the parts left out of the rollup, with a part nothing needs counted as a to-do, and with
+  retired parts listed as orphans, on purpose, one test each fails; restored, they pass. `pnpm e2e`: 54 tests, among them
+  the refrigeration's parts and telematics earning very high integrity through the on-board units.
+* Screenshots updated (`technical-systems.png`, `protection-needs.png` and the pages that list systems).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

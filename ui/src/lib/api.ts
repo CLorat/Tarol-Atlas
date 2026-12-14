@@ -105,6 +105,15 @@ export interface AddSubSpace {
   description: Description | null;
 }
 
+export interface AddSubsystem {
+  parent: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: SystemName;
+  type: IdOfSystemType;
+  vendor: Vendor | null;
+  description: Description | null;
+}
+
 export interface AddTechnicalSystem {
   owner: IdOfTeam;
   type: IdOfSystemType;
@@ -1411,6 +1420,7 @@ export interface TechnicalSystemDetails {
   vendor: Vendor | null;
   owner: IdOfTeam;
   description: Description | null;
+  parent: IdOfTechnicalSystem | null;
   state: TechnicalSystemState;
 }
 
@@ -1419,6 +1429,7 @@ export type TechnicalSystemState = "InUse" | "Retired";
 export interface TechnicalSystemsRow {
   id: string;
   name: string;
+  parent: string | null;
   type: string;
   vendor: string | null;
   owner: string;
@@ -1474,6 +1485,12 @@ export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of AddSubSpace. */
 export type AddSubSpaceInput = AddSubSpace;
+
+/** The codes AddSubsystem answers with, as the backend declares them (x-tarol-errors). */
+export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.AlreadyExists" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.WholeRetired";
+
+/** The input of AddSubsystem. */
+export type AddSubsystemInput = AddSubsystem;
 
 /** The codes AddTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
 export type AddTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemTypeRetiredChosen";
@@ -2775,6 +2792,8 @@ export type TechnicalSystemsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of TechnicalSystems. */
 export type TechnicalSystemsQuery = {
+  /** Equal to the row's parent; absent: any */
+  readonly parent?: string | undefined;
   /** Equal to the row's type; absent: any */
   readonly type?: string | undefined;
   /** Equal to the row's owner; absent: any */
@@ -2987,6 +3006,35 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addSubsystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        parent: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "id",
+          id: "SystemType",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
         },
         description: {
           type: "text",
@@ -7838,6 +7886,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        parent: {
+          type: "id",
+          id: "TechnicalSystem",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "TechnicalSystemState",
@@ -7853,6 +7906,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
         },
         type: {
           type: "uuid",
@@ -7885,6 +7942,10 @@ export const shapes = {
         },
       },
       filters: {
+        parent: {
+          type: "uuid",
+          optional: true,
+        },
         type: {
           type: "uuid",
           optional: true,
@@ -7918,6 +7979,8 @@ export const requests = {
   addSpace: (body: AddSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces`, body }),
   /** POST /api/spaces/inside */
   addSubSpace: (body: AddSubSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces/inside`, body }),
+  /** POST /api/technical-systems/parts */
+  addSubsystem: (body: AddSubsystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems/parts`, body }),
   /** POST /api/technical-systems */
   addTechnicalSystem: (body: AddTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems`, body }),
   /** POST /api/regimes */
@@ -8275,6 +8338,14 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addSubsystem: {
+    "parent": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "type": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   addTechnicalSystem: {
@@ -8715,6 +8786,7 @@ export const errors = {
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired"],
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
@@ -8898,6 +8970,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/spaces/inside */
       addSubSpace: (input: AddSubSpaceInput, options?: ChangeOptions): Promise<Result<Created<SpaceId>, AddSubSpaceCode>> =>
         client.change<Created<SpaceId>>(requests.addSubSpace(input), options) as Promise<Result<Created<SpaceId>, AddSubSpaceCode>>,
+      /** POST /api/technical-systems/parts */
+      addSubsystem: (input: AddSubsystemInput, options?: ChangeOptions): Promise<Result<Created<TechnicalSystemId>, AddSubsystemCode>> =>
+        client.change<Created<TechnicalSystemId>>(requests.addSubsystem(input), options) as Promise<Result<Created<TechnicalSystemId>, AddSubsystemCode>>,
       /** POST /api/technical-systems */
       addTechnicalSystem: (input: AddTechnicalSystemInput, options?: ChangeOptions): Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>> =>
         client.change<Created<TechnicalSystemId>>(requests.addTechnicalSystem(input), options) as Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>>,

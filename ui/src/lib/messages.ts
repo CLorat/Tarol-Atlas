@@ -35,7 +35,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.sitesByCategory': 'Open sites by category',
     'overview.todo': 'To do',
     'overview.todo.none':
-        'Nothing to do: every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every space and technical system is needed by a process, every team is led by a role.',
+        'Nothing to do: every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every space and technical system is needed by a process, every part’s system is in use, every team is led by a role.',
     'overview.todo.processes': 'Describe the value-creating processes of {domain}',
     'overview.todo.place':
         'Say where {requirement} applies (business areas, sites, spaces or technical systems, or their types)',
@@ -43,12 +43,13 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.approve': 'Have {policy} approved ({approver})',
     'overview.todo.scope.area': 'Decide whether business area {item} is in {scope}',
     'overview.todo.scope.site': 'Decide whether site {item} is in {scope}',
+    'overview.todo.orphan': 'Retire {item}, or add it anew on its own: {whole}, which it is part of, is no longer used',
     'overview.todo.lead': 'Name the role that leads {team}',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',
     'protection.title': 'Protection needs',
     'protection.lead':
-        'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs.',
+        'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs and of its parts’ needs.',
     'protection.loading': 'Loading the spaces and technical systems…',
     'protection.spaces': 'Spaces',
     'protection.systems': 'Technical systems',
@@ -62,7 +63,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'protection.availability': 'Availability',
     'protection.from': 'Needed by',
     'protection.nothing': 'No process needs it',
-    'protection.through': 'through {spaces}',
+    'protection.through': 'through {items}',
+    'protection.partOf': 'No process needs it directly; part of {whole}',
     'protection.asType': '{process} (every {type})',
     'landscape.title': 'Process landscape',
     'landscape.lead':

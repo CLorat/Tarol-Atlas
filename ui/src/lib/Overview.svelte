@@ -36,7 +36,7 @@
     import { businessToDos } from './landscape';
     import { due, leadership } from './leadership';
     import { overview } from './overview';
-    import { protectionNeeds } from './protection';
+    import { partsOfRetiredSystems, protectionNeeds } from './protection';
     import { undecided } from './scope';
 
     const t = getMessages();
@@ -110,8 +110,11 @@
             systemNeeds: systemNeeds.value?.items ?? [],
         }).unneeded,
     );
+    // D-26: a part still in use of a system no longer used
+    const orphans = $derived(partsOfRetiredSystems(systems.value?.items ?? []));
     const nothingToDo = $derived(
         unneeded.length === 0 &&
+            orphans.length === 0 &&
             o.teamsWithoutLead.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             c.partiesWithoutRequirements.length === 0 &&
@@ -252,6 +255,13 @@
                         <li>
                             <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each orphans as p (p.id)}
+                        <li>
+                            <a href="#/technical-systems/{p.id}">
+                                {t('overview.todo.orphan', { item: p.name, whole: p.whole })}
                             </a>
                         </li>
                     {/each}

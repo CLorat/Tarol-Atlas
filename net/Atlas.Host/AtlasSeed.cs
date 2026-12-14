@@ -204,8 +204,15 @@ public static class AtlasSeed
             var name = x.GetProperty("name").GetString()!;
             var typeName = x.GetProperty("type").GetString()!;
             var type = systemTypes.TryGetValue(typeName, out var t) ? t : throw new InvalidOperationException($"{name}: unknown system type {typeName}");
-            systems[name] = (Id<TechnicalSystem>)await Create(new AddTechnicalSystem(TeamOf(x.GetProperty("owner").GetString()!, name), type, V(SystemName.Create(name)),
-                Text(x, "vendor", v => V(Vendor.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+            var owner = TeamOf(x.GetProperty("owner").GetString()!, name);
+            var vendor = Text(x, "vendor", v => V(Vendor.Create(v)));
+            var description = Text(x, "description", v => V(Description.Create(v)));
+            // a part names its whole, listed before it (D-26)
+            systems[name] = Text(x, "parent", v => v) is { IsSome: true } whole
+                ? (Id<TechnicalSystem>)await Create(new AddSubsystem(systems.TryGetValue(whole.GetValueOrThrow(), out var w) ? w
+                    : throw new InvalidOperationException($"{name}: unknown technical system {whole.GetValueOrThrow()}"),
+                    owner, V(SystemName.Create(name)), type, vendor, description), name)
+                : (Id<TechnicalSystem>)await Create(new AddTechnicalSystem(owner, type, V(SystemName.Create(name)), vendor, description), name);
         }
         foreach (var x in Items(root, "system-needs"))
         {

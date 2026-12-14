@@ -22,6 +22,7 @@ export const de: Readonly<Record<string, string>> = {
   "command.AddScopeInterface": "Schnittstelle oder Abhängigkeit aufnehmen",
   "command.AddSpace": "Raum anlegen",
   "command.AddSubSpace": "Raum darin anlegen",
+  "command.AddSubsystem": "Teil anlegen",
   "command.AddTechnicalSystem": "Technische Anlage anlegen",
   "command.AdoptRegime": "Regelwerk übernehmen",
   "command.ApprovePolicy": "Freigabe festhalten",
@@ -344,6 +345,10 @@ export const de: Readonly<Record<string, string>> = {
   "field.AddSubSpace.description": "Beschreibung",
   "field.AddSubSpace.name": "Name",
   "field.AddSubSpace.parent": "Teil von",
+  "field.AddSubsystem.description": "Beschreibung",
+  "field.AddSubsystem.name": "Name",
+  "field.AddSubsystem.parent": "Teil von",
+  "field.AddSubsystem.vendor": "Hersteller",
   "field.AddTechnicalSystem.description": "Beschreibung",
   "field.AddTechnicalSystem.name": "Name",
   "field.AddTechnicalSystem.vendor": "Hersteller",
@@ -711,6 +716,7 @@ export const de: Readonly<Record<string, string>> = {
   "field.TechnicalSystem.description": "Beschreibung",
   "field.TechnicalSystem.name": "Name",
   "field.TechnicalSystem.needs": "Benötigt von",
+  "field.TechnicalSystem.parent": "Teil von",
   "field.TechnicalSystem.state": "Status",
   "field.TechnicalSystem.vendor": "Hersteller",
   "finding.management-review-due": "{title} durchführen: sie war geplant für {planned}.",
@@ -788,6 +794,7 @@ export const de: Readonly<Record<string, string>> = {
   "related.TeamDetails.Sites": "Standorte",
   "related.TechnicalSystemDetails.Requirements": "Anforderungen",
   "related.TechnicalSystemDetails.SystemNeeds": "Benötigt von",
+  "related.TechnicalSystemDetails.TechnicalSystems": "Besteht aus",
   "Requirement.PartyNotActive": "Diese interessierte Partei ist nicht mehr relevant; bitte eine aktive wählen.",
   "Requirement.RequirementOwnerDisbanded": "Dieses Team ist aufgelöst; bitte ein aktives Team wählen.",
   "Requirement.RequirementWithdrawn": "Die Anforderung ist zurückgezogen und kann nicht mehr geändert werden.",
@@ -940,7 +947,8 @@ export const de: Readonly<Record<string, string>> = {
   "TechnicalSystem.SystemNameTaken": "Eine andere technische Anlage hat diesen Namen.",
   "TechnicalSystem.SystemOwnerDisbanded": "Dieses Team ist aufgelöst; bitte ein aktives Team wählen.",
   "TechnicalSystem.SystemRetired": "Die technische Anlage wird nicht mehr verwendet und kann nicht mehr geändert werden.",
-  "TechnicalSystem.SystemTypeRetiredChosen": "Dieser Anlagentyp wird nicht mehr verwendet; bitte einen verwendeten wählen."
+  "TechnicalSystem.SystemTypeRetiredChosen": "Dieser Anlagentyp wird nicht mehr verwendet; bitte einen verwendeten wählen.",
+  "TechnicalSystem.WholeRetired": "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
 };
 
 export const en: Readonly<Record<string, string>> = {
@@ -965,6 +973,7 @@ export const en: Readonly<Record<string, string>> = {
   "command.AddScopeInterface": "Add an interface or dependency",
   "command.AddSpace": "Add a space",
   "command.AddSubSpace": "Add a space inside",
+  "command.AddSubsystem": "Add a part",
   "command.AddTechnicalSystem": "Add a technical system",
   "command.AdoptRegime": "Adopt a regime",
   "command.ApprovePolicy": "Record the approval",
@@ -1296,6 +1305,10 @@ export const en: Readonly<Record<string, string>> = {
   "field.AddSubSpace.description": "Description",
   "field.AddSubSpace.name": "Name",
   "field.AddSubSpace.parent": "Part of",
+  "field.AddSubsystem.description": "Description",
+  "field.AddSubsystem.name": "Name",
+  "field.AddSubsystem.parent": "Part of",
+  "field.AddSubsystem.vendor": "Vendor",
   "field.AddTechnicalSystem.description": "Description",
   "field.AddTechnicalSystem.name": "Name",
   "field.AddTechnicalSystem.vendor": "Vendor",
@@ -1664,6 +1677,7 @@ export const en: Readonly<Record<string, string>> = {
   "field.TechnicalSystem.description": "Description",
   "field.TechnicalSystem.name": "Name",
   "field.TechnicalSystem.needs": "Needed by",
+  "field.TechnicalSystem.parent": "Part of",
   "field.TechnicalSystem.state": "State",
   "field.TechnicalSystem.vendor": "Vendor",
   "finding.management-review-due": "Hold {title}: it was planned for {planned}.",
@@ -1741,6 +1755,7 @@ export const en: Readonly<Record<string, string>> = {
   "related.TeamDetails.Sites": "Sites",
   "related.TechnicalSystemDetails.Requirements": "Requirements",
   "related.TechnicalSystemDetails.SystemNeeds": "Needed by",
+  "related.TechnicalSystemDetails.TechnicalSystems": "Consists of",
   "Requirement.PartyNotActive": "That interested party is no longer relevant; choose an active one.",
   "Requirement.RequirementOwnerDisbanded": "That team is disbanded; choose an active team.",
   "Requirement.RequirementWithdrawn": "The requirement is withdrawn; it can't be changed.",
@@ -1893,7 +1908,8 @@ export const en: Readonly<Record<string, string>> = {
   "TechnicalSystem.SystemNameTaken": "Another technical system has this name.",
   "TechnicalSystem.SystemOwnerDisbanded": "That team is disbanded; choose an active team.",
   "TechnicalSystem.SystemRetired": "The technical system is no longer used; it can't be changed.",
-  "TechnicalSystem.SystemTypeRetiredChosen": "That system type is no longer used; choose one in use."
+  "TechnicalSystem.SystemTypeRetiredChosen": "That system type is no longer used; choose one in use.",
+  "TechnicalSystem.WholeRetired": "That technical system is no longer used; choose one in use."
 };
 
 /** The enum type of each field the change history shows, by `<Owner>.<field>` (tarol-components' ChangeHistory `enums`). */

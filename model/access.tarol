@@ -15,7 +15,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RecordNeed, ChangeNeed, DropNeed
   can execute RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
   can execute DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
-  can execute AddTechnicalSystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  can execute AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
   can execute FormTeam, RenameTeam, ChangeTeam, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain

@@ -161,6 +161,7 @@ describe('scope statement', () => {
         ): TechnicalSystemsRow => ({
             id: uuid(name),
             name,
+            parent: null,
             type: uuid(type),
             vendor: null,
             owner: 'o',

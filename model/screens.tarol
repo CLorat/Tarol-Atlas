@@ -171,7 +171,7 @@ screen TechnicalSystemsScreen {
   navigation group "Assets"
   shows TechnicalSystems, TechnicalSystemDetails
   tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
-  actions AddTechnicalSystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
 }
 
 screen SystemNeedsScreen {

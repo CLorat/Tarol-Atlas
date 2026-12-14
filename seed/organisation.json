@@ -1514,6 +1514,41 @@
       "type": "Building technology",
       "owner": "Facility",
       "description": "Power with the emergency generator, heating and ventilation at HAM and HAM-2."
+    },
+    {
+      "name": "Compressor set 1",
+      "parent": "Cold store refrigeration",
+      "type": "Refrigeration",
+      "owner": "Facility",
+      "description": "The compressors and condenser for cold store 1."
+    },
+    {
+      "name": "Compressor set 2",
+      "parent": "Cold store refrigeration",
+      "type": "Refrigeration",
+      "owner": "Facility",
+      "description": "The compressors and condenser for cold store 2; takes over cold store 1 when set 1 fails."
+    },
+    {
+      "name": "Refrigeration controller",
+      "parent": "Cold store refrigeration",
+      "type": "Refrigeration",
+      "owner": "Facility",
+      "description": "Set points, defrost cycles and the alarm contact to temperature monitoring."
+    },
+    {
+      "name": "Driver app",
+      "parent": "TMS",
+      "type": "IT system",
+      "owner": "Transport",
+      "description": "Tours, scans and proof of delivery on the drivers’ phones."
+    },
+    {
+      "name": "On-board units",
+      "parent": "Telematics",
+      "type": "IT system",
+      "owner": "Fleet garage",
+      "description": "The units in trucks and trailers: positions, driving times, the ADR documents on board."
     }
   ],
   "system-needs": [
@@ -1733,6 +1768,15 @@
       "integrity": "VeryHigh",
       "availability": "VeryHigh",
       "note": "Power and cooling of the server room."
+    },
+    {
+      "process": "Dangerous goods transport",
+      "system": "On-board units",
+      "importance": "Needed",
+      "confidentiality": "Normal",
+      "integrity": "VeryHigh",
+      "availability": "High",
+      "note": "The transport documents and the route on board, as ADR requires."
     }
   ],
   "interested-parties": [
