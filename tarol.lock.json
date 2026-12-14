@@ -1,13 +1,8 @@
 {
   "events": {
     "Atlas/business_area.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
-        {
-          "name": "head",
-          "type": "Person?",
-          "pii": false
-        },
         {
           "name": "description",
           "type": "Description?",
@@ -26,7 +21,7 @@
       ]
     },
     "Atlas/business_area.established": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "owner",
@@ -41,11 +36,6 @@
         {
           "name": "domains",
           "type": "List<BusinessDomain>",
-          "pii": false
-        },
-        {
-          "name": "head",
-          "type": "Person?",
           "pii": false
         },
         {
@@ -494,125 +484,35 @@
       "fields": []
     },
     "Atlas/issue.changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "title",
-          "type": "IssueTitle",
-          "pii": false
-        },
-        {
-          "name": "kind",
-          "type": "IssueKind",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        },
-        {
-          "name": "source",
-          "type": "IssueSource?",
-          "pii": false
-        },
-        {
-          "name": "areas",
-          "type": "List<BusinessArea>",
-          "pii": false
-        },
-        {
-          "name": "sites",
-          "type": "List<Site>",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/issue.closed": {
-      "version": 1,
+      "version": 2,
       "fields": []
     },
     "Atlas/issue.owner_changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/issue.raised": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "title",
-          "type": "IssueTitle",
-          "pii": false
-        },
-        {
-          "name": "kind",
-          "type": "IssueKind",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        },
-        {
-          "name": "source",
-          "type": "IssueSource?",
-          "pii": false
-        },
-        {
-          "name": "areas",
-          "type": "List<BusinessArea>",
-          "pii": false
-        },
-        {
-          "name": "sites",
-          "type": "List<Site>",
-          "pii": false
-        },
-        {
-          "name": "reviewOn",
-          "type": "Date?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/issue.reopened": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "reviewOn",
-          "type": "Date?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/issue.reviewed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "reviewOn",
-          "type": "Date?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/management_review.cancelled": {
       "version": 1,
       "fields": []
     },
     "Atlas/management_review.held": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "heldOn",
@@ -621,7 +521,7 @@
         },
         {
           "name": "attendees",
-          "type": "List<Person>",
+          "type": "List<ManagementRole>",
           "pii": false
         },
         {
@@ -642,7 +542,7 @@
       ]
     },
     "Atlas/management_review.planned": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "title",
@@ -656,7 +556,7 @@
         },
         {
           "name": "chair",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -667,7 +567,7 @@
       ]
     },
     "Atlas/management_review.replanned": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "plannedOn",
@@ -676,7 +576,7 @@
         },
         {
           "name": "chair",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -737,24 +637,8 @@
       ]
     },
     "Atlas/management_role.filled": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "person",
-          "type": "Person?",
-          "pii": false
-        },
-        {
-          "name": "team",
-          "type": "Team?",
-          "pii": false
-        },
-        {
-          "name": "deputy",
-          "type": "Person?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/management_role.retired": {
       "version": 1,
@@ -974,67 +858,15 @@
       "fields": []
     },
     "Atlas/person.added": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "PersonName",
-          "pii": false
-        },
-        {
-          "name": "jobTitle",
-          "type": "JobTitle?",
-          "pii": false
-        },
-        {
-          "name": "mail",
-          "type": "MailAddress?",
-          "pii": false
-        },
-        {
-          "name": "phone",
-          "type": "PhoneNumber?",
-          "pii": false
-        },
-        {
-          "name": "login",
-          "type": "LoginName?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/person.changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "PersonName",
-          "pii": false
-        },
-        {
-          "name": "jobTitle",
-          "type": "JobTitle?",
-          "pii": false
-        },
-        {
-          "name": "mail",
-          "type": "MailAddress?",
-          "pii": false
-        },
-        {
-          "name": "phone",
-          "type": "PhoneNumber?",
-          "pii": false
-        },
-        {
-          "name": "login",
-          "type": "LoginName?",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/person.left": {
-      "version": 1,
+      "version": 2,
       "fields": []
     },
     "Atlas/policy.approved": {
@@ -1053,11 +885,11 @@
       ]
     },
     "Atlas/policy.changed": {
-      "version": 3,
+      "version": 4,
       "fields": [
         {
           "name": "approver",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -1098,7 +930,7 @@
       ]
     },
     "Atlas/policy.drafted": {
-      "version": 3,
+      "version": 4,
       "fields": [
         {
           "name": "owner",
@@ -1107,7 +939,7 @@
         },
         {
           "name": "approver",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -1947,7 +1779,7 @@
       "fields": []
     },
     "Atlas/team.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "description",
@@ -1956,7 +1788,7 @@
         },
         {
           "name": "lead",
-          "type": "Person?",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -1991,7 +1823,7 @@
       "fields": []
     },
     "Atlas/team.formed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -2005,7 +1837,7 @@
         },
         {
           "name": "lead",
-          "type": "Person?",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -2032,23 +1864,12 @@
           "name": "onCallSchedule",
           "type": "Url?",
           "pii": false
-        },
-        {
-          "name": "members",
-          "type": "List<Person>",
-          "pii": false
         }
       ]
     },
     "Atlas/team.members_set": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "members",
-          "type": "List<Person>",
-          "pii": false
-        }
-      ]
+      "version": 2,
+      "fields": []
     },
     "Atlas/team.renamed": {
       "version": 1,
@@ -2137,7 +1958,7 @@
   },
   "lists": {
     "Atlas/BusinessAreas": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -2156,11 +1977,6 @@
           "pii": false
         },
         {
-          "name": "head",
-          "type": "Person?",
-          "pii": false
-        },
-        {
           "name": "state",
           "type": "BusinessAreaState",
           "pii": false
@@ -2170,12 +1986,6 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
-        },
-        {
-          "name": "headName",
-          "type": "PersonName",
-          "pii": false,
-          "copied": "head.name from People"
         },
         {
           "name": "processes",
@@ -2422,56 +2232,8 @@
         }
       ]
     },
-    "Atlas/Issues": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "title",
-          "type": "IssueTitle",
-          "pii": false
-        },
-        {
-          "name": "kind",
-          "type": "IssueKind",
-          "pii": false
-        },
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "areas",
-          "type": "List<BusinessArea>",
-          "pii": false,
-          "column": "uuid[]"
-        },
-        {
-          "name": "sites",
-          "type": "List<Site>",
-          "pii": false,
-          "column": "uuid[]"
-        },
-        {
-          "name": "reviewOn",
-          "type": "Date?",
-          "pii": false
-        },
-        {
-          "name": "state",
-          "type": "IssueState",
-          "pii": false
-        },
-        {
-          "name": "ownerName",
-          "type": "TeamName",
-          "pii": false,
-          "copied": "owner.name from Teams"
-        }
-      ]
-    },
     "Atlas/ManagementReviews": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "title",
@@ -2490,7 +2252,7 @@
         },
         {
           "name": "chair",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -2506,33 +2268,18 @@
         },
         {
           "name": "chairName",
-          "type": "PersonName",
+          "type": "RoleName",
           "pii": false,
-          "copied": "chair.name from People"
+          "copied": "chair.name from ManagementRoles"
         }
       ]
     },
     "Atlas/ManagementRoles": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "RoleName",
-          "pii": false
-        },
-        {
-          "name": "person",
-          "type": "Person?",
-          "pii": false
-        },
-        {
-          "name": "team",
-          "type": "Team?",
-          "pii": false
-        },
-        {
-          "name": "deputy",
-          "type": "Person?",
           "pii": false
         },
         {
@@ -2545,24 +2292,6 @@
           "name": "state",
           "type": "ManagementRoleState",
           "pii": false
-        },
-        {
-          "name": "personName",
-          "type": "PersonName",
-          "pii": false,
-          "copied": "person.name from People"
-        },
-        {
-          "name": "teamName",
-          "type": "TeamName",
-          "pii": false,
-          "copied": "team.name from Teams"
-        },
-        {
-          "name": "deputyName",
-          "type": "PersonName",
-          "pii": false,
-          "copied": "deputy.name from People"
         }
       ]
     },
@@ -2662,43 +2391,8 @@
         }
       ]
     },
-    "Atlas/People": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "name",
-          "type": "PersonName",
-          "pii": false
-        },
-        {
-          "name": "jobTitle",
-          "type": "JobTitle?",
-          "pii": false
-        },
-        {
-          "name": "mail",
-          "type": "MailAddress?",
-          "pii": false
-        },
-        {
-          "name": "phone",
-          "type": "PhoneNumber?",
-          "pii": false
-        },
-        {
-          "name": "login",
-          "type": "LoginName?",
-          "pii": false
-        },
-        {
-          "name": "state",
-          "type": "PersonState",
-          "pii": false
-        }
-      ]
-    },
     "Atlas/Policies": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "title",
@@ -2712,7 +2406,7 @@
         },
         {
           "name": "approver",
-          "type": "Person",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -2761,9 +2455,9 @@
         },
         {
           "name": "approverName",
-          "type": "PersonName",
+          "type": "RoleName",
           "pii": false,
-          "copied": "approver.name from People"
+          "copied": "approver.name from ManagementRoles"
         }
       ]
     },
@@ -3290,7 +2984,7 @@
       ]
     },
     "Atlas/Teams": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -3299,7 +2993,7 @@
         },
         {
           "name": "lead",
-          "type": "Person?",
+          "type": "ManagementRole?",
           "pii": false
         },
         {
@@ -3328,21 +3022,15 @@
           "pii": false
         },
         {
-          "name": "members",
-          "type": "List<Person>",
-          "pii": false,
-          "column": "uuid[]"
-        },
-        {
           "name": "state",
           "type": "TeamState",
           "pii": false
         },
         {
           "name": "leadName",
-          "type": "PersonName",
+          "type": "RoleName",
           "pii": false,
-          "copied": "lead.name from People"
+          "copied": "lead.name from ManagementRoles"
         },
         {
           "name": "sites",

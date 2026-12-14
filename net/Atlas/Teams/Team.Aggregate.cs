@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// A team that owns part of the organisation (taken over from legacy/v1's D-42): how to reach it, how it is on call, its
-/// lead and its members. Every item that has an owner names one team (D-4).
+/// A team that owns part of the organisation (taken over from legacy/v1's D-42): how to reach it, how it is on call, and the
+/// management role that leads it. Named people are gone (D-24); every item that has an owner names one team (D-4).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = TeamErrors.NameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(TeamState.Disbanded)])]
@@ -11,20 +11,19 @@ public partial class Team : AggregateRoot<Team>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public TeamName Name { get; private set; }
     public Option<Description> Description { get; private set; }
-    public Option<Id<Person>> Lead { get; private set; }
+    public Option<Id<ManagementRole>> Lead { get; private set; }
     public Option<MailAddress> Mail { get; private set; }
     public Option<ChatChannel> Chat { get; private set; }
     public Option<PhoneNumber> Phone { get; private set; }
     public Option<OnCallNote> OnCall { get; private set; }
     public Option<Url> OnCallSchedule { get; private set; }
-    public IReadOnlyList<Id<Person>> Members { get; private set; } = [];
     public TeamState State { get; private set; }
 
-    /// <summary>A new team with its lead and members (the members' ids are not checked: a list of references can't be read).</summary>
-    public static Result<Team> FormTeam(TeamName name, Option<Description> description, Option<Id<Person>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule, IReadOnlyList<Id<Person>> members, DateTimeOffset now)
+    /// <summary>A new team, and the management role that leads it where one is set up already.</summary>
+    public static Result<Team> FormTeam(TeamName name, Option<Description> description, Option<Id<ManagementRole>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule, DateTimeOffset now)
     {
         var team = new Team(Id<Team>.New(now));
-        team.Raise(new Formed(name, description, lead, mail, chat, phone, onCall, onCallSchedule, members));
+        team.Raise(new Formed(name, description, lead, mail, chat, phone, onCall, onCallSchedule));
         return team;
     }
 
@@ -35,18 +34,11 @@ public partial class Team : AggregateRoot<Team>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its lead, how to reach it and how it is on call.</summary>
-    public Result ChangeTeam(Option<Description> description, Option<Id<Person>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule)
+    /// <summary>The role that leads it, how to reach it and how it is on call.</summary>
+    public Result ChangeTeam(Option<Description> description, Option<Id<ManagementRole>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule)
     {
         if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
         return Raise(new Changed(description, lead, mail, chat, phone, onCall, onCallSchedule));
-    }
-
-    /// <summary>Who is in the team from now on.</summary>
-    public Result SetTeamMembers(IReadOnlyList<Id<Person>> members)
-    {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
-        return Raise(new MembersSet(members));
     }
 
     /// <summary>

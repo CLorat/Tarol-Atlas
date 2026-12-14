@@ -13,7 +13,7 @@ namespace Atlas;
 public partial class Policy : AggregateRoot<Policy>
 {
     public Id<Team> Owner { get; private set; }
-    public Id<Person> Approver { get; private set; }
+    public Option<Id<ManagementRole>> Approver { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public PolicyTitle Title { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Url> Document { get; private set; }
@@ -25,19 +25,19 @@ public partial class Policy : AggregateRoot<Policy>
     public Option<DateOnly> ApprovedOn { get; private set; }
     public PolicyState State { get; private set; }
 
-    public static Result<Policy> DraftPolicy(Id<Team> owner, Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Team team, Person person, DateTimeOffset now)
+    public static Result<Policy> DraftPolicy(Id<Team> owner, Id<ManagementRole> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Team team, ManagementRole managementRole, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
-        if (person.State != PersonState.Active) return Error.Conflict(PolicyErrors.ApproverLeft);
+        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
         var policy = new Policy(Id<Policy>.New(now));
         policy.Raise(new Drafted(owner, approver, title, description, document, reviewDays, requirements, areas, sites));
         return policy;
     }
 
-    public Result ChangePolicy(Id<Person> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Person person)
+    public Result ChangePolicy(Id<ManagementRole> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, ManagementRole managementRole)
     {
         if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (person.State != PersonState.Active) return Error.Conflict(PolicyErrors.ApproverLeft);
+        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
         return Raise(new Changed(approver, title, description, document, reviewDays, requirements, areas, sites));
     }
 

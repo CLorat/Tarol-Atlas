@@ -114,7 +114,6 @@ aggregate BusinessArea {
   owner: Team
   name: BusinessAreaName
   domains: List<BusinessDomain> en "Serves the domains" de "Dient den Domänen"
-  head: Person?
   description: Description?
 
   searchable title name
@@ -125,20 +124,18 @@ aggregate BusinessArea {
 
   unique name ignoring case raises AreaNameTaken released in Retired
 
-  event Established version 2 en "Established" de "Eingerichtet" {
+  event Established version 3 en "Established" de "Eingerichtet" {
     owner: Team
     name: BusinessAreaName
     domains: List<BusinessDomain>
-    head: Person?
     description: Description?
-    upcast from 1 { domains <- [] }
+    upcast from 2 { }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: BusinessAreaName }
-  event Changed version 2 en "Changed" de "Geändert" {
-    head: Person?
+  event Changed version 3 en "Changed" de "Geändert" {
     description: Description?
-    upcast from 1 { }
+    upcast from 2 { }
   }
   event DomainsSet en "Domains set" de "Domänen gesetzt" { domains: List<BusinessDomain> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
@@ -156,7 +153,6 @@ command EstablishBusinessArea creates BusinessArea {
   owner: Team
   name: BusinessAreaName
   domains: List<BusinessDomain>
-  head: Person?
   description: Description?
   reads Team at input.owner
   guard activeOwner: Team.state == Team.Active raises AreaOwnerDisbanded
@@ -170,12 +166,10 @@ command RenameBusinessArea on BusinessArea {
   emits Renamed from input
 }
 
-/// Its head and what it does.
+/// What it does; its owner team answers for it (no head, D-24).
 command ChangeBusinessArea on BusinessArea {
   label en "Change" de "Ändern"
-  head: Person?
   description: Description?
-  reads Person at input.head
   emits Changed from input
 }
 
@@ -207,15 +201,14 @@ view BusinessAreaDetails of BusinessArea {
   shows all
   title name
   related BusinessProcesses by area en "Processes" de "Prozesse"
-  related Issues by areas en "Issues" de "Themen"
   related Requirements by areas en "Requirements" de "Anforderungen"
   related Scopes by areas en "In the scopes" de "In den Geltungsbereichen"
   related Policies by areas en "Policies" de "Leitlinien"
 }
 
 /// Every business area with the domains it serves, its owner and its number of active processes.
-list BusinessAreas of BusinessArea version 2 {
-  columns name sort default, domains, owner, owner.name, head, head.name, state,
+list BusinessAreas of BusinessArea version 3 {
+  columns name sort default, domains, owner, owner.name, state,
     count BusinessProcesses by area where state != Retired as processes en "Processes" de "Prozesse"
   filter domains, owner, state
   picker

@@ -6,48 +6,41 @@ test DescribeTheOrganisation {
 }
 
 test ASiteNeedsAnActiveOwner {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00 -> facility
   given DisbandTeam on facility by ada
   when OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   then error OwnerDisbanded
 }
 
 test OpenASite {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00 -> facility
   when OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   then state Open
 }
 
 test TeamNamesAreUnique {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00
-  when FormTeam { name <- "facility"  members <- [] } by ada
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00
+  when FormTeam { name <- "facility" } by ada
   then error NameTaken
 }
 
 test AClosedSiteIsFrozen {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada -> ham
   given CloseSite on ham by ada
   when RenameSite { name <- "HAM-1" } on ham by ada
   then error SiteClosed
 }
 
-test APersonWhoLeftIsFrozen {
-  given AddPerson { name <- "Anna Berg" } by ada at 2026-12-13T10:00 -> anna
-  given PersonLeaves on anna by ada
-  when ChangePerson { name <- "Anna Berg-Meier" } on anna by ada
-  then error PersonLeft
-}
-
 test ATeamWithOpenSitesStays {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada
   when DisbandTeam on facility by ada
   then error OwnsSites
 }
 
 test ATeamWithoutOpenSitesGoes {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-13T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-13T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM"  categories <- [] } by ada -> ham
   given CloseSite on ham by ada
   when DisbandTeam on facility by ada
@@ -55,7 +48,7 @@ test ATeamWithoutOpenSitesGoes {
 }
 
 test AnAreaNeedsAnActiveOwner {
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
   given DisbandTeam on transport by ada
   when EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada
   then error AreaOwnerDisbanded
@@ -63,7 +56,7 @@ test AnAreaNeedsAnActiveOwner {
 
 test AProcessNeedsAnActiveArea {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   given RetireBusinessArea on area by ada
   when DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
@@ -72,7 +65,7 @@ test AProcessNeedsAnActiveArea {
 
 test AnAreaWithActiveProcessesStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
   when RetireBusinessArea on area by ada
@@ -81,7 +74,7 @@ test AnAreaWithActiveProcessesStays {
 
 test AnAreaWithoutActiveProcessesGoes {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
   given RetireProcess on haul by ada
@@ -89,26 +82,10 @@ test AnAreaWithoutActiveProcessesGoes {
   then state Retired
 }
 
-test AClosedIssueIsReopenedBeforeItChanges {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given RaiseIssue { owner <- compliance  title <- "NIS2"  kind <- External  areas <- []  sites <- [] } by ada -> nis2
-  given CloseIssue on nis2 by ada
-  when ReviewIssue { reviewOn <- 2027-06-30 } on nis2 by ada
-  then error IssueClosed
-}
-
-test AReopenedIssueIsOpen {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
-  given RaiseIssue { owner <- compliance  title <- "NIS2"  kind <- External  areas <- []  sites <- [] } by ada -> nis2
-  given CloseIssue on nis2 by ada
-  when ReopenIssue { reviewOn <- 2027-06-30 } on nis2 by ada
-  then state Open
-}
-
 test AProcessNeedsAnActiveOwner {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
-  given FormTeam { name <- "Old dispatch"  members <- [] } by ada -> old
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Old dispatch" } by ada -> old
   given DisbandTeam on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   when DefineProcess { area <- area  owner <- old  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada
@@ -116,7 +93,7 @@ test AProcessNeedsAnActiveOwner {
 }
 
 test ARequirementNeedsAnActiveParty {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
   given RetireInterestedParty on insurer by ada
   when RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
@@ -124,7 +101,7 @@ test ARequirementNeedsAnActiveParty {
 }
 
 test APartyWithRequirementsInForceStays {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
   given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
   when RetireInterestedParty on insurer by ada
@@ -132,7 +109,7 @@ test APartyWithRequirementsInForceStays {
 }
 
 test APartyWithoutRequirementsInForceGoes {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
   given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
   given WithdrawRequirement on mfa by ada
@@ -141,7 +118,7 @@ test APartyWithoutRequirementsInForceGoes {
 }
 
 test AWithdrawnRequirementIsFrozen {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
   given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
   given WithdrawRequirement on mfa by ada
@@ -150,7 +127,7 @@ test AWithdrawnRequirementIsFrozen {
 }
 
 test AnAreaInScopeIsNotLeftOut {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given SetScopeBoundary { areas <- [garage]  sites <- [] } on isms by ada
@@ -159,7 +136,7 @@ test AnAreaInScopeIsNotLeftOut {
 }
 
 test ALeftOutAreaIsNotTakenIn {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
@@ -168,7 +145,7 @@ test ALeftOutAreaIsNotTakenIn {
 }
 
 test AnAreaIsTakenInOnceItsExclusionIsRemoved {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given ExcludeArea { area <- garage  reason <- "Contracted out" } on isms by ada
@@ -178,7 +155,7 @@ test AnAreaIsTakenInOnceItsExclusionIsRemoved {
 }
 
 test AnInterfaceIsNamedOnce {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given AddScopeInterface { kind <- Dependency  counterpart <- "Cloud TMS" } on isms by ada
@@ -187,7 +164,7 @@ test AnInterfaceIsNamedOnce {
 }
 
 test AWithdrawnScopeIsFrozen {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given EstablishBusinessArea { owner <- compliance  name <- "Fleet garage"  domains <- [] } by ada -> garage
   given SetScope { owner <- compliance  name <- "Nordwind" } by ada -> isms
   given WithdrawScope on isms by ada
@@ -196,78 +173,70 @@ test AWithdrawnScopeIsFrozen {
 }
 
 test APolicyNeedsAnActiveApprover {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given PersonLeaves on henrike by ada
-  when DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada
-  then error ApproverLeft
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given RetireRole on director by ada
+  when DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada
+  then error ApproverRetired
 }
 
 test APolicyIsNotApprovedAhead {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   when ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-14 } on policy by ada at 2026-12-13T12:00
   then error ApprovedInTheFuture
 }
 
 test APolicyIsDueAfterItsReviewInterval {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then no finding policy-review-due on policy at 2027-12-13
   then finding policy-review-due on policy at 2027-12-14
 }
 
 test AReapprovedPolicyIsNotDue {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   given ApprovePolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   given ReviewPolicy { approvedVersion <- "1.1"  approvedOn <- 2027-12-01 } on policy by ada at 2027-12-01T09:00
   then no finding policy-review-due on policy at 2027-12-20
 }
 
 test ADraftIsNeverDue {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 30  requirements <- []  areas <- []  sites <- [] } by ada -> policy
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 30  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   then no finding policy-review-due on policy at 2028-01-01
 }
 
-test ADeputyIsSomeoneElse {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given EstablishRole { name <- "Information security officer"  responsibilities <- "Runs the ISMS."  requirements <- [] } by ada -> iso
-  when FillRole { person <- henrike  deputy <- henrike } on iso by ada
-  then error DeputyIsHolder
-}
-
 test ADraftIsApprovedBeforeItIsReviewed {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given FormTeam { name <- "Compliance"  members <- [] } by ada -> compliance
-  given DraftPolicy { owner <- compliance  approver <- henrike  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given FormTeam { name <- "Compliance" } by ada -> compliance
+  given DraftPolicy { owner <- compliance  approver <- director  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada -> policy
   when ReviewPolicy { approvedVersion <- "1.0"  approvedOn <- 2026-12-13 } on policy by ada
   then error NotInForce
 }
 
 test ARegimeNeedsAnActiveOwner {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given DisbandTeam on compliance by ada
   when AdoptRegime { owner <- compliance  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada
   then error RegimeOwnerDisbanded
 }
 
 test RegimeNamesAreUnique {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AdoptRegime { owner <- compliance  name <- "TAPA FSR 2023"  kind <- Scheme } by ada
   when AdoptRegime { owner <- compliance  name <- "tapa fsr 2023"  kind <- Scheme } by ada
   then error RegimeNameTaken
 }
 
 test AClauseNeedsAFollowedRegime {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AdoptRegime { owner <- compliance  name <- "ISO 9001:2015"  kind <- Standard } by ada -> qms
   given RetireRegime on qms by ada
   when RecordClause { regime <- qms  code <- "4.3"  title <- "Scope of the quality management system" } by ada
@@ -275,7 +244,7 @@ test AClauseNeedsAFollowedRegime {
 }
 
 test AClauseOfAFollowedRegime {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given AdoptRegime { owner <- compliance  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> isms
   when RecordClause { regime <- isms  code <- "4.3"  title <- "Scope of the ISMS"  group <- "K1" } by ada
   then state InForce
@@ -283,7 +252,7 @@ test AClauseOfAFollowedRegime {
 
 test AProcessFallsUnderRegimes {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada at 2026-12-13T10:00 -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada at 2026-12-13T10:00 -> warehousing
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [] } by ada -> area
   given AdoptRegime { owner <- warehousing  name <- "TAPA FSR 2023"  kind <- Scheme } by ada -> tapa
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> storage
@@ -292,28 +261,28 @@ test AProcessFallsUnderRegimes {
 }
 
 test AnObjectiveNeedsAnActiveOwner {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given DisbandTeam on compliance by ada
   when SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada
   then error ObjectiveOwnerDisbanded
 }
 
 test AnOpenObjectiveIsDueAfterItsDay {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
   then no finding objective-due on objective at 2027-06-30
   then finding objective-due on objective at 2027-07-01
 }
 
 test AnEvaluatedObjectiveIsNotDueAndStays {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
   given AchieveObjective { outcome <- "97.4 % in the second quarter" } on objective by ada at 2027-07-02T09:00
   then no finding objective-due on objective at 2027-07-03
 }
 
 test AnEvaluatedObjectiveIsFrozen {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given SetObjective { owner <- compliance  title <- "On-time delivery"  dueOn <- 2027-06-30  regimes <- []  processes <- [] } by ada -> objective
   given MissObjective on objective by ada
   when ChangeObjective { title <- "On-time delivery"  dueOn <- 2027-12-31  regimes <- []  processes <- [] } on objective by ada
@@ -321,35 +290,35 @@ test AnEvaluatedObjectiveIsFrozen {
 }
 
 test AReviewIsNotHeldAhead {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- director  regimes <- [] } by ada -> review
   when HoldManagementReview { heldOn <- 2026-12-14  attendees <- [] } on review by ada at 2026-12-13T12:00
   then error HeldInTheFuture
 }
 
 test APlannedReviewIsDueAfterItsDay {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- director  regimes <- [] } by ada -> review
   then no finding management-review-due on review at 2027-03-19
   then finding management-review-due on review at 2027-03-20
 }
 
 test AHeldReviewIsNotDue {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada -> review
-  given HoldManagementReview { heldOn <- 2027-03-19  attendees <- [henrike]  decisions <- "Objectives for 2027 confirmed." } on review by ada at 2027-03-19T16:00
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- director  regimes <- [] } by ada -> review
+  given HoldManagementReview { heldOn <- 2027-03-19  attendees <- [director]  decisions <- "Objectives for 2027 confirmed." } on review by ada at 2027-03-19T16:00
   then no finding management-review-due on review at 2027-03-25
 }
 
 test AReviewNeedsAnActiveChair {
-  given AddPerson { name <- "Henrike Albers" } by ada at 2026-12-13T10:00 -> henrike
-  given PersonLeaves on henrike by ada
-  when PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- henrike  regimes <- [] } by ada
-  then error ChairLeft
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-13T10:00 -> director
+  given RetireRole on director by ada
+  when PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- director  regimes <- [] } by ada
+  then error ChairRetired
 }
 
 test ACommunicationNeedsAnActiveOwner {
-  given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-13T10:00 -> compliance
   given DisbandTeam on compliance by ada
   when AddCommunication { owner <- compliance  subject <- "Policy changes"  audience <- "All employees"  timing <- "On every change"  channel <- "Intranet"  regimes <- []  processes <- [] } by ada
   then error CommunicationOwnerDisbanded
@@ -362,7 +331,7 @@ test ADomainNameIsUnique {
 }
 
 test AProcessSupportsADomain {
-  given FormTeam { name <- "Transport"  members <- [] } by ada at 2026-12-13T10:00 -> transport
+  given FormTeam { name <- "Transport" } by ada at 2026-12-13T10:00 -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [] } by ada -> area
   when DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- []  sites <- []  regimes <- [] } by ada
   then error NoDomain
@@ -370,7 +339,7 @@ test AProcessSupportsADomain {
 
 test AProcessKeepsADomain {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-13T09:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given FormTeam { name <- "Transport" } by ada -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
   when SetProcessDomains { domains <- [] } on dispatch by ada
@@ -379,7 +348,7 @@ test AProcessKeepsADomain {
 
 test AProcessIsClassifiedOnItsOwn {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-13T09:00 -> warehouse
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Inventory control"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> inventory
   when ClassifyProcess { kind <- Supporting } on inventory by ada
@@ -387,7 +356,7 @@ test AProcessIsClassifiedOnItsOwn {
 }
 
 test ASpaceIsAtAnOpenSite {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given CloseSite on ham by ada
@@ -396,7 +365,7 @@ test ASpaceIsAtAnOpenSite {
 }
 
 test ASpaceInsideIsAtItsParentsSite {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
@@ -405,7 +374,7 @@ test ASpaceInsideIsAtItsParentsSite {
 }
 
 test ASpaceNameIsUniqueAtItsSite {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada
@@ -414,7 +383,7 @@ test ASpaceNameIsUniqueAtItsSite {
 }
 
 test ASpaceInsideARetiredSpaceIsRefused {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
@@ -425,7 +394,7 @@ test ASpaceInsideARetiredSpaceIsRefused {
 
 test ANeedIsOfAnActiveSpace {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
@@ -438,7 +407,7 @@ test ANeedIsOfAnActiveSpace {
 
 test AProcessNeedsASpaceOnce {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
@@ -450,7 +419,7 @@ test AProcessNeedsASpaceOnce {
 }
 
 test ASpaceDividedIntoActiveSpacesStays {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T10:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
   given DefineSpaceType { name <- "Hall" } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
@@ -461,7 +430,7 @@ test ASpaceDividedIntoActiveSpacesStays {
 
 test ANeedSetsWhatTheProcessRequiresOfTheAsset {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given FormTeam { name <- "Transport" } by ada -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
   given DefineSystemType { name <- "IT system" } by ada -> itType
@@ -472,7 +441,7 @@ test ANeedSetsWhatTheProcessRequiresOfTheAsset {
 
 test AProcessNeedsAKindOfSpaceOnce {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
@@ -483,7 +452,7 @@ test AProcessNeedsAKindOfSpaceOnce {
 
 test ANeedOfAKindOfSpaceIsOfATypeInUse {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
-  given FormTeam { name <- "Warehousing"  members <- [] } by ada -> warehousing
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given DefineSpaceType { name <- "Cold room" } by ada -> cold
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
@@ -493,7 +462,7 @@ test ANeedOfAKindOfSpaceIsOfATypeInUse {
 }
 
 test ASystemNameIsUnique {
-  given FormTeam { name <- "IT"  members <- [] } by ada at 2026-12-14T11:00 -> itTeam
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T11:00 -> itTeam
   given DefineSystemType { name <- "IT system" } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada
   when AddTechnicalSystem { name <- "tms"  type <- itType  owner <- itTeam } by ada
@@ -502,7 +471,7 @@ test ASystemNameIsUnique {
 
 test AProcessNeedsASystemOnce {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given FormTeam { name <- "Transport" } by ada -> transport
   given DefineSystemType { name <- "IT system" } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
@@ -514,7 +483,7 @@ test AProcessNeedsASystemOnce {
 
 test ANeedIsOfASystemInUse {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given FormTeam { name <- "Transport" } by ada -> transport
   given DefineSystemType { name <- "IT system" } by ada -> itType
   given AddTechnicalSystem { name <- "Old TMS"  type <- itType  owner <- transport } by ada -> old
   given RetireTechnicalSystem on old by ada
@@ -526,7 +495,7 @@ test ANeedIsOfASystemInUse {
 
 test ASystemAProcessNeedsStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
-  given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
+  given FormTeam { name <- "Transport" } by ada -> transport
   given DefineSystemType { name <- "IT system" } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
@@ -537,7 +506,7 @@ test ASystemAProcessNeedsStays {
 }
 
 test ASystemIsOfATypeInUse {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T11:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T11:00 -> facility
   given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
   given RetireSystemType on cooling by ada
   when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
@@ -545,7 +514,7 @@ test ASystemIsOfATypeInUse {
 }
 
 test ARequirementAppliesToSystemTypesAndSpaces {
-  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T12:00 -> facility
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T12:00 -> facility
   given AddInterestedParty { owner <- facility  name <- "Environmental authority"  kind <- Authority } by ada -> authority
   given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
   given DefineSpaceType { name <- "Cold room" } by ada -> cold

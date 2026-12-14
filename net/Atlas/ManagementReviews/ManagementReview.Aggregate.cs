@@ -3,7 +3,8 @@ namespace Atlas;
 
 /// <summary>
 /// A management review (D-18, ISO/IEC 27001 9.3, ISO 9001 9.3; the DQS whitepaper's K2): planned for a day and chaired by top
-/// management, for the regimes of the integrated management system; held on a day with its attendees, the inputs considered,
+/// management (a management role, D-24), for the regimes of the integrated management system; held on a day with the roles
+/// that attended, the inputs considered,
 /// the decisions and the actions. A planned review past its day is due; the next one is planned as a review of its own.
 /// </summary>
 [Searchable]
@@ -12,33 +13,33 @@ public partial class ManagementReview : AggregateRoot<ManagementReview>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public ReviewTitle Title { get; private set; }
     public DateOnly PlannedOn { get; private set; }
-    public Id<Person> Chair { get; private set; }
+    public Option<Id<ManagementRole>> Chair { get; private set; }
     public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
     public Option<DateOnly> HeldOn { get; private set; }
-    public IReadOnlyList<Id<Person>> Attendees { get; private set; } = [];
+    public IReadOnlyList<Id<ManagementRole>> Attendees { get; private set; } = [];
     public Option<Description> Inputs { get; private set; }
     public Option<Description> Decisions { get; private set; }
     public Option<Description> Actions { get; private set; }
     public ManagementReviewState State { get; private set; }
 
-    public static Result<ManagementReview> PlanManagementReview(ReviewTitle title, DateOnly plannedOn, Id<Person> chair, IReadOnlyList<Id<Regime>> regimes, Person person, DateTimeOffset now)
+    public static Result<ManagementReview> PlanManagementReview(ReviewTitle title, DateOnly plannedOn, Id<ManagementRole> chair, IReadOnlyList<Id<Regime>> regimes, ManagementRole managementRole, DateTimeOffset now)
     {
-        if (person.State != PersonState.Active) return Error.Conflict(ManagementReviewErrors.ChairLeft);
+        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
         var managementReview = new ManagementReview(Id<ManagementReview>.New(now));
         managementReview.Raise(new Planned(title, plannedOn, chair, regimes));
         return managementReview;
     }
 
     /// <summary>Another day, chair or regimes, while it is planned.</summary>
-    public Result ReplanManagementReview(DateOnly plannedOn, Id<Person> chair, IReadOnlyList<Id<Regime>> regimes, Person person)
+    public Result ReplanManagementReview(DateOnly plannedOn, Id<ManagementRole> chair, IReadOnlyList<Id<Regime>> regimes, ManagementRole managementRole)
     {
         if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
-        if (person.State != PersonState.Active) return Error.Conflict(ManagementReviewErrors.ChairLeft);
+        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
         return Raise(new Replanned(plannedOn, chair, regimes));
     }
 
     /// <summary>What was considered, decided and set in motion, on the day it was held (today or earlier).</summary>
-    public Result HoldManagementReview(DateOnly heldOn, IReadOnlyList<Id<Person>> attendees, Option<Description> inputs, Option<Description> decisions, Option<Description> actions, DateTimeOffset now)
+    public Result HoldManagementReview(DateOnly heldOn, IReadOnlyList<Id<ManagementRole>> attendees, Option<Description> inputs, Option<Description> decisions, Option<Description> actions, DateTimeOffset now)
     {
         if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
         if (State.RequireTransitionTo(ManagementReviewState.Held).TryGetValue(out Violation? notAllowed)) return notAllowed;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PeopleRow, SiteCategoriesRow, SitesRow, TeamsRow } from './api';
+import type { SiteCategoriesRow, SitesRow, TeamsRow } from './api';
 import { overview } from './overview';
 
 const category = (name: string, state: SiteCategoriesRow['state'] = 'Active'): SiteCategoriesRow => ({
@@ -18,7 +18,7 @@ const site = (name: string, categories: string[], state: SitesRow['state'] = 'Op
     teamsSitesWhere: state !== 'Closed',
     disbandTeamOwnsNoSitesWhere: state !== 'Closed',
 });
-const team = (name: string, lead: string | null, members: string[], state: TeamsRow['state'] = 'Active'): TeamsRow => ({
+const team = (name: string, lead: string | null, state: TeamsRow['state'] = 'Active'): TeamsRow => ({
     id: name,
     name,
     lead,
@@ -27,20 +27,9 @@ const team = (name: string, lead: string | null, members: string[], state: Teams
     phone: null,
     onCall: null,
     onCallSchedule: null,
-    members,
     state,
     sites: 0,
 });
-const person = (name: string, state: PeopleRow['state'] = 'Active'): PeopleRow => ({
-    id: name,
-    name,
-    jobTitle: null,
-    mail: null,
-    phone: null,
-    login: null,
-    state,
-});
-
 describe('overview', () => {
     it('counts open sites by category, most first, and leaves closed ones out', () => {
         const o = overview(
@@ -51,7 +40,6 @@ describe('overview', () => {
                 site('HAM-2', ['Warehouse', 'Office']),
                 site('OLD', ['Depot'], 'Closed'),
             ],
-            [],
             [],
             [
                 category('Depot'),
@@ -69,26 +57,18 @@ describe('overview', () => {
         ]);
     });
 
-    it('lists active teams without a lead or without members as to-dos, by name', () => {
+    it('lists active teams no role leads as to-dos, by name', () => {
         const o = overview(
             null,
             [],
-            [
-                team('IT', null, ['a']),
-                team('HR', null, []),
-                team('Garage', 'ole', ['ole']),
-                team('Old', null, [], 'Disbanded'),
-            ],
-            [person('ole'), person('ada', 'Left')],
+            [team('IT', null), team('HR', null), team('Garage', 'head-of-garage'), team('Old', null, 'Disbanded')],
         );
         expect(o.teams).toBe(3);
-        expect(o.people).toBe(1);
         expect(o.teamsWithoutLead.map((t) => t.name)).toEqual(['HR', 'IT']);
-        expect(o.teamsWithoutMembers.map((t) => t.name)).toEqual(['HR']);
     });
 
     it("takes the organisation's name and description, and none before it is described", () => {
-        expect(overview(null, [], [], []).name).toBeNull();
+        expect(overview(null, [], []).name).toBeNull();
         const o = overview(
             {
                 id: 't',

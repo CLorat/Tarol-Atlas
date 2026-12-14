@@ -161,20 +161,19 @@ jobs:
           wait_for "http://127.0.0.1:8080/api/scopes?limit=10"
           grep -q 'Nordwind Logistik' /tmp/answer.json
           # every list answers 503 until its projection has caught up after the seed: wait for this one as for the scopes
-          wait_for "http://127.0.0.1:8080/api/teams?limit=1"
-          team=$(jq -r '.items[0].id' /tmp/answer.json)
-          curl -sf -X POST -H 'content-type: application/json' http://127.0.0.1:8080/api/issues \
-            -d "{\"owner\":\"$team\",\"title\":\"Kept across a new container\",\"kind\":\"Internal\",\"description\":null,\"source\":null,\"areas\":[],\"sites\":[]}"
+          wait_for "http://127.0.0.1:8080/api/management-roles?limit=1"
+          curl -sf -X POST -H 'content-type: application/json' http://127.0.0.1:8080/api/management-roles \
+            -d '{"name":"Kept across a new container","responsibilities":"Proves the store outlives the container.","authorities":null,"requirements":[]}'
           docker compose down
           docker compose up -d
           wait_for http://127.0.0.1:8080/api/me
           # grep reads files, never a pipe: under pipefail, grep -q quitting early fails the writer with SIGPIPE
           for _ in $(seq 60); do
-            curl -sf "http://127.0.0.1:8080/api/issues?limit=200" -o /tmp/issues.json || true
-            grep -q 'Kept across a new container' /tmp/issues.json && break
+            curl -sf "http://127.0.0.1:8080/api/management-roles?limit=200" -o /tmp/roles.json || true
+            grep -q 'Kept across a new container' /tmp/roles.json && break
             sleep 1
           done
-          grep -q 'Kept across a new container' /tmp/issues.json
+          grep -q 'Kept across a new container' /tmp/roles.json
           docker compose logs --no-color atlas > /tmp/atlas.log
           grep -q 'The store holds data; the seed /app/seed/organisation.json is not loaded' /tmp/atlas.log
           wait_for "http://127.0.0.1:8080/api/scopes?limit=10"

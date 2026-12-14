@@ -23,10 +23,6 @@ public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
 public enum ProtectionNeed { Normal, High, VeryHigh }
 
-/// <summary>Whether an issue comes from inside the organisation or from its surroundings (ISO/IEC 27001 4.1).</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<IssueKind>))]
-public enum IssueKind { Internal, External }
-
 /// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]
 public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, Insurer, Owner, Public, Other }

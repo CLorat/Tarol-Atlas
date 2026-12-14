@@ -30,8 +30,6 @@ export interface Leadership {
     readonly inForce: number;
     /** Drafts waiting for their approval, by title. */
     readonly drafts: readonly { readonly id: string; readonly title: string; readonly approver: string | null }[];
-    /** Active roles nobody fills (no person and no team), by name. */
-    readonly vacant: readonly { readonly id: string; readonly name: string }[];
     /** Active roles. */
     readonly roles: number;
 }
@@ -44,10 +42,6 @@ export function leadership(policies: readonly PoliciesRow[], roles: readonly Man
             .filter((p) => p.state === 'Draft')
             .map((p) => ({ id: p.id, title: p.title, approver: p.approverName ?? null }))
             .sort((a, b) => a.title.localeCompare(b.title)),
-        vacant: active
-            .filter((r) => r.person === null && r.team === null)
-            .map((r) => ({ id: r.id, name: r.name }))
-            .sort((a, b) => a.name.localeCompare(b.name)),
         roles: active.length,
     };
 }

@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Team
 {
-    public sealed record Formed(TeamName Name, Option<Description> Description, Option<Id<Person>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule, IReadOnlyList<Id<Person>> Members) : Event;
+    [EventType("team.formed", 2)]
+    public sealed record Formed(TeamName Name, Option<Description> Description, Option<Id<ManagementRole>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule) : Event;
     private void On(Formed e)
     {
         Name = e.Name;
@@ -14,14 +15,14 @@ public partial class Team
         Phone = e.Phone;
         OnCall = e.OnCall;
         OnCallSchedule = e.OnCallSchedule;
-        Members = e.Members;
         State = TeamState.Active;
     }
 
     public sealed record Renamed(TeamName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Description> Description, Option<Id<Person>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule) : Event;
+    [EventType("team.changed", 2)]
+    public sealed record Changed(Option<Description> Description, Option<Id<ManagementRole>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule) : Event;
     private void On(Changed e)
     {
         Description = e.Description;
@@ -33,8 +34,13 @@ public partial class Team
         OnCallSchedule = e.OnCallSchedule;
     }
 
-    public sealed record MembersSet(IReadOnlyList<Id<Person>> Members) : Event;
-    private void On(MembersSet e) => Members = e.Members;
+    /// <summary>Stored before D-24, when a team had members; people are gone, so it sets nothing.</summary>
+    [EventType("team.members_set", 2)]
+    public sealed record MembersSet : Event;
+    private void On(MembersSet e)
+    {
+        // changes no state: the event is the record of what happened
+    }
 
     public sealed record Disbanded : Event;
     private void On(Disbanded e) => State = TeamState.Disbanded;

@@ -3,14 +3,13 @@ namespace Atlas;
 
 public partial class BusinessArea
 {
-    [EventType("business_area.established", 2)]
-    public sealed record Established(Id<Team> Owner, BusinessAreaName Name, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Id<Person>> Head, Option<Description> Description) : Event;
+    [EventType("business_area.established", 3)]
+    public sealed record Established(Id<Team> Owner, BusinessAreaName Name, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description) : Event;
     private void On(Established e)
     {
         Owner = e.Owner;
         Name = e.Name;
         Domains = e.Domains;
-        Head = e.Head;
         Description = e.Description;
         State = BusinessAreaState.Active;
     }
@@ -18,13 +17,9 @@ public partial class BusinessArea
     public sealed record Renamed(BusinessAreaName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    [EventType("business_area.changed", 2)]
-    public sealed record Changed(Option<Id<Person>> Head, Option<Description> Description) : Event;
-    private void On(Changed e)
-    {
-        Head = e.Head;
-        Description = e.Description;
-    }
+    [EventType("business_area.changed", 3)]
+    public sealed record Changed(Option<Description> Description) : Event;
+    private void On(Changed e) => Description = e.Description;
 
     public sealed record DomainsSet(IReadOnlyList<Id<BusinessDomain>> Domains) : Event;
     private void On(DomainsSet e) => Domains = e.Domains;

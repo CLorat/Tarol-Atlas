@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow, IssuesRow } from './api';
+import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow } from './api';
 import { businessToDos, landscape } from './landscape';
 
 const domain = (name: string, state: BusinessDomainsRow['state'] = 'Active'): BusinessDomainsRow => ({
@@ -12,7 +12,6 @@ const area = (name: string): BusinessAreasRow => ({
     name,
     domains: [],
     owner: name,
-    head: null,
     state: 'Active',
     ownerName: name,
 });
@@ -36,17 +35,6 @@ const process = (
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
 });
-const issue = (title: string, reviewOn: string | null, state: IssuesRow['state'] = 'Open'): IssuesRow => ({
-    id: title,
-    title,
-    kind: 'External',
-    owner: 'c',
-    areas: [],
-    sites: [],
-    reviewOn,
-    state,
-});
-
 describe('landscape', () => {
     it('puts the value-creating processes in one pillar per active domain, the others in their band, each by name', () => {
         const map = landscape(
@@ -72,23 +60,6 @@ describe('landscape', () => {
 });
 
 describe('business to-dos', () => {
-    it('lists open issues due for review on or before today, the oldest first', () => {
-        const d = businessToDos(
-            [],
-            [],
-            [
-                issue('Later', '2026-12-14'),
-                issue('Today', '2026-12-13'),
-                issue('Past', '2026-01-01'),
-                issue('Closed', '2026-01-01', 'Closed'),
-                issue('Never', null),
-            ],
-            '2026-12-13',
-        );
-        expect(d.issuesDue.map((i) => i.title)).toEqual(['Past', 'Today']);
-        expect(d.issuesWithoutReview.map((i) => i.title)).toEqual(['Never']);
-    });
-
     it('lists active domains without an active value-creating process', () => {
         const d = businessToDos(
             [domain('Transport'), domain('Warehousing'), domain('Old', 'Retired')],
@@ -97,8 +68,6 @@ describe('business to-dos', () => {
                 process('Inventory control', 'Supporting', ['Warehousing']),
                 process('Gone', 'ValueCreating', ['Warehousing'], 'Retired'),
             ],
-            [],
-            '2026-12-13',
         );
         expect(d.domainsWithoutValueProcesses.map((a) => a.name)).toEqual(['Warehousing']);
     });

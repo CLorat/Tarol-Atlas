@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>Another day, chair or regimes, while it is planned.</summary>
 [Endpoint("POST /api/management-reviews/{managementReview}/replan-management-review")]
-public sealed partial record ReplanManagementReview(Id<ManagementReview> ManagementReview, [Read] Id<Person> Chair, DateOnly PlannedOn, IReadOnlyList<Id<Regime>> Regimes) : IChange<ManagementReview>, IValidatable
+public sealed partial record ReplanManagementReview(Id<ManagementReview> ManagementReview, [Read] Id<ManagementRole> Chair, DateOnly PlannedOn, IReadOnlyList<Id<Regime>> Regimes) : IChange<ManagementReview>, IValidatable
 {
-    public Result Execute(ManagementReview managementReview, ChangeContext context) => managementReview.ReplanManagementReview(PlannedOn, Chair, Regimes, context.Read<Person>());
+    public Result Execute(ManagementReview managementReview, ChangeContext context) => managementReview.ReplanManagementReview(PlannedOn, Chair, Regimes, context.Read<ManagementRole>());
 }

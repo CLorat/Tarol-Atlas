@@ -35,7 +35,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -51,7 +51,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -64,10 +64,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var team = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NameTaken");
         Assert.Equal(TeamErrors.NameTaken, Assert.IsType<Error>(violation2).Code);
     }
@@ -77,7 +77,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -91,28 +91,13 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
-    public async Task APersonWhoLeftIsFrozen()
-    {
-        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Anna Berg"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var anna = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PersonLeaves(anna), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given PersonLeaves: {outcome2.Result}");
-        var outcome3 = await test.When(new ChangePerson(anna, new PersonName("Anna Berg-Meier"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PersonLeft");
-        Assert.Equal(PersonErrors.PersonLeft, Assert.IsType<Error>(violation3).Code);
-    }
-
-    [Fact]
     public async Task ATeamWithOpenSitesStays()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -131,7 +116,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -151,13 +136,13 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome2 = await test.When(new DisbandTeam(transport), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error AreaOwnerDisbanded");
         Assert.Equal(BusinessAreaErrors.AreaOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
     }
@@ -173,10 +158,10 @@ public sealed class AtlasModelTests
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -198,10 +183,10 @@ public sealed class AtlasModelTests
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -224,10 +209,10 @@ public sealed class AtlasModelTests
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -241,41 +226,6 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
-    public async Task AClosedIssueIsReopenedBeforeItChanges()
-    {
-        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
-        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RaiseIssue(compliance, new IssueTitle("NIS2"), IssueKind.External, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, null), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given RaiseIssue: {outcome2.Result}");
-        var nis2 = (Id<Issue>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new CloseIssue(nis2), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given CloseIssue: {outcome3.Result}");
-        var outcome4 = await test.When(new ReviewIssue(nis2, new DateOnly(2027, 6, 30)), Actor.User("ada"));
-        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error IssueClosed");
-        Assert.Equal(IssueErrors.IssueClosed, Assert.IsType<Error>(violation4).Code);
-    }
-
-    [Fact]
-    public async Task AReopenedIssueIsOpen()
-    {
-        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
-        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new RaiseIssue(compliance, new IssueTitle("NIS2"), IssueKind.External, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, null), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given RaiseIssue: {outcome2.Result}");
-        var nis2 = (Id<Issue>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new CloseIssue(nis2), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given CloseIssue: {outcome3.Result}");
-        var outcome4 = await test.When(new ReopenIssue(nis2, new DateOnly(2027, 6, 30)), Actor.User("ada"));
-        Assert.Equal(IssueState.Open, test.Load(nis2).State);
-    }
-
-    [Fact]
     public async Task AProcessNeedsAnActiveOwner()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
@@ -286,16 +236,16 @@ public sealed class AtlasModelTests
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new FormTeam(Option.None, new TeamName("Old dispatch"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new FormTeam(new TeamName("Old dispatch"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given FormTeam: {outcome3.Result}");
         var old = (Id<Team>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome4 = await test.When(new DisbandTeam(old), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DisbandTeam: {outcome4.Result}");
-        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
         var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new DefineProcess(area, old, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -310,7 +260,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
@@ -331,7 +281,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
@@ -353,7 +303,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
@@ -374,7 +324,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
@@ -395,10 +345,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
@@ -416,10 +366,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
@@ -437,10 +387,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
@@ -459,10 +409,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
@@ -480,10 +430,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(compliance, new BusinessAreaName("Fleet garage"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var garage = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new SetScope(compliance, new ScopeName("Nordwind"), Option.None), Actor.User("ada"));
@@ -501,17 +451,17 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new PersonLeaves(henrike), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given PersonLeaves: {outcome3.Result}");
-        var outcome4 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
-        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ApproverLeft");
-        Assert.Equal(PolicyErrors.ApproverLeft, Assert.IsType<Error>(violation4).Code);
+        var outcome3 = await test.When(new RetireRole(director), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireRole: {outcome3.Result}");
+        var outcome4 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ApproverRetired");
+        Assert.Equal(PolicyErrors.ApproverRetired, Assert.IsType<Error>(violation4).Code);
     }
 
     [Fact]
@@ -519,13 +469,13 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
@@ -540,13 +490,13 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
@@ -567,13 +517,13 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ApprovePolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
@@ -593,13 +543,13 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(30), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(30), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<PolicyReviewDueFindingRow>.Over(test.Store);
@@ -609,36 +559,17 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
-    public async Task ADeputyIsSomeoneElse()
-    {
-        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
-        test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
-        var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishRole(new RoleName("Information security officer"), new RoleText("Runs the ISMS."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
-        Assert.True(outcome3.Result.IsSuccess, $"given EstablishRole: {outcome3.Result}");
-        var iso = (Id<ManagementRole>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new FillRole(iso, henrike, Option.None, henrike), Actor.User("ada"));
-        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DeputyIsHolder");
-        Assert.Equal(ManagementRoleErrors.DeputyIsHolder, Assert.IsType<Error>(violation4).Code);
-    }
-
-    [Fact]
     public async Task ADraftIsApprovedBeforeItIsReviewed()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var compliance = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DraftPolicy(compliance, henrike, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        var outcome3 = await test.When(new DraftPolicy(compliance, director, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DraftPolicy: {outcome3.Result}");
         var policy = (Id<Policy>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new ReviewPolicy(policy, new PolicyVersion("1.0"), new DateOnly(2026, 12, 13)), Actor.User("ada"));
@@ -653,7 +584,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -669,7 +600,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("TAPA FSR 2023"), RegimeKind.Scheme, Option.None, Option.None), Actor.User("ada"));
@@ -685,7 +616,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("ISO 9001:2015"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
@@ -703,7 +634,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AdoptRegime(compliance, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
@@ -723,10 +654,10 @@ public sealed class AtlasModelTests
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AdoptRegime(warehousing, new RegimeName("TAPA FSR 2023"), RegimeKind.Scheme, Option.None, Option.None), Actor.User("ada"));
@@ -747,7 +678,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -764,7 +695,7 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
@@ -786,7 +717,7 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
@@ -806,7 +737,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new SetObjective(compliance, new ObjectiveTitle("On-time delivery"), Option.None, Option.None, Option.None, Option.None, new DateOnly(2027, 6, 30), new Id<Regime>[] { }, new Id<BusinessProcess>[] { }), Actor.User("ada"));
@@ -824,14 +755,14 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(director, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
         var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
-        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2026, 12, 14), new Id<Person>[] { }, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2026, 12, 14), new Id<ManagementRole>[] { }, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error HeldInTheFuture");
         Assert.Equal(ManagementReviewErrors.HeldInTheFuture, Assert.IsType<Error>(violation3).Code);
     }
@@ -842,10 +773,10 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(director, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
         var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<ManagementReviewDueFindingRow>.Over(test.Store);
@@ -864,14 +795,14 @@ public sealed class AtlasModelTests
         var tenant = Id<ITenant>.New();
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanManagementReview(director, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given PlanManagementReview: {outcome2.Result}");
         var review = (Id<ManagementReview>)outcome2.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2027, 3, 19, 16, 0, 0, TimeSpan.Zero));
-        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2027, 3, 19), new Id<Person>[] { henrike }, Option.None, new Description("Objectives for 2027 confirmed."), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new HoldManagementReview(review, new DateOnly(2027, 3, 19), new Id<ManagementRole>[] { director }, Option.None, new Description("Objectives for 2027 confirmed."), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given HoldManagementReview: {outcome3.Result}");
         var rows1 = ProjectionTest<ManagementReviewDueFindingRow>.Over(test.Store);
         await rows1.CatchUp();
@@ -884,14 +815,14 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new AddPerson(new PersonName("Henrike Albers"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
-        Assert.True(outcome1.Result.IsSuccess, $"given AddPerson: {outcome1.Result}");
-        var henrike = (Id<Person>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new PersonLeaves(henrike), Actor.User("ada"));
-        Assert.True(outcome2.Result.IsSuccess, $"given PersonLeaves: {outcome2.Result}");
-        var outcome3 = await test.When(new PlanManagementReview(henrike, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
-        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ChairLeft");
-        Assert.Equal(ManagementReviewErrors.ChairLeft, Assert.IsType<Error>(violation3).Code);
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireRole(director), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireRole: {outcome2.Result}");
+        var outcome3 = await test.When(new PlanManagementReview(director, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ChairRetired");
+        Assert.Equal(ManagementReviewErrors.ChairRetired, Assert.IsType<Error>(violation3).Code);
     }
 
     [Fact]
@@ -901,7 +832,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SitesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -930,10 +861,10 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None, Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { }, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given EstablishBusinessArea: {outcome2.Result}");
         var area = (Id<BusinessArea>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -949,10 +880,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -971,10 +902,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Inventory control"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -990,7 +921,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1011,7 +942,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1038,7 +969,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1062,7 +993,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SpacesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1092,7 +1023,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1104,7 +1035,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var store = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given EstablishBusinessArea: {outcome6.Result}");
         var area = (Id<BusinessArea>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1126,7 +1057,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1138,7 +1069,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var store = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given EstablishBusinessArea: {outcome6.Result}");
         var area = (Id<BusinessArea>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1159,7 +1090,7 @@ public sealed class AtlasModelTests
         var asked = ProjectionTest<SpacesRow>.Over(test.Store);
         test.WithServices(asked.Services);
         test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
@@ -1188,10 +1119,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
         var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1222,13 +1153,13 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
         var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1250,13 +1181,13 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishBusinessArea: {outcome4.Result}");
         var area = (Id<BusinessArea>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1274,7 +1205,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
@@ -1296,7 +1227,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
@@ -1305,7 +1236,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
         var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1329,7 +1260,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
@@ -1341,7 +1272,7 @@ public sealed class AtlasModelTests
         await asked.CatchUp();
         var outcome5 = await test.When(new RetireTechnicalSystem(old), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome5.Result}");
-        var outcome6 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given EstablishBusinessArea: {outcome6.Result}");
         var area = (Id<BusinessArea>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1362,7 +1293,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
         var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new FormTeam(Option.None, new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
@@ -1371,7 +1302,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
         var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
@@ -1391,7 +1322,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
@@ -1409,7 +1340,7 @@ public sealed class AtlasModelTests
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
         test.At(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero));
-        var outcome1 = await test.When(new FormTeam(Option.None, new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Person>[] { }), Actor.User("ada"));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
         var outcome2 = await test.When(new AddInterestedParty(facility, new PartyName("Environmental authority"), PartyKind.Authority, Option.None), Actor.User("ada"));

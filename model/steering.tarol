@@ -143,15 +143,16 @@ finding objective-due warning about Objective o
   en "Evaluate {title}: it was due on {due}." de "{title} bewerten: es war fällig am {due}."
 
 /// A management review (D-18, ISO/IEC 27001 9.3, ISO 9001 9.3; the DQS whitepaper's K2): planned for a day and chaired by top
-/// management, for the regimes of the integrated management system; held on a day with its attendees, the inputs considered,
+/// management (a management role, D-24), for the regimes of the integrated management system; held on a day with the roles
+/// that attended, the inputs considered,
 /// the decisions and the actions. A planned review past its day is due; the next one is planned as a review of its own.
 aggregate ManagementReview {
   title: ReviewTitle
   plannedOn: Date en "Planned for" de "Geplant für"
-  chair: Person en "Chair" de "Vorsitz"
+  chair: ManagementRole? en "Chair" de "Vorsitz"
   regimes: List<Regime> en "Regimes" de "Regelwerke"
   heldOn: Date? en "Held on" de "Durchgeführt am"
-  attendees: List<Person> en "Attendees" de "Teilnehmende"
+  attendees: List<ManagementRole> en "Attending roles" de "Teilnehmende Rollen"
   inputs: Description? en "Inputs considered" de "Betrachtete Eingaben"
   decisions: Description? en "Decisions" de "Entscheidungen"
   actions: Description? en "Actions" de "Maßnahmen"
@@ -165,24 +166,27 @@ aggregate ManagementReview {
 
   unique title ignoring case raises ReviewTitleTaken released in Cancelled
 
-  event Planned en "Planned" de "Geplant" {
+  event Planned version 2 en "Planned" de "Geplant" {
     title: ReviewTitle
     plannedOn: Date
-    chair: Person
+    chair: ManagementRole?
     regimes: List<Regime>
+    upcast from 1 { chair <- null }
     -> Planned
   }
-  event Replanned en "Replanned" de "Neu geplant" {
+  event Replanned version 2 en "Replanned" de "Neu geplant" {
     plannedOn: Date
-    chair: Person
+    chair: ManagementRole?
     regimes: List<Regime>
+    upcast from 1 { chair <- null }
   }
-  event Held en "Held" de "Durchgeführt" {
+  event Held version 2 en "Held" de "Durchgeführt" {
     heldOn: Date
-    attendees: List<Person>
+    attendees: List<ManagementRole>
     inputs: Description?
     decisions: Description?
     actions: Description?
+    upcast from 1 { attendees <- [] }
     -> Held
   }
   event Cancelled en "Cancelled" de "Abgesagt" { -> Cancelled }
@@ -190,7 +194,7 @@ aggregate ManagementReview {
   frozen in Held, Cancelled raises ReviewClosed
   error ReviewClosed conflict en "The review is held or cancelled; it can't be changed." de "Die Bewertung ist durchgeführt oder abgesagt und kann nicht mehr geändert werden."
   error ReviewTitleTaken conflict en "Another management review has this title." de "Eine andere Managementbewertung hat diesen Titel."
-  error ChairLeft conflict en "That person has left; choose an active chair." de "Diese Person ist ausgeschieden; bitte eine aktive Person wählen."
+  error ChairRetired conflict en "That role is retired; choose an active role to chair." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle für den Vorsitz wählen."
   error HeldInTheFuture conflict en "A review is recorded as held today or earlier, not ahead." de "Eine Bewertung wird heute oder früher als durchgeführt festgehalten, nicht im Voraus."
 }
 
@@ -198,10 +202,10 @@ command PlanManagementReview creates ManagementReview {
   label en "Plan a management review" de "Managementbewertung planen"
   title: ReviewTitle
   plannedOn: Date
-  chair: Person
+  chair: ManagementRole en "Chair" de "Vorsitz"
   regimes: List<Regime>
-  reads Person at input.chair
-  guard activeChair: Person.state == Person.Active raises ChairLeft
+  reads ManagementRole at input.chair
+  guard activeChair: ManagementRole.state == ManagementRole.Active raises ChairRetired
   emits Planned from input
 }
 
@@ -209,10 +213,10 @@ command PlanManagementReview creates ManagementReview {
 command ReplanManagementReview on ManagementReview {
   label en "Replan" de "Neu planen"
   plannedOn: Date
-  chair: Person
+  chair: ManagementRole en "Chair" de "Vorsitz"
   regimes: List<Regime>
-  reads Person at input.chair
-  guard activeChair: Person.state == Person.Active raises ChairLeft
+  reads ManagementRole at input.chair
+  guard activeChair: ManagementRole.state == ManagementRole.Active raises ChairRetired
   emits Replanned from input
 }
 
@@ -220,7 +224,7 @@ command ReplanManagementReview on ManagementReview {
 command HoldManagementReview on ManagementReview {
   label en "Record the review" de "Bewertung festhalten"
   heldOn: Date
-  attendees: List<Person>
+  attendees: List<ManagementRole> en "Attending roles" de "Teilnehmende Rollen"
   inputs: Description?
   decisions: Description?
   actions: Description?
@@ -241,7 +245,7 @@ view ManagementReviewDetails of ManagementReview {
 }
 
 /// Every management review with its days, chair and state.
-list ManagementReviews of ManagementReview version 1 {
+list ManagementReviews of ManagementReview version 2 {
   columns title sort default, plannedOn sort, heldOn, chair, chair.name, regimes, state
   filter chair, regimes, state
 }

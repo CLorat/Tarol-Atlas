@@ -13,8 +13,8 @@ public static class PolicyErrors
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string PolicyOwnerDisbanded = "Policy.PolicyOwnerDisbanded";
 
-    /// <summary>That person has left; choose an active approver.</summary>
-    public const string ApproverLeft = "Policy.ApproverLeft";
+    /// <summary>That role is retired; choose an active role to approve.</summary>
+    public const string ApproverRetired = "Policy.ApproverRetired";
 
     /// <summary>Only a policy in force is reviewed; approve the draft first.</summary>
     public const string NotInForce = "Policy.NotInForce";

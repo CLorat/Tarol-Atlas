@@ -284,105 +284,6 @@ export const screens = [
     }
   },
   {
-    name: "IssuesScreen",
-    context: "Atlas",
-    route: "/issues",
-    title: "screen.IssuesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Issues",
-        request: "issues",
-        aggregate: "Issue",
-        route: "/issues",
-        tabs: [
-          {
-            key: "open",
-            label: "tab.IssuesScreen.open",
-            query: {
-              state: "Open"
-            }
-          },
-          {
-            key: "external",
-            label: "tab.IssuesScreen.external",
-            query: {
-              kind: "External",
-              state: "Open"
-            }
-          },
-          {
-            key: "internal",
-            label: "tab.IssuesScreen.internal",
-            query: {
-              kind: "Internal",
-              state: "Open"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "IssueDetails",
-        request: "issueDetails",
-        aggregate: "Issue",
-        route: "/issues/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RaiseIssue",
-        request: "raiseIssue",
-        label: "command.RaiseIssue",
-        aggregate: "Issue",
-        kind: "create"
-      },
-      {
-        operation: "ChangeIssue",
-        request: "changeIssue",
-        label: "command.ChangeIssue",
-        aggregate: "Issue",
-        kind: "change"
-      },
-      {
-        operation: "ReviewIssue",
-        request: "reviewIssue",
-        label: "command.ReviewIssue",
-        aggregate: "Issue",
-        kind: "change"
-      },
-      {
-        operation: "ChangeIssueOwner",
-        request: "changeIssueOwner",
-        label: "command.ChangeIssueOwner",
-        aggregate: "Issue",
-        kind: "change"
-      },
-      {
-        operation: "CloseIssue",
-        request: "closeIssue",
-        label: "command.CloseIssue",
-        aggregate: "Issue",
-        kind: "change"
-      },
-      {
-        operation: "ReopenIssue",
-        request: "reopenIssue",
-        label: "command.ReopenIssue",
-        aggregate: "Issue",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Business"
-    }
-  },
-  {
     name: "SpacesScreen",
     context: "Atlas",
     route: "/spaces",
@@ -1345,13 +1246,6 @@ export const screens = [
         kind: "change"
       },
       {
-        operation: "FillRole",
-        request: "fillRole",
-        label: "command.FillRole",
-        aggregate: "ManagementRole",
-        kind: "change"
-      },
-      {
         operation: "RetireRole",
         request: "retireRole",
         label: "command.RetireRole",
@@ -1757,79 +1651,10 @@ export const screens = [
         kind: "change"
       },
       {
-        operation: "SetTeamMembers",
-        request: "setTeamMembers",
-        label: "command.SetTeamMembers",
-        aggregate: "Team",
-        kind: "change"
-      },
-      {
         operation: "DisbandTeam",
         request: "disbandTeam",
         label: "command.DisbandTeam",
         aggregate: "Team",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Organisation"
-    }
-  },
-  {
-    name: "PeopleScreen",
-    context: "Atlas",
-    route: "/people",
-    title: "screen.PeopleScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "People",
-        request: "people",
-        aggregate: "Person",
-        route: "/people",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.PeopleScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "PersonDetails",
-        request: "personDetails",
-        aggregate: "Person",
-        route: "/people/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "AddPerson",
-        request: "addPerson",
-        label: "command.AddPerson",
-        aggregate: "Person",
-        kind: "create"
-      },
-      {
-        operation: "ChangePerson",
-        request: "changePerson",
-        label: "command.ChangePerson",
-        aggregate: "Person",
-        kind: "change"
-      },
-      {
-        operation: "PersonLeaves",
-        request: "personLeaves",
-        label: "command.PersonLeaves",
-        aggregate: "Person",
         kind: "change"
       }
     ],
@@ -2076,7 +1901,6 @@ export const reads = {
     title: "name",
     references: {
       domains: "BusinessDomain",
-      head: "Person",
       owner: "Team"
     },
     related: [
@@ -2084,11 +1908,6 @@ export const reads = {
         request: "businessProcesses",
         column: "area",
         label: "related.BusinessAreaDetails.BusinessProcesses"
-      },
-      {
-        request: "issues",
-        column: "areas",
-        label: "related.BusinessAreaDetails.Issues"
       },
       {
         request: "requirements",
@@ -2115,18 +1934,14 @@ export const reads = {
       "domains",
       "owner",
       "ownerName",
-      "head",
-      "headName",
       "state",
       "processes"
     ],
     references: {
       domains: "BusinessDomain",
-      head: "Person",
       owner: "Team"
     },
     copies: {
-      headName: "head",
       ownerName: "owner"
     }
   },
@@ -2304,45 +2119,13 @@ export const reads = {
       }
     ]
   },
-  issueDetails: {
-    kind: "view",
-    aggregate: "Issue",
-    title: "title",
-    references: {
-      areas: "BusinessArea",
-      owner: "Team",
-      sites: "Site"
-    }
-  },
-  issues: {
-    kind: "list",
-    aggregate: "Issue",
-    columns: [
-      "title",
-      "kind",
-      "owner",
-      "ownerName",
-      "areas",
-      "sites",
-      "reviewOn",
-      "state"
-    ],
-    references: {
-      areas: "BusinessArea",
-      owner: "Team",
-      sites: "Site"
-    },
-    copies: {
-      ownerName: "owner"
-    }
-  },
   managementReviewDetails: {
     kind: "view",
     aggregate: "ManagementReview",
     title: "title",
     references: {
-      attendees: "Person",
-      chair: "Person",
+      attendees: "ManagementRole",
+      chair: "ManagementRole",
       regimes: "Regime"
     }
   },
@@ -2359,7 +2142,7 @@ export const reads = {
       "state"
     ],
     references: {
-      chair: "Person",
+      chair: "ManagementRole",
       regimes: "Regime"
     },
     copies: {
@@ -2371,36 +2154,36 @@ export const reads = {
     aggregate: "ManagementRole",
     title: "name",
     references: {
-      deputy: "Person",
-      person: "Person",
-      requirements: "Requirement",
-      team: "Team"
-    }
+      requirements: "Requirement"
+    },
+    related: [
+      {
+        request: "teams",
+        column: "lead",
+        label: "related.ManagementRoleDetails.Teams"
+      },
+      {
+        request: "policies",
+        column: "approver",
+        label: "related.ManagementRoleDetails.Policies"
+      },
+      {
+        request: "managementReviews",
+        column: "chair",
+        label: "related.ManagementRoleDetails.ManagementReviews"
+      }
+    ]
   },
   managementRoles: {
     kind: "list",
     aggregate: "ManagementRole",
     columns: [
       "name",
-      "person",
-      "personName",
-      "team",
-      "teamName",
-      "deputy",
-      "deputyName",
       "requirements",
       "state"
     ],
     references: {
-      deputy: "Person",
-      person: "Person",
-      requirements: "Requirement",
-      team: "Team"
-    },
-    copies: {
-      deputyName: "deputy",
-      personName: "person",
-      teamName: "team"
+      requirements: "Requirement"
     }
   },
   needDetails: {
@@ -2469,40 +2252,6 @@ export const reads = {
     aggregate: "Organisation",
     title: "name"
   },
-  people: {
-    kind: "list",
-    aggregate: "Person",
-    columns: [
-      "name",
-      "jobTitle",
-      "mail",
-      "phone",
-      "login",
-      "state"
-    ]
-  },
-  personDetails: {
-    kind: "view",
-    aggregate: "Person",
-    title: "name",
-    related: [
-      {
-        request: "teams",
-        column: "members",
-        label: "related.PersonDetails.Teams"
-      },
-      {
-        request: "managementRoles",
-        column: "person",
-        label: "related.PersonDetails.ManagementRoles"
-      },
-      {
-        request: "policies",
-        column: "approver",
-        label: "related.PersonDetails.Policies"
-      }
-    ]
-  },
   policies: {
     kind: "list",
     aggregate: "Policy",
@@ -2521,7 +2270,7 @@ export const reads = {
       "state"
     ],
     references: {
-      approver: "Person",
+      approver: "ManagementRole",
       areas: "BusinessArea",
       owner: "Team",
       requirements: "Requirement",
@@ -2537,7 +2286,7 @@ export const reads = {
     aggregate: "Policy",
     title: "title",
     references: {
-      approver: "Person",
+      approver: "ManagementRole",
       areas: "BusinessArea",
       owner: "Team",
       requirements: "Requirement",
@@ -2729,11 +2478,6 @@ export const reads = {
         request: "businessProcesses",
         column: "sites",
         label: "related.SiteDetails.BusinessProcesses"
-      },
-      {
-        request: "issues",
-        column: "sites",
-        label: "related.SiteDetails.Issues"
       },
       {
         request: "requirements",
@@ -2944,8 +2688,7 @@ export const reads = {
     aggregate: "Team",
     title: "name",
     references: {
-      lead: "Person",
-      members: "Person"
+      lead: "ManagementRole"
     },
     related: [
       {
@@ -2962,11 +2705,6 @@ export const reads = {
         request: "businessProcesses",
         column: "owner",
         label: "related.TeamDetails.BusinessProcesses"
-      },
-      {
-        request: "issues",
-        column: "owner",
-        label: "related.TeamDetails.Issues"
       },
       {
         request: "interestedParties",
@@ -2987,11 +2725,6 @@ export const reads = {
         request: "policies",
         column: "owner",
         label: "related.TeamDetails.Policies"
-      },
-      {
-        request: "managementRoles",
-        column: "team",
-        label: "related.TeamDetails.ManagementRoles"
       }
     ]
   },
@@ -3007,13 +2740,11 @@ export const reads = {
       "phone",
       "onCall",
       "onCallSchedule",
-      "members",
       "state",
       "sites"
     ],
     references: {
-      lead: "Person",
-      members: "Person"
+      lead: "ManagementRole"
     },
     copies: {
       leadName: "lead"
@@ -3090,10 +2821,6 @@ export const pickers = {
     list: "interestedParties",
     label: "name"
   },
-  Issue: {
-    list: "issues",
-    label: "title"
-  },
   ManagementReview: {
     list: "managementReviews",
     label: "title"
@@ -3109,10 +2836,6 @@ export const pickers = {
   Objective: {
     list: "objectives",
     label: "title"
-  },
-  Person: {
-    list: "people",
-    label: "name"
   },
   Policy: {
     list: "policies",
@@ -3198,9 +2921,6 @@ export const hints = {
     description: "multiline"
   },
   changeInterestedParty: {
-    description: "multiline"
-  },
-  changeIssue: {
     description: "multiline"
   },
   changeNeed: {
@@ -3305,9 +3025,6 @@ export const hints = {
     outcome: "multiline"
   },
   openSite: {
-    description: "multiline"
-  },
-  raiseIssue: {
     description: "multiline"
   },
   recordClause: {
@@ -3430,11 +3147,9 @@ export const search: Readonly<Record<string, string>> = {
   clause: "Clause",
   communication: "Communication",
   interested_party: "InterestedParty",
-  issue: "Issue",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
   objective: "Objective",
-  person: "Person",
   policy: "Policy",
   regime: "Regime",
   requirement: "Requirement",

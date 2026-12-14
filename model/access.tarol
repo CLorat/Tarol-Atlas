@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -17,21 +17,19 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
   can execute AddTechnicalSystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
-  can execute FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
-  can execute AddPerson, ChangePerson, PersonLeaves
+  can execute FormTeam, RenameTeam, ChangeTeam, DisbandTeam
   can execute DefineBusinessDomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
   can execute DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
-  can execute RaiseIssue, ChangeIssue, ReviewIssue, ChangeIssueOwner, CloseIssue, ReopenIssue
   can execute AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
   can execute RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
   can execute AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime, RecordClause, ChangeClause, WithdrawClause
   can execute SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion
   can execute AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
   can execute DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
-  can execute EstablishRole, ChangeRole, FillRole, RetireRole
+  can execute EstablishRole, ChangeRole, RetireRole
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed
 }

@@ -35,17 +35,6 @@ screen ProcessesScreen {
   actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
-screen IssuesScreen {
-  route "/issues"
-  title en "Issues" de "Themen"
-  navigation group "Business"
-  shows Issues, IssueDetails
-  tab "open" Issues where state = Open en "Open" de "Offen"
-  tab "external" Issues where kind = External and state = Open en "External" de "Extern"
-  tab "internal" Issues where kind = Internal and state = Open en "Internal" de "Intern"
-  actions RaiseIssue, ChangeIssue, ReviewIssue, ChangeIssueOwner, CloseIssue, ReopenIssue
-}
-
 screen InterestedPartiesScreen {
   route "/interested-parties"
   title en "Interested parties" de "Interessierte Parteien"
@@ -118,7 +107,7 @@ screen RolesScreen {
   navigation group "Leadership"
   shows ManagementRoles, ManagementRoleDetails
   tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
-  actions EstablishRole, ChangeRole, FillRole, RetireRole
+  actions EstablishRole, ChangeRole, RetireRole
 }
 
 // D-18, the DQS whitepaper's K2: objectives, the management review and the communication matrix beside policies and roles
@@ -247,14 +236,5 @@ screen TeamsScreen {
   navigation group "Organisation"
   shows Teams, TeamDetails
   tab "active" Teams where state = Active en "Active" de "Aktiv"
-  actions FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
-}
-
-screen PeopleScreen {
-  route "/people"
-  title en "People" de "Personen"
-  navigation group "Organisation"
-  shows People, PersonDetails
-  tab "active" People where state = Active en "Active" de "Aktiv"
-  actions AddPerson, ChangePerson, PersonLeaves
+  actions FormTeam, RenameTeam, ChangeTeam, DisbandTeam
 }

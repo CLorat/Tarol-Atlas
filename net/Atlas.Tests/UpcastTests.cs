@@ -7,7 +7,7 @@ namespace Atlas.Tests;
 /// <summary>
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
 /// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
-/// domain yet, a policy touches no area or site; before D-20 a site drops its kind and is used as no category; before D-21 a process is internal with normal needs and a space drops its protection level (the generated upcasters,
+/// domain yet; before D-20 a site drops its kind and is used as no category; before D-21 a process is internal with normal needs and a space drops its protection level; before D-24 a person named as approver, chair, attendee or team lead reads as none, an area drops its head, and the events of people, issues, team members and filled roles read as nothing (the generated upcasters,
 /// checked on payloads as the version before stored them).
 /// </summary>
 public sealed class UpcastTests
@@ -24,43 +24,88 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void APolicyDraftedBeforeAreasTouchesNone()
+    public void APolicyDraftedWithAPersonAsApproverHasNoApprover()
     {
-        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":["0193f3c2-5a00-7000-8000-000000000003"]}""")!.AsObject();
-        new PolicyDraftedV2ToV3().Upcast(payload);
+        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":["0193f3c2-5a00-7000-8000-000000000003"],"areas":[],"sites":[]}""")!.AsObject();
+        new PolicyDraftedV3ToV4().Upcast(payload);
         var drafted = payload.Deserialize<Policy.Drafted>(Json)!;
         Assert.Single(drafted.Requirements);
-        Assert.Empty(drafted.Areas);
-        Assert.Empty(drafted.Sites);
+        Assert.True(drafted.Approver.IsNone);
     }
 
     [Fact]
-    public void APolicyChangedBeforeAreasTouchesNone()
+    public void APolicyChangedWithAPersonAsApproverHasNoApprover()
     {
-        var payload = JsonNode.Parse("""{"approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":[]}""")!.AsObject();
-        new PolicyChangedV2ToV3().Upcast(payload);
-        var changed = payload.Deserialize<Policy.Changed>(Json)!;
-        Assert.Empty(changed.Areas);
-        Assert.Empty(changed.Sites);
+        var payload = JsonNode.Parse("""{"approver":"0193f3c2-5a00-7000-8000-000000000002","title":"Information security policy","description":null,"document":null,"reviewDays":365,"requirements":[],"areas":[],"sites":[]}""")!.AsObject();
+        new PolicyChangedV3ToV4().Upcast(payload);
+        Assert.True(payload.Deserialize<Policy.Changed>(Json)!.Approver.IsNone);
     }
 
     [Fact]
-    public void AnAreaEstablishedWithAKindReadsWithoutItAndServesNoDomain()
+    public void AnAreaEstablishedWithAHeadReadsWithoutIt()
     {
-        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","name":"Transport","kind":"Core","head":null,"description":null}""")!.AsObject();
-        new BusinessAreaEstablishedV1ToV2().Upcast(payload);
-        var established = payload.Deserialize<BusinessArea.Established>(Json)!;
-        Assert.Equal("Transport", established.Name.Value);
-        Assert.Empty(established.Domains);
+        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","name":"Transport","domains":[],"head":"0193f3c2-5a00-7000-8000-000000000002","description":null}""")!.AsObject();
+        new BusinessAreaEstablishedV2ToV3().Upcast(payload);
+        Assert.Equal("Transport", payload.Deserialize<BusinessArea.Established>(Json)!.Name.Value);
     }
 
     [Fact]
-    public void AnAreaChangedWithAKindReadsWithoutIt()
+    public void AnAreaChangedWithAHeadReadsWithoutIt()
     {
-        var payload = JsonNode.Parse("""{"kind":"Supporting","head":null,"description":"Sites, buildings and rooms."}""")!.AsObject();
-        new BusinessAreaChangedV1ToV2().Upcast(payload);
-        var changed = payload.Deserialize<BusinessArea.Changed>(Json)!;
-        Assert.Equal("Sites, buildings and rooms.", changed.Description.GetValueOrThrow().Value);
+        var payload = JsonNode.Parse("""{"head":"0193f3c2-5a00-7000-8000-000000000002","description":"Sites, buildings and rooms."}""")!.AsObject();
+        new BusinessAreaChangedV2ToV3().Upcast(payload);
+        Assert.Equal("Sites, buildings and rooms.", payload.Deserialize<BusinessArea.Changed>(Json)!.Description.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public void ATeamFormedWithAPersonAsLeadAndMembersHasNoLead()
+    {
+        var payload = JsonNode.Parse("""{"name":"Transport","description":null,"lead":"0193f3c2-5a00-7000-8000-000000000002","mail":null,"chat":null,"phone":null,"onCall":null,"onCallSchedule":null,"members":["0193f3c2-5a00-7000-8000-000000000002"]}""")!.AsObject();
+        new TeamFormedV1ToV2().Upcast(payload);
+        var formed = payload.Deserialize<Team.Formed>(Json)!;
+        Assert.Equal("Transport", formed.Name.Value);
+        Assert.True(formed.Lead.IsNone);
+    }
+
+    [Fact]
+    public void ATeamChangedWithAPersonAsLeadHasNoLead()
+    {
+        var payload = JsonNode.Parse("""{"description":null,"lead":"0193f3c2-5a00-7000-8000-000000000002","mail":null,"chat":null,"phone":null,"onCall":null,"onCallSchedule":null}""")!.AsObject();
+        new TeamChangedV1ToV2().Upcast(payload);
+        Assert.True(payload.Deserialize<Team.Changed>(Json)!.Lead.IsNone);
+    }
+
+    [Fact]
+    public void AReviewPlannedWithAPersonAsChairHasNoChair()
+    {
+        var payload = JsonNode.Parse("""{"title":"Management review 2026","plannedOn":"2026-11-20","chair":"0193f3c2-5a00-7000-8000-000000000002","regimes":[]}""")!.AsObject();
+        new ManagementReviewPlannedV1ToV2().Upcast(payload);
+        Assert.True(payload.Deserialize<ManagementReview.Planned>(Json)!.Chair.IsNone);
+    }
+
+    [Fact]
+    public void AReviewHeldWithPeopleAttendingHasNoAttendingRoles()
+    {
+        var payload = JsonNode.Parse("""{"heldOn":"2026-11-20","attendees":["0193f3c2-5a00-7000-8000-000000000002"],"inputs":null,"decisions":null,"actions":null}""")!.AsObject();
+        new ManagementReviewHeldV1ToV2().Upcast(payload);
+        Assert.Empty(payload.Deserialize<ManagementReview.Held>(Json)!.Attendees);
+    }
+
+    [Fact]
+    public void EventsOfPeopleIssuesMembersAndFilledRolesStillRead()
+    {
+        var added = JsonNode.Parse("""{"name":"Anna Berg","jobTitle":null,"mail":null,"phone":null,"login":null}""")!.AsObject();
+        new PersonAddedV1ToV2().Upcast(added);
+        Assert.NotNull(added.Deserialize<Person.Added>(Json));
+        var raised = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","title":"NIS2","kind":"External","description":null,"source":null,"areas":[],"sites":[],"reviewOn":null}""")!.AsObject();
+        new IssueRaisedV1ToV2().Upcast(raised);
+        Assert.NotNull(raised.Deserialize<Issue.Raised>(Json));
+        var members = JsonNode.Parse("""{"members":["0193f3c2-5a00-7000-8000-000000000002"]}""")!.AsObject();
+        new TeamMembersSetV1ToV2().Upcast(members);
+        Assert.NotNull(members.Deserialize<Team.MembersSet>(Json));
+        var filled = JsonNode.Parse("""{"person":"0193f3c2-5a00-7000-8000-000000000002","team":null,"deputy":null}""")!.AsObject();
+        new ManagementRoleFilledV1ToV2().Upcast(filled);
+        Assert.NotNull(filled.Deserialize<ManagementRole.Filled>(Json));
     }
 
     [Fact]

@@ -29,7 +29,6 @@ const area = (name: string, state: BusinessAreasRow['state'] = 'Active'): Busine
     name,
     domains: [],
     owner: 'o',
-    head: null,
     state,
 });
 const site = (name: string, state: SitesRow['state'] = 'Open'): SitesRow => ({

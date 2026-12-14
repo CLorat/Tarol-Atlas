@@ -3,44 +3,45 @@ namespace Atlas;
 
 public partial class Issue
 {
-    public sealed record Raised(Id<Team> Owner, IssueTitle Title, IssueKind Kind, Option<Description> Description, Option<IssueSource> Source, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, Option<DateOnly> ReviewOn) : Event;
+    [EventType("issue.raised", 2)]
+    public sealed record Raised : Event;
     private void On(Raised e)
     {
-        Owner = e.Owner;
-        Title = e.Title;
-        Kind = e.Kind;
-        Description = e.Description;
-        Source = e.Source;
-        Areas = e.Areas;
-        Sites = e.Sites;
-        ReviewOn = e.ReviewOn;
-        State = IssueState.Open;
+        // changes no state: the event is the record of what happened
     }
 
-    public sealed record Changed(IssueTitle Title, IssueKind Kind, Option<Description> Description, Option<IssueSource> Source, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("issue.changed", 2)]
+    public sealed record Changed : Event;
     private void On(Changed e)
     {
-        Title = e.Title;
-        Kind = e.Kind;
-        Description = e.Description;
-        Source = e.Source;
-        Areas = e.Areas;
-        Sites = e.Sites;
+        // changes no state: the event is the record of what happened
     }
 
-    public sealed record Reviewed(Option<DateOnly> ReviewOn) : Event;
-    private void On(Reviewed e) => ReviewOn = e.ReviewOn;
+    [EventType("issue.reviewed", 2)]
+    public sealed record Reviewed : Event;
+    private void On(Reviewed e)
+    {
+        // changes no state: the event is the record of what happened
+    }
 
-    public sealed record OwnerChanged(Id<Team> Owner) : Event;
-    private void On(OwnerChanged e) => Owner = e.Owner;
+    [EventType("issue.owner_changed", 2)]
+    public sealed record OwnerChanged : Event;
+    private void On(OwnerChanged e)
+    {
+        // changes no state: the event is the record of what happened
+    }
 
+    [EventType("issue.closed", 2)]
     public sealed record Closed : Event;
-    private void On(Closed e) => State = IssueState.Closed;
+    private void On(Closed e)
+    {
+        // changes no state: the event is the record of what happened
+    }
 
-    public sealed record Reopened(Option<DateOnly> ReviewOn) : Event;
+    [EventType("issue.reopened", 2)]
+    public sealed record Reopened : Event;
     private void On(Reopened e)
     {
-        ReviewOn = e.ReviewOn;
-        State = IssueState.Open;
+        // changes no state: the event is the record of what happened
     }
 }

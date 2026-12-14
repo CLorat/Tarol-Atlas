@@ -1,8 +1,8 @@
-// The process landscape and the business to-dos, computed from the business domains, areas, processes and issues (pure, so
+// The process landscape and the business to-dos, computed from the business domains, areas and processes (pure, so
 // it is tested without a server). The landscape follows the usual process map (D-6, D-19): the management processes on top,
 // the value-creating processes in the middle as one pillar per business domain, the supporting processes below. A process's
 // kind and its domains are its own, not its area's.
-import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow, IssuesRow, ProcessKind } from './api';
+import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow, ProcessKind } from './api';
 
 /** One process on the map: its area and the domains it supports, by name. */
 export interface LandscapeProcess {
@@ -57,35 +57,19 @@ export function landscape(
 
 /** What the business domain shows as to do (to-dos, not findings). */
 export interface BusinessToDos {
-    /** Open issues whose review date is today or past, the oldest first. */
-    readonly issuesDue: readonly { readonly id: string; readonly title: string; readonly reviewOn: string }[];
-    /** Open issues without a review date: nobody looks at them again. */
-    readonly issuesWithoutReview: readonly { readonly id: string; readonly title: string }[];
     /** Active domains without an active value-creating process: the value they stand for is not described. */
     readonly domainsWithoutValueProcesses: readonly { readonly id: string; readonly name: string }[];
 }
 
-/** The business to-dos on `today` (yyyy-mm-dd, the server's date format). */
+/** The business to-dos. */
 export function businessToDos(
     domains: readonly BusinessDomainsRow[],
     processes: readonly BusinessProcessesRow[],
-    issues: readonly IssuesRow[],
-    today: string,
 ): BusinessToDos {
-    const open = issues.filter((i) => i.state === 'Open');
     const valueFor = new Set(
         processes.filter((p) => p.state === 'Active' && p.kind === 'ValueCreating').flatMap((p) => p.domains),
     );
     return {
-        issuesDue: open
-            .flatMap((i) =>
-                i.reviewOn !== null && i.reviewOn <= today ? [{ id: i.id, title: i.title, reviewOn: i.reviewOn }] : [],
-            )
-            .sort((a, b) => a.reviewOn.localeCompare(b.reviewOn) || a.title.localeCompare(b.title)),
-        issuesWithoutReview: open
-            .filter((i) => i.reviewOn === null)
-            .map((i) => ({ id: i.id, title: i.title }))
-            .sort((a, b) => a.title.localeCompare(b.title)),
         domainsWithoutValueProcesses: domains
             .filter((d) => d.state === 'Active' && !valueFor.has(d.id))
             .map((d) => ({ id: d.id, name: d.name }))

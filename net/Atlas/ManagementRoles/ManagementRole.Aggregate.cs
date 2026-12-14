@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and who fills it, a person
-/// or a team, with a deputy, and the requirements that ask for it (D-14). A role nobody fills is a to-do.
+/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and the requirements that
+/// ask for it (D-14). It leads teams, approves policies and chairs management reviews (D-24); who holds it comes later.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = ManagementRoleErrors.RoleNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ManagementRoleState.Retired)])]
@@ -13,9 +13,6 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     public RoleText Responsibilities { get; private set; }
     public Option<RoleText> Authorities { get; private set; }
     public IReadOnlyList<Id<Requirement>> Requirements { get; private set; } = [];
-    public Option<Id<Person>> Person { get; private set; }
-    public Option<Id<Team>> Team { get; private set; }
-    public Option<Id<Person>> Deputy { get; private set; }
     public ManagementRoleState State { get; private set; }
 
     public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, DateTimeOffset now)
@@ -29,14 +26,6 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     {
         if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
         return Raise(new Changed(name, responsibilities, authorities, requirements));
-    }
-
-    /// <summary>Who fills the role: a person, a team, or both (a team with a named person in it); none leaves it vacant.</summary>
-    public Result FillRole(Option<Id<Person>> person, Option<Id<Team>> team, Option<Id<Person>> deputy)
-    {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        if (!(deputy.IsNone || person.IsNone || deputy.GetValueOrThrow() != person.GetValueOrThrow())) return Error.Conflict(ManagementRoleErrors.DeputyIsHolder);
-        return Raise(new Filled(person, team, deputy));
     }
 
     public Result RetireRole()

@@ -10,9 +10,6 @@ export const access = {
   addInterestedParty: {
     editor: "always"
   },
-  addPerson: {
-    editor: "always"
-  },
   addScopeInterface: {
     editor: "always"
   },
@@ -79,12 +76,6 @@ export const access = {
   changeInterestedPartyOwner: {
     editor: "always"
   },
-  changeIssue: {
-    editor: "always"
-  },
-  changeIssueOwner: {
-    editor: "always"
-  },
   changeNeed: {
     editor: "always"
   },
@@ -92,9 +83,6 @@ export const access = {
     editor: "always"
   },
   changeObjectiveOwner: {
-    editor: "always"
-  },
-  changePerson: {
     editor: "always"
   },
   changePolicy: {
@@ -163,9 +151,6 @@ export const access = {
   },
   clauses: {
     viewer: "always",
-    editor: "always"
-  },
-  closeIssue: {
     editor: "always"
   },
   closeSite: {
@@ -239,9 +224,6 @@ export const access = {
   excludeSite: {
     editor: "always"
   },
-  fillRole: {
-    editor: "always"
-  },
   formTeam: {
     editor: "always"
   },
@@ -253,14 +235,6 @@ export const access = {
     editor: "always"
   },
   interestedPartyDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  issueDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  issues: {
     viewer: "always",
     editor: "always"
   },
@@ -309,17 +283,6 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
-  people: {
-    viewer: "always",
-    editor: "always"
-  },
-  personDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  personLeaves: {
-    editor: "always"
-  },
   planManagementReview: {
     editor: "always"
   },
@@ -329,9 +292,6 @@ export const access = {
   },
   policyDetails: {
     viewer: "always",
-    editor: "always"
-  },
-  raiseIssue: {
     editor: "always"
   },
   recordClause: {
@@ -402,9 +362,6 @@ export const access = {
   renameTechnicalSystem: {
     editor: "always"
   },
-  reopenIssue: {
-    editor: "always"
-  },
   replanManagementReview: {
     editor: "always"
   },
@@ -455,9 +412,6 @@ export const access = {
   retireTechnicalSystem: {
     editor: "always"
   },
-  reviewIssue: {
-    editor: "always"
-  },
   reviewPolicy: {
     editor: "always"
   },
@@ -491,9 +445,6 @@ export const access = {
     editor: "always"
   },
   setSiteCategories: {
-    editor: "always"
-  },
-  setTeamMembers: {
     editor: "always"
   },
   siteCategories: {
