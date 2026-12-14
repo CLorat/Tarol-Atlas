@@ -173,7 +173,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 
 ### Step 7′, spaces and needs (D-20) [verified]
 
-* `npx tarol check .` clean; `dotnet test`: 72 tests, among them 7 new model tests (a space is at an open site, a space
+* `npx tarol check .` clean; `dotnet test`: 74 tests, among them 2 upcasts (a site opened or changed with a kind) and 7 new model tests (a space is at an open site, a space
   inside is at its parent's site, a space name is unique at its site, no space inside a retired space, a need is of an
   active space, a process needs a space once, a space divided into active spaces stays). With the parent guard and the
   retire guard broken on purpose (in the model and in the generated check), `ASpaceInsideARetiredSpaceIsRefused` and
