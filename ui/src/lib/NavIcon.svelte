@@ -52,6 +52,8 @@
             'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
         InterfacesScreen: 'M3 8h6v8H3zM15 8h6v8h-6zM9 12h6M12 10.5l1.5 1.5-1.5 1.5',
         DataCategoriesScreen: 'M6 3h9l4 4v14H6zM15 3v4h4M9 13l3-3h4v4l-3 3z',
+        HostsScreen: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.01M7 17h.01M11 7h6M11 17h6',
+        OperatingSystemsScreen: 'M3 4h18v13H3zM8 21h8M12 17v4M7 9l3 2.5L7 14M12 14h4',
     } as const;
 
     export type IconName = keyof typeof paths;

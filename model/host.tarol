@@ -1,0 +1,254 @@
+context Atlas
+
+// D-28: the hosts applications and data stores run on, and the operating systems they run. A physical host stands in a
+// space, a virtual machine or a container platform runs on another host, a cloud instance is at a provider. A host earns the
+// protection needs of the technical systems whose applications and data stores run on it, and of the hosts that run on it.
+
+/// A host's name as the organisation's DNS or inventory knows it: `ham-esx-01`, `tms-app-01`, `wms-db-01.corp`.
+value HostName: String (length 1..253, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$") en "Host name" de "Hostname"
+/// An operating system with its version, as it is supported: `Windows Server 2022`, `Ubuntu 22.04 LTS`.
+value OperatingSystemName: String (length 1..100) en "Name" de "Name"
+/// A cloud provider: `AWS`, `Microsoft Azure`, `Hetzner Cloud`.
+value CloudProvider: String (length 1..100) en "Provider" de "Anbieter"
+/// A cloud region or location: `eu-central-1`, `West Europe`.
+value CloudRegion: String (length 1..100) en "Region" de "Region"
+
+/// The family an operating system belongs to.
+enum OsFamily:
+  Windows en "Windows" de "Windows",
+  Linux en "Linux" de "Linux",
+  Other en "Other" de "Sonstiges"
+
+/// What a host is (D-28).
+enum HostKind:
+  Physical en "Physical server" de "Physischer Server",
+  Virtual en "Virtual machine" de "Virtuelle Maschine",
+  Cloud en "Cloud instance" de "Cloud-Instanz",
+  Container en "Container platform" de "Container-Plattform"
+
+/// An operating system in one version, configured as data (D-28): its family and the day its vendor's support ends. A host
+/// on it is due once that day is near or past.
+aggregate OperatingSystem {
+  name: OperatingSystemName
+  family: OsFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises OperatingSystemNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: OperatingSystemName  family: OsFamily  endOfSupport: Date?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: OperatingSystemName }
+  event Changed en "Changed" de "Geändert" { family: OsFamily  endOfSupport: Date? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises OperatingSystemRetired
+  error OperatingSystemNameTaken conflict en "Another operating system has this name." de "Ein anderes Betriebssystem hat diesen Namen."
+  error OperatingSystemRetired conflict en "The operating system is no longer used; it can't be changed." de "Das Betriebssystem wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineOperatingSystem creates OperatingSystem {
+  label en "Add an operating system" de "Betriebssystem anlegen"
+  name: OperatingSystemName
+  family: OsFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+  emits Defined from input
+}
+
+command RenameOperatingSystem on OperatingSystem {
+  label en "Rename" de "Umbenennen"
+  name: OperatingSystemName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its family and the day its support ends, e.g. once the vendor extends it.
+command ChangeOperatingSystem on OperatingSystem {
+  label en "Change" de "Ändern"
+  family: OsFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+  emits Changed from input
+}
+
+command RetireOperatingSystem on OperatingSystem {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view OperatingSystemDetails of OperatingSystem {
+  shows all
+  title name
+  related Hosts by operatingSystem en "Hosts" de "Hosts"
+}
+
+/// Every operating system with its family, end of support and the number of hosts in use on it.
+list OperatingSystems of OperatingSystem version 1 {
+  columns name sort default, family, endOfSupport, state,
+    count Hosts by operatingSystem where state == InUse as hosts en "Hosts" de "Hosts"
+  filter family, state
+  picker
+}
+
+/// A machine applications and data stores run on (D-28). Its kind is set when it is added: a physical server stands in a
+/// space, a virtual machine runs on another host, a container platform may run on one, a cloud instance is at a provider.
+aggregate Host {
+  name: HostName
+  kind: HostKind en "Kind" de "Art"
+  operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
+  runsOn: Host? en "Runs on" de "Läuft auf"
+  space: Space? en "Where" de "Wo"
+  provider: CloudProvider?
+  region: CloudRegion?
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises HostNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: HostName
+    kind: HostKind
+    operatingSystem: OperatingSystem?
+    runsOn: Host?
+    space: Space?
+    provider: CloudProvider?
+    region: CloudRegion?
+    owner: Team
+    description: Description?
+    -> InUse
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: HostName }
+  event Changed en "Changed" de "Geändert" { operatingSystem: OperatingSystem?  description: Description? }
+  event Moved en "Moved" de "Verschoben" { runsOn: Host?  space: Space?  provider: CloudProvider?  region: CloudRegion? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises HostRetired
+  error HostNameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
+  error HostRetired conflict en "The host is no longer used; it can't be changed." de "Der Host wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error PhysicalRunsOnNothing invalid en "A physical server runs on no other host." de "Ein physischer Server läuft auf keinem anderen Host."
+  error VirtualNeedsHost invalid en "Name the host the virtual machine runs on." de "Nennen Sie den Host, auf dem die virtuelle Maschine läuft."
+  error CloudNeedsProvider invalid en "Name the cloud provider." de "Nennen Sie den Cloud-Anbieter."
+  error CloudIsNotPlaced invalid en "A cloud instance runs on no host of ours and stands in no space." de "Eine Cloud-Instanz läuft auf keinem eigenen Host und steht in keinem Raum."
+  error OnlyPhysicalStands invalid en "Only a physical server stands in a space; a virtual one runs on a host." de "Nur ein physischer Server steht in einem Raum; ein virtueller läuft auf einem Host."
+  error HostOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+/// A new host of its kind, placed as its kind says. The host it runs on and its operating system must exist; that they are
+/// in use can't be checked (an optional reference's fields can't be read, Tarol-Language 42): a host in use on a retired
+/// host is a to-do on the overview.
+command AddHost creates Host {
+  label en "Add a host" de "Host anlegen"
+  name: HostName
+  kind: HostKind en "Kind" de "Art"
+  operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
+  runsOn: Host? en "Runs on" de "Läuft auf"
+  space: Space? en "Where" de "Wo"
+  provider: CloudProvider?
+  region: CloudRegion?
+  owner: Team
+  description: Description?
+  reads Host at input.runsOn
+  reads OperatingSystem at input.operatingSystem
+  reads Team at input.owner
+  guard physical: input.kind != Physical or input.runsOn == null raises PhysicalRunsOnNothing at runsOn
+  guard virtual: input.kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
+  guard cloudProvider: input.kind != Cloud or input.provider != null raises CloudNeedsProvider at provider
+  guard cloudNotPlaced: input.kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
+  guard standsOnlyPhysical: input.space == null or input.kind == Physical raises OnlyPhysicalStands at space
+  guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
+  emits Added from input
+}
+
+command RenameHost on Host {
+  label en "Rename" de "Umbenennen"
+  name: HostName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its operating system, e.g. after an upgrade, and what it is for.
+command ChangeHost on Host {
+  label en "Change" de "Ändern"
+  operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
+  description: Description?
+  reads OperatingSystem at input.operatingSystem
+  emits Changed from input
+}
+
+/// Where it runs now: a virtual machine moved to another host, a server moved to another room, an instance to another
+/// region. Its kind stays. That it doesn't run on itself can't be checked (a guard can't name the host itself,
+/// Tarol-Language 43); the protection rollup stops at a loop.
+command MoveHost on Host {
+  label en "Move" de "Verschieben"
+  runsOn: Host? en "Runs on" de "Läuft auf"
+  space: Space? en "Where" de "Wo"
+  provider: CloudProvider?
+  region: CloudRegion?
+  reads Host at input.runsOn
+  guard physical: kind != Physical or input.runsOn == null raises PhysicalRunsOnNothing at runsOn
+  guard virtual: kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
+  guard cloudProvider: kind != Cloud or input.provider != null raises CloudNeedsProvider at provider
+  guard cloudNotPlaced: kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
+  guard standsOnlyPhysical: input.space == null or kind == Physical raises OnlyPhysicalStands at space
+  emits Moved from input
+}
+
+command ChangeHostOwner on Host {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer used. Hosts, applications and data stores still on it are a to-do on the overview (a command asks one list,
+/// Tarol-Language 40).
+command RetireHost on Host {
+  label en "Retire" de "Aufgeben"
+  transitions InUse -> Retired
+  emits Retired { }
+}
+
+view HostDetails of Host {
+  shows all
+  title name
+  related Hosts by runsOn en "Runs" de "Betreibt"
+  related Applications by hosts en "Applications" de "Anwendungen"
+  related DataStores by hosts en "Data stores" de "Datenspeicher"
+}
+
+/// Every host with its kind, operating system, where it runs and its owner.
+list Hosts of Host version 1 {
+  // runsOn.name is refused for a list of its own aggregate (Tarol-Language 35); the end of support is on the operating
+  // system's page, since a copied column is labelled with its reference's label (Tarol-Language 44)
+  columns name sort default, kind, operatingSystem, operatingSystem.name, runsOn,
+    space, space.name, provider, region, owner, owner.name, state
+  filter kind, operatingSystem, runsOn, space, owner, state
+  picker
+}
+
+/// A host in use whose operating system's support has ended (D-28).
+finding host-out-of-support warning about Host h
+  when h.state == InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null
+    and h.operatingSystem.endOfSupport < today
+  names h.name, h.operatingSystem.name as os, h.operatingSystem.endOfSupport as ended
+  en "Upgrade {name}: support for {os} ended on {ended}." de "{name} aktualisieren: Der Support für {os} endete am {ended}."
+
+/// A host in use whose operating system's support ends within half a year (D-28): time to plan the upgrade.
+finding host-support-ending info about Host h
+  when h.state == InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null
+    and h.operatingSystem.endOfSupport >= today and h.operatingSystem.endOfSupport < today + 183 d
+  names h.name, h.operatingSystem.name as os, h.operatingSystem.endOfSupport as ends
+  en "Plan the upgrade of {name}: support for {os} ends on {ends}." de "Aktualisierung von {name} planen: Der Support für {os} endet am {ends}."

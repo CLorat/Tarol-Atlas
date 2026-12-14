@@ -654,3 +654,103 @@ test AnInterfaceCarriesSomeData {
   when AddInterface { name <- "Empty"  fromApplication <- core  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Nothing."  data <- []  owner <- transport } by ada
   then error NoData
 }
+
+// D-28: hosts and operating systems
+
+test AVirtualMachineRunsOnAPhysicalHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given DefineOperatingSystem { name <- "VMware ESXi 8"  family <- Other  endOfSupport <- 2027-10-11 } by ada -> esxi
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  operatingSystem <- esxi  owner <- ops } by ada -> esx
+  when AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  owner <- ops } by ada
+  then emits Added { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  owner <- ops }
+}
+
+test APhysicalServerRunsOnNoOtherHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when AddHost { name <- "ham-esx-02"  kind <- Physical  runsOn <- esx  owner <- ops } by ada
+  then error PhysicalRunsOnNothing
+}
+
+test AVirtualMachineNamesItsHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  when AddHost { name <- "tms-app-01"  kind <- Virtual  owner <- ops } by ada
+  then error VirtualNeedsHost
+}
+
+test ACloudInstanceNamesItsProvider {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  when AddHost { name <- "telematics-portal"  kind <- Cloud  region <- "eu-central-1"  owner <- ops } by ada
+  then error CloudNeedsProvider
+}
+
+test ACloudInstanceRunsOnNoHostOfOurs {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when AddHost { name <- "telematics-portal"  kind <- Cloud  provider <- "AWS"  runsOn <- esx  owner <- ops } by ada
+  then error CloudIsNotPlaced
+}
+
+test OnlyAPhysicalServerStandsInASpace {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given OpenSite { owner <- ops  name <- "HAM"  categories <- [] } by ada -> hamburg
+  given DefineSpaceType { name <- "Server room" } by ada -> serverRoom
+  given AddSpace { site <- hamburg  type <- serverRoom  name <- "Server room"  owner <- ops } by ada -> room
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  space <- room  owner <- ops } by ada -> esx
+  when AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  space <- room  owner <- ops } by ada
+  then error OnlyPhysicalStands
+}
+
+test AVirtualMachineMovesToAnotherHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx1
+  given AddHost { name <- "ham-esx-02"  kind <- Physical  owner <- ops } by ada -> esx2
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx1  owner <- ops } by ada -> vm
+  when MoveHost { runsOn <- esx2 } on vm by ada
+  then emits Moved { runsOn <- esx2 }
+}
+
+test AVirtualMachineCannotBeMovedOffEveryHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  owner <- ops } by ada -> vm
+  when MoveHost { } on vm by ada
+  then error VirtualNeedsHost
+}
+
+test AnApplicationRunsOnSeveralHosts {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- transport } by ada -> esx
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  owner <- transport } by ada -> app1
+  given AddHost { name <- "tms-app-02"  kind <- Virtual  runsOn <- esx  owner <- transport } by ada -> app2
+  when AssignApplicationHosts { hosts <- [app1, app2] } on core by ada
+  then emits HostsAssigned { hosts <- [app1, app2] }
+}
+
+test AHostIsDueWhenItsOperatingSystemIsOutOfSupport {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given DefineOperatingSystem { name <- "Windows Server 2016"  family <- Windows  endOfSupport <- 2027-01-12 } by ada -> ws2016
+  given AddHost { name <- "wms-db-01"  kind <- Physical  operatingSystem <- ws2016  owner <- ops } by ada -> db
+  then no finding host-out-of-support on db at 2027-01-12
+  then finding host-out-of-support on db at 2027-01-13
+}
+
+test AHostIsDueToBePlannedHalfAYearBeforeTheEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given DefineOperatingSystem { name <- "Windows Server 2016"  family <- Windows  endOfSupport <- 2027-01-12 } by ada -> ws2016
+  given AddHost { name <- "wms-db-01"  kind <- Physical  operatingSystem <- ws2016  owner <- ops } by ada -> db
+  then finding host-support-ending on db at 2026-12-14
+  then no finding host-support-ending on db at 2027-01-13
+  then no finding host-out-of-support on db at 2026-12-14
+}
+
+test ARetiredHostIsNotDue {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
+  given DefineOperatingSystem { name <- "Windows Server 2016"  family <- Windows  endOfSupport <- 2027-01-12 } by ada -> ws2016
+  given AddHost { name <- "wms-db-01"  kind <- Physical  operatingSystem <- ws2016  owner <- ops } by ada -> db
+  given RetireHost on db by ada
+  then no finding host-out-of-support on db at 2027-02-01
+}

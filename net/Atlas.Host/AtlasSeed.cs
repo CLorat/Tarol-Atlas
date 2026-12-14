@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains and their subdomains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, the devices, applications, data stores and interfaces of the systems (D-27), and
+/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains and their subdomains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, the devices, applications, data stores and interfaces of the systems (D-27), the operating systems and hosts they run on (D-28), and
 /// the interested parties and their requirements, the scope, the roles, the teams' leads and the policies, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -248,6 +248,30 @@ public static class AtlasSeed
                 Enum.Parse<DeviceKind>(x.GetProperty("kind").GetString()!), Text(x, "vendor", v => V(Vendor.Create(v))),
                 Text(x, "model", v => V(DeviceModel.Create(v))), space, Text(x, "description", v => V(Description.Create(v)))), name);
         }
+        // the operating systems and the hosts that applications and data stores run on (D-28); a host names the host it runs
+        // on before it, and stands in a space written as "SITE/Name"
+        var operatingSystems = new Dictionary<string, Id<OperatingSystem>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "operating-systems"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            operatingSystems[name] = (Id<OperatingSystem>)await Create(new DefineOperatingSystem(V(OperatingSystemName.Create(name)),
+                Enum.Parse<OsFamily>(x.GetProperty("family").GetString()!), Day(x, "end-of-support")), name);
+        }
+        var hosts = new Dictionary<string, Id<Host>>(StringComparer.Ordinal);
+        Id<Host> HostOf(string name, string where)
+            => hosts.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown host {name}");
+        foreach (var x in Items(root, "hosts"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var space = Text(x, "space", v => v) is { IsSome: true } at
+                ? Option.Some(SpaceOf(at.GetValueOrThrow().Split('/')[0], at.GetValueOrThrow().Split('/')[1], name))
+                : Option.None;
+            var os = Text(x, "os", v => operatingSystems.TryGetValue(v, out var id) ? id : throw new InvalidOperationException($"{name}: unknown operating system {v}"));
+            hosts[name] = (Id<Host>)await Create(new AddHost(Text(x, "runs-on", v => HostOf(v, name)), os,
+                TeamOf(x.GetProperty("owner").GetString()!, name), V(HostName.Create(name)), Enum.Parse<HostKind>(x.GetProperty("kind").GetString()!),
+                space, Text(x, "provider", v => V(CloudProvider.Create(v))), Text(x, "region", v => V(CloudRegion.Create(v))),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
         var applications = new Dictionary<string, Id<Application>>(StringComparer.Ordinal);
         foreach (var x in Items(root, "applications"))
         {
@@ -255,6 +279,8 @@ public static class AtlasSeed
             applications[name] = (Id<Application>)await Create(new AddApplication(SystemOf(x.GetProperty("system").GetString()!, name),
                 TeamOf(x.GetProperty("owner").GetString()!, name), V(ComponentName.Create(name)), Text(x, "vendor", v => V(Vendor.Create(v))),
                 Text(x, "release", v => V(ApplicationVersion.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("hosts", out _))
+                await Change(new AssignApplicationHosts(applications[name], Strings(x, "hosts", v => HostOf(v, name))), name);
         }
         var dataStores = new Dictionary<string, Id<DataStore>>(StringComparer.Ordinal);
         foreach (var x in Items(root, "data-stores"))
@@ -264,6 +290,8 @@ public static class AtlasSeed
                 TeamOf(x.GetProperty("owner").GetString()!, name), V(ComponentName.Create(name)),
                 Enum.Parse<StoreKind>(x.GetProperty("kind").GetString()!), Text(x, "technology", v => V(StoreTechnology.Create(v))),
                 Text(x, "description", v => V(Description.Create(v)))), name);
+            if (x.TryGetProperty("hosts", out _))
+                await Change(new AssignDataStoreHosts(dataStores[name], Strings(x, "hosts", v => HostOf(v, name))), name);
         }
         Option<Id<T>> End<T>(JsonElement end, string kind, Dictionary<string, Id<T>> known, string where)
             => end.TryGetProperty(kind, out var n)

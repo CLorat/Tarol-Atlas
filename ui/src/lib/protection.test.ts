@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type {
+    ApplicationsRow,
     BusinessProcessesRow,
+    DataStoresRow,
+    HostsRow,
     NeedsRow,
     ProtectionLevel,
     ProtectionNeed,
@@ -117,7 +120,44 @@ const input = (over: Partial<ProtectionInput>): ProtectionInput => ({
     processes: [],
     systems: [],
     systemNeeds: [],
+    hosts: [],
+    applications: [],
+    dataStores: [],
     ...over,
+});
+const host = (
+    name: string,
+    runsOn: string | null = null,
+    state: HostsRow['state'] = 'InUse',
+    kind: HostsRow['kind'] = runsOn === null ? 'Physical' : 'Virtual',
+): HostsRow => ({
+    id: name,
+    name,
+    kind,
+    operatingSystem: null,
+    runsOn,
+    space: null,
+    provider: null,
+    region: null,
+    owner: 'IT',
+    state,
+    operatingSystemsHostsWhere: false,
+});
+const application = (
+    name: string,
+    system: string,
+    hosts: string[],
+    state: ApplicationsRow['state'] = 'InUse',
+): ApplicationsRow => ({ id: name, name, system, vendor: null, release: null, hosts, owner: 'IT', state });
+const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
+    id: name,
+    name,
+    system,
+    kind: 'Database',
+    technology: null,
+    hosts,
+    owner: 'IT',
+    state: 'InUse',
 });
 
 describe('protection needs', () => {
@@ -233,6 +273,81 @@ describe('protection needs', () => {
         // a part nothing needs is covered by its whole; a system of its own is a to-do
         expect(systems.find((a) => a.name === 'Spare valve')).toMatchObject({ neededBy: [], partOf: 'Refrigeration' });
         expect(unneeded).toEqual([{ kind: 'system', id: 'Spare pump', name: 'Spare pump' }]);
+    });
+    it('gives a host the highest of each the systems of what runs on it earn, and the hosts on it (D-28)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                systems: [system('TMS'), system('WMS'), system('Old portal', null, 'Retired')],
+                systemNeeds: [
+                    systemNeed('Order to delivery', 'TMS', ['High', 'High', 'VeryHigh']),
+                    systemNeed('Storage', 'WMS', ['Normal', 'VeryHigh', 'High']),
+                    systemNeed('Gone', 'Old portal', ['VeryHigh', 'VeryHigh', 'VeryHigh']),
+                ],
+                hosts: [
+                    host('esx-01'),
+                    host('tms-app-01', 'esx-01'),
+                    host('wms-db-01', 'esx-01'),
+                    host('old-vm', 'esx-01', 'Retired'),
+                    host('portal-01', 'esx-01'),
+                    host('idle-01'),
+                ],
+                applications: [
+                    application('TMS core', 'TMS', ['tms-app-01']),
+                    application('Old TMS client', 'TMS', ['old-vm']),
+                    application('Portal', 'Old portal', ['portal-01']),
+                    application('Retired WMS app', 'WMS', ['portal-01'], 'Retired'),
+                ],
+                dataStores: [dataStore('WMS database', 'WMS', ['wms-db-01'])],
+            }),
+        );
+        expect(hosts.find((h) => h.name === 'tms-app-01')).toMatchObject({
+            confidentiality: 'High',
+            integrity: 'High',
+            availability: 'VeryHigh',
+            runs: [{ name: 'TMS core', system: 'TMS' }],
+            through: [],
+        });
+        // the physical host carries both virtual machines: the highest of each
+        expect(hosts.find((h) => h.name === 'esx-01')).toMatchObject({
+            confidentiality: 'High',
+            integrity: 'VeryHigh',
+            availability: 'VeryHigh',
+            runs: [],
+            through: ['tms-app-01', 'wms-db-01'],
+        });
+        // a retired system, a retired application and a retired host give nothing
+        expect(hosts.find((h) => h.name === 'portal-01')).toMatchObject({ runs: [], through: [] });
+        expect(hosts.find((h) => h.name === 'portal-01')?.confidentiality).toBeUndefined();
+        expect(hosts.map((h) => h.name)).not.toContain('old-vm');
+        expect(hosts.find((h) => h.name === 'idle-01')?.availability).toBeUndefined();
+    });
+
+    it('stops at a host that runs on itself (D-28)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                systems: [system('TMS')],
+                systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'High', 'High'])],
+                hosts: [host('loop-01', 'loop-01')],
+                applications: [application('TMS core', 'TMS', ['loop-01'])],
+            }),
+        );
+        expect(hosts[0]).toMatchObject({ name: 'loop-01', availability: 'High', through: [] });
+    });
+
+    it('gives a host what the whole earns of a part nothing needs that runs on it (D-28)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                systems: [system('TMS'), system('Driver app', 'TMS')],
+                systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'Normal', 'VeryHigh'])],
+                hosts: [host('driver-app-k8s', null, 'InUse', 'Container')],
+                applications: [application('Driver app backend', 'Driver app', ['driver-app-k8s'])],
+            }),
+        );
+        expect(hosts[0]).toMatchObject({
+            confidentiality: 'High',
+            availability: 'VeryHigh',
+            runs: [{ name: 'Driver app backend', system: 'Driver app' }],
+        });
     });
 });
 

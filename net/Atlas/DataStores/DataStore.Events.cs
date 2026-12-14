@@ -26,6 +26,9 @@ public partial class DataStore
         Description = e.Description;
     }
 
+    public sealed record HostsAssigned(IReadOnlyList<Id<Host>> Hosts) : Event;
+    private void On(HostsAssigned e) => Hosts = e.Hosts;
+
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 

@@ -31,6 +31,14 @@ public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, 
 [JsonConverter(typeof(JsonStringEnumConverter<StoreKind>))]
 public enum StoreKind { Database, FileShare, ObjectStorage, Other }
 
+/// <summary>The family an operating system belongs to.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<OsFamily>))]
+public enum OsFamily { Windows, Linux, Other }
+
+/// <summary>What a host is (D-28).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
+public enum HostKind { Physical, Virtual, Cloud, Container }
+
 /// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]
 public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, Insurer, Owner, Public, Other }

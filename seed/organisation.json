@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, FormTeam, OpenSite, …). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): teams name the management role that leads them, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process, the space (by site and name) and the protection level the process requires of it; needs of a kind of space the process and the space type, raising every such space at the process's sites (D-23). Technical systems name their type (a system type, configured as data) and owner team, system needs the process, the system and the confidentiality, integrity and availability the process requires of it (D-21, D-23). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve and their owner team; processes their kind, the domains they support, their area, owner team and sites; policies the role that approves them and the areas and sites they touch. Figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for and what they apply to beyond areas and sites: spaces (by site and name), space types, technical systems and system types (D-22; the F-gas and GDP references are example data [unverified]). Objectives, management reviews and the communication matrix (D-18) name their teams, roles (a review's chair and attending roles), regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, FormTeam, OpenSite, …). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): teams name the management role that leads them, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process, the space (by site and name) and the protection level the process requires of it; needs of a kind of space the process and the space type, raising every such space at the process's sites (D-23). Technical systems name their type (a system type, configured as data) and owner team, system needs the process, the system and the confidentiality, integrity and availability the process requires of it (D-21, D-23). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve and their owner team; processes their kind, the domains they support, their area, owner team and sites; policies the role that approves them and the areas and sites they touch. Figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for and what they apply to beyond areas and sites: spaces (by site and name), space types, technical systems and system types (D-22; the F-gas and GDP references are example data [unverified]). Objectives, management reviews and the communication matrix (D-18) name their teams, roles (a review's chair and attending roles), regimes and processes; one objective is past its day, so it is due. Operating systems carry the day their support ends (example dates [unverified]); hosts name their kind, operating system, the host they run on before them or the space they stand in (\"SITE/Name\") or their cloud provider and region, and applications and data stores the hosts they run on (D-28). One host runs an operating system out of support and one is due for its upgrade.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -1869,12 +1869,138 @@
       "description": "Runs compressor set 1; reports faults to the refrigeration controller."
     }
   ],
+  "operating-systems": [
+    {
+      "name": "VMware ESXi 8",
+      "family": "Other",
+      "end-of-support": "2027-10-11"
+    },
+    {
+      "name": "Windows Server 2012 R2",
+      "family": "Windows",
+      "end-of-support": "2023-10-10"
+    },
+    {
+      "name": "Windows Server 2016",
+      "family": "Windows",
+      "end-of-support": "2027-01-12"
+    },
+    {
+      "name": "Windows Server 2022",
+      "family": "Windows",
+      "end-of-support": "2031-10-14"
+    },
+    {
+      "name": "Ubuntu 24.04 LTS",
+      "family": "Linux",
+      "end-of-support": "2029-05-31"
+    },
+    {
+      "name": "Red Hat Enterprise Linux 9",
+      "family": "Linux",
+      "end-of-support": "2032-05-31"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "ham-esx-01",
+      "kind": "Physical",
+      "os": "VMware ESXi 8",
+      "space": "HAM/Server room",
+      "owner": "IT",
+      "description": "Virtualisation host 1 of 2 in the Hamburg server room."
+    },
+    {
+      "name": "ham-esx-02",
+      "kind": "Physical",
+      "os": "VMware ESXi 8",
+      "space": "HAM/Server room",
+      "owner": "IT",
+      "description": "Virtualisation host 2 of 2 in the Hamburg server room."
+    },
+    {
+      "name": "tms-app-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-01",
+      "os": "Ubuntu 24.04 LTS",
+      "owner": "IT",
+      "description": "TMS application node 1."
+    },
+    {
+      "name": "tms-app-02",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-02",
+      "os": "Ubuntu 24.04 LTS",
+      "owner": "IT",
+      "description": "TMS application node 2."
+    },
+    {
+      "name": "tms-db-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-01",
+      "os": "Red Hat Enterprise Linux 9",
+      "owner": "IT",
+      "description": "PostgreSQL server of the TMS."
+    },
+    {
+      "name": "wms-app-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-02",
+      "os": "Windows Server 2022",
+      "owner": "IT",
+      "description": "WMS application server."
+    },
+    {
+      "name": "wms-db-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-02",
+      "os": "Windows Server 2016",
+      "owner": "IT",
+      "description": "SQL Server of the WMS; the upgrade is planned with the WMS release."
+    },
+    {
+      "name": "mon-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-01",
+      "os": "Windows Server 2012 R2",
+      "owner": "IT",
+      "description": "Temperature monitoring server with its history database, out of support."
+    },
+    {
+      "name": "ham-fs-01",
+      "kind": "Virtual",
+      "runs-on": "ham-esx-01",
+      "os": "Windows Server 2022",
+      "owner": "IT",
+      "description": "File server with the GDP reports share."
+    },
+    {
+      "name": "driver-app-k8s",
+      "kind": "Container",
+      "provider": "AWS",
+      "region": "eu-central-1",
+      "owner": "IT",
+      "description": "Managed Kubernetes cluster running the driver app backend."
+    },
+    {
+      "name": "webfleet-eu",
+      "kind": "Cloud",
+      "provider": "Webfleet",
+      "region": "EU",
+      "owner": "Fleet garage",
+      "description": "The telematics vendor's hosted platform."
+    }
+  ],
   "applications": [
     {
       "name": "TMS core",
       "system": "TMS",
       "vendor": "Transporeon",
       "release": "2025.4",
+      "hosts": [
+        "tms-app-01",
+        "tms-app-02"
+      ],
       "owner": "Transport",
       "description": "Orders, tours, slots and billing."
     },
@@ -1883,6 +2009,9 @@
       "system": "Driver app",
       "vendor": "Transporeon",
       "release": "5.2",
+      "hosts": [
+        "driver-app-k8s"
+      ],
       "owner": "Transport",
       "description": "Serves the drivers' phones: tours, scans and proof of delivery."
     },
@@ -1891,6 +2020,9 @@
       "system": "WMS",
       "vendor": "in-house",
       "release": "3.8",
+      "hosts": [
+        "wms-app-01"
+      ],
       "owner": "Warehousing",
       "description": "Stock, bins, picking, shipping and the batch records."
     },
@@ -1898,6 +2030,9 @@
       "name": "Monitoring server",
       "system": "Temperature monitoring",
       "vendor": "Testo",
+      "hosts": [
+        "mon-01"
+      ],
       "owner": "Warehousing",
       "description": "Stores the readings, raises alarms to the on-call phone, prints the GDP reports."
     },
@@ -1905,6 +2040,9 @@
       "name": "Telematics portal",
       "system": "Telematics",
       "vendor": "Webfleet",
+      "hosts": [
+        "webfleet-eu"
+      ],
       "owner": "Fleet garage",
       "description": "Positions, driving times and trailer temperatures, with an interface for the TMS."
     }
@@ -1915,6 +2053,9 @@
       "system": "TMS",
       "kind": "Database",
       "technology": "PostgreSQL 16",
+      "hosts": [
+        "tms-db-01"
+      ],
       "owner": "IT",
       "description": "Orders, tours and billing."
     },
@@ -1931,6 +2072,9 @@
       "system": "WMS",
       "kind": "Database",
       "technology": "Microsoft SQL Server 2022",
+      "hosts": [
+        "wms-db-01"
+      ],
       "owner": "IT",
       "description": "Stock, bins and batch records."
     },
@@ -1939,6 +2083,9 @@
       "system": "Temperature monitoring",
       "kind": "Database",
       "technology": "InfluxDB",
+      "hosts": [
+        "mon-01"
+      ],
       "owner": "Warehousing",
       "description": "Every reading, kept for the GDP retention period."
     },
@@ -1947,6 +2094,9 @@
       "system": "Temperature monitoring",
       "kind": "FileShare",
       "technology": "SMB share",
+      "hosts": [
+        "ham-fs-01"
+      ],
       "owner": "Warehousing",
       "description": "The monthly temperature reports for audits."
     }

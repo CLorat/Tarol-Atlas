@@ -16,6 +16,9 @@ export const access = {
   addDevice: {
     editor: "always"
   },
+  addHost: {
+    editor: "always"
+  },
   addInterestedParty: {
     editor: "always"
   },
@@ -49,6 +52,12 @@ export const access = {
     editor: "always"
   },
   approvePolicy: {
+    editor: "always"
+  },
+  assignApplicationHosts: {
+    editor: "always"
+  },
+  assignDataStoreHosts: {
     editor: "always"
   },
   businessAreaDetails: {
@@ -111,6 +120,12 @@ export const access = {
   changeDeviceOwner: {
     editor: "always"
   },
+  changeHost: {
+    editor: "always"
+  },
+  changeHostOwner: {
+    editor: "always"
+  },
   changeInterestedParty: {
     editor: "always"
   },
@@ -130,6 +145,9 @@ export const access = {
     editor: "always"
   },
   changeObjectiveOwner: {
+    editor: "always"
+  },
+  changeOperatingSystem: {
     editor: "always"
   },
   changePolicy: {
@@ -233,6 +251,9 @@ export const access = {
   defineDataCategory: {
     editor: "always"
   },
+  defineOperatingSystem: {
+    editor: "always"
+  },
   defineProcess: {
     editor: "always"
   },
@@ -310,6 +331,14 @@ export const access = {
   holdManagementReview: {
     editor: "always"
   },
+  hostDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  hosts: {
+    viewer: "always",
+    editor: "always"
+  },
   interestedParties: {
     viewer: "always",
     editor: "always"
@@ -345,6 +374,9 @@ export const access = {
   missObjective: {
     editor: "always"
   },
+  moveHost: {
+    editor: "always"
+  },
   moveProcess: {
     editor: "always"
   },
@@ -365,6 +397,14 @@ export const access = {
     editor: "always"
   },
   openSite: {
+    editor: "always"
+  },
+  operatingSystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  operatingSystems: {
+    viewer: "always",
     editor: "always"
   },
   organisationDetails: {
@@ -432,10 +472,16 @@ export const access = {
   renameDevice: {
     editor: "always"
   },
+  renameHost: {
+    editor: "always"
+  },
   renameInterestedParty: {
     editor: "always"
   },
   renameInterface: {
+    editor: "always"
+  },
+  renameOperatingSystem: {
     editor: "always"
   },
   renameProcess: {
@@ -497,10 +543,16 @@ export const access = {
   retireDevice: {
     editor: "always"
   },
+  retireHost: {
+    editor: "always"
+  },
   retireInterestedParty: {
     editor: "always"
   },
   retireInterface: {
+    editor: "always"
+  },
+  retireOperatingSystem: {
     editor: "always"
   },
   retirePolicy: {

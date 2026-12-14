@@ -218,6 +218,7 @@ aggregate Application {
   name: ComponentName
   vendor: Vendor?
   release: ApplicationVersion?
+  hosts: List<Host> en "Runs on" de "Läuft auf"
   owner: Team
   description: Description?
 
@@ -240,6 +241,7 @@ aggregate Application {
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed en "Changed" de "Geändert" { vendor: Vendor?  release: ApplicationVersion?  description: Description? }
+  event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -281,6 +283,15 @@ command ChangeApplication on Application {
   emits Changed from input
 }
 
+/// The hosts it runs on (D-28): one, several (a cluster, an application and its database server), or none where it isn't
+/// known. That they are in use is not checked (`reads` takes one id, not a list); one no longer used is a to-do.
+command AssignApplicationHosts on Application {
+  label en "Runs on" de "Läuft auf"
+  hosts: List<Host> en "Runs on" de "Läuft auf"
+  skip when hosts == input.hosts
+  emits HostsAssigned from input
+}
+
 command ChangeApplicationOwner on Application {
   label en "Change owner" de "Verantwortung übergeben"
   owner: Team
@@ -306,9 +317,9 @@ view ApplicationDetails of Application {
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 1 {
-  columns name sort default, system, system.name, vendor, release, owner, owner.name, state
-  filter system, owner, state
+list Applications of Application version 2 {
+  columns name sort default, system, system.name, vendor, release, hosts, owner, owner.name, state
+  filter system, hosts, owner, state
   picker
 }
 
@@ -318,6 +329,7 @@ aggregate DataStore {
   name: ComponentName
   kind: StoreKind en "Kind" de "Art"
   technology: StoreTechnology?
+  hosts: List<Host> en "Runs on" de "Läuft auf"
   owner: Team
   description: Description?
 
@@ -340,6 +352,7 @@ aggregate DataStore {
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed en "Changed" de "Geändert" { kind: StoreKind  technology: StoreTechnology?  description: Description? }
+  event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -381,6 +394,15 @@ command ChangeDataStore on DataStore {
   emits Changed from input
 }
 
+/// The hosts it runs on (D-28): one, several (a cluster, an application and its database server), or none where it isn't
+/// known. That they are in use is not checked (`reads` takes one id, not a list); one no longer used is a to-do.
+command AssignDataStoreHosts on DataStore {
+  label en "Runs on" de "Läuft auf"
+  hosts: List<Host> en "Runs on" de "Läuft auf"
+  skip when hosts == input.hosts
+  emits HostsAssigned from input
+}
+
 command ChangeDataStoreOwner on DataStore {
   label en "Change owner" de "Verantwortung übergeben"
   owner: Team
@@ -406,9 +428,9 @@ view DataStoreDetails of DataStore {
 }
 
 /// Every data store with its system, kind, technology and owner.
-list DataStores of DataStore version 1 {
-  columns name sort default, system, system.name, kind, technology, owner, owner.name, state
-  filter system, kind, owner, state
+list DataStores of DataStore version 2 {
+  columns name sort default, system, system.name, kind, technology, hosts, owner, owner.name, state
+  filter system, hosts, kind, owner, state
   picker
 }
 

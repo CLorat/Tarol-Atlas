@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 1)]
-public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid Owner, ApplicationState State)
+[Projection("applications", Version = 2)]
+public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid Owner, ApplicationState State)
 {
-    public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, default, ApplicationState.InUse);
+    public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], default, ApplicationState.InUse);
     public ApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.InUse };
     public ApplicationsRow When(Application.Renamed e) => this with { Name = e.Name.Value };
     public ApplicationsRow When(Application.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable() };
+    public ApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public ApplicationsRow When(Application.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public ApplicationsRow When(Application.Retired e) => this with { State = ApplicationState.Retired };
 
@@ -22,4 +23,4 @@ public enum ApplicationsSort { Name }
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
 [Endpoint("GET /api/applications")]
-public sealed record Applications(Guid? System, Guid? Owner, ApplicationState? State, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;
+public sealed record Applications(Guid? System, Guid[]? Hosts, Guid? Owner, ApplicationState? State, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;

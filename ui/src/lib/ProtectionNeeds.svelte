@@ -2,8 +2,8 @@
   @component
   Protection needs (D-21, D-23): every active space with the protection level it earns, and every technical system in use
   with the confidentiality, integrity and availability it earns, each with the needs it earns them from (a need of a kind of
-  space names that kind; a space also earns from the spaces inside it). A process sets them on its needs; this page only
-  shows.
+  space names that kind; a space also earns from the spaces inside it), and every host in use with what it earns from the
+  applications and data stores on it and the hosts on it (D-28). A process sets them on its needs; this page only shows.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -11,7 +11,10 @@
     import type { Page } from '@clorat/tarol-client';
     import {
         requests,
+        type ApplicationsRow,
         type BusinessProcessesRow,
+        type DataStoresRow,
+        type HostsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpacesRow,
@@ -28,7 +31,20 @@
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
     const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
-    const lists = [spaces, spaceNeeds, spaceTypeNeeds, processes, systems, systemNeeds];
+    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
+    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
+    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
+    const lists = [
+        spaces,
+        spaceNeeds,
+        spaceTypeNeeds,
+        processes,
+        systems,
+        systemNeeds,
+        hosts,
+        applications,
+        dataStores,
+    ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const p = $derived(
@@ -39,6 +55,9 @@
             processes: processes.value?.items ?? [],
             systems: systems.value?.items ?? [],
             systemNeeds: systemNeeds.value?.items ?? [],
+            hosts: hosts.value?.items ?? [],
+            applications: applications.value?.items ?? [],
+            dataStores: dataStores.value?.items ?? [],
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -122,6 +141,44 @@
                                 <td>{need(r.integrity)}</td>
                                 <td>{need(r.availability)}</td>
                                 <td>{@render from(r.neededBy, r.through, r.partOf)}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
+        </section>
+        <section aria-labelledby="protection-hosts">
+            <h2 id="protection-hosts">{t('protection.hosts')}</h2>
+            {#if p.hosts.length === 0}
+                <p>{t('protection.empty')}</p>
+            {:else}
+                <table aria-labelledby="protection-hosts">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('protection.name')}</th>
+                            <th scope="col">{t('protection.where.hosts')}</th>
+                            <th scope="col">{t('protection.confidentiality')}</th>
+                            <th scope="col">{t('protection.integrity')}</th>
+                            <th scope="col">{t('protection.availability')}</th>
+                            <th scope="col">{t('protection.from')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each p.hosts as r (r.id)}
+                            <tr>
+                                <td><a href="#/hosts/{r.id}">{r.name}</a></td>
+                                <td>{label(`enum.HostKind.${r.kind}`)}</td>
+                                <td>{need(r.confidentiality)}</td>
+                                <td>{need(r.integrity)}</td>
+                                <td>{need(r.availability)}</td>
+                                <td>
+                                    {@render from(
+                                        r.runs.map((x) => ({
+                                            process: t('protection.runs', { item: x.name, system: x.system }),
+                                        })),
+                                        r.through,
+                                    )}
+                                </td>
                             </tr>
                         {/each}
                     </tbody>

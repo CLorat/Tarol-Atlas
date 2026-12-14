@@ -17,6 +17,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Policy: '/policies',
     Objective: '/objectives',
     ManagementReview: '/management-reviews',
+    Host: '/hosts',
 };
 
 /** The due list as the server answers it, each with the page of its item; the server's order (errors first) stays. */

@@ -110,6 +110,8 @@
 {#snippet dataStoresIcon()}<NavIcon name="DataStoresScreen" />{/snippet}
 {#snippet interfacesIcon()}<NavIcon name="InterfacesScreen" />{/snippet}
 {#snippet dataCategoriesIcon()}<NavIcon name="DataCategoriesScreen" />{/snippet}
+{#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
+{#snippet operatingSystemsIcon()}<NavIcon name="OperatingSystemsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -157,6 +159,8 @@
         DataStoresScreen: dataStoresIcon,
         InterfacesScreen: interfacesIcon,
         DataCategoriesScreen: dataCategoriesIcon,
+        HostsScreen: hostsIcon,
+        OperatingSystemsScreen: operatingSystemsIcon,
         OrganisationScreen: organisationIcon,
         SitesScreen: sitesIcon,
         TeamsScreen: teamsIcon,

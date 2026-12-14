@@ -176,6 +176,34 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   interfaces list therefore shows six end columns, each mostly a dash, and is wider than the screen
   (`docs/screenshots/interfaces.png`).
 
+### 42. A guard can't read an optional reference's fields
+
+* **Met in:** D-28 (hosts).
+* **What happens:** `AddHost` reads `Host at input.runsOn` and `OperatingSystem at input.operatingSystem`, both optional;
+  `input.runsOn == null or Host.state == Host.InUse` is refused: "Host is read at an optional input and may be absent; make
+  the input required to use its fields" **[verified]**. The guard is already written to hold when the input is absent.
+* **Suggestion:** allow the fields where the guard first tests the input against `null` (`x == null or X.field …`), as a
+  finding already does for an optional reference.
+* **Meanwhile:** the host underneath and the operating system must exist but may be retired; a host in use on a retired host
+  is a to-do on the overview.
+
+### 43. A guard can't name the aggregate itself
+
+* **Met in:** D-28 (moving a host).
+* **What happens:** `MoveHost` can't refuse a host running on itself: `input.runsOn != this` is refused with "unknown name
+  this" **[verified]**; `this` exists only inside a reverse question.
+* **Suggestion:** `this` (the aggregate's id) in every guard of a command `on` an aggregate.
+* **Meanwhile:** the protection rollup stops at a host already on its path.
+
+### 44. A copied column can't carry its own label
+
+* **Met in:** D-28 (the hosts list).
+* **What happens:** a copy is labelled with its reference's label, so `operatingSystem.name` and
+  `operatingSystem.endOfSupport` both show "Operating system" **[verified]** (screenshot before the fix). Renaming the copy
+  (`… as endOfSupport`) keeps the header; `as endOfSupport en "End of support"` is refused by the grammar **[verified]**.
+* **Suggestion:** label a copy by the copied field's label, or allow `as x en "…" de "…"` on a copy.
+* **Meanwhile:** the hosts list leaves out the end of support; it is on the operating system's page and in the Due texts.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

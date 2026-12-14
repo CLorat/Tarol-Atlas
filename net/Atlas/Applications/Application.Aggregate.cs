@@ -13,6 +13,7 @@ public partial class Application : AggregateRoot<Application>
     [SearchTitle, Searchable(SearchWeight.A)] public ComponentName Name { get; private set; }
     public Option<Vendor> Vendor { get; private set; }
     public Option<ApplicationVersion> Release { get; private set; }
+    public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public ApplicationState State { get; private set; }
@@ -38,6 +39,17 @@ public partial class Application : AggregateRoot<Application>
     {
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         return Raise(new Changed(vendor, release, description));
+    }
+
+    /// <summary>
+    /// The hosts it runs on (D-28): one, several (a cluster, an application and its database server), or none where it isn't
+    /// known. That they are in use is not checked (`reads` takes one id, not a list); one no longer used is a to-do.
+    /// </summary>
+    public Result AssignApplicationHosts(IReadOnlyList<Id<Host>> hosts)
+    {
+        if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
+        if (Hosts == hosts) return Result.Success();
+        return Raise(new HostsAssigned(hosts));
     }
 
     public Result ChangeApplicationOwner(Id<Team> owner, Team team)

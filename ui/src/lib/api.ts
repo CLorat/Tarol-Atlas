@@ -29,6 +29,8 @@ export type DataCategoryId = Id<'DataCategory'>;
 export type DataStoreId = Id<'DataStore'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
+/** The id of a Host (a UUID string). */
+export type HostId = Id<'Host'>;
 /** The id of a InterestedParty (a UUID string). */
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Interface (a UUID string). */
@@ -41,6 +43,8 @@ export type ManagementRoleId = Id<'ManagementRole'>;
 export type NeedId = Id<'Need'>;
 /** The id of a Objective (a UUID string). */
 export type ObjectiveId = Id<'Objective'>;
+/** The id of a OperatingSystem (a UUID string). */
+export type OperatingSystemId = Id<'OperatingSystem'>;
 /** The id of a Organisation (a UUID string). */
 export type OrganisationId = Id<'Organisation'>;
 /** The id of a Policy (a UUID string). */
@@ -112,6 +116,18 @@ export interface AddDevice {
   vendor: Vendor | null;
   model: DeviceModel | null;
   space: IdOfSpace | null;
+  description: Description | null;
+}
+
+export interface AddHost {
+  runsOn: IdOfHost | null;
+  operatingSystem: IdOfOperatingSystem | null;
+  owner: IdOfTeam;
+  name: HostName;
+  kind: HostKind;
+  space: IdOfSpace | null;
+  provider: CloudProvider | null;
+  region: CloudRegion | null;
   description: Description | null;
 }
 
@@ -192,6 +208,7 @@ export interface ApplicationDetails {
   name: ComponentName;
   vendor: Vendor | null;
   release: ApplicationVersion | null;
+  hosts: IdOfHost[];
   owner: IdOfTeam;
   description: Description | null;
   state: ApplicationState;
@@ -207,6 +224,7 @@ export interface ApplicationsRow {
   system: string;
   vendor: string | null;
   release: string | null;
+  hosts: string[];
   owner: string;
   state: ApplicationState;
   systemName?: string;
@@ -216,6 +234,14 @@ export interface ApplicationsRow {
 export interface ApprovePolicy {
   approvedVersion: PolicyVersion;
   approvedOn: string;
+}
+
+export interface AssignApplicationHosts {
+  hosts: IdOfHost[];
+}
+
+export interface AssignDataStoreHosts {
+  hosts: IdOfHost[];
 }
 
 export interface AuditActorView {
@@ -386,6 +412,15 @@ export interface ChangeDeviceOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeHost {
+  operatingSystem: IdOfOperatingSystem | null;
+  description: Description | null;
+}
+
+export interface ChangeHostOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeInterestedParty {
   kind: PartyKind;
   description: Description | null;
@@ -425,6 +460,11 @@ export interface ChangeObjective {
 
 export interface ChangeObjectiveOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeOperatingSystem {
+  family: OsFamily;
+  endOfSupport: string | null;
 }
 
 export interface ChangePolicy {
@@ -580,6 +620,10 @@ export interface ClausesRow {
 
 export type CloseSite = object;
 
+export type CloudProvider = string;
+
+export type CloudRegion = string;
+
 export type CommunicationAudience = string;
 
 export type CommunicationChannel = string;
@@ -643,6 +687,7 @@ export interface DataStoreDetails {
   name: ComponentName;
   kind: StoreKind;
   technology: StoreTechnology | null;
+  hosts: IdOfHost[];
   owner: IdOfTeam;
   description: Description | null;
   state: DataStoreState;
@@ -656,6 +701,7 @@ export interface DataStoresRow {
   system: string;
   kind: StoreKind;
   technology: string | null;
+  hosts: string[];
   owner: string;
   state: DataStoreState;
   systemName?: string;
@@ -670,6 +716,12 @@ export interface DefineBusinessDomain {
 export interface DefineDataCategory {
   name: DataCategoryName;
   description: Description | null;
+}
+
+export interface DefineOperatingSystem {
+  name: OperatingSystemName;
+  family: OsFamily;
+  endOfSupport: string | null;
 }
 
 export interface DefineProcess {
@@ -853,6 +905,43 @@ export interface HoldManagementReview {
   actions: Description | null;
 }
 
+export interface HostDetails {
+  id: string;
+  name: HostName;
+  kind: HostKind;
+  operatingSystem: IdOfOperatingSystem | null;
+  runsOn: IdOfHost | null;
+  space: IdOfSpace | null;
+  provider: CloudProvider | null;
+  region: CloudRegion | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: HostState;
+}
+
+export type HostKind = "Physical" | "Virtual" | "Cloud" | "Container";
+
+export type HostName = string;
+
+export type HostState = "InUse" | "Retired";
+
+export interface HostsRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  operatingSystem: string | null;
+  runsOn: string | null;
+  space: string | null;
+  provider: string | null;
+  region: string | null;
+  owner: string;
+  state: HostState;
+  operatingSystemsHostsWhere: boolean;
+  operatingSystemName?: string;
+  spaceName?: string;
+  ownerName?: string;
+}
+
 export type IdOfApplication = ApplicationId;
 
 export type IdOfBusinessArea = BusinessAreaId;
@@ -867,9 +956,13 @@ export type IdOfDataStore = DataStoreId;
 
 export type IdOfDevice = DeviceId;
 
+export type IdOfHost = HostId;
+
 export type IdOfInterestedParty = InterestedPartyId;
 
 export type IdOfManagementRole = ManagementRoleId;
+
+export type IdOfOperatingSystem = OperatingSystemId;
 
 export type IdOfRegime = RegimeId;
 
@@ -1015,6 +1108,13 @@ export interface MissObjective {
   outcome: Description | null;
 }
 
+export interface MoveHost {
+  runsOn: IdOfHost | null;
+  space: IdOfSpace | null;
+  provider: CloudProvider | null;
+  region: CloudRegion | null;
+}
+
 export interface MoveProcess {
   area: IdOfBusinessArea;
 }
@@ -1090,6 +1190,27 @@ export interface OpenSite {
   description: Description | null;
 }
 
+export interface OperatingSystemDetails {
+  id: string;
+  name: OperatingSystemName;
+  family: OsFamily;
+  endOfSupport: string | null;
+  state: OperatingSystemState;
+}
+
+export type OperatingSystemName = string;
+
+export type OperatingSystemState = "Active" | "Retired";
+
+export interface OperatingSystemsRow {
+  id: string;
+  name: string;
+  family: OsFamily;
+  endOfSupport: string | null;
+  state: OperatingSystemState;
+  hosts?: number;
+}
+
 export interface OrganisationDetails {
   id: string;
   name: OrganisationName;
@@ -1100,6 +1221,8 @@ export interface OrganisationDetails {
 }
 
 export type OrganisationName = string;
+
+export type OsFamily = "Windows" | "Linux" | "Other";
 
 export type PartyKind = "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other";
 
@@ -1287,12 +1410,20 @@ export interface RenameDevice {
   name: ComponentName;
 }
 
+export interface RenameHost {
+  name: HostName;
+}
+
 export interface RenameInterestedParty {
   name: PartyName;
 }
 
 export interface RenameInterface {
   name: InterfaceName;
+}
+
+export interface RenameOperatingSystem {
+  name: OperatingSystemName;
 }
 
 export interface RenameProcess {
@@ -1402,9 +1533,13 @@ export type RetireDataStore = object;
 
 export type RetireDevice = object;
 
+export type RetireHost = object;
+
 export type RetireInterestedParty = object;
 
 export type RetireInterface = object;
+
+export type RetireOperatingSystem = object;
 
 export type RetirePolicy = object;
 
@@ -1785,6 +1920,12 @@ export type AddDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devic
 /** The input of AddDevice. */
 export type AddDeviceInput = AddDevice;
 
+/** The codes AddHost answers with, as the backend declares them (x-tarol-errors). */
+export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.CloudNeedsProvider" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddHost. */
+export type AddHostInput = AddHost;
+
 /** The codes AddInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -1843,6 +1984,8 @@ export type ApplicationsCode = "Auth.Forbidden" | "Projection.Building";
 export type ApplicationsQuery = {
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** A value (repeat the key for more) in the row's hosts; absent: any */
+  readonly hosts?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -1862,6 +2005,18 @@ export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 
 /** The input of ApprovePolicy. */
 export type ApprovePolicyInput = { readonly policy: PolicyId } & ApprovePolicy;
+
+/** The codes AssignApplicationHosts answers with, as the backend declares them (x-tarol-errors). */
+export type AssignApplicationHostsCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignApplicationHosts. */
+export type AssignApplicationHostsInput = { readonly application: ApplicationId } & AssignApplicationHosts;
+
+/** The codes AssignDataStoreHosts answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDataStoreHostsCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignDataStoreHosts. */
+export type AssignDataStoreHostsInput = { readonly dataStore: DataStoreId } & AssignDataStoreHosts;
 
 /** The codes BusinessAreaDetails answers with, as the backend declares them (x-tarol-errors). */
 export type BusinessAreaDetailsCode = "Auth.Forbidden" | "BusinessArea.NotFound";
@@ -2013,6 +2168,18 @@ export type ChangeDeviceOwnerCode = "Auth.Forbidden" | "Device.DeviceNameTaken" 
 /** The input of ChangeDeviceOwner. */
 export type ChangeDeviceOwnerInput = { readonly device: DeviceId } & ChangeDeviceOwner;
 
+/** The codes ChangeHost answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeHost. */
+export type ChangeHostInput = { readonly host: HostId } & ChangeHost;
+
+/** The codes ChangeHostOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeHostOwnerCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeHostOwner. */
+export type ChangeHostOwnerInput = { readonly host: HostId } & ChangeHostOwner;
+
 /** The codes ChangeInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
 
@@ -2054,6 +2221,12 @@ export type ChangeObjectiveOwnerCode = "Auth.Forbidden" | "Idempotency.Duplicate
 
 /** The input of ChangeObjectiveOwner. */
 export type ChangeObjectiveOwnerInput = { readonly objective: ObjectiveId } & ChangeObjectiveOwner;
+
+/** The codes ChangeOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeOperatingSystem. */
+export type ChangeOperatingSystemInput = { readonly operatingSystem: OperatingSystemId } & ChangeOperatingSystem;
 
 /** The codes ChangePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ChangePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Policy.ApproverRetired" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict";
@@ -2261,6 +2434,8 @@ export type DataStoresCode = "Auth.Forbidden" | "Projection.Building";
 export type DataStoresQuery = {
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** A value (repeat the key for more) in the row's hosts; absent: any */
+  readonly hosts?: readonly string[] | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Database" | "FileShare" | "ObjectStorage" | "Other" | undefined;
   /** Equal to the row's owner; absent: any */
@@ -2288,6 +2463,12 @@ export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCatego
 
 /** The input of DefineDataCategory. */
 export type DefineDataCategoryInput = DefineDataCategory;
+
+/** The codes DefineOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
+export type DefineOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.OperatingSystemNameTaken" | "Stream.VersionConflict";
+
+/** The input of DefineOperatingSystem. */
+export type DefineOperatingSystemInput = DefineOperatingSystem;
 
 /** The codes DefineProcess answers with, as the backend declares them (x-tarol-errors). */
 export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.NoDomain" | "BusinessProcess.ProcessOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -2455,6 +2636,36 @@ export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of HoldManagementReview. */
 export type HoldManagementReviewInput = { readonly managementReview: ManagementReviewId } & HoldManagementReview;
 
+/** The codes HostDetails answers with, as the backend declares them (x-tarol-errors). */
+export type HostDetailsCode = "Auth.Forbidden" | "Host.NotFound";
+
+/** The codes Hosts answers with, as the backend declares them (x-tarol-errors). */
+export type HostsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Hosts. */
+export type HostsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Physical" | "Virtual" | "Cloud" | "Container" | undefined;
+  /** Equal to the row's operating_system; absent: any */
+  readonly operatingSystem?: string | undefined;
+  /** Equal to the row's runs_on; absent: any */
+  readonly runsOn?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes InterestedParties answers with, as the backend declares them (x-tarol-errors). */
 export type InterestedPartiesCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -2567,6 +2778,12 @@ export type MissObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of MissObjective. */
 export type MissObjectiveInput = { readonly objective: ObjectiveId } & MissObjective;
 
+/** The codes MoveHost answers with, as the backend declares them (x-tarol-errors). */
+export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.CloudNeedsProvider" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of MoveHost. */
+export type MoveHostInput = { readonly host: HostId } & MoveHost;
+
 /** The codes MoveProcess answers with, as the backend declares them (x-tarol-errors). */
 export type MoveProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2632,6 +2849,28 @@ export type OpenSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 
 /** The input of OpenSite. */
 export type OpenSiteInput = OpenSite;
+
+/** The codes OperatingSystemDetails answers with, as the backend declares them (x-tarol-errors). */
+export type OperatingSystemDetailsCode = "Auth.Forbidden" | "OperatingSystem.NotFound";
+
+/** The codes OperatingSystems answers with, as the backend declares them (x-tarol-errors). */
+export type OperatingSystemsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of OperatingSystems. */
+export type OperatingSystemsQuery = {
+  /** Equal to the row's family; absent: any */
+  readonly family?: "Windows" | "Linux" | "Other" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes OrganisationDetails answers with, as the backend declares them (x-tarol-errors). */
 export type OrganisationDetailsCode = "Auth.Forbidden" | "Organisation.NotFound" | "Tenant.Required";
@@ -2780,6 +3019,12 @@ export type RenameDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 /** The input of RenameDevice. */
 export type RenameDeviceInput = { readonly device: DeviceId } & RenameDevice;
 
+/** The codes RenameHost answers with, as the backend declares them (x-tarol-errors). */
+export type RenameHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameHost. */
+export type RenameHostInput = { readonly host: HostId } & RenameHost;
+
 /** The codes RenameInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
 
@@ -2791,6 +3036,12 @@ export type RenameInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 
 /** The input of RenameInterface. */
 export type RenameInterfaceInput = { readonly interface: InterfaceId } & RenameInterface;
+
+/** The codes RenameOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
+export type RenameOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "Stream.VersionConflict";
+
+/** The input of RenameOperatingSystem. */
+export type RenameOperatingSystemInput = { readonly operatingSystem: OperatingSystemId } & RenameOperatingSystem;
 
 /** The codes RenameProcess answers with, as the backend declares them (x-tarol-errors). */
 export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2938,6 +3189,12 @@ export type RetireDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 /** The input of RetireDevice. */
 export type RetireDeviceInput = { readonly device: DeviceId } & RetireDevice;
 
+/** The codes RetireHost answers with, as the backend declares them (x-tarol-errors). */
+export type RetireHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "HostState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireHost. */
+export type RetireHostInput = { readonly host: HostId } & RetireHost;
+
 /** The codes RetireInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.HasActiveRequirements" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "InterestedPartyState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
 
@@ -2949,6 +3206,12 @@ export type RetireInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 
 /** The input of RetireInterface. */
 export type RetireInterfaceInput = { readonly interface: InterfaceId } & RetireInterface;
+
+/** The codes RetireOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
+export type RetireOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "OperatingSystemState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireOperatingSystem. */
+export type RetireOperatingSystemInput = { readonly operatingSystem: OperatingSystemId } & RetireOperatingSystem;
 
 /** The codes RetirePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type RetirePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
@@ -3290,11 +3553,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("management-review-due" | "objective-due" | "policy-review-due")[] | undefined;
+  readonly code?: readonly ("host-out-of-support" | "host-support-ending" | "management-review-due" | "objective-due" | "policy-review-due")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("ManagementReview" | "Objective" | "Policy")[] | undefined;
+  readonly aggregate?: readonly ("Host" | "ManagementReview" | "Objective" | "Policy")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -3308,11 +3571,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "management-review-due" | "objective-due" | "policy-review-due";
+  code: "host-out-of-support" | "host-support-ending" | "management-review-due" | "objective-due" | "policy-review-due";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "ManagementReview" | "Objective" | "Policy";
+  aggregate: "Host" | "ManagementReview" | "Objective" | "Policy";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -3429,6 +3692,8 @@ export const shapes = {
     DataStoreState: ["InUse", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Retired"],
+    HostKind: ["Physical", "Virtual", "Cloud", "Container"],
+    HostState: ["InUse", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
@@ -3437,6 +3702,8 @@ export const shapes = {
     NeedImportance: ["Needed", "Helpful"],
     NeedState: ["Active", "Dropped"],
     ObjectiveState: ["Open", "Achieved", "Missed"],
+    OperatingSystemState: ["Active", "Retired"],
+    OsFamily: ["Windows", "Linux", "Other"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PolicyState: ["Draft", "InForce", "Retired"],
     ProcessKind: ["ValueCreating", "Management", "Supporting"],
@@ -3598,6 +3865,50 @@ export const shapes = {
         space: {
           type: "id",
           id: "Space",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addHost: {
+      kind: "creation",
+      params: {},
+      fields: {
+        runsOn: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        provider: {
+          type: "text",
+          nullable: true,
+        },
+        region: {
+          type: "text",
           nullable: true,
         },
         description: {
@@ -3855,6 +4166,42 @@ export const shapes = {
         },
       },
     },
+    assignApplicationHosts: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+      },
+    },
+    assignDataStoreHosts: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+      },
+    },
     cancelManagementReview: {
       kind: "change",
       params: {
@@ -4095,6 +4442,41 @@ export const shapes = {
         },
       },
     },
+    changeHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeHostOwner: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeInterestedParty: {
       kind: "change",
       params: {
@@ -4254,6 +4636,25 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeOperatingSystem: {
+      kind: "change",
+      params: {
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+        },
+      },
+      fields: {
+        family: {
+          type: "enum",
+          enum: "OsFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
         },
       },
     },
@@ -4778,6 +5179,23 @@ export const shapes = {
         },
       },
     },
+    defineOperatingSystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "OsFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     defineProcess: {
       kind: "creation",
       params: {},
@@ -5277,6 +5695,35 @@ export const shapes = {
         },
       },
     },
+    moveHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        runsOn: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        provider: {
+          type: "text",
+          nullable: true,
+        },
+        region: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     moveProcess: {
       kind: "change",
       params: {
@@ -5660,6 +6107,20 @@ export const shapes = {
         },
       },
     },
+    renameHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameInterestedParty: {
       kind: "change",
       params: {
@@ -5680,6 +6141,20 @@ export const shapes = {
         interface: {
           type: "id",
           id: "Interface",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameOperatingSystem: {
+      kind: "change",
+      params: {
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
         },
       },
       fields: {
@@ -5909,6 +6384,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireHost: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {},
+    },
     retireInterestedParty: {
       kind: "change",
       params: {
@@ -5925,6 +6410,16 @@ export const shapes = {
         interface: {
           type: "id",
           id: "Interface",
+        },
+      },
+      fields: {},
+    },
+    retireOperatingSystem: {
+      kind: "change",
+      params: {
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
         },
       },
       fields: {},
@@ -6273,6 +6768,13 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
         owner: {
           type: "id",
           id: "Team",
@@ -6308,6 +6810,12 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         owner: {
           type: "uuid",
         },
@@ -6327,6 +6835,13 @@ export const shapes = {
       filters: {
         system: {
           type: "uuid",
+          optional: true,
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         owner: {
@@ -6957,6 +7472,13 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
         owner: {
           type: "id",
           id: "Team",
@@ -6992,6 +7514,12 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         owner: {
           type: "uuid",
         },
@@ -7011,6 +7539,13 @@ export const shapes = {
       filters: {
         system: {
           type: "uuid",
+          optional: true,
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         kind: {
@@ -7137,6 +7672,149 @@ export const shapes = {
         kind: {
           type: "enum",
           values: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    hostDetails: {
+      kind: "view",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+          nullable: true,
+        },
+        runsOn: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        provider: {
+          type: "text",
+          nullable: true,
+        },
+        region: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+    },
+    hosts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        operatingSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        runsOn: {
+          type: "uuid",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        provider: {
+          type: "text",
+          nullable: true,
+        },
+        region: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+        operatingSystemsHostsWhere: {
+          type: "boolean",
+        },
+        operatingSystemName: {
+          type: "text",
+          optional: true,
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Physical", "Virtual", "Cloud", "Container"],
+          optional: true,
+        },
+        operatingSystem: {
+          type: "uuid",
+          optional: true,
+        },
+        runsOn: {
+          type: "uuid",
           optional: true,
         },
         space: {
@@ -7856,6 +8534,76 @@ export const shapes = {
         },
       },
       sort: ["Title", "DueOn"],
+    },
+    operatingSystemDetails: {
+      kind: "view",
+      params: {
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "OsFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "OperatingSystemState",
+        },
+      },
+    },
+    operatingSystems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "OsFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "OperatingSystemState",
+        },
+        hosts: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        family: {
+          type: "enum",
+          values: ["Windows", "Linux", "Other"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     organisationDetails: {
       kind: "view",
@@ -9331,7 +10079,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["management-review-due", "objective-due", "policy-review-due"],
+          values: ["host-out-of-support", "host-support-ending", "management-review-due", "objective-due", "policy-review-due"],
         },
         severity: {
           type: "enum",
@@ -9339,7 +10087,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["ManagementReview", "Objective", "Policy"],
+          values: ["Host", "ManagementReview", "Objective", "Policy"],
         },
         id: {
           type: "uuid",
@@ -9353,7 +10101,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["management-review-due", "objective-due", "policy-review-due"],
+            values: ["host-out-of-support", "host-support-ending", "management-review-due", "objective-due", "policy-review-due"],
           },
           optional: true,
         },
@@ -9369,7 +10117,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["ManagementReview", "Objective", "Policy"],
+            values: ["Host", "ManagementReview", "Objective", "Policy"],
           },
           optional: true,
         },
@@ -9612,6 +10360,8 @@ export const requests = {
   addDataStore: (body: AddDataStoreInput): ChangeRequest<Created<DataStoreId>> => ({ method: 'POST', path: `/api/data-stores`, body }),
   /** POST /api/devices */
   addDevice: (body: AddDeviceInput): ChangeRequest<Created<DeviceId>> => ({ method: 'POST', path: `/api/devices`, body }),
+  /** POST /api/hosts */
+  addHost: (body: AddHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
   /** POST /api/interested-parties */
   addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
   /** POST /api/interfaces */
@@ -9634,6 +10384,10 @@ export const requests = {
   applications: (query: ApplicationsQuery = {}): ReadRequest => ({ path: `/api/applications`, query }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
+  /** POST /api/applications/{application}/assign-application-hosts */
+  assignApplicationHosts: ({ application, ...body }: AssignApplicationHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-hosts`, body }),
+  /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
+  assignDataStoreHosts: ({ dataStore, ...body }: AssignDataStoreHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-hosts`, body }),
   /** GET /api/business-areas/{businessArea} */
   businessAreaDetails: ({ businessArea }: { readonly businessArea: BusinessAreaId }): ReadRequest => ({ path: `/api/business-areas/${enc(businessArea)}`, subject: businessArea, stream: "BusinessArea" }),
   /** GET /api/business-areas */
@@ -9670,6 +10424,10 @@ export const requests = {
   changeDevice: ({ device, ...body }: ChangeDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device`, body }),
   /** POST /api/devices/{device}/change-device-owner */
   changeDeviceOwner: ({ device, ...body }: ChangeDeviceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device-owner`, body }),
+  /** POST /api/hosts/{host}/change-host */
+  changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
+  /** POST /api/hosts/{host}/change-host-owner */
+  changeHostOwner: ({ host, ...body }: ChangeHostOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host-owner`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party */
   changeInterestedParty: ({ interestedParty, ...body }: ChangeInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/change-interested-party`, body }),
   /** POST /api/interested-parties/{interestedParty}/change-interested-party-owner */
@@ -9684,6 +10442,8 @@ export const requests = {
   changeObjective: ({ objective, ...body }: ChangeObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective`, body }),
   /** POST /api/objectives/{objective}/change-objective-owner */
   changeObjectiveOwner: ({ objective, ...body }: ChangeObjectiveOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective-owner`, body }),
+  /** POST /api/operating-systems/{operatingSystem}/change-operating-system */
+  changeOperatingSystem: ({ operatingSystem, ...body }: ChangeOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/change-operating-system`, body }),
   /** POST /api/policies/{policy}/change-policy */
   changePolicy: ({ policy, ...body }: ChangePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/change-policy`, body }),
   /** POST /api/policies/{policy}/change-policy-owner */
@@ -9746,6 +10506,8 @@ export const requests = {
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
   /** POST /api/data-categories */
   defineDataCategory: (body: DefineDataCategoryInput): ChangeRequest<Created<DataCategoryId>> => ({ method: 'POST', path: `/api/data-categories`, body }),
+  /** POST /api/operating-systems */
+  defineOperatingSystem: (body: DefineOperatingSystemInput): ChangeRequest<Created<OperatingSystemId>> => ({ method: 'POST', path: `/api/operating-systems`, body }),
   /** POST /api/business-processes */
   defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
   /** POST /api/site-categories */
@@ -9796,6 +10558,10 @@ export const requests = {
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
+  /** GET /api/hosts/{host} */
+  hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
+  /** GET /api/hosts */
+  hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
   /** GET /api/interested-parties */
   interestedParties: (query: InterestedPartiesQuery = {}): ReadRequest => ({ path: `/api/interested-parties`, query }),
   /** GET /api/interested-parties/{interestedParty} */
@@ -9814,6 +10580,8 @@ export const requests = {
   managementRoles: (query: ManagementRolesQuery = {}): ReadRequest => ({ path: `/api/management-roles`, query }),
   /** POST /api/objectives/{objective}/miss-objective */
   missObjective: ({ objective, ...body }: MissObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/miss-objective`, body }),
+  /** POST /api/hosts/{host}/move-host */
+  moveHost: ({ host, ...body }: MoveHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/move-host`, body }),
   /** POST /api/business-processes/{businessProcess}/move-process */
   moveProcess: ({ businessProcess, ...body }: MoveProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/move-process`, body }),
   /** GET /api/needs/{need} */
@@ -9826,6 +10594,10 @@ export const requests = {
   objectives: (query: ObjectivesQuery = {}): ReadRequest => ({ path: `/api/objectives`, query }),
   /** POST /api/sites */
   openSite: (body: OpenSiteInput): ChangeRequest<Created<SiteId>> => ({ method: 'POST', path: `/api/sites`, body }),
+  /** GET /api/operating-systems/{operatingSystem} */
+  operatingSystemDetails: ({ operatingSystem }: { readonly operatingSystem: OperatingSystemId }): ReadRequest => ({ path: `/api/operating-systems/${enc(operatingSystem)}`, subject: operatingSystem, stream: "OperatingSystem" }),
+  /** GET /api/operating-systems */
+  operatingSystems: (query: OperatingSystemsQuery = {}): ReadRequest => ({ path: `/api/operating-systems`, query }),
   /** GET /api/organisation */
   organisationDetails: (): ReadRequest => ({ path: `/api/organisation` }),
   /** POST /api/management-reviews */
@@ -9866,10 +10638,14 @@ export const requests = {
   renameDataStore: ({ dataStore, ...body }: RenameDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/rename-data-store`, body }),
   /** POST /api/devices/{device}/rename-device */
   renameDevice: ({ device, ...body }: RenameDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/rename-device`, body }),
+  /** POST /api/hosts/{host}/rename-host */
+  renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/interfaces/{interface}/rename-interface */
   renameInterface: ({ interface: interface_, ...body }: RenameInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/rename-interface`, body }),
+  /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
+  renameOperatingSystem: ({ operatingSystem, ...body }: RenameOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/rename-operating-system`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/regimes/{regime}/rename-regime */
@@ -9908,10 +10684,14 @@ export const requests = {
   retireDataStore: ({ dataStore, ...body }: RetireDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/retire-data-store`, body }),
   /** POST /api/devices/{device}/retire-device */
   retireDevice: ({ device, ...body }: RetireDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/retire-device`, body }),
+  /** POST /api/hosts/{host}/retire-host */
+  retireHost: ({ host, ...body }: RetireHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/retire-host`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
   /** POST /api/interfaces/{interface}/retire-interface */
   retireInterface: ({ interface: interface_, ...body }: RetireInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/retire-interface`, body }),
+  /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
+  retireOperatingSystem: ({ operatingSystem, ...body }: RetireOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/retire-operating-system`, body }),
   /** POST /api/policies/{policy}/retire-policy */
   retirePolicy: ({ policy, ...body }: RetirePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/retire-policy`, body }),
   /** POST /api/business-processes/{businessProcess}/retire-process */
@@ -10043,6 +10823,14 @@ export const rules = {
     "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addHost: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "provider": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "region": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addInterestedParty: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -10102,6 +10890,12 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  assignApplicationHosts: {
+    "hosts": [{"rule":"Required","code":"Required"}],
+  },
+  assignDataStoreHosts: {
+    "hosts": [{"rule":"Required","code":"Required"}],
+  },
   changeApplication: {
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
@@ -10150,6 +10944,12 @@ export const rules = {
   changeDeviceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeHost: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeHostOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeInterestedParty: {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -10183,6 +10983,9 @@ export const rules = {
   },
   changeObjectiveOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeOperatingSystem: {
+    "family": [{"rule":"Required","code":"Required"}],
   },
   changePolicy: {
     "approver": [{"rule":"Required","code":"Required"}],
@@ -10289,6 +11092,10 @@ export const rules = {
   defineDataCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  defineOperatingSystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "family": [{"rule":"Required","code":"Required"}],
   },
   defineProcess: {
     "area": [{"rule":"Required","code":"Required"}],
@@ -10398,6 +11205,10 @@ export const rules = {
   missObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  moveHost: {
+    "provider": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "region": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   moveProcess: {
     "area": [{"rule":"Required","code":"Required"}],
   },
@@ -10486,11 +11297,17 @@ export const rules = {
   renameDevice: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameHost: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+  },
   renameInterestedParty: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameInterface: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameOperatingSystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameProcess: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -10577,6 +11394,7 @@ export const errors = {
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.CloudNeedsProvider", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -10588,6 +11406,8 @@ export const errors = {
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
   applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
+  assignApplicationHosts: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignDataStoreHosts: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
   businessDomainDetails: ["Auth.Forbidden", "BusinessDomain.NotFound"],
@@ -10606,6 +11426,8 @@ export const errors = {
   changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDeviceOwner: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict"],
+  changeHostOwner: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NotFound", "Stream.VersionConflict"],
@@ -10613,6 +11435,7 @@ export const errors = {
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  changeOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
   changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverRetired", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   changePolicyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyOwnerDisbanded", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -10644,6 +11467,7 @@ export const errors = {
   dataStores: ["Auth.Forbidden", "Projection.Building"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
   defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
@@ -10669,6 +11493,8 @@ export const errors = {
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  hostDetails: ["Auth.Forbidden", "Host.NotFound"],
+  hosts: ["Auth.Forbidden", "Projection.Building"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
@@ -10678,12 +11504,15 @@ export const errors = {
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
   missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.CloudNeedsProvider", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   needDetails: ["Auth.Forbidden", "Need.NotFound"],
   needs: ["Auth.Forbidden", "Projection.Building"],
   objectiveDetails: ["Auth.Forbidden", "Objective.NotFound"],
   objectives: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.OwnerDisbanded", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
+  operatingSystemDetails: ["Auth.Forbidden", "OperatingSystem.NotFound"],
+  operatingSystems: ["Auth.Forbidden", "Projection.Building"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
   planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   policies: ["Auth.Forbidden", "Projection.Building"],
@@ -10704,8 +11533,10 @@ export const errors = {
   renameDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
+  renameOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
@@ -10725,8 +11556,10 @@ export const errors = {
   retireDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "DataCategoryState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
+  retireOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "OperatingSystemState.NotAllowed", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
@@ -10793,6 +11626,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices */
       addDevice: (input: AddDeviceInput, options?: ChangeOptions): Promise<Result<Created<DeviceId>, AddDeviceCode>> =>
         client.change<Created<DeviceId>>(requests.addDevice(input), options) as Promise<Result<Created<DeviceId>, AddDeviceCode>>,
+      /** POST /api/hosts */
+      addHost: (input: AddHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, AddHostCode>> =>
+        client.change<Created<HostId>>(requests.addHost(input), options) as Promise<Result<Created<HostId>, AddHostCode>>,
       /** POST /api/interested-parties */
       addInterestedParty: (input: AddInterestedPartyInput, options?: ChangeOptions): Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>> =>
         client.change<Created<InterestedPartyId>>(requests.addInterestedParty(input), options) as Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>>,
@@ -10820,6 +11656,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/approve-policy */
       approvePolicy: (input: ApprovePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ApprovePolicyCode>> =>
         client.change(requests.approvePolicy(input), options) as Promise<Result<undefined, ApprovePolicyCode>>,
+      /** POST /api/applications/{application}/assign-application-hosts */
+      assignApplicationHosts: (input: AssignApplicationHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationHostsCode>> =>
+        client.change(requests.assignApplicationHosts(input), options) as Promise<Result<undefined, AssignApplicationHostsCode>>,
+      /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
+      assignDataStoreHosts: (input: AssignDataStoreHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDataStoreHostsCode>> =>
+        client.change(requests.assignDataStoreHosts(input), options) as Promise<Result<undefined, AssignDataStoreHostsCode>>,
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
@@ -10856,6 +11698,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/change-device-owner */
       changeDeviceOwner: (input: ChangeDeviceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceOwnerCode>> =>
         client.change(requests.changeDeviceOwner(input), options) as Promise<Result<undefined, ChangeDeviceOwnerCode>>,
+      /** POST /api/hosts/{host}/change-host */
+      changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
+        client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
+      /** POST /api/hosts/{host}/change-host-owner */
+      changeHostOwner: (input: ChangeHostOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostOwnerCode>> =>
+        client.change(requests.changeHostOwner(input), options) as Promise<Result<undefined, ChangeHostOwnerCode>>,
       /** POST /api/interested-parties/{interestedParty}/change-interested-party */
       changeInterestedParty: (input: ChangeInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterestedPartyCode>> =>
         client.change(requests.changeInterestedParty(input), options) as Promise<Result<undefined, ChangeInterestedPartyCode>>,
@@ -10877,6 +11725,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/change-objective-owner */
       changeObjectiveOwner: (input: ChangeObjectiveOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeObjectiveOwnerCode>> =>
         client.change(requests.changeObjectiveOwner(input), options) as Promise<Result<undefined, ChangeObjectiveOwnerCode>>,
+      /** POST /api/operating-systems/{operatingSystem}/change-operating-system */
+      changeOperatingSystem: (input: ChangeOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, ChangeOperatingSystemCode>> =>
+        client.change(requests.changeOperatingSystem(input), options) as Promise<Result<undefined, ChangeOperatingSystemCode>>,
       /** POST /api/policies/{policy}/change-policy */
       changePolicy: (input: ChangePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ChangePolicyCode>> =>
         client.change(requests.changePolicy(input), options) as Promise<Result<undefined, ChangePolicyCode>>,
@@ -10946,6 +11797,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-categories */
       defineDataCategory: (input: DefineDataCategoryInput, options?: ChangeOptions): Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>> =>
         client.change<Created<DataCategoryId>>(requests.defineDataCategory(input), options) as Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>>,
+      /** POST /api/operating-systems */
+      defineOperatingSystem: (input: DefineOperatingSystemInput, options?: ChangeOptions): Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>> =>
+        client.change<Created<OperatingSystemId>>(requests.defineOperatingSystem(input), options) as Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>>,
       /** POST /api/business-processes */
       defineProcess: (input: DefineProcessInput, options?: ChangeOptions): Promise<Result<Created<BusinessProcessId>, DefineProcessCode>> =>
         client.change<Created<BusinessProcessId>>(requests.defineProcess(input), options) as Promise<Result<Created<BusinessProcessId>, DefineProcessCode>>,
@@ -11018,6 +11872,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/miss-objective */
       missObjective: (input: MissObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, MissObjectiveCode>> =>
         client.change(requests.missObjective(input), options) as Promise<Result<undefined, MissObjectiveCode>>,
+      /** POST /api/hosts/{host}/move-host */
+      moveHost: (input: MoveHostInput, options?: ChangeOptions): Promise<Result<undefined, MoveHostCode>> =>
+        client.change(requests.moveHost(input), options) as Promise<Result<undefined, MoveHostCode>>,
       /** POST /api/business-processes/{businessProcess}/move-process */
       moveProcess: (input: MoveProcessInput, options?: ChangeOptions): Promise<Result<undefined, MoveProcessCode>> =>
         client.change(requests.moveProcess(input), options) as Promise<Result<undefined, MoveProcessCode>>,
@@ -11069,12 +11926,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/rename-device */
       renameDevice: (input: RenameDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameDeviceCode>> =>
         client.change(requests.renameDevice(input), options) as Promise<Result<undefined, RenameDeviceCode>>,
+      /** POST /api/hosts/{host}/rename-host */
+      renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
+        client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
       /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
       renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
         client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
       /** POST /api/interfaces/{interface}/rename-interface */
       renameInterface: (input: RenameInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterfaceCode>> =>
         client.change(requests.renameInterface(input), options) as Promise<Result<undefined, RenameInterfaceCode>>,
+      /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
+      renameOperatingSystem: (input: RenameOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameOperatingSystemCode>> =>
+        client.change(requests.renameOperatingSystem(input), options) as Promise<Result<undefined, RenameOperatingSystemCode>>,
       /** POST /api/business-processes/{businessProcess}/rename-process */
       renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
         client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
@@ -11126,12 +11989,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/retire-device */
       retireDevice: (input: RetireDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RetireDeviceCode>> =>
         client.change(requests.retireDevice(input), options) as Promise<Result<undefined, RetireDeviceCode>>,
+      /** POST /api/hosts/{host}/retire-host */
+      retireHost: (input: RetireHostInput, options?: ChangeOptions): Promise<Result<undefined, RetireHostCode>> =>
+        client.change(requests.retireHost(input), options) as Promise<Result<undefined, RetireHostCode>>,
       /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
       retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
         client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
       /** POST /api/interfaces/{interface}/retire-interface */
       retireInterface: (input: RetireInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterfaceCode>> =>
         client.change(requests.retireInterface(input), options) as Promise<Result<undefined, RetireInterfaceCode>>,
+      /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
+      retireOperatingSystem: (input: RetireOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireOperatingSystemCode>> =>
+        client.change(requests.retireOperatingSystem(input), options) as Promise<Result<undefined, RetireOperatingSystemCode>>,
       /** POST /api/policies/{policy}/retire-policy */
       retirePolicy: (input: RetirePolicyInput, options?: ChangeOptions): Promise<Result<undefined, RetirePolicyCode>> =>
         client.change(requests.retirePolicy(input), options) as Promise<Result<undefined, RetirePolicyCode>>,
@@ -11287,6 +12156,16 @@ export function tarol(client: TarolClient) {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow>, DevicesCode>>;
       },
+      /** GET /api/hosts/{host} */
+      hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {
+        const r = requests.hostDetails(p);
+        return client.read<HostDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HostDetails, HostDetailsCode>>;
+      },
+      /** GET /api/hosts */
+      hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow>, HostsCode>> => {
+        const r = requests.hosts(query);
+        return client.read<Page<HostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostsRow>, HostsCode>>;
+      },
       /** GET /api/interested-parties */
       interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
         const r = requests.interestedParties(query);
@@ -11346,6 +12225,16 @@ export function tarol(client: TarolClient) {
       objectives: (query?: ObjectivesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ObjectivesRow>, ObjectivesCode>> => {
         const r = requests.objectives(query);
         return client.read<Page<ObjectivesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ObjectivesRow>, ObjectivesCode>>;
+      },
+      /** GET /api/operating-systems/{operatingSystem} */
+      operatingSystemDetails: (p: { readonly operatingSystem: OperatingSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<OperatingSystemDetails, OperatingSystemDetailsCode>> => {
+        const r = requests.operatingSystemDetails(p);
+        return client.read<OperatingSystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<OperatingSystemDetails, OperatingSystemDetailsCode>>;
+      },
+      /** GET /api/operating-systems */
+      operatingSystems: (query?: OperatingSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<OperatingSystemsRow>, OperatingSystemsCode>> => {
+        const r = requests.operatingSystems(query);
+        return client.read<Page<OperatingSystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<OperatingSystemsRow>, OperatingSystemsCode>>;
       },
       /** GET /api/organisation */
       organisationDetails: (options: Omit<ReadOptions, 'query'> = {}): Promise<Result<OrganisationDetails, OrganisationDetailsCode>> => {
