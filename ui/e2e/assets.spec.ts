@@ -25,7 +25,9 @@ test('a site is divided into spaces, and a space into further spaces', async ({ 
     await expect(inside).toContainText('High-value cage');
 });
 
-test('a space earns the protection needs of the processes that need it, and of the spaces inside it', async ({ page }) => {
+test('a space earns the protection needs of the processes that need it, and of the spaces inside it', async ({
+    page,
+}) => {
     await page.goto('/#/protection-needs');
     const spaces = page.locator('section', { has: page.getByRole('heading', { name: 'Spaces', level: 2 }) });
     const line = (name: string) =>
