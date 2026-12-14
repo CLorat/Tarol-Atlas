@@ -1887,7 +1887,7 @@
       ]
     },
     "Atlas/technical_system.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -1912,6 +1912,11 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "TechnicalSystem?",
           "pii": false
         }
       ]
@@ -3057,11 +3062,16 @@
       ]
     },
     "Atlas/TechnicalSystems": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "TechnicalSystem?",
           "pii": false
         },
         {

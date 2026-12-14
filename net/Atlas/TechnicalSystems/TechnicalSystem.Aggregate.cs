@@ -4,7 +4,9 @@ namespace Atlas;
 /// <summary>
 /// A technical system the business works with (D-21, plan step 7): the transport management system, the cold store
 /// refrigeration, the cold-chain trailer system. Its type says what kind it is (IT system, refrigeration, …), configured as
-/// data. What it consists of (applications, IoT devices, compressors, …) comes later. It is an asset like a space: a team
+/// data. A large system consists of parts that are technical systems themselves (D-26), to any depth: the cold store
+/// refrigeration of its compressor sets and its controller, the TMS of the driver app. A part names its whole when it is
+/// added, so no system ends up inside itself, and a whole earns what its parts' needs require. It is an asset like a space: a team
 /// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
 /// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
@@ -18,6 +20,7 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     public Option<Vendor> Vendor { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Option<Id<TechnicalSystem>> Parent { get; private set; }
     public TechnicalSystemState State { get; private set; }
 
     public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Team team, SystemType systemType, DateTimeOffset now)
@@ -25,7 +28,17 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
-        technicalSystem.Raise(new Added(name, type, vendor, owner, description));
+        technicalSystem.Raise(new Added(name, type, vendor, owner, description, default));
+        return technicalSystem;
+    }
+
+    /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
+    public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystemAggregate, Team team, DateTimeOffset now)
+    {
+        if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
+        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
+        technicalSystem.Raise(new Added(name, type, vendor, owner, description, parent));
         return technicalSystem;
     }
 

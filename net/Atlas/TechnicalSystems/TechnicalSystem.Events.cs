@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class TechnicalSystem
 {
-    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Vendor> Vendor, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("technical_system.added", 2)]
+    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Vendor> Vendor, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -11,6 +12,7 @@ public partial class TechnicalSystem
         Vendor = e.Vendor;
         Owner = e.Owner;
         Description = e.Description;
+        Parent = e.Parent;
         State = TechnicalSystemState.InUse;
     }
 

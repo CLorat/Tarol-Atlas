@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// D-20, D-21 and D-22 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 11 technical systems and 25 system needs; requirements on spaces, systems and their types. The tests run in order on one server.
+// D-20 … D-22 and D-26 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs; requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
+// A system's row also links the system it is part of (D-26), so find it by its first cell.
+const systemRow = (page: Page, name: string) =>
+    rows(page).filter({ has: page.locator('td').first().getByRole('link', { name, exact: true }) });
 const open = (page: Page, name: string) =>
     page
         .locator('a[href^="#/spaces/"]', { hasText: new RegExp(`^${name}$`) })
@@ -54,7 +57,7 @@ test('a technical system earns the highest needs of the processes that need it',
     // high, Dangerous goods transport's integrity Very high
     await expect(tms.locator('td')).toHaveText(['TMS', 'IT system', 'High', 'Very high', 'Very high', /Line haul/]);
     await page.goto('/#/technical-systems');
-    await expect(row(page, 'TMS')).toContainText('4');
+    await expect(systemRow(page, 'TMS')).toContainText('4');
 });
 
 test('a technical system a process needs is not retired', async ({ page }) => {
@@ -119,7 +122,7 @@ test('the refrigeration earns its protection from the cold chain, and systems ar
     await expect(line('Cold-chain trailer system')).toContainText('Temperature-controlled transport');
     await page.goto('/#/system-types');
     await expect(rows(page)).toHaveCount(5);
-    await expect(row(page, 'IT system')).toContainText('6');
+    await expect(row(page, 'IT system')).toContainText('8');
 });
 
 test('a requirement applies to technical systems, spaces and their types (D-22)', async ({ page }) => {
@@ -132,7 +135,10 @@ test('a requirement applies to technical systems, spaces and their types (D-22)'
     );
     // a system carries its own
     await page.goto('/#/technical-systems');
-    await page.getByRole('link', { name: 'Cold store refrigeration', exact: true }).click();
+    await systemRow(page, 'Cold store refrigeration')
+        .getByRole('link', { name: 'Cold store refrigeration', exact: true })
+        .first()
+        .click();
     await expect(page.getByRole('heading', { name: 'Cold store refrigeration', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Requirements' })).toContainText(
         'Qualify and temperature-map storage areas and their equipment',
@@ -148,4 +154,36 @@ test('a requirement applies to technical systems, spaces and their types (D-22)'
     await expect(page.getByRole('region', { name: 'Requirements for every space of this type' })).toContainText(
         'Qualify and temperature-map storage areas and their equipment',
     );
+});
+
+// D-26: a large technical system consists of parts, and earns what its parts' needs require
+test('a large technical system consists of parts and earns their needs', async ({ page }) => {
+    await page.goto('/#/technical-systems');
+    await expect(systemRow(page, 'Compressor set 1')).toContainText('Cold store refrigeration');
+    await systemRow(page, 'Cold store refrigeration')
+        .getByRole('link', { name: 'Cold store refrigeration', exact: true })
+        .first()
+        .click();
+    await expect(page.getByRole('heading', { name: 'Cold store refrigeration', level: 1 })).toBeVisible();
+    const parts = page.getByRole('region', { name: 'Consists of' });
+    await expect(parts).toContainText('Compressor set 1');
+    await expect(parts).toContainText('Compressor set 2');
+    await expect(parts).toContainText('Refrigeration controller');
+    // the on-board units carry the ADR documents: dangerous goods transport needs their integrity very high, and so the
+    // telematics they are part of earns it
+    await page.goto('/#/protection-needs');
+    const systems = page.locator('section', {
+        has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
+    });
+    const telematics = systems
+        .locator('tbody tr')
+        .filter({ has: page.getByRole('link', { name: 'Telematics', exact: true }) });
+    await expect(telematics.locator('td')).toHaveText([
+        'Telematics',
+        'IT system',
+        'High',
+        'Very high',
+        'Very high',
+        /through On-board units/,
+    ]);
 });

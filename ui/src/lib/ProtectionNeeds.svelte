@@ -48,13 +48,15 @@
         x.spaceType === undefined ? x.process : t('protection.asType', { process: x.process, type: x.spaceType });
 </script>
 
-{#snippet from(neededBy: readonly Source[], through: readonly string[])}
+{#snippet from(neededBy: readonly Source[], through: readonly string[], partOf?: string)}
     {#if neededBy.length === 0 && through.length === 0}
-        <span class="muted">{t('protection.nothing')}</span>
+        <span class="muted">
+            {partOf === undefined ? t('protection.nothing') : t('protection.partOf', { whole: partOf })}
+        </span>
     {:else}
         {neededBy.map(source).join(', ')}{#if through.length > 0}
             <span class="muted">
-                {neededBy.length > 0 ? '; ' : ''}{t('protection.through', { spaces: through.join(', ') })}
+                {neededBy.length > 0 ? '; ' : ''}{t('protection.through', { items: through.join(', ') })}
             </span>
         {/if}
     {/if}
@@ -119,7 +121,7 @@
                                 <td>{need(r.confidentiality)}</td>
                                 <td>{need(r.integrity)}</td>
                                 <td>{need(r.availability)}</td>
-                                <td>{@render from(r.neededBy, [])}</td>
+                                <td>{@render from(r.neededBy, r.through, r.partOf)}</td>
                             </tr>
                         {/each}
                     </tbody>

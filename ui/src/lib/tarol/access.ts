@@ -19,6 +19,9 @@ export const access = {
   addSubSpace: {
     editor: "always"
   },
+  addSubsystem: {
+    editor: "always"
+  },
   addTechnicalSystem: {
     editor: "always"
   },

@@ -16,6 +16,9 @@ public static class TechnicalSystemErrors
     /// <summary>That system type is no longer used; choose one in use.</summary>
     public const string SystemTypeRetiredChosen = "TechnicalSystem.SystemTypeRetiredChosen";
 
+    /// <summary>That technical system is no longer used; choose one in use.</summary>
+    public const string WholeRetired = "TechnicalSystem.WholeRetired";
+
     /// <summary>A process still needs the technical system; drop those needs first.</summary>
     public const string StillNeeded = "TechnicalSystem.StillNeeded";
 }

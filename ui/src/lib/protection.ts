@@ -12,7 +12,8 @@ import type {
 // D-23: a process sets what it requires on each need. A need of a space, or of a kind of space, sets the protection level;
 // a need of a technical system sets confidentiality, integrity and availability. A space earns the highest level among the
 // active needs on it, the active needs of its type by an active process at the space's site, and the active spaces inside
-// it; a technical system earns the highest of each of C, I and A among the active needs on it. Computed here because a list
+// it; a technical system earns the highest of each of C, I and A among the active needs on it and its parts in use (D-26),
+// to any depth. Computed here because a list
 // can't roll up the highest value of an enum yet (Tarol-Language 36).
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
@@ -46,6 +47,10 @@ export interface SystemProtection {
     readonly integrity?: ProtectionNeed | undefined;
     readonly availability?: ProtectionNeed | undefined;
     readonly neededBy: readonly Source[];
+    /** Its parts in use that earn a need, by name (D-26). */
+    readonly through: readonly string[];
+    /** The system in use it is part of, by name: a part nothing needs is covered by its whole (D-26). */
+    readonly partOf?: string | undefined;
 }
 
 export interface ProtectionNeeds {
@@ -137,20 +142,54 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         }))
         .sort(byLevelThenName);
 
-    const systems = input.systems
-        .filter((a) => a.state === 'InUse')
-        .map((a): SystemProtection => {
-            const mine = input.systemNeeds.filter((n) => n.state === 'Active' && n.technicalSystem === a.id);
-            return {
-                id: a.id,
-                name: a.name,
-                where: a.typeName ?? '',
-                confidentiality: highest(mine, (n) => n.confidentiality),
-                integrity: highest(mine, (n) => n.integrity),
-                availability: highest(mine, (n) => n.availability),
-                neededBy: mine.map((n) => ({ process: n.processName ?? '' })),
+    // a whole earns what its parts in use earn (D-26), depth first; a part is set when it is added, so there is no cycle,
+    // but a system already on the path is not entered again
+    const inUse = input.systems.filter((a) => a.state === 'InUse');
+    const inUseIds = new Set(inUse.map((a) => a.id));
+    const nameOf = new Map(inUse.map((a) => [a.id, a.name]));
+    const parts = new Map<string, TechnicalSystemsRow[]>();
+    for (const a of inUse)
+        if (a.parent !== null && inUseIds.has(a.parent)) parts.set(a.parent, [...(parts.get(a.parent) ?? []), a]);
+    type Cia = Pick<SystemProtection, 'confidentiality' | 'integrity' | 'availability'>;
+    const needsOf = (id: string) => input.systemNeeds.filter((n) => n.state === 'Active' && n.technicalSystem === id);
+    const cia = new Map<string, Cia>();
+    const earnCia = (id: string, path: ReadonlySet<string>): Cia => {
+        const known = cia.get(id);
+        if (known !== undefined) return known;
+        const mine = needsOf(id);
+        let c: Cia = {
+            confidentiality: highest(mine, (n) => n.confidentiality),
+            integrity: highest(mine, (n) => n.integrity),
+            availability: highest(mine, (n) => n.availability),
+        };
+        for (const part of parts.get(id) ?? []) {
+            if (path.has(part.id)) continue;
+            const p = earnCia(part.id, new Set([...path, part.id]));
+            c = {
+                confidentiality: higher(scale, c.confidentiality, p.confidentiality),
+                integrity: higher(scale, c.integrity, p.integrity),
+                availability: higher(scale, c.availability, p.availability),
             };
-        })
+        }
+        cia.set(id, c);
+        return c;
+    };
+    const earnsAny = (c: Cia) =>
+        c.confidentiality !== undefined || c.integrity !== undefined || c.availability !== undefined;
+
+    const systems = inUse
+        .map((a): SystemProtection => ({
+            id: a.id,
+            name: a.name,
+            where: a.typeName ?? '',
+            ...earnCia(a.id, new Set([a.id])),
+            neededBy: needsOf(a.id).map((n) => ({ process: n.processName ?? '' })),
+            through: (parts.get(a.id) ?? [])
+                .filter((p) => earnsAny(earnCia(p.id, new Set([a.id, p.id]))))
+                .map((p) => p.name)
+                .sort((x, y) => x.localeCompare(y)),
+            partOf: a.parent === null ? undefined : nameOf.get(a.parent),
+        }))
         .sort(byNeedsThenName);
 
     return {
@@ -161,8 +200,22 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
                 .filter((s) => s.protection === undefined)
                 .map((s) => ({ kind: 'space' as const, id: s.id, name: s.name })),
             ...systems
-                .filter((a) => a.neededBy.length === 0)
+                .filter((a) => a.neededBy.length === 0 && a.through.length === 0 && a.partOf === undefined)
                 .map((a) => ({ kind: 'system' as const, id: a.id, name: a.name })),
         ],
     };
+}
+
+/**
+ * Parts in use whose whole is no longer used (D-26): retiring a system can't also ask about its parts yet (a command asks
+ * one list, Tarol-Language 40), so they are a to-do: retire the part, or keep it as a system of its own by adding it anew.
+ */
+export function partsOfRetiredSystems(
+    systems: readonly TechnicalSystemsRow[],
+): readonly { readonly id: string; readonly name: string; readonly whole: string }[] {
+    const retired = new Map(systems.filter((a) => a.state === 'Retired').map((a) => [a.id, a.name]));
+    return systems
+        .filter((a) => a.state === 'InUse' && a.parent !== null && retired.has(a.parent))
+        .map((a) => ({ id: a.id, name: a.name, whole: retired.get(a.parent ?? '') ?? '' }))
+        .sort((x, y) => x.name.localeCompare(y.name));
 }

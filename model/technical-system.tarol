@@ -75,7 +75,9 @@ list SystemTypes of SystemType version 1 {
 
 /// A technical system the business works with (D-21, plan step 7): the transport management system, the cold store
 /// refrigeration, the cold-chain trailer system. Its type says what kind it is (IT system, refrigeration, …), configured as
-/// data. What it consists of (applications, IoT devices, compressors, …) comes later. It is an asset like a space: a team
+/// data. A large system consists of parts that are technical systems themselves (D-26), to any depth: the cold store
+/// refrigeration of its compressor sets and its controller, the TMS of the driver app. A part names its whole when it is
+/// added, so no system ends up inside itself, and a whole earns what its parts' needs require. It is an asset like a space: a team
 /// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
 /// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
@@ -85,6 +87,7 @@ aggregate TechnicalSystem {
   vendor: Vendor?
   owner: Team
   description: Description?
+  parent: TechnicalSystem? en "Part of" de "Teil von"
 
   searchable title name
 
@@ -94,12 +97,14 @@ aggregate TechnicalSystem {
 
   unique name ignoring case raises SystemNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     name: SystemName
     type: SystemType
     vendor: Vendor?
     owner: Team
     description: Description?
+    parent: TechnicalSystem?
+    upcast from 1 { parent <- null }
     -> InUse
   }
   event Renamed en "Renamed" de "Umbenannt" { name: SystemName }
@@ -112,6 +117,7 @@ aggregate TechnicalSystem {
   error SystemRetired conflict en "The technical system is no longer used; it can't be changed." de "Die technische Anlage wird nicht mehr verwendet und kann nicht mehr geändert werden."
   error SystemOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
   error SystemTypeRetiredChosen conflict en "That system type is no longer used; choose one in use." de "Dieser Anlagentyp wird nicht mehr verwendet; bitte einen verwendeten wählen."
+  error WholeRetired conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
   error StillNeeded conflict en "A process still needs the technical system; drop those needs first." de "Ein Prozess benötigt die technische Anlage noch; bitte diese Bedarfe zuerst entfallen lassen."
 }
 
@@ -126,6 +132,24 @@ command AddTechnicalSystem creates TechnicalSystem {
   reads SystemType at input.type
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   guard activeType: SystemType.state == SystemType.Active raises SystemTypeRetiredChosen
+  emits Added from input { parent <- null }
+}
+
+/// A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.
+command AddSubsystem creates TechnicalSystem {
+  label en "Add a part" de "Teil anlegen"
+  // AddTechnicalSystem already maps POST /api/technical-systems (Tarol-Language 34)
+  route POST "/api/technical-systems/parts"
+  parent: TechnicalSystem en "Part of" de "Teil von"
+  name: SystemName
+  type: SystemType
+  vendor: Vendor?
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.parent
+  reads Team at input.owner
+  guard wholeInUse: TechnicalSystem.state == TechnicalSystem.InUse raises WholeRetired
+  guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   emits Added from input
 }
 
@@ -165,15 +189,17 @@ command RetireTechnicalSystem on TechnicalSystem {
 view TechnicalSystemDetails of TechnicalSystem {
   shows all
   title name
+  related TechnicalSystems by parent en "Consists of" de "Besteht aus"
   related SystemNeeds by technicalSystem en "Needed by" de "Benötigt von"
   related Requirements by systems en "Requirements" de "Anforderungen"
 }
 
-/// Every technical system with its type, vendor, its owner and the number of processes that need it.
-list TechnicalSystems of TechnicalSystem version 1 {
-  columns name sort default, type, type.name, vendor, owner, owner.name, state,
+/// Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.
+list TechnicalSystems of TechnicalSystem version 2 {
+  // parent.name is refused for a list of its own aggregate (Tarol-Language 35)
+  columns name sort default, parent, type, type.name, vendor, owner, owner.name, state,
     count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von"
-  filter type, owner, state
+  filter parent, type, owner, state
   picker
 }
 

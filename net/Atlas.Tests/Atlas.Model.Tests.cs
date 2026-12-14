@@ -1455,4 +1455,77 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new RetireBusinessDomain(road), Actor.User("ada"));
         Assert.Equal(BusinessDomainState.Retired, test.Load(road).State);
     }
+
+    [Fact]
+    public async Task APartIsPartOfItsWhole()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var technicalSystem = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<TechnicalSystem.Added>());
+        Assert.Equal(plant, added4.Parent);
+        Assert.Equal("Compressor set 1", added4.Name.Value);
+        Assert.Equal(cooling, added4.Type);
+        Assert.Equal(facility, added4.Owner);
+    }
+
+    [Fact]
+    public async Task APartHasPartsOfItsOwn()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
+        var set1 = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSubsystem(set1, facility, new SystemName("Condenser 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var technicalSystem = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
+        var added5 = Assert.Single(outcome5.Events.OfType<TechnicalSystem.Added>());
+        Assert.Equal(set1, added5.Parent);
+        Assert.Equal("Condenser 1", added5.Name.Value);
+        Assert.Equal(cooling, added5.Type);
+        Assert.Equal(facility, added5.Owner);
+    }
+
+    [Fact]
+    public async Task APartOfARetiredSystemIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Old refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireTechnicalSystem(plant), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome4.Result}");
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error WholeRetired");
+        Assert.Equal(TechnicalSystemErrors.WholeRetired, Assert.IsType<Error>(violation5).Code);
+    }
 }

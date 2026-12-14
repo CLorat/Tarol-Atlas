@@ -557,3 +557,30 @@ test ADomainWhoseSubdomainsAreRetiredGoes {
   when RetireBusinessDomain on road by ada
   then state Retired
 }
+
+// D-26: a large technical system consists of parts, technical systems themselves, to any depth
+test APartIsPartOfItsWhole {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  when AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada
+  then emits Added { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility }
+}
+
+test APartHasPartsOfItsOwn {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
+  when AddSubsystem { parent <- set1  name <- "Condenser 1"  type <- cooling  owner <- facility } by ada
+  then emits Added { parent <- set1  name <- "Condenser 1"  type <- cooling  owner <- facility }
+}
+
+test APartOfARetiredSystemIsRefused {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Old refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given RetireTechnicalSystem on plant by ada
+  when AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada
+  then error WholeRetired
+}

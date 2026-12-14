@@ -2,10 +2,10 @@
   "generator": "tarol",
   "files": {
     "Atlas.Findings.cs": "1e652867fe681895ee8bf1e4ed744f73c38ae8014d3729396458072147fa5c88",
-    "Atlas.Json.cs": "7f03a2405739049b51a8fbf1c3869aba61cba62c84d988c6dc4f988cb364bc94",
+    "Atlas.Json.cs": "7b32550a78bd9732242fa684e219dead7b98afa89675f70625393b471533b05b",
     "Atlas.Module.cs": "08b602d654a7e623bee9f8d31588f4e099b080e0e7198dee7b49110ae4c83e0d",
     "Atlas.Search.cs": "d5c596cda305227b29ba826d3bd53a323f7cf64102e5f2913cde16f7a6a7a484",
-    "Atlas.Security.cs": "4d796aa89d7d185e03672b4d1bde6ef2307f7b6e426d7a6eabbc76b062e234d1",
+    "Atlas.Security.cs": "c037f68e1084a0992112b3ea88c392f80be2a8ecf6eedcddd1768cac04b066b8",
     "Atlas.Usings.cs": "b900f4ca72c907ae5211007e34bbb00834983a10ded06686b45caea9093efd63",
     "BusinessAreas/BusinessArea.Aggregate.cs": "be763ee598032028b1a1e9cc47d4327f9ae542e2680a576a336d900ffd14f16f",
     "BusinessAreas/BusinessArea.Errors.cs": "170f0677e06de086d6bff976fa544d1bc4ebc41c60c634e793dcd3bec3c90db1",
@@ -321,16 +321,18 @@
     "Teams/TeamDetails.View.cs": "73dc0fb118736bc0f374cf43de50f490fbe067023fc2ea3e30f139f105692a68",
     "Teams/TeamState.Lifecycle.cs": "5b2ac9b29c6e098e6b7c3f113b25c50c213cfe4e21890603c0dcda0966b05f48",
     "Teams/TeamsRow.Projection.cs": "6b3a597dc58da0aace87bdd9b0fdf0a665f0f5a32ac29368ad98ad9ccf036649",
+    "TechnicalSystems/AddSubsystem.Change.cs": "47146997f8ef8600ad5c983056665a8bffefb7458a15530541e7c4550d87e94e",
     "TechnicalSystems/AddTechnicalSystem.Change.cs": "7d5d2b5b4f9749dfa898650dc5a6303aeb2a74c1a540c16a003fc491f83c838e",
     "TechnicalSystems/ChangeTechnicalSystem.Change.cs": "5f95bff1ffc9e9762046f29b9797bb8a8f20c3fbf513ec1c2ac92528bb67ad4a",
     "TechnicalSystems/ChangeTechnicalSystemOwner.Change.cs": "83b89b5aec59b2bad38c912640c96a0d886fd4515a929cd7452b92d7b2f6fe1a",
     "TechnicalSystems/RenameTechnicalSystem.Change.cs": "5b739a903f3ac21ae0c0f7fdd8e5a5a4b268f5154b454171d02c094b0f5e1d59",
     "TechnicalSystems/RetireTechnicalSystem.Change.cs": "1111738a6fedf3635f2eae36a132c22c6c3f2a8f312e5a08eb0d1ac2eb92cf51",
-    "TechnicalSystems/TechnicalSystem.Aggregate.cs": "3b740fc77c350151c81411111f122f6aa94172fd75b55bce3be3e38d6d04462b",
-    "TechnicalSystems/TechnicalSystem.Errors.cs": "7a681db5371d0b06d6d11b95938db25c1b118130fdbcc833e501131fcedbe859",
-    "TechnicalSystems/TechnicalSystem.Events.cs": "a4e0f94649528e6398fd25519407ad29eeaaef5cd6c51fe934c51f7d25f70bfd",
-    "TechnicalSystems/TechnicalSystemDetails.View.cs": "de93610ef4f8d49e4357d5ec39770d6599592212729f659988b272c8506cfaac",
+    "TechnicalSystems/TechnicalSystem.Aggregate.cs": "0f77b16755127d1b88d229ccce298aed7e4a5dc89b49f8e3cf734e8430e339ec",
+    "TechnicalSystems/TechnicalSystem.Errors.cs": "6ee63696b4c8466f51b2d6f19c0367f2a51583d6a4a6793c3a06417439693fcf",
+    "TechnicalSystems/TechnicalSystem.Events.cs": "ce12d1cc08afdc2218e59610355b29b37e48424251bae9bcc14ce399add263bd",
+    "TechnicalSystems/TechnicalSystem.Upcasters.cs": "6de400b2deb7ceb204512c307dbc39b447f1c7738591fd1def938dfc1790a9b5",
+    "TechnicalSystems/TechnicalSystemDetails.View.cs": "a9b2ad17a5b345c939f575648e957a014bb91c947695f9eed3256e50737bde05",
     "TechnicalSystems/TechnicalSystemState.Lifecycle.cs": "4f03ea85c98ebd242a9b5a9717181257fd0b6193c891ed76c06d10c581b49e2c",
-    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "8bc5d0a21f5257970f493074e5f2b117cf8e61e45d8f36fa5a420d2adf5a7071"
+    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "154a716c15909a592b185ccdeedf2a93bcd1ef34f1c0ba6e0960e7a8e7486930"
   }
 }

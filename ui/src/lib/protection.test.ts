@@ -9,7 +9,7 @@ import type {
     SystemNeedsRow,
     TechnicalSystemsRow,
 } from './api';
-import { protectionNeeds, type ProtectionInput } from './protection';
+import { partsOfRetiredSystems, protectionNeeds, type ProtectionInput } from './protection';
 
 const space = (
     name: string,
@@ -80,13 +80,18 @@ const typeNeed = (
     processName: process,
     spaceTypeName: spaceType,
 });
-const system = (name: string): TechnicalSystemsRow => ({
+const system = (
+    name: string,
+    parent: string | null = null,
+    state: TechnicalSystemsRow['state'] = 'InUse',
+): TechnicalSystemsRow => ({
     id: name,
     name,
+    parent,
     type: 'IT system',
     vendor: null,
     owner: 'IT',
-    state: 'InUse',
+    state,
     systemTypesSystemsWhere: true,
     typeName: 'IT system',
 });
@@ -198,5 +203,49 @@ describe('protection needs', () => {
             availability: 'VeryHigh',
         });
         expect(unneeded).toEqual([{ kind: 'system', id: 'ERP', name: 'ERP' }]);
+    });
+
+    it('gives a whole the highest of each its parts in use earn, to any depth (D-26)', () => {
+        const { systems, unneeded } = protectionNeeds(
+            input({
+                systems: [
+                    system('Refrigeration'),
+                    system('Compressor set 1', 'Refrigeration'),
+                    system('Condenser 1', 'Compressor set 1'),
+                    system('Old controller', 'Refrigeration', 'Retired'),
+                    system('Spare valve', 'Refrigeration'),
+                    system('Spare pump'),
+                ],
+                systemNeeds: [
+                    systemNeed('Cold chain', 'Condenser 1', ['Normal', 'High', 'VeryHigh']),
+                    systemNeed('Cold chain', 'Compressor set 1', ['High', 'Normal', 'Normal']),
+                    systemNeed('Cold chain', 'Old controller', ['VeryHigh', 'VeryHigh', 'VeryHigh']),
+                ],
+            }),
+        );
+        expect(systems.find((a) => a.name === 'Refrigeration')).toMatchObject({
+            confidentiality: 'High',
+            integrity: 'High',
+            availability: 'VeryHigh',
+            neededBy: [],
+            through: ['Compressor set 1'],
+        });
+        // a part nothing needs is covered by its whole; a system of its own is a to-do
+        expect(systems.find((a) => a.name === 'Spare valve')).toMatchObject({ neededBy: [], partOf: 'Refrigeration' });
+        expect(unneeded).toEqual([{ kind: 'system', id: 'Spare pump', name: 'Spare pump' }]);
+    });
+});
+
+describe('parts of retired systems', () => {
+    it('lists the parts in use whose whole is no longer used (D-26)', () => {
+        expect(
+            partsOfRetiredSystems([
+                system('Old refrigeration', null, 'Retired'),
+                system('Compressor set 1', 'Old refrigeration'),
+                system('Old valve', 'Old refrigeration', 'Retired'),
+                system('TMS'),
+                system('Driver app', 'TMS'),
+            ]),
+        ).toEqual([{ id: 'Compressor set 1', name: 'Compressor set 1', whole: 'Old refrigeration' }]);
     });
 });
