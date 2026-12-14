@@ -1,6 +1,6 @@
 <!--
   @component
-  Protection needs (D-21): every active space and IT system in use with the protection level and the confidentiality,
+  Protection needs (D-21): every active space and technical system in use with the protection level and the confidentiality,
   integrity and availability needs it earns from the processes that need it (a space also from the spaces inside it), and
   which processes those are. Changes happen on the process (Set protection needs) or the needs; this page only shows.
 -->
@@ -8,14 +8,14 @@
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
-    import { requests, type SystemNeedsRow, type ItSystemsRow, type NeedsRow, type SpacesRow } from './api';
+    import { requests, type SystemNeedsRow, type TechnicalSystemsRow, type NeedsRow, type SpacesRow } from './api';
     import { protectionNeeds, type AssetProtection } from './protection';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const systems = query<Page<ItSystemsRow>>(() => requests.itSystems({ limit: 200 }));
+    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const failed = $derived(spaces.violation ?? spaceNeeds.violation ?? systems.violation ?? systemNeeds.violation);
     const ready = $derived(
@@ -58,7 +58,9 @@
                 <tbody>
                     {#each rows as r (r.id)}
                         <tr>
-                            <td><a href="#/{kind === 'systems' ? 'it-systems' : 'spaces'}/{r.id}">{r.name}</a></td>
+                            <td>
+                                <a href="#/{kind === 'systems' ? 'technical-systems' : 'spaces'}/{r.id}">{r.name}</a>
+                            </td>
                             <td>{r.where}</td>
                             <td>{level(r.protection)}</td>
                             <td>{need(r.confidentiality)}</td>

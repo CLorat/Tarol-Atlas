@@ -25,8 +25,6 @@ export type CommunicationId = Id<'Communication'>;
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Issue (a UUID string). */
 export type IssueId = Id<'Issue'>;
-/** The id of a ItSystem (a UUID string). */
-export type ItSystemId = Id<'ItSystem'>;
 /** The id of a ManagementReview (a UUID string). */
 export type ManagementReviewId = Id<'ManagementReview'>;
 /** The id of a ManagementRole (a UUID string). */
@@ -57,8 +55,12 @@ export type SpaceId = Id<'Space'>;
 export type SpaceTypeId = Id<'SpaceType'>;
 /** The id of a SystemNeed (a UUID string). */
 export type SystemNeedId = Id<'SystemNeed'>;
+/** The id of a SystemType (a UUID string). */
+export type SystemTypeId = Id<'SystemType'>;
 /** The id of a Team (a UUID string). */
 export type TeamId = Id<'Team'>;
+/** The id of a TechnicalSystem (a UUID string). */
+export type TechnicalSystemId = Id<'TechnicalSystem'>;
 
 const enc = encodeURIComponent;
 
@@ -80,13 +82,6 @@ export interface AddInterestedParty {
   owner: IdOfTeam;
   name: PartyName;
   kind: PartyKind;
-  description: Description | null;
-}
-
-export interface AddItSystem {
-  owner: IdOfTeam;
-  name: SystemName;
-  vendor: Vendor | null;
   description: Description | null;
 }
 
@@ -117,6 +112,14 @@ export interface AddSubSpace {
   owner: IdOfTeam;
   type: IdOfSpaceType;
   name: SpaceName;
+  description: Description | null;
+}
+
+export interface AddTechnicalSystem {
+  owner: IdOfTeam;
+  type: IdOfSystemType;
+  name: SystemName;
+  vendor: Vendor | null;
   description: Description | null;
 }
 
@@ -302,15 +305,6 @@ export interface ChangeIssueOwner {
   owner: IdOfTeam;
 }
 
-export interface ChangeItSystem {
-  vendor: Vendor | null;
-  description: Description | null;
-}
-
-export interface ChangeItSystemOwner {
-  owner: IdOfTeam;
-}
-
 export interface ChangeNeed {
   importance: NeedImportance;
   note: Description | null;
@@ -432,6 +426,16 @@ export interface ChangeTeam {
   onCallSchedule: Url | null;
 }
 
+export interface ChangeTechnicalSystem {
+  type: IdOfSystemType;
+  vendor: Vendor | null;
+  description: Description | null;
+}
+
+export interface ChangeTechnicalSystemOwner {
+  owner: IdOfTeam;
+}
+
 export type ChatChannel = string;
 
 export interface ClassifyProcess {
@@ -541,6 +545,11 @@ export interface DefineSpaceType {
   description: Description | null;
 }
 
+export interface DefineSystemType {
+  name: SystemTypeName;
+  description: Description | null;
+}
+
 export interface DescribeBusinessDomain {
   description: Description | null;
 }
@@ -565,6 +574,10 @@ export interface DescribeSiteCategory {
 }
 
 export interface DescribeSpaceType {
+  description: Description | null;
+}
+
+export interface DescribeSystemType {
   description: Description | null;
 }
 
@@ -659,8 +672,6 @@ export type IdOfBusinessProcess = BusinessProcessId;
 
 export type IdOfInterestedParty = InterestedPartyId;
 
-export type IdOfItSystem = ItSystemId;
-
 export type IdOfPerson = PersonId;
 
 export type IdOfRegime = RegimeId;
@@ -675,7 +686,11 @@ export type IdOfSpace = SpaceId;
 
 export type IdOfSpaceType = SpaceTypeId;
 
+export type IdOfSystemType = SystemTypeId;
+
 export type IdOfTeam = TeamId;
+
+export type IdOfTechnicalSystem = TechnicalSystemId;
 
 export interface InterestedPartiesRow {
   id: string;
@@ -731,27 +746,6 @@ export interface IssuesRow {
   reviewOn: string | null;
   state: IssueState;
   ownerName?: string;
-}
-
-export interface ItSystemDetails {
-  id: string;
-  name: SystemName;
-  vendor: Vendor | null;
-  owner: IdOfTeam;
-  description: Description | null;
-  state: ItSystemState;
-}
-
-export type ItSystemState = "InUse" | "Retired";
-
-export interface ItSystemsRow {
-  id: string;
-  name: string;
-  vendor: string | null;
-  owner: string;
-  state: ItSystemState;
-  ownerName?: string;
-  needs?: number;
 }
 
 export type JobTitle = string;
@@ -1043,7 +1037,7 @@ export interface RecordRequirement {
 
 export interface RecordSystemNeed {
   process: IdOfBusinessProcess;
-  itSystem: IdOfItSystem;
+  technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
   note: Description | null;
 }
@@ -1102,10 +1096,6 @@ export interface RenameInterestedParty {
   name: PartyName;
 }
 
-export interface RenameItSystem {
-  name: SystemName;
-}
-
 export interface RenameProcess {
   name: ProcessName;
 }
@@ -1130,8 +1120,16 @@ export interface RenameSpaceType {
   name: SpaceTypeName;
 }
 
+export interface RenameSystemType {
+  name: SystemTypeName;
+}
+
 export interface RenameTeam {
   name: TeamName;
+}
+
+export interface RenameTechnicalSystem {
+  name: SystemName;
 }
 
 export interface ReopenIssue {
@@ -1195,8 +1193,6 @@ export type RetireCommunication = object;
 
 export type RetireInterestedParty = object;
 
-export type RetireItSystem = object;
-
 export type RetirePolicy = object;
 
 export type RetireProcess = object;
@@ -1210,6 +1206,10 @@ export type RetireSiteCategory = object;
 export type RetireSpace = object;
 
 export type RetireSpaceType = object;
+
+export type RetireSystemType = object;
+
+export type RetireTechnicalSystem = object;
 
 export type ReviewDays = number;
 
@@ -1418,7 +1418,7 @@ export type SystemName = string;
 export interface SystemNeedDetails {
   id: string;
   process: IdOfBusinessProcess;
-  itSystem: IdOfItSystem;
+  technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
   note: Description | null;
   state: SystemNeedState;
@@ -1429,17 +1429,35 @@ export type SystemNeedState = "Active" | "Dropped";
 export interface SystemNeedsRow {
   id: string;
   process: string;
-  itSystem: string;
+  technicalSystem: string;
   importance: NeedImportance;
   state: SystemNeedState;
-  itSystemsNeedsWhere: boolean;
-  retireItSystemNotNeededWhere: boolean;
+  technicalSystemsNeedsWhere: boolean;
+  retireTechnicalSystemNotNeededWhere: boolean;
   processName?: string;
-  itSystemName?: string;
+  technicalSystemName?: string;
   processProtection?: ProtectionLevel;
   processConfidentiality?: ProtectionNeed;
   processIntegrity?: ProtectionNeed;
   processAvailability?: ProtectionNeed;
+}
+
+export interface SystemTypeDetails {
+  id: string;
+  name: SystemTypeName;
+  description: Description | null;
+  state: SystemTypeState;
+}
+
+export type SystemTypeName = string;
+
+export type SystemTypeState = "Active" | "Retired";
+
+export interface SystemTypesRow {
+  id: string;
+  name: string;
+  state: SystemTypeState;
+  systems?: number;
 }
 
 export interface TeamDetails {
@@ -1475,6 +1493,31 @@ export interface TeamsRow {
   sites?: number;
 }
 
+export interface TechnicalSystemDetails {
+  id: string;
+  name: SystemName;
+  type: IdOfSystemType;
+  vendor: Vendor | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: TechnicalSystemState;
+}
+
+export type TechnicalSystemState = "InUse" | "Retired";
+
+export interface TechnicalSystemsRow {
+  id: string;
+  name: string;
+  type: string;
+  vendor: string | null;
+  owner: string;
+  state: TechnicalSystemState;
+  systemTypesSystemsWhere: boolean;
+  typeName?: string;
+  ownerName?: string;
+  needs?: number;
+}
+
 export type Url = string;
 
 export type Vendor = string;
@@ -1503,12 +1546,6 @@ export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 /** The input of AddInterestedParty. */
 export type AddInterestedPartyInput = AddInterestedParty;
 
-/** The codes AddItSystem answers with, as the backend declares them (x-tarol-errors). */
-export type AddItSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.SystemNameTaken" | "ItSystem.SystemOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
-
-/** The input of AddItSystem. */
-export type AddItSystemInput = AddItSystem;
-
 /** The codes AddPerson answers with, as the backend declares them (x-tarol-errors). */
 export type AddPersonCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1532,6 +1569,12 @@ export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of AddSubSpace. */
 export type AddSubSpaceInput = AddSubSpace;
+
+/** The codes AddTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type AddTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemTypeRetiredChosen";
+
+/** The input of AddTechnicalSystem. */
+export type AddTechnicalSystemInput = AddTechnicalSystem;
 
 /** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
 export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1683,18 +1726,6 @@ export type ChangeIssueOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of ChangeIssueOwner. */
 export type ChangeIssueOwnerInput = { readonly issue: IssueId } & ChangeIssueOwner;
 
-/** The codes ChangeItSystem answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeItSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.NotFound" | "ItSystem.SystemNameTaken" | "ItSystem.SystemRetired" | "Stream.VersionConflict";
-
-/** The input of ChangeItSystem. */
-export type ChangeItSystemInput = { readonly itSystem: ItSystemId } & ChangeItSystem;
-
-/** The codes ChangeItSystemOwner answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeItSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.NotFound" | "ItSystem.SystemNameTaken" | "ItSystem.SystemOwnerDisbanded" | "ItSystem.SystemRetired" | "Stream.VersionConflict" | "Team.NotFound";
-
-/** The input of ChangeItSystemOwner. */
-export type ChangeItSystemOwnerInput = { readonly itSystem: ItSystemId } & ChangeItSystemOwner;
-
 /** The codes ChangeNeed answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "Stream.VersionConflict";
 
@@ -1815,6 +1846,18 @@ export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeTeam. */
 export type ChangeTeamInput = { readonly team: TeamId } & ChangeTeam;
 
+/** The codes ChangeTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of ChangeTechnicalSystem. */
+export type ChangeTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & ChangeTechnicalSystem;
+
+/** The codes ChangeTechnicalSystemOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeTechnicalSystemOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemRetired";
+
+/** The input of ChangeTechnicalSystemOwner. */
+export type ChangeTechnicalSystemOwnerInput = { readonly technicalSystem: TechnicalSystemId } & ChangeTechnicalSystemOwner;
+
 /** The codes ClassifyProcess answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifyProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1907,6 +1950,12 @@ export type DefineSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of DefineSpaceType. */
 export type DefineSpaceTypeInput = DefineSpaceType;
 
+/** The codes DefineSystemType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.SystemTypeNameTaken";
+
+/** The input of DefineSystemType. */
+export type DefineSystemTypeInput = DefineSystemType;
+
 /** The codes DescribeBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1936,6 +1985,12 @@ export type DescribeSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of DescribeSpaceType. */
 export type DescribeSpaceTypeInput = { readonly spaceType: SpaceTypeId } & DescribeSpaceType;
+
+/** The codes DescribeSystemType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "SystemType.SystemTypeNameTaken" | "SystemType.SystemTypeRetired";
+
+/** The input of DescribeSystemType. */
+export type DescribeSystemTypeInput = { readonly systemType: SystemTypeId } & DescribeSystemType;
 
 /** The codes DisbandTeam answers with, as the backend declares them (x-tarol-errors). */
 export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.OwnsSites" | "Team.TeamDisbanded" | "TeamState.NotAllowed";
@@ -2047,28 +2102,6 @@ export type IssuesQuery = {
   readonly state?: "Open" | "Closed" | undefined;
   /** The order (default Title); the id breaks ties */
   readonly sort?: "Title" | undefined;
-  /** The cursor of the previous page (its next) */
-  readonly after?: string | undefined;
-  /** The page size (default and maximum: the endpoint options) */
-  readonly limit?: number | undefined;
-  /** Also count every row of the filters (total) */
-  readonly count?: boolean | undefined;
-};
-
-/** The codes ItSystemDetails answers with, as the backend declares them (x-tarol-errors). */
-export type ItSystemDetailsCode = "Auth.Forbidden" | "ItSystem.NotFound";
-
-/** The codes ItSystems answers with, as the backend declares them (x-tarol-errors). */
-export type ItSystemsCode = "Auth.Forbidden" | "Projection.Building";
-
-/** The query-string parameters of ItSystems. */
-export type ItSystemsQuery = {
-  /** Equal to the row's owner; absent: any */
-  readonly owner?: string | undefined;
-  /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
-  /** The order (default Name); the id breaks ties */
-  readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
   readonly after?: string | undefined;
   /** The page size (default and maximum: the endpoint options) */
@@ -2287,7 +2320,7 @@ export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 export type RecordRequirementInput = RecordRequirement;
 
 /** The codes RecordSystemNeed answers with, as the backend declares them (x-tarol-errors). */
-export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.NotFound" | "Stream.VersionConflict" | "SystemNeed.NeedingProcessNotActive" | "SystemNeed.SystemNeedExists" | "SystemNeed.SystemNotInUse";
+export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.NeedingProcessNotActive" | "SystemNeed.SystemNeedExists" | "SystemNeed.SystemNotInUse" | "TechnicalSystem.NotFound";
 
 /** The input of RecordSystemNeed. */
 export type RecordSystemNeedInput = RecordSystemNeed;
@@ -2352,12 +2385,6 @@ export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.Duplicat
 /** The input of RenameInterestedParty. */
 export type RenameInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RenameInterestedParty;
 
-/** The codes RenameItSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RenameItSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.NotFound" | "ItSystem.SystemNameTaken" | "ItSystem.SystemRetired" | "Stream.VersionConflict";
-
-/** The input of RenameItSystem. */
-export type RenameItSystemInput = { readonly itSystem: ItSystemId } & RenameItSystem;
-
 /** The codes RenameProcess answers with, as the backend declares them (x-tarol-errors). */
 export type RenameProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2394,11 +2421,23 @@ export type RenameSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of RenameSpaceType. */
 export type RenameSpaceTypeInput = { readonly spaceType: SpaceTypeId } & RenameSpaceType;
 
+/** The codes RenameSystemType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "SystemType.SystemTypeNameTaken" | "SystemType.SystemTypeRetired";
+
+/** The input of RenameSystemType. */
+export type RenameSystemTypeInput = { readonly systemType: SystemTypeId } & RenameSystemType;
+
 /** The codes RenameTeam answers with, as the backend declares them (x-tarol-errors). */
 export type RenameTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
 
 /** The input of RenameTeam. */
 export type RenameTeamInput = { readonly team: TeamId } & RenameTeam;
+
+/** The codes RenameTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type RenameTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of RenameTechnicalSystem. */
+export type RenameTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & RenameTechnicalSystem;
 
 /** The codes ReopenIssue answers with, as the backend declares them (x-tarol-errors). */
 export type ReopenIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Issue.NotFound" | "IssueState.NotAllowed" | "Stream.VersionConflict";
@@ -2472,12 +2511,6 @@ export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.Duplicat
 /** The input of RetireInterestedParty. */
 export type RetireInterestedPartyInput = { readonly interestedParty: InterestedPartyId } & RetireInterestedParty;
 
-/** The codes RetireItSystem answers with, as the backend declares them (x-tarol-errors). */
-export type RetireItSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ItSystem.NotFound" | "ItSystem.StillNeeded" | "ItSystem.SystemNameTaken" | "ItSystem.SystemRetired" | "ItSystemState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
-
-/** The input of RetireItSystem. */
-export type RetireItSystemInput = { readonly itSystem: ItSystemId } & RetireItSystem;
-
 /** The codes RetirePolicy answers with, as the backend declares them (x-tarol-errors). */
 export type RetirePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "PolicyState.NotAllowed" | "Stream.VersionConflict";
 
@@ -2519,6 +2552,18 @@ export type RetireSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 
 /** The input of RetireSpaceType. */
 export type RetireSpaceTypeInput = { readonly spaceType: SpaceTypeId } & RetireSpaceType;
+
+/** The codes RetireSystemType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "SystemType.SystemTypeNameTaken" | "SystemType.SystemTypeRetired" | "SystemTypeState.NotAllowed";
+
+/** The input of RetireSystemType. */
+export type RetireSystemTypeInput = { readonly systemType: SystemTypeId } & RetireSystemType;
+
+/** The codes RetireTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type RetireTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.StillNeeded" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired" | "TechnicalSystemState.NotAllowed";
+
+/** The input of RetireTechnicalSystem. */
+export type RetireTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & RetireTechnicalSystem;
 
 /** The codes ReviewIssue answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Issue.IssueClosed" | "Issue.NotFound" | "Stream.VersionConflict";
@@ -2720,14 +2765,34 @@ export type SystemNeedsCode = "Auth.Forbidden" | "Projection.Building";
 export type SystemNeedsQuery = {
   /** Equal to the row's process; absent: any */
   readonly process?: string | undefined;
-  /** Equal to the row's it_system; absent: any */
-  readonly itSystem?: string | undefined;
+  /** Equal to the row's technical_system; absent: any */
+  readonly technicalSystem?: string | undefined;
   /** Equal to the row's importance; absent: any */
   readonly importance?: "Needed" | "Helpful" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Dropped" | undefined;
   /** The order (default Process); the id breaks ties */
   readonly sort?: "Process" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes SystemTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SystemTypeDetailsCode = "Auth.Forbidden" | "SystemType.NotFound";
+
+/** The codes SystemTypes answers with, as the backend declares them (x-tarol-errors). */
+export type SystemTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SystemTypes. */
+export type SystemTypesQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
   readonly after?: string | undefined;
   /** The page size (default and maximum: the endpoint options) */
@@ -2849,6 +2914,30 @@ export type TeamsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes TechnicalSystemDetails answers with, as the backend declares them (x-tarol-errors). */
+export type TechnicalSystemDetailsCode = "Auth.Forbidden" | "TechnicalSystem.NotFound";
+
+/** The codes TechnicalSystems answers with, as the backend declares them (x-tarol-errors). */
+export type TechnicalSystemsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of TechnicalSystems. */
+export type TechnicalSystemsQuery = {
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes WithdrawClause answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.NotFound" | "ClauseState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2884,7 +2973,6 @@ export const shapes = {
     InterfaceKind: ["Interface", "Dependency"],
     IssueKind: ["Internal", "External"],
     IssueState: ["Open", "Closed"],
-    ItSystemState: ["InUse", "Retired"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
     NeedImportance: ["Needed", "Helpful"],
@@ -2906,7 +2994,9 @@ export const shapes = {
     SpaceState: ["Active", "Retired"],
     SpaceTypeState: ["Active", "Retired"],
     SystemNeedState: ["Active", "Dropped"],
+    SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
+    TechnicalSystemState: ["InUse", "Retired"],
   },
   changes: {
     achieveObjective: {
@@ -2974,27 +3064,6 @@ export const shapes = {
         kind: {
           type: "enum",
           enum: "PartyKind",
-        },
-        description: {
-          type: "text",
-          nullable: true,
-        },
-      },
-    },
-    addItSystem: {
-      kind: "creation",
-      params: {},
-      fields: {
-        owner: {
-          type: "id",
-          id: "Team",
-        },
-        name: {
-          type: "text",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -3092,6 +3161,31 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addTechnicalSystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        type: {
+          type: "id",
+          id: "SystemType",
+        },
+        name: {
+          type: "text",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
         },
         description: {
           type: "text",
@@ -3343,40 +3437,6 @@ export const shapes = {
         issue: {
           type: "id",
           id: "Issue",
-        },
-      },
-      fields: {
-        owner: {
-          type: "id",
-          id: "Team",
-        },
-      },
-    },
-    changeItSystem: {
-      kind: "change",
-      params: {
-        itSystem: {
-          type: "id",
-          id: "ItSystem",
-        },
-      },
-      fields: {
-        vendor: {
-          type: "text",
-          nullable: true,
-        },
-        description: {
-          type: "text",
-          nullable: true,
-        },
-      },
-    },
-    changeItSystemOwner: {
-      kind: "change",
-      params: {
-        itSystem: {
-          type: "id",
-          id: "ItSystem",
         },
       },
       fields: {
@@ -3866,6 +3926,44 @@ export const shapes = {
         },
       },
     },
+    changeTechnicalSystem: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "SystemType",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeTechnicalSystemOwner: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     classifyProcess: {
       kind: "change",
       params: {
@@ -4014,6 +4112,19 @@ export const shapes = {
         },
       },
     },
+    defineSystemType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeBusinessDomain: {
       kind: "change",
       params: {
@@ -4102,6 +4213,21 @@ export const shapes = {
         spaceType: {
           type: "id",
           id: "SpaceType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeSystemType: {
+      kind: "change",
+      params: {
+        systemType: {
+          type: "id",
+          id: "SystemType",
         },
       },
       fields: {
@@ -4621,9 +4747,9 @@ export const shapes = {
           type: "id",
           id: "BusinessProcess",
         },
-        itSystem: {
+        technicalSystem: {
           type: "id",
-          id: "ItSystem",
+          id: "TechnicalSystem",
         },
         importance: {
           type: "enum",
@@ -4721,20 +4847,6 @@ export const shapes = {
         },
       },
     },
-    renameItSystem: {
-      kind: "change",
-      params: {
-        itSystem: {
-          type: "id",
-          id: "ItSystem",
-        },
-      },
-      fields: {
-        name: {
-          type: "text",
-        },
-      },
-    },
     renameProcess: {
       kind: "change",
       params: {
@@ -4819,12 +4931,40 @@ export const shapes = {
         },
       },
     },
+    renameSystemType: {
+      kind: "change",
+      params: {
+        systemType: {
+          type: "id",
+          id: "SystemType",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameTeam: {
       kind: "change",
       params: {
         team: {
           type: "id",
           id: "Team",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameTechnicalSystem: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
         },
       },
       fields: {
@@ -4913,16 +5053,6 @@ export const shapes = {
       },
       fields: {},
     },
-    retireItSystem: {
-      kind: "change",
-      params: {
-        itSystem: {
-          type: "id",
-          id: "ItSystem",
-        },
-      },
-      fields: {},
-    },
     retirePolicy: {
       kind: "change",
       params: {
@@ -4989,6 +5119,26 @@ export const shapes = {
         spaceType: {
           type: "id",
           id: "SpaceType",
+        },
+      },
+      fields: {},
+    },
+    retireSystemType: {
+      kind: "change",
+      params: {
+        systemType: {
+          type: "id",
+          id: "SystemType",
+        },
+      },
+      fields: {},
+    },
+    retireTechnicalSystem: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
         },
       },
       fields: {},
@@ -6059,82 +6209,6 @@ export const shapes = {
         },
       },
       sort: ["Title"],
-    },
-    itSystemDetails: {
-      kind: "view",
-      params: {
-        itSystem: {
-          type: "id",
-          id: "ItSystem",
-        },
-      },
-      fields: {
-        id: {
-          type: "uuid",
-        },
-        name: {
-          type: "text",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
-        },
-        owner: {
-          type: "id",
-          id: "Team",
-        },
-        description: {
-          type: "text",
-          nullable: true,
-        },
-        state: {
-          type: "enum",
-          enum: "ItSystemState",
-        },
-      },
-    },
-    itSystems: {
-      kind: "list",
-      params: {},
-      fields: {
-        id: {
-          type: "uuid",
-        },
-        name: {
-          type: "text",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
-        },
-        owner: {
-          type: "uuid",
-        },
-        state: {
-          type: "enum",
-          enum: "ItSystemState",
-        },
-        ownerName: {
-          type: "text",
-          optional: true,
-        },
-        needs: {
-          type: "integer",
-          optional: true,
-        },
-      },
-      filters: {
-        owner: {
-          type: "uuid",
-          optional: true,
-        },
-        state: {
-          type: "enum",
-          values: ["InUse", "Retired"],
-          optional: true,
-        },
-      },
-      sort: ["Name"],
     },
     managementReviewDetails: {
       kind: "view",
@@ -7688,9 +7762,9 @@ export const shapes = {
           type: "id",
           id: "BusinessProcess",
         },
-        itSystem: {
+        technicalSystem: {
           type: "id",
-          id: "ItSystem",
+          id: "TechnicalSystem",
         },
         importance: {
           type: "enum",
@@ -7716,7 +7790,7 @@ export const shapes = {
         process: {
           type: "uuid",
         },
-        itSystem: {
+        technicalSystem: {
           type: "uuid",
         },
         importance: {
@@ -7727,17 +7801,17 @@ export const shapes = {
           type: "enum",
           enum: "SystemNeedState",
         },
-        itSystemsNeedsWhere: {
+        technicalSystemsNeedsWhere: {
           type: "boolean",
         },
-        retireItSystemNotNeededWhere: {
+        retireTechnicalSystemNotNeededWhere: {
           type: "boolean",
         },
         processName: {
           type: "text",
           optional: true,
         },
-        itSystemName: {
+        technicalSystemName: {
           type: "text",
           optional: true,
         },
@@ -7767,7 +7841,7 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
-        itSystem: {
+        technicalSystem: {
           type: "uuid",
           optional: true,
         },
@@ -7783,6 +7857,59 @@ export const shapes = {
         },
       },
       sort: ["Process"],
+    },
+    systemTypeDetails: {
+      kind: "view",
+      params: {
+        systemType: {
+          type: "id",
+          id: "SystemType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SystemTypeState",
+        },
+      },
+    },
+    systemTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "SystemTypeState",
+        },
+        systems: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
     },
     tarolAudit: {
       kind: "list",
@@ -8084,6 +8211,100 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    technicalSystemDetails: {
+      kind: "view",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "id",
+          id: "SystemType",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+      },
+    },
+    technicalSystems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "uuid",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+        systemTypesSystemsWhere: {
+          type: "boolean",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        needs: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
   },
 } as const;
 
@@ -8095,8 +8316,6 @@ export const requests = {
   addCommunication: (body: AddCommunicationInput): ChangeRequest<Created<CommunicationId>> => ({ method: 'POST', path: `/api/communications`, body }),
   /** POST /api/interested-parties */
   addInterestedParty: (body: AddInterestedPartyInput): ChangeRequest<Created<InterestedPartyId>> => ({ method: 'POST', path: `/api/interested-parties`, body }),
-  /** POST /api/it-systems */
-  addItSystem: (body: AddItSystemInput): ChangeRequest<Created<ItSystemId>> => ({ method: 'POST', path: `/api/it-systems`, body }),
   /** POST /api/persons */
   addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
   /** POST /api/scopes/{scope}/add-scope-interface */
@@ -8105,6 +8324,8 @@ export const requests = {
   addSpace: (body: AddSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces`, body }),
   /** POST /api/spaces/inside */
   addSubSpace: (body: AddSubSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces/inside`, body }),
+  /** POST /api/technical-systems */
+  addTechnicalSystem: (body: AddTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
   /** POST /api/policies/{policy}/approve-policy */
@@ -8141,10 +8362,6 @@ export const requests = {
   changeIssue: ({ issue, ...body }: ChangeIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue`, body }),
   /** POST /api/issues/{issue}/change-issue-owner */
   changeIssueOwner: ({ issue, ...body }: ChangeIssueOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue-owner`, body }),
-  /** POST /api/it-systems/{itSystem}/change-it-system */
-  changeItSystem: ({ itSystem, ...body }: ChangeItSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/it-systems/${enc(itSystem)}/change-it-system`, body }),
-  /** POST /api/it-systems/{itSystem}/change-it-system-owner */
-  changeItSystemOwner: ({ itSystem, ...body }: ChangeItSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/it-systems/${enc(itSystem)}/change-it-system-owner`, body }),
   /** POST /api/needs/{need}/change-need */
   changeNeed: ({ need, ...body }: ChangeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/change-need`, body }),
   /** POST /api/objectives/{objective}/change-objective */
@@ -8185,6 +8402,10 @@ export const requests = {
   changeSystemNeed: ({ systemNeed, ...body }: ChangeSystemNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/system-needs/${enc(systemNeed)}/change-system-need`, body }),
   /** POST /api/teams/{team}/change-team */
   changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/change-technical-system */
+  changeTechnicalSystem: ({ technicalSystem, ...body }: ChangeTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/change-technical-system`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/change-technical-system-owner */
+  changeTechnicalSystemOwner: ({ technicalSystem, ...body }: ChangeTechnicalSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/change-technical-system-owner`, body }),
   /** POST /api/business-processes/{businessProcess}/classify-process */
   classifyProcess: ({ businessProcess, ...body }: ClassifyProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/classify-process`, body }),
   /** GET /api/clauses/{clause} */
@@ -8207,6 +8428,8 @@ export const requests = {
   defineSiteCategory: (body: DefineSiteCategoryInput): ChangeRequest<Created<SiteCategoryId>> => ({ method: 'POST', path: `/api/site-categories`, body }),
   /** POST /api/space-types */
   defineSpaceType: (body: DefineSpaceTypeInput): ChangeRequest<Created<SpaceTypeId>> => ({ method: 'POST', path: `/api/space-types`, body }),
+  /** POST /api/system-types */
+  defineSystemType: (body: DefineSystemTypeInput): ChangeRequest<Created<SystemTypeId>> => ({ method: 'POST', path: `/api/system-types`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
   describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
   /** PUT /api/organisation */
@@ -8217,6 +8440,8 @@ export const requests = {
   describeSiteCategory: ({ siteCategory, ...body }: DescribeSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/describe-site-category`, body }),
   /** POST /api/space-types/{spaceType}/describe-space-type */
   describeSpaceType: ({ spaceType, ...body }: DescribeSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/describe-space-type`, body }),
+  /** POST /api/system-types/{systemType}/describe-system-type */
+  describeSystemType: ({ systemType, ...body }: DescribeSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/describe-system-type`, body }),
   /** POST /api/teams/{team}/disband-team */
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
   /** POST /api/policies */
@@ -8247,10 +8472,6 @@ export const requests = {
   issueDetails: ({ issue }: { readonly issue: IssueId }): ReadRequest => ({ path: `/api/issues/${enc(issue)}`, subject: issue, stream: "Issue" }),
   /** GET /api/issues */
   issues: (query: IssuesQuery = {}): ReadRequest => ({ path: `/api/issues`, query }),
-  /** GET /api/it-systems/{itSystem} */
-  itSystemDetails: ({ itSystem }: { readonly itSystem: ItSystemId }): ReadRequest => ({ path: `/api/it-systems/${enc(itSystem)}`, subject: itSystem, stream: "ItSystem" }),
-  /** GET /api/it-systems */
-  itSystems: (query: ItSystemsQuery = {}): ReadRequest => ({ path: `/api/it-systems`, query }),
   /** GET /api/management-reviews/{managementReview} */
   managementReviewDetails: ({ managementReview }: { readonly managementReview: ManagementReviewId }): ReadRequest => ({ path: `/api/management-reviews/${enc(managementReview)}`, subject: managementReview, stream: "ManagementReview" }),
   /** GET /api/management-reviews */
@@ -8313,8 +8534,6 @@ export const requests = {
   renameBusinessDomain: ({ businessDomain, ...body }: RenameBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/rename-business-domain`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
-  /** POST /api/it-systems/{itSystem}/rename-it-system */
-  renameItSystem: ({ itSystem, ...body }: RenameItSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/it-systems/${enc(itSystem)}/rename-it-system`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/regimes/{regime}/rename-regime */
@@ -8327,8 +8546,12 @@ export const requests = {
   renameSpace: ({ space, ...body }: RenameSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/rename-space`, body }),
   /** POST /api/space-types/{spaceType}/rename-space-type */
   renameSpaceType: ({ spaceType, ...body }: RenameSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/rename-space-type`, body }),
+  /** POST /api/system-types/{systemType}/rename-system-type */
+  renameSystemType: ({ systemType, ...body }: RenameSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/rename-system-type`, body }),
   /** POST /api/teams/{team}/rename-team */
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/rename-technical-system */
+  renameTechnicalSystem: ({ technicalSystem, ...body }: RenameTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/rename-technical-system`, body }),
   /** POST /api/issues/{issue}/reopen-issue */
   reopenIssue: ({ issue, ...body }: ReopenIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/reopen-issue`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
@@ -8345,8 +8568,6 @@ export const requests = {
   retireCommunication: ({ communication, ...body }: RetireCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/retire-communication`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
-  /** POST /api/it-systems/{itSystem}/retire-it-system */
-  retireItSystem: ({ itSystem, ...body }: RetireItSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/it-systems/${enc(itSystem)}/retire-it-system`, body }),
   /** POST /api/policies/{policy}/retire-policy */
   retirePolicy: ({ policy, ...body }: RetirePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/retire-policy`, body }),
   /** POST /api/business-processes/{businessProcess}/retire-process */
@@ -8361,6 +8582,10 @@ export const requests = {
   retireSpace: ({ space, ...body }: RetireSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/retire-space`, body }),
   /** POST /api/space-types/{spaceType}/retire-space-type */
   retireSpaceType: ({ spaceType, ...body }: RetireSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/retire-space-type`, body }),
+  /** POST /api/system-types/{systemType}/retire-system-type */
+  retireSystemType: ({ systemType, ...body }: RetireSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/retire-system-type`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/retire-technical-system */
+  retireTechnicalSystem: ({ technicalSystem, ...body }: RetireTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/retire-technical-system`, body }),
   /** POST /api/issues/{issue}/review-issue */
   reviewIssue: ({ issue, ...body }: ReviewIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/review-issue`, body }),
   /** POST /api/policies/{policy}/review-policy */
@@ -8409,6 +8634,10 @@ export const requests = {
   systemNeedDetails: ({ systemNeed }: { readonly systemNeed: SystemNeedId }): ReadRequest => ({ path: `/api/system-needs/${enc(systemNeed)}`, subject: systemNeed, stream: "SystemNeed" }),
   /** GET /api/system-needs */
   systemNeeds: (query: SystemNeedsQuery = {}): ReadRequest => ({ path: `/api/system-needs`, query }),
+  /** GET /api/system-types/{systemType} */
+  systemTypeDetails: ({ systemType }: { readonly systemType: SystemTypeId }): ReadRequest => ({ path: `/api/system-types/${enc(systemType)}`, subject: systemType, stream: "SystemType" }),
+  /** GET /api/system-types */
+  systemTypes: (query: SystemTypesQuery = {}): ReadRequest => ({ path: `/api/system-types`, query }),
   /** Policy: history */
   tarolAudit: (query: TarolAuditQuery = {}): ReadRequest => ({ path: `/api/history`, query }),
   /** GET /api/due */
@@ -8421,6 +8650,10 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** GET /api/technical-systems/{technicalSystem} */
+  technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
+  /** GET /api/technical-systems */
+  technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
   /** POST /api/clauses/{clause}/withdraw-clause */
   withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
@@ -8449,12 +8682,6 @@ export const rules = {
     "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
-  addItSystem: {
-    "owner": [{"rule":"Required","code":"Required"}],
-    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
-    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-  },
   addPerson: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "jobTitle": [{"rule":"Length","code":"Length","min":1,"max":200}],
@@ -8479,6 +8706,13 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addTechnicalSystem: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "type": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
@@ -8531,13 +8765,6 @@ export const rules = {
     "sites": [{"rule":"Required","code":"Required"}],
   },
   changeIssueOwner: {
-    "owner": [{"rule":"Required","code":"Required"}],
-  },
-  changeItSystem: {
-    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
-    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
-  },
-  changeItSystemOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeNeed: {
@@ -8639,6 +8866,14 @@ export const rules = {
     "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
+  changeTechnicalSystem: {
+    "type": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeTechnicalSystemOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   classifyProcess: {
     "kind": [{"rule":"Required","code":"Required"}],
   },
@@ -8671,6 +8906,10 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  defineSystemType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   describeBusinessDomain: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -8691,6 +8930,9 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeSpaceType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeSystemType: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   draftPolicy: {
@@ -8795,7 +9037,7 @@ export const rules = {
   },
   recordSystemNeed: {
     "process": [{"rule":"Required","code":"Required"}],
-    "itSystem": [{"rule":"Required","code":"Required"}],
+    "technicalSystem": [{"rule":"Required","code":"Required"}],
     "importance": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -8817,9 +9059,6 @@ export const rules = {
   renameInterestedParty: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
-  renameItSystem: {
-    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-  },
   renameProcess: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
@@ -8838,8 +9077,14 @@ export const rules = {
   renameSpaceType: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameSystemType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameTechnicalSystem: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   replanManagementReview: {
     "chair": [{"rule":"Required","code":"Required"}],
@@ -8906,11 +9151,11 @@ export const errors = {
   achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
-  addItSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.SystemNameTaken", "ItSystem.SystemOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -8929,8 +9174,6 @@ export const errors = {
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   changeIssueOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.IssueOwnerDisbanded", "Issue.NotFound", "Stream.VersionConflict", "Team.NotFound"],
-  changeItSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.NotFound", "ItSystem.SystemNameTaken", "ItSystem.SystemRetired", "Stream.VersionConflict"],
-  changeItSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.NotFound", "ItSystem.SystemNameTaken", "ItSystem.SystemOwnerDisbanded", "ItSystem.SystemRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -8951,6 +9194,8 @@ export const errors = {
   changeSpaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Space.SpaceRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  changeTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
+  changeTechnicalSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemRetired"],
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
@@ -8962,11 +9207,13 @@ export const errors = {
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
   defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
+  defineSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.SystemTypeNameTaken"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
+  describeSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
@@ -8982,8 +9229,6 @@ export const errors = {
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   issueDetails: ["Auth.Forbidden", "Issue.NotFound"],
   issues: ["Auth.Forbidden", "Projection.Building"],
-  itSystemDetails: ["Auth.Forbidden", "ItSystem.NotFound"],
-  itSystems: ["Auth.Forbidden", "Projection.Building"],
   managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
   managementReviews: ["Auth.Forbidden", "Projection.Building"],
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
@@ -9006,7 +9251,7 @@ export const errors = {
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
-  recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.NotFound", "Stream.VersionConflict", "SystemNeed.NeedingProcessNotActive", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse"],
+  recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NeedingProcessNotActive", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -9015,14 +9260,15 @@ export const errors = {
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
-  renameItSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.NotFound", "ItSystem.SystemNameTaken", "ItSystem.SystemRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   renameSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   renameSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   renameSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
+  renameSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  renameTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   reopenIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairLeft", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "Person.NotFound", "Stream.VersionConflict"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
@@ -9031,7 +9277,6 @@ export const errors = {
   retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
-  retireItSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ItSystem.NotFound", "ItSystem.StillNeeded", "ItSystem.SystemNameTaken", "ItSystem.SystemRetired", "ItSystemState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
@@ -9039,6 +9284,8 @@ export const errors = {
   retireSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "SiteCategoryState.NotAllowed", "Stream.VersionConflict"],
   retireSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Space.HasActiveSubSpaces", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceState.NotAllowed", "Stream.VersionConflict"],
   retireSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "SpaceTypeState.NotAllowed", "Stream.VersionConflict"],
+  retireSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired", "SystemTypeState.NotAllowed"],
+  retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   reviewIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
@@ -9063,12 +9310,16 @@ export const errors = {
   spaces: ["Auth.Forbidden", "Projection.Building"],
   systemNeedDetails: ["Auth.Forbidden", "SystemNeed.NotFound"],
   systemNeeds: ["Auth.Forbidden", "Projection.Building"],
+  systemTypeDetails: ["Auth.Forbidden", "SystemType.NotFound"],
+  systemTypes: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
+  technicalSystems: ["Auth.Forbidden", "Projection.Building"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
@@ -9087,9 +9338,6 @@ export function tarol(client: TarolClient) {
       /** POST /api/interested-parties */
       addInterestedParty: (input: AddInterestedPartyInput, options?: ChangeOptions): Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>> =>
         client.change<Created<InterestedPartyId>>(requests.addInterestedParty(input), options) as Promise<Result<Created<InterestedPartyId>, AddInterestedPartyCode>>,
-      /** POST /api/it-systems */
-      addItSystem: (input: AddItSystemInput, options?: ChangeOptions): Promise<Result<Created<ItSystemId>, AddItSystemCode>> =>
-        client.change<Created<ItSystemId>>(requests.addItSystem(input), options) as Promise<Result<Created<ItSystemId>, AddItSystemCode>>,
       /** POST /api/persons */
       addPerson: (input: AddPersonInput, options?: ChangeOptions): Promise<Result<Created<PersonId>, AddPersonCode>> =>
         client.change<Created<PersonId>>(requests.addPerson(input), options) as Promise<Result<Created<PersonId>, AddPersonCode>>,
@@ -9102,6 +9350,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/spaces/inside */
       addSubSpace: (input: AddSubSpaceInput, options?: ChangeOptions): Promise<Result<Created<SpaceId>, AddSubSpaceCode>> =>
         client.change<Created<SpaceId>>(requests.addSubSpace(input), options) as Promise<Result<Created<SpaceId>, AddSubSpaceCode>>,
+      /** POST /api/technical-systems */
+      addTechnicalSystem: (input: AddTechnicalSystemInput, options?: ChangeOptions): Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>> =>
+        client.change<Created<TechnicalSystemId>>(requests.addTechnicalSystem(input), options) as Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>>,
       /** POST /api/regimes */
       adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
         client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
@@ -9138,12 +9389,6 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues/{issue}/change-issue-owner */
       changeIssueOwner: (input: ChangeIssueOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeIssueOwnerCode>> =>
         client.change(requests.changeIssueOwner(input), options) as Promise<Result<undefined, ChangeIssueOwnerCode>>,
-      /** POST /api/it-systems/{itSystem}/change-it-system */
-      changeItSystem: (input: ChangeItSystemInput, options?: ChangeOptions): Promise<Result<undefined, ChangeItSystemCode>> =>
-        client.change(requests.changeItSystem(input), options) as Promise<Result<undefined, ChangeItSystemCode>>,
-      /** POST /api/it-systems/{itSystem}/change-it-system-owner */
-      changeItSystemOwner: (input: ChangeItSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeItSystemOwnerCode>> =>
-        client.change(requests.changeItSystemOwner(input), options) as Promise<Result<undefined, ChangeItSystemOwnerCode>>,
       /** POST /api/needs/{need}/change-need */
       changeNeed: (input: ChangeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNeedCode>> =>
         client.change(requests.changeNeed(input), options) as Promise<Result<undefined, ChangeNeedCode>>,
@@ -9204,6 +9449,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/change-team */
       changeTeam: (input: ChangeTeamInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTeamCode>> =>
         client.change(requests.changeTeam(input), options) as Promise<Result<undefined, ChangeTeamCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/change-technical-system */
+      changeTechnicalSystem: (input: ChangeTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTechnicalSystemCode>> =>
+        client.change(requests.changeTechnicalSystem(input), options) as Promise<Result<undefined, ChangeTechnicalSystemCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/change-technical-system-owner */
+      changeTechnicalSystemOwner: (input: ChangeTechnicalSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTechnicalSystemOwnerCode>> =>
+        client.change(requests.changeTechnicalSystemOwner(input), options) as Promise<Result<undefined, ChangeTechnicalSystemOwnerCode>>,
       /** POST /api/business-processes/{businessProcess}/classify-process */
       classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
         client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
@@ -9225,6 +9476,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/space-types */
       defineSpaceType: (input: DefineSpaceTypeInput, options?: ChangeOptions): Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>> =>
         client.change<Created<SpaceTypeId>>(requests.defineSpaceType(input), options) as Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>>,
+      /** POST /api/system-types */
+      defineSystemType: (input: DefineSystemTypeInput, options?: ChangeOptions): Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>> =>
+        client.change<Created<SystemTypeId>>(requests.defineSystemType(input), options) as Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>>,
       /** POST /api/business-domains/{businessDomain}/describe-business-domain */
       describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
         client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
@@ -9240,6 +9494,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/space-types/{spaceType}/describe-space-type */
       describeSpaceType: (input: DescribeSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSpaceTypeCode>> =>
         client.change(requests.describeSpaceType(input), options) as Promise<Result<undefined, DescribeSpaceTypeCode>>,
+      /** POST /api/system-types/{systemType}/describe-system-type */
+      describeSystemType: (input: DescribeSystemTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSystemTypeCode>> =>
+        client.change(requests.describeSystemType(input), options) as Promise<Result<undefined, DescribeSystemTypeCode>>,
       /** POST /api/teams/{team}/disband-team */
       disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
         client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
@@ -9321,9 +9578,6 @@ export function tarol(client: TarolClient) {
       /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
       renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
         client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
-      /** POST /api/it-systems/{itSystem}/rename-it-system */
-      renameItSystem: (input: RenameItSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameItSystemCode>> =>
-        client.change(requests.renameItSystem(input), options) as Promise<Result<undefined, RenameItSystemCode>>,
       /** POST /api/business-processes/{businessProcess}/rename-process */
       renameProcess: (input: RenameProcessInput, options?: ChangeOptions): Promise<Result<undefined, RenameProcessCode>> =>
         client.change(requests.renameProcess(input), options) as Promise<Result<undefined, RenameProcessCode>>,
@@ -9342,9 +9596,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/space-types/{spaceType}/rename-space-type */
       renameSpaceType: (input: RenameSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameSpaceTypeCode>> =>
         client.change(requests.renameSpaceType(input), options) as Promise<Result<undefined, RenameSpaceTypeCode>>,
+      /** POST /api/system-types/{systemType}/rename-system-type */
+      renameSystemType: (input: RenameSystemTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameSystemTypeCode>> =>
+        client.change(requests.renameSystemType(input), options) as Promise<Result<undefined, RenameSystemTypeCode>>,
       /** POST /api/teams/{team}/rename-team */
       renameTeam: (input: RenameTeamInput, options?: ChangeOptions): Promise<Result<undefined, RenameTeamCode>> =>
         client.change(requests.renameTeam(input), options) as Promise<Result<undefined, RenameTeamCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/rename-technical-system */
+      renameTechnicalSystem: (input: RenameTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameTechnicalSystemCode>> =>
+        client.change(requests.renameTechnicalSystem(input), options) as Promise<Result<undefined, RenameTechnicalSystemCode>>,
       /** POST /api/issues/{issue}/reopen-issue */
       reopenIssue: (input: ReopenIssueInput, options?: ChangeOptions): Promise<Result<undefined, ReopenIssueCode>> =>
         client.change(requests.reopenIssue(input), options) as Promise<Result<undefined, ReopenIssueCode>>,
@@ -9363,9 +9623,6 @@ export function tarol(client: TarolClient) {
       /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
       retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
         client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
-      /** POST /api/it-systems/{itSystem}/retire-it-system */
-      retireItSystem: (input: RetireItSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireItSystemCode>> =>
-        client.change(requests.retireItSystem(input), options) as Promise<Result<undefined, RetireItSystemCode>>,
       /** POST /api/policies/{policy}/retire-policy */
       retirePolicy: (input: RetirePolicyInput, options?: ChangeOptions): Promise<Result<undefined, RetirePolicyCode>> =>
         client.change(requests.retirePolicy(input), options) as Promise<Result<undefined, RetirePolicyCode>>,
@@ -9387,6 +9644,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/space-types/{spaceType}/retire-space-type */
       retireSpaceType: (input: RetireSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireSpaceTypeCode>> =>
         client.change(requests.retireSpaceType(input), options) as Promise<Result<undefined, RetireSpaceTypeCode>>,
+      /** POST /api/system-types/{systemType}/retire-system-type */
+      retireSystemType: (input: RetireSystemTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireSystemTypeCode>> =>
+        client.change(requests.retireSystemType(input), options) as Promise<Result<undefined, RetireSystemTypeCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/retire-technical-system */
+      retireTechnicalSystem: (input: RetireTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireTechnicalSystemCode>> =>
+        client.change(requests.retireTechnicalSystem(input), options) as Promise<Result<undefined, RetireTechnicalSystemCode>>,
       /** POST /api/issues/{issue}/review-issue */
       reviewIssue: (input: ReviewIssueInput, options?: ChangeOptions): Promise<Result<undefined, ReviewIssueCode>> =>
         client.change(requests.reviewIssue(input), options) as Promise<Result<undefined, ReviewIssueCode>>,
@@ -9503,16 +9766,6 @@ export function tarol(client: TarolClient) {
       issues: (query?: IssuesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<IssuesRow>, IssuesCode>> => {
         const r = requests.issues(query);
         return client.read<Page<IssuesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<IssuesRow>, IssuesCode>>;
-      },
-      /** GET /api/it-systems/{itSystem} */
-      itSystemDetails: (p: { readonly itSystem: ItSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ItSystemDetails, ItSystemDetailsCode>> => {
-        const r = requests.itSystemDetails(p);
-        return client.read<ItSystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ItSystemDetails, ItSystemDetailsCode>>;
-      },
-      /** GET /api/it-systems */
-      itSystems: (query?: ItSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ItSystemsRow>, ItSystemsCode>> => {
-        const r = requests.itSystems(query);
-        return client.read<Page<ItSystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ItSystemsRow>, ItSystemsCode>>;
       },
       /** GET /api/management-reviews/{managementReview} */
       managementReviewDetails: (p: { readonly managementReview: ManagementReviewId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>> => {
@@ -9659,6 +9912,16 @@ export function tarol(client: TarolClient) {
         const r = requests.systemNeeds(query);
         return client.read<Page<SystemNeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemNeedsRow>, SystemNeedsCode>>;
       },
+      /** GET /api/system-types/{systemType} */
+      systemTypeDetails: (p: { readonly systemType: SystemTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemTypeDetails, SystemTypeDetailsCode>> => {
+        const r = requests.systemTypeDetails(p);
+        return client.read<SystemTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SystemTypeDetails, SystemTypeDetailsCode>>;
+      },
+      /** GET /api/system-types */
+      systemTypes: (query?: SystemTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemTypesRow>, SystemTypesCode>> => {
+        const r = requests.systemTypes(query);
+        return client.read<Page<SystemTypesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemTypesRow>, SystemTypesCode>>;
+      },
       /** Policy: history */
       tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolAuditRow>, TarolAuditCode>> => {
         const r = requests.tarolAudit(query);
@@ -9796,6 +10059,16 @@ export function tarol(client: TarolClient) {
       teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow>, TeamsCode>> => {
         const r = requests.teams(query);
         return client.read<Page<TeamsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow>, TeamsCode>>;
+      },
+      /** GET /api/technical-systems/{technicalSystem} */
+      technicalSystemDetails: (p: { readonly technicalSystem: TechnicalSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>> => {
+        const r = requests.technicalSystemDetails(p);
+        return client.read<TechnicalSystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>>;
+      },
+      /** GET /api/technical-systems */
+      technicalSystems: (query?: TechnicalSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemsRow>, TechnicalSystemsCode>> => {
+        const r = requests.technicalSystems(query);
+        return client.read<Page<TechnicalSystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemsRow>, TechnicalSystemsCode>>;
       },
     },
   };

@@ -1,7 +1,7 @@
-import type { SystemNeedsRow, ItSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
+import type { SystemNeedsRow, TechnicalSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
 
 // D-21: a process says how sensitive it is (a protection level) and what harm a breach of confidentiality, integrity or
-// availability would do; a space or IT system earns the highest of each among the active processes that need it, and a
+// availability would do; a space or technical system earns the highest of each among the active processes that need it, and a
 // space also the highest of the active spaces inside it. Computed here because a list can't roll up the highest value of an
 // enum yet (Tarol-Language 36).
 
@@ -19,7 +19,7 @@ export interface Earned {
 export interface AssetProtection extends Earned {
     readonly id: string;
     readonly name: string;
-    /** A space's site, an IT system's owner team. */
+    /** A space's site, a technical system's owner team. */
     readonly where: string;
     /** The active processes that need it directly, by name. */
     readonly neededBy: readonly string[];
@@ -30,7 +30,7 @@ export interface AssetProtection extends Earned {
 export interface ProtectionNeeds {
     readonly spaces: readonly AssetProtection[];
     readonly systems: readonly AssetProtection[];
-    /** Active spaces and IT systems in use that nothing needs: no protection need is decided for them. */
+    /** Active spaces and technical systems in use that nothing needs: no protection need is decided for them. */
     readonly unneeded: readonly {
         readonly kind: 'space' | 'system';
         readonly id: string;
@@ -70,7 +70,7 @@ const order = (a: AssetProtection, b: AssetProtection) =>
 export function protectionNeeds(
     spaces: readonly SpacesRow[],
     spaceNeeds: readonly NeedsRow[],
-    systems: readonly ItSystemsRow[],
+    systems: readonly TechnicalSystemsRow[],
     systemNeeds: readonly SystemNeedsRow[],
 ): ProtectionNeeds {
     const active = spaces.filter((s) => s.state === 'Active');
@@ -114,11 +114,11 @@ export function protectionNeeds(
     const inUse = systems.filter((a) => a.state === 'InUse');
     const systemRows = inUse
         .map((a): AssetProtection => {
-            const mine = systemNeeds.filter((n) => n.state === 'Active' && n.itSystem === a.id);
+            const mine = systemNeeds.filter((n) => n.state === 'Active' && n.technicalSystem === a.id);
             return {
                 id: a.id,
                 name: a.name,
-                where: a.ownerName ?? '',
+                where: a.typeName ?? '',
                 neededBy: mine.map((n) => n.processName ?? ''),
                 through: [],
                 ...mine.map(fromNeed).reduce(join, {}),

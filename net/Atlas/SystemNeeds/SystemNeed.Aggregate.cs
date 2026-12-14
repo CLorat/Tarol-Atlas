@@ -2,24 +2,24 @@
 namespace Atlas;
 
 /// <summary>
-/// An IT system a process needs (D-21): `Line haul` needs the TMS, needed or only helpful, with a note on what for. Like
+/// A technical system a process needs (D-21): `Line haul` needs the TMS, needed or only helpful, with a note on what for. Like
 /// a space's need, its own class, so that a process names a system once.
 /// </summary>
-[Unique(nameof(Process), nameof(ItSystem), Error = SystemNeedErrors.SystemNeedExists, ReleasedIn = [nameof(SystemNeedState.Dropped)])]
+[Unique(nameof(Process), nameof(TechnicalSystem), Error = SystemNeedErrors.SystemNeedExists, ReleasedIn = [nameof(SystemNeedState.Dropped)])]
 public partial class SystemNeed : AggregateRoot<SystemNeed>
 {
     public Id<BusinessProcess> Process { get; private set; }
-    public Id<ItSystem> ItSystem { get; private set; }
+    public Id<TechnicalSystem> TechnicalSystem { get; private set; }
     public NeedImportance Importance { get; private set; }
     public Option<Description> Note { get; private set; }
     public SystemNeedState State { get; private set; }
 
-    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<ItSystem> itSystem, NeedImportance importance, Option<Description> note, BusinessProcess businessProcess, ItSystem itSystemAggregate, DateTimeOffset now)
+    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
     {
         if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(SystemNeedErrors.NeedingProcessNotActive);
-        if (itSystemAggregate.State != ItSystemState.InUse) return Error.Conflict(SystemNeedErrors.SystemNotInUse);
+        if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(SystemNeedErrors.SystemNotInUse);
         var systemNeed = new SystemNeed(Id<SystemNeed>.New(now));
-        systemNeed.Raise(new Recorded(process, itSystem, importance, note));
+        systemNeed.Raise(new Recorded(process, technicalSystem, importance, note));
         return systemNeed;
     }
 

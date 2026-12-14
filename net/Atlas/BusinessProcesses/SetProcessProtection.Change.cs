@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>
 /// How sensitive it is and what harm a breach of confidentiality, integrity or availability would do (D-21). The spaces
-/// and IT systems it needs earn the highest of these.
+/// and technical systems it needs earn the highest of these.
 /// </summary>
 [Endpoint("POST /api/business-processes/{businessProcess}/set-process-protection")]
 public sealed partial record SetProcessProtection(Id<BusinessProcess> BusinessProcess, ProtectionLevel Protection, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability) : IChange<BusinessProcess>, IValidatable

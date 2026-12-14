@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SystemNeedsRow, ItSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
+import type { SystemNeedsRow, TechnicalSystemsRow, NeedsRow, ProtectionLevel, ProtectionNeed, SpacesRow } from './api';
 import { protectionNeeds } from './protection';
 
 const space = (name: string, parent: string | null = null, state: SpacesRow['state'] = 'Active'): SpacesRow => ({
@@ -35,23 +35,26 @@ const need = (
     processIntegrity: i,
     processAvailability: a,
 });
-const system = (name: string): ItSystemsRow => ({
+const system = (name: string): TechnicalSystemsRow => ({
     id: name,
     name,
+    type: 'IT system',
     vendor: null,
     owner: 'IT',
     state: 'InUse',
+    systemTypesSystemsWhere: true,
+    typeName: 'IT system',
 });
 const systemNeed = (process: string, target: string, [p, c, i, a]: Rating): SystemNeedsRow => ({
     id: `${process}/${target}`,
     process,
-    itSystem: target,
+    technicalSystem: target,
     importance: 'Needed',
     state: 'Active',
-    itSystemsNeedsWhere: true,
-    retireItSystemNotNeededWhere: true,
+    technicalSystemsNeedsWhere: true,
+    retireTechnicalSystemNotNeededWhere: true,
     processName: process,
-    itSystemName: target,
+    technicalSystemName: target,
     processProtection: p,
     processConfidentiality: c,
     processIntegrity: i,
@@ -105,7 +108,7 @@ describe('protection needs', () => {
         expect(unneeded).toEqual([{ kind: 'space', id: 'Yard', name: 'Yard' }]);
     });
 
-    it('gives an IT system the highest of the processes that need it', () => {
+    it('gives a technical system the highest of the processes that need it', () => {
         const { systems, unneeded } = protectionNeeds(
             [],
             [],

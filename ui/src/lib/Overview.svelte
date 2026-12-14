@@ -12,7 +12,7 @@
     import type { Page } from '@clorat/tarol-client';
     import {
         type SystemNeedsRow,
-        type ItSystemsRow,
+        type TechnicalSystemsRow,
         type NeedsRow,
         type SpacesRow,
         requests,
@@ -60,7 +60,7 @@
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const systems = query<Page<ItSystemsRow>>(() => requests.itSystems({ limit: 200 }));
+    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
@@ -108,7 +108,7 @@
             siteCategories.value?.items ?? [],
         ),
     );
-    // D-21: a space or IT system nothing needs has no protection need
+    // D-21: a space or technical system nothing needs has no protection need
     const unneeded = $derived(
         protectionNeeds(
             spaces.value?.items ?? [],
@@ -284,7 +284,7 @@
                     {/each}
                     {#each unneeded as u (u.id)}
                         <li>
-                            <a href="#/{u.kind === 'space' ? 'spaces' : 'it-systems'}/{u.id}">
+                            <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
                             </a>
                         </li>

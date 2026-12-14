@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process and the space (by site and name). IT systems name their owner team, system needs the process and the system (D-21). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team, sites and protection needs (level, confidentiality, integrity, availability; D-21); policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name and the site categories they are used as (D-20). Spaces name their site, the space they are part of, their type and owner; needs the process and the space (by site and name). Technical systems name their type (a system type, configured as data) and owner team, system needs the process and the system (D-21). Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team, sites and protection needs (level, confidentiality, integrity, availability; D-21); policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -1568,46 +1568,94 @@
       "note": "Depot dispatch and drivers’ papers."
     }
   ],
-  "it-systems": [
+  "system-types": [
+    {
+      "name": "IT system",
+      "description": "Software with what it runs on: servers, networks, the apps on phones and handhelds."
+    },
+    {
+      "name": "Refrigeration",
+      "description": "Cooling for the cold stores: compressors, evaporators, controllers and the temperature sensors."
+    },
+    {
+      "name": "Temperature-controlled transport",
+      "description": "The reefer units and temperature recorders of the trailers, with their link to telematics."
+    },
+    {
+      "name": "Building technology",
+      "description": "Power, heating, ventilation and the building management system."
+    },
+    {
+      "name": "Security system",
+      "description": "Access control, video and alarms."
+    }
+  ],
+  "technical-systems": [
     {
       "name": "TMS",
+      "type": "IT system",
       "owner": "Transport",
       "description": "Transport orders, tours, slots and proof of delivery; with the driver app on the drivers’ phones."
     },
     {
       "name": "WMS",
+      "type": "IT system",
       "owner": "Warehousing",
       "description": "Stock, bins, picking and the batch records of the cold chain; with the scanner app on the handhelds."
     },
     {
       "name": "Telematics",
+      "type": "IT system",
       "owner": "Fleet garage",
       "description": "Positions, driving times and trailer temperatures from the on-board units in trucks and trailers."
     },
     {
       "name": "Temperature monitoring",
+      "type": "Refrigeration",
       "owner": "Warehousing",
       "description": "Sensors in the cold stores and a gateway; alarms to the on-call phone."
     },
     {
       "name": "Access control",
+      "type": "Security system",
       "owner": "Facility",
       "description": "Badges, doors and the high-value cage’s log."
     },
     {
       "name": "HR system",
+      "type": "IT system",
       "owner": "HR",
       "description": "Applicants, contracts and driver qualifications (code 95, ADR certificates)."
     },
     {
       "name": "E-mail and office",
+      "type": "IT system",
       "owner": "IT",
       "description": "Mail, calendars, documents and chat for every team."
     },
     {
       "name": "ERP",
+      "type": "IT system",
       "owner": "Purchasing",
       "description": "Purchasing, carriers’ invoices and accounting."
+    },
+    {
+      "name": "Cold store refrigeration",
+      "type": "Refrigeration",
+      "owner": "Facility",
+      "description": "The refrigeration of the cold stores 1 and 2 at HAM-2: two compressor sets, evaporators and the controller."
+    },
+    {
+      "name": "Cold-chain trailer system",
+      "type": "Temperature-controlled transport",
+      "owner": "Fleet garage",
+      "description": "The reefer units and temperature recorders of the 2–8 °C trailers, read through telematics."
+    },
+    {
+      "name": "Building management",
+      "type": "Building technology",
+      "owner": "Facility",
+      "description": "Power with the emergency generator, heating and ventilation at HAM and HAM-2."
     }
   ],
   "system-needs": [
@@ -1717,6 +1765,41 @@
       "system": "ERP",
       "importance": "Helpful",
       "note": "Figures for the plan."
+    },
+    {
+      "process": "Storage and cold chain",
+      "system": "Cold store refrigeration",
+      "importance": "Needed",
+      "note": "2–8 °C in the cold stores."
+    },
+    {
+      "process": "Line haul",
+      "system": "Cold-chain trailer system",
+      "importance": "Needed",
+      "note": "Pharma loads at 2–8 °C, with the temperature record."
+    },
+    {
+      "process": "Regional distribution",
+      "system": "Cold-chain trailer system",
+      "importance": "Needed",
+      "note": "Pharma deliveries to the depots."
+    },
+    {
+      "process": "Vehicle maintenance",
+      "system": "Cold-chain trailer system",
+      "importance": "Helpful",
+      "note": "Service of the reefer units."
+    },
+    {
+      "process": "Site operations",
+      "system": "Building management",
+      "importance": "Needed"
+    },
+    {
+      "process": "IT operations",
+      "system": "Building management",
+      "importance": "Needed",
+      "note": "Power and cooling of the server room."
     }
   ],
   "issues": [

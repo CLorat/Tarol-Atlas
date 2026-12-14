@@ -648,70 +648,6 @@
         }
       ]
     },
-    "Atlas/it_system.added": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "SystemName",
-          "pii": false
-        },
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/it_system.changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "description",
-          "type": "Description?",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/it_system.owner_changed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/it_system.renamed": {
-      "version": 1,
-      "fields": [
-        {
-          "name": "name",
-          "type": "SystemName",
-          "pii": false
-        }
-      ]
-    },
-    "Atlas/it_system.retired": {
-      "version": 1,
-      "fields": []
-    },
     "Atlas/management_review.cancelled": {
       "version": 1,
       "fields": []
@@ -1862,8 +1798,8 @@
           "pii": false
         },
         {
-          "name": "itSystem",
-          "type": "ItSystem",
+          "name": "technicalSystem",
+          "type": "TechnicalSystem",
           "pii": false
         },
         {
@@ -1877,6 +1813,45 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/system_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/system_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/system_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/system_type.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/team.changed": {
       "version": 1,
@@ -1991,6 +1966,80 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/technical_system.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.retired": {
+      "version": 1,
+      "fields": []
     }
   },
   "lists": {
@@ -2345,43 +2394,6 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
-        }
-      ]
-    },
-    "Atlas/ItSystems": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "name",
-          "type": "SystemName",
-          "pii": false
-        },
-        {
-          "name": "vendor",
-          "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "owner",
-          "type": "Team",
-          "pii": false
-        },
-        {
-          "name": "state",
-          "type": "ItSystemState",
-          "pii": false
-        },
-        {
-          "name": "ownerName",
-          "type": "TeamName",
-          "pii": false,
-          "copied": "owner.name from Teams"
-        },
-        {
-          "name": "needs",
-          "type": "Int",
-          "pii": false,
-          "rollup": "count SystemNeeds by itSystem where state == Active"
         }
       ]
     },
@@ -3081,8 +3093,8 @@
           "pii": false
         },
         {
-          "name": "itSystem",
-          "type": "ItSystem",
+          "name": "technicalSystem",
+          "type": "TechnicalSystem",
           "pii": false
         },
         {
@@ -3102,10 +3114,10 @@
           "copied": "process.name from BusinessProcesses"
         },
         {
-          "name": "itSystemName",
+          "name": "technicalSystemName",
           "type": "SystemName",
           "pii": false,
-          "copied": "itSystem.name from ItSystems"
+          "copied": "technicalSystem.name from TechnicalSystems"
         },
         {
           "name": "processProtection",
@@ -3132,16 +3144,37 @@
           "copied": "process.availability from BusinessProcesses"
         },
         {
-          "name": "itSystemsNeedsWhere",
+          "name": "technicalSystemsNeedsWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
         },
         {
-          "name": "retireItSystemNotNeededWhere",
+          "name": "retireTechnicalSystemNotNeededWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state != Dropped"
+        }
+      ]
+    },
+    "Atlas/SystemTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemTypeName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SystemTypeState",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count TechnicalSystems by type where state == InUse"
         }
       ]
     },
@@ -3205,6 +3238,60 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Sites by owner where state != Closed"
+        }
+      ]
+    },
+    "Atlas/TechnicalSystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "typeName",
+          "type": "SystemTypeName",
+          "pii": false,
+          "copied": "type.name from SystemTypes"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "needs",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count SystemNeeds by technicalSystem where state == Active"
+        },
+        {
+          "name": "systemTypesSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         }
       ]
     }

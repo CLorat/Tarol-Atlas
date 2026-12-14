@@ -470,40 +470,52 @@ test AProcessSetsItsProtectionNeeds {
 
 test ASystemNameIsUnique {
   given FormTeam { name <- "IT"  members <- [] } by ada at 2026-12-14T11:00 -> itTeam
-  given AddItSystem { name <- "TMS"  owner <- itTeam } by ada
-  when AddItSystem { name <- "tms"  owner <- itTeam } by ada
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada
+  when AddTechnicalSystem { name <- "tms"  type <- itType  owner <- itTeam } by ada
   then error SystemNameTaken
 }
 
 test AProcessNeedsASystemOnce {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddItSystem { name <- "TMS"  owner <- transport } by ada -> tms
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada -> haul
-  given RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Needed } by ada
-  when RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Helpful } by ada
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed } by ada
+  when RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Helpful } by ada
   then error SystemNeedExists
 }
 
 test ANeedIsOfASystemInUse {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddItSystem { name <- "Old TMS"  owner <- transport } by ada -> old
-  given RetireItSystem on old by ada
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "Old TMS"  type <- itType  owner <- transport } by ada -> old
+  given RetireTechnicalSystem on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
-  when RecordSystemNeed { process <- haul  itSystem <- old  importance <- Needed } by ada
+  when RecordSystemNeed { process <- haul  technicalSystem <- old  importance <- Needed } by ada
   then error SystemNotInUse
 }
 
 test ASystemAProcessNeedsStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport"  members <- [] } by ada -> transport
-  given AddItSystem { name <- "TMS"  owner <- transport } by ada -> tms
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- []  protection <- Internal  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada -> haul
-  given RecordSystemNeed { process <- haul  itSystem <- tms  importance <- Needed } by ada
-  when RetireItSystem on tms by ada
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed } by ada
+  when RetireTechnicalSystem on tms by ada
   then error StillNeeded
+}
+
+test ASystemIsOfATypeInUse {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T11:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given RetireSystemType on cooling by ada
+  when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
+  then error SystemTypeRetiredChosen
 }

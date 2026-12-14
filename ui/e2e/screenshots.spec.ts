@@ -21,7 +21,7 @@ test('landscape', async ({ page }) => {
 
 test('protection needs', async ({ page }) => {
     await page.goto('/#/protection-needs');
-    await expect(page.getByRole('heading', { name: 'IT systems', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Technical systems', level: 2 })).toBeVisible();
     await page.screenshot({ path: join(out, 'protection-needs.png'), fullPage: true });
 });
 
@@ -54,8 +54,9 @@ for (const [path, name] of [
     ['#/requirements', 'requirements'],
     ['#/spaces', 'spaces'],
     ['#/needs', 'needs'],
-    ['#/it-systems', 'it-systems'],
+    ['#/technical-systems', 'technical-systems'],
     ['#/system-needs', 'system-needs'],
+    ['#/system-types', 'system-types'],
     ['#/site-categories', 'site-categories'],
     ['#/space-types', 'space-types'],
     ['#/regimes', 'regimes'],

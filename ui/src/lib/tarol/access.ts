@@ -10,9 +10,6 @@ export const access = {
   addInterestedParty: {
     editor: "always"
   },
-  addItSystem: {
-    editor: "always"
-  },
   addPerson: {
     editor: "always"
   },
@@ -23,6 +20,9 @@ export const access = {
     editor: "always"
   },
   addSubSpace: {
+    editor: "always"
+  },
+  addTechnicalSystem: {
     editor: "always"
   },
   adoptRegime: {
@@ -85,12 +85,6 @@ export const access = {
   changeIssueOwner: {
     editor: "always"
   },
-  changeItSystem: {
-    editor: "always"
-  },
-  changeItSystemOwner: {
-    editor: "always"
-  },
   changeNeed: {
     editor: "always"
   },
@@ -151,6 +145,12 @@ export const access = {
   changeTeam: {
     editor: "always"
   },
+  changeTechnicalSystem: {
+    editor: "always"
+  },
+  changeTechnicalSystemOwner: {
+    editor: "always"
+  },
   classifyProcess: {
     editor: "always"
   },
@@ -188,6 +188,9 @@ export const access = {
   defineSpaceType: {
     editor: "always"
   },
+  defineSystemType: {
+    editor: "always"
+  },
   describeBusinessDomain: {
     editor: "always"
   },
@@ -201,6 +204,9 @@ export const access = {
     editor: "always"
   },
   describeSpaceType: {
+    editor: "always"
+  },
+  describeSystemType: {
     editor: "always"
   },
   disbandTeam: {
@@ -249,14 +255,6 @@ export const access = {
     editor: "always"
   },
   issues: {
-    viewer: "always",
-    editor: "always"
-  },
-  itSystemDetails: {
-    viewer: "always",
-    editor: "always"
-  },
-  itSystems: {
     viewer: "always",
     editor: "always"
   },
@@ -368,9 +366,6 @@ export const access = {
   renameInterestedParty: {
     editor: "always"
   },
-  renameItSystem: {
-    editor: "always"
-  },
   renameProcess: {
     editor: "always"
   },
@@ -389,7 +384,13 @@ export const access = {
   renameSpaceType: {
     editor: "always"
   },
+  renameSystemType: {
+    editor: "always"
+  },
   renameTeam: {
+    editor: "always"
+  },
+  renameTechnicalSystem: {
     editor: "always"
   },
   reopenIssue: {
@@ -418,9 +419,6 @@ export const access = {
   retireInterestedParty: {
     editor: "always"
   },
-  retireItSystem: {
-    editor: "always"
-  },
   retirePolicy: {
     editor: "always"
   },
@@ -440,6 +438,12 @@ export const access = {
     editor: "always"
   },
   retireSpaceType: {
+    editor: "always"
+  },
+  retireSystemType: {
+    editor: "always"
+  },
+  retireTechnicalSystem: {
     editor: "always"
   },
   reviewIssue: {
@@ -526,6 +530,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  systemTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemTypes: {
+    viewer: "always",
+    editor: "always"
+  },
   tarolFindings: {
     viewer: "always",
     editor: "always"
@@ -535,6 +547,14 @@ export const access = {
     editor: "always"
   },
   teams: {
+    viewer: "always",
+    editor: "always"
+  },
+  technicalSystemDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  technicalSystems: {
     viewer: "always",
     editor: "always"
   },

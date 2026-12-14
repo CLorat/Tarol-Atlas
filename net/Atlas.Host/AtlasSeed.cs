@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the IT systems and what the processes need of them, and
+/// description, people, teams with their lead and members, the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -190,12 +190,20 @@ public static class AtlasSeed
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 
-        // the IT systems and what each process needs of them (D-21)
-        var systems = new Dictionary<string, Id<ItSystem>>(StringComparer.Ordinal);
-        foreach (var x in Items(root, "it-systems"))
+        // the system types, the technical systems and what each process needs of them (D-21)
+        var systemTypes = new Dictionary<string, Id<SystemType>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "system-types"))
         {
             var name = x.GetProperty("name").GetString()!;
-            systems[name] = (Id<ItSystem>)await Create(new AddItSystem(TeamOf(x.GetProperty("owner").GetString()!, name), V(SystemName.Create(name)),
+            systemTypes[name] = (Id<SystemType>)await Create(new DefineSystemType(V(SystemTypeName.Create(name)), Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        var systems = new Dictionary<string, Id<TechnicalSystem>>(StringComparer.Ordinal);
+        foreach (var x in Items(root, "technical-systems"))
+        {
+            var name = x.GetProperty("name").GetString()!;
+            var typeName = x.GetProperty("type").GetString()!;
+            var type = systemTypes.TryGetValue(typeName, out var t) ? t : throw new InvalidOperationException($"{name}: unknown system type {typeName}");
+            systems[name] = (Id<TechnicalSystem>)await Create(new AddTechnicalSystem(TeamOf(x.GetProperty("owner").GetString()!, name), type, V(SystemName.Create(name)),
                 Text(x, "vendor", v => V(Vendor.Create(v))), Text(x, "description", v => V(Description.Create(v)))), name);
         }
         foreach (var x in Items(root, "system-needs"))
@@ -204,7 +212,7 @@ public static class AtlasSeed
             var system = x.GetProperty("system").GetString()!;
             var where = $"{process} needs {system}";
             await Create(new RecordSystemNeed(ProcessOf(process, where),
-                systems.TryGetValue(system, out var a) ? a : throw new InvalidOperationException($"{where}: unknown IT system {system}"),
+                systems.TryGetValue(system, out var a) ? a : throw new InvalidOperationException($"{where}: unknown technical system {system}"),
                 Enum.Parse<NeedImportance>(x.GetProperty("importance").GetString()!), Text(x, "note", v => V(Description.Create(v)))), where);
         }
 

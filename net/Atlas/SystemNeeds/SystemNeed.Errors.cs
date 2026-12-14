@@ -4,7 +4,7 @@ namespace Atlas;
 /// <summary>The error codes of SystemNeed: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class SystemNeedErrors
 {
-    /// <summary>The process already needs this IT system.</summary>
+    /// <summary>The process already needs this technical system.</summary>
     public const string SystemNeedExists = "SystemNeed.SystemNeedExists";
 
     /// <summary>The need is dropped; record it again instead.</summary>
@@ -13,6 +13,6 @@ public static class SystemNeedErrors
     /// <summary>That process is retired; choose an active one.</summary>
     public const string NeedingProcessNotActive = "SystemNeed.NeedingProcessNotActive";
 
-    /// <summary>That IT system is no longer used; choose one in use.</summary>
+    /// <summary>That technical system is no longer used; choose one in use.</summary>
     public const string SystemNotInUse = "SystemNeed.SystemNotInUse";
 }

@@ -176,18 +176,18 @@ screen SpacesScreen {
   actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
 }
 
-screen ItSystemsScreen {
-  route "/it-systems"
-  title en "IT systems" de "IT-Systeme"
+screen TechnicalSystemsScreen {
+  route "/technical-systems"
+  title en "Technical systems" de "Technische Anlagen"
   navigation group "Assets"
-  shows ItSystems, ItSystemDetails
-  tab "in-use" ItSystems where state = InUse en "In use" de "In Verwendung"
-  actions AddItSystem, RenameItSystem, ChangeItSystem, ChangeItSystemOwner, RetireItSystem
+  shows TechnicalSystems, TechnicalSystemDetails
+  tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
+  actions AddTechnicalSystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
 }
 
 screen SystemNeedsScreen {
   route "/system-needs"
-  title en "System needs" de "Systembedarfe"
+  title en "System needs" de "Anlagenbedarfe"
   navigation group "Assets"
   shows SystemNeeds, SystemNeedDetails
   tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
@@ -221,6 +221,15 @@ screen SpaceTypesScreen {
   shows SpaceTypes, SpaceTypeDetails
   tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
+}
+
+screen SystemTypesScreen {
+  route "/system-types"
+  title en "System types" de "Anlagentypen"
+  navigation group "Configuration"
+  shows SystemTypes, SystemTypeDetails
+  tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
 }
 
 screen TeamsScreen {

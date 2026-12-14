@@ -10,7 +10,7 @@ public enum ProcessKind { ValueCreating, Management, Supporting }
 
 /// <summary>
 /// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
-/// it needs follows from this. A space or IT system earns the highest level of the processes that need it.
+/// it needs follows from this. A space or technical system earns the highest level of the processes that need it.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
 public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }

@@ -3,11 +3,11 @@ namespace Atlas;
 
 public partial class SystemNeed
 {
-    public sealed record Recorded(Id<BusinessProcess> Process, Id<ItSystem> ItSystem, NeedImportance Importance, Option<Description> Note) : Event;
+    public sealed record Recorded(Id<BusinessProcess> Process, Id<TechnicalSystem> TechnicalSystem, NeedImportance Importance, Option<Description> Note) : Event;
     private void On(Recorded e)
     {
         Process = e.Process;
-        ItSystem = e.ItSystem;
+        TechnicalSystem = e.TechnicalSystem;
         Importance = e.Importance;
         Note = e.Note;
         State = SystemNeedState.Active;
