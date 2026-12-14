@@ -11,7 +11,7 @@ screen BusinessDomainsScreen {
   navigation group "Business" en "Business" de "Geschäft"
   shows BusinessDomains, BusinessDomainDetails
   tab "active" BusinessDomains where state = Active en "Active" de "Aktiv"
-  actions DefineBusinessDomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
+  actions DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
 }
 
 screen BusinessAreasScreen {

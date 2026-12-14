@@ -1707,6 +1707,15 @@
         "operationId": "BusinessDomains",
         "parameters": [
           {
+            "name": "parent",
+            "in": "query",
+            "description": "Equal to the row\u0027s parent; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -2167,6 +2176,238 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "BusinessDomain.DomainNameTaken",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/business-domains/subdomains": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "DefineSubdomain",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefineSubdomain"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created (200 for a replayed Idempotency-Key); Location is the new aggregate",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The new aggregate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "x-tarol-id": "BusinessDomain"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "creation",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "BusinessDomain.AlreadyExists",
+          "BusinessDomain.DomainNameTaken",
+          "BusinessDomain.NotFound",
+          "BusinessDomain.ParentDomainRetired",
+          "BusinessDomain.ParentIsSubdomain",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict"
@@ -2934,10 +3175,12 @@
           "Auth.Forbidden",
           "BusinessDomain.DomainNameTaken",
           "BusinessDomain.DomainRetired",
+          "BusinessDomain.HasActiveSubdomains",
           "BusinessDomain.NotFound",
           "BusinessDomainState.NotAllowed",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "Projection.Building",
           "Stream.VersionConflict"
         ]
       }
@@ -35597,6 +35840,7 @@
           "id",
           "name",
           "description",
+          "parent",
           "state"
         ],
         "type": "object",
@@ -35615,6 +35859,16 @@
               },
               {
                 "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "parent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfBusinessDomain"
               }
             ]
           },
@@ -35647,7 +35901,9 @@
         "required": [
           "id",
           "name",
-          "state"
+          "parent",
+          "state",
+          "retireBusinessDomainNoActiveSubdomainsWhere"
         ],
         "type": "object",
         "properties": {
@@ -35658,8 +35914,18 @@
           "name": {
             "type": "string"
           },
+          "parent": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
           "state": {
             "$ref": "#/components/schemas/BusinessDomainState"
+          },
+          "retireBusinessDomainNoActiveSubdomainsWhere": {
+            "type": "boolean"
           },
           "processes": {
             "type": "integer",
@@ -37157,6 +37423,32 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/SpaceTypeName"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          }
+        }
+      },
+      "DefineSubdomain": {
+        "required": [
+          "parent",
+          "name",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "parent": {
+            "$ref": "#/components/schemas/IdOfBusinessDomain"
+          },
+          "name": {
+            "$ref": "#/components/schemas/BusinessDomainName"
           },
           "description": {
             "oneOf": [

@@ -521,3 +521,39 @@ test ARequirementAppliesToSystemTypesAndSpaces {
   when RecordRequirement { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] } by ada
   then emits Recorded { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] }
 }
+
+// D-25: business domains divided into subdomains, one level deep
+test ASubdomainIsPartOfItsDomain {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T10:00 -> road
+  when DefineSubdomain { parent <- road  name <- "Line haul" } by ada
+  then emits Defined { name <- "Line haul"  parent <- road }
+}
+
+test ASubdomainIsDividedNoFurther {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T10:00 -> road
+  given DefineSubdomain { parent <- road  name <- "Distribution" } by ada -> distribution
+  when DefineSubdomain { parent <- distribution  name <- "Dangerous goods" } by ada
+  then error ParentIsSubdomain
+}
+
+test ASubdomainOfARetiredDomainIsRefused {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T10:00 -> road
+  given RetireBusinessDomain on road by ada
+  when DefineSubdomain { parent <- road  name <- "Line haul" } by ada
+  then error ParentDomainRetired
+}
+
+test ADomainWithActiveSubdomainsStays {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T10:00 -> road
+  given DefineSubdomain { parent <- road  name <- "Line haul" } by ada
+  when RetireBusinessDomain on road by ada
+  then error HasActiveSubdomains
+}
+
+test ADomainWhoseSubdomainsAreRetiredGoes {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T10:00 -> road
+  given DefineSubdomain { parent <- road  name <- "Line haul" } by ada -> haul
+  given RetireBusinessDomain on haul by ada
+  when RetireBusinessDomain on road by ada
+  then state Retired
+}

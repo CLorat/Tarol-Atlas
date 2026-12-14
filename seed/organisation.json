@@ -683,6 +683,26 @@
     {
       "name": "Transport",
       "description": "Road transport: line haul between the hubs and regional distribution, temperature-controlled and dangerous goods included."
+    },
+    {
+      "name": "Line haul",
+      "parent": "Transport",
+      "description": "Full truckloads between the hubs at night, on fixed routes."
+    },
+    {
+      "name": "Distribution",
+      "parent": "Transport",
+      "description": "Regional deliveries from the depots to shops, pharmacies and factories, dangerous goods included."
+    },
+    {
+      "name": "Contract logistics",
+      "parent": "Warehousing",
+      "description": "Goods received, stored, picked and handed over for retail customers, on contract."
+    },
+    {
+      "name": "Cold chain",
+      "parent": "Warehousing",
+      "description": "Medicines stored and handed over at 2–8 °C and 15–25 °C under EU GDP."
     }
   ],
   "business-areas": [
@@ -761,7 +781,7 @@
       "name": "Line haul",
       "kind": "ValueCreating",
       "domains": [
-        "Transport"
+        "Line haul"
       ],
       "area": "Transport",
       "owner": "Transport",
@@ -787,7 +807,7 @@
       "name": "Regional distribution",
       "kind": "ValueCreating",
       "domains": [
-        "Transport"
+        "Distribution"
       ],
       "area": "Transport",
       "owner": "Transport",
@@ -833,7 +853,7 @@
       "name": "Dangerous goods transport",
       "kind": "ValueCreating",
       "domains": [
-        "Transport"
+        "Distribution"
       ],
       "area": "Transport",
       "owner": "Transport",
@@ -854,7 +874,8 @@
       "name": "Inbound goods",
       "kind": "ValueCreating",
       "domains": [
-        "Warehousing"
+        "Contract logistics",
+        "Cold chain"
       ],
       "area": "Warehousing",
       "owner": "Warehousing",
@@ -876,7 +897,7 @@
       "name": "Storage and cold chain",
       "kind": "ValueCreating",
       "domains": [
-        "Warehousing"
+        "Cold chain"
       ],
       "area": "Warehousing",
       "owner": "Warehousing",
@@ -897,7 +918,8 @@
       "name": "Picking and outbound",
       "kind": "ValueCreating",
       "domains": [
-        "Warehousing"
+        "Contract logistics",
+        "Cold chain"
       ],
       "area": "Warehousing",
       "owner": "Warehousing",

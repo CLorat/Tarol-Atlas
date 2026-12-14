@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Step 2 and D-19 on the seeded fictional company: 2 business domains (Warehousing and Transport), 8 business areas,
+// Step 2, D-19 and D-25 on the seeded fictional company: 2 business domains (Warehousing and Transport) divided into 4
+// subdomains (Line haul and Distribution; Contract logistics and Cold chain), 8 business areas,
 // 15 processes (6 value-creating, 3 management, 6 supporting); issues are taken out (D-24). The tests run in order on one
 // server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
@@ -29,8 +30,18 @@ test('the process landscape puts one pillar per business domain between manageme
     await expect(bands).toHaveText(['Management', 'Value creation, by business domain', 'Supporting']);
     const value = page.getByRole('region', { name: 'Value creation, by business domain' });
     await expect(value.getByRole('heading', { level: 3 })).toHaveText(['Transport', 'Warehousing']);
-    const transport = value.getByRole('list', { name: 'Value-creating processes of Transport' });
-    await expect(transport.getByRole('listitem')).toHaveCount(3);
+    // D-25: the subdomains are grouped inside their domain's pillar, each with its own processes
+    await expect(
+        value.getByRole('list', { name: 'Subdomains of Transport' }).getByRole('heading', { level: 4 }),
+    ).toHaveText(['Distribution', 'Line haul']);
+    await expect(
+        value.getByRole('list', { name: 'Subdomains of Warehousing' }).getByRole('heading', { level: 4 }),
+    ).toHaveText(['Cold chain', 'Contract logistics']);
+    await expect(
+        value.getByRole('list', { name: 'Value-creating processes of Distribution' }).getByRole('listitem'),
+    ).toHaveText([/Dangerous goods transport/, /Regional distribution/]);
+    const transport = value.getByRole('list', { name: 'Value-creating processes of Line haul' });
+    await expect(transport.getByRole('listitem')).toHaveCount(1);
     // Dispatch is Transport's own management process, Inventory control Warehousing's own support (D-19)
     const management = page.getByRole('region', { name: 'Management', exact: true });
     await expect(management.getByRole('listitem').filter({ hasText: 'Dispatch' })).toContainText(
@@ -58,11 +69,18 @@ test('a process has its own kind: the value-creating ones are chosen, not derive
     await expect(row(page, 'Dispatch')).toContainText('Transport');
 });
 
-test('a business domain shows the areas that serve it and its processes', async ({ page }) => {
+test('a business domain shows its subdomains, the areas that serve it and its processes', async ({ page }) => {
     await page.goto('/#/business-domains');
-    await expect(rows(page)).toHaveCount(2);
-    await page.getByRole('link', { name: 'Warehousing', exact: true }).click();
+    await expect(rows(page)).toHaveCount(6);
+    await expect(row(page, 'Cold chain')).toContainText('Warehousing');
+    await rows(page)
+        .locator('a[href^="#/business-domains/"]', { hasText: /^Warehousing$/ })
+        .first()
+        .click();
     await expect(page.getByRole('heading', { name: 'Warehousing', level: 1 })).toBeVisible();
+    const subdomains = page.getByRole('region', { name: 'Subdomains' });
+    await expect(subdomains).toContainText('Contract logistics');
+    await expect(subdomains).toContainText('Cold chain');
     const processes = page.getByRole('region', { name: 'Processes' });
     await expect(processes).toContainText('Inventory control');
     await expect(processes).toContainText('IT operations');
@@ -70,6 +88,20 @@ test('a business domain shows the areas that serve it and its processes', async 
     const areas = page.getByRole('region', { name: 'Business areas' });
     await expect(areas).toContainText('Warehousing');
     await expect(areas).not.toContainText('Fleet garage');
+});
+
+test('a business domain with active subdomains is not retired (D-25)', async ({ page }) => {
+    await page.goto('/#/business-domains');
+    await rows(page)
+        .locator('a[href^="#/business-domains/"]', { hasText: /^Transport$/ })
+        .first()
+        .click();
+    await expect(page.getByRole('heading', { name: 'Transport', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Retire' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Retire' });
+    await dialog.getByRole('button', { name: 'Retire' }).click();
+    await expect(dialog).toContainText('has active subdomains');
 });
 
 test('a business area with active processes is not retired', async ({ page }) => {

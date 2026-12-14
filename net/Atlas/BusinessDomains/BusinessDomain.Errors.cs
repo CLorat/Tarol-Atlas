@@ -9,4 +9,13 @@ public static class BusinessDomainErrors
 
     /// <summary>The business domain is retired; it can't be changed.</summary>
     public const string DomainRetired = "BusinessDomain.DomainRetired";
+
+    /// <summary>That business domain is retired; choose an active one.</summary>
+    public const string ParentDomainRetired = "BusinessDomain.ParentDomainRetired";
+
+    /// <summary>That is a subdomain; a subdomain is divided no further. Choose a business domain.</summary>
+    public const string ParentIsSubdomain = "BusinessDomain.ParentIsSubdomain";
+
+    /// <summary>The business domain has active subdomains; retire them first.</summary>
+    public const string HasActiveSubdomains = "BusinessDomain.HasActiveSubdomains";
 }

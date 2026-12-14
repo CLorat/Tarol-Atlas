@@ -75,6 +75,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'landscape.noDomains': 'No business domain yet.',
     'landscape.noProcesses': 'No value-creating process yet.',
     'landscape.processesOf': 'Value-creating processes of {domain}',
+    'landscape.subdomainsOf': 'Subdomains of {domain}',
     'landscape.need': "Customer's need",
     'landscape.customer': 'Customer',
     'statements.title': 'Scope statements',

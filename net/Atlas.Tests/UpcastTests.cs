@@ -58,6 +58,16 @@ public sealed class UpcastTests
     }
 
     [Fact]
+    public void ADomainDefinedBeforeSubdomainsIsTopLevel()
+    {
+        var payload = JsonNode.Parse("""{"name":"Transport","description":null}""")!.AsObject();
+        new BusinessDomainDefinedV1ToV2().Upcast(payload);
+        var defined = payload.Deserialize<BusinessDomain.Defined>(Json)!;
+        Assert.Equal("Transport", defined.Name.Value);
+        Assert.True(defined.Parent.IsNone);
+    }
+
+    [Fact]
     public void ATeamFormedWithAPersonAsLeadAndMembersHasNoLead()
     {
         var payload = JsonNode.Parse("""{"name":"Transport","description":null,"lead":"0193f3c2-5a00-7000-8000-000000000002","mail":null,"chat":null,"phone":null,"onCall":null,"onCallSchedule":null,"members":["0193f3c2-5a00-7000-8000-000000000002"]}""")!.AsObject();
