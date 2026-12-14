@@ -13,18 +13,19 @@ test('the overview shows the organisation, its figures and what is to do', async
     await expect(figures).toContainText('Open sites 5');
     await expect(figures).toContainText('Teams 9');
     await expect(figures).toContainText('People 13');
-    await expect(page.getByRole('region', { name: 'Sites by kind' })).toContainText('Head office 1');
+    // D-20: a site may be used as several categories, so it counts in each
+    await expect(page.getByRole('region', { name: 'Open sites by category' })).toContainText('Office 4');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toBeVisible();
     await expect(todo).not.toContainText('Name a lead for');
     await expect(todo).not.toContainText('Set the members of');
 });
 
-test('sites, with their kind and owner team', async ({ page }) => {
+test('sites, with their categories and owner team', async ({ page }) => {
     await page.goto('/#/sites');
     await expect(rows(page)).toHaveCount(5);
     await expect(row(page, 'HAM-W')).toContainText('Fleet garage');
-    await expect(row(page, 'HAM-2')).toContainText('Warehouse');
+    await expect(row(page, 'HAM-2')).toContainText('Warehouse, Office');
 });
 
 test('teams, with their lead and the open sites they own', async ({ page }) => {
@@ -52,7 +53,6 @@ test('a new site needs an owner team, and then appears with it', async ({ page }
     await page.getByRole('button', { name: 'Open a site' }).click();
     const dialog = page.getByRole('dialog', { name: 'Open a site' });
     await dialog.getByRole('textbox', { name: /^Name/ }).fill('HAN');
-    await dialog.getByRole('combobox', { name: /^Kind/ }).selectOption({ label: 'Transport depot' });
     await dialog.getByRole('button', { name: 'Open a site' }).click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole('combobox', { name: /^Owner/ }).fill('Fac');

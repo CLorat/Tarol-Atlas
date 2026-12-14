@@ -3,12 +3,13 @@ namespace Atlas;
 
 public partial class Site
 {
-    public sealed record Opened(Id<Team> Owner, SiteName Name, SiteKind Kind, Option<Address> Address, Option<Description> Description) : Event;
+    [EventType("site.opened", 2)]
+    public sealed record Opened(Id<Team> Owner, SiteName Name, IReadOnlyList<Id<SiteCategory>> Categories, Option<Address> Address, Option<Description> Description) : Event;
     private void On(Opened e)
     {
         Owner = e.Owner;
         Name = e.Name;
-        Kind = e.Kind;
+        Categories = e.Categories;
         Address = e.Address;
         Description = e.Description;
         State = SiteState.Open;
@@ -17,13 +18,16 @@ public partial class Site
     public sealed record Renamed(SiteName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(SiteKind Kind, Option<Address> Address, Option<Description> Description) : Event;
+    [EventType("site.changed", 2)]
+    public sealed record Changed(Option<Address> Address, Option<Description> Description) : Event;
     private void On(Changed e)
     {
-        Kind = e.Kind;
         Address = e.Address;
         Description = e.Description;
     }
+
+    public sealed record CategoriesSet(IReadOnlyList<Id<SiteCategory>> Categories) : Event;
+    private void On(CategoriesSet e) => Categories = e.Categories;
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/sites")]
-public sealed partial record OpenSite([Read] Id<Team> Owner, SiteName Name, SiteKind Kind, Option<Address> Address, Option<Description> Description) : ICreation<Site>, IValidatable
+public sealed partial record OpenSite([Read] Id<Team> Owner, SiteName Name, IReadOnlyList<Id<SiteCategory>> Categories, Option<Address> Address, Option<Description> Description) : ICreation<Site>, IValidatable
 {
-    public Result<Site> Execute(ChangeContext context) => Site.OpenSite(Owner, Name, Kind, Address, Description, context.Read<Team>(), context.Now);
+    public Result<Site> Execute(ChangeContext context) => Site.OpenSite(Owner, Name, Categories, Address, Description, context.Read<Team>(), context.Now);
 }

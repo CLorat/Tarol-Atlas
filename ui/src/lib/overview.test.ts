@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { PeopleRow, SitesRow, TeamsRow } from './api';
+import type { PeopleRow, SiteCategoriesRow, SitesRow, TeamsRow } from './api';
 import { overview } from './overview';
 
-const site = (name: string, kind: SitesRow['kind'], state: SitesRow['state'] = 'Open'): SitesRow => ({
+const category = (name: string, state: SiteCategoriesRow['state'] = 'Active'): SiteCategoriesRow => ({
     id: name,
     name,
-    kind,
+    state,
+});
+const site = (name: string, categories: string[], state: SitesRow['state'] = 'Open'): SitesRow => ({
+    id: name,
+    name,
+    categories,
     address: null,
     owner: 'facility',
     state,
+    siteCategoriesSitesWhere: state !== 'Closed',
     teamsSitesWhere: state !== 'Closed',
     disbandTeamOwnsNoSitesWhere: state !== 'Closed',
 });
@@ -36,17 +42,30 @@ const person = (name: string, state: PeopleRow['state'] = 'Active'): PeopleRow =
 });
 
 describe('overview', () => {
-    it('counts open sites by kind, most first, and leaves closed ones out', () => {
+    it('counts open sites by category, most first, and leaves closed ones out', () => {
         const o = overview(
             null,
-            [site('HAM', 'Depot'), site('FRA', 'Depot'), site('HAM-2', 'Warehouse'), site('OLD', 'Depot', 'Closed')],
+            [
+                site('HAM', ['Depot', 'Office']),
+                site('FRA', ['Depot']),
+                site('HAM-2', ['Warehouse', 'Office']),
+                site('OLD', ['Depot'], 'Closed'),
+            ],
             [],
             [],
+            [
+                category('Depot'),
+                category('Office'),
+                category('Warehouse'),
+                category('Garage'),
+                category('Gone', 'Retired'),
+            ],
         );
         expect(o.sites).toBe(3);
-        expect(o.sitesByKind).toEqual([
-            { kind: 'Depot', count: 2 },
-            { kind: 'Warehouse', count: 1 },
+        expect(o.sitesByCategory.map((c) => [c.name, c.count])).toEqual([
+            ['Depot', 2],
+            ['Office', 2],
+            ['Warehouse', 1],
         ]);
     });
 

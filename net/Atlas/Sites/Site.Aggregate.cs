@@ -2,8 +2,9 @@
 namespace Atlas;
 
 /// <summary>
-/// A place the organisation works at (D-4: its owner team is required from the first event). Rooms and buildings come with
-/// ADR-007 step 4; here a site is what a scope picks (ISO 27001 clause 4.3).
+/// A place the organisation works at (D-4: its owner team is required from the first event). It is used for one or more
+/// site categories (D-20: an office, a garage and a warehouse at once) and divided into spaces; a scope picks sites
+/// (ISO 27001 clause 4.3).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = SiteErrors.SiteNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SiteState.Closed)])]
@@ -11,16 +12,16 @@ public partial class Site : AggregateRoot<Site>
 {
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public SiteName Name { get; private set; }
-    public SiteKind Kind { get; private set; }
+    public IReadOnlyList<Id<SiteCategory>> Categories { get; private set; } = [];
     public Option<Address> Address { get; private set; }
     public Option<Description> Description { get; private set; }
     public SiteState State { get; private set; }
 
-    public static Result<Site> OpenSite(Id<Team> owner, SiteName name, SiteKind kind, Option<Address> address, Option<Description> description, Team team, DateTimeOffset now)
+    public static Result<Site> OpenSite(Id<Team> owner, SiteName name, IReadOnlyList<Id<SiteCategory>> categories, Option<Address> address, Option<Description> description, Team team, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(SiteErrors.OwnerDisbanded);
         var site = new Site(Id<Site>.New(now));
-        site.Raise(new Opened(owner, name, kind, address, description));
+        site.Raise(new Opened(owner, name, categories, address, description));
         return site;
     }
 
@@ -31,11 +32,18 @@ public partial class Site : AggregateRoot<Site>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its kind, address and description.</summary>
-    public Result ChangeSite(SiteKind kind, Option<Address> address, Option<Description> description)
+    /// <summary>Its address and description.</summary>
+    public Result ChangeSite(Option<Address> address, Option<Description> description)
     {
         if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
-        return Raise(new Changed(kind, address, description));
+        return Raise(new Changed(address, description));
+    }
+
+    /// <summary>What the site is used as: one or more site categories.</summary>
+    public Result SetSiteCategories(IReadOnlyList<Id<SiteCategory>> categories)
+    {
+        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
+        return Raise(new CategoriesSet(categories));
     }
 
     /// <summary>Another team owns the site from now on.</summary>

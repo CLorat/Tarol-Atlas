@@ -383,6 +383,175 @@ export const screens = [
     }
   },
   {
+    name: "SpacesScreen",
+    context: "Atlas",
+    route: "/spaces",
+    title: "screen.SpacesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Spaces",
+        request: "spaces",
+        aggregate: "Space",
+        route: "/spaces",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SpacesScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "restricted",
+            label: "tab.SpacesScreen.restricted",
+            query: {
+              protection: "Restricted",
+              state: "Active"
+            }
+          },
+          {
+            key: "high-security",
+            label: "tab.SpacesScreen.high-security",
+            query: {
+              protection: "HighSecurity",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SpaceDetails",
+        request: "spaceDetails",
+        aggregate: "Space",
+        route: "/spaces/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSpace",
+        request: "addSpace",
+        label: "command.AddSpace",
+        aggregate: "Space",
+        kind: "create"
+      },
+      {
+        operation: "AddSubSpace",
+        request: "addSubSpace",
+        label: "command.AddSubSpace",
+        aggregate: "Space",
+        kind: "create"
+      },
+      {
+        operation: "RenameSpace",
+        request: "renameSpace",
+        label: "command.RenameSpace",
+        aggregate: "Space",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSpace",
+        request: "changeSpace",
+        label: "command.ChangeSpace",
+        aggregate: "Space",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSpaceOwner",
+        request: "changeSpaceOwner",
+        label: "command.ChangeSpaceOwner",
+        aggregate: "Space",
+        kind: "change"
+      },
+      {
+        operation: "RetireSpace",
+        request: "retireSpace",
+        label: "command.RetireSpace",
+        aggregate: "Space",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
+    name: "NeedsScreen",
+    context: "Atlas",
+    route: "/needs",
+    title: "screen.NeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Needs",
+        request: "needs",
+        aggregate: "Need",
+        route: "/needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.NeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "needed",
+            label: "tab.NeedsScreen.needed",
+            query: {
+              importance: "Needed",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NeedDetails",
+        request: "needDetails",
+        aggregate: "Need",
+        route: "/needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordNeed",
+        request: "recordNeed",
+        label: "command.RecordNeed",
+        aggregate: "Need",
+        kind: "create"
+      },
+      {
+        operation: "ChangeNeed",
+        request: "changeNeed",
+        label: "command.ChangeNeed",
+        aggregate: "Need",
+        kind: "change"
+      },
+      {
+        operation: "DropNeed",
+        request: "dropNeed",
+        label: "command.DropNeed",
+        aggregate: "Need",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    }
+  },
+  {
     name: "InterestedPartiesScreen",
     context: "Atlas",
     route: "/interested-parties",
@@ -1313,6 +1482,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSiteCategories",
+        request: "setSiteCategories",
+        label: "command.SetSiteCategories",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
         operation: "ChangeSiteOwner",
         request: "changeSiteOwner",
         label: "command.ChangeSiteOwner",
@@ -1473,6 +1649,144 @@ export const screens = [
       hidden: false,
       group: "Organisation"
     }
+  },
+  {
+    name: "SiteCategoriesScreen",
+    context: "Atlas",
+    route: "/site-categories",
+    title: "screen.SiteCategoriesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SiteCategories",
+        request: "siteCategories",
+        aggregate: "SiteCategory",
+        route: "/site-categories",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SiteCategoriesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SiteCategoryDetails",
+        request: "siteCategoryDetails",
+        aggregate: "SiteCategory",
+        route: "/site-categories/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineSiteCategory",
+        request: "defineSiteCategory",
+        label: "command.DefineSiteCategory",
+        aggregate: "SiteCategory",
+        kind: "create"
+      },
+      {
+        operation: "RenameSiteCategory",
+        request: "renameSiteCategory",
+        label: "command.RenameSiteCategory",
+        aggregate: "SiteCategory",
+        kind: "change"
+      },
+      {
+        operation: "DescribeSiteCategory",
+        request: "describeSiteCategory",
+        label: "command.DescribeSiteCategory",
+        aggregate: "SiteCategory",
+        kind: "change"
+      },
+      {
+        operation: "RetireSiteCategory",
+        request: "retireSiteCategory",
+        label: "command.RetireSiteCategory",
+        aggregate: "SiteCategory",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    }
+  },
+  {
+    name: "SpaceTypesScreen",
+    context: "Atlas",
+    route: "/space-types",
+    title: "screen.SpaceTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SpaceTypes",
+        request: "spaceTypes",
+        aggregate: "SpaceType",
+        route: "/space-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SpaceTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SpaceTypeDetails",
+        request: "spaceTypeDetails",
+        aggregate: "SpaceType",
+        route: "/space-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineSpaceType",
+        request: "defineSpaceType",
+        label: "command.DefineSpaceType",
+        aggregate: "SpaceType",
+        kind: "create"
+      },
+      {
+        operation: "RenameSpaceType",
+        request: "renameSpaceType",
+        label: "command.RenameSpaceType",
+        aggregate: "SpaceType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeSpaceType",
+        request: "describeSpaceType",
+        label: "command.DescribeSpaceType",
+        aggregate: "SpaceType",
+        kind: "change"
+      },
+      {
+        operation: "RetireSpaceType",
+        request: "retireSpaceType",
+        label: "command.RetireSpaceType",
+        aggregate: "SpaceType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    }
   }
 ] as const;
 
@@ -1591,7 +1905,14 @@ export const reads = {
       owner: "Team",
       regimes: "Regime",
       sites: "Site"
-    }
+    },
+    related: [
+      {
+        request: "needs",
+        column: "process",
+        label: "related.BusinessProcessDetails.Needs"
+      }
+    ]
   },
   businessProcesses: {
     kind: "list",
@@ -1809,6 +2130,34 @@ export const reads = {
       deputyName: "deputy",
       personName: "person",
       teamName: "team"
+    }
+  },
+  needDetails: {
+    kind: "view",
+    aggregate: "Need",
+    references: {
+      process: "BusinessProcess",
+      space: "Space"
+    }
+  },
+  needs: {
+    kind: "list",
+    aggregate: "Need",
+    columns: [
+      "process",
+      "processName",
+      "space",
+      "spaceName",
+      "importance",
+      "state"
+    ],
+    references: {
+      process: "BusinessProcess",
+      space: "Space"
+    },
+    copies: {
+      processName: "process",
+      spaceName: "space"
     }
   },
   objectiveDetails: {
@@ -2057,14 +2406,41 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  siteCategories: {
+    kind: "list",
+    aggregate: "SiteCategory",
+    columns: [
+      "name",
+      "state",
+      "sites"
+    ]
+  },
+  siteCategoryDetails: {
+    kind: "view",
+    aggregate: "SiteCategory",
+    title: "name",
+    related: [
+      {
+        request: "sites",
+        column: "categories",
+        label: "related.SiteCategoryDetails.Sites"
+      }
+    ]
+  },
   siteDetails: {
     kind: "view",
     aggregate: "Site",
     title: "name",
     references: {
+      categories: "SiteCategory",
       owner: "Team"
     },
     related: [
+      {
+        request: "spaces",
+        column: "site",
+        label: "related.SiteDetails.Spaces"
+      },
       {
         request: "businessProcesses",
         column: "sites",
@@ -2092,18 +2468,91 @@ export const reads = {
     aggregate: "Site",
     columns: [
       "name",
-      "kind",
+      "categories",
       "address",
       "owner",
       "ownerName",
-      "state"
+      "state",
+      "spaces"
     ],
     references: {
+      categories: "SiteCategory",
       owner: "Team"
     },
     copies: {
       ownerName: "owner"
     }
+  },
+  spaceDetails: {
+    kind: "view",
+    aggregate: "Space",
+    title: "name",
+    references: {
+      owner: "Team",
+      parent: "Space",
+      site: "Site",
+      type: "SpaceType"
+    },
+    related: [
+      {
+        request: "spaces",
+        column: "parent",
+        label: "related.SpaceDetails.Spaces"
+      },
+      {
+        request: "needs",
+        column: "space",
+        label: "related.SpaceDetails.Needs"
+      }
+    ]
+  },
+  spaces: {
+    kind: "list",
+    aggregate: "Space",
+    columns: [
+      "name",
+      "site",
+      "siteName",
+      "parent",
+      "type",
+      "typeName",
+      "protection",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      parent: "Space",
+      site: "Site",
+      type: "SpaceType"
+    },
+    copies: {
+      ownerName: "owner",
+      siteName: "site",
+      typeName: "type"
+    }
+  },
+  spaceTypeDetails: {
+    kind: "view",
+    aggregate: "SpaceType",
+    title: "name",
+    related: [
+      {
+        request: "spaces",
+        column: "type",
+        label: "related.SpaceTypeDetails.Spaces"
+      }
+    ]
+  },
+  spaceTypes: {
+    kind: "list",
+    aggregate: "SpaceType",
+    columns: [
+      "name",
+      "state",
+      "spaces"
+    ]
   },
   teamDetails: {
     kind: "view",
@@ -2225,6 +2674,10 @@ export const pickers = {
     list: "managementRoles",
     label: "name"
   },
+  Need: {
+    list: "needs",
+    label: "processName"
+  },
   Objective: {
     list: "objectives",
     label: "title"
@@ -2253,6 +2706,18 @@ export const pickers = {
     list: "sites",
     label: "name"
   },
+  SiteCategory: {
+    list: "siteCategories",
+    label: "name"
+  },
+  Space: {
+    list: "spaces",
+    label: "name"
+  },
+  SpaceType: {
+    list: "spaceTypes",
+    label: "name"
+  },
   Team: {
     list: "teams",
     label: "name"
@@ -2270,6 +2735,12 @@ export const hints = {
   addScopeInterface: {
     description: "multiline"
   },
+  addSpace: {
+    description: "multiline"
+  },
+  addSubSpace: {
+    description: "multiline"
+  },
   adoptRegime: {
     description: "multiline"
   },
@@ -2284,6 +2755,9 @@ export const hints = {
   },
   changeIssue: {
     description: "multiline"
+  },
+  changeNeed: {
+    note: "multiline"
   },
   changeObjective: {
     description: "multiline",
@@ -2308,6 +2782,9 @@ export const hints = {
   changeSite: {
     description: "multiline"
   },
+  changeSpace: {
+    description: "multiline"
+  },
   changeTeam: {
     description: "multiline",
     onCall: "multiline"
@@ -2320,6 +2797,12 @@ export const hints = {
     inputs: "multiline",
     outputs: "multiline"
   },
+  defineSiteCategory: {
+    description: "multiline"
+  },
+  defineSpaceType: {
+    description: "multiline"
+  },
   describeBusinessDomain: {
     description: "multiline"
   },
@@ -2330,6 +2813,12 @@ export const hints = {
     description: "multiline",
     inputs: "multiline",
     outputs: "multiline"
+  },
+  describeSiteCategory: {
+    description: "multiline"
+  },
+  describeSpaceType: {
+    description: "multiline"
   },
   draftPolicy: {
     description: "multiline"
@@ -2362,6 +2851,9 @@ export const hints = {
   recordClause: {
     description: "multiline"
   },
+  recordNeed: {
+    note: "multiline"
+  },
   recordRequirement: {
     description: "multiline"
   },
@@ -2393,6 +2885,12 @@ export const errorFields = {
   },
   defineBusinessDomain: {
     "BusinessDomain.DomainNameTaken": "name"
+  },
+  defineSiteCategory: {
+    "SiteCategory.SiteCategoryNameTaken": "name"
+  },
+  defineSpaceType: {
+    "SpaceType.SpaceTypeNameTaken": "name"
   },
   draftPolicy: {
     "Policy.PolicyTitleTaken": "title"
@@ -2427,6 +2925,12 @@ export const errorFields = {
   renameSite: {
     "Site.SiteNameTaken": "name"
   },
+  renameSiteCategory: {
+    "SiteCategory.SiteCategoryNameTaken": "name"
+  },
+  renameSpaceType: {
+    "SpaceType.SpaceTypeNameTaken": "name"
+  },
   renameTeam: {
     "Team.NameTaken": "name"
   },
@@ -2456,5 +2960,8 @@ export const search: Readonly<Record<string, string>> = {
   requirement: "Requirement",
   scope: "Scope",
   site: "Site",
+  site_category: "SiteCategory",
+  space: "Space",
+  space_type: "SpaceType",
   team: "Team"
 };

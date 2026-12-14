@@ -2,13 +2,17 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication
+  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
 role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DescribeOrganisation
-  can execute OpenSite, RenameSite, ChangeSite, ChangeSiteOwner, CloseSite
+  can execute OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
+  can execute DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
+  can execute DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
+  can execute AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
+  can execute RecordNeed, ChangeNeed, DropNeed
   can execute FormTeam, RenameTeam, ChangeTeam, SetTeamMembers, DisbandTeam
   can execute AddPerson, ChangePerson, PersonLeaves
   can execute DefineBusinessDomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
@@ -25,5 +29,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication
+  can read Organisation, Site, Team, Person, BusinessDomain, BusinessArea, BusinessProcess, Issue, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need
 }

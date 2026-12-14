@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/sites/{site}")]
-public sealed record SiteDetails(Guid Id, Id<Team> Owner, SiteName Name, SiteKind Kind, Option<Address> Address, Option<Description> Description, SiteState State) : IView<Site, SiteDetails>
+public sealed record SiteDetails(Guid Id, Id<Team> Owner, SiteName Name, IReadOnlyList<Id<SiteCategory>> Categories, Option<Address> Address, Option<Description> Description, SiteState State) : IView<Site, SiteDetails>
 {
-    public static SiteDetails From(Site site) => new(site.Id.Value, site.Owner, site.Name, site.Kind, site.Address, site.Description, site.State);
+    public static SiteDetails From(Site site) => new(site.Id.Value, site.Owner, site.Name, site.Categories, site.Address, site.Description, site.State);
 }

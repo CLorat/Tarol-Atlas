@@ -36,7 +36,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.sites': 'Open sites',
     'overview.teams': 'Teams',
     'overview.people': 'People',
-    'overview.sitesByKind': 'Sites by kind',
+    'overview.sitesByCategory': 'Open sites by category',
     'overview.todo': 'To do',
     'overview.todo.none':
         'Nothing to do: every issue has a review date ahead, every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every role is filled, every team has a lead and members.',

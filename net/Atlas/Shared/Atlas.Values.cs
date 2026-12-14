@@ -34,9 +34,13 @@ public enum RegimeKind { Standard, Law, Guideline, Scheme }
 [JsonConverter(typeof(JsonStringEnumConverter<InterfaceKind>))]
 public enum InterfaceKind { Interface, Dependency }
 
-/// <summary>What a site is for. A site may be several; its main use counts.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SiteKind>))]
-public enum SiteKind { HeadOffice, Depot, Warehouse, CrossDock, Workshop, Office, DataCentre, Other }
+/// <summary>How sensitive a space is (D-20): who may enter is decided by this, not by what the space is.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
+public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
+
+/// <summary>How much a process depends on what it needs (ADR-007 Q-8).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<NeedImportance>))]
+public enum NeedImportance { Needed, Helpful }
 
 /// <summary>A business area left out of a scope, and why.</summary>
 public sealed partial record ExcludedArea(Id<BusinessArea> Area, ExclusionReason Reason) : IValidatable;

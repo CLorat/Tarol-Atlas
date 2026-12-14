@@ -25,6 +25,7 @@
         type ScopesRow,
         type OrganisationDetails,
         type PeopleRow,
+        type SiteCategoriesRow,
         type SitesRow,
         type TeamsRow,
     } from './api';
@@ -37,6 +38,7 @@
     const t = getMessages();
     const organisation = query<OrganisationDetails>(() => requests.organisationDetails());
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
+    const siteCategories = query<Page<SiteCategoriesRow>>(() => requests.siteCategories({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
     const people = query<Page<PeopleRow>>(() => requests.people({ limit: 200 }));
     const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
@@ -53,6 +55,7 @@
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const lists = [
         sites,
+        siteCategories,
         teams,
         people,
         domains,
@@ -89,6 +92,7 @@
             sites.value?.items ?? [],
             teams.value?.items ?? [],
             people.value?.items ?? [],
+            siteCategories.value?.items ?? [],
         ),
     );
     const nothingToDo = $derived(
@@ -193,10 +197,10 @@
             </ul>
         </section>
         <section aria-labelledby="kinds">
-            <h2 id="kinds">{t('overview.sitesByKind')}</h2>
+            <h2 id="kinds">{t('overview.sitesByCategory')}</h2>
             <ul class="kinds">
-                {#each o.sitesByKind as k (k.kind)}
-                    <li>{t(`enum.SiteKind.${k.kind}`)} <span class="count">{k.count}</span></li>
+                {#each o.sitesByCategory as c (c.id)}
+                    <li>{c.name} <span class="count">{c.count}</span></li>
                 {/each}
             </ul>
         </section>

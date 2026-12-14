@@ -7,7 +7,7 @@ namespace Atlas.Tests;
 /// <summary>
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
 /// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
-/// domain yet, a process reads as value-creating for no domain, a policy touches no area or site (the generated upcasters,
+/// domain yet, a process reads as value-creating for no domain, a policy touches no area or site; before D-20 a site drops its kind and is used as no category (the generated upcasters,
 /// checked on payloads as the version before stored them).
 /// </summary>
 public sealed class UpcastTests
@@ -99,5 +99,24 @@ public sealed class UpcastTests
         new RequirementChangedV1ToV2().Upcast(payload);
         var changed = payload.Deserialize<Requirement.Changed>(Json)!;
         Assert.True(changed.Regime.IsNone);
+    }
+
+    [Fact]
+    public void ASiteOpenedWithAKindIsUsedAsNoCategory()
+    {
+        var payload = JsonNode.Parse("""{"owner":"0193f3c2-5a00-7000-8000-000000000001","name":"HAM","kind":"Depot","address":null,"description":null}""")!.AsObject();
+        new SiteOpenedV1ToV2().Upcast(payload);
+        var opened = payload.Deserialize<Site.Opened>(Json)!;
+        Assert.Equal("HAM", opened.Name.Value);
+        Assert.Empty(opened.Categories);
+    }
+
+    [Fact]
+    public void ASiteChangedWithAKindReadsWithoutIt()
+    {
+        var payload = JsonNode.Parse("""{"kind":"Office","address":"Beispielkai 1, 20457 Hamburg","description":null}""")!.AsObject();
+        new SiteChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<Site.Changed>(Json)!;
+        Assert.Equal("Beispielkai 1, 20457 Hamburg", changed.Address.GetValueOrThrow().Value);
     }
 }

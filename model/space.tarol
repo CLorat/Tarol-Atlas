@@ -1,0 +1,344 @@
+context Atlas
+
+/// A site category's name: `Office`, `Warehouse`, `Garage`.
+value SiteCategoryName: String (length 1..100) en "Name" de "Name"
+/// A space type's name: `Cold room`, `Office area`, `Server room`.
+value SpaceTypeName: String (length 1..100) en "Name" de "Name"
+/// A space's name as people use it at the site: `Cold store 1`, `HR offices`, `Hall B`.
+value SpaceName: String (length 1..150) en "Name" de "Name"
+
+/// How sensitive a space is (D-20): who may enter is decided by this, not by what the space is.
+enum ProtectionLevel:
+  Public en "Public" de "Öffentlich",
+  Internal en "Internal" de "Intern",
+  Restricted en "Restricted" de "Eingeschränkt",
+  HighSecurity en "High security" de "Hochsicherheit"
+
+/// How much a process depends on what it needs (ADR-007 Q-8).
+enum NeedImportance:
+  Needed en "Needed" de "Notwendig",
+  Helpful en "Helpful" de "Hilfreich"
+
+/// A category a site is used for (D-20), configured as data: `Office`, `Warehouse`, `Garage`. A site has one or more.
+aggregate SiteCategory {
+  name: SiteCategoryName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises SiteCategoryNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: SiteCategoryName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: SiteCategoryName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SiteCategoryRetired
+  error SiteCategoryNameTaken conflict en "Another site category has this name." de "Eine andere Standortkategorie hat diesen Namen."
+  error SiteCategoryRetired conflict en "The site category is no longer used; it can't be changed." de "Die Standortkategorie wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineSiteCategory creates SiteCategory {
+  label en "Add a site category" de "Standortkategorie anlegen"
+  name: SiteCategoryName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameSiteCategory on SiteCategory {
+  label en "Rename" de "Umbenennen"
+  name: SiteCategoryName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeSiteCategory on SiteCategory {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireSiteCategory on SiteCategory {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view SiteCategoryDetails of SiteCategory {
+  shows all
+  title name
+  related Sites by categories en "Sites" de "Standorte"
+}
+
+/// Every site category with the number of open sites in it.
+list SiteCategories of SiteCategory version 1 {
+  columns name sort default, state,
+    count Sites by categories where state != Closed as sites en "Sites" de "Standorte"
+  filter state
+  picker
+}
+
+/// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`. What a space is; how
+/// sensitive it is says its protection level.
+aggregate SpaceType {
+  name: SpaceTypeName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises SpaceTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: SpaceTypeName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: SpaceTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SpaceTypeRetired
+  error SpaceTypeNameTaken conflict en "Another space type has this name." de "Ein anderer Raumtyp hat diesen Namen."
+  error SpaceTypeRetired conflict en "The space type is no longer used; it can't be changed." de "Der Raumtyp wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineSpaceType creates SpaceType {
+  label en "Add a space type" de "Raumtyp anlegen"
+  name: SpaceTypeName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameSpaceType on SpaceType {
+  label en "Rename" de "Umbenennen"
+  name: SpaceTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeSpaceType on SpaceType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireSpaceType on SpaceType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view SpaceTypeDetails of SpaceType {
+  shows all
+  title name
+  related Spaces by type en "Spaces" de "Räume"
+}
+
+/// Every space type with the number of active spaces of it.
+list SpaceTypes of SpaceType version 1 {
+  columns name sort default, state,
+    count Spaces by type where state != Retired as spaces en "Spaces" de "Räume"
+  filter state
+  picker
+}
+
+/// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
+/// type says what it is, its protection level how sensitive it is; a team answers for it. Processes name the spaces they
+/// need. A space stays at its site; one under another space is at the same site.
+aggregate Space {
+  site: Site
+  parent: Space? en "Part of" de "Teil von"
+  type: SpaceType
+  name: SpaceName
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Retired en "Retired" de "Aufgegeben"
+
+  unique (site, name) ignoring case raises SpaceNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    site: Site
+    parent: Space?
+    type: SpaceType
+    name: SpaceName
+    protection: ProtectionLevel
+    owner: Team
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: SpaceName }
+  event Changed en "Changed" de "Geändert" {
+    type: SpaceType
+    protection: ProtectionLevel
+    description: Description?
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SpaceRetired
+  error SpaceNameTaken conflict en "Another space at this site has this name." de "Ein anderer Raum an diesem Standort hat diesen Namen."
+  error SpaceRetired conflict en "The space is retired; it can't be changed." de "Der Raum ist aufgegeben und kann nicht mehr geändert werden."
+  error SiteNotOpen conflict en "That site is closed; choose an open one." de "Dieser Standort ist geschlossen; bitte einen offenen wählen."
+  error ParentRetired conflict en "That space is retired; choose an active one." de "Dieser Raum ist aufgegeben; bitte einen aktiven wählen."
+  error SpaceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error HasActiveSubSpaces conflict en "The space is still divided into active spaces; retire them first." de "Der Raum ist noch in aktive Räume unterteilt; bitte diese zuerst aufgeben."
+}
+
+/// A space directly at an open site: `Hall B`, `Office building`.
+command AddSpace creates Space {
+  label en "Add a space" de "Raum anlegen"
+  site: Site
+  type: SpaceType
+  name: SpaceName
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  owner: Team
+  description: Description?
+  reads Site at input.site
+  reads Team at input.owner
+  guard openSite: Site.state == Site.Open raises SiteNotOpen
+  guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
+  emits Added from input { parent <- null }
+}
+
+/// A space inside an active space, at its site: `Cold store 1` in `Hall B`.
+command AddSubSpace creates Space {
+  label en "Add a space inside" de "Raum darin anlegen"
+  // AddSpace already maps POST /api/spaces (Tarol-Language 34)
+  route POST "/api/spaces/inside"
+  parent: Space en "Part of" de "Teil von"
+  type: SpaceType
+  name: SpaceName
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  owner: Team
+  description: Description?
+  reads Space at input.parent
+  reads Team at input.owner
+  guard activeParent: Space.state == Space.Active raises ParentRetired
+  guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
+  emits Added from input { site <- Space.site }
+}
+
+command RenameSpace on Space {
+  label en "Rename" de "Umbenennen"
+  name: SpaceName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its type, protection level and description.
+command ChangeSpace on Space {
+  label en "Change" de "Ändern"
+  type: SpaceType
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  description: Description?
+  emits Changed from input
+}
+
+command ChangeSpaceOwner on Space {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// The space is given up, once none of the spaces it is divided into is active.
+command RetireSpace on Space {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  guard noActiveSubSpaces: not any(Spaces where parent == this and state != Retired) raises HasActiveSubSpaces
+  emits Retired { }
+}
+
+view SpaceDetails of Space {
+  shows all
+  title name
+  related Spaces by parent en "Divided into" de "Unterteilt in"
+  related Needs by space en "Needed by" de "Benötigt von"
+}
+
+/// Every space with its site, the space it is part of, its type, protection level and owner.
+list Spaces of Space version 1 {
+  // parent.name is refused for a list of its own aggregate (Tarol-Language 35)
+  columns name sort default, site, site.name, parent, type, type.name, protection, owner, owner.name, state
+  filter site, parent, type, protection, owner, state
+  picker
+}
+
+/// What a process needs (D-20, ADR-007 Q-8): for now a space, `Storage and cold chain` needs `Cold store 1`; applications,
+/// devices and vehicles follow as their own classes. Needed or only helpful, with a note on what for.
+aggregate Need {
+  process: BusinessProcess
+  space: Space
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Dropped en "No longer needed" de "Nicht mehr benötigt"
+
+  unique (process, space) raises NeedExists released in Dropped
+
+  event Recorded en "Recorded" de "Erfasst" {
+    process: BusinessProcess
+    space: Space
+    importance: NeedImportance
+    note: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" { importance: NeedImportance  note: Description? }
+  event Dropped en "Dropped" de "Entfallen" { -> Dropped }
+
+  frozen in Dropped raises NeedDropped
+  error NeedExists conflict en "The process already needs this space." de "Der Prozess benötigt diesen Raum schon."
+  error NeedDropped conflict en "The need is dropped; record it again instead." de "Der Bedarf ist entfallen; bitte neu erfassen."
+  error ProcessNotActive conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+  error SpaceNotActive conflict en "That space is retired; choose an active one." de "Dieser Raum ist aufgegeben; bitte einen aktiven wählen."
+}
+
+command RecordNeed creates Need {
+  label en "Record a need" de "Bedarf erfassen"
+  process: BusinessProcess
+  space: Space
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  reads BusinessProcess at input.process
+  reads Space at input.space
+  guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises ProcessNotActive
+  guard activeSpace: Space.state == Space.Active raises SpaceNotActive
+  emits Recorded from input
+}
+
+command ChangeNeed on Need {
+  label en "Change" de "Ändern"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  note: Description? en "What for" de "Wofür"
+  emits Changed from input
+}
+
+command DropNeed on Need {
+  label en "Drop" de "Entfallen lassen"
+  transitions Active -> Dropped
+  emits Dropped { }
+}
+
+view NeedDetails of Need {
+  shows all
+}
+
+/// Every need: which process needs which space, and how much.
+list Needs of Need version 1 {
+  columns process sort default, process.name, space, space.name, importance, state
+  filter process, space, importance, state
+}

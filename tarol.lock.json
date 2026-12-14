@@ -756,6 +756,50 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/need.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/need.dropped": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/need.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/objective.achieved": {
       "version": 1,
       "fields": [
@@ -1450,14 +1494,58 @@
       "version": 1,
       "fields": []
     },
-    "Atlas/site.changed": {
+    "Atlas/site_category.defined": {
       "version": 1,
       "fields": [
         {
-          "name": "kind",
-          "type": "SiteKind",
+          "name": "name",
+          "type": "SiteCategoryName",
           "pii": false
         },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site_category.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site_category.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SiteCategoryName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site_category.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/site.categories_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "categories",
+          "type": "List<SiteCategory>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/site.changed": {
+      "version": 2,
+      "fields": [
         {
           "name": "address",
           "type": "Address?",
@@ -1475,7 +1563,7 @@
       "fields": []
     },
     "Atlas/site.opened": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "owner",
@@ -1488,8 +1576,8 @@
           "pii": false
         },
         {
-          "name": "kind",
-          "type": "SiteKind",
+          "name": "categories",
+          "type": "List<SiteCategory>",
           "pii": false
         },
         {
@@ -1523,6 +1611,129 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/space_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SpaceTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SpaceTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_type.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/space.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SpaceName",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SpaceName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/team.changed": {
       "version": 1,
@@ -2070,6 +2281,43 @@
         }
       ]
     },
+    "Atlas/Needs": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space",
+          "pii": false
+        },
+        {
+          "name": "importance",
+          "type": "NeedImportance",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NeedState",
+          "pii": false
+        },
+        {
+          "name": "processName",
+          "type": "ProcessName",
+          "pii": false,
+          "copied": "process.name from BusinessProcesses"
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        }
+      ]
+    },
     "Atlas/Objectives": {
       "version": 1,
       "columns": [
@@ -2414,8 +2662,29 @@
         }
       ]
     },
-    "Atlas/Sites": {
+    "Atlas/SiteCategories": {
       "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SiteCategoryName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SiteCategoryState",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Sites by categories where state != Closed"
+        }
+      ]
+    },
+    "Atlas/Sites": {
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -2423,9 +2692,10 @@
           "pii": false
         },
         {
-          "name": "kind",
-          "type": "SiteKind",
-          "pii": false
+          "name": "categories",
+          "type": "List<SiteCategory>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "address",
@@ -2449,6 +2719,18 @@
           "copied": "owner.name from Teams"
         },
         {
+          "name": "spaces",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Spaces by site where state != Retired"
+        },
+        {
+          "name": "siteCategoriesSitesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Closed"
+        },
+        {
           "name": "teamsSitesWhere",
           "type": "Bool",
           "pii": false,
@@ -2459,6 +2741,103 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Closed"
+        }
+      ]
+    },
+    "Atlas/Spaces": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SpaceName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SpaceState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "typeName",
+          "type": "SpaceTypeName",
+          "pii": false,
+          "copied": "type.name from SpaceTypes"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "sitesSpacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
+          "name": "spaceTypesSpacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        },
+        {
+          "name": "retireSpaceNoActiveSubSpacesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/SpaceTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SpaceTypeName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SpaceTypeState",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Spaces by type where state != Retired"
         }
       ]
     },

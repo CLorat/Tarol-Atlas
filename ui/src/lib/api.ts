@@ -29,6 +29,8 @@ export type IssueId = Id<'Issue'>;
 export type ManagementReviewId = Id<'ManagementReview'>;
 /** The id of a ManagementRole (a UUID string). */
 export type ManagementRoleId = Id<'ManagementRole'>;
+/** The id of a Need (a UUID string). */
+export type NeedId = Id<'Need'>;
 /** The id of a Objective (a UUID string). */
 export type ObjectiveId = Id<'Objective'>;
 /** The id of a Organisation (a UUID string). */
@@ -45,6 +47,12 @@ export type RequirementId = Id<'Requirement'>;
 export type ScopeId = Id<'Scope'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
+/** The id of a SiteCategory (a UUID string). */
+export type SiteCategoryId = Id<'SiteCategory'>;
+/** The id of a Space (a UUID string). */
+export type SpaceId = Id<'Space'>;
+/** The id of a SpaceType (a UUID string). */
+export type SpaceTypeId = Id<'SpaceType'>;
 /** The id of a Team (a UUID string). */
 export type TeamId = Id<'Team'>;
 
@@ -82,6 +90,24 @@ export interface AddPerson {
 export interface AddScopeInterface {
   kind: InterfaceKind;
   counterpart: Counterpart;
+  description: Description | null;
+}
+
+export interface AddSpace {
+  site: IdOfSite;
+  owner: IdOfTeam;
+  type: IdOfSpaceType;
+  name: SpaceName;
+  protection: ProtectionLevel;
+  description: Description | null;
+}
+
+export interface AddSubSpace {
+  parent: IdOfSpace;
+  owner: IdOfTeam;
+  type: IdOfSpaceType;
+  name: SpaceName;
+  protection: ProtectionLevel;
   description: Description | null;
 }
 
@@ -259,6 +285,11 @@ export interface ChangeIssueOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeNeed {
+  importance: NeedImportance;
+  note: Description | null;
+}
+
 export interface ChangeObjective {
   title: ObjectiveTitle;
   description: Description | null;
@@ -343,12 +374,21 @@ export interface ChangeScopeOwner {
 }
 
 export interface ChangeSite {
-  kind: SiteKind;
   address: Address | null;
   description: Description | null;
 }
 
 export interface ChangeSiteOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeSpace {
+  type: IdOfSpaceType;
+  protection: ProtectionLevel;
+  description: Description | null;
+}
+
+export interface ChangeSpaceOwner {
   owner: IdOfTeam;
 }
 
@@ -457,6 +497,16 @@ export interface DefineProcess {
   regimes: IdOfRegime[];
 }
 
+export interface DefineSiteCategory {
+  name: SiteCategoryName;
+  description: Description | null;
+}
+
+export interface DefineSpaceType {
+  name: SpaceTypeName;
+  description: Description | null;
+}
+
 export interface DescribeBusinessDomain {
   description: Description | null;
 }
@@ -476,6 +526,14 @@ export interface DescribeProcess {
   boundary: ProcessBoundary | null;
 }
 
+export interface DescribeSiteCategory {
+  description: Description | null;
+}
+
+export interface DescribeSpaceType {
+  description: Description | null;
+}
+
 export type Description = string;
 
 export type DisbandTeam = object;
@@ -491,6 +549,8 @@ export interface DraftPolicy {
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
 }
+
+export type DropNeed = object;
 
 export interface EstablishBusinessArea {
   owner: IdOfTeam;
@@ -570,6 +630,12 @@ export type IdOfRegime = RegimeId;
 export type IdOfRequirement = RequirementId;
 
 export type IdOfSite = SiteId;
+
+export type IdOfSiteCategory = SiteCategoryId;
+
+export type IdOfSpace = SpaceId;
+
+export type IdOfSpaceType = SpaceTypeId;
 
 export type IdOfTeam = TeamId;
 
@@ -702,6 +768,29 @@ export interface MoveProcess {
   area: IdOfBusinessArea;
 }
 
+export interface NeedDetails {
+  id: string;
+  process: IdOfBusinessProcess;
+  space: IdOfSpace;
+  importance: NeedImportance;
+  note: Description | null;
+  state: NeedState;
+}
+
+export type NeedImportance = "Needed" | "Helpful";
+
+export type NeedState = "Active" | "Dropped";
+
+export interface NeedsRow {
+  id: string;
+  process: string;
+  space: string;
+  importance: NeedImportance;
+  state: NeedState;
+  processName?: string;
+  spaceName?: string;
+}
+
 export interface ObjectiveDetails {
   id: string;
   owner: IdOfTeam;
@@ -742,7 +831,7 @@ export type OnCallNote = string;
 export interface OpenSite {
   owner: IdOfTeam;
   name: SiteName;
-  kind: SiteKind;
+  categories: IdOfSiteCategory[];
   address: Address | null;
   description: Description | null;
 }
@@ -845,6 +934,8 @@ export type ProcessName = string;
 
 export type ProcessOutputs = string;
 
+export type ProtectionLevel = "Public" | "Internal" | "Restricted" | "HighSecurity";
+
 export interface RaiseIssue {
   owner: IdOfTeam;
   title: IssueTitle;
@@ -862,6 +953,13 @@ export interface RecordClause {
   title: ClauseTitle;
   group: ClauseGroup | null;
   description: Description | null;
+}
+
+export interface RecordNeed {
+  process: IdOfBusinessProcess;
+  space: IdOfSpace;
+  importance: NeedImportance;
+  note: Description | null;
 }
 
 export interface RecordRequirement {
@@ -943,6 +1041,18 @@ export interface RenameSite {
   name: SiteName;
 }
 
+export interface RenameSiteCategory {
+  name: SiteCategoryName;
+}
+
+export interface RenameSpace {
+  name: SpaceName;
+}
+
+export interface RenameSpaceType {
+  name: SpaceTypeName;
+}
+
 export interface RenameTeam {
   name: TeamName;
 }
@@ -1015,6 +1125,12 @@ export type RetireProcess = object;
 export type RetireRegime = object;
 
 export type RetireRole = object;
+
+export type RetireSiteCategory = object;
+
+export type RetireSpace = object;
+
+export type RetireSpaceType = object;
 
 export type ReviewDays = number;
 
@@ -1107,21 +1223,41 @@ export interface SetScopeBoundary {
   sites: IdOfSite[];
 }
 
+export interface SetSiteCategories {
+  categories: IdOfSiteCategory[];
+}
+
 export interface SetTeamMembers {
   members: IdOfPerson[];
 }
+
+export interface SiteCategoriesRow {
+  id: string;
+  name: string;
+  state: SiteCategoryState;
+  sites?: number;
+}
+
+export interface SiteCategoryDetails {
+  id: string;
+  name: SiteCategoryName;
+  description: Description | null;
+  state: SiteCategoryState;
+}
+
+export type SiteCategoryName = string;
+
+export type SiteCategoryState = "Active" | "Retired";
 
 export interface SiteDetails {
   id: string;
   owner: IdOfTeam;
   name: SiteName;
-  kind: SiteKind;
+  categories: IdOfSiteCategory[];
   address: Address | null;
   description: Description | null;
   state: SiteState;
 }
-
-export type SiteKind = "HeadOffice" | "Depot" | "Warehouse" | "CrossDock" | "Workshop" | "Office" | "DataCentre" | "Other";
 
 export type SiteName = string;
 
@@ -1130,12 +1266,65 @@ export type SiteState = "Open" | "Closed";
 export interface SitesRow {
   id: string;
   name: string;
-  kind: SiteKind;
+  categories: string[];
   address: string | null;
   owner: string;
   state: SiteState;
+  siteCategoriesSitesWhere: boolean;
   teamsSitesWhere: boolean;
   disbandTeamOwnsNoSitesWhere: boolean;
+  ownerName?: string;
+  spaces?: number;
+}
+
+export interface SpaceDetails {
+  id: string;
+  site: IdOfSite;
+  parent: IdOfSpace | null;
+  type: IdOfSpaceType;
+  name: SpaceName;
+  protection: ProtectionLevel;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: SpaceState;
+}
+
+export type SpaceName = string;
+
+export type SpaceState = "Active" | "Retired";
+
+export interface SpaceTypeDetails {
+  id: string;
+  name: SpaceTypeName;
+  description: Description | null;
+  state: SpaceTypeState;
+}
+
+export type SpaceTypeName = string;
+
+export type SpaceTypeState = "Active" | "Retired";
+
+export interface SpaceTypesRow {
+  id: string;
+  name: string;
+  state: SpaceTypeState;
+  spaces?: number;
+}
+
+export interface SpacesRow {
+  id: string;
+  name: string;
+  site: string;
+  parent: string | null;
+  type: string;
+  protection: ProtectionLevel;
+  owner: string;
+  state: SpaceState;
+  sitesSpacesWhere: boolean;
+  spaceTypesSpacesWhere: boolean;
+  retireSpaceNoActiveSubSpacesWhere: boolean;
+  siteName?: string;
+  typeName?: string;
   ownerName?: string;
 }
 
@@ -1209,6 +1398,18 @@ export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of AddScopeInterface. */
 export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
+
+/** The codes AddSpace answers with, as the backend declares them (x-tarol-errors). */
+export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddSpace. */
+export type AddSpaceInput = AddSpace;
+
+/** The codes AddSubSpace answers with, as the backend declares them (x-tarol-errors). */
+export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.AlreadyExists" | "Space.NotFound" | "Space.ParentRetired" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddSubSpace. */
+export type AddSubSpaceInput = AddSubSpace;
 
 /** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
 export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1358,6 +1559,12 @@ export type ChangeIssueOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of ChangeIssueOwner. */
 export type ChangeIssueOwnerInput = { readonly issue: IssueId } & ChangeIssueOwner;
 
+/** The codes ChangeNeed answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeNeed. */
+export type ChangeNeedInput = { readonly need: NeedId } & ChangeNeed;
+
 /** The codes ChangeObjective answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "Stream.VersionConflict";
 
@@ -1448,6 +1655,18 @@ export type ChangeSiteOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of ChangeSiteOwner. */
 export type ChangeSiteOwnerInput = { readonly site: SiteId } & ChangeSiteOwner;
 
+/** The codes ChangeSpace answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeSpace. */
+export type ChangeSpaceInput = { readonly space: SpaceId } & ChangeSpace;
+
+/** The codes ChangeSpaceOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSpaceOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Space.SpaceRetired" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeSpaceOwner. */
+export type ChangeSpaceOwnerInput = { readonly space: SpaceId } & ChangeSpaceOwner;
+
 /** The codes ChangeTeam answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Person.NotFound" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
 
@@ -1534,6 +1753,18 @@ export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "Bu
 /** The input of DefineProcess. */
 export type DefineProcessInput = DefineProcess;
 
+/** The codes DefineSiteCategory answers with, as the backend declares them (x-tarol-errors). */
+export type DefineSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.SiteCategoryNameTaken" | "Stream.VersionConflict";
+
+/** The input of DefineSiteCategory. */
+export type DefineSiteCategoryInput = DefineSiteCategory;
+
+/** The codes DefineSpaceType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.SpaceTypeNameTaken" | "Stream.VersionConflict";
+
+/** The input of DefineSpaceType. */
+export type DefineSpaceTypeInput = DefineSpaceType;
+
 /** The codes DescribeBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1552,6 +1783,18 @@ export type DescribeProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" 
 /** The input of DescribeProcess. */
 export type DescribeProcessInput = { readonly businessProcess: BusinessProcessId } & DescribeProcess;
 
+/** The codes DescribeSiteCategory answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.NotFound" | "SiteCategory.SiteCategoryNameTaken" | "SiteCategory.SiteCategoryRetired" | "Stream.VersionConflict";
+
+/** The input of DescribeSiteCategory. */
+export type DescribeSiteCategoryInput = { readonly siteCategory: SiteCategoryId } & DescribeSiteCategory;
+
+/** The codes DescribeSpaceType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.NotFound" | "SpaceType.SpaceTypeNameTaken" | "SpaceType.SpaceTypeRetired" | "Stream.VersionConflict";
+
+/** The input of DescribeSpaceType. */
+export type DescribeSpaceTypeInput = { readonly spaceType: SpaceTypeId } & DescribeSpaceType;
+
 /** The codes DisbandTeam answers with, as the backend declares them (x-tarol-errors). */
 export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.OwnsSites" | "Team.TeamDisbanded" | "TeamState.NotAllowed";
 
@@ -1563,6 +1806,12 @@ export type DraftPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of DraftPolicy. */
 export type DraftPolicyInput = DraftPolicy;
+
+/** The codes DropNeed answers with, as the backend declares them (x-tarol-errors). */
+export type DropNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "NeedState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of DropNeed. */
+export type DropNeedInput = { readonly need: NeedId } & DropNeed;
 
 /** The codes EstablishBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type EstablishBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -1720,6 +1969,32 @@ export type MoveProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "Busi
 /** The input of MoveProcess. */
 export type MoveProcessInput = { readonly businessProcess: BusinessProcessId } & MoveProcess;
 
+/** The codes NeedDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NeedDetailsCode = "Auth.Forbidden" | "Need.NotFound";
+
+/** The codes Needs answers with, as the backend declares them (x-tarol-errors). */
+export type NeedsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Needs. */
+export type NeedsQuery = {
+  /** Equal to the row's process; absent: any */
+  readonly process?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's importance; absent: any */
+  readonly importance?: "Needed" | "Helpful" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Dropped" | undefined;
+  /** The order (default Process); the id breaks ties */
+  readonly sort?: "Process" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes ObjectiveDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ObjectiveDetailsCode = "Auth.Forbidden" | "Objective.NotFound";
 
@@ -1829,6 +2104,12 @@ export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "
 /** The input of RecordClause. */
 export type RecordClauseInput = RecordClause;
 
+/** The codes RecordNeed answers with, as the backend declares them (x-tarol-errors). */
+export type RecordNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedExists" | "Need.ProcessNotActive" | "Need.SpaceNotActive" | "Space.NotFound" | "Stream.VersionConflict";
+
+/** The input of RecordNeed. */
+export type RecordNeedInput = RecordNeed;
+
 /** The codes RecordRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -1912,6 +2193,24 @@ export type RenameSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 
 /** The input of RenameSite. */
 export type RenameSiteInput = { readonly site: SiteId } & RenameSite;
+
+/** The codes RenameSiteCategory answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.NotFound" | "SiteCategory.SiteCategoryNameTaken" | "SiteCategory.SiteCategoryRetired" | "Stream.VersionConflict";
+
+/** The input of RenameSiteCategory. */
+export type RenameSiteCategoryInput = { readonly siteCategory: SiteCategoryId } & RenameSiteCategory;
+
+/** The codes RenameSpace answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
+
+/** The input of RenameSpace. */
+export type RenameSpaceInput = { readonly space: SpaceId } & RenameSpace;
+
+/** The codes RenameSpaceType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.NotFound" | "SpaceType.SpaceTypeNameTaken" | "SpaceType.SpaceTypeRetired" | "Stream.VersionConflict";
+
+/** The input of RenameSpaceType. */
+export type RenameSpaceTypeInput = { readonly spaceType: SpaceTypeId } & RenameSpaceType;
 
 /** The codes RenameTeam answers with, as the backend declares them (x-tarol-errors). */
 export type RenameTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
@@ -2015,6 +2314,24 @@ export type RetireRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of RetireRole. */
 export type RetireRoleInput = { readonly managementRole: ManagementRoleId } & RetireRole;
 
+/** The codes RetireSiteCategory answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.NotFound" | "SiteCategory.SiteCategoryNameTaken" | "SiteCategory.SiteCategoryRetired" | "SiteCategoryState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireSiteCategory. */
+export type RetireSiteCategoryInput = { readonly siteCategory: SiteCategoryId } & RetireSiteCategory;
+
+/** The codes RetireSpace answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Space.HasActiveSubSpaces" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "SpaceState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireSpace. */
+export type RetireSpaceInput = { readonly space: SpaceId } & RetireSpace;
+
+/** The codes RetireSpaceType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.NotFound" | "SpaceType.SpaceTypeNameTaken" | "SpaceType.SpaceTypeRetired" | "SpaceTypeState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireSpaceType. */
+export type RetireSpaceTypeInput = { readonly spaceType: SpaceTypeId } & RetireSpaceType;
+
 /** The codes ReviewIssue answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewIssueCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Issue.IssueClosed" | "Issue.NotFound" | "Stream.VersionConflict";
 
@@ -2095,11 +2412,37 @@ export type SetScopeBoundaryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of SetScopeBoundary. */
 export type SetScopeBoundaryInput = { readonly scope: ScopeId } & SetScopeBoundary;
 
+/** The codes SetSiteCategories answers with, as the backend declares them (x-tarol-errors). */
+export type SetSiteCategoriesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
+
+/** The input of SetSiteCategories. */
+export type SetSiteCategoriesInput = { readonly site: SiteId } & SetSiteCategories;
+
 /** The codes SetTeamMembers answers with, as the backend declares them (x-tarol-errors). */
 export type SetTeamMembersCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
 
 /** The input of SetTeamMembers. */
 export type SetTeamMembersInput = { readonly team: TeamId } & SetTeamMembers;
+
+/** The codes SiteCategories answers with, as the backend declares them (x-tarol-errors). */
+export type SiteCategoriesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SiteCategories. */
+export type SiteCategoriesQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes SiteCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SiteCategoryDetailsCode = "Auth.Forbidden" | "SiteCategory.NotFound";
 
 /** The codes SiteDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SiteDetailsCode = "Auth.Forbidden" | "Site.NotFound";
@@ -2109,12 +2452,62 @@ export type SitesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Sites. */
 export type SitesQuery = {
-  /** Equal to the row's kind; absent: any */
-  readonly kind?: "HeadOffice" | "Depot" | "Warehouse" | "CrossDock" | "Workshop" | "Office" | "DataCentre" | "Other" | undefined;
+  /** A value (repeat the key for more) in the row's categories; absent: any */
+  readonly categories?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Open" | "Closed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes SpaceDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceDetailsCode = "Auth.Forbidden" | "Space.NotFound";
+
+/** The codes SpaceTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceTypeDetailsCode = "Auth.Forbidden" | "SpaceType.NotFound";
+
+/** The codes SpaceTypes answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceTypes. */
+export type SpaceTypesQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes Spaces answers with, as the backend declares them (x-tarol-errors). */
+export type SpacesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Spaces. */
+export type SpacesQuery = {
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's parent; absent: any */
+  readonly parent?: string | undefined;
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** Equal to the row's protection; absent: any */
+  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -2275,18 +2668,23 @@ export const shapes = {
     IssueState: ["Open", "Closed"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
+    NeedImportance: ["Needed", "Helpful"],
+    NeedState: ["Active", "Dropped"],
     ObjectiveState: ["Open", "Achieved", "Missed"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     PolicyState: ["Draft", "InForce", "Retired"],
     ProcessKind: ["ValueCreating", "Management", "Supporting"],
+    ProtectionLevel: ["Public", "Internal", "Restricted", "HighSecurity"],
     RegimeKind: ["Standard", "Law", "Guideline", "Scheme"],
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
     ScopeState: ["Active", "Withdrawn"],
-    SiteKind: ["HeadOffice", "Depot", "Warehouse", "CrossDock", "Workshop", "Office", "DataCentre", "Other"],
+    SiteCategoryState: ["Active", "Retired"],
     SiteState: ["Open", "Closed"],
+    SpaceState: ["Active", "Retired"],
+    SpaceTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
   },
   changes: {
@@ -2402,6 +2800,64 @@ export const shapes = {
         },
         counterpart: {
           type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addSpace: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        type: {
+          type: "id",
+          id: "SpaceType",
+        },
+        name: {
+          type: "text",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addSubSpace: {
+      kind: "creation",
+      params: {},
+      fields: {
+        parent: {
+          type: "id",
+          id: "Space",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        type: {
+          type: "id",
+          id: "SpaceType",
+        },
+        name: {
+          type: "text",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
         },
         description: {
           type: "text",
@@ -2659,6 +3115,25 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeNeed: {
+      kind: "change",
+      params: {
+        need: {
+          type: "id",
+          id: "Need",
+        },
+      },
+      fields: {
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -3005,10 +3480,6 @@ export const shapes = {
         },
       },
       fields: {
-        kind: {
-          type: "enum",
-          enum: "SiteKind",
-        },
         address: {
           type: "text",
           nullable: true,
@@ -3025,6 +3496,44 @@ export const shapes = {
         site: {
           type: "id",
           id: "Site",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeSpace: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "SpaceType",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeSpaceOwner: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
         },
       },
       fields: {
@@ -3180,6 +3689,32 @@ export const shapes = {
         },
       },
     },
+    defineSiteCategory: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    defineSpaceType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeBusinessDomain: {
       kind: "change",
       params: {
@@ -3247,6 +3782,36 @@ export const shapes = {
         },
       },
     },
+    describeSiteCategory: {
+      kind: "change",
+      params: {
+        siteCategory: {
+          type: "id",
+          id: "SiteCategory",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeSpaceType: {
+      kind: "change",
+      params: {
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     disbandTeam: {
       kind: "change",
       params: {
@@ -3305,6 +3870,16 @@ export const shapes = {
           },
         },
       },
+    },
+    dropNeed: {
+      kind: "change",
+      params: {
+        need: {
+          type: "id",
+          id: "Need",
+        },
+      },
+      fields: {},
     },
     establishBusinessArea: {
       kind: "creation",
@@ -3539,9 +4114,12 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "SiteKind",
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SiteCategory",
+          },
         },
         address: {
           type: "text",
@@ -3648,6 +4226,28 @@ export const shapes = {
           nullable: true,
         },
         description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    recordNeed: {
+      kind: "creation",
+      params: {},
+      fields: {
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
           type: "text",
           nullable: true,
         },
@@ -3832,6 +4432,48 @@ export const shapes = {
         },
       },
     },
+    renameSiteCategory: {
+      kind: "change",
+      params: {
+        siteCategory: {
+          type: "id",
+          id: "SiteCategory",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSpace: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSpaceType: {
+      kind: "change",
+      params: {
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameTeam: {
       kind: "change",
       params: {
@@ -3962,6 +4604,36 @@ export const shapes = {
         managementRole: {
           type: "id",
           id: "ManagementRole",
+        },
+      },
+      fields: {},
+    },
+    retireSiteCategory: {
+      kind: "change",
+      params: {
+        siteCategory: {
+          type: "id",
+          id: "SiteCategory",
+        },
+      },
+      fields: {},
+    },
+    retireSpace: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {},
+    },
+    retireSpaceType: {
+      kind: "change",
+      params: {
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
         },
       },
       fields: {},
@@ -4154,6 +4826,24 @@ export const shapes = {
           of: {
             type: "id",
             id: "Site",
+          },
+        },
+      },
+    },
+    setSiteCategories: {
+      kind: "change",
+      params: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+      },
+      fields: {
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SiteCategory",
           },
         },
       },
@@ -5183,6 +5873,92 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    needDetails: {
+      kind: "view",
+      params: {
+        need: {
+          type: "id",
+          id: "Need",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "NeedState",
+        },
+      },
+    },
+    needs: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "uuid",
+        },
+        space: {
+          type: "uuid",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        state: {
+          type: "enum",
+          enum: "NeedState",
+        },
+        processName: {
+          type: "text",
+          optional: true,
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        process: {
+          type: "uuid",
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        importance: {
+          type: "enum",
+          values: ["Needed", "Helpful"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Dropped"],
+          optional: true,
+        },
+      },
+      sort: ["Process"],
+    },
     objectiveDetails: {
       kind: "view",
       params: {
@@ -6047,6 +6823,59 @@ export const shapes = {
       },
       sort: ["Name"],
     },
+    siteCategories: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "SiteCategoryState",
+        },
+        sites: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    siteCategoryDetails: {
+      kind: "view",
+      params: {
+        siteCategory: {
+          type: "id",
+          id: "SiteCategory",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteCategoryState",
+        },
+      },
+    },
     siteDetails: {
       kind: "view",
       params: {
@@ -6066,9 +6895,12 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "SiteKind",
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SiteCategory",
+          },
         },
         address: {
           type: "text",
@@ -6094,9 +6926,11 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "SiteKind",
+        categories: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         address: {
           type: "text",
@@ -6109,6 +6943,9 @@ export const shapes = {
           type: "enum",
           enum: "SiteState",
         },
+        siteCategoriesSitesWhere: {
+          type: "boolean",
+        },
         teamsSitesWhere: {
           type: "boolean",
         },
@@ -6119,11 +6956,17 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        spaces: {
+          type: "integer",
+          optional: true,
+        },
       },
       filters: {
-        kind: {
-          type: "enum",
-          values: ["HeadOffice", "Depot", "Warehouse", "CrossDock", "Workshop", "Office", "DataCentre", "Other"],
+        categories: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         owner: {
@@ -6133,6 +6976,188 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["Open", "Closed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    spaceDetails: {
+      kind: "view",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        parent: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        type: {
+          type: "id",
+          id: "SpaceType",
+        },
+        name: {
+          type: "text",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceState",
+        },
+      },
+    },
+    spaceTypeDetails: {
+      kind: "view",
+      params: {
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceTypeState",
+        },
+      },
+    },
+    spaceTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceTypeState",
+        },
+        spaces: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    spaces: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "uuid",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
+        },
+        type: {
+          type: "uuid",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceState",
+        },
+        sitesSpacesWhere: {
+          type: "boolean",
+        },
+        spaceTypesSpacesWhere: {
+          type: "boolean",
+        },
+        retireSpaceNoActiveSubSpacesWhere: {
+          type: "boolean",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        parent: {
+          type: "uuid",
+          optional: true,
+        },
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        protection: {
+          type: "enum",
+          values: ["Public", "Internal", "Restricted", "HighSecurity"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
           optional: true,
         },
       },
@@ -6453,6 +7478,10 @@ export const requests = {
   addPerson: (body: AddPersonInput): ChangeRequest<Created<PersonId>> => ({ method: 'POST', path: `/api/persons`, body }),
   /** POST /api/scopes/{scope}/add-scope-interface */
   addScopeInterface: ({ scope, ...body }: AddScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/add-scope-interface`, body }),
+  /** POST /api/spaces */
+  addSpace: (body: AddSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces`, body }),
+  /** POST /api/spaces/inside */
+  addSubSpace: (body: AddSubSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces/inside`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
   /** POST /api/policies/{policy}/approve-policy */
@@ -6489,6 +7518,8 @@ export const requests = {
   changeIssue: ({ issue, ...body }: ChangeIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue`, body }),
   /** POST /api/issues/{issue}/change-issue-owner */
   changeIssueOwner: ({ issue, ...body }: ChangeIssueOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/change-issue-owner`, body }),
+  /** POST /api/needs/{need}/change-need */
+  changeNeed: ({ need, ...body }: ChangeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/change-need`, body }),
   /** POST /api/objectives/{objective}/change-objective */
   changeObjective: ({ objective, ...body }: ChangeObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective`, body }),
   /** POST /api/objectives/{objective}/change-objective-owner */
@@ -6519,6 +7550,10 @@ export const requests = {
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/sites/{site}/change-site-owner */
   changeSiteOwner: ({ site, ...body }: ChangeSiteOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site-owner`, body }),
+  /** POST /api/spaces/{space}/change-space */
+  changeSpace: ({ space, ...body }: ChangeSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space`, body }),
+  /** POST /api/spaces/{space}/change-space-owner */
+  changeSpaceOwner: ({ space, ...body }: ChangeSpaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space-owner`, body }),
   /** POST /api/teams/{team}/change-team */
   changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
   /** POST /api/business-processes/{businessProcess}/classify-process */
@@ -6539,16 +7574,26 @@ export const requests = {
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
   /** POST /api/business-processes */
   defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
+  /** POST /api/site-categories */
+  defineSiteCategory: (body: DefineSiteCategoryInput): ChangeRequest<Created<SiteCategoryId>> => ({ method: 'POST', path: `/api/site-categories`, body }),
+  /** POST /api/space-types */
+  defineSpaceType: (body: DefineSpaceTypeInput): ChangeRequest<Created<SpaceTypeId>> => ({ method: 'POST', path: `/api/space-types`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
   describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
   /** PUT /api/organisation */
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
   describeProcess: ({ businessProcess, ...body }: DescribeProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/describe-process`, body }),
+  /** POST /api/site-categories/{siteCategory}/describe-site-category */
+  describeSiteCategory: ({ siteCategory, ...body }: DescribeSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/describe-site-category`, body }),
+  /** POST /api/space-types/{spaceType}/describe-space-type */
+  describeSpaceType: ({ spaceType, ...body }: DescribeSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/describe-space-type`, body }),
   /** POST /api/teams/{team}/disband-team */
   disbandTeam: ({ team, ...body }: DisbandTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/disband-team`, body }),
   /** POST /api/policies */
   draftPolicy: (body: DraftPolicyInput): ChangeRequest<Created<PolicyId>> => ({ method: 'POST', path: `/api/policies`, body }),
+  /** POST /api/needs/{need}/drop-need */
+  dropNeed: ({ need, ...body }: DropNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/drop-need`, body }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
   /** POST /api/management-roles */
@@ -6583,6 +7628,10 @@ export const requests = {
   missObjective: ({ objective, ...body }: MissObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/miss-objective`, body }),
   /** POST /api/business-processes/{businessProcess}/move-process */
   moveProcess: ({ businessProcess, ...body }: MoveProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/move-process`, body }),
+  /** GET /api/needs/{need} */
+  needDetails: ({ need }: { readonly need: NeedId }): ReadRequest => ({ path: `/api/needs/${enc(need)}`, subject: need, stream: "Need" }),
+  /** GET /api/needs */
+  needs: (query: NeedsQuery = {}): ReadRequest => ({ path: `/api/needs`, query }),
   /** GET /api/objectives/{objective} */
   objectiveDetails: ({ objective }: { readonly objective: ObjectiveId }): ReadRequest => ({ path: `/api/objectives/${enc(objective)}`, subject: objective, stream: "Objective" }),
   /** GET /api/objectives */
@@ -6607,6 +7656,8 @@ export const requests = {
   raiseIssue: (body: RaiseIssueInput): ChangeRequest<Created<IssueId>> => ({ method: 'POST', path: `/api/issues`, body }),
   /** POST /api/clauses */
   recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
+  /** POST /api/needs */
+  recordNeed: (body: RecordNeedInput): ChangeRequest<Created<NeedId>> => ({ method: 'POST', path: `/api/needs`, body }),
   /** POST /api/requirements */
   recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
   /** GET /api/regimes/{regime} */
@@ -6631,6 +7682,12 @@ export const requests = {
   renameRegime: ({ regime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/rename-regime`, body }),
   /** POST /api/sites/{site}/rename-site */
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
+  /** POST /api/site-categories/{siteCategory}/rename-site-category */
+  renameSiteCategory: ({ siteCategory, ...body }: RenameSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/rename-site-category`, body }),
+  /** POST /api/spaces/{space}/rename-space */
+  renameSpace: ({ space, ...body }: RenameSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/rename-space`, body }),
+  /** POST /api/space-types/{spaceType}/rename-space-type */
+  renameSpaceType: ({ spaceType, ...body }: RenameSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/rename-space-type`, body }),
   /** POST /api/teams/{team}/rename-team */
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/issues/{issue}/reopen-issue */
@@ -6657,6 +7714,12 @@ export const requests = {
   retireRegime: ({ regime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/retire-regime`, body }),
   /** POST /api/management-roles/{managementRole}/retire-role */
   retireRole: ({ managementRole, ...body }: RetireRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/retire-role`, body }),
+  /** POST /api/site-categories/{siteCategory}/retire-site-category */
+  retireSiteCategory: ({ siteCategory, ...body }: RetireSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/retire-site-category`, body }),
+  /** POST /api/spaces/{space}/retire-space */
+  retireSpace: ({ space, ...body }: RetireSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/retire-space`, body }),
+  /** POST /api/space-types/{spaceType}/retire-space-type */
+  retireSpaceType: ({ spaceType, ...body }: RetireSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/retire-space-type`, body }),
   /** POST /api/issues/{issue}/review-issue */
   reviewIssue: ({ issue, ...body }: ReviewIssueInput): ChangeRequest => ({ method: 'POST', path: `/api/issues/${enc(issue)}/review-issue`, body }),
   /** POST /api/policies/{policy}/review-policy */
@@ -6679,12 +7742,26 @@ export const requests = {
   setScope: (body: SetScopeInput): ChangeRequest<Created<ScopeId>> => ({ method: 'POST', path: `/api/scopes`, body }),
   /** POST /api/scopes/{scope}/set-scope-boundary */
   setScopeBoundary: ({ scope, ...body }: SetScopeBoundaryInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/set-scope-boundary`, body }),
+  /** POST /api/sites/{site}/set-site-categories */
+  setSiteCategories: ({ site, ...body }: SetSiteCategoriesInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/set-site-categories`, body }),
   /** POST /api/teams/{team}/set-team-members */
   setTeamMembers: ({ team, ...body }: SetTeamMembersInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/set-team-members`, body }),
+  /** GET /api/site-categories */
+  siteCategories: (query: SiteCategoriesQuery = {}): ReadRequest => ({ path: `/api/site-categories`, query }),
+  /** GET /api/site-categories/{siteCategory} */
+  siteCategoryDetails: ({ siteCategory }: { readonly siteCategory: SiteCategoryId }): ReadRequest => ({ path: `/api/site-categories/${enc(siteCategory)}`, subject: siteCategory, stream: "SiteCategory" }),
   /** GET /api/sites/{site} */
   siteDetails: ({ site }: { readonly site: SiteId }): ReadRequest => ({ path: `/api/sites/${enc(site)}`, subject: site, stream: "Site" }),
   /** GET /api/sites */
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
+  /** GET /api/spaces/{space} */
+  spaceDetails: ({ space }: { readonly space: SpaceId }): ReadRequest => ({ path: `/api/spaces/${enc(space)}`, subject: space, stream: "Space" }),
+  /** GET /api/space-types/{spaceType} */
+  spaceTypeDetails: ({ spaceType }: { readonly spaceType: SpaceTypeId }): ReadRequest => ({ path: `/api/space-types/${enc(spaceType)}`, subject: spaceType, stream: "SpaceType" }),
+  /** GET /api/space-types */
+  spaceTypes: (query: SpaceTypesQuery = {}): ReadRequest => ({ path: `/api/space-types`, query }),
+  /** GET /api/spaces */
+  spaces: (query: SpacesQuery = {}): ReadRequest => ({ path: `/api/spaces`, query }),
   /** Policy: history */
   tarolAudit: (query: TarolAuditQuery = {}): ReadRequest => ({ path: `/api/history`, query }),
   /** GET /api/due */
@@ -6735,6 +7812,22 @@ export const rules = {
   addScopeInterface: {
     "kind": [{"rule":"Required","code":"Required"}],
     "counterpart": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addSpace: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "type": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "protection": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addSubSpace: {
+    "parent": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "type": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "protection": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
@@ -6788,6 +7881,10 @@ export const rules = {
   },
   changeIssueOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeNeed: {
+    "importance": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeObjective: {
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -6859,11 +7956,18 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeSite: {
-    "kind": [{"rule":"Required","code":"Required"}],
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeSiteOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeSpace: {
+    "type": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSpaceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeTeam: {
@@ -6894,6 +7998,14 @@ export const rules = {
     "sites": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
   },
+  defineSiteCategory: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  defineSpaceType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   describeBusinessDomain: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -6909,6 +8021,12 @@ export const rules = {
     "inputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "outputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
+  },
+  describeSiteCategory: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeSpaceType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   draftPolicy: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -6967,7 +8085,7 @@ export const rules = {
   openSite: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
-    "kind": [{"rule":"Required","code":"Required"}],
+    "categories": [{"rule":"Required","code":"Required"}],
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -6992,6 +8110,12 @@ export const rules = {
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "group": [{"rule":"Length","code":"Length","min":1,"max":30}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  recordNeed: {
+    "process": [{"rule":"Required","code":"Required"}],
+    "space": [{"rule":"Required","code":"Required"}],
+    "importance": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   recordRequirement: {
     "party": [{"rule":"Required","code":"Required"}],
@@ -7030,6 +8154,15 @@ export const rules = {
   },
   renameSite: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
+  },
+  renameSiteCategory: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  renameSpace: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameSpaceType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -7075,6 +8208,9 @@ export const rules = {
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  setSiteCategories: {
+    "categories": [{"rule":"Required","code":"Required"}],
+  },
   setTeamMembers: {
     "members": [{"rule":"Required","code":"Required"}],
   },
@@ -7092,6 +8228,8 @@ export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addPerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -7110,6 +8248,7 @@ export const errors = {
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   changeIssueOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.IssueOwnerDisbanded", "Issue.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   changePerson: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Person.PersonLeft", "Stream.VersionConflict"],
@@ -7125,6 +8264,8 @@ export const errors = {
   changeScopeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Scope.ScopeWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
+  changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
+  changeSpaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Space.SpaceRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
@@ -7135,11 +8276,16 @@ export const errors = {
   communications: ["Auth.Forbidden", "Projection.Building"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
+  defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
+  describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
+  dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -7157,6 +8303,8 @@ export const errors = {
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
   missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  needDetails: ["Auth.Forbidden", "Need.NotFound"],
+  needs: ["Auth.Forbidden", "Projection.Building"],
   objectiveDetails: ["Auth.Forbidden", "Objective.NotFound"],
   objectives: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.OwnerDisbanded", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
@@ -7169,6 +8317,7 @@ export const errors = {
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
   raiseIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
+  recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
@@ -7181,6 +8330,9 @@ export const errors = {
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
+  renameSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
+  renameSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
+  renameSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   reopenIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairLeft", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "Person.NotFound", "Stream.VersionConflict"],
@@ -7194,6 +8346,9 @@ export const errors = {
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
   retireRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "ManagementRoleState.NotAllowed", "Stream.VersionConflict"],
+  retireSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "SiteCategoryState.NotAllowed", "Stream.VersionConflict"],
+  retireSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Space.HasActiveSubSpaces", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceState.NotAllowed", "Stream.VersionConflict"],
+  retireSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "SpaceTypeState.NotAllowed", "Stream.VersionConflict"],
   reviewIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
@@ -7205,9 +8360,16 @@ export const errors = {
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  setSiteCategories: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   setTeamMembers: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  siteCategories: ["Auth.Forbidden", "Projection.Building"],
+  siteCategoryDetails: ["Auth.Forbidden", "SiteCategory.NotFound"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
+  spaceDetails: ["Auth.Forbidden", "Space.NotFound"],
+  spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
+  spaceTypes: ["Auth.Forbidden", "Projection.Building"],
+  spaces: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
@@ -7238,6 +8400,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/add-scope-interface */
       addScopeInterface: (input: AddScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, AddScopeInterfaceCode>> =>
         client.change(requests.addScopeInterface(input), options) as Promise<Result<undefined, AddScopeInterfaceCode>>,
+      /** POST /api/spaces */
+      addSpace: (input: AddSpaceInput, options?: ChangeOptions): Promise<Result<Created<SpaceId>, AddSpaceCode>> =>
+        client.change<Created<SpaceId>>(requests.addSpace(input), options) as Promise<Result<Created<SpaceId>, AddSpaceCode>>,
+      /** POST /api/spaces/inside */
+      addSubSpace: (input: AddSubSpaceInput, options?: ChangeOptions): Promise<Result<Created<SpaceId>, AddSubSpaceCode>> =>
+        client.change<Created<SpaceId>>(requests.addSubSpace(input), options) as Promise<Result<Created<SpaceId>, AddSubSpaceCode>>,
       /** POST /api/regimes */
       adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
         client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
@@ -7274,6 +8442,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/issues/{issue}/change-issue-owner */
       changeIssueOwner: (input: ChangeIssueOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeIssueOwnerCode>> =>
         client.change(requests.changeIssueOwner(input), options) as Promise<Result<undefined, ChangeIssueOwnerCode>>,
+      /** POST /api/needs/{need}/change-need */
+      changeNeed: (input: ChangeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNeedCode>> =>
+        client.change(requests.changeNeed(input), options) as Promise<Result<undefined, ChangeNeedCode>>,
       /** POST /api/objectives/{objective}/change-objective */
       changeObjective: (input: ChangeObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, ChangeObjectiveCode>> =>
         client.change(requests.changeObjective(input), options) as Promise<Result<undefined, ChangeObjectiveCode>>,
@@ -7319,6 +8490,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/change-site-owner */
       changeSiteOwner: (input: ChangeSiteOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteOwnerCode>> =>
         client.change(requests.changeSiteOwner(input), options) as Promise<Result<undefined, ChangeSiteOwnerCode>>,
+      /** POST /api/spaces/{space}/change-space */
+      changeSpace: (input: ChangeSpaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceCode>> =>
+        client.change(requests.changeSpace(input), options) as Promise<Result<undefined, ChangeSpaceCode>>,
+      /** POST /api/spaces/{space}/change-space-owner */
+      changeSpaceOwner: (input: ChangeSpaceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceOwnerCode>> =>
+        client.change(requests.changeSpaceOwner(input), options) as Promise<Result<undefined, ChangeSpaceOwnerCode>>,
       /** POST /api/teams/{team}/change-team */
       changeTeam: (input: ChangeTeamInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTeamCode>> =>
         client.change(requests.changeTeam(input), options) as Promise<Result<undefined, ChangeTeamCode>>,
@@ -7337,6 +8514,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes */
       defineProcess: (input: DefineProcessInput, options?: ChangeOptions): Promise<Result<Created<BusinessProcessId>, DefineProcessCode>> =>
         client.change<Created<BusinessProcessId>>(requests.defineProcess(input), options) as Promise<Result<Created<BusinessProcessId>, DefineProcessCode>>,
+      /** POST /api/site-categories */
+      defineSiteCategory: (input: DefineSiteCategoryInput, options?: ChangeOptions): Promise<Result<Created<SiteCategoryId>, DefineSiteCategoryCode>> =>
+        client.change<Created<SiteCategoryId>>(requests.defineSiteCategory(input), options) as Promise<Result<Created<SiteCategoryId>, DefineSiteCategoryCode>>,
+      /** POST /api/space-types */
+      defineSpaceType: (input: DefineSpaceTypeInput, options?: ChangeOptions): Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>> =>
+        client.change<Created<SpaceTypeId>>(requests.defineSpaceType(input), options) as Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>>,
       /** POST /api/business-domains/{businessDomain}/describe-business-domain */
       describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
         client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
@@ -7346,12 +8529,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/describe-process */
       describeProcess: (input: DescribeProcessInput, options?: ChangeOptions): Promise<Result<undefined, DescribeProcessCode>> =>
         client.change(requests.describeProcess(input), options) as Promise<Result<undefined, DescribeProcessCode>>,
+      /** POST /api/site-categories/{siteCategory}/describe-site-category */
+      describeSiteCategory: (input: DescribeSiteCategoryInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSiteCategoryCode>> =>
+        client.change(requests.describeSiteCategory(input), options) as Promise<Result<undefined, DescribeSiteCategoryCode>>,
+      /** POST /api/space-types/{spaceType}/describe-space-type */
+      describeSpaceType: (input: DescribeSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSpaceTypeCode>> =>
+        client.change(requests.describeSpaceType(input), options) as Promise<Result<undefined, DescribeSpaceTypeCode>>,
       /** POST /api/teams/{team}/disband-team */
       disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
         client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
       /** POST /api/policies */
       draftPolicy: (input: DraftPolicyInput, options?: ChangeOptions): Promise<Result<Created<PolicyId>, DraftPolicyCode>> =>
         client.change<Created<PolicyId>>(requests.draftPolicy(input), options) as Promise<Result<Created<PolicyId>, DraftPolicyCode>>,
+      /** POST /api/needs/{need}/drop-need */
+      dropNeed: (input: DropNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropNeedCode>> =>
+        client.change(requests.dropNeed(input), options) as Promise<Result<undefined, DropNeedCode>>,
       /** POST /api/business-areas */
       establishBusinessArea: (input: EstablishBusinessAreaInput, options?: ChangeOptions): Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>> =>
         client.change<Created<BusinessAreaId>>(requests.establishBusinessArea(input), options) as Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>>,
@@ -7394,6 +8586,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/clauses */
       recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
         client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,
+      /** POST /api/needs */
+      recordNeed: (input: RecordNeedInput, options?: ChangeOptions): Promise<Result<Created<NeedId>, RecordNeedCode>> =>
+        client.change<Created<NeedId>>(requests.recordNeed(input), options) as Promise<Result<Created<NeedId>, RecordNeedCode>>,
       /** POST /api/requirements */
       recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
         client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
@@ -7424,6 +8619,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/rename-site */
       renameSite: (input: RenameSiteInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCode>> =>
         client.change(requests.renameSite(input), options) as Promise<Result<undefined, RenameSiteCode>>,
+      /** POST /api/site-categories/{siteCategory}/rename-site-category */
+      renameSiteCategory: (input: RenameSiteCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCategoryCode>> =>
+        client.change(requests.renameSiteCategory(input), options) as Promise<Result<undefined, RenameSiteCategoryCode>>,
+      /** POST /api/spaces/{space}/rename-space */
+      renameSpace: (input: RenameSpaceInput, options?: ChangeOptions): Promise<Result<undefined, RenameSpaceCode>> =>
+        client.change(requests.renameSpace(input), options) as Promise<Result<undefined, RenameSpaceCode>>,
+      /** POST /api/space-types/{spaceType}/rename-space-type */
+      renameSpaceType: (input: RenameSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameSpaceTypeCode>> =>
+        client.change(requests.renameSpaceType(input), options) as Promise<Result<undefined, RenameSpaceTypeCode>>,
       /** POST /api/teams/{team}/rename-team */
       renameTeam: (input: RenameTeamInput, options?: ChangeOptions): Promise<Result<undefined, RenameTeamCode>> =>
         client.change(requests.renameTeam(input), options) as Promise<Result<undefined, RenameTeamCode>>,
@@ -7457,6 +8661,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/retire-role */
       retireRole: (input: RetireRoleInput, options?: ChangeOptions): Promise<Result<undefined, RetireRoleCode>> =>
         client.change(requests.retireRole(input), options) as Promise<Result<undefined, RetireRoleCode>>,
+      /** POST /api/site-categories/{siteCategory}/retire-site-category */
+      retireSiteCategory: (input: RetireSiteCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RetireSiteCategoryCode>> =>
+        client.change(requests.retireSiteCategory(input), options) as Promise<Result<undefined, RetireSiteCategoryCode>>,
+      /** POST /api/spaces/{space}/retire-space */
+      retireSpace: (input: RetireSpaceInput, options?: ChangeOptions): Promise<Result<undefined, RetireSpaceCode>> =>
+        client.change(requests.retireSpace(input), options) as Promise<Result<undefined, RetireSpaceCode>>,
+      /** POST /api/space-types/{spaceType}/retire-space-type */
+      retireSpaceType: (input: RetireSpaceTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireSpaceTypeCode>> =>
+        client.change(requests.retireSpaceType(input), options) as Promise<Result<undefined, RetireSpaceTypeCode>>,
       /** POST /api/issues/{issue}/review-issue */
       reviewIssue: (input: ReviewIssueInput, options?: ChangeOptions): Promise<Result<undefined, ReviewIssueCode>> =>
         client.change(requests.reviewIssue(input), options) as Promise<Result<undefined, ReviewIssueCode>>,
@@ -7484,6 +8697,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/set-scope-boundary */
       setScopeBoundary: (input: SetScopeBoundaryInput, options?: ChangeOptions): Promise<Result<undefined, SetScopeBoundaryCode>> =>
         client.change(requests.setScopeBoundary(input), options) as Promise<Result<undefined, SetScopeBoundaryCode>>,
+      /** POST /api/sites/{site}/set-site-categories */
+      setSiteCategories: (input: SetSiteCategoriesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteCategoriesCode>> =>
+        client.change(requests.setSiteCategories(input), options) as Promise<Result<undefined, SetSiteCategoriesCode>>,
       /** POST /api/teams/{team}/set-team-members */
       setTeamMembers: (input: SetTeamMembersInput, options?: ChangeOptions): Promise<Result<undefined, SetTeamMembersCode>> =>
         client.change(requests.setTeamMembers(input), options) as Promise<Result<undefined, SetTeamMembersCode>>,
@@ -7588,6 +8804,16 @@ export function tarol(client: TarolClient) {
         const r = requests.managementRoles(query);
         return client.read<Page<ManagementRolesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementRolesRow>, ManagementRolesCode>>;
       },
+      /** GET /api/needs/{need} */
+      needDetails: (p: { readonly need: NeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NeedDetails, NeedDetailsCode>> => {
+        const r = requests.needDetails(p);
+        return client.read<NeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NeedDetails, NeedDetailsCode>>;
+      },
+      /** GET /api/needs */
+      needs: (query?: NeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NeedsRow>, NeedsCode>> => {
+        const r = requests.needs(query);
+        return client.read<Page<NeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NeedsRow>, NeedsCode>>;
+      },
       /** GET /api/objectives/{objective} */
       objectiveDetails: (p: { readonly objective: ObjectiveId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>> => {
         const r = requests.objectiveDetails(p);
@@ -7653,6 +8879,16 @@ export function tarol(client: TarolClient) {
         const r = requests.scopes(query);
         return client.read<Page<ScopesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ScopesRow>, ScopesCode>>;
       },
+      /** GET /api/site-categories */
+      siteCategories: (query?: SiteCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SiteCategoriesRow>, SiteCategoriesCode>> => {
+        const r = requests.siteCategories(query);
+        return client.read<Page<SiteCategoriesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SiteCategoriesRow>, SiteCategoriesCode>>;
+      },
+      /** GET /api/site-categories/{siteCategory} */
+      siteCategoryDetails: (p: { readonly siteCategory: SiteCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteCategoryDetails, SiteCategoryDetailsCode>> => {
+        const r = requests.siteCategoryDetails(p);
+        return client.read<SiteCategoryDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SiteCategoryDetails, SiteCategoryDetailsCode>>;
+      },
       /** GET /api/sites/{site} */
       siteDetails: (p: { readonly site: SiteId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteDetails, SiteDetailsCode>> => {
         const r = requests.siteDetails(p);
@@ -7662,6 +8898,26 @@ export function tarol(client: TarolClient) {
       sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow>, SitesCode>> => {
         const r = requests.sites(query);
         return client.read<Page<SitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow>, SitesCode>>;
+      },
+      /** GET /api/spaces/{space} */
+      spaceDetails: (p: { readonly space: SpaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceDetails, SpaceDetailsCode>> => {
+        const r = requests.spaceDetails(p);
+        return client.read<SpaceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceDetails, SpaceDetailsCode>>;
+      },
+      /** GET /api/space-types/{spaceType} */
+      spaceTypeDetails: (p: { readonly spaceType: SpaceTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceTypeDetails, SpaceTypeDetailsCode>> => {
+        const r = requests.spaceTypeDetails(p);
+        return client.read<SpaceTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceTypeDetails, SpaceTypeDetailsCode>>;
+      },
+      /** GET /api/space-types */
+      spaceTypes: (query?: SpaceTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypesRow>, SpaceTypesCode>> => {
+        const r = requests.spaceTypes(query);
+        return client.read<Page<SpaceTypesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypesRow>, SpaceTypesCode>>;
+      },
+      /** GET /api/spaces */
+      spaces: (query?: SpacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpacesRow>, SpacesCode>> => {
+        const r = requests.spaces(query);
+        return client.read<Page<SpacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpacesRow>, SpacesCode>>;
       },
       /** Policy: history */
       tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolAuditRow>, TarolAuditCode>> => {
