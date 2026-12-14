@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Step 5 on the seeded fictional company: 5 policies (4 in force; the information security policy, approved 2025-11-20 for a
+// Step 5 on the seeded fictional company: 6 policies (5 in force; the information security policy, approved 2025-11-20 for a
 // year, is due; the supplier security policy is a draft) and 5 roles (the data protection officer vacant). The other policies
 // become due later, so the tests name the policy instead of counting what is due. The tests run in order on one server; the
 // last one records the review.
@@ -17,7 +17,7 @@ async function openPolicy(page: Page, title: string): Promise<void> {
 test('the overview counts policies and roles and lists what is due and to do', async ({ page }) => {
     await page.goto('/');
     const figures = page.getByRole('region', { name: 'The organisation in figures' });
-    await expect(figures).toContainText('Policies in force 4');
+    await expect(figures).toContainText('Policies in force 5');
     await expect(figures).toContainText('Roles 5');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Review Information security policy: approved on 2025-11-20, the review is due');
@@ -48,6 +48,17 @@ test('a requirement shows the policies and roles that answer it', async ({ page 
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Policies' })).toContainText('Information security policy');
     await expect(page.getByRole('region', { name: 'Roles' })).toContainText('Information security officer');
+});
+
+test('a policy names the business areas and sites it touches, and an area lists its policies', async ({ page }) => {
+    // D-19: the site security policy touches Warehousing, Transport and Facility at every site
+    await page.goto('/#/policies');
+    await expect(row(page, 'Site security policy')).toContainText('Warehousing, Transport, Facility');
+    await expect(row(page, 'Site security policy')).toContainText('BRE');
+    await page.goto('/#/business-areas');
+    await page.locator('a[href^="#/business-areas/"]', { hasText: /^Facility$/ }).click();
+    await expect(page.getByRole('heading', { name: 'Facility', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Policies' })).toContainText('Site security policy');
 });
 
 test('a policy is not approved ahead', async ({ page }) => {

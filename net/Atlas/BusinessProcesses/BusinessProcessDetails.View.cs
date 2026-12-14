@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/business-processes/{businessProcess}")]
-public sealed record BusinessProcessDetails(Guid Id, Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes, BusinessProcessState State) : IView<BusinessProcess, BusinessProcessDetails>
+public sealed record BusinessProcessDetails(Guid Id, Id<BusinessArea> Area, Id<Team> Owner, ProcessName Name, ProcessKind Kind, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Description> Description, Option<ProcessInputs> Inputs, Option<ProcessOutputs> Outputs, Option<ProcessBoundary> Boundary, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Regime>> Regimes, BusinessProcessState State) : IView<BusinessProcess, BusinessProcessDetails>
 {
-    public static BusinessProcessDetails From(BusinessProcess businessProcess) => new(businessProcess.Id.Value, businessProcess.Area, businessProcess.Owner, businessProcess.Name, businessProcess.Description, businessProcess.Inputs, businessProcess.Outputs, businessProcess.Boundary, businessProcess.Sites, businessProcess.Regimes, businessProcess.State);
+    public static BusinessProcessDetails From(BusinessProcess businessProcess) => new(businessProcess.Id.Value, businessProcess.Area, businessProcess.Owner, businessProcess.Name, businessProcess.Kind, businessProcess.Domains, businessProcess.Description, businessProcess.Inputs, businessProcess.Outputs, businessProcess.Boundary, businessProcess.Sites, businessProcess.Regimes, businessProcess.State);
 }

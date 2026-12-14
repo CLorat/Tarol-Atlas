@@ -13,7 +13,8 @@ value RoleText: Text (length 1..4000) en "Text" de "Text"
 
 /// A policy (D-13, ISO/IEC 27001 5.2 and 7.5): its facts, not its text (a link to the document, ADR-007 Q-23); drafted by its owner team, approved by a named person in a version on a day,
 /// reviewed every so many days, linked to the requirements it answers (D-14: a law, a standard such as ISO/IEC 27001 or ISO
-/// 9001, a contract), not to a scope. Approving again (a new version, or the same after a review)
+/// 9001, a contract), not to a scope; it names the business areas and sites it touches (D-19: `Site security policy`
+/// touches Warehousing, Transport and Facility at every site). Approving again (a new version, or the same after a review)
 /// starts the next review period. Past its review day it is due: a to-do of its owner team.
 aggregate Policy {
   owner: Team
@@ -23,6 +24,8 @@ aggregate Policy {
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
   requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
+  areas: List<BusinessArea> en "Touches the business areas" de "Betrifft die Geschäftsbereiche"
+  sites: List<Site> en "At the sites" de "An den Standorten"
   approvedVersion: PolicyVersion? en "Version" de "Version"
   approvedOn: Date? en "Approved on" de "Freigegeben am"
 
@@ -35,7 +38,7 @@ aggregate Policy {
 
   unique title ignoring case raises PolicyTitleTaken released in Retired
 
-  event Drafted version 2 en "Drafted" de "Entworfen" {
+  event Drafted version 3 en "Drafted" de "Entworfen" {
     owner: Team
     approver: Person
     title: PolicyTitle
@@ -43,17 +46,21 @@ aggregate Policy {
     document: Url?
     reviewDays: ReviewDays
     requirements: List<Requirement>
-    upcast from 1 { requirements <- [] }
+    areas: List<BusinessArea>
+    sites: List<Site>
+    upcast from 2 { areas <- []  sites <- [] }
     -> Draft
   }
-  event Changed version 2 en "Changed" de "Geändert" {
+  event Changed version 3 en "Changed" de "Geändert" {
     approver: Person
     title: PolicyTitle
     description: Description?
     document: Url?
     reviewDays: ReviewDays
     requirements: List<Requirement>
-    upcast from 1 { requirements <- [] }
+    areas: List<BusinessArea>
+    sites: List<Site>
+    upcast from 2 { areas <- []  sites <- [] }
   }
   event Approved en "Approved" de "Freigegeben" {
     approvedVersion: PolicyVersion
@@ -85,6 +92,8 @@ command DraftPolicy creates Policy {
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
   requirements: List<Requirement>
+  areas: List<BusinessArea>
+  sites: List<Site>
   reads Team at input.owner
   reads Person at input.approver
   guard activeOwner: Team.state == Team.Active raises PolicyOwnerDisbanded
@@ -100,6 +109,8 @@ command ChangePolicy on Policy {
   document: Url? en "Document" de "Dokument"
   reviewDays: ReviewDays
   requirements: List<Requirement>
+  areas: List<BusinessArea>
+  sites: List<Site>
   reads Person at input.approver
   guard activeApprover: Person.state == Person.Active raises ApproverLeft
   emits Changed from input
@@ -146,9 +157,9 @@ view PolicyDetails of Policy {
 }
 
 /// Every policy with its owner, approver, version, approval day, review interval and the requirements it answers.
-list Policies of Policy version 2 {
-  columns title sort default, owner, owner.name, approver, approver.name, approvedVersion, approvedOn, reviewDays, requirements, state
-  filter owner, approver, requirements, state
+list Policies of Policy version 3 {
+  columns title sort default, owner, owner.name, approver, approver.name, approvedVersion, approvedOn, reviewDays, requirements, areas, sites, state
+  filter owner, approver, requirements, areas, sites, state
 }
 
 /// A policy in force past its review day (approval day + review interval): its owner team reviews it and records the

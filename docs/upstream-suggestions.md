@@ -75,6 +75,26 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   the generated code uses.
 * **Meanwhile:** the field is `outcome`.
 
+### 32. Upcasts from more than the version before
+
+* **Met in:** D-19 (`BusinessProcess.Defined`, `Policy.Drafted` and `Policy.Changed` go from version 2 to 3).
+* **What happens:** an event may carry only `upcast from n-1`; `check` refuses a second block (`version 3 upcasts from 2, not 1`), and
+  the generator then writes only the V2ToV3 upcaster, so a stored version 1 payload no longer reads **[verified]**
+  (`@clorat/tarol` 0.1.0-preview.25).
+* **Suggestion:** keep every `upcast from k` block and generate the chain (V1ToV2, V2ToV3), or keep the earlier upcasters
+  from the last released model.
+* **Meanwhile:** none of Atlas's stores holds a version 1 payload of these events (the test site was reset with version 2);
+  D-19 says so.
+
+### 33. An enum member in an upcast
+
+* **Met in:** D-19 (`kind <- ValueCreating` for `ProcessKind`).
+* **What happens:** an upcast step takes only a literal, so `kind <- ValueCreating` doesn't parse; `kind <- "ValueCreating"`
+  passes `check` and writes the string into the payload, but a misspelt member would pass too and fail only when the event
+  is read **[verified]**.
+* **Suggestion:** allow `Kind.Member` (or a bare member) in an upcast step and check it against the field's enum.
+* **Meanwhile:** the string, covered by `UpcastTests.AProcessDefinedBeforeDomainsIsValueCreatingForNoDomain`.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

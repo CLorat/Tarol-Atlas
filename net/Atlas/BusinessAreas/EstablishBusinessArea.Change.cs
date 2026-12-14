@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/business-areas")]
-public sealed partial record EstablishBusinessArea([Read] Id<Team> Owner, BusinessAreaName Name, AreaKind Kind, Option<Id<Person>> Head, Option<Description> Description) : ICreation<BusinessArea>, IValidatable
+public sealed partial record EstablishBusinessArea([Read] Id<Team> Owner, BusinessAreaName Name, IReadOnlyList<Id<BusinessDomain>> Domains, Option<Id<Person>> Head, Option<Description> Description) : ICreation<BusinessArea>, IValidatable
 {
-    public Result<BusinessArea> Execute(ChangeContext context) => BusinessArea.EstablishBusinessArea(Owner, Name, Kind, Head, Description, context.Read<Team>(), context.Now);
+    public Result<BusinessArea> Execute(ChangeContext context) => BusinessArea.EstablishBusinessArea(Owner, Name, Domains, Head, Description, context.Read<Team>(), context.Now);
 }

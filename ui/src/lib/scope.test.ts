@@ -21,14 +21,10 @@ const uuid = (name: string): string => {
 const ofArea = (name: string) => asId<'BusinessArea'>(uuid(name));
 const ofSite = (name: string) => asId<'Site'>(uuid(name));
 
-const area = (
-    name: string,
-    kind: BusinessAreasRow['kind'] = 'Core',
-    state: BusinessAreasRow['state'] = 'Active',
-): BusinessAreasRow => ({
+const area = (name: string, state: BusinessAreasRow['state'] = 'Active'): BusinessAreasRow => ({
     id: uuid(name),
     name,
-    kind,
+    domains: [],
     owner: 'o',
     head: null,
     state,
@@ -51,11 +47,14 @@ const process = (
 ): BusinessProcessesRow => ({
     id: name,
     name,
+    kind: 'ValueCreating',
+    domains: [],
     area: uuid(of),
     owner: 'o',
     sites: [],
     regimes: regimes.map(uuid),
     state,
+    businessDomainsProcessesWhere: state !== 'Retired',
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
@@ -96,17 +95,11 @@ const scope = (over: Partial<ScopeDetails> = {}): ScopeDetails => ({
     state: 'Active',
     ...over,
 });
-const areas = [
-    area('Transport'),
-    area('IT', 'Supporting'),
-    area('Garage', 'Supporting'),
-    area('Facility', 'Supporting'),
-    area('Old', 'Core', 'Retired'),
-];
+const areas = [area('Transport'), area('IT'), area('Garage'), area('Facility'), area('Old', 'Retired')];
 const sites = [site('HAM'), site('HAM-W'), site('FRA'), site('OLD', 'Closed')];
 
 describe('scope statement', () => {
-    it('puts the areas in scope core first with their active processes, and what is out with its reason', () => {
+    it('puts the areas in scope by name with their active processes, and what is out with its reason', () => {
         const s = statement(
             scope(),
             areas,
@@ -115,8 +108,8 @@ describe('scope statement', () => {
             [],
         );
         expect(s.areasIn.map((a) => [a.name, a.processes])).toEqual([
-            ['Transport', ['Line haul']],
             ['IT', []],
+            ['Transport', ['Line haul']],
         ]);
         expect(s.areasOut.map((a) => [a.name, a.reason])).toEqual([['Garage', 'Contracted out']]);
         expect(s.sitesOut.map((x) => x.name)).toEqual(['HAM-W']);

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/policies/{policy}/change-policy")]
-public sealed partial record ChangePolicy(Id<Policy> Policy, [Read] Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : IChange<Policy>, IValidatable
+public sealed partial record ChangePolicy(Id<Policy> Policy, [Read] Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : IChange<Policy>, IValidatable
 {
-    public Result Execute(Policy policy, ChangeContext context) => policy.ChangePolicy(Approver, Title, Description, Document, ReviewDays, Requirements, context.Read<Person>());
+    public Result Execute(Policy policy, ChangeContext context) => policy.ChangePolicy(Approver, Title, Description, Document, ReviewDays, Requirements, Areas, Sites, context.Read<Person>());
 }

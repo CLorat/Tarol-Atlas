@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, people, teams with their lead and members, sites with their owner team, the regimes with their clauses, business areas, their processes and
+/// description, people, teams with their lead and members, sites with their owner team, the regimes with their clauses, the business domains, business areas, their processes and
 /// the issues that touch them, the interested parties and their requirements, the scope, the policies and the roles, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -109,13 +109,24 @@ public static class AtlasSeed
         Id<Regime> RegimeOf(string name, string where)
             => regimes.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown regime {name}");
 
-        // the business domain (D-9): areas, their processes, then the issues that touch them (D-10)
+        // the business domains, the pillars (D-19); then the areas the domains are cut into (D-9), their processes with their
+        // kind and the domains they support, then the issues that touch them (D-10)
+        var domains = new Dictionary<string, Id<BusinessDomain>>(StringComparer.Ordinal);
+        foreach (var x in root.GetProperty("business-domains").EnumerateArray())
+        {
+            var name = x.GetProperty("name").GetString()!;
+            domains[name] = (Id<BusinessDomain>)await Create(new DefineBusinessDomain(V(BusinessDomainName.Create(name)),
+                Text(x, "description", v => V(Description.Create(v)))), name);
+        }
+        Id<BusinessDomain> DomainOf(string name, string where)
+            => domains.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business domain {name}");
+
         var areas = new Dictionary<string, Id<BusinessArea>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("business-areas").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
             areas[name] = (Id<BusinessArea>)await Create(new EstablishBusinessArea(TeamOf(x.GetProperty("owner").GetString()!, name),
-                V(BusinessAreaName.Create(name)), Enum.Parse<AreaKind>(x.GetProperty("kind").GetString()!),
+                V(BusinessAreaName.Create(name)), Strings(x, "domains", v => DomainOf(v, name)),
                 Text(x, "head", v => PersonOf(v, name)), Text(x, "description", v => V(Description.Create(v)))), name);
         }
         Id<BusinessArea> AreaOf(string name, string where)
@@ -126,7 +137,8 @@ public static class AtlasSeed
         {
             var name = x.GetProperty("name").GetString()!;
             processes[name] = (Id<BusinessProcess>)await Create(new DefineProcess(AreaOf(x.GetProperty("area").GetString()!, name), TeamOf(x.GetProperty("owner").GetString()!, name),
-                V(ProcessName.Create(name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
+                V(ProcessName.Create(name)), Enum.Parse<ProcessKind>(x.GetProperty("kind").GetString()!),
+                Strings(x, "domains", v => DomainOf(v, name)), Text(x, "description", v => V(Description.Create(v))), Text(x, "inputs", v => V(ProcessInputs.Create(v))),
                 Text(x, "outputs", v => V(ProcessOutputs.Create(v))), Text(x, "boundary", v => V(ProcessBoundary.Create(v))),
                 Strings(x, "sites", v => SiteOf(v, name)), Strings(x, "regimes", v => RegimeOf(v, name))), name);
         }
@@ -195,7 +207,8 @@ public static class AtlasSeed
                 PersonOf(x.GetProperty("approver").GetString()!, title), V(PolicyTitle.Create(title)),
                 Text(x, "description", v => V(Description.Create(v))), Text(x, "document", v => V(Url.Create(v))),
                 V(ReviewDays.Create(x.GetProperty("review-days").GetInt32())),
-                Strings(x, "requirements", v => RequirementOf(v, title))), title);
+                Strings(x, "requirements", v => RequirementOf(v, title)), Strings(x, "areas", v => AreaOf(v, title)),
+                Strings(x, "sites", v => SiteOf(v, title))), title);
             if (Day(x, "approved-on") is { } approvedOn)
                 await Change(new ApprovePolicy(id, V(PolicyVersion.Create(x.GetProperty("version").GetString()!)), approvedOn), title);
         }

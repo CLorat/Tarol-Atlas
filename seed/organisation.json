@@ -1,5 +1,5 @@
 {
-  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business areas name their owner team and head; processes their area, owner team and sites; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
+  "$comment": "A fictional logistics company, seeded through the generated commands (DescribeOrganisation, AddPerson, FormTeam, OpenSite). Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. People are contacts and owners only, never staff records (ADR-007 Q-2). Teams name their lead and members by a person's name, sites their owner by a team's name. Business domains (the pillars Warehousing and Transport, D-19) have a name and a description. Business areas, the pieces the domains are cut into, name the domains they serve, their owner team and head; processes their kind, the domains they support, their area, owner team and sites; policies the areas and sites they touch; issues their owner, the areas and sites they touch, and a review day (2026-12-01 and 2027-01-15 are before and after the seed's date, so one issue is due). Issues, sources and figures are example data [unverified]. Regimes name their owner team and carry their clauses (codes with our own short titles, not the publishers' text; D-17); processes name the regimes they fall under, requirements the regime they ask for. Objectives, management reviews and the communication matrix (D-18) name their teams, people, regimes and processes; one objective is past its day, so it is due.",
   "organisation": {
     "name": "Nordwind Logistik",
     "legal-name": "Nordwind Logistik GmbH",
@@ -708,59 +708,90 @@
       ]
     }
   ],
+  "business-domains": [
+    {
+      "name": "Warehousing",
+      "description": "Contract warehousing for retail and pharma customers: goods received, stored (with a GDP cold store), picked and handed over for transport."
+    },
+    {
+      "name": "Transport",
+      "description": "Road transport: line haul between the hubs and regional distribution, temperature-controlled and dangerous goods included."
+    }
+  ],
   "business-areas": [
     {
       "name": "Transport",
-      "kind": "Core",
+      "domains": [
+        "Transport"
+      ],
       "owner": "Transport",
       "head": "Jonas Petersen",
       "description": "Road transport for retail and pharma customers: line haul between the sites, regional distribution, temperature-controlled and dangerous goods."
     },
     {
       "name": "Warehousing",
-      "kind": "Core",
+      "domains": [
+        "Warehousing"
+      ],
       "owner": "Warehousing",
       "head": "Deniz Yilmaz",
       "description": "Contract warehousing: inbound, storage, picking and outbound, including a GDP cold store for pharma customers."
     },
     {
       "name": "HR",
-      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "owner": "HR",
       "head": "Frauke Jessen",
       "description": "People for the core: hiring, trainings and qualifications of drivers and warehouse staff."
     },
     {
       "name": "Fleet garage",
-      "kind": "Supporting",
+      "domains": [
+        "Transport"
+      ],
       "owner": "Fleet garage",
       "head": "Ole Hansen",
       "description": "Trucks, trailers and forklifts ready to run: inspections, repairs, tyres."
     },
     {
       "name": "Facility",
-      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "owner": "Facility",
       "head": "Piotr Nowak",
       "description": "Sites, buildings and rooms: access, power, cooling, the cold store's technology."
     },
     {
       "name": "IT",
-      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "owner": "IT",
       "head": "Sanne de Vries",
       "description": "Applications, devices and networks the core runs on: TMS, WMS, telematics, scanners."
     },
     {
       "name": "Purchasing",
-      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "owner": "Purchasing",
       "head": "Katrin Wolff",
       "description": "Subcontracted carriers, suppliers and their contracts."
     },
     {
       "name": "Management",
-      "kind": "Management",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "owner": "Management",
       "head": "Henrike Albers",
       "description": "Steering the company and its management systems: strategy, planning, the ISMS, quality and GDP."
@@ -769,6 +800,10 @@
   "processes": [
     {
       "name": "Line haul",
+      "kind": "ValueCreating",
+      "domains": [
+        "Transport"
+      ],
       "area": "Transport",
       "owner": "Transport",
       "sites": [
@@ -791,6 +826,10 @@
     },
     {
       "name": "Regional distribution",
+      "kind": "ValueCreating",
+      "domains": [
+        "Transport"
+      ],
       "area": "Transport",
       "owner": "Transport",
       "sites": [
@@ -811,6 +850,10 @@
     },
     {
       "name": "Dispatch",
+      "kind": "Management",
+      "domains": [
+        "Transport"
+      ],
       "area": "Transport",
       "owner": "Transport",
       "sites": [
@@ -829,6 +872,10 @@
     },
     {
       "name": "Dangerous goods transport",
+      "kind": "ValueCreating",
+      "domains": [
+        "Transport"
+      ],
       "area": "Transport",
       "owner": "Transport",
       "sites": [
@@ -846,6 +893,10 @@
     },
     {
       "name": "Inbound goods",
+      "kind": "ValueCreating",
+      "domains": [
+        "Warehousing"
+      ],
       "area": "Warehousing",
       "owner": "Warehousing",
       "sites": [
@@ -864,6 +915,10 @@
     },
     {
       "name": "Storage and cold chain",
+      "kind": "ValueCreating",
+      "domains": [
+        "Warehousing"
+      ],
       "area": "Warehousing",
       "owner": "Warehousing",
       "sites": [
@@ -881,6 +936,10 @@
     },
     {
       "name": "Picking and outbound",
+      "kind": "ValueCreating",
+      "domains": [
+        "Warehousing"
+      ],
       "area": "Warehousing",
       "owner": "Warehousing",
       "sites": [
@@ -898,7 +957,31 @@
       ]
     },
     {
+      "name": "Inventory control",
+      "kind": "Supporting",
+      "domains": [
+        "Warehousing"
+      ],
+      "area": "Warehousing",
+      "owner": "Warehousing",
+      "sites": [
+        "HAM-2"
+      ],
+      "description": "Cycle counts, stock differences and their clearing with the customer.",
+      "inputs": "Stock in the WMS; count results.",
+      "outputs": "Corrected stock; difference reports to customers.",
+      "regimes": [
+        "ISO 9001:2015",
+        "EU GDP guidelines 2013/C 343/01"
+      ]
+    },
+    {
       "name": "Hiring and qualification",
+      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "area": "HR",
       "owner": "HR",
       "sites": [
@@ -916,6 +999,10 @@
     },
     {
       "name": "Vehicle maintenance",
+      "kind": "Supporting",
+      "domains": [
+        "Transport"
+      ],
       "area": "Fleet garage",
       "owner": "Fleet garage",
       "sites": [
@@ -931,6 +1018,11 @@
     },
     {
       "name": "Site operations",
+      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "area": "Facility",
       "owner": "Facility",
       "sites": [
@@ -950,6 +1042,11 @@
     },
     {
       "name": "IT operations",
+      "kind": "Supporting",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "area": "IT",
       "owner": "IT",
       "sites": [
@@ -966,6 +1063,10 @@
     },
     {
       "name": "Carrier procurement",
+      "kind": "Supporting",
+      "domains": [
+        "Transport"
+      ],
       "area": "Purchasing",
       "owner": "Purchasing",
       "sites": [
@@ -982,6 +1083,11 @@
     },
     {
       "name": "Management system",
+      "kind": "Management",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "area": "Management",
       "owner": "Compliance",
       "sites": [
@@ -1000,6 +1106,11 @@
     },
     {
       "name": "Strategy and planning",
+      "kind": "Management",
+      "domains": [
+        "Warehousing",
+        "Transport"
+      ],
       "area": "Management",
       "owner": "Management",
       "sites": [
@@ -1448,7 +1559,18 @@
       "version": "2.0",
       "approved-on": "2025-11-20",
       "description": "The objectives of information security at Nordwind, the commitment of the management, and how the ISMS is run and improved.",
-      "document": "https://docs.nordwind.example/isms/information-security-policy"
+      "document": "https://docs.nordwind.example/isms/information-security-policy",
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "HR",
+        "Fleet garage",
+        "Facility",
+        "IT",
+        "Purchasing",
+        "Management"
+      ],
+      "sites": []
     },
     {
       "title": "Acceptable use of IT",
@@ -1462,7 +1584,18 @@
       "version": "1.2",
       "approved-on": "2026-06-01",
       "description": "What employees may and may not do with company devices, mail, cloud services and mobile phones.",
-      "document": "https://docs.nordwind.example/it/acceptable-use"
+      "document": "https://docs.nordwind.example/it/acceptable-use",
+      "areas": [
+        "Transport",
+        "Warehousing",
+        "HR",
+        "Fleet garage",
+        "Facility",
+        "IT",
+        "Purchasing",
+        "Management"
+      ],
+      "sites": []
     },
     {
       "title": "Data protection policy",
@@ -1474,7 +1607,13 @@
       ],
       "version": "1.0",
       "approved-on": "2026-03-15",
-      "document": "https://docs.nordwind.example/compliance/data-protection"
+      "document": "https://docs.nordwind.example/compliance/data-protection",
+      "areas": [
+        "HR",
+        "IT",
+        "Management"
+      ],
+      "sites": []
     },
     {
       "title": "GDP quality policy",
@@ -1487,7 +1626,16 @@
       ],
       "version": "3.1",
       "approved-on": "2026-09-01",
-      "document": "https://docs.nordwind.example/quality/gdp-policy"
+      "document": "https://docs.nordwind.example/quality/gdp-policy",
+      "areas": [
+        "Warehousing",
+        "Transport"
+      ],
+      "sites": [
+        "HAM-2",
+        "BRE",
+        "FRA"
+      ]
     },
     {
       "title": "Supplier security policy",
@@ -1498,7 +1646,34 @@
         "Run a certified information security management system",
         "Order and tour data only for the tours given"
       ],
-      "description": "What carriers and IT service providers must ensure before they get access to orders, tours or systems."
+      "description": "What carriers and IT service providers must ensure before they get access to orders, tours or systems.",
+      "areas": [
+        "Purchasing",
+        "IT"
+      ],
+      "sites": []
+    },
+    {
+      "title": "Site security policy",
+      "owner": "Facility",
+      "approver": "Henrike Albers",
+      "review-days": 365,
+      "requirements": [],
+      "areas": [
+        "Warehousing",
+        "Transport",
+        "Facility"
+      ],
+      "sites": [
+        "HAM",
+        "HAM-2",
+        "HAM-W",
+        "BRE",
+        "FRA"
+      ],
+      "version": "1.0",
+      "approved-on": "2026-09-01",
+      "description": "Access to the sites and yards, visitors and drivers, high-value goods in secured areas, CCTV and alarms, keys and badges."
     }
   ],
   "roles": [

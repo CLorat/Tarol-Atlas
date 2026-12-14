@@ -4,15 +4,22 @@ context Atlas
 // policies (ISO/IEC 27001 clauses 4 and 5).
 navigation order "Business", "Context", "Leadership", "Organisation"
 
+screen BusinessDomainsScreen {
+  route "/business-domains"
+  title en "Business domains" de "Geschäftsdomänen"
+  navigation group "Business" en "Business" de "Geschäft"
+  shows BusinessDomains, BusinessDomainDetails
+  tab "active" BusinessDomains where state = Active en "Active" de "Aktiv"
+  actions DefineBusinessDomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
+}
+
 screen BusinessAreasScreen {
   route "/business-areas"
   title en "Business areas" de "Geschäftsbereiche"
-  navigation group "Business" en "Business" de "Geschäft"
+  navigation group "Business"
   shows BusinessAreas, BusinessAreaDetails
-  tab "core" BusinessAreas where kind = Core en "Core" de "Kern"
-  tab "supporting" BusinessAreas where kind = Supporting en "Supporting" de "Unterstützend"
-  tab "management" BusinessAreas where kind = Management en "Management" de "Management"
-  actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, ChangeBusinessAreaOwner, RetireBusinessArea
+  tab "active" BusinessAreas where state = Active en "Active" de "Aktiv"
+  actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
 }
 
 screen ProcessesScreen {
@@ -21,8 +28,10 @@ screen ProcessesScreen {
   navigation group "Business"
   shows BusinessProcesses, BusinessProcessDetails
   // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
-  tab "core" BusinessProcesses where areaKind = Core and state = Active en "Value-creating" de "Wertschöpfend"
-  actions DefineProcess, RenameProcess, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
+  tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
+  tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
+  tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
 screen IssuesScreen {

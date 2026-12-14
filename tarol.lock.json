@@ -1,13 +1,8 @@
 {
   "events": {
     "Atlas/business_area.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
-        {
-          "name": "kind",
-          "type": "AreaKind",
-          "pii": false
-        },
         {
           "name": "head",
           "type": "Person?",
@@ -20,8 +15,18 @@
         }
       ]
     },
-    "Atlas/business_area.established": {
+    "Atlas/business_area.domains_set": {
       "version": 1,
+      "fields": [
+        {
+          "name": "domains",
+          "type": "List<BusinessDomain>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_area.established": {
+      "version": 2,
       "fields": [
         {
           "name": "owner",
@@ -34,8 +39,8 @@
           "pii": false
         },
         {
-          "name": "kind",
-          "type": "AreaKind",
+          "name": "domains",
+          "type": "List<BusinessDomain>",
           "pii": false
         },
         {
@@ -74,8 +79,57 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/business_domain.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "BusinessDomainName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_domain.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_domain.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "BusinessDomainName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_domain.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/business_process.classified": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "ProcessKind",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/business_process.defined": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "area",
@@ -90,6 +144,16 @@
         {
           "name": "name",
           "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "ProcessKind",
+          "pii": false
+        },
+        {
+          "name": "domains",
+          "type": "List<BusinessDomain>",
           "pii": false
         },
         {
@@ -145,6 +209,16 @@
         {
           "name": "boundary",
           "type": "ProcessBoundary?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.domains_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "domains",
+          "type": "List<BusinessDomain>",
           "pii": false
         }
       ]
@@ -921,7 +995,7 @@
       ]
     },
     "Atlas/policy.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "approver",
@@ -952,11 +1026,21 @@
           "name": "requirements",
           "type": "List<Requirement>",
           "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
         }
       ]
     },
     "Atlas/policy.drafted": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "owner",
@@ -991,6 +1075,16 @@
         {
           "name": "requirements",
           "type": "List<Requirement>",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
           "pii": false
         }
       ]
@@ -1547,7 +1641,7 @@
   },
   "lists": {
     "Atlas/BusinessAreas": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -1555,9 +1649,10 @@
           "pii": false
         },
         {
-          "name": "kind",
-          "type": "AreaKind",
-          "pii": false
+          "name": "domains",
+          "type": "List<BusinessDomain>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",
@@ -1594,13 +1689,45 @@
         }
       ]
     },
+    "Atlas/BusinessDomains": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "BusinessDomainName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "BusinessDomainState",
+          "pii": false
+        },
+        {
+          "name": "processes",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count BusinessProcesses by domains where state != Retired"
+        }
+      ]
+    },
     "Atlas/BusinessProcesses": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "ProcessName",
           "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "ProcessKind",
+          "pii": false
+        },
+        {
+          "name": "domains",
+          "type": "List<BusinessDomain>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "area",
@@ -1636,16 +1763,16 @@
           "copied": "area.name from BusinessAreas"
         },
         {
-          "name": "areaKind",
-          "type": "AreaKind",
-          "pii": false,
-          "copied": "area.kind from BusinessAreas"
-        },
-        {
           "name": "ownerName",
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "businessDomainsProcessesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         },
         {
           "name": "businessAreasProcessesWhere",
@@ -2027,7 +2154,7 @@
       ]
     },
     "Atlas/Policies": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "title",
@@ -2062,6 +2189,18 @@
         {
           "name": "requirements",
           "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
           "pii": false,
           "column": "uuid[]"
         },

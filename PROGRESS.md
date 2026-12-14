@@ -21,6 +21,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
 | 6′ | **Regimes**: standards, laws (GDPR, ADR, …), guidelines and industry schemes with their clauses as data; processes name the regimes they fall under; the scope statement lists them (D-17) | done (#94, #95) |
 | K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
+| 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -155,6 +156,19 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   on purpose), a review held, the matrix with the 72 hours.
 * Screenshots updated; new: `objectives.png`, `management-reviews.png`, `communication.png`. A field named `result`
   doesn't build (Tarol-Language 31), so it is `outcome`.
+
+### Step 6″, business domains (D-19) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 65 tests, among them 4 new model tests (a unique domain name, a process supports
+  a domain when defined and keeps one, a process is classified on its own) and 5 upcasts (area established and changed with
+  a kind, process defined before domains, policy drafted and changed before areas). With the domain guard made always true
+  on purpose, `AProcessSupportsADomain` and `AProcessKeepsADomain` fail; restored, they pass.
+* `pnpm verify`: 17 unit tests; the landscape puts value-creating processes in one pillar per domain, the to-do "a domain
+  without a value-creating process" fails when retired processes are counted on purpose, and passes restored. `pnpm e2e`:
+  44 tests, among them the landscape's pillars, the process kinds, a domain's areas and processes, the site security policy
+  on its areas.
+* Screenshots updated; new: `business-domains.png`. Only the version before an event is upcast (Tarol-Language 32); an enum
+  member is written as a string in an upcast (Tarol-Language 33).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

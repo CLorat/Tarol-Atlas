@@ -13,6 +13,7 @@
     import {
         requests,
         type BusinessAreasRow,
+        type BusinessDomainsRow,
         type BusinessProcessesRow,
         type InterestedPartiesRow,
         type ManagementRolesRow,
@@ -38,6 +39,7 @@
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
     const people = query<Page<PeopleRow>>(() => requests.people({ limit: 200 }));
+    const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
     const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
     const issues = query<Page<IssuesRow>>(() => requests.issues({ limit: 200 }));
@@ -53,6 +55,7 @@
         sites,
         teams,
         people,
+        domains,
         areas,
         processes,
         issues,
@@ -69,11 +72,12 @@
     // the review date is a calendar day where the browser is (en-CA writes yyyy-mm-dd)
     const today = new Date().toLocaleDateString('en-CA');
     const activeAreas = $derived((areas.value?.items ?? []).filter((a) => a.state === 'Active'));
-    const valueCreating = $derived(
-        (processes.value?.items ?? []).filter((p) => p.state === 'Active' && p.areaKind === 'Core').length,
-    );
+    const activeProcesses = $derived((processes.value?.items ?? []).filter((p) => p.state === 'Active'));
+    const valueCreating = $derived(activeProcesses.filter((p) => p.kind === 'ValueCreating').length);
     const openIssues = $derived((issues.value?.items ?? []).filter((i) => i.state === 'Open').length);
-    const b = $derived(businessToDos(areas.value?.items ?? [], issues.value?.items ?? [], today));
+    const b = $derived(
+        businessToDos(domains.value?.items ?? [], processes.value?.items ?? [], issues.value?.items ?? [], today),
+    );
     const c = $derived(partyContext(parties.value?.items ?? [], requirements.value?.items ?? []));
     const activeScopes = $derived((scopes.value?.items ?? []).filter((x) => x.state === 'Active').length);
     const open = $derived(undecided(scopes.value?.items ?? [], areas.value?.items ?? [], sites.value?.items ?? []));
@@ -92,7 +96,7 @@
             o.teamsWithoutMembers.length === 0 &&
             b.issuesDue.length === 0 &&
             b.issuesWithoutReview.length === 0 &&
-            b.coreAreasWithoutProcesses.length === 0 &&
+            b.domainsWithoutValueProcesses.length === 0 &&
             c.partiesWithoutRequirements.length === 0 &&
             c.requirementsWithoutPlace.length === 0 &&
             open.length === 0 &&
@@ -169,13 +173,13 @@
             </dl>
         </section>
         <section aria-labelledby="areas">
-            <h2 id="areas">{t('overview.areasByKind')}</h2>
+            <h2 id="areas">{t('overview.processesByKind')}</h2>
             <p><a href="#/landscape">{t('overview.landscape')}</a></p>
             <ul class="kinds">
-                {#each ['Core', 'Supporting', 'Management'] as const as kind (kind)}
+                {#each ['ValueCreating', 'Management', 'Supporting'] as const as kind (kind)}
                     <li>
-                        {t(`enum.AreaKind.${kind}`)}
-                        <span class="count">{activeAreas.filter((a) => a.kind === kind).length}</span>
+                        {t(`enum.ProcessKind.${kind}`)}
+                        <span class="count">{activeProcesses.filter((p) => p.kind === kind).length}</span>
                     </li>
                 {/each}
             </ul>
@@ -227,9 +231,9 @@
                             <a href="#/issues/{issue.id}">{t('overview.todo.reviewDate', { issue: issue.title })}</a>
                         </li>
                     {/each}
-                    {#each b.coreAreasWithoutProcesses as area (area.id)}
+                    {#each b.domainsWithoutValueProcesses as d (d.id)}
                         <li>
-                            <a href="#/business-areas/{area.id}">{t('overview.todo.processes', { area: area.name })}</a>
+                            <a href="#/business-domains/{d.id}">{t('overview.todo.processes', { domain: d.name })}</a>
                         </li>
                     {/each}
                     {#each open as u (`${u.scope.id}/${u.item.id}`)}

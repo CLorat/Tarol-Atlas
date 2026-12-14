@@ -7,6 +7,7 @@
     const paths = {
         overview: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
         landscape: 'M3 5h18v4H3zM3 10.5h4l2 2-2 2H3zM10 10.5h4l2 2-2 2h-4l2-2zM17 10.5h4v4h-4l2-2zM3 16h18v4H3z',
+        BusinessDomainsScreen: 'M3 9l9-5 9 5zM5 10h4v9H5zM15 10h4v9h-4zM3 20h18v1H3z',
         BusinessAreasScreen: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
         ProcessesScreen: 'M3 7h6l3 5-3 5H3l3-5zM12 7h6l3 5-3 5h-6l3-5z',
         IssuesScreen: 'M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01',

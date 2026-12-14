@@ -3,8 +3,9 @@ namespace Atlas;
 
 /// <summary>
 /// A business process (D-9, after ISO 9001's process elements as the whitepaper shows them): what it takes in and from
-/// whom, what it delivers and to whom, where it starts and ends, the sites it runs at, its owner team. A core area's
-/// processes create the value; ISO/IEC 27001 clauses 4.1 … 4.3 and the risk assessment (6.1) start from them.
+/// whom, what it delivers and to whom, where it starts and ends, the sites it runs at, its owner team. Its kind and the
+/// business domains it supports are chosen per process (D-19); the value-creating ones are what ISO/IEC 27001 clauses
+/// 4.1 … 4.3 and the risk assessment (6.1) start from.
 /// </summary>
 [Searchable]
 public partial class BusinessProcess : AggregateRoot<BusinessProcess>
@@ -12,6 +13,8 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     public Id<BusinessArea> Area { get; private set; }
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public ProcessName Name { get; private set; }
+    public ProcessKind Kind { get; private set; }
+    public IReadOnlyList<Id<BusinessDomain>> Domains { get; private set; } = [];
     public Option<Description> Description { get; private set; }
     public Option<ProcessInputs> Inputs { get; private set; }
     public Option<ProcessOutputs> Outputs { get; private set; }
@@ -20,13 +23,17 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
     public BusinessProcessState State { get; private set; }
 
-    /// <summary>A new process in an active business area (the sites' ids are not checked: a list of references can't be read).</summary>
-    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, BusinessArea businessArea, Team team, DateTimeOffset now)
+    /// <summary>
+    /// A new process in an active business area, supporting at least one business domain (the sites' and domains' ids are not
+    /// checked: a list of references can't be read).
+    /// </summary>
+    public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, ProcessKind kind, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, BusinessArea businessArea, Team team, DateTimeOffset now)
     {
         if (businessArea.State != BusinessAreaState.Active) return Error.Conflict(BusinessProcessErrors.AreaNotActive);
         if (team.State != TeamState.Active) return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
+        if (!domains.Any()) return Error.Conflict(BusinessProcessErrors.NoDomain);
         var businessProcess = new BusinessProcess(Id<BusinessProcess>.New(now));
-        businessProcess.Raise(new Defined(area, owner, name, description, inputs, outputs, boundary, sites, regimes));
+        businessProcess.Raise(new Defined(area, owner, name, kind, domains, description, inputs, outputs, boundary, sites, regimes));
         return businessProcess;
     }
 
@@ -42,6 +49,22 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     {
         if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new Described(description, inputs, outputs, boundary));
+    }
+
+    /// <summary>Value-creating, management or supporting.</summary>
+    public Result ClassifyProcess(ProcessKind kind)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (Kind == kind) return Result.Success();
+        return Raise(new Classified(kind));
+    }
+
+    /// <summary>The business domains it supports: at least one.</summary>
+    public Result SetProcessDomains(IReadOnlyList<Id<BusinessDomain>> domains)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (!domains.Any()) return Error.Conflict(BusinessProcessErrors.NoDomain);
+        return Raise(new DomainsSet(domains));
     }
 
     /// <summary>The sites it runs at.</summary>

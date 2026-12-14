@@ -1,25 +1,42 @@
 <!--
   @component
-  The process landscape: the active business areas as a process map (D-6) — management on top, the value-creating core in
-  the middle as one flow from the customer's need to the customer, the supporting areas below. Every area and process links
-  to its page; changes happen there.
+  The process landscape (D-6, D-19): the management processes on top, the value-creating processes in the middle as one
+  pillar per business domain between the customer's need and the customer, the supporting processes below. A process shows
+  its area and, outside the pillars, the domains it supports. Every process links to its page; changes happen there.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
-    import type { AreaKind } from './api';
-    import { requests, type BusinessAreasRow, type BusinessProcessesRow } from './api';
-    import { landscape } from './landscape';
+    import { requests, type BusinessAreasRow, type BusinessDomainsRow, type BusinessProcessesRow } from './api';
+    import { landscape, type LandscapeProcess } from './landscape';
 
     const t = getMessages();
+    const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
     const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const failed = $derived(areas.violation ?? processes.violation);
-    const ready = $derived(areas.value !== undefined && processes.value !== undefined);
-    const map = $derived(landscape(areas.value?.items ?? [], processes.value?.items ?? []));
-    const bands: readonly AreaKind[] = ['Management', 'Core', 'Supporting'];
+    const failed = $derived(domains.violation ?? areas.violation ?? processes.violation);
+    const ready = $derived(domains.value !== undefined && areas.value !== undefined && processes.value !== undefined);
+    const map = $derived(landscape(domains.value?.items ?? [], areas.value?.items ?? [], processes.value?.items ?? []));
 </script>
+
+{#snippet band(kind: 'Management' | 'Supporting', list: readonly LandscapeProcess[])}
+    <section class="band {kind.toLowerCase()}" aria-labelledby="band-{kind}">
+        <h2 id="band-{kind}">{t(`landscape.band.${kind}`)}</h2>
+        {#if list.length === 0}
+            <p class="none">{t('landscape.empty')}</p>
+        {:else}
+            <ul class="processes" aria-label={t(`landscape.band.${kind}`)}>
+                {#each list as p (p.id)}
+                    <li>
+                        <a href="#/processes/{p.id}">{p.name}</a>
+                        <span class="meta">{[p.area, p.domains.join(', ')].filter((x) => x).join(' · ')}</span>
+                    </li>
+                {/each}
+            </ul>
+        {/if}
+    </section>
+{/snippet}
 
 <article class="landscape">
     <h1>{t('landscape.title')}</h1>
@@ -29,38 +46,38 @@
     {:else if !ready}
         <p aria-busy="true">{t('landscape.loading')}</p>
     {:else}
-        {#each bands as kind (kind)}
-            <section class="band {kind.toLowerCase()}" aria-labelledby="band-{kind}">
-                <h2 id="band-{kind}">{t(`landscape.band.${kind}`)}</h2>
-                {#if map[kind].length === 0}
-                    <p>{t('landscape.empty')}</p>
-                {:else}
-                    <div class={kind === 'Core' ? 'flow' : 'areas'}>
-                        {#if kind === 'Core'}<span class="end">{t('landscape.need')}</span>{/if}
-                        <ul class="area-list">
-                            {#each map[kind] as area (area.id)}
-                                <li class="area">
-                                    <h3><a href="#/business-areas/{area.id}">{area.name}</a></h3>
-                                    {#if area.processes.length === 0}
-                                        <p class="none">{t('landscape.noProcesses')}</p>
-                                    {:else}
-                                        <ul
-                                            class="processes"
-                                            aria-label={t('landscape.processesOf', { area: area.name })}
-                                        >
-                                            {#each area.processes as p (p.id)}
-                                                <li><a href="#/processes/{p.id}">{p.name}</a></li>
-                                            {/each}
-                                        </ul>
-                                    {/if}
-                                </li>
-                            {/each}
-                        </ul>
-                        {#if kind === 'Core'}<span class="end">{t('landscape.customer')}</span>{/if}
-                    </div>
-                {/if}
-            </section>
-        {/each}
+        {@render band('Management', map.Management)}
+        <section class="band value" aria-labelledby="band-value">
+            <h2 id="band-value">{t('landscape.band.ValueCreating')}</h2>
+            {#if map.pillars.length === 0}
+                <p class="none">{t('landscape.noDomains')}</p>
+            {:else}
+                <div class="flow">
+                    <span class="end">{t('landscape.need')}</span>
+                    <ul class="pillars">
+                        {#each map.pillars as d (d.id)}
+                            <li class="pillar">
+                                <h3><a href="#/business-domains/{d.id}">{d.name}</a></h3>
+                                {#if d.processes.length === 0}
+                                    <p class="none">{t('landscape.noProcesses')}</p>
+                                {:else}
+                                    <ul class="chain" aria-label={t('landscape.processesOf', { domain: d.name })}>
+                                        {#each d.processes as p (p.id)}
+                                            <li>
+                                                <a href="#/processes/{p.id}">{p.name}</a>
+                                                {#if p.area}<span class="meta">{p.area}</span>{/if}
+                                            </li>
+                                        {/each}
+                                    </ul>
+                                {/if}
+                            </li>
+                        {/each}
+                    </ul>
+                    <span class="end">{t('landscape.customer')}</span>
+                </div>
+            {/if}
+        </section>
+        {@render band('Supporting', map.Supporting)}
     {/if}
 </article>
 
@@ -82,7 +99,7 @@
         margin-block: 0 var(--t-space-2);
         font-size: var(--t-text-lg);
     }
-    .core {
+    .value {
         border-width: 2px;
         border-color: var(--t-color-accent);
     }
@@ -91,10 +108,6 @@
         align-items: stretch;
         gap: var(--t-space-3);
     }
-    .flow .area-list {
-        flex: 1;
-        flex-direction: column;
-    }
     .end {
         writing-mode: vertical-rl;
         transform: rotate(180deg);
@@ -102,25 +115,26 @@
         font-weight: 600;
         color: var(--t-color-fg-muted);
     }
-    .area-list {
+    .pillars {
+        flex: 1;
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: var(--t-space-3);
         list-style: none;
         margin: 0;
         padding: 0;
     }
-    .area {
+    .pillar {
         border: 1px solid var(--t-color-border);
         border-radius: var(--t-radius-2);
         padding: var(--t-space-2) var(--t-space-3);
-        min-width: 12rem;
     }
-    .area h3 {
+    .pillar h3 {
         margin: 0 0 var(--t-space-2);
         font-size: var(--t-text-md);
     }
-    .processes {
+    .processes,
+    .chain {
         display: flex;
         flex-wrap: wrap;
         gap: var(--t-space-2);
@@ -130,15 +144,21 @@
     }
     .processes li {
         border: 1px solid var(--t-color-border);
-        border-radius: 999px;
-        padding: 0 var(--t-space-3);
+        border-radius: var(--t-radius-2);
+        padding: var(--t-space-1) var(--t-space-3);
+        display: flex;
+        flex-direction: column;
     }
-    .flow .processes li {
-        border-radius: 0;
+    .chain li {
         clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%, 0.6rem 50%);
         padding: var(--t-space-1) var(--t-space-4);
         background: var(--t-color-bg-muted);
-        border: none;
+        display: flex;
+        flex-direction: column;
+    }
+    .meta {
+        font-size: var(--t-text-sm);
+        color: var(--t-color-fg-muted);
     }
     .none {
         margin: 0;

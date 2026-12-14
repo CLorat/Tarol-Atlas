@@ -11,6 +11,8 @@ const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henr
     approvedOn: state === 'Draft' ? null : '2026-01-01',
     reviewDays: 365,
     requirements: [],
+    areas: [],
+    sites: [],
     state,
     approverName,
 });

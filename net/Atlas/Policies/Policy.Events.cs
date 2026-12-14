@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class Policy
 {
-    [EventType("policy.drafted", 2)]
-    public sealed record Drafted(Id<Team> Owner, Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : Event;
+    [EventType("policy.drafted", 3)]
+    public sealed record Drafted(Id<Team> Owner, Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
     private void On(Drafted e)
     {
         Owner = e.Owner;
@@ -14,11 +14,13 @@ public partial class Policy
         Document = e.Document;
         ReviewDays = e.ReviewDays;
         Requirements = e.Requirements;
+        Areas = e.Areas;
+        Sites = e.Sites;
         State = PolicyState.Draft;
     }
 
-    [EventType("policy.changed", 2)]
-    public sealed record Changed(Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements) : Event;
+    [EventType("policy.changed", 3)]
+    public sealed record Changed(Id<Person> Approver, PolicyTitle Title, Option<Description> Description, Option<Url> Document, ReviewDays ReviewDays, IReadOnlyList<Id<Requirement>> Requirements, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
     private void On(Changed e)
     {
         Approver = e.Approver;
@@ -27,6 +29,8 @@ public partial class Policy
         Document = e.Document;
         ReviewDays = e.ReviewDays;
         Requirements = e.Requirements;
+        Areas = e.Areas;
+        Sites = e.Sites;
     }
 
     public sealed record Approved(PolicyVersion ApprovedVersion, DateOnly ApprovedOn) : Event;

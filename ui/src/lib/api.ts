@@ -13,6 +13,8 @@ export interface ReadRequest {
 
 /** The id of a BusinessArea (a UUID string). */
 export type BusinessAreaId = Id<'BusinessArea'>;
+/** The id of a BusinessDomain (a UUID string). */
+export type BusinessDomainId = Id<'BusinessDomain'>;
 /** The id of a BusinessProcess (a UUID string). */
 export type BusinessProcessId = Id<'BusinessProcess'>;
 /** The id of a Clause (a UUID string). */
@@ -98,8 +100,6 @@ export interface ApprovePolicy {
   approvedOn: string;
 }
 
-export type AreaKind = "Core" | "Supporting" | "Management";
-
 export interface AuditActorView {
   kind: string;
   id: string;
@@ -130,7 +130,7 @@ export interface BusinessAreaDetails {
   id: string;
   owner: IdOfTeam;
   name: BusinessAreaName;
-  kind: AreaKind;
+  domains: IdOfBusinessDomain[];
   head: IdOfPerson | null;
   description: Description | null;
   state: BusinessAreaState;
@@ -143,7 +143,7 @@ export type BusinessAreaState = "Active" | "Retired";
 export interface BusinessAreasRow {
   id: string;
   name: string;
-  kind: AreaKind;
+  domains: string[];
   owner: string;
   head: string | null;
   state: BusinessAreaState;
@@ -152,11 +152,31 @@ export interface BusinessAreasRow {
   processes?: number;
 }
 
+export interface BusinessDomainDetails {
+  id: string;
+  name: BusinessDomainName;
+  description: Description | null;
+  state: BusinessDomainState;
+}
+
+export type BusinessDomainName = string;
+
+export type BusinessDomainState = "Active" | "Retired";
+
+export interface BusinessDomainsRow {
+  id: string;
+  name: string;
+  state: BusinessDomainState;
+  processes?: number;
+}
+
 export interface BusinessProcessDetails {
   id: string;
   area: IdOfBusinessArea;
   owner: IdOfTeam;
   name: ProcessName;
+  kind: ProcessKind;
+  domains: IdOfBusinessDomain[];
   description: Description | null;
   inputs: ProcessInputs | null;
   outputs: ProcessOutputs | null;
@@ -171,16 +191,18 @@ export type BusinessProcessState = "Active" | "Retired";
 export interface BusinessProcessesRow {
   id: string;
   name: string;
+  kind: ProcessKind;
+  domains: string[];
   area: string;
   owner: string;
   sites: string[];
   regimes: string[];
   state: BusinessProcessState;
+  businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
   regimesProcessesWhere: boolean;
   retireBusinessAreaNoActiveProcessesWhere: boolean;
   areaName?: string;
-  areaKind?: AreaKind;
   ownerName?: string;
 }
 
@@ -188,7 +210,6 @@ export type CancelManagementReview = object;
 
 export interface ChangeBusinessArea {
   head: IdOfPerson | null;
-  kind: AreaKind;
   description: Description | null;
 }
 
@@ -268,6 +289,8 @@ export interface ChangePolicy {
   document: Url | null;
   reviewDays: ReviewDays;
   requirements: IdOfRequirement[];
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
 }
 
 export interface ChangePolicyOwner {
@@ -341,6 +364,10 @@ export interface ChangeTeam {
 
 export type ChatChannel = string;
 
+export interface ClassifyProcess {
+  kind: ProcessKind;
+}
+
 export type ClauseCode = string;
 
 export interface ClauseDetails {
@@ -411,16 +438,27 @@ export interface CommunicationsRow {
 
 export type Counterpart = string;
 
+export interface DefineBusinessDomain {
+  name: BusinessDomainName;
+  description: Description | null;
+}
+
 export interface DefineProcess {
   area: IdOfBusinessArea;
   owner: IdOfTeam;
   name: ProcessName;
+  kind: ProcessKind;
+  domains: IdOfBusinessDomain[];
   description: Description | null;
   inputs: ProcessInputs | null;
   outputs: ProcessOutputs | null;
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
+}
+
+export interface DescribeBusinessDomain {
+  description: Description | null;
 }
 
 export interface DescribeOrganisation {
@@ -450,12 +488,14 @@ export interface DraftPolicy {
   document: Url | null;
   reviewDays: ReviewDays;
   requirements: IdOfRequirement[];
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
 }
 
 export interface EstablishBusinessArea {
   owner: IdOfTeam;
   name: BusinessAreaName;
-  kind: AreaKind;
+  domains: IdOfBusinessDomain[];
   head: IdOfPerson | null;
   description: Description | null;
 }
@@ -516,6 +556,8 @@ export interface HoldManagementReview {
 }
 
 export type IdOfBusinessArea = BusinessAreaId;
+
+export type IdOfBusinessDomain = BusinessDomainId;
 
 export type IdOfBusinessProcess = BusinessProcessId;
 
@@ -764,6 +806,8 @@ export interface PoliciesRow {
   approvedOn: string | null;
   reviewDays: number;
   requirements: string[];
+  areas: string[];
+  sites: string[];
   state: PolicyState;
   ownerName?: string;
   approverName?: string;
@@ -778,6 +822,8 @@ export interface PolicyDetails {
   document: Url | null;
   reviewDays: ReviewDays;
   requirements: IdOfRequirement[];
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
   approvedVersion: PolicyVersion | null;
   approvedOn: string | null;
   state: PolicyState;
@@ -792,6 +838,8 @@ export type PolicyVersion = string;
 export type ProcessBoundary = string;
 
 export type ProcessInputs = string;
+
+export type ProcessKind = "ValueCreating" | "Management" | "Supporting";
 
 export type ProcessName = string;
 
@@ -875,6 +923,10 @@ export interface RenameBusinessArea {
   name: BusinessAreaName;
 }
 
+export interface RenameBusinessDomain {
+  name: BusinessDomainName;
+}
+
 export interface RenameInterestedParty {
   name: PartyName;
 }
@@ -950,6 +1002,8 @@ export interface RequirementsRow {
 
 export type RetireBusinessArea = object;
 
+export type RetireBusinessDomain = object;
+
 export type RetireCommunication = object;
 
 export type RetireInterestedParty = object;
@@ -1014,6 +1068,10 @@ export interface ScopesRow {
   ownerName?: string;
 }
 
+export interface SetAreaDomains {
+  domains: IdOfBusinessDomain[];
+}
+
 export interface SetObjective {
   owner: IdOfTeam;
   title: ObjectiveTitle;
@@ -1024,6 +1082,10 @@ export interface SetObjective {
   dueOn: string;
   regimes: IdOfRegime[];
   processes: IdOfBusinessProcess[];
+}
+
+export interface SetProcessDomains {
+  domains: IdOfBusinessDomain[];
 }
 
 export interface SetProcessRegimes {
@@ -1168,10 +1230,30 @@ export type BusinessAreasCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of BusinessAreas. */
 export type BusinessAreasQuery = {
-  /** Equal to the row's kind; absent: any */
-  readonly kind?: "Core" | "Supporting" | "Management" | undefined;
+  /** A value (repeat the key for more) in the row's domains; absent: any */
+  readonly domains?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes BusinessDomainDetails answers with, as the backend declares them (x-tarol-errors). */
+export type BusinessDomainDetailsCode = "Auth.Forbidden" | "BusinessDomain.NotFound";
+
+/** The codes BusinessDomains answers with, as the backend declares them (x-tarol-errors). */
+export type BusinessDomainsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of BusinessDomains. */
+export type BusinessDomainsQuery = {
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1192,10 +1274,12 @@ export type BusinessProcessesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of BusinessProcesses. */
 export type BusinessProcessesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "ValueCreating" | "Management" | "Supporting" | undefined;
+  /** A value (repeat the key for more) in the row's domains; absent: any */
+  readonly domains?: readonly string[] | undefined;
   /** Equal to the row's area; absent: any */
   readonly area?: string | undefined;
-  /** Equal to the row's area_kind; absent: any */
-  readonly areaKind?: "Core" | "Supporting" | "Management" | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's sites; absent: any */
@@ -1370,6 +1454,12 @@ export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeTeam. */
 export type ChangeTeamInput = { readonly team: TeamId } & ChangeTeam;
 
+/** The codes ClassifyProcess answers with, as the backend declares them (x-tarol-errors). */
+export type ClassifyProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClassifyProcess. */
+export type ClassifyProcessInput = { readonly businessProcess: BusinessProcessId } & ClassifyProcess;
+
 /** The codes ClauseDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ClauseDetailsCode = "Auth.Forbidden" | "Clause.NotFound";
 
@@ -1432,11 +1522,23 @@ export type CommunicationsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes DefineBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
+export type DefineBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineBusinessDomain. */
+export type DefineBusinessDomainInput = DefineBusinessDomain;
+
 /** The codes DefineProcess answers with, as the backend declares them (x-tarol-errors). */
-export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.ProcessOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+export type DefineProcessCode = "Auth.Forbidden" | "BusinessArea.NotFound" | "BusinessProcess.AreaNotActive" | "BusinessProcess.NoDomain" | "BusinessProcess.ProcessOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of DefineProcess. */
 export type DefineProcessInput = DefineProcess;
+
+/** The codes DescribeBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeBusinessDomain. */
+export type DescribeBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & DescribeBusinessDomain;
 
 /** The codes DescribeOrganisation answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeOrganisationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Tenant.Required";
@@ -1696,6 +1798,10 @@ export type PoliciesQuery = {
   readonly approver?: string | undefined;
   /** A value (repeat the key for more) in the row's requirements; absent: any */
   readonly requirements?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's areas; absent: any */
+  readonly areas?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's sites; absent: any */
+  readonly sites?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Draft" | "InForce" | "Retired" | undefined;
   /** The order (default Title); the id breaks ties */
@@ -1776,6 +1882,12 @@ export type RenameBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTa
 
 /** The input of RenameBusinessArea. */
 export type RenameBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RenameBusinessArea;
+
+/** The codes RenameBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
+export type RenameBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameBusinessDomain. */
+export type RenameBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RenameBusinessDomain;
 
 /** The codes RenameInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
@@ -1861,6 +1973,12 @@ export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTa
 /** The input of RetireBusinessArea. */
 export type RetireBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RetireBusinessArea;
 
+/** The codes RetireBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
+export type RetireBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "BusinessDomainState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireBusinessDomain. */
+export type RetireBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RetireBusinessDomain;
+
 /** The codes RetireCommunication answers with, as the backend declares them (x-tarol-errors). */
 export type RetireCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationRetired" | "Communication.NotFound" | "CommunicationState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -1935,11 +2053,23 @@ export type ScopesQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes SetAreaDomains answers with, as the backend declares them (x-tarol-errors). */
+export type SetAreaDomainsCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetAreaDomains. */
+export type SetAreaDomainsInput = { readonly businessArea: BusinessAreaId } & SetAreaDomains;
+
 /** The codes SetObjective answers with, as the backend declares them (x-tarol-errors). */
 export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.ObjectiveOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of SetObjective. */
 export type SetObjectiveInput = SetObjective;
+
+/** The codes SetProcessDomains answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessDomainsCode = "Auth.Forbidden" | "BusinessProcess.NoDomain" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessDomains. */
+export type SetProcessDomainsInput = { readonly businessProcess: BusinessProcessId } & SetProcessDomains;
 
 /** The codes SetProcessRegimes answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessRegimesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2133,9 +2263,9 @@ export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
  */
 export const shapes = {
   enums: {
-    AreaKind: ["Core", "Supporting", "Management"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
+    BusinessDomainState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
@@ -2149,6 +2279,7 @@ export const shapes = {
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PersonState: ["Active", "Left"],
     PolicyState: ["Draft", "InForce", "Retired"],
+    ProcessKind: ["ValueCreating", "Management", "Supporting"],
     RegimeKind: ["Standard", "Law", "Guideline", "Scheme"],
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
@@ -2343,10 +2474,6 @@ export const shapes = {
           type: "id",
           id: "Person",
           nullable: true,
-        },
-        kind: {
-          type: "enum",
-          enum: "AreaKind",
         },
         description: {
           type: "text",
@@ -2661,6 +2788,20 @@ export const shapes = {
             id: "Requirement",
           },
         },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
       },
     },
     changePolicyOwner: {
@@ -2933,6 +3074,21 @@ export const shapes = {
         },
       },
     },
+    classifyProcess: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "ProcessKind",
+        },
+      },
+    },
     closeIssue: {
       kind: "change",
       params: {
@@ -2953,6 +3109,19 @@ export const shapes = {
       },
       fields: {},
     },
+    defineBusinessDomain: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     defineProcess: {
       kind: "creation",
       params: {},
@@ -2967,6 +3136,17 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "ProcessKind",
+        },
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
+          },
         },
         description: {
           type: "text",
@@ -2997,6 +3177,21 @@ export const shapes = {
             type: "id",
             id: "Regime",
           },
+        },
+      },
+    },
+    describeBusinessDomain: {
+      kind: "change",
+      params: {
+        businessDomain: {
+          type: "id",
+          id: "BusinessDomain",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -3095,6 +3290,20 @@ export const shapes = {
             id: "Requirement",
           },
         },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
       },
     },
     establishBusinessArea: {
@@ -3108,9 +3317,12 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "AreaKind",
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
+          },
         },
         head: {
           type: "id",
@@ -3550,6 +3762,20 @@ export const shapes = {
         },
       },
     },
+    renameBusinessDomain: {
+      kind: "change",
+      params: {
+        businessDomain: {
+          type: "id",
+          id: "BusinessDomain",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameInterestedParty: {
       kind: "change",
       params: {
@@ -3670,6 +3896,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireBusinessDomain: {
+      kind: "change",
+      params: {
+        businessDomain: {
+          type: "id",
+          id: "BusinessDomain",
+        },
+      },
+      fields: {},
+    },
     retireCommunication: {
       kind: "change",
       params: {
@@ -3762,6 +3998,24 @@ export const shapes = {
         },
       },
     },
+    setAreaDomains: {
+      kind: "change",
+      params: {
+        businessArea: {
+          type: "id",
+          id: "BusinessArea",
+        },
+      },
+      fields: {
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
+          },
+        },
+      },
+    },
     setObjective: {
       kind: "creation",
       params: {},
@@ -3804,6 +4058,24 @@ export const shapes = {
           of: {
             type: "id",
             id: "BusinessProcess",
+          },
+        },
+      },
+    },
+    setProcessDomains: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
           },
         },
       },
@@ -3955,9 +4227,12 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "AreaKind",
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
+          },
         },
         head: {
           type: "id",
@@ -3984,9 +4259,11 @@ export const shapes = {
         name: {
           type: "text",
         },
-        kind: {
-          type: "enum",
-          enum: "AreaKind",
+        domains: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         owner: {
           type: "uuid",
@@ -4013,15 +4290,70 @@ export const shapes = {
         },
       },
       filters: {
-        kind: {
-          type: "enum",
-          values: ["Core", "Supporting", "Management"],
+        domains: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         owner: {
           type: "uuid",
           optional: true,
         },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+    },
+    businessDomainDetails: {
+      kind: "view",
+      params: {
+        businessDomain: {
+          type: "id",
+          id: "BusinessDomain",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessDomainState",
+        },
+      },
+    },
+    businessDomains: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessDomainState",
+        },
+        processes: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -4052,6 +4384,17 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "ProcessKind",
+        },
+        domains: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessDomain",
+          },
         },
         description: {
           type: "text",
@@ -4099,6 +4442,16 @@ export const shapes = {
         name: {
           type: "text",
         },
+        kind: {
+          type: "enum",
+          enum: "ProcessKind",
+        },
+        domains: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         area: {
           type: "uuid",
         },
@@ -4121,6 +4474,9 @@ export const shapes = {
           type: "enum",
           enum: "BusinessProcessState",
         },
+        businessDomainsProcessesWhere: {
+          type: "boolean",
+        },
         businessAreasProcessesWhere: {
           type: "boolean",
         },
@@ -4134,24 +4490,26 @@ export const shapes = {
           type: "text",
           optional: true,
         },
-        areaKind: {
-          type: "enum",
-          enum: "AreaKind",
-          optional: true,
-        },
         ownerName: {
           type: "text",
           optional: true,
         },
       },
       filters: {
-        area: {
-          type: "uuid",
+        kind: {
+          type: "enum",
+          values: ["ValueCreating", "Management", "Supporting"],
           optional: true,
         },
-        areaKind: {
-          type: "enum",
-          values: ["Core", "Supporting", "Management"],
+        domains: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        area: {
+          type: "uuid",
           optional: true,
         },
         owner: {
@@ -5093,6 +5451,18 @@ export const shapes = {
             type: "uuid",
           },
         },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         state: {
           type: "enum",
           enum: "PolicyState",
@@ -5116,6 +5486,20 @@ export const shapes = {
           optional: true,
         },
         requirements: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        sites: {
           type: "list",
           of: {
             type: "uuid",
@@ -5169,6 +5553,20 @@ export const shapes = {
           of: {
             type: "id",
             id: "Requirement",
+          },
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
           },
         },
         approvedVersion: {
@@ -6063,6 +6461,10 @@ export const requests = {
   businessAreaDetails: ({ businessArea }: { readonly businessArea: BusinessAreaId }): ReadRequest => ({ path: `/api/business-areas/${enc(businessArea)}`, subject: businessArea, stream: "BusinessArea" }),
   /** GET /api/business-areas */
   businessAreas: (query: BusinessAreasQuery = {}): ReadRequest => ({ path: `/api/business-areas`, query }),
+  /** GET /api/business-domains/{businessDomain} */
+  businessDomainDetails: ({ businessDomain }: { readonly businessDomain: BusinessDomainId }): ReadRequest => ({ path: `/api/business-domains/${enc(businessDomain)}`, subject: businessDomain, stream: "BusinessDomain" }),
+  /** GET /api/business-domains */
+  businessDomains: (query: BusinessDomainsQuery = {}): ReadRequest => ({ path: `/api/business-domains`, query }),
   /** GET /api/business-processes/{businessProcess} */
   businessProcessDetails: ({ businessProcess }: { readonly businessProcess: BusinessProcessId }): ReadRequest => ({ path: `/api/business-processes/${enc(businessProcess)}`, subject: businessProcess, stream: "BusinessProcess" }),
   /** GET /api/business-processes */
@@ -6119,6 +6521,8 @@ export const requests = {
   changeSiteOwner: ({ site, ...body }: ChangeSiteOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site-owner`, body }),
   /** POST /api/teams/{team}/change-team */
   changeTeam: ({ team, ...body }: ChangeTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/change-team`, body }),
+  /** POST /api/business-processes/{businessProcess}/classify-process */
+  classifyProcess: ({ businessProcess, ...body }: ClassifyProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/classify-process`, body }),
   /** GET /api/clauses/{clause} */
   clauseDetails: ({ clause }: { readonly clause: ClauseId }): ReadRequest => ({ path: `/api/clauses/${enc(clause)}`, subject: clause, stream: "Clause" }),
   /** GET /api/clauses */
@@ -6131,8 +6535,12 @@ export const requests = {
   communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
   /** GET /api/communications */
   communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
+  /** POST /api/business-domains */
+  defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
   /** POST /api/business-processes */
   defineProcess: (body: DefineProcessInput): ChangeRequest<Created<BusinessProcessId>> => ({ method: 'POST', path: `/api/business-processes`, body }),
+  /** POST /api/business-domains/{businessDomain}/describe-business-domain */
+  describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
   /** PUT /api/organisation */
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
@@ -6213,6 +6621,8 @@ export const requests = {
   removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
+  /** POST /api/business-domains/{businessDomain}/rename-business-domain */
+  renameBusinessDomain: ({ businessDomain, ...body }: RenameBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/rename-business-domain`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
@@ -6233,6 +6643,8 @@ export const requests = {
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
+  /** POST /api/business-domains/{businessDomain}/retire-business-domain */
+  retireBusinessDomain: ({ businessDomain, ...body }: RetireBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/retire-business-domain`, body }),
   /** POST /api/communications/{communication}/retire-communication */
   retireCommunication: ({ communication, ...body }: RetireCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/retire-communication`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
@@ -6253,8 +6665,12 @@ export const requests = {
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
+  /** POST /api/business-areas/{businessArea}/set-area-domains */
+  setAreaDomains: ({ businessArea, ...body }: SetAreaDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/set-area-domains`, body }),
   /** POST /api/objectives */
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
+  /** POST /api/business-processes/{businessProcess}/set-process-domains */
+  setProcessDomains: ({ businessProcess, ...body }: SetProcessDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-domains`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
   setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
@@ -6333,7 +6749,6 @@ export const rules = {
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
   changeBusinessArea: {
-    "kind": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeBusinessAreaOwner: {
@@ -6401,6 +6816,8 @@ export const rules = {
     "document": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
     "requirements": [{"rule":"Required","code":"Required"}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
   },
   changePolicyOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -6457,16 +6874,28 @@ export const rules = {
     "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
   },
+  classifyProcess: {
+    "kind": [{"rule":"Required","code":"Required"}],
+  },
+  defineBusinessDomain: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   defineProcess: {
     "area": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "domains": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "inputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "outputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "sites": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
+  },
+  describeBusinessDomain: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeOrganisation: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -6489,11 +6918,13 @@ export const rules = {
     "document": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
     "requirements": [{"rule":"Required","code":"Required"}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
   },
   establishBusinessArea: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
-    "kind": [{"rule":"Required","code":"Required"}],
+    "domains": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   establishRole: {
@@ -6585,6 +7016,9 @@ export const rules = {
   renameBusinessArea: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameBusinessDomain: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameInterestedParty: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
@@ -6609,6 +7043,9 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  setAreaDomains: {
+    "domains": [{"rule":"Required","code":"Required"}],
+  },
   setObjective: {
     "owner": [{"rule":"Required","code":"Required"}],
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
@@ -6619,6 +7056,9 @@ export const rules = {
     "dueOn": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
     "processes": [{"rule":"Required","code":"Required"}],
+  },
+  setProcessDomains: {
+    "domains": [{"rule":"Required","code":"Required"}],
   },
   setProcessRegimes: {
     "regimes": [{"rule":"Required","code":"Required"}],
@@ -6656,6 +7096,8 @@ export const errors = {
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
+  businessDomainDetails: ["Auth.Forbidden", "BusinessDomain.NotFound"],
+  businessDomains: ["Auth.Forbidden", "Projection.Building"],
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
@@ -6684,13 +7126,16 @@ export const errors = {
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
+  classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
   closeIssue: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Issue.IssueClosed", "Issue.NotFound", "IssueState.NotAllowed", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
-  defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
@@ -6731,6 +7176,7 @@ export const errors = {
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
@@ -6741,6 +7187,7 @@ export const errors = {
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
+  retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
@@ -6751,7 +7198,9 @@ export const errors = {
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
+  setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -6873,15 +7322,24 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/change-team */
       changeTeam: (input: ChangeTeamInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTeamCode>> =>
         client.change(requests.changeTeam(input), options) as Promise<Result<undefined, ChangeTeamCode>>,
+      /** POST /api/business-processes/{businessProcess}/classify-process */
+      classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
+        client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
       /** POST /api/issues/{issue}/close-issue */
       closeIssue: (input: CloseIssueInput, options?: ChangeOptions): Promise<Result<undefined, CloseIssueCode>> =>
         client.change(requests.closeIssue(input), options) as Promise<Result<undefined, CloseIssueCode>>,
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/business-domains */
+      defineBusinessDomain: (input: DefineBusinessDomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>> =>
+        client.change<Created<BusinessDomainId>>(requests.defineBusinessDomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>>,
       /** POST /api/business-processes */
       defineProcess: (input: DefineProcessInput, options?: ChangeOptions): Promise<Result<Created<BusinessProcessId>, DefineProcessCode>> =>
         client.change<Created<BusinessProcessId>>(requests.defineProcess(input), options) as Promise<Result<Created<BusinessProcessId>, DefineProcessCode>>,
+      /** POST /api/business-domains/{businessDomain}/describe-business-domain */
+      describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
+        client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
       /** PUT /api/organisation */
       describeOrganisation: (input: DescribeOrganisationInput, options?: ChangeOptions): Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>> =>
         client.change<Created<OrganisationId> | undefined>(requests.describeOrganisation(input), options) as Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>>,
@@ -6951,6 +7409,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/rename-business-area */
       renameBusinessArea: (input: RenameBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessAreaCode>> =>
         client.change(requests.renameBusinessArea(input), options) as Promise<Result<undefined, RenameBusinessAreaCode>>,
+      /** POST /api/business-domains/{businessDomain}/rename-business-domain */
+      renameBusinessDomain: (input: RenameBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessDomainCode>> =>
+        client.change(requests.renameBusinessDomain(input), options) as Promise<Result<undefined, RenameBusinessDomainCode>>,
       /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
       renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
         client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
@@ -6975,6 +7436,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/retire-business-area */
       retireBusinessArea: (input: RetireBusinessAreaInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessAreaCode>> =>
         client.change(requests.retireBusinessArea(input), options) as Promise<Result<undefined, RetireBusinessAreaCode>>,
+      /** POST /api/business-domains/{businessDomain}/retire-business-domain */
+      retireBusinessDomain: (input: RetireBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessDomainCode>> =>
+        client.change(requests.retireBusinessDomain(input), options) as Promise<Result<undefined, RetireBusinessDomainCode>>,
       /** POST /api/communications/{communication}/retire-communication */
       retireCommunication: (input: RetireCommunicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireCommunicationCode>> =>
         client.change(requests.retireCommunication(input), options) as Promise<Result<undefined, RetireCommunicationCode>>,
@@ -6999,9 +7463,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
+      /** POST /api/business-areas/{businessArea}/set-area-domains */
+      setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
+        client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,
       /** POST /api/objectives */
       setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
         client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-domains */
+      setProcessDomains: (input: SetProcessDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDomainsCode>> =>
+        client.change(requests.setProcessDomains(input), options) as Promise<Result<undefined, SetProcessDomainsCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-regimes */
       setProcessRegimes: (input: SetProcessRegimesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessRegimesCode>> =>
         client.change(requests.setProcessRegimes(input), options) as Promise<Result<undefined, SetProcessRegimesCode>>,
@@ -7037,6 +7507,16 @@ export function tarol(client: TarolClient) {
       businessAreas: (query?: BusinessAreasQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessAreasRow>, BusinessAreasCode>> => {
         const r = requests.businessAreas(query);
         return client.read<Page<BusinessAreasRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessAreasRow>, BusinessAreasCode>>;
+      },
+      /** GET /api/business-domains/{businessDomain} */
+      businessDomainDetails: (p: { readonly businessDomain: BusinessDomainId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessDomainDetails, BusinessDomainDetailsCode>> => {
+        const r = requests.businessDomainDetails(p);
+        return client.read<BusinessDomainDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<BusinessDomainDetails, BusinessDomainDetailsCode>>;
+      },
+      /** GET /api/business-domains */
+      businessDomains: (query?: BusinessDomainsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessDomainsRow>, BusinessDomainsCode>> => {
+        const r = requests.businessDomains(query);
+        return client.read<Page<BusinessDomainsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessDomainsRow>, BusinessDomainsCode>>;
       },
       /** GET /api/business-processes/{businessProcess} */
       businessProcessDetails: (p: { readonly businessProcess: BusinessProcessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessProcessDetails, BusinessProcessDetailsCode>> => {
