@@ -40,6 +40,13 @@
           "kind": "create"
         },
         {
+          "operation": "DefineSubdomain",
+          "request": "defineSubdomain",
+          "label": "command.DefineSubdomain",
+          "aggregate": "BusinessDomain",
+          "kind": "create"
+        },
+        {
           "operation": "RenameBusinessDomain",
           "request": "renameBusinessDomain",
           "label": "command.RenameBusinessDomain",
@@ -1928,7 +1935,15 @@
       "kind": "view",
       "aggregate": "BusinessDomain",
       "title": "name",
+      "references": {
+        "parent": "BusinessDomain"
+      },
       "related": [
+        {
+          "request": "businessDomains",
+          "column": "parent",
+          "label": "related.BusinessDomainDetails.BusinessDomains"
+        },
         {
           "request": "businessProcesses",
           "column": "domains",
@@ -1946,9 +1961,13 @@
       "aggregate": "BusinessDomain",
       "columns": [
         "name",
+        "parent",
         "state",
         "processes"
-      ]
+      ],
+      "references": {
+        "parent": "BusinessDomain"
+      }
     },
     "businessProcessDetails": {
       "kind": "view",
@@ -2954,6 +2973,9 @@
     "defineSpaceType": {
       "description": "multiline"
     },
+    "defineSubdomain": {
+      "description": "multiline"
+    },
     "defineSystemType": {
       "description": "multiline"
     },
@@ -3052,6 +3074,9 @@
     },
     "defineSpaceType": {
       "SpaceType.SpaceTypeNameTaken": "name"
+    },
+    "defineSubdomain": {
+      "BusinessDomain.DomainNameTaken": "name"
     },
     "defineSystemType": {
       "SystemType.SystemTypeNameTaken": "name"
@@ -3282,6 +3307,9 @@
       "editor": "always"
     },
     "defineSpaceType": {
+      "editor": "always"
+    },
+    "defineSubdomain": {
       "editor": "always"
     },
     "defineSystemType": {

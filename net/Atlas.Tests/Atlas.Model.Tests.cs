@@ -1366,4 +1366,93 @@ public sealed class AtlasModelTests
         Assert.Equal(new Id<TechnicalSystem>[] { }, recorded5.Systems);
         Assert.Equal(new Id<SystemType>[] { cooling }, recorded5.SystemTypes);
     }
+
+    [Fact]
+    public async Task ASubdomainIsPartOfItsDomain()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSubdomain(road, new BusinessDomainName("Line haul"), Option.None), Actor.User("ada"));
+        var businessDomain = (Id<BusinessDomain>)outcome2.Result.GetValueOrThrow().StreamId;
+        var defined2 = Assert.Single(outcome2.Events.OfType<BusinessDomain.Defined>());
+        Assert.Equal("Line haul", defined2.Name.Value);
+        Assert.Equal(road, defined2.Parent);
+    }
+
+    [Fact]
+    public async Task ASubdomainIsDividedNoFurther()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSubdomain(road, new BusinessDomainName("Distribution"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSubdomain: {outcome2.Result}");
+        var distribution = (Id<BusinessDomain>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSubdomain(distribution, new BusinessDomainName("Dangerous goods"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ParentIsSubdomain");
+        Assert.Equal(BusinessDomainErrors.ParentIsSubdomain, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ASubdomainOfARetiredDomainIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessDomainsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new RetireBusinessDomain(road), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireBusinessDomain: {outcome2.Result}");
+        var outcome3 = await test.When(new DefineSubdomain(road, new BusinessDomainName("Line haul"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ParentDomainRetired");
+        Assert.Equal(BusinessDomainErrors.ParentDomainRetired, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ADomainWithActiveSubdomainsStays()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessDomainsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSubdomain(road, new BusinessDomainName("Line haul"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSubdomain: {outcome2.Result}");
+        var businessDomain = (Id<BusinessDomain>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireBusinessDomain(road), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error HasActiveSubdomains");
+        Assert.Equal(BusinessDomainErrors.HasActiveSubdomains, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ADomainWhoseSubdomainsAreRetiredGoes()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<BusinessDomainsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSubdomain(road, new BusinessDomainName("Line haul"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSubdomain: {outcome2.Result}");
+        var haul = (Id<BusinessDomain>)outcome2.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome3 = await test.When(new RetireBusinessDomain(haul), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireBusinessDomain: {outcome3.Result}");
+        await asked.CatchUp();
+        var outcome4 = await test.When(new RetireBusinessDomain(road), Actor.User("ada"));
+        Assert.Equal(BusinessDomainState.Retired, test.Load(road).State);
+    }
 }

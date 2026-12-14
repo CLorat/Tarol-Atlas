@@ -39,9 +39,13 @@ enum ProtectionNeed:
 
 /// A business domain (D-19): a pillar of the business, `Warehousing` or `Transport`, described once. Every team supports one
 /// directly or indirectly, so it has no owner team. The value-creating processes are grouped by domain in the landscape.
+/// A domain may be divided into subdomains (D-25), one level deep: `Transport` into `Line haul` and `Distribution`. A
+/// subdomain names its domain once, when it is defined, so no domain can end up inside itself; what a subdomain has counts
+/// toward its domain.
 aggregate BusinessDomain {
   name: BusinessDomainName
   description: Description?
+  parent: BusinessDomain? en "Part of" de "Teil von"
 
   searchable title name
 
@@ -51,9 +55,11 @@ aggregate BusinessDomain {
 
   unique name ignoring case raises DomainNameTaken released in Retired
 
-  event Defined en "Defined" de "Beschrieben" {
+  event Defined version 2 en "Defined" de "Beschrieben" {
     name: BusinessDomainName
     description: Description?
+    parent: BusinessDomain?
+    upcast from 1 { parent <- null }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: BusinessDomainName }
@@ -63,12 +69,29 @@ aggregate BusinessDomain {
   frozen in Retired raises DomainRetired
   error DomainNameTaken conflict en "Another business domain has this name." de "Eine andere Geschäftsdomäne hat diesen Namen."
   error DomainRetired conflict en "The business domain is retired; it can't be changed." de "Die Geschäftsdomäne ist aufgegeben und kann nicht mehr geändert werden."
+  error ParentDomainRetired conflict en "That business domain is retired; choose an active one." de "Diese Geschäftsdomäne ist aufgegeben; bitte eine aktive wählen."
+  error ParentIsSubdomain conflict en "That is a subdomain; a subdomain is divided no further. Choose a business domain." de "Das ist eine Subdomäne; sie wird nicht weiter unterteilt. Bitte eine Geschäftsdomäne wählen."
+  error HasActiveSubdomains conflict en "The business domain has active subdomains; retire them first." de "Die Geschäftsdomäne hat aktive Subdomänen; bitte zuerst diese aufgeben."
 }
 
 command DefineBusinessDomain creates BusinessDomain {
   label en "Define a business domain" de "Geschäftsdomäne beschreiben"
   name: BusinessDomainName
   description: Description?
+  emits Defined from input { parent <- null }
+}
+
+/// A subdomain of an active business domain, which is no subdomain itself: `Line haul` in `Transport`.
+command DefineSubdomain creates BusinessDomain {
+  label en "Define a subdomain" de "Subdomäne beschreiben"
+  // DefineBusinessDomain already maps POST /api/business-domains (Tarol-Language 34)
+  route POST "/api/business-domains/subdomains"
+  parent: BusinessDomain en "Part of" de "Teil von"
+  name: BusinessDomainName
+  description: Description?
+  reads BusinessDomain at input.parent
+  guard activeParent: BusinessDomain.state == BusinessDomain.Active raises ParentDomainRetired
+  guard topLevelParent: BusinessDomain.parent == null raises ParentIsSubdomain
   emits Defined from input
 }
 
@@ -86,24 +109,29 @@ command DescribeBusinessDomain on BusinessDomain {
   emits Described from input
 }
 
+/// The domain is given up, once none of its subdomains is active.
 command RetireBusinessDomain on BusinessDomain {
   label en "Retire" de "Aufgeben"
   transitions Active -> Retired
+  guard noActiveSubdomains: not any(BusinessDomains where parent == this and state != Retired) raises HasActiveSubdomains
   emits Retired { }
 }
 
 view BusinessDomainDetails of BusinessDomain {
   shows all
   title name
+  related BusinessDomains by parent en "Subdomains" de "Subdomänen"
   related BusinessProcesses by domains en "Processes" de "Prozesse"
   related BusinessAreas by domains en "Business areas" de "Geschäftsbereiche"
 }
 
-/// Every business domain with its number of active processes.
-list BusinessDomains of BusinessDomain version 1 {
-  columns name sort default, state,
+/// Every business domain with the domain it is part of and its number of active processes: its own; the landscape and the
+/// to-dos add its subdomains', which a list can't roll up (a transitive rollup, the skill's `cannot-say.md`).
+list BusinessDomains of BusinessDomain version 2 {
+  // parent.name is refused for a list of its own aggregate (Tarol-Language 35)
+  columns name sort default, parent, state,
     count BusinessProcesses by domains where state != Retired as processes en "Processes" de "Prozesse"
-  filter state
+  filter parent, state
   picker
 }
 

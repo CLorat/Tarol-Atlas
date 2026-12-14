@@ -70,7 +70,7 @@
       "fields": []
     },
     "Atlas/business_domain.defined": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -80,6 +80,11 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "BusinessDomain?",
           "pii": false
         }
       ]
@@ -1996,11 +2001,16 @@
       ]
     },
     "Atlas/BusinessDomains": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "BusinessDomainName",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "BusinessDomain?",
           "pii": false
         },
         {
@@ -2013,6 +2023,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count BusinessProcesses by domains where state != Retired"
+        },
+        {
+          "name": "retireBusinessDomainNoActiveSubdomainsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         }
       ]
     },

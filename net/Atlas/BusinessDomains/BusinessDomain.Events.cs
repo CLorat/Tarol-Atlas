@@ -3,11 +3,13 @@ namespace Atlas;
 
 public partial class BusinessDomain
 {
-    public sealed record Defined(BusinessDomainName Name, Option<Description> Description) : Event;
+    [EventType("business_domain.defined", 2)]
+    public sealed record Defined(BusinessDomainName Name, Option<Description> Description, Option<Id<BusinessDomain>> Parent) : Event;
     private void On(Defined e)
     {
         Name = e.Name;
         Description = e.Description;
+        Parent = e.Parent;
         State = BusinessDomainState.Active;
     }
 

@@ -10,7 +10,7 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// Loads an organisation file (seed/organisation.json) through the generated commands, as an editor would: the organisation's
-/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
+/// description, teams (led by a management role, set once the roles exist), the site categories and space types, sites with their owner team and categories, the regimes with their clauses, the business domains and their subdomains, business areas, their processes, the spaces, the system types, the technical systems and what the processes need of them, and
 /// the interested parties and their requirements, the scope, the roles, the teams' leads and the policies, the objectives, management reviews and communication (taken over from legacy/v1's
 /// LandscapeSeed: by name, through the pipeline). Every step is an event of the actor <c>System("Seed")</c>. Stops at the first
 /// refusal and says which item it was.
@@ -117,14 +117,18 @@ public static class AtlasSeed
         // the business domains, the pillars (D-19); then the areas the domains are cut into (D-9), their processes with their
         // kind and the domains they support
         var domains = new Dictionary<string, Id<BusinessDomain>>(StringComparer.Ordinal);
+        Id<BusinessDomain> DomainOf(string name, string where)
+            => domains.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business domain {name}");
         foreach (var x in root.GetProperty("business-domains").EnumerateArray())
         {
             var name = x.GetProperty("name").GetString()!;
-            domains[name] = (Id<BusinessDomain>)await Create(new DefineBusinessDomain(V(BusinessDomainName.Create(name)),
-                Text(x, "description", v => V(Description.Create(v)))), name);
+            var description = Text(x, "description", v => V(Description.Create(v)));
+            // a subdomain names its domain, listed before it (D-25)
+            domains[name] = Text(x, "parent", v => v) is { IsSome: true } parent
+                ? (Id<BusinessDomain>)await Create(new DefineSubdomain(DomainOf(parent.GetValueOrThrow(), name),
+                    V(BusinessDomainName.Create(name)), description), name)
+                : (Id<BusinessDomain>)await Create(new DefineBusinessDomain(V(BusinessDomainName.Create(name)), description), name);
         }
-        Id<BusinessDomain> DomainOf(string name, string where)
-            => domains.TryGetValue(name, out var id) ? id : throw new InvalidOperationException($"{where}: unknown business domain {name}");
 
         var areas = new Dictionary<string, Id<BusinessArea>>(StringComparer.Ordinal);
         foreach (var x in root.GetProperty("business-areas").EnumerateArray())

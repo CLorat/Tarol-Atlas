@@ -4,6 +4,9 @@ namespace Atlas;
 /// <summary>
 /// A business domain (D-19): a pillar of the business, `Warehousing` or `Transport`, described once. Every team supports one
 /// directly or indirectly, so it has no owner team. The value-creating processes are grouped by domain in the landscape.
+/// A domain may be divided into subdomains (D-25), one level deep: `Transport` into `Line haul` and `Distribution`. A
+/// subdomain names its domain once, when it is defined, so no domain can end up inside itself; what a subdomain has counts
+/// toward its domain.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = BusinessDomainErrors.DomainNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(BusinessDomainState.Retired)])]
@@ -11,12 +14,23 @@ public partial class BusinessDomain : AggregateRoot<BusinessDomain>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public BusinessDomainName Name { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Option<Id<BusinessDomain>> Parent { get; private set; }
     public BusinessDomainState State { get; private set; }
 
     public static Result<BusinessDomain> DefineBusinessDomain(BusinessDomainName name, Option<Description> description, DateTimeOffset now)
     {
         var businessDomain = new BusinessDomain(Id<BusinessDomain>.New(now));
-        businessDomain.Raise(new Defined(name, description));
+        businessDomain.Raise(new Defined(name, description, default));
+        return businessDomain;
+    }
+
+    /// <summary>A subdomain of an active business domain, which is no subdomain itself: `Line haul` in `Transport`.</summary>
+    public static Result<BusinessDomain> DefineSubdomain(Id<BusinessDomain> parent, BusinessDomainName name, Option<Description> description, BusinessDomain businessDomainAggregate, DateTimeOffset now)
+    {
+        if (businessDomainAggregate.State != BusinessDomainState.Active) return Error.Conflict(BusinessDomainErrors.ParentDomainRetired);
+        if (businessDomainAggregate.Parent.IsSome) return Error.Conflict(BusinessDomainErrors.ParentIsSubdomain);
+        var businessDomain = new BusinessDomain(Id<BusinessDomain>.New(now));
+        businessDomain.Raise(new Defined(name, description, parent));
         return businessDomain;
     }
 
@@ -34,10 +48,12 @@ public partial class BusinessDomain : AggregateRoot<BusinessDomain>
         return Raise(new Described(description));
     }
 
-    public Result RetireBusinessDomain()
+    /// <summary>The domain is given up, once none of its subdomains is active.</summary>
+    public Result RetireBusinessDomain(long businessDomainsCount)
     {
         if (State is BusinessDomainState.Retired) return Error.Conflict(BusinessDomainErrors.DomainRetired);
         if (State.RequireTransitionTo(BusinessDomainState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (businessDomainsCount > 0) return Error.Conflict(BusinessDomainErrors.HasActiveSubdomains);
         return Raise(new Retired());
     }
 }

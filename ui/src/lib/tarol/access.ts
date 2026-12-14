@@ -176,6 +176,9 @@ export const access = {
   defineSpaceType: {
     editor: "always"
   },
+  defineSubdomain: {
+    editor: "always"
+  },
   defineSystemType: {
     editor: "always"
   },

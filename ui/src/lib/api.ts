@@ -181,6 +181,7 @@ export interface BusinessDomainDetails {
   id: string;
   name: BusinessDomainName;
   description: Description | null;
+  parent: IdOfBusinessDomain | null;
   state: BusinessDomainState;
 }
 
@@ -191,7 +192,9 @@ export type BusinessDomainState = "Active" | "Retired";
 export interface BusinessDomainsRow {
   id: string;
   name: string;
+  parent: string | null;
   state: BusinessDomainState;
+  retireBusinessDomainNoActiveSubdomainsWhere: boolean;
   processes?: number;
 }
 
@@ -507,6 +510,12 @@ export interface DefineSiteCategory {
 
 export interface DefineSpaceType {
   name: SpaceTypeName;
+  description: Description | null;
+}
+
+export interface DefineSubdomain {
+  parent: IdOfBusinessDomain;
+  name: BusinessDomainName;
   description: Description | null;
 }
 
@@ -1516,6 +1525,8 @@ export type BusinessDomainsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of BusinessDomains. */
 export type BusinessDomainsQuery = {
+  /** Equal to the row's parent; absent: any */
+  readonly parent?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1825,6 +1836,12 @@ export type DefineSpaceTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 
 /** The input of DefineSpaceType. */
 export type DefineSpaceTypeInput = DefineSpaceType;
+
+/** The codes DefineSubdomain answers with, as the backend declares them (x-tarol-errors). */
+export type DefineSubdomainCode = "Auth.Forbidden" | "BusinessDomain.AlreadyExists" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.NotFound" | "BusinessDomain.ParentDomainRetired" | "BusinessDomain.ParentIsSubdomain" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineSubdomain. */
+export type DefineSubdomainInput = DefineSubdomain;
 
 /** The codes DefineSystemType answers with, as the backend declares them (x-tarol-errors). */
 export type DefineSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.SystemTypeNameTaken";
@@ -2316,7 +2333,7 @@ export type RetireBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTa
 export type RetireBusinessAreaInput = { readonly businessArea: BusinessAreaId } & RetireBusinessArea;
 
 /** The codes RetireBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
-export type RetireBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "BusinessDomainState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type RetireBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.HasActiveSubdomains" | "BusinessDomain.NotFound" | "BusinessDomainState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict";
 
 /** The input of RetireBusinessDomain. */
 export type RetireBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RetireBusinessDomain;
@@ -3872,6 +3889,23 @@ export const shapes = {
         },
       },
     },
+    defineSubdomain: {
+      kind: "creation",
+      params: {},
+      fields: {
+        parent: {
+          type: "id",
+          id: "BusinessDomain",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     defineSystemType: {
       kind: "creation",
       params: {},
@@ -5211,6 +5245,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        parent: {
+          type: "id",
+          id: "BusinessDomain",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "BusinessDomainState",
@@ -5227,9 +5266,16 @@ export const shapes = {
         name: {
           type: "text",
         },
+        parent: {
+          type: "uuid",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "BusinessDomainState",
+        },
+        retireBusinessDomainNoActiveSubdomainsWhere: {
+          type: "boolean",
         },
         processes: {
           type: "integer",
@@ -5237,6 +5283,10 @@ export const shapes = {
         },
       },
       filters: {
+        parent: {
+          type: "uuid",
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -7966,6 +8016,8 @@ export const requests = {
   defineSiteCategory: (body: DefineSiteCategoryInput): ChangeRequest<Created<SiteCategoryId>> => ({ method: 'POST', path: `/api/site-categories`, body }),
   /** POST /api/space-types */
   defineSpaceType: (body: DefineSpaceTypeInput): ChangeRequest<Created<SpaceTypeId>> => ({ method: 'POST', path: `/api/space-types`, body }),
+  /** POST /api/business-domains/subdomains */
+  defineSubdomain: (body: DefineSubdomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains/subdomains`, body }),
   /** POST /api/system-types */
   defineSystemType: (body: DefineSystemTypeInput): ChangeRequest<Created<SystemTypeId>> => ({ method: 'POST', path: `/api/system-types`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
@@ -8414,6 +8466,11 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  defineSubdomain: {
+    "parent": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   defineSystemType: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -8707,6 +8764,7 @@ export const errors = {
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
   defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
+  defineSubdomain: ["Auth.Forbidden", "BusinessDomain.AlreadyExists", "BusinessDomain.DomainNameTaken", "BusinessDomain.NotFound", "BusinessDomain.ParentDomainRetired", "BusinessDomain.ParentIsSubdomain", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.SystemTypeNameTaken"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
@@ -8768,7 +8826,7 @@ export const errors = {
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
-  retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.HasActiveSubdomains", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
@@ -8957,6 +9015,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/space-types */
       defineSpaceType: (input: DefineSpaceTypeInput, options?: ChangeOptions): Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>> =>
         client.change<Created<SpaceTypeId>>(requests.defineSpaceType(input), options) as Promise<Result<Created<SpaceTypeId>, DefineSpaceTypeCode>>,
+      /** POST /api/business-domains/subdomains */
+      defineSubdomain: (input: DefineSubdomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineSubdomainCode>> =>
+        client.change<Created<BusinessDomainId>>(requests.defineSubdomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineSubdomainCode>>,
       /** POST /api/system-types */
       defineSystemType: (input: DefineSystemTypeInput, options?: ChangeOptions): Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>> =>
         client.change<Created<SystemTypeId>>(requests.defineSystemType(input), options) as Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>>,

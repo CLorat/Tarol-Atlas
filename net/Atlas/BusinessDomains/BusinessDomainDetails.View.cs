@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/business-domains/{businessDomain}")]
-public sealed record BusinessDomainDetails(Guid Id, BusinessDomainName Name, Option<Description> Description, BusinessDomainState State) : IView<BusinessDomain, BusinessDomainDetails>
+public sealed record BusinessDomainDetails(Guid Id, BusinessDomainName Name, Option<Description> Description, Option<Id<BusinessDomain>> Parent, BusinessDomainState State) : IView<BusinessDomain, BusinessDomainDetails>
 {
-    public static BusinessDomainDetails From(BusinessDomain businessDomain) => new(businessDomain.Id.Value, businessDomain.Name, businessDomain.Description, businessDomain.State);
+    public static BusinessDomainDetails From(BusinessDomain businessDomain) => new(businessDomain.Id.Value, businessDomain.Name, businessDomain.Description, businessDomain.Parent, businessDomain.State);
 }

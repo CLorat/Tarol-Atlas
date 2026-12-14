@@ -2,7 +2,8 @@
   @component
   The process landscape (D-6, D-19): the management processes on top, the value-creating processes in the middle as one
   pillar per business domain between the customer's need and the customer, the supporting processes below. A process shows
-  its area and, outside the pillars, the domains it supports. Every process links to its page; changes happen there.
+  its area and, outside the pillars, the domains it supports. A domain's subdomains (D-25) are grouped inside its pillar,
+  each with its own processes. Every process links to its page; changes happen there.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -19,6 +20,17 @@
     const ready = $derived(domains.value !== undefined && areas.value !== undefined && processes.value !== undefined);
     const map = $derived(landscape(domains.value?.items ?? [], areas.value?.items ?? [], processes.value?.items ?? []));
 </script>
+
+{#snippet chain(domain: string, list: readonly LandscapeProcess[])}
+    <ul class="chain" aria-label={t('landscape.processesOf', { domain })}>
+        {#each list as p (p.id)}
+            <li>
+                <a href="#/processes/{p.id}">{p.name}</a>
+                {#if p.area}<span class="meta">{p.area}</span>{/if}
+            </li>
+        {/each}
+    </ul>
+{/snippet}
 
 {#snippet band(kind: 'Management' | 'Supporting', list: readonly LandscapeProcess[])}
     <section class="band {kind.toLowerCase()}" aria-labelledby="band-{kind}">
@@ -58,14 +70,21 @@
                         {#each map.pillars as d (d.id)}
                             <li class="pillar">
                                 <h3><a href="#/business-domains/{d.id}">{d.name}</a></h3>
-                                {#if d.processes.length === 0}
+                                {#if d.processes.length > 0}
+                                    {@render chain(d.name, d.processes)}
+                                {:else if d.subdomains.length === 0}
                                     <p class="none">{t('landscape.noProcesses')}</p>
-                                {:else}
-                                    <ul class="chain" aria-label={t('landscape.processesOf', { domain: d.name })}>
-                                        {#each d.processes as p (p.id)}
-                                            <li>
-                                                <a href="#/processes/{p.id}">{p.name}</a>
-                                                {#if p.area}<span class="meta">{p.area}</span>{/if}
+                                {/if}
+                                {#if d.subdomains.length > 0}
+                                    <ul class="subdomains" aria-label={t('landscape.subdomainsOf', { domain: d.name })}>
+                                        {#each d.subdomains as s (s.id)}
+                                            <li class="subdomain">
+                                                <h4><a href="#/business-domains/{s.id}">{s.name}</a></h4>
+                                                {#if s.processes.length === 0}
+                                                    <p class="none">{t('landscape.noProcesses')}</p>
+                                                {:else}
+                                                    {@render chain(s.name, s.processes)}
+                                                {/if}
                                             </li>
                                         {/each}
                                     </ul>
@@ -132,6 +151,23 @@
     .pillar h3 {
         margin: 0 0 var(--t-space-2);
         font-size: var(--t-text-md);
+    }
+    .subdomains {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--t-space-3);
+        list-style: none;
+        margin: var(--t-space-2) 0 0;
+        padding: 0;
+    }
+    .subdomain {
+        flex: 1 1 18rem;
+        border-inline-start: 3px solid var(--t-color-border);
+        padding-inline-start: var(--t-space-3);
+    }
+    .subdomain h4 {
+        margin: 0 0 var(--t-space-2);
+        font-size: var(--t-text-sm);
     }
     .processes,
     .chain {

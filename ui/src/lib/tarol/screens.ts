@@ -42,6 +42,13 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "DefineSubdomain",
+        request: "defineSubdomain",
+        label: "command.DefineSubdomain",
+        aggregate: "BusinessDomain",
+        kind: "create"
+      },
+      {
         operation: "RenameBusinessDomain",
         request: "renameBusinessDomain",
         label: "command.RenameBusinessDomain",
@@ -1949,7 +1956,15 @@ export const reads = {
     kind: "view",
     aggregate: "BusinessDomain",
     title: "name",
+    references: {
+      parent: "BusinessDomain"
+    },
     related: [
+      {
+        request: "businessDomains",
+        column: "parent",
+        label: "related.BusinessDomainDetails.BusinessDomains"
+      },
       {
         request: "businessProcesses",
         column: "domains",
@@ -1967,9 +1982,13 @@ export const reads = {
     aggregate: "BusinessDomain",
     columns: [
       "name",
+      "parent",
       "state",
       "processes"
-    ]
+    ],
+    references: {
+      parent: "BusinessDomain"
+    }
   },
   businessProcessDetails: {
     kind: "view",
@@ -2979,6 +2998,9 @@ export const hints = {
   defineSpaceType: {
     description: "multiline"
   },
+  defineSubdomain: {
+    description: "multiline"
+  },
   defineSystemType: {
     description: "multiline"
   },
@@ -3079,6 +3101,9 @@ export const errorFields = {
   },
   defineSpaceType: {
     "SpaceType.SpaceTypeNameTaken": "name"
+  },
+  defineSubdomain: {
+    "BusinessDomain.DomainNameTaken": "name"
   },
   defineSystemType: {
     "SystemType.SystemTypeNameTaken": "name"

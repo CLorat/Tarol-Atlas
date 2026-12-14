@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { BusinessAreasRow, BusinessDomainsRow, BusinessProcessesRow } from './api';
 import { businessToDos, landscape } from './landscape';
 
-const domain = (name: string, state: BusinessDomainsRow['state'] = 'Active'): BusinessDomainsRow => ({
+const domain = (
+    name: string,
+    state: BusinessDomainsRow['state'] = 'Active',
+    parent: string | null = null,
+): BusinessDomainsRow => ({
     id: name,
     name,
+    parent,
     state,
+    retireBusinessDomainNoActiveSubdomainsWhere: state !== 'Retired',
 });
+const sub = (name: string, parent: string): BusinessDomainsRow => domain(name, 'Active', parent);
 const area = (name: string): BusinessAreasRow => ({
     id: name,
     name,
@@ -57,6 +64,30 @@ describe('landscape', () => {
         ]);
         expect(map.Supporting[0]?.domains).toEqual(['Transport', 'Warehousing']);
     });
+
+    it("groups the subdomains inside their domain's pillar, each with its own processes (D-25)", () => {
+        const map = landscape(
+            [
+                domain('Transport'),
+                sub('Line haul', 'Transport'),
+                sub('Distribution', 'Transport'),
+                domain('Warehousing'),
+            ],
+            [],
+            [
+                process('Dispatch planning', 'ValueCreating', ['Transport']),
+                process('Night trunking', 'ValueCreating', ['Line haul']),
+                process('Shop deliveries', 'ValueCreating', ['Distribution']),
+            ],
+        );
+        expect(map.pillars.map((d) => d.name)).toEqual(['Transport', 'Warehousing']);
+        expect(map.pillars[0]?.processes.map((p) => p.name)).toEqual(['Dispatch planning']);
+        expect(map.pillars[0]?.subdomains.map((s) => [s.name, s.processes.map((p) => p.name)])).toEqual([
+            ['Distribution', ['Shop deliveries']],
+            ['Line haul', ['Night trunking']],
+        ]);
+        expect(map.pillars[1]?.subdomains).toEqual([]);
+    });
 });
 
 describe('business to-dos', () => {
@@ -70,5 +101,13 @@ describe('business to-dos', () => {
             ],
         );
         expect(d.domainsWithoutValueProcesses.map((a) => a.name)).toEqual(['Warehousing']);
+    });
+
+    it("counts a subdomain's value-creating processes toward its domain, not the other way round (D-25)", () => {
+        const d = businessToDos(
+            [domain('Transport'), sub('Line haul', 'Transport'), sub('Distribution', 'Transport')],
+            [process('Night trunking', 'ValueCreating', ['Line haul'])],
+        );
+        expect(d.domainsWithoutValueProcesses.map((a) => a.name)).toEqual(['Distribution']);
     });
 });
