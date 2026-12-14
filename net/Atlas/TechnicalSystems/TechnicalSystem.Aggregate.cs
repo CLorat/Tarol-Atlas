@@ -5,8 +5,8 @@ namespace Atlas;
 /// A technical system the business works with (D-21, plan step 7): the transport management system, the cold store
 /// refrigeration, the cold-chain trailer system. Its type says what kind it is (IT system, refrigeration, …), configured as
 /// data. What it consists of (applications, IoT devices, compressors, …) comes later. It is an asset like a space: a team
-/// answers for it, processes record that they need it, and it earns the highest protection level and needs of those
-/// processes. "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
+/// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
+/// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
 /// </summary>
 [Searchable]

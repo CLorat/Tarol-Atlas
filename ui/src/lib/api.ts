@@ -53,6 +53,8 @@ export type SiteCategoryId = Id<'SiteCategory'>;
 export type SpaceId = Id<'Space'>;
 /** The id of a SpaceType (a UUID string). */
 export type SpaceTypeId = Id<'SpaceType'>;
+/** The id of a SpaceTypeNeed (a UUID string). */
+export type SpaceTypeNeedId = Id<'SpaceTypeNeed'>;
 /** The id of a SystemNeed (a UUID string). */
 export type SystemNeedId = Id<'SystemNeed'>;
 /** The id of a SystemType (a UUID string). */
@@ -221,10 +223,6 @@ export interface BusinessProcessDetails {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
-  protection: ProtectionLevel;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
   state: BusinessProcessState;
 }
 
@@ -239,10 +237,6 @@ export interface BusinessProcessesRow {
   owner: string;
   sites: string[];
   regimes: string[];
-  protection: ProtectionLevel;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
   state: BusinessProcessState;
   businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
@@ -307,6 +301,7 @@ export interface ChangeIssueOwner {
 
 export interface ChangeNeed {
   importance: NeedImportance;
+  protection: ProtectionLevel;
   note: Description | null;
 }
 
@@ -415,8 +410,17 @@ export interface ChangeSpaceOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeSpaceTypeNeed {
+  importance: NeedImportance;
+  protection: ProtectionLevel;
+  note: Description | null;
+}
+
 export interface ChangeSystemNeed {
   importance: NeedImportance;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   note: Description | null;
 }
 
@@ -533,10 +537,6 @@ export interface DefineProcess {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
-  protection: ProtectionLevel;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
 }
 
 export interface DefineSiteCategory {
@@ -602,6 +602,8 @@ export interface DraftPolicy {
 }
 
 export type DropNeed = object;
+
+export type DropSpaceTypeNeed = object;
 
 export type DropSystemNeed = object;
 
@@ -830,6 +832,7 @@ export interface NeedDetails {
   process: IdOfBusinessProcess;
   space: IdOfSpace;
   importance: NeedImportance;
+  protection: ProtectionLevel;
   note: Description | null;
   state: NeedState;
 }
@@ -843,14 +846,11 @@ export interface NeedsRow {
   process: string;
   space: string;
   importance: NeedImportance;
+  protection: ProtectionLevel;
   state: NeedState;
   spacesNeedsWhere: boolean;
   processName?: string;
   spaceName?: string;
-  processProtection?: ProtectionLevel;
-  processConfidentiality?: ProtectionNeed;
-  processIntegrity?: ProtectionNeed;
-  processAvailability?: ProtectionNeed;
 }
 
 export interface ObjectiveDetails {
@@ -1023,6 +1023,7 @@ export interface RecordNeed {
   process: IdOfBusinessProcess;
   space: IdOfSpace;
   importance: NeedImportance;
+  protection: ProtectionLevel;
   note: Description | null;
 }
 
@@ -1043,10 +1044,21 @@ export interface RecordRequirement {
   systemTypes: IdOfSystemType[];
 }
 
+export interface RecordSpaceTypeNeed {
+  process: IdOfBusinessProcess;
+  spaceType: IdOfSpaceType;
+  importance: NeedImportance;
+  protection: ProtectionLevel;
+  note: Description | null;
+}
+
 export interface RecordSystemNeed {
   process: IdOfBusinessProcess;
   technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   note: Description | null;
 }
 
@@ -1299,13 +1311,6 @@ export interface SetProcessDomains {
   domains: IdOfBusinessDomain[];
 }
 
-export interface SetProcessProtection {
-  protection: ProtectionLevel;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
-}
-
 export interface SetProcessRegimes {
   regimes: IdOfRegime[];
 }
@@ -1403,6 +1408,29 @@ export interface SpaceTypeDetails {
 
 export type SpaceTypeName = string;
 
+export interface SpaceTypeNeedDetails {
+  id: string;
+  process: IdOfBusinessProcess;
+  spaceType: IdOfSpaceType;
+  importance: NeedImportance;
+  protection: ProtectionLevel;
+  note: Description | null;
+  state: SpaceTypeNeedState;
+}
+
+export type SpaceTypeNeedState = "Active" | "Dropped";
+
+export interface SpaceTypeNeedsRow {
+  id: string;
+  process: string;
+  spaceType: string;
+  importance: NeedImportance;
+  protection: ProtectionLevel;
+  state: SpaceTypeNeedState;
+  processName?: string;
+  spaceTypeName?: string;
+}
+
 export type SpaceTypeState = "Active" | "Retired";
 
 export interface SpaceTypesRow {
@@ -1436,6 +1464,9 @@ export interface SystemNeedDetails {
   process: IdOfBusinessProcess;
   technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   note: Description | null;
   state: SystemNeedState;
 }
@@ -1447,15 +1478,14 @@ export interface SystemNeedsRow {
   process: string;
   technicalSystem: string;
   importance: NeedImportance;
+  confidentiality: ProtectionNeed;
+  integrity: ProtectionNeed;
+  availability: ProtectionNeed;
   state: SystemNeedState;
   technicalSystemsNeedsWhere: boolean;
   retireTechnicalSystemNotNeededWhere: boolean;
   processName?: string;
   technicalSystemName?: string;
-  processProtection?: ProtectionLevel;
-  processConfidentiality?: ProtectionNeed;
-  processIntegrity?: ProtectionNeed;
-  processAvailability?: ProtectionNeed;
 }
 
 export interface SystemTypeDetails {
@@ -1668,8 +1698,6 @@ export type BusinessProcessesQuery = {
   readonly sites?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's regimes; absent: any */
   readonly regimes?: readonly string[] | undefined;
-  /** Equal to the row's protection; absent: any */
-  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -1850,6 +1878,12 @@ export type ChangeSpaceOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of ChangeSpaceOwner. */
 export type ChangeSpaceOwnerInput = { readonly space: SpaceId } & ChangeSpaceOwner;
 
+/** The codes ChangeSpaceTypeNeed answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSpaceTypeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceTypeNeed.NotFound" | "SpaceTypeNeed.SpaceTypeNeedDropped" | "SpaceTypeNeed.SpaceTypeNeedExists" | "Stream.VersionConflict";
+
+/** The input of ChangeSpaceTypeNeed. */
+export type ChangeSpaceTypeNeedInput = { readonly spaceTypeNeed: SpaceTypeNeedId } & ChangeSpaceTypeNeed;
+
 /** The codes ChangeSystemNeed answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSystemNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.NotFound" | "SystemNeed.SystemNeedDropped" | "SystemNeed.SystemNeedExists";
 
@@ -2025,6 +2059,12 @@ export type DropNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 
 /** The input of DropNeed. */
 export type DropNeedInput = { readonly need: NeedId } & DropNeed;
+
+/** The codes DropSpaceTypeNeed answers with, as the backend declares them (x-tarol-errors). */
+export type DropSpaceTypeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceTypeNeed.NotFound" | "SpaceTypeNeed.SpaceTypeNeedDropped" | "SpaceTypeNeed.SpaceTypeNeedExists" | "SpaceTypeNeedState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of DropSpaceTypeNeed. */
+export type DropSpaceTypeNeedInput = { readonly spaceTypeNeed: SpaceTypeNeedId } & DropSpaceTypeNeed;
 
 /** The codes DropSystemNeed answers with, as the backend declares them (x-tarol-errors). */
 export type DropSystemNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.NotFound" | "SystemNeed.SystemNeedDropped" | "SystemNeed.SystemNeedExists" | "SystemNeedState.NotAllowed";
@@ -2202,6 +2242,8 @@ export type NeedsQuery = {
   readonly space?: string | undefined;
   /** Equal to the row's importance; absent: any */
   readonly importance?: "Needed" | "Helpful" | undefined;
+  /** Equal to the row's protection; absent: any */
+  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Dropped" | undefined;
   /** The order (default Process); the id breaks ties */
@@ -2334,6 +2376,12 @@ export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of RecordRequirement. */
 export type RecordRequirementInput = RecordRequirement;
+
+/** The codes RecordSpaceTypeNeed answers with, as the backend declares them (x-tarol-errors). */
+export type RecordSpaceTypeNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.NotFound" | "SpaceTypeNeed.NeededSpaceTypeRetired" | "SpaceTypeNeed.SpaceTypeNeedExists" | "SpaceTypeNeed.TypeNeedProcessNotActive" | "Stream.VersionConflict";
+
+/** The input of RecordSpaceTypeNeed. */
+export type RecordSpaceTypeNeedInput = RecordSpaceTypeNeed;
 
 /** The codes RecordSystemNeed answers with, as the backend declares them (x-tarol-errors). */
 export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.NeedingProcessNotActive" | "SystemNeed.SystemNeedExists" | "SystemNeed.SystemNotInUse" | "TechnicalSystem.NotFound";
@@ -2645,12 +2693,6 @@ export type SetProcessDomainsCode = "Auth.Forbidden" | "BusinessProcess.NoDomain
 /** The input of SetProcessDomains. */
 export type SetProcessDomainsInput = { readonly businessProcess: BusinessProcessId } & SetProcessDomains;
 
-/** The codes SetProcessProtection answers with, as the backend declares them (x-tarol-errors). */
-export type SetProcessProtectionCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
-
-/** The input of SetProcessProtection. */
-export type SetProcessProtectionInput = { readonly businessProcess: BusinessProcessId } & SetProcessProtection;
-
 /** The codes SetProcessRegimes answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessRegimesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2737,6 +2779,34 @@ export type SpaceDetailsCode = "Auth.Forbidden" | "Space.NotFound";
 /** The codes SpaceTypeDetails answers with, as the backend declares them (x-tarol-errors). */
 export type SpaceTypeDetailsCode = "Auth.Forbidden" | "SpaceType.NotFound";
 
+/** The codes SpaceTypeNeedDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceTypeNeedDetailsCode = "Auth.Forbidden" | "SpaceTypeNeed.NotFound";
+
+/** The codes SpaceTypeNeeds answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceTypeNeedsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceTypeNeeds. */
+export type SpaceTypeNeedsQuery = {
+  /** Equal to the row's process; absent: any */
+  readonly process?: string | undefined;
+  /** Equal to the row's space_type; absent: any */
+  readonly spaceType?: string | undefined;
+  /** Equal to the row's importance; absent: any */
+  readonly importance?: "Needed" | "Helpful" | undefined;
+  /** Equal to the row's protection; absent: any */
+  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Dropped" | undefined;
+  /** The order (default Process); the id breaks ties */
+  readonly sort?: "Process" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes SpaceTypes answers with, as the backend declares them (x-tarol-errors). */
 export type SpaceTypesCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -2793,6 +2863,12 @@ export type SystemNeedsQuery = {
   readonly technicalSystem?: string | undefined;
   /** Equal to the row's importance; absent: any */
   readonly importance?: "Needed" | "Helpful" | undefined;
+  /** Equal to the row's confidentiality; absent: any */
+  readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's integrity; absent: any */
+  readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's availability; absent: any */
+  readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Dropped" | undefined;
   /** The order (default Process); the id breaks ties */
@@ -3016,6 +3092,7 @@ export const shapes = {
     SiteCategoryState: ["Active", "Retired"],
     SiteState: ["Open", "Closed"],
     SpaceState: ["Active", "Retired"],
+    SpaceTypeNeedState: ["Active", "Dropped"],
     SpaceTypeState: ["Active", "Retired"],
     SystemNeedState: ["Active", "Dropped"],
     SystemTypeState: ["Active", "Retired"],
@@ -3483,6 +3560,10 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
         note: {
           type: "text",
           nullable: true,
@@ -3919,6 +4000,29 @@ export const shapes = {
         },
       },
     },
+    changeSpaceTypeNeed: {
+      kind: "change",
+      params: {
+        spaceTypeNeed: {
+          type: "id",
+          id: "SpaceTypeNeed",
+        },
+      },
+      fields: {
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeSystemNeed: {
       kind: "change",
       params: {
@@ -3931,6 +4035,18 @@ export const shapes = {
         importance: {
           type: "enum",
           enum: "NeedImportance",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
         },
         note: {
           type: "text",
@@ -4119,22 +4235,6 @@ export const shapes = {
             type: "id",
             id: "Regime",
           },
-        },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
-        confidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        integrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        availability: {
-          type: "enum",
-          enum: "ProtectionNeed",
         },
       },
     },
@@ -4354,6 +4454,16 @@ export const shapes = {
         need: {
           type: "id",
           id: "Need",
+        },
+      },
+      fields: {},
+    },
+    dropSpaceTypeNeed: {
+      kind: "change",
+      params: {
+        spaceTypeNeed: {
+          type: "id",
+          id: "SpaceTypeNeed",
         },
       },
       fields: {},
@@ -4734,6 +4844,10 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
         note: {
           type: "text",
           nullable: true,
@@ -4819,6 +4933,32 @@ export const shapes = {
         },
       },
     },
+    recordSpaceTypeNeed: {
+      kind: "creation",
+      params: {},
+      fields: {
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     recordSystemNeed: {
       kind: "creation",
       params: {},
@@ -4834,6 +4974,18 @@ export const shapes = {
         importance: {
           type: "enum",
           enum: "NeedImportance",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
         },
         note: {
           type: "text",
@@ -5337,33 +5489,6 @@ export const shapes = {
         },
       },
     },
-    setProcessProtection: {
-      kind: "change",
-      params: {
-        businessProcess: {
-          type: "id",
-          id: "BusinessProcess",
-        },
-      },
-      fields: {
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
-        confidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        integrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        availability: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-      },
-    },
     setProcessRegimes: {
       kind: "change",
       params: {
@@ -5728,22 +5853,6 @@ export const shapes = {
             id: "Regime",
           },
         },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
-        confidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        integrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        availability: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
@@ -5787,22 +5896,6 @@ export const shapes = {
           of: {
             type: "uuid",
           },
-        },
-        protection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-        },
-        confidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        integrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-        },
-        availability: {
-          type: "enum",
-          enum: "ProtectionNeed",
         },
         state: {
           type: "enum",
@@ -5862,11 +5955,6 @@ export const shapes = {
           of: {
             type: "uuid",
           },
-          optional: true,
-        },
-        protection: {
-          type: "enum",
-          values: ["Public", "Internal", "Restricted", "HighSecurity"],
           optional: true,
         },
         state: {
@@ -6546,6 +6634,10 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
         note: {
           type: "text",
           nullable: true,
@@ -6573,6 +6665,10 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
         state: {
           type: "enum",
           enum: "NeedState",
@@ -6588,26 +6684,6 @@ export const shapes = {
           type: "text",
           optional: true,
         },
-        processProtection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-          optional: true,
-        },
-        processConfidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
-        processIntegrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
-        processAvailability: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
       },
       filters: {
         process: {
@@ -6621,6 +6697,11 @@ export const shapes = {
         importance: {
           type: "enum",
           values: ["Needed", "Helpful"],
+          optional: true,
+        },
+        protection: {
+          type: "enum",
+          values: ["Public", "Internal", "Restricted", "HighSecurity"],
           optional: true,
         },
         state: {
@@ -7800,6 +7881,105 @@ export const shapes = {
         },
       },
     },
+    spaceTypeNeedDetails: {
+      kind: "view",
+      params: {
+        spaceTypeNeed: {
+          type: "id",
+          id: "SpaceTypeNeed",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceTypeNeedState",
+        },
+      },
+    },
+    spaceTypeNeeds: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "uuid",
+        },
+        spaceType: {
+          type: "uuid",
+        },
+        importance: {
+          type: "enum",
+          enum: "NeedImportance",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceTypeNeedState",
+        },
+        processName: {
+          type: "text",
+          optional: true,
+        },
+        spaceTypeName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        process: {
+          type: "uuid",
+          optional: true,
+        },
+        spaceType: {
+          type: "uuid",
+          optional: true,
+        },
+        importance: {
+          type: "enum",
+          values: ["Needed", "Helpful"],
+          optional: true,
+        },
+        protection: {
+          type: "enum",
+          values: ["Public", "Internal", "Restricted", "HighSecurity"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Dropped"],
+          optional: true,
+        },
+      },
+      sort: ["Process"],
+    },
     spaceTypes: {
       kind: "list",
       params: {},
@@ -7930,6 +8110,18 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
         note: {
           type: "text",
           nullable: true,
@@ -7957,6 +8149,18 @@ export const shapes = {
           type: "enum",
           enum: "NeedImportance",
         },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+        },
         state: {
           type: "enum",
           enum: "SystemNeedState",
@@ -7975,26 +8179,6 @@ export const shapes = {
           type: "text",
           optional: true,
         },
-        processProtection: {
-          type: "enum",
-          enum: "ProtectionLevel",
-          optional: true,
-        },
-        processConfidentiality: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
-        processIntegrity: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
-        processAvailability: {
-          type: "enum",
-          enum: "ProtectionNeed",
-          optional: true,
-        },
       },
       filters: {
         process: {
@@ -8008,6 +8192,21 @@ export const shapes = {
         importance: {
           type: "enum",
           values: ["Needed", "Helpful"],
+          optional: true,
+        },
+        confidentiality: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
           optional: true,
         },
         state: {
@@ -8558,6 +8757,8 @@ export const requests = {
   changeSpace: ({ space, ...body }: ChangeSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space`, body }),
   /** POST /api/spaces/{space}/change-space-owner */
   changeSpaceOwner: ({ space, ...body }: ChangeSpaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space-owner`, body }),
+  /** POST /api/space-type-needs/{spaceTypeNeed}/change-space-type-need */
+  changeSpaceTypeNeed: ({ spaceTypeNeed, ...body }: ChangeSpaceTypeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/space-type-needs/${enc(spaceTypeNeed)}/change-space-type-need`, body }),
   /** POST /api/system-needs/{systemNeed}/change-system-need */
   changeSystemNeed: ({ systemNeed, ...body }: ChangeSystemNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/system-needs/${enc(systemNeed)}/change-system-need`, body }),
   /** POST /api/teams/{team}/change-team */
@@ -8608,6 +8809,8 @@ export const requests = {
   draftPolicy: (body: DraftPolicyInput): ChangeRequest<Created<PolicyId>> => ({ method: 'POST', path: `/api/policies`, body }),
   /** POST /api/needs/{need}/drop-need */
   dropNeed: ({ need, ...body }: DropNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/drop-need`, body }),
+  /** POST /api/space-type-needs/{spaceTypeNeed}/drop-space-type-need */
+  dropSpaceTypeNeed: ({ spaceTypeNeed, ...body }: DropSpaceTypeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/space-type-needs/${enc(spaceTypeNeed)}/drop-space-type-need`, body }),
   /** POST /api/system-needs/{systemNeed}/drop-system-need */
   dropSystemNeed: ({ systemNeed, ...body }: DropSystemNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/system-needs/${enc(systemNeed)}/drop-system-need`, body }),
   /** POST /api/business-areas */
@@ -8676,6 +8879,8 @@ export const requests = {
   recordNeed: (body: RecordNeedInput): ChangeRequest<Created<NeedId>> => ({ method: 'POST', path: `/api/needs`, body }),
   /** POST /api/requirements */
   recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
+  /** POST /api/space-type-needs */
+  recordSpaceTypeNeed: (body: RecordSpaceTypeNeedInput): ChangeRequest<Created<SpaceTypeNeedId>> => ({ method: 'POST', path: `/api/space-type-needs`, body }),
   /** POST /api/system-needs */
   recordSystemNeed: (body: RecordSystemNeedInput): ChangeRequest<Created<SystemNeedId>> => ({ method: 'POST', path: `/api/system-needs`, body }),
   /** GET /api/regimes/{regime} */
@@ -8760,8 +8965,6 @@ export const requests = {
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
   setProcessDomains: ({ businessProcess, ...body }: SetProcessDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-domains`, body }),
-  /** POST /api/business-processes/{businessProcess}/set-process-protection */
-  setProcessProtection: ({ businessProcess, ...body }: SetProcessProtectionInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-protection`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
   setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
@@ -8786,6 +8989,10 @@ export const requests = {
   spaceDetails: ({ space }: { readonly space: SpaceId }): ReadRequest => ({ path: `/api/spaces/${enc(space)}`, subject: space, stream: "Space" }),
   /** GET /api/space-types/{spaceType} */
   spaceTypeDetails: ({ spaceType }: { readonly spaceType: SpaceTypeId }): ReadRequest => ({ path: `/api/space-types/${enc(spaceType)}`, subject: spaceType, stream: "SpaceType" }),
+  /** GET /api/space-type-needs/{spaceTypeNeed} */
+  spaceTypeNeedDetails: ({ spaceTypeNeed }: { readonly spaceTypeNeed: SpaceTypeNeedId }): ReadRequest => ({ path: `/api/space-type-needs/${enc(spaceTypeNeed)}`, subject: spaceTypeNeed, stream: "SpaceTypeNeed" }),
+  /** GET /api/space-type-needs */
+  spaceTypeNeeds: (query: SpaceTypeNeedsQuery = {}): ReadRequest => ({ path: `/api/space-type-needs`, query }),
   /** GET /api/space-types */
   spaceTypes: (query: SpaceTypesQuery = {}): ReadRequest => ({ path: `/api/space-types`, query }),
   /** GET /api/spaces */
@@ -8929,6 +9136,7 @@ export const rules = {
   },
   changeNeed: {
     "importance": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeObjective: {
@@ -9018,8 +9226,16 @@ export const rules = {
   changeSpaceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeSpaceTypeNeed: {
+    "importance": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeSystemNeed: {
     "importance": [{"rule":"Required","code":"Required"}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeTeam: {
@@ -9057,10 +9273,6 @@ export const rules = {
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "sites": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
-    "protection": [{"rule":"Required","code":"Required"}],
-    "confidentiality": [{"rule":"Required","code":"Required"}],
-    "integrity": [{"rule":"Required","code":"Required"}],
-    "availability": [{"rule":"Required","code":"Required"}],
   },
   defineSiteCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -9186,6 +9398,7 @@ export const rules = {
     "process": [{"rule":"Required","code":"Required"}],
     "space": [{"rule":"Required","code":"Required"}],
     "importance": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   recordRequirement: {
@@ -9203,10 +9416,20 @@ export const rules = {
     "systems": [{"rule":"Required","code":"Required"}],
     "systemTypes": [{"rule":"Required","code":"Required"}],
   },
+  recordSpaceTypeNeed: {
+    "process": [{"rule":"Required","code":"Required"}],
+    "spaceType": [{"rule":"Required","code":"Required"}],
+    "importance": [{"rule":"Required","code":"Required"}],
+    "protection": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   recordSystemNeed: {
     "process": [{"rule":"Required","code":"Required"}],
     "technicalSystem": [{"rule":"Required","code":"Required"}],
     "importance": [{"rule":"Required","code":"Required"}],
+    "confidentiality": [{"rule":"Required","code":"Required"}],
+    "integrity": [{"rule":"Required","code":"Required"}],
+    "availability": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   removeAreaExclusion: {
@@ -9279,12 +9502,6 @@ export const rules = {
   },
   setProcessDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
-  },
-  setProcessProtection: {
-    "protection": [{"rule":"Required","code":"Required"}],
-    "confidentiality": [{"rule":"Required","code":"Required"}],
-    "integrity": [{"rule":"Required","code":"Required"}],
-    "availability": [{"rule":"Required","code":"Required"}],
   },
   setProcessRegimes: {
     "regimes": [{"rule":"Required","code":"Required"}],
@@ -9360,6 +9577,7 @@ export const errors = {
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   changeSpaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Space.SpaceRetired", "Stream.VersionConflict", "Team.NotFound"],
+  changeSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "Stream.VersionConflict"],
   changeSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   changeTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
@@ -9385,6 +9603,7 @@ export const errors = {
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
   draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Person.NotFound", "Policy.ApproverLeft", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
+  dropSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeedState.NotAllowed", "Stream.VersionConflict"],
   dropSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists", "SystemNeedState.NotAllowed"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
@@ -9419,6 +9638,7 @@ export const errors = {
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
   recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NeedingProcessNotActive", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
@@ -9461,7 +9681,6 @@ export const errors = {
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  setProcessProtection: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -9474,6 +9693,8 @@ export const errors = {
   sites: ["Auth.Forbidden", "Projection.Building"],
   spaceDetails: ["Auth.Forbidden", "Space.NotFound"],
   spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
+  spaceTypeNeedDetails: ["Auth.Forbidden", "SpaceTypeNeed.NotFound"],
+  spaceTypeNeeds: ["Auth.Forbidden", "Projection.Building"],
   spaceTypes: ["Auth.Forbidden", "Projection.Building"],
   spaces: ["Auth.Forbidden", "Projection.Building"],
   systemNeedDetails: ["Auth.Forbidden", "SystemNeed.NotFound"],
@@ -9611,6 +9832,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/spaces/{space}/change-space-owner */
       changeSpaceOwner: (input: ChangeSpaceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceOwnerCode>> =>
         client.change(requests.changeSpaceOwner(input), options) as Promise<Result<undefined, ChangeSpaceOwnerCode>>,
+      /** POST /api/space-type-needs/{spaceTypeNeed}/change-space-type-need */
+      changeSpaceTypeNeed: (input: ChangeSpaceTypeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceTypeNeedCode>> =>
+        client.change(requests.changeSpaceTypeNeed(input), options) as Promise<Result<undefined, ChangeSpaceTypeNeedCode>>,
       /** POST /api/system-needs/{systemNeed}/change-system-need */
       changeSystemNeed: (input: ChangeSystemNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSystemNeedCode>> =>
         client.change(requests.changeSystemNeed(input), options) as Promise<Result<undefined, ChangeSystemNeedCode>>,
@@ -9674,6 +9898,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/needs/{need}/drop-need */
       dropNeed: (input: DropNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropNeedCode>> =>
         client.change(requests.dropNeed(input), options) as Promise<Result<undefined, DropNeedCode>>,
+      /** POST /api/space-type-needs/{spaceTypeNeed}/drop-space-type-need */
+      dropSpaceTypeNeed: (input: DropSpaceTypeNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropSpaceTypeNeedCode>> =>
+        client.change(requests.dropSpaceTypeNeed(input), options) as Promise<Result<undefined, DropSpaceTypeNeedCode>>,
       /** POST /api/system-needs/{systemNeed}/drop-system-need */
       dropSystemNeed: (input: DropSystemNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropSystemNeedCode>> =>
         client.change(requests.dropSystemNeed(input), options) as Promise<Result<undefined, DropSystemNeedCode>>,
@@ -9725,6 +9952,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/requirements */
       recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
         client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
+      /** POST /api/space-type-needs */
+      recordSpaceTypeNeed: (input: RecordSpaceTypeNeedInput, options?: ChangeOptions): Promise<Result<Created<SpaceTypeNeedId>, RecordSpaceTypeNeedCode>> =>
+        client.change<Created<SpaceTypeNeedId>>(requests.recordSpaceTypeNeed(input), options) as Promise<Result<Created<SpaceTypeNeedId>, RecordSpaceTypeNeedCode>>,
       /** POST /api/system-needs */
       recordSystemNeed: (input: RecordSystemNeedInput, options?: ChangeOptions): Promise<Result<Created<SystemNeedId>, RecordSystemNeedCode>> =>
         client.change<Created<SystemNeedId>>(requests.recordSystemNeed(input), options) as Promise<Result<Created<SystemNeedId>, RecordSystemNeedCode>>,
@@ -9833,9 +10063,6 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/set-process-domains */
       setProcessDomains: (input: SetProcessDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDomainsCode>> =>
         client.change(requests.setProcessDomains(input), options) as Promise<Result<undefined, SetProcessDomainsCode>>,
-      /** POST /api/business-processes/{businessProcess}/set-process-protection */
-      setProcessProtection: (input: SetProcessProtectionInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessProtectionCode>> =>
-        client.change(requests.setProcessProtection(input), options) as Promise<Result<undefined, SetProcessProtectionCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-regimes */
       setProcessRegimes: (input: SetProcessRegimesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessRegimesCode>> =>
         client.change(requests.setProcessRegimes(input), options) as Promise<Result<undefined, SetProcessRegimesCode>>,
@@ -10059,6 +10286,16 @@ export function tarol(client: TarolClient) {
       spaceTypeDetails: (p: { readonly spaceType: SpaceTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceTypeDetails, SpaceTypeDetailsCode>> => {
         const r = requests.spaceTypeDetails(p);
         return client.read<SpaceTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceTypeDetails, SpaceTypeDetailsCode>>;
+      },
+      /** GET /api/space-type-needs/{spaceTypeNeed} */
+      spaceTypeNeedDetails: (p: { readonly spaceTypeNeed: SpaceTypeNeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceTypeNeedDetails, SpaceTypeNeedDetailsCode>> => {
+        const r = requests.spaceTypeNeedDetails(p);
+        return client.read<SpaceTypeNeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceTypeNeedDetails, SpaceTypeNeedDetailsCode>>;
+      },
+      /** GET /api/space-type-needs */
+      spaceTypeNeeds: (query?: SpaceTypeNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypeNeedsRow>, SpaceTypeNeedsCode>> => {
+        const r = requests.spaceTypeNeeds(query);
+        return client.read<Page<SpaceTypeNeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypeNeedsRow>, SpaceTypeNeedsCode>>;
       },
       /** GET /api/space-types */
       spaceTypes: (query?: SpaceTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypesRow>, SpaceTypesCode>> => {

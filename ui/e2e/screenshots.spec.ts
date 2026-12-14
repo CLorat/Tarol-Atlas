@@ -63,6 +63,7 @@ for (const [path, name] of [
     ['#/requirements', 'requirements'],
     ['#/spaces', 'spaces'],
     ['#/needs', 'needs'],
+    ['#/space-type-needs', 'space-type-needs'],
     ['#/technical-systems', 'technical-systems'],
     ['#/system-needs', 'system-needs'],
     ['#/system-types', 'system-types'],

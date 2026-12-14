@@ -9,15 +9,16 @@ namespace Atlas;
 public enum ProcessKind { ValueCreating, Management, Supporting }
 
 /// <summary>
-/// How sensitive the information and work of a process are (D-21, first on spaces in D-20): who may see, enter or use what
-/// it needs follows from this. A space or technical system earns the highest level of the processes that need it.
+/// How strongly a space must be protected (D-23; on the space in D-20, on the process in D-21): who may enter it. A process
+/// sets it on each need of a space or a kind of space; a space earns the highest level of the needs on it.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionLevel>))]
 public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 
 /// <summary>
-/// A protection need for confidentiality, integrity or availability (D-21), on the usual three-step scale: what harm a
-/// breach would do to the process. An asset earns the highest need of the processes that need it.
+/// A protection need for confidentiality, integrity or availability (D-23; on the process in D-21), on the usual three-step
+/// scale: what harm a breach of a technical system would do to the process that needs it. A process sets them on each need
+/// of a system; a system earns the highest of each among the needs on it.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
 public enum ProtectionNeed { Normal, High, VeryHigh }

@@ -35,10 +35,6 @@ const process = (
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
-    protection: 'Internal',
-    confidentiality: 'Normal',
-    integrity: 'Normal',
-    availability: 'Normal',
 });
 const issue = (title: string, reviewOn: string | null, state: IssuesRow['state'] = 'Open'): IssuesRow => ({
     id: title,

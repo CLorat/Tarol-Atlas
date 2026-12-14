@@ -3,20 +3,28 @@ namespace Atlas;
 
 public partial class SystemNeed
 {
-    public sealed record Recorded(Id<BusinessProcess> Process, Id<TechnicalSystem> TechnicalSystem, NeedImportance Importance, Option<Description> Note) : Event;
+    [EventType("system_need.recorded", 2)]
+    public sealed record Recorded(Id<BusinessProcess> Process, Id<TechnicalSystem> TechnicalSystem, NeedImportance Importance, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<Description> Note) : Event;
     private void On(Recorded e)
     {
         Process = e.Process;
         TechnicalSystem = e.TechnicalSystem;
         Importance = e.Importance;
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
         Note = e.Note;
         State = SystemNeedState.Active;
     }
 
-    public sealed record Changed(NeedImportance Importance, Option<Description> Note) : Event;
+    [EventType("system_need.changed", 2)]
+    public sealed record Changed(NeedImportance Importance, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, Option<Description> Note) : Event;
     private void On(Changed e)
     {
         Importance = e.Importance;
+        Confidentiality = e.Confidentiality;
+        Integrity = e.Integrity;
+        Availability = e.Availability;
         Note = e.Note;
     }
 

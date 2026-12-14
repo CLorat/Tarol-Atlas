@@ -3,8 +3,8 @@ namespace Atlas;
 
 /// <summary>
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
-/// type says what it is; a team answers for it. Processes name the spaces they need, and a space earns the highest protection
-/// level and needs of those processes (D-21). A space stays at its site; one under another space is at the same site.
+/// type says what it is; a team answers for it. Processes name the spaces, or kinds of space, they need, each with the
+/// protection level it requires; a space earns the highest of these and of the spaces inside it (D-23). A space stays at its site; one under another space is at the same site.
 /// </summary>
 [Searchable]
 [Unique(nameof(Site), nameof(Name), Error = SpaceErrors.SpaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SpaceState.Retired)])]

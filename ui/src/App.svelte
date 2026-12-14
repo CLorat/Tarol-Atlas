@@ -101,6 +101,7 @@
 {#snippet peopleIcon()}<NavIcon name="PeopleScreen" />{/snippet}
 {#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
 {#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
+{#snippet spaceTypeNeedsIcon()}<NavIcon name="SpaceTypeNeedsScreen" />{/snippet}
 {#snippet systemsIcon()}<NavIcon name="TechnicalSystemsScreen" />{/snippet}
 {#snippet systemNeedsIcon()}<NavIcon name="SystemNeedsScreen" />{/snippet}
 {#snippet systemTypesIcon()}<NavIcon name="SystemTypesScreen" />{/snippet}
@@ -143,6 +144,7 @@
         CommunicationScreen: communicationIcon,
         SpacesScreen: spacesIcon,
         NeedsScreen: needsIcon,
+        SpaceTypeNeedsScreen: spaceTypeNeedsIcon,
         TechnicalSystemsScreen: systemsIcon,
         SystemNeedsScreen: systemNeedsIcon,
         SystemTypesScreen: systemTypesIcon,

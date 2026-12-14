@@ -37,6 +37,7 @@
         // a floor plan (spaces), a link from a process to what it needs, tags (categories) and a stack of shapes (types)
         SpacesScreen: 'M3 4h18v16H3zM3 12h9M12 4v16M12 9h9',
         NeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM14 7h7v10h-7zM11 12h3',
+        SpaceTypeNeedsScreen: 'M3 9h6l2 3-2 3H3l2-3zM14 7h3v4h-3zM18 7h3v4h-3zM14 13h7v4h-7zM11 12h3',
         SiteCategoriesScreen: 'M3 12V4h8l10 10-8 8zM7.5 7.5v.01',
         // a cog (a technical system), a process arrow before a box (what processes need of systems), a shield, four shapes
         TechnicalSystemsScreen:

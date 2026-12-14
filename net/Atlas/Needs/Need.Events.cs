@@ -3,20 +3,24 @@ namespace Atlas;
 
 public partial class Need
 {
-    public sealed record Recorded(Id<BusinessProcess> Process, Id<Space> Space, NeedImportance Importance, Option<Description> Note) : Event;
+    [EventType("need.recorded", 2)]
+    public sealed record Recorded(Id<BusinessProcess> Process, Id<Space> Space, NeedImportance Importance, ProtectionLevel Protection, Option<Description> Note) : Event;
     private void On(Recorded e)
     {
         Process = e.Process;
         Space = e.Space;
         Importance = e.Importance;
+        Protection = e.Protection;
         Note = e.Note;
         State = NeedState.Active;
     }
 
-    public sealed record Changed(NeedImportance Importance, Option<Description> Note) : Event;
+    [EventType("need.changed", 2)]
+    public sealed record Changed(NeedImportance Importance, ProtectionLevel Protection, Option<Description> Note) : Event;
     private void On(Changed e)
     {
         Importance = e.Importance;
+        Protection = e.Protection;
         Note = e.Note;
     }
 

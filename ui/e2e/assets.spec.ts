@@ -25,7 +25,7 @@ test('a site is divided into spaces, and a space into further spaces', async ({ 
     await expect(inside).toContainText('High-value cage');
 });
 
-test('a space earns the protection needs of the processes that need it, and of the spaces inside it', async ({
+test('a space earns the level its needs require, of its kind at the process’s sites too, and of the spaces inside it', async ({
     page,
 }) => {
     await page.goto('/#/protection-needs');
@@ -35,6 +35,10 @@ test('a space earns the protection needs of the processes that need it, and of t
     await expect(line('HR offices')).toContainText('Restricted');
     await expect(line('HR offices')).toContainText('Hiring and qualification');
     await expect(line('Server room')).toContainText('High security');
+    // D-23: the cold chain needs a cold room, so every cold room at HAM-2 earns what it requires
+    await expect(line('Cold store 1')).toContainText('Restricted');
+    await expect(line('Cold store 1')).toContainText('Storage and cold chain (every Cold room)');
+    await expect(line('Depot yard')).toContainText('Site operations (every Yard)');
     // the hall earns from the high-value cage inside it
     await expect(line('Hall B')).toContainText('High security');
     await expect(line('Hall B')).toContainText('through Cold store 1, Cold store 2, High-value cage');
@@ -46,16 +50,9 @@ test('a technical system earns the highest needs of the processes that need it',
         has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
     });
     const tms = systems.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'TMS', exact: true }) });
-    // Dispatch brings confidentiality High, Line haul and Dispatch availability Very high, Dangerous goods integrity Very high
-    await expect(tms.locator('td')).toHaveText([
-        'TMS',
-        'IT system',
-        'Restricted',
-        'High',
-        'Very high',
-        'Very high',
-        /Line haul/,
-    ]);
+    // D-23: each need sets C, I and A; Dispatch's brings confidentiality High, Line haul's and Dispatch's availability Very
+    // high, Dangerous goods transport's integrity Very high
+    await expect(tms.locator('td')).toHaveText(['TMS', 'IT system', 'High', 'Very high', 'Very high', /Line haul/]);
     await page.goto('/#/technical-systems');
     await expect(row(page, 'TMS')).toContainText('4');
 });
@@ -76,9 +73,8 @@ test('a process shows the spaces it needs, and a space the processes that need i
     await page.goto('/#/processes');
     await page.getByRole('link', { name: 'Storage and cold chain', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Storage and cold chain', level: 1 })).toBeVisible();
-    const needs = page.getByRole('region', { name: 'Spaces it needs' });
-    await expect(needs).toContainText('Cold store 1');
-    await expect(needs).toContainText('High-value cage');
+    await expect(page.getByRole('region', { name: 'Spaces it needs' })).toContainText('High-value cage');
+    await expect(page.getByRole('region', { name: 'Kinds of space it needs' })).toContainText('Cold room');
     await page.goto('/#/spaces');
     await open(page, 'Cross-dock hall');
     const neededBy = page.getByRole('region', { name: 'Needed by' });
@@ -119,7 +115,7 @@ test('the refrigeration earns its protection from the cold chain, and systems ar
     const line = (name: string) =>
         systems.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
     await expect(line('Cold store refrigeration')).toContainText('Refrigeration');
-    await expect(line('Cold store refrigeration')).toContainText('High security');
+    await expect(line('Cold store refrigeration')).toContainText('Very high');
     await expect(line('Cold-chain trailer system')).toContainText('Temperature-controlled transport');
     await page.goto('/#/system-types');
     await expect(rows(page)).toHaveCount(5);

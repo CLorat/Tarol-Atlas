@@ -129,6 +129,7 @@ view SpaceTypeDetails of SpaceType {
   shows all
   title name
   related Spaces by type en "Spaces" de "Räume"
+  related SpaceTypeNeeds by spaceType en "Needed by" de "Benötigt von"
   related Requirements by spaceTypes en "Requirements for every space of this type" de "Anforderungen an jeden Raum dieses Typs"
 }
 
@@ -141,8 +142,8 @@ list SpaceTypes of SpaceType version 1 {
 }
 
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
-/// type says what it is; a team answers for it. Processes name the spaces they need, and a space earns the highest protection
-/// level and needs of those processes (D-21). A space stays at its site; one under another space is at the same site.
+/// type says what it is; a team answers for it. Processes name the spaces, or kinds of space, they need, each with the
+/// protection level it requires; a space earns the highest of these and of the spaces inside it (D-23). A space stays at its site; one under another space is at the same site.
 aggregate Space {
   site: Site
   parent: Space? en "Part of" de "Teil von"
@@ -274,6 +275,7 @@ aggregate Need {
   process: BusinessProcess
   space: Space
   importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   note: Description? en "What for" de "Wofür"
 
   states en "State" de "Status"
@@ -282,14 +284,21 @@ aggregate Need {
 
   unique (process, space) raises NeedExists released in Dropped
 
-  event Recorded en "Recorded" de "Erfasst" {
+  event Recorded version 2 en "Recorded" de "Erfasst" {
     process: BusinessProcess
     space: Space
     importance: NeedImportance
+    protection: ProtectionLevel
     note: Description?
+    upcast from 1 { protection <- "Internal" }
     -> Active
   }
-  event Changed en "Changed" de "Geändert" { importance: NeedImportance  note: Description? }
+  event Changed version 2 en "Changed" de "Geändert" {
+    importance: NeedImportance
+    protection: ProtectionLevel
+    note: Description?
+    upcast from 1 { protection <- "Internal" }
+  }
   event Dropped en "Dropped" de "Entfallen" { -> Dropped }
 
   frozen in Dropped raises NeedDropped
@@ -304,6 +313,7 @@ command RecordNeed creates Need {
   process: BusinessProcess
   space: Space
   importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   note: Description? en "What for" de "Wofür"
   reads BusinessProcess at input.process
   reads Space at input.space
@@ -315,6 +325,7 @@ command RecordNeed creates Need {
 command ChangeNeed on Need {
   label en "Change" de "Ändern"
   importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
   note: Description? en "What for" de "Wofür"
   emits Changed from input
 }
@@ -329,10 +340,80 @@ view NeedDetails of Need {
   shows all
 }
 
-/// Every need: which process needs which space, and how much; with the process's protection needs, which the space earns
-/// (D-21).
-list Needs of Need version 2 {
-  columns process sort default, process.name, space, space.name, importance, state,
-    process.protection, process.confidentiality, process.integrity, process.availability
-  filter process, space, importance, state
+/// Every need: which process needs which space, how much, and the protection level it requires of it, which the space
+/// earns (D-23).
+list Needs of Need version 3 {
+  columns process sort default, process.name, space, space.name, importance, protection, state
+  filter process, space, importance, protection, state
+}
+
+/// A process needs a kind of space without naming which one, "a cold room" (D-23). Every active space of that type at the
+/// process's sites earns the protection level it requires.
+aggregate SpaceTypeNeed {
+  process: BusinessProcess
+  spaceType: SpaceType en "Space type" de "Raumtyp"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  note: Description? en "What for" de "Wofür"
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Dropped en "No longer needed" de "Nicht mehr benötigt"
+
+  unique (process, spaceType) raises SpaceTypeNeedExists released in Dropped
+
+  event Recorded en "Recorded" de "Erfasst" {
+    process: BusinessProcess
+    spaceType: SpaceType
+    importance: NeedImportance
+    protection: ProtectionLevel
+    note: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" { importance: NeedImportance  protection: ProtectionLevel  note: Description? }
+  event Dropped en "Dropped" de "Entfallen" { -> Dropped }
+
+  frozen in Dropped raises SpaceTypeNeedDropped
+  error SpaceTypeNeedExists conflict en "The process already needs this kind of space." de "Der Prozess benötigt diese Raumart schon."
+  error SpaceTypeNeedDropped conflict en "The need is dropped; record it again instead." de "Der Bedarf ist entfallen; bitte neu erfassen."
+  error TypeNeedProcessNotActive conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+  error NeededSpaceTypeRetired conflict en "That space type is no longer used; choose one in use." de "Dieser Raumtyp wird nicht mehr verwendet; bitte einen verwendeten wählen."
+}
+
+command RecordSpaceTypeNeed creates SpaceTypeNeed {
+  label en "Record a need of a kind of space" de "Bedarf an einer Raumart erfassen"
+  process: BusinessProcess
+  spaceType: SpaceType en "Space type" de "Raumtyp"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  note: Description? en "What for" de "Wofür"
+  reads BusinessProcess at input.process
+  reads SpaceType at input.spaceType
+  guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises TypeNeedProcessNotActive
+  guard typeInUse: SpaceType.state == SpaceType.Active raises NeededSpaceTypeRetired
+  emits Recorded from input
+}
+
+command ChangeSpaceTypeNeed on SpaceTypeNeed {
+  label en "Change" de "Ändern"
+  importance: NeedImportance en "How much" de "Wie sehr"
+  protection: ProtectionLevel en "Protection level" de "Schutzstufe"
+  note: Description? en "What for" de "Wofür"
+  emits Changed from input
+}
+
+command DropSpaceTypeNeed on SpaceTypeNeed {
+  label en "Drop" de "Entfallen lassen"
+  transitions Active -> Dropped
+  emits Dropped { }
+}
+
+view SpaceTypeNeedDetails of SpaceTypeNeed {
+  shows all
+}
+
+/// Every need of a kind of space, with the protection level it requires of every such space at the process's sites (D-23).
+list SpaceTypeNeeds of SpaceTypeNeed version 1 {
+  columns process sort default, process.name, spaceType, spaceType.name, importance, protection, state
+  filter process, spaceType, importance, protection, state
 }

@@ -265,13 +265,6 @@
           "kind": "change"
         },
         {
-          "operation": "SetProcessProtection",
-          "request": "setProcessProtection",
-          "label": "command.SetProcessProtection",
-          "aggregate": "BusinessProcess",
-          "kind": "change"
-        },
-        {
           "operation": "RetireProcess",
           "request": "retireProcess",
           "label": "command.RetireProcess",
@@ -674,6 +667,68 @@
           "request": "dropNeed",
           "label": "command.DropNeed",
           "aggregate": "Need",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Assets"
+      }
+    },
+    {
+      "name": "SpaceTypeNeedsScreen",
+      "context": "Atlas",
+      "route": "/space-type-needs",
+      "title": "screen.SpaceTypeNeedsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "SpaceTypeNeeds",
+          "request": "spaceTypeNeeds",
+          "aggregate": "SpaceTypeNeed",
+          "route": "/space-type-needs",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.SpaceTypeNeedsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "SpaceTypeNeedDetails",
+          "request": "spaceTypeNeedDetails",
+          "aggregate": "SpaceTypeNeed",
+          "route": "/space-type-needs/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RecordSpaceTypeNeed",
+          "request": "recordSpaceTypeNeed",
+          "label": "command.RecordSpaceTypeNeed",
+          "aggregate": "SpaceTypeNeed",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeSpaceTypeNeed",
+          "request": "changeSpaceTypeNeed",
+          "label": "command.ChangeSpaceTypeNeed",
+          "aggregate": "SpaceTypeNeed",
+          "kind": "change"
+        },
+        {
+          "operation": "DropSpaceTypeNeed",
+          "request": "dropSpaceTypeNeed",
+          "label": "command.DropSpaceTypeNeed",
+          "aggregate": "SpaceTypeNeed",
           "kind": "change"
         }
       ],
@@ -2098,6 +2153,11 @@
           "label": "related.BusinessProcessDetails.Needs"
         },
         {
+          "request": "spaceTypeNeeds",
+          "column": "process",
+          "label": "related.BusinessProcessDetails.SpaceTypeNeeds"
+        },
+        {
           "request": "systemNeeds",
           "column": "process",
           "label": "related.BusinessProcessDetails.SystemNeeds"
@@ -2117,10 +2177,6 @@
         "ownerName",
         "sites",
         "regimes",
-        "protection",
-        "confidentiality",
-        "integrity",
-        "availability",
         "state"
       ],
       "references": {
@@ -2343,22 +2399,15 @@
         "space",
         "spaceName",
         "importance",
-        "state",
-        "processProtection",
-        "processConfidentiality",
-        "processIntegrity",
-        "processAvailability"
+        "protection",
+        "state"
       ],
       "references": {
         "process": "BusinessProcess",
         "space": "Space"
       },
       "copies": {
-        "processAvailability": "process",
-        "processConfidentiality": "process",
-        "processIntegrity": "process",
         "processName": "process",
-        "processProtection": "process",
         "spaceName": "space"
       }
     },
@@ -2763,11 +2812,45 @@
           "label": "related.SpaceTypeDetails.Spaces"
         },
         {
+          "request": "spaceTypeNeeds",
+          "column": "spaceType",
+          "label": "related.SpaceTypeDetails.SpaceTypeNeeds"
+        },
+        {
           "request": "requirements",
           "column": "spaceTypes",
           "label": "related.SpaceTypeDetails.Requirements"
         }
       ]
+    },
+    "spaceTypeNeedDetails": {
+      "kind": "view",
+      "aggregate": "SpaceTypeNeed",
+      "references": {
+        "process": "BusinessProcess",
+        "spaceType": "SpaceType"
+      }
+    },
+    "spaceTypeNeeds": {
+      "kind": "list",
+      "aggregate": "SpaceTypeNeed",
+      "columns": [
+        "process",
+        "processName",
+        "spaceType",
+        "spaceTypeName",
+        "importance",
+        "protection",
+        "state"
+      ],
+      "references": {
+        "process": "BusinessProcess",
+        "spaceType": "SpaceType"
+      },
+      "copies": {
+        "processName": "process",
+        "spaceTypeName": "spaceType"
+      }
     },
     "spaceTypes": {
       "kind": "list",
@@ -2795,22 +2878,17 @@
         "technicalSystem",
         "technicalSystemName",
         "importance",
-        "state",
-        "processProtection",
-        "processConfidentiality",
-        "processIntegrity",
-        "processAvailability"
+        "confidentiality",
+        "integrity",
+        "availability",
+        "state"
       ],
       "references": {
         "process": "BusinessProcess",
         "technicalSystem": "TechnicalSystem"
       },
       "copies": {
-        "processAvailability": "process",
-        "processConfidentiality": "process",
-        "processIntegrity": "process",
         "processName": "process",
-        "processProtection": "process",
         "technicalSystemName": "technicalSystem"
       }
     },
@@ -3045,6 +3123,10 @@
       "list": "spaceTypes",
       "label": "name"
     },
+    "SpaceTypeNeed": {
+      "list": "spaceTypeNeeds",
+      "label": "processName"
+    },
     "SystemNeed": {
       "list": "systemNeeds",
       "label": "processName"
@@ -3124,6 +3206,9 @@
     },
     "changeSpace": {
       "description": "multiline"
+    },
+    "changeSpaceTypeNeed": {
+      "note": "multiline"
     },
     "changeSystemNeed": {
       "note": "multiline"
@@ -3208,6 +3293,9 @@
     },
     "recordRequirement": {
       "description": "multiline"
+    },
+    "recordSpaceTypeNeed": {
+      "note": "multiline"
     },
     "recordSystemNeed": {
       "note": "multiline"
@@ -3442,6 +3530,9 @@
     "changeSpaceOwner": {
       "editor": "always"
     },
+    "changeSpaceTypeNeed": {
+      "editor": "always"
+    },
     "changeSystemNeed": {
       "editor": "always"
     },
@@ -3519,6 +3610,9 @@
       "editor": "always"
     },
     "dropNeed": {
+      "editor": "always"
+    },
+    "dropSpaceTypeNeed": {
       "editor": "always"
     },
     "dropSystemNeed": {
@@ -3638,6 +3732,9 @@
       "editor": "always"
     },
     "recordRequirement": {
+      "editor": "always"
+    },
+    "recordSpaceTypeNeed": {
       "editor": "always"
     },
     "recordSystemNeed": {
@@ -3772,9 +3869,6 @@
     "setProcessDomains": {
       "editor": "always"
     },
-    "setProcessProtection": {
-      "editor": "always"
-    },
     "setProcessRegimes": {
       "editor": "always"
     },
@@ -3818,6 +3912,14 @@
       "editor": "always"
     },
     "spaceTypeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "spaceTypeNeedDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "spaceTypeNeeds": {
       "viewer": "always",
       "editor": "always"
     },

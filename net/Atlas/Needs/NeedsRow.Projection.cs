@@ -2,15 +2,15 @@
 namespace Atlas;
 
 /// <summary>
-/// Every need: which process needs which space, and how much; with the process's protection needs, which the space earns
-/// (D-21).
+/// Every need: which process needs which space, how much, and the protection level it requires of it, which the space
+/// earns (D-23).
 /// </summary>
-[Projection("needs", Version = 2)]
-public sealed partial record NeedsRow(Guid Id, [Sort] Guid Process, Guid Space, NeedImportance Importance, NeedState State)
+[Projection("needs", Version = 3)]
+public sealed partial record NeedsRow(Guid Id, [Sort] Guid Process, Guid Space, NeedImportance Importance, ProtectionLevel Protection, NeedState State)
 {
-    public static NeedsRow Empty(RecordedEvent r) => new(r.StreamId, default, default, NeedImportance.Needed, NeedState.Active);
-    public NeedsRow When(Need.Recorded e) => this with { Process = e.Process.Value, Space = e.Space.Value, Importance = e.Importance, State = NeedState.Active };
-    public NeedsRow When(Need.Changed e) => this with { Importance = e.Importance };
+    public static NeedsRow Empty(RecordedEvent r) => new(r.StreamId, default, default, NeedImportance.Needed, ProtectionLevel.Public, NeedState.Active);
+    public NeedsRow When(Need.Recorded e) => this with { Process = e.Process.Value, Space = e.Space.Value, Importance = e.Importance, Protection = e.Protection, State = NeedState.Active };
+    public NeedsRow When(Need.Changed e) => this with { Importance = e.Importance, Protection = e.Protection };
     public NeedsRow When(Need.Dropped e) => this with { State = NeedState.Dropped };
 
     /// <summary>Whether the row counts in Spaces.needs (a rollup over Needs): state == Active.</summary>
@@ -20,21 +20,13 @@ public sealed partial record NeedsRow(Guid Id, [Sort] Guid Process, Guid Space, 
     public string ProcessName { get; init; } = "";
     [From<SpacesRow>(nameof(Space), nameof(SpacesRow.Name))]
     public string SpaceName { get; init; } = "";
-    [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Protection))]
-    public ProtectionLevel ProcessProtection { get; init; }
-    [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Confidentiality))]
-    public ProtectionNeed ProcessConfidentiality { get; init; }
-    [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Integrity))]
-    public ProtectionNeed ProcessIntegrity { get; init; }
-    [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Availability))]
-    public ProtectionNeed ProcessAvailability { get; init; }
 }
 
 public enum NeedsSort { Process }
 
 /// <summary>
-/// Every need: which process needs which space, and how much; with the process's protection needs, which the space earns
-/// (D-21).
+/// Every need: which process needs which space, how much, and the protection level it requires of it, which the space
+/// earns (D-23).
 /// </summary>
 [Endpoint("GET /api/needs")]
-public sealed record Needs(Guid? Process, Guid? Space, NeedImportance? Importance, NeedState? State, NeedsSort Sort = NeedsSort.Process) : IQuery<NeedsRow>;
+public sealed record Needs(Guid? Process, Guid? Space, NeedImportance? Importance, ProtectionLevel? Protection, NeedState? State, NeedsSort Sort = NeedsSort.Process) : IQuery<NeedsRow>;
