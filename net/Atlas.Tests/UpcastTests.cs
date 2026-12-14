@@ -105,21 +105,28 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void ARequirementRecordedBeforeRegimesAsksForNone()
+    public void ARequirementRecordedBeforeAssetsAppliesToNone()
     {
-        var payload = JsonNode.Parse("""{"party":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","title":"Run a certified quality management system","description":null,"source":"Standard","reference":"ISO 9001:2015","addressed":true,"areas":[],"sites":[]}""")!.AsObject();
-        new RequirementRecordedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"party":"0193f3c2-5a00-7000-8000-000000000001","owner":"0193f3c2-5a00-7000-8000-000000000002","title":"Run a certified quality management system","description":null,"source":"Standard","reference":"ISO 9001:2015","addressed":true,"regime":null,"areas":[],"sites":["0193f3c2-5a00-7000-8000-000000000003"]}""")!.AsObject();
+        new RequirementRecordedV2ToV3().Upcast(payload);
         var recorded = payload.Deserialize<Requirement.Recorded>(Json)!;
-        Assert.True(recorded.Regime.IsNone);
+        Assert.Single(recorded.Sites);
+        Assert.Empty(recorded.Spaces);
+        Assert.Empty(recorded.SpaceTypes);
+        Assert.Empty(recorded.Systems);
+        Assert.Empty(recorded.SystemTypes);
     }
 
     [Fact]
-    public void ARequirementChangedBeforeRegimesAsksForNone()
+    public void ARequirementChangedBeforeAssetsAppliesToNone()
     {
-        var payload = JsonNode.Parse("""{"title":"Run a certified quality management system","description":null,"source":"Standard","reference":null,"addressed":true,"areas":[],"sites":[]}""")!.AsObject();
-        new RequirementChangedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"title":"Run a certified quality management system","description":null,"source":"Standard","reference":null,"addressed":true,"regime":null,"areas":[],"sites":[]}""")!.AsObject();
+        new RequirementChangedV2ToV3().Upcast(payload);
         var changed = payload.Deserialize<Requirement.Changed>(Json)!;
-        Assert.True(changed.Regime.IsNone);
+        Assert.Empty(changed.Spaces);
+        Assert.Empty(changed.SpaceTypes);
+        Assert.Empty(changed.Systems);
+        Assert.Empty(changed.SystemTypes);
     }
 
     [Fact]

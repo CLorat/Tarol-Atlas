@@ -21092,6 +21092,54 @@
             }
           },
           {
+            "name": "spaces",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s spaces; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "spaceTypes",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s space_types; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "systems",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s systems; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "systemTypes",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s system_types; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -38725,7 +38773,11 @@
           "addressed",
           "regime",
           "areas",
-          "sites"
+          "sites",
+          "spaces",
+          "spaceTypes",
+          "systems",
+          "systemTypes"
         ],
         "type": "object",
         "properties": {
@@ -38778,6 +38830,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IdOfSite"
+            }
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpace"
+            }
+          },
+          "spaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpaceType"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfTechnicalSystem"
+            }
+          },
+          "systemTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSystemType"
             }
           }
         }
@@ -42019,7 +42095,11 @@
           "addressed",
           "regime",
           "areas",
-          "sites"
+          "sites",
+          "spaces",
+          "spaceTypes",
+          "systems",
+          "systemTypes"
         ],
         "type": "object",
         "properties": {
@@ -42078,6 +42158,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IdOfSite"
+            }
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpace"
+            }
+          },
+          "spaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpaceType"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfTechnicalSystem"
+            }
+          },
+          "systemTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSystemType"
             }
           }
         }
@@ -42467,6 +42571,10 @@
           "regime",
           "areas",
           "sites",
+          "spaces",
+          "spaceTypes",
+          "systems",
+          "systemTypes",
           "state"
         ],
         "type": "object",
@@ -42532,6 +42640,30 @@
               "$ref": "#/components/schemas/IdOfSite"
             }
           },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpace"
+            }
+          },
+          "spaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpaceType"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfTechnicalSystem"
+            }
+          },
+          "systemTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSystemType"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/RequirementState"
           }
@@ -42591,6 +42723,10 @@
           "owner",
           "areas",
           "sites",
+          "spaces",
+          "spaceTypes",
+          "systems",
+          "systemTypes",
           "state",
           "interestedPartiesRequirementsWhere",
           "retireInterestedPartyNoActiveRequirementsWhere"
@@ -42639,6 +42775,34 @@
             }
           },
           "sites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "spaceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "systemTypes": {
             "type": "array",
             "items": {
               "type": "string",

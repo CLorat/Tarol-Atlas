@@ -2,7 +2,7 @@
   @component
   A scope's printable statement (D-12, ISO/IEC 27001 4.3): the statement text, the business areas (with their processes) and
   sites in scope, what is left out and why, what is still undecided, the interfaces and dependencies, and the requirements
-  the scope takes in, by source; the regimes its processes fall under are named at the top and listed with those processes (D-17). Changes happen on the scope's page; this one only reads.
+  the scope takes in, by source (also through its spaces and technical systems, D-22); the regimes its processes fall under are named at the top and listed with those processes (D-17). Changes happen on the scope's page; this one only reads.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -17,7 +17,10 @@
         type RequirementsRow,
         type ScopeDetails,
         type SitesRow,
+        type SpacesRow,
+        type SystemNeedsRow,
         type TeamsRow,
+        type TechnicalSystemsRow,
     } from './api';
     import { statement } from './scope';
 
@@ -30,7 +33,11 @@
     const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
     const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
     const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
-    const lists = [areas, processes, sites, requirements, teams, regimes];
+    // the assets a requirement can reach the scope through (D-22)
+    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
+    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
+    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    const lists = [areas, processes, sites, requirements, teams, regimes, spaces, systems, systemNeeds];
     const failed = $derived(scope.violation ?? lists.find((l) => l.violation)?.violation);
     const ready = $derived(scope.value !== undefined && lists.every((l) => l.value !== undefined));
     const s = $derived(
@@ -42,6 +49,11 @@
                   sites.value?.items ?? [],
                   requirements.value?.items ?? [],
                   regimes.value?.items ?? [],
+                  {
+                      spaces: spaces.value?.items ?? [],
+                      systems: systems.value?.items ?? [],
+                      systemNeeds: systemNeeds.value?.items ?? [],
+                  },
               )
             : undefined,
     );

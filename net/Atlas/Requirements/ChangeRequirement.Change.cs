@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/requirements/{requirement}/change-requirement")]
-public sealed partial record ChangeRequirement(Id<Requirement> Requirement, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : IChange<Requirement>, IValidatable
+public sealed partial record ChangeRequirement(Id<Requirement> Requirement, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes) : IChange<Requirement>, IValidatable
 {
-    public Result Execute(Requirement requirement, ChangeContext context) => requirement.ChangeRequirement(Title, Description, Source, Reference, Addressed, Regime, Areas, Sites);
+    public Result Execute(Requirement requirement, ChangeContext context) => requirement.ChangeRequirement(Title, Description, Source, Reference, Addressed, Regime, Areas, Sites, Spaces, SpaceTypes, Systems, SystemTypes);
 }

@@ -13,11 +13,15 @@ export interface PartyContext {
     /** Active parties without a requirement in force: what they require is not recorded yet. */
     readonly partiesWithoutRequirements: readonly { readonly id: string; readonly name: string }[];
     /**
-     * Requirements in force that the management system addresses but that name no business area and no site: no scope (step 4) can take
-     * them in until they say where they apply.
+     * Requirements in force that the management system addresses but that name no business area, site, space, space type,
+     * technical system or system type (D-22): no scope can take them in until they say where they apply.
      */
     readonly requirementsWithoutPlace: readonly { readonly id: string; readonly title: string }[];
 }
+
+/** A requirement that names nothing it applies to: no area, site, space, space type, technical system or system type. */
+const appliesNowhere = (r: RequirementsRow): boolean =>
+    [r.areas, r.sites, r.spaces, r.spaceTypes, r.systems, r.systemTypes].every((l) => l.length === 0);
 
 /** The context of the active parties and the requirements in force; retired parties and withdrawn requirements don't count. */
 export function partyContext(
@@ -37,7 +41,7 @@ export function partyContext(
             .map((p) => ({ id: p.id, name: p.name }))
             .sort((a, b) => a.name.localeCompare(b.name)),
         requirementsWithoutPlace: inForce
-            .filter((r) => r.addressed && r.areas.length === 0 && r.sites.length === 0)
+            .filter((r) => r.addressed && appliesNowhere(r))
             .map((r) => ({ id: r.id, title: r.title }))
             .sort((a, b) => a.title.localeCompare(b.title)),
     };

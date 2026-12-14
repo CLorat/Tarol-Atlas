@@ -2549,7 +2549,11 @@ export const reads = {
       owner: "Team",
       party: "InterestedParty",
       regime: "Regime",
-      sites: "Site"
+      sites: "Site",
+      spaces: "Space",
+      spaceTypes: "SpaceType",
+      systems: "TechnicalSystem",
+      systemTypes: "SystemType"
     },
     related: [
       {
@@ -2581,6 +2585,10 @@ export const reads = {
       "ownerName",
       "areas",
       "sites",
+      "spaces",
+      "spaceTypes",
+      "systems",
+      "systemTypes",
       "state"
     ],
     references: {
@@ -2588,7 +2596,11 @@ export const reads = {
       owner: "Team",
       party: "InterestedParty",
       regime: "Regime",
-      sites: "Site"
+      sites: "Site",
+      spaces: "Space",
+      spaceTypes: "SpaceType",
+      systems: "TechnicalSystem",
+      systemTypes: "SystemType"
     },
     copies: {
       ownerName: "owner",
@@ -2726,6 +2738,11 @@ export const reads = {
         request: "needs",
         column: "space",
         label: "related.SpaceDetails.Needs"
+      },
+      {
+        request: "requirements",
+        column: "spaces",
+        label: "related.SpaceDetails.Requirements"
       }
     ]
   },
@@ -2765,6 +2782,11 @@ export const reads = {
         request: "spaces",
         column: "type",
         label: "related.SpaceTypeDetails.Spaces"
+      },
+      {
+        request: "requirements",
+        column: "spaceTypes",
+        label: "related.SpaceTypeDetails.Requirements"
       }
     ]
   },
@@ -2822,6 +2844,11 @@ export const reads = {
         request: "technicalSystems",
         column: "type",
         label: "related.SystemTypeDetails.TechnicalSystems"
+      },
+      {
+        request: "requirements",
+        column: "systemTypes",
+        label: "related.SystemTypeDetails.Requirements"
       }
     ]
   },
@@ -2927,6 +2954,11 @@ export const reads = {
         request: "systemNeeds",
         column: "technicalSystem",
         label: "related.TechnicalSystemDetails.SystemNeeds"
+      },
+      {
+        request: "requirements",
+        column: "systems",
+        label: "related.TechnicalSystemDetails.Requirements"
       }
     ]
   },

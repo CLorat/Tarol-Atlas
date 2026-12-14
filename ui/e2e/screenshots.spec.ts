@@ -25,6 +25,15 @@ test('protection needs', async ({ page }) => {
     await page.screenshot({ path: join(out, 'protection-needs.png'), fullPage: true });
 });
 
+test('system type with its requirements', async ({ page }) => {
+    await page.goto('/#/system-types');
+    await page.getByRole('link', { name: 'Refrigeration', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Requirements for every system of this type' })).toContainText(
+        'Leak checks',
+    );
+    await page.screenshot({ path: join(out, 'system-type.png'), fullPage: true });
+});
+
 test('due', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();

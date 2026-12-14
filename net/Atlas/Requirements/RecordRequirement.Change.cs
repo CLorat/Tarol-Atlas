@@ -2,11 +2,12 @@
 namespace Atlas;
 
 /// <summary>
-/// A requirement of an active party, met by an active team. The business areas and sites are not checked (a list of
-/// references can't be read).
+/// A requirement of an active party, met by an active team. Where it applies: business areas, sites, spaces, space types,
+/// technical systems and system types (D-22); a type stands for every space or system of it. The references are not
+/// checked (a list of references can't be read).
 /// </summary>
 [Endpoint("POST /api/requirements")]
-public sealed partial record RecordRequirement([Read] Id<InterestedParty> Party, [Read] Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : ICreation<Requirement>, IValidatable
+public sealed partial record RecordRequirement([Read] Id<InterestedParty> Party, [Read] Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes) : ICreation<Requirement>, IValidatable
 {
-    public Result<Requirement> Execute(ChangeContext context) => Requirement.RecordRequirement(Party, Owner, Title, Description, Source, Reference, Addressed, Regime, Areas, Sites, context.Read<InterestedParty>(), context.Read<Team>(), context.Now);
+    public Result<Requirement> Execute(ChangeContext context) => Requirement.RecordRequirement(Party, Owner, Title, Description, Source, Reference, Addressed, Regime, Areas, Sites, Spaces, SpaceTypes, Systems, SystemTypes, context.Read<InterestedParty>(), context.Read<Team>(), context.Now);
 }

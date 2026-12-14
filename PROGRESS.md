@@ -23,7 +23,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
 | 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | done (#98) |
 | 7′ | **Spaces and needs**: sites used as several configurable categories and divided into spaces (configurable types, a protection level, an owner), spaces into further spaces; processes record the spaces they need (D-20) | done (#99) |
-| 7″ | **Technical systems and protection needs**: technical systems (typed as data: IT, refrigeration, temperature-controlled transport, …) as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and systems earn the highest of the processes that need them (D-21) | in review |
+| 7″ | **Technical systems and protection needs**: technical systems (typed as data: IT, refrigeration, temperature-controlled transport, …) as assets with their own needs; a process sets its protection level and C/I/A needs, and spaces and systems earn the highest of the processes that need them (D-21) | done (#100) |
+| 7‴ | **Requirements on assets**: a requirement applies to spaces, space types, technical systems and system types besides areas and sites; each shows its requirements, and a scope takes them in through its assets (D-22) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -198,6 +199,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   cage, the refrigeration through the cold chain), the system types, the refusal to retire a system a process needs.
 * Screenshots updated; new: `technical-systems.png`, `system-needs.png`, `system-types.png`, `protection-needs.png`. The highest value can't be rolled
   up in a list (Tarol-Language 36), so the web app computes it.
+
+### Step 7‴, requirements on assets (D-22) [verified]
+
+* `npx tarol check .` clean; `dotnet test`: 83 tests, among them a new model test (a requirement applies to a system type
+  and a space type) and 2 upcasts (a requirement recorded and changed before assets applies to none).
+* `pnpm verify`: 21 unit tests; with the asset rule taken out of the scope statement and the to-do counting only areas and
+  sites, on purpose, the two tests on them fail; restored, they pass. `pnpm e2e`: 53 tests, among them the requirements on a
+  system type, a system, a space and a space type, the scope statement taking in the F-gas leak checks through the
+  refrigeration its cold chain needs, and the to-do no longer asking where they apply.
+* Screenshots updated; new: `system-type.png`. A test missing a list input passes `check` and breaks `generate`
+  (Tarol-Language 37); a boolean in `then emits` generates a test xUnit refuses (Tarol-Language 38).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class Requirement
 {
-    [EventType("requirement.recorded", 2)]
-    public sealed record Recorded(Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("requirement.recorded", 3)]
+    public sealed record Recorded(Id<InterestedParty> Party, Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes) : Event;
     private void On(Recorded e)
     {
         Party = e.Party;
@@ -17,11 +17,15 @@ public partial class Requirement
         Regime = e.Regime;
         Areas = e.Areas;
         Sites = e.Sites;
+        Spaces = e.Spaces;
+        SpaceTypes = e.SpaceTypes;
+        Systems = e.Systems;
+        SystemTypes = e.SystemTypes;
         State = RequirementState.InForce;
     }
 
-    [EventType("requirement.changed", 2)]
-    public sealed record Changed(RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites) : Event;
+    [EventType("requirement.changed", 3)]
+    public sealed record Changed(RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes) : Event;
     private void On(Changed e)
     {
         Title = e.Title;
@@ -32,6 +36,10 @@ public partial class Requirement
         Regime = e.Regime;
         Areas = e.Areas;
         Sites = e.Sites;
+        Spaces = e.Spaces;
+        SpaceTypes = e.SpaceTypes;
+        Systems = e.Systems;
+        SystemTypes = e.SystemTypes;
     }
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;

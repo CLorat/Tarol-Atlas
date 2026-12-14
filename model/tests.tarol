@@ -119,14 +119,14 @@ test ARequirementNeedsAnActiveParty {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
   given RetireInterestedParty on insurer by ada
-  when RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  when RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
   then error PartyNotActive
 }
 
 test APartyWithRequirementsInForceStays {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
-  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
   when RetireInterestedParty on insurer by ada
   then error HasActiveRequirements
 }
@@ -134,7 +134,7 @@ test APartyWithRequirementsInForceStays {
 test APartyWithoutRequirementsInForceGoes {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
-  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
   given WithdrawRequirement on mfa by ada
   when RetireInterestedParty on insurer by ada
   then state Retired
@@ -143,7 +143,7 @@ test APartyWithoutRequirementsInForceGoes {
 test AWithdrawnRequirementIsFrozen {
   given FormTeam { name <- "Compliance"  members <- [] } by ada at 2026-12-13T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
-  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- [] } by ada -> mfa
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
   given WithdrawRequirement on mfa by ada
   when ChangeRequirementOwner { owner <- compliance } on mfa by ada
   then error RequirementWithdrawn
@@ -518,4 +518,13 @@ test ASystemIsOfATypeInUse {
   given RetireSystemType on cooling by ada
   when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
   then error SystemTypeRetiredChosen
+}
+
+test ARequirementAppliesToSystemTypesAndSpaces {
+  given FormTeam { name <- "Facility"  members <- [] } by ada at 2026-12-14T12:00 -> facility
+  given AddInterestedParty { owner <- facility  name <- "Environmental authority"  kind <- Authority } by ada -> authority
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  when RecordRequirement { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] } by ada
+  then emits Recorded { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] }
 }

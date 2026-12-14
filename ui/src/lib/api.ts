@@ -371,6 +371,10 @@ export interface ChangeRequirement {
   regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
+  spaces: IdOfSpace[];
+  spaceTypes: IdOfSpaceType[];
+  systems: IdOfTechnicalSystem[];
+  systemTypes: IdOfSystemType[];
 }
 
 export interface ChangeRequirementOwner {
@@ -1033,6 +1037,10 @@ export interface RecordRequirement {
   regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
+  spaces: IdOfSpace[];
+  spaceTypes: IdOfSpaceType[];
+  systems: IdOfTechnicalSystem[];
+  systemTypes: IdOfSystemType[];
 }
 
 export interface RecordSystemNeed {
@@ -1154,6 +1162,10 @@ export interface RequirementDetails {
   regime: IdOfRegime | null;
   areas: IdOfBusinessArea[];
   sites: IdOfSite[];
+  spaces: IdOfSpace[];
+  spaceTypes: IdOfSpaceType[];
+  systems: IdOfTechnicalSystem[];
+  systemTypes: IdOfSystemType[];
   state: RequirementState;
 }
 
@@ -1176,6 +1188,10 @@ export interface RequirementsRow {
   owner: string;
   areas: string[];
   sites: string[];
+  spaces: string[];
+  spaceTypes: string[];
+  systems: string[];
+  systemTypes: string[];
   state: RequirementState;
   interestedPartiesRequirementsWhere: boolean;
   retireInterestedPartyNoActiveRequirementsWhere: boolean;
@@ -2475,6 +2491,14 @@ export type RequirementsQuery = {
   readonly areas?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's sites; absent: any */
   readonly sites?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's spaces; absent: any */
+  readonly spaces?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's space_types; absent: any */
+  readonly spaceTypes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's systems; absent: any */
+  readonly systems?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's system_types; absent: any */
+  readonly systemTypes?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InForce" | "Withdrawn" | undefined;
   /** The order (default Title); the id breaks ties */
@@ -3721,6 +3745,34 @@ export const shapes = {
             id: "Site",
           },
         },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SpaceType",
+          },
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        systemTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SystemType",
+          },
+        },
       },
     },
     changeRequirementOwner: {
@@ -4735,6 +4787,34 @@ export const shapes = {
           of: {
             type: "id",
             id: "Site",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SpaceType",
+          },
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        systemTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SystemType",
           },
         },
       },
@@ -7101,6 +7181,34 @@ export const shapes = {
             id: "Site",
           },
         },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SpaceType",
+          },
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        systemTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SystemType",
+          },
+        },
         state: {
           type: "enum",
           enum: "RequirementState",
@@ -7145,6 +7253,30 @@ export const shapes = {
           },
         },
         sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        systemTypes: {
           type: "list",
           of: {
             type: "uuid",
@@ -7213,6 +7345,34 @@ export const shapes = {
           optional: true,
         },
         sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        systemTypes: {
           type: "list",
           of: {
             type: "uuid",
@@ -8823,6 +8983,10 @@ export const rules = {
     "addressed": [{"rule":"Required","code":"Required"}],
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
+    "spaces": [{"rule":"Required","code":"Required"}],
+    "spaceTypes": [{"rule":"Required","code":"Required"}],
+    "systems": [{"rule":"Required","code":"Required"}],
+    "systemTypes": [{"rule":"Required","code":"Required"}],
   },
   changeRequirementOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -9034,6 +9198,10 @@ export const rules = {
     "addressed": [{"rule":"Required","code":"Required"}],
     "areas": [{"rule":"Required","code":"Required"}],
     "sites": [{"rule":"Required","code":"Required"}],
+    "spaces": [{"rule":"Required","code":"Required"}],
+    "spaceTypes": [{"rule":"Required","code":"Required"}],
+    "systems": [{"rule":"Required","code":"Required"}],
+    "systemTypes": [{"rule":"Required","code":"Required"}],
   },
   recordSystemNeed: {
     "process": [{"rule":"Required","code":"Required"}],
