@@ -1141,6 +1141,7 @@ export interface NeedsRow {
   protection: ProtectionLevel;
   state: NeedState;
   spacesNeedsWhere: boolean;
+  spacesProtectionWhere: boolean;
   processName?: string;
   spaceName?: string;
 }
@@ -1767,6 +1768,7 @@ export interface SpacesRow {
   typeName?: string;
   ownerName?: string;
   needs?: number;
+  protection?: ProtectionLevel | null;
 }
 
 export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
@@ -1799,6 +1801,9 @@ export interface SystemNeedsRow {
   availability: ProtectionNeed;
   state: SystemNeedState;
   technicalSystemsNeedsWhere: boolean;
+  technicalSystemsConfidentialityWhere: boolean;
+  technicalSystemsIntegrityWhere: boolean;
+  technicalSystemsAvailabilityWhere: boolean;
   retireTechnicalSystemNotNeededWhere: boolean;
   processName?: string;
   technicalSystemName?: string;
@@ -1878,6 +1883,9 @@ export interface TechnicalSystemsRow {
   typeName?: string;
   ownerName?: string;
   needs?: number;
+  confidentiality?: ProtectionNeed | null;
+  integrity?: ProtectionNeed | null;
+  availability?: ProtectionNeed | null;
 }
 
 export type Url = string;
@@ -3457,6 +3465,8 @@ export type SpacesQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
+  /** Equal to the row's protection; absent: any */
+  readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -3646,6 +3656,12 @@ export type TechnicalSystemsQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Retired" | undefined;
+  /** Equal to the row's confidentiality; absent: any */
+  readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's integrity; absent: any */
+  readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's availability; absent: any */
+  readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -8369,6 +8385,9 @@ export const shapes = {
         spacesNeedsWhere: {
           type: "boolean",
         },
+        spacesProtectionWhere: {
+          type: "boolean",
+        },
         processName: {
           type: "text",
           optional: true,
@@ -9748,6 +9767,12 @@ export const shapes = {
           type: "integer",
           optional: true,
         },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          nullable: true,
+          optional: true,
+        },
       },
       filters: {
         site: {
@@ -9769,6 +9794,11 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["Active", "Retired"],
+          optional: true,
+        },
+        protection: {
+          type: "enum",
+          values: ["Public", "Internal", "Restricted", "HighSecurity"],
           optional: true,
         },
       },
@@ -9854,6 +9884,15 @@ export const shapes = {
           enum: "SystemNeedState",
         },
         technicalSystemsNeedsWhere: {
+          type: "boolean",
+        },
+        technicalSystemsConfidentialityWhere: {
+          type: "boolean",
+        },
+        technicalSystemsIntegrityWhere: {
+          type: "boolean",
+        },
+        technicalSystemsAvailabilityWhere: {
           type: "boolean",
         },
         retireTechnicalSystemNotNeededWhere: {
@@ -10323,6 +10362,24 @@ export const shapes = {
           type: "integer",
           optional: true,
         },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
       },
       filters: {
         parent: {
@@ -10340,6 +10397,21 @@ export const shapes = {
         state: {
           type: "enum",
           values: ["InUse", "Retired"],
+          optional: true,
+        },
+        confidentiality: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          values: ["Normal", "High", "VeryHigh"],
           optional: true,
         },
       },

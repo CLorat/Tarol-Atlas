@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.</summary>
-[Projection("technical-systems", Version = 2)]
+[Projection("technical-systems", Version = 3)]
 public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, string? Vendor, Guid Owner, TechnicalSystemState State)
 {
     public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, null, default, TechnicalSystemState.InUse);
@@ -22,10 +22,16 @@ public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Gu
 
     [Count<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), Where = nameof(SystemNeedsRow.TechnicalSystemsNeedsWhere))]
     public int Needs { get; init; }
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Confidentiality), Where = nameof(SystemNeedsRow.TechnicalSystemsConfidentialityWhere))]
+    public ProtectionNeed? Confidentiality { get; init; }
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Integrity), Where = nameof(SystemNeedsRow.TechnicalSystemsIntegrityWhere))]
+    public ProtectionNeed? Integrity { get; init; }
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Availability), Where = nameof(SystemNeedsRow.TechnicalSystemsAvailabilityWhere))]
+    public ProtectionNeed? Availability { get; init; }
 }
 
 public enum TechnicalSystemsSort { Name }
 
 /// <summary>Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.</summary>
 [Endpoint("GET /api/technical-systems")]
-public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, TechnicalSystemState? State, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;
+public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, TechnicalSystemState? State, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;

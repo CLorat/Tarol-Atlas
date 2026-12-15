@@ -3418,7 +3418,8 @@ export const reads = {
       "owner",
       "ownerName",
       "state",
-      "needs"
+      "needs",
+      "protection"
     ],
     references: {
       owner: "Team",
@@ -3670,7 +3671,10 @@ export const reads = {
       "owner",
       "ownerName",
       "state",
-      "needs"
+      "needs",
+      "confidentiality",
+      "integrity",
+      "availability"
     ],
     references: {
       owner: "Team",

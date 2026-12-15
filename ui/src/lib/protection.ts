@@ -18,9 +18,13 @@ import type {
 // it; a technical system earns the highest of each of C, I and A among the active needs on it and its parts in use (D-26),
 // to any depth. A host in use earns the highest of each of C, I and A among the technical systems in use whose
 // applications and data stores in use run on it (a part nothing needs by its whole's), and among the hosts in use that
-// run on it, to any depth (D-28). Computed
-// here because a list
-// can't roll up the highest value of an enum yet (Tarol-Language 36).
+// run on it, to any depth (D-28).
+//
+// D-29: what a space or technical system requires by its own active needs is the server's: the Spaces list keeps the
+// highest level (`protection`), the TechnicalSystems list the highest of each of C, I and A, as max rollups (Tarol-Language
+// 36). What reaches an item through a hierarchy or a second reference is still added here, because a rollup follows one
+// reference (Tarol-Language 45): the needs of a space's type by a process at its site, the spaces inside it, the parts of a
+// system, and the systems and hosts a host carries. The needs lists only name the processes here.
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
 const scale: readonly ProtectionNeed[] = ['Normal', 'High', 'VeryHigh'];
@@ -115,22 +119,19 @@ const weight = (s: Pick<SystemProtection, 'confidentiality' | 'integrity' | 'ava
 const byNeedsThenName = (a: SystemProtection, b: SystemProtection) =>
     weight(b) - weight(a) || a.name.localeCompare(b.name);
 
-const highest = (
-    needs: readonly SystemNeedsRow[],
-    of: (n: SystemNeedsRow) => ProtectionNeed,
-): ProtectionNeed | undefined => needs.reduce<ProtectionNeed | undefined>((m, n) => higher(scale, m, of(n)), undefined);
-
 export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     const active = input.spaces.filter((s) => s.state === 'Active');
     const ids = new Set(active.map((s) => s.id));
     const process = new Map(input.processes.map((p) => [p.id, p]));
+    const own = new Map(active.map((s) => [s.id, s.protection]));
 
     // the needs on each space: its own, then those of its type by an active process at its site
-    const direct = new Map<string, { source: Source; protection: ProtectionLevel }[]>();
-    const add = (space: string, source: Source, protection: ProtectionLevel) =>
+    // a need of the space itself names its process; its level is already in the row's `protection` (D-29)
+    const direct = new Map<string, { source: Source; protection?: ProtectionLevel | undefined }[]>();
+    const add = (space: string, source: Source, protection?: ProtectionLevel) =>
         direct.set(space, [...(direct.get(space) ?? []), { source, protection }]);
     for (const n of input.spaceNeeds)
-        if (n.state === 'Active' && ids.has(n.space)) add(n.space, { process: n.processName ?? '' }, n.protection);
+        if (n.state === 'Active' && ids.has(n.space)) add(n.space, { process: n.processName ?? '' });
     for (const n of input.spaceTypeNeeds) {
         const p = process.get(n.process);
         if (n.state !== 'Active' || p?.state !== 'Active') continue;
@@ -146,7 +147,7 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     // depth first; a space already on the path is not entered again (the model has no cycle check yet, D-20)
     const earn = (id: string, path: ReadonlySet<string>): ProtectionLevel | undefined => {
         if (earned.has(id)) return earned.get(id);
-        let level: ProtectionLevel | undefined;
+        let level: ProtectionLevel | undefined = own.get(id) ?? undefined;
         for (const n of direct.get(id) ?? []) level = higher(levels, level, n.protection);
         for (const child of inside.get(id) ?? [])
             if (!path.has(child.id)) level = higher(levels, level, earn(child.id, new Set([...path, child.id])));
@@ -176,16 +177,17 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     for (const a of inUse)
         if (a.parent !== null && inUseIds.has(a.parent)) parts.set(a.parent, [...(parts.get(a.parent) ?? []), a]);
     type Cia = Pick<SystemProtection, 'confidentiality' | 'integrity' | 'availability'>;
+    const systemOf = new Map(inUse.map((a) => [a.id, a]));
     const needsOf = (id: string) => input.systemNeeds.filter((n) => n.state === 'Active' && n.technicalSystem === id);
     const cia = new Map<string, Cia>();
     const earnCia = (id: string, path: ReadonlySet<string>): Cia => {
         const known = cia.get(id);
         if (known !== undefined) return known;
-        const mine = needsOf(id);
+        const mine = systemOf.get(id);
         let c: Cia = {
-            confidentiality: highest(mine, (n) => n.confidentiality),
-            integrity: highest(mine, (n) => n.integrity),
-            availability: highest(mine, (n) => n.availability),
+            confidentiality: mine?.confidentiality ?? undefined,
+            integrity: mine?.integrity ?? undefined,
+            availability: mine?.availability ?? undefined,
         };
         for (const part of parts.get(id) ?? []) {
             if (path.has(part.id)) continue;

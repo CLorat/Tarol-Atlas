@@ -112,7 +112,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** allow copying a column from the list's own rows (projected in the same handler), at least for a name.
 * **Meanwhile:** the `parent` column alone.
 
-### 36. A rollup of the highest value of an enum
+### 36. A rollup of the highest value of an enum (done, Tarol 0.1.0-preview.26)
 
 * **Met in:** D-21 (a space or technical system earns the highest protection level and needs of the processes that need it).
 * **What happens:** a list's rollup counts or collects; it can't take the highest of an enum column of the counted list,
@@ -122,6 +122,10 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   over the spaces inside, transitively, for a hierarchy), kept in step like a count.
 * **Meanwhile:** the web app computes it from the two needs lists, which copy the process's ratings
   (`ui/src/lib/protection.ts`, the Protection needs page); its rule fails once on purpose in `protection.test.ts`.
+* **Done (D-29):** Tarol-Language D-59 and Tarol-Net §26 (`max`/`min`) in 0.1.0-preview.26. The Spaces list keeps
+  `max Needs.protection by space`, the TechnicalSystems list the highest confidentiality, integrity and availability of
+  `SystemNeeds`, each over active needs, filterable; `ProtectionRollupTests` fails with `[Min]` or without the `where`
+  **[verified]**. Not sortable until Tarol-Net sorts a nullable column (N-38). The transitive half is open as 45.
 
 ### 37. A test command without a required list input passes `check`, then `generate` throws
 
@@ -203,6 +207,23 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   (`… as endOfSupport`) keeps the header; `as endOfSupport en "End of support"` is refused by the grammar **[verified]**.
 * **Suggestion:** label a copy by the copied field's label, or allow `as x en "…" de "…"` on a copy.
 * **Meanwhile:** the hosts list leaves out the end of support; it is on the operating system's page and in the Due texts.
+
+### 45. A rollup through a hierarchy or a second reference
+
+* **Met in:** D-29 (the max rollups of 36).
+* **What happens:** a `max` follows one reference of the counted list (`by space`). What an item earns beyond its own needs
+  is not one reference away **[verified by reading]** (Tarol-Language D-59 "not chosen: a transitive rollup over
+  `Space.parent`"; Tarol-Net §26.2 "asked, not built"):
+  * a space: the spaces inside it (`Space.parent`, recursively), and the needs of its type by an active process whose sites
+    include the space's site (a second reference and a list column of the process);
+  * a technical system: its parts (`TechnicalSystem.parent`, recursively);
+  * a host (D-28): the systems of the applications and data stores on it (a list of hosts on the component), a part's
+    whole when nothing needs the part, and the hosts that run on it (`Host.runsOn`, recursively).
+* **Suggestion:** Tarol-Net's proposed `Within` (§26.2): `max Needs.protection by space within parent` for the hierarchies;
+  for the type needs and hosts, a rollup over a rollup (`max Spaces.protection …`) or a `by` through a copied reference.
+* **Meanwhile:** `ui/src/lib/protection.ts` takes each item's own maximum from the list and adds only those paths; its
+  tests fail once on purpose when the list's value is ignored. The lists show "needed" (own needs), the Protection needs
+  page what an item earns.
 
 ## Tarol-Svelte
 

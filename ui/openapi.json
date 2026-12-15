@@ -38218,6 +38218,20 @@
             }
           },
           {
+            "name": "protection",
+            "in": "query",
+            "description": "Equal to the row\u0027s protection; absent: any",
+            "schema": {
+              "enum": [
+                "Public",
+                "Internal",
+                "Restricted",
+                "HighSecurity"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "description": "The order (default Name); the id breaks ties",
@@ -43537,6 +43551,45 @@
               "enum": [
                 "InUse",
                 "Retired"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "confidentiality",
+            "in": "query",
+            "description": "Equal to the row\u0027s confidentiality; absent: any",
+            "schema": {
+              "enum": [
+                "Normal",
+                "High",
+                "VeryHigh"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "integrity",
+            "in": "query",
+            "description": "Equal to the row\u0027s integrity; absent: any",
+            "schema": {
+              "enum": [
+                "Normal",
+                "High",
+                "VeryHigh"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "description": "Equal to the row\u0027s availability; absent: any",
+            "schema": {
+              "enum": [
+                "Normal",
+                "High",
+                "VeryHigh"
               ],
               "type": "string"
             }
@@ -51382,7 +51435,8 @@
           "importance",
           "protection",
           "state",
-          "spacesNeedsWhere"
+          "spacesNeedsWhere",
+          "spacesProtectionWhere"
         ],
         "type": "object",
         "properties": {
@@ -51408,6 +51462,9 @@
             "$ref": "#/components/schemas/NeedState"
           },
           "spacesNeedsWhere": {
+            "type": "boolean"
+          },
+          "spacesProtectionWhere": {
             "type": "boolean"
           },
           "processName": {
@@ -54179,6 +54236,16 @@
           "needs": {
             "type": "integer",
             "format": "int32"
+          },
+          "protection": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionLevel"
+              }
+            ]
           }
         }
       },
@@ -54286,6 +54353,9 @@
           "availability",
           "state",
           "technicalSystemsNeedsWhere",
+          "technicalSystemsConfidentialityWhere",
+          "technicalSystemsIntegrityWhere",
+          "technicalSystemsAvailabilityWhere",
           "retireTechnicalSystemNotNeededWhere"
         ],
         "type": "object",
@@ -54318,6 +54388,15 @@
             "$ref": "#/components/schemas/SystemNeedState"
           },
           "technicalSystemsNeedsWhere": {
+            "type": "boolean"
+          },
+          "technicalSystemsConfidentialityWhere": {
+            "type": "boolean"
+          },
+          "technicalSystemsIntegrityWhere": {
+            "type": "boolean"
+          },
+          "technicalSystemsAvailabilityWhere": {
             "type": "boolean"
           },
           "retireTechnicalSystemNotNeededWhere": {
@@ -54810,6 +54889,36 @@
           "needs": {
             "type": "integer",
             "format": "int32"
+          },
+          "confidentiality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "integrity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
+          },
+          "availability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProtectionNeed"
+              }
+            ]
           }
         }
       },

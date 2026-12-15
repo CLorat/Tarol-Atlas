@@ -30,7 +30,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁶ | **Subdomains**: a business domain is divided into subdomains, one level deep; the landscape groups them inside their domain's pillar, and a subdomain counts toward its domain (D-25) | done (#104) |
 | 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | done (#105) |
 | 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | done (#106) |
-| 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | in review |
+| 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | done (#107) |
+| 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -288,6 +289,16 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * Seed: 6 operating systems, 11 hosts (two physical in the Hamburg server room, eight virtual machines, an AWS container
   platform, a cloud instance); every application and all data stores but the proof-of-delivery archive run on hosts.
   Screenshots: `hosts.png`, `operating-systems.png` new; `protection-needs.png`, `due.png` and the menu updated.
+
+### Step 7¹⁰, protection in the lists (D-29) [verified]
+
+* Tarol 0.1.0-preview.26 (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages). `npx tarol check .` clean;
+  `dotnet test`: 123 tests, among them `ProtectionRollupTests` (3) on the seeded company in memory plus needs that are lower
+  or dropped. With `[Min]` instead of `[Max]`, and without the `where`, in the generated Spaces and TechnicalSystems rows on
+  purpose, they fail; restored, they pass.
+* `pnpm verify`: 30 unit tests; with the list's level ignored on purpose, for spaces and for systems, the protection tests
+  fail; restored, they pass. `pnpm e2e`: 56 tests; the Protection needs page shows what it showed before.
+* Screenshots: `spaces.png` and `technical-systems.png` show the new columns and filters.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
