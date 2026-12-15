@@ -46,7 +46,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | done (#120) |
 | 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | done (#121) |
 | 9⁴ | **Type needs and hosts on the server**: what a space earns through its type and what a host earns are list rollups; the browser adds only a part covered by its whole (suggestion 55; D-41) | done (#122) |
-| 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | waiting for the release |
+| 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | in review |
 
 ### Step 1, what it gives [verified]
 
