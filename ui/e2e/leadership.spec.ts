@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFigure } from './figures';
 
 // Step 5 on the seeded fictional company: 6 policies (5 in force; the information security policy, approved 2025-11-20 for a
 // year, is due; the supplier security policy is a draft, all approved by top management) and 12 roles (D-24: roles lead
@@ -17,9 +18,8 @@ async function openPolicy(page: Page, title: string): Promise<void> {
 
 test('the overview counts policies and roles and lists what is due and to do', async ({ page }) => {
     await page.goto('/');
-    const figures = page.getByRole('region', { name: 'The organisation in figures' });
-    await expect(figures).toContainText('Policies in force 5');
-    await expect(figures).toContainText('Roles 12');
+    await expectFigure(page, 'Policies in force', 5);
+    await expectFigure(page, 'Roles', 12);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Review Information security policy: approved on 2025-11-20, the review is due');
     await expect(todo).toContainText('Have Supplier security policy approved (Top management)');

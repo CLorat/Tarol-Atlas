@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ManagementRolesRow, PoliciesRow, TarolFindingsRow } from './api';
-import { due, dueCodes, leadership, toDos } from './leadership';
+import type { PoliciesRow, TarolFindingsRow } from './api';
+import { drafts, due, dueCodes, toDos } from './leadership';
 
 const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henrike'): PoliciesRow => ({
     id: title,
@@ -16,13 +16,6 @@ const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henr
     state,
     approverName,
 });
-const role = (name: string, state: ManagementRolesRow['state'] = 'Active'): ManagementRolesRow => ({
-    id: name,
-    name,
-    requirements: [],
-    state,
-});
-
 describe('due', () => {
     it("opens each item's page and keeps the server's order and values", () => {
         const rows: TarolFindingsRow[] = [
@@ -102,22 +95,14 @@ describe('to-dos', () => {
     });
 });
 
-describe('leadership', () => {
-    it('counts policies in force and lists drafts waiting for approval, by title', () => {
-        const l = leadership(
-            [
-                policy('ISP', 'InForce'),
-                policy('Supplier', 'Draft'),
-                policy('Acceptable use', 'Draft'),
-                policy('Old', 'Retired'),
-            ],
-            [],
-        );
-        expect(l.inForce).toBe(1);
-        expect(l.drafts.map((d) => d.title)).toEqual(['Acceptable use', 'Supplier']);
-    });
-
-    it('counts the active roles', () => {
-        expect(leadership([], [role('ISO'), role('DPO'), role('Old', 'Retired')]).roles).toBe(2);
+describe('drafts', () => {
+    it('lists drafts waiting for approval, by title', () => {
+        const d = drafts([
+            policy('ISP', 'InForce'),
+            policy('Supplier', 'Draft'),
+            policy('Acceptable use', 'Draft'),
+            policy('Old', 'Retired'),
+        ]);
+        expect(d.map((x) => x.title)).toEqual(['Acceptable use', 'Supplier']);
     });
 });

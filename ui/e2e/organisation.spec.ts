@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFigure, expectFigureValue } from './figures';
 
 // Steps 1 and 2 (the organisation part) on the seeded fictional company (seed/organisation.json): 5 sites, 9 teams, each led by a management role (no named people, D-24). The tests run in order on one
 // server; what one changes it changes back or leaves out of the others' counts.
@@ -9,12 +10,11 @@ test('the overview shows the organisation, its figures and what is to do', async
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
     await expect(page.getByText('contract warehousing for retail and pharma customers')).toBeVisible();
-    const figures = page.getByRole('region', { name: 'The organisation in figures' });
-    await expect(figures).toContainText('Open sites 5');
-    await expect(figures).toContainText('Teams 9');
-    await expect(figures).not.toContainText('People');
+    await expectFigure(page, 'Open sites by category', 5);
+    await expectFigure(page, 'Teams', 9);
+    await expect(page.getByRole('region', { name: 'The organisation in figures' })).not.toContainText('People');
     // D-20: a site may be used as several categories, so it counts in each
-    await expect(page.getByRole('region', { name: 'Open sites by category' })).toContainText('Office 4');
+    await expectFigureValue(page, 'Open sites by category', 'Office', 4);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toBeVisible();
     await expect(todo).not.toContainText('Name the role that leads');

@@ -1,7 +1,8 @@
 <!--
   @component
-  The start page: the organisation as described, its figures (business areas, value-creating processes, interested parties,
-  requirements the management system addresses, open sites by kind, teams) and a short to-do list: what is due (a policy to
+  The start page: the organisation as described, its figures (the model's OverviewScreen, counted by the backend over every
+  row, D-35: business areas, processes, interested parties, requirements, scopes, policies, roles, objectives, open sites by
+  category, teams) and a short to-do list: what is due (a policy to
   review), drafts to approve, what the server says is to do (D-31: parties without requirements, requirements that apply
   nowhere, parts of retired systems, interfaces to retired components, hosts on retired hosts, teams no role leads), and
   what only the app can tell yet (domains without value-creating processes, areas and sites a scope hasn't decided on,
@@ -9,6 +10,7 @@
   people are taken out (D-24).
 -->
 <script lang="ts">
+    import { Figures } from '@clorat/tarol-components';
     import { getMessages } from '@clorat/tarol-design';
     import { query } from '@clorat/tarol-svelte';
     import type { Page } from '@clorat/tarol-client';
@@ -25,41 +27,30 @@
         type BusinessAreasRow,
         type BusinessDomainsRow,
         type BusinessProcessesRow,
-        type InterestedPartiesRow,
-        type ManagementRolesRow,
-        type ObjectivesRow,
         type PoliciesRow,
         type TarolFindingsRow,
-        type RequirementsRow,
         type ScopesRow,
         type OrganisationDetails,
-        type SiteCategoriesRow,
         type SitesRow,
-        type TeamsRow,
     } from './api';
-    import { partyContext } from './context';
     import { businessToDos } from './landscape';
-    import { due, leadership, toDos } from './leadership';
-    import { overview } from './overview';
+    import { drafts, due, toDos } from './leadership';
     import { protectionNeeds } from './protection';
     import { onRetiredHosts } from './hosts';
     import { undecided } from './scope';
+    import { app } from './tarol/screens';
 
     const t = getMessages();
     const organisation = query<OrganisationDetails>(() => requests.organisationDetails());
+    // the figures: the backend's counts, without rows (D-35)
+    const figures = app.screens.find((s) => s.name === 'OverviewScreen')?.figures ?? [];
+    // the to-dos the app still computes read one page of each list (the server's limit is 200, upstream suggestion 53)
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
-    const siteCategories = query<Page<SiteCategoriesRow>>(() => requests.siteCategories({ limit: 200 }));
-    const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
     const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
     const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
     const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const parties = query<Page<InterestedPartiesRow>>(() => requests.interestedParties({ limit: 200 }));
-    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
-    // one page of each list (the server's limit is 200): enough for an organisation's areas, sites, teams and contacts
     const scopes = query<Page<ScopesRow>>(() => requests.scopes({ limit: 200 }));
     const policies = query<Page<PoliciesRow>>(() => requests.policies({ limit: 200 }));
-    const roles = query<Page<ManagementRolesRow>>(() => requests.managementRoles({ limit: 200 }));
-    const objectives = query<Page<ObjectivesRow>>(() => requests.objectives({ limit: 200 }));
     const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
@@ -71,17 +62,11 @@
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
         sites,
-        siteCategories,
-        teams,
         domains,
         areas,
         processes,
-        parties,
-        requirements,
         scopes,
         policies,
-        roles,
-        objectives,
         dueRows,
         spaces,
         spaceNeeds,
@@ -94,25 +79,12 @@
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const activeAreas = $derived((areas.value?.items ?? []).filter((a) => a.state === 'Active'));
-    const activeProcesses = $derived((processes.value?.items ?? []).filter((p) => p.state === 'Active'));
-    const valueCreating = $derived(activeProcesses.filter((p) => p.kind === 'ValueCreating').length);
     const b = $derived(businessToDos(domains.value?.items ?? [], processes.value?.items ?? []));
-    const c = $derived(partyContext(parties.value?.items ?? [], requirements.value?.items ?? []));
-    const activeScopes = $derived((scopes.value?.items ?? []).filter((x) => x.state === 'Active').length);
     const open = $derived(undecided(scopes.value?.items ?? [], areas.value?.items ?? [], sites.value?.items ?? []));
-    const l = $derived(leadership(policies.value?.items ?? [], roles.value?.items ?? []));
+    const toApprove = $derived(drafts(policies.value?.items ?? []));
     // D-31: what is due and what the server says is to do come from one answer of /api/due, the due first
     const dueNow = $derived(due(dueRows.value?.items ?? []));
     const serverToDos = $derived(toDos(dueRows.value?.items ?? []));
-    const o = $derived(
-        overview(
-            organisation.value ?? null,
-            sites.value?.items ?? [],
-            teams.value?.items ?? [],
-            siteCategories.value?.items ?? [],
-        ),
-    );
     // D-21, D-23: a space or technical system nothing needs has no protection need
     const unneeded = $derived(
         protectionNeeds({
@@ -139,96 +111,28 @@
             b.domainsWithoutValueProcesses.length === 0 &&
             open.length === 0 &&
             dueNow.length === 0 &&
-            l.drafts.length === 0,
+            toApprove.length === 0,
     );
 </script>
 
 <article class="overview">
-    <h1>{o.name ?? t('overview.title')}</h1>
-    {#if o.description}
-        <p class="description">{o.description}</p>
+    <h1>{organisation.value?.name ?? t('overview.title')}</h1>
+    {#if organisation.value?.description}
+        <p class="description">{organisation.value.description}</p>
     {:else if organisation.value === undefined && !organisation.loading}
         <p>{t('overview.undescribed')} <a href="#/organisation">{t('overview.describe')}</a></p>
     {/if}
+
+    <!-- the figures read on their own: each is one count of the backend -->
+    <h2 id="figures">{t('overview.figures')}</h2>
+    <Figures {figures} label={t('overview.figures')} />
+    <p><a href="#/landscape">{t('overview.landscape')}</a></p>
 
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}
         <p aria-busy="true">{t('app.loading')}</p>
     {:else}
-        <section aria-labelledby="figures">
-            <h2 id="figures">{t('overview.figures')}</h2>
-            <dl class="figures">
-                <div>
-                    <dt><a href="#/business-areas">{t('overview.areas')}</a></dt>
-                    <dd>{activeAreas.length}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/processes">{t('overview.valueCreating')}</a></dt>
-                    <dd>{valueCreating}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/interested-parties">{t('overview.parties')}</a></dt>
-                    <dd>{c.parties}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/requirements">{t('overview.addressed')}</a></dt>
-                    <dd>{c.addressed}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/scope-statements">{t('overview.scopes')}</a></dt>
-                    <dd>{activeScopes}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/policies">{t('overview.policies')}</a></dt>
-                    <dd>{l.inForce}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/roles">{t('overview.roles')}</a></dt>
-                    <dd>{l.roles}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/objectives">{t('overview.objectives')}</a></dt>
-                    <dd>{(objectives.value?.items ?? []).filter((x) => x.state === 'Open').length}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/sites">{t('overview.sites')}</a></dt>
-                    <dd>{o.sites}</dd>
-                </div>
-                <div>
-                    <dt><a href="#/teams">{t('overview.teams')}</a></dt>
-                    <dd>{o.teams}</dd>
-                </div>
-            </dl>
-        </section>
-        <section aria-labelledby="areas">
-            <h2 id="areas">{t('overview.processesByKind')}</h2>
-            <p><a href="#/landscape">{t('overview.landscape')}</a></p>
-            <ul class="kinds">
-                {#each ['ValueCreating', 'Management', 'Supporting'] as const as kind (kind)}
-                    <li>
-                        {t(`enum.ProcessKind.${kind}`)}
-                        <span class="count">{activeProcesses.filter((p) => p.kind === kind).length}</span>
-                    </li>
-                {/each}
-            </ul>
-        </section>
-        <section aria-labelledby="sources">
-            <h2 id="sources">{t('overview.requirementsBySource')}</h2>
-            <ul class="kinds">
-                {#each c.bySource as s (s.source)}
-                    <li>{t(`enum.RequirementSource.${s.source}`)} <span class="count">{s.count}</span></li>
-                {/each}
-            </ul>
-        </section>
-        <section aria-labelledby="kinds">
-            <h2 id="kinds">{t('overview.sitesByCategory')}</h2>
-            <ul class="kinds">
-                {#each o.sitesByCategory as c (c.id)}
-                    <li>{c.name} <span class="count">{c.count}</span></li>
-                {/each}
-            </ul>
-        </section>
         <section aria-labelledby="todo">
             <h2 id="todo">{t('overview.todo')}</h2>
             {#if nothingToDo}
@@ -238,7 +142,7 @@
                     {#each dueNow as item (`${item.code}/${item.id}`)}
                         <li><a href={item.href}>{t(item.text, item.values)}</a></li>
                     {/each}
-                    {#each l.drafts as p (p.id)}
+                    {#each toApprove as p (p.id)}
                         <li>
                             <a href="#/policies/{p.id}">
                                 {t('overview.todo.approve', { policy: p.title, approver: p.approver ?? '' })}
@@ -287,37 +191,5 @@
     .description {
         max-width: 48rem;
         color: var(--t-color-fg-muted);
-    }
-    .figures {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--t-space-4);
-        margin: 0;
-    }
-    .figures div {
-        border: 1px solid var(--t-color-border);
-        border-radius: var(--t-radius-2);
-        padding: var(--t-space-3) var(--t-space-4);
-        min-width: 8rem;
-    }
-    .figures dd {
-        margin: 0;
-        font-size: var(--t-text-xl);
-        font-weight: 600;
-    }
-    .kinds {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--t-space-2);
-        list-style: none;
-        padding: 0;
-    }
-    .kinds li {
-        border: 1px solid var(--t-color-border);
-        border-radius: 999px;
-        padding: 0 var(--t-space-3);
-    }
-    .count {
-        font-weight: 600;
     }
 </style>

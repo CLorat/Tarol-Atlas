@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFigure } from './figures';
 
 // Step 3 on the seeded fictional company: 11 interested parties (the Hamburg warehouse's neighbours without requirements yet)
 // and 18 requirements in force (ISO/IEC 27001, ISO 9001, GDP and TAPA among them, D-14, D-17), 16 of them addressed by the
@@ -10,13 +11,12 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 
 test('the overview counts the interested parties and their requirements, and what is to do', async ({ page }) => {
     await page.goto('/');
-    const figures = page.getByRole('region', { name: 'The organisation in figures' });
-    await expect(figures).toContainText('Interested parties 11');
-    await expect(figures).toContainText('Requirements addressed 16');
-    const sources = page.getByRole('region', { name: 'Requirements in force by source' });
-    await expect(sources).toContainText('Law or regulation 6');
-    await expect(sources).toContainText('Contract 5');
-    await expect(sources).toContainText('Standard or guideline 7');
+    await expectFigure(page, 'Interested parties', 11);
+    await expectFigure(page, 'Requirements addressed', 16);
+    await expectFigure(page, 'Laws in force', 6);
+    await expectFigure(page, 'Contracts in force', 5);
+    await expectFigure(page, 'Standards in force', 7);
+    await expectFigure(page, 'Other requirements in force', 0);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Record the requirements of Neighbours of the Hamburg warehouse');
     await expect(todo).toContainText('Say where Report significant incidents within 24 hours applies');
