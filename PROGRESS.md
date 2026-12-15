@@ -40,6 +40,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | in review |
 | 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | in review |
 | 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | in review |
+| 8⁶ | **The history covers every aggregate**: 31 instead of 10, the log rebuilt once (D-37) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -417,6 +418,15 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * `dotnet test`: 138 passed; with the requirement's count and the application finding's condition inverted in the generated
   code on purpose, 3 model tests fail; restored, they pass **[verified]**. `pnpm verify` (the typecheck holds the app's
   sorting of every code) and `pnpm e2e` (59 tests) pass **[verified]**.
+
+### Step 8⁶, the history covers every aggregate (D-37)
+
+* A review found `AddAudit` listing 10 of the 31 aggregates. Deliberate? No: steps 1 … 5 each added theirs (step 2: "the
+  audit history covers the three new aggregates"), none from step 6′ on, and no decision limits it **[verified by reading]**.
+* `AtlasAudit.Aggregates` (host) registers all 31 but the shells Issue and Person, log version 2. `dotnet test`: 139 passed;
+  the new `AuditTests` fails with `Host` left out (31 expected, 30) and passes restored **[verified]**. The running host
+  answers `/api/history?streamType=host` (and `technical_system`) with the seed's events **[verified]**. The rebuild on the
+  test site's PostgreSQL is [unverified] until the deploy.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

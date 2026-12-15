@@ -298,6 +298,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `ui/src/lib/protection.ts` adds these two paths to the lists' values; its tests fail once on purpose when
   a space's type needs inside it are not followed, or the parts are maximised again on top of the list.
 
+### 57. Audit every aggregate of the model
+
+* **Met in:** D-37 (a review found the history covering 10 of 31 aggregates).
+* **What happens:** `AddAudit(a => a.Add<Site>()…)` names each aggregate; search has a generated `AddAtlas()`, the change
+  log has nothing like it, and Tarol-Net's `AuditRegistry` has no "every aggregate of the module". From step 6′ on no new
+  aggregate was added, unnoticed, since nothing failed **[verified by reading]** (`git log -G AddAudit`).
+* **Suggestion:** a generated `a.AddAtlas()` for the audit (every aggregate, an `[NotAudited]`/`notAudited` way out), or
+  `AuditRegistry.AddModule(module)`.
+* **Meanwhile:** `AtlasAudit.Aggregates` lists the 31 by hand; `AuditTests` compares them with the event codec's stream
+  types and fails with one left out **[verified]**.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

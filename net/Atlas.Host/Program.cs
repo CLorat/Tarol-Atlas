@@ -16,8 +16,8 @@ var database = builder.Configuration.GetConnectionString(AtlasStorage.Connection
 var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
     .UseAtlasStore(database)
     .AddProjections(p => p.AddModules())
-    // the history of every item, field by field
-    .AddAudit(a => a.Add<Organisation>().Add<Site>().Add<Team>().Add<BusinessArea>().Add<BusinessProcess>().Add<InterestedParty>().Add<Requirement>().Add<Scope>().Add<Policy>().Add<ManagementRole>())
+    // the history of every item, field by field (AtlasAudit)
+    .AddAudit(AtlasAudit.Aggregates)
     // one search box over the organisation: the model's searchable aggregates (AtlasSearch)
     .AddSearch(s => s.AddAtlas())
     // the history and the search index where the store is
