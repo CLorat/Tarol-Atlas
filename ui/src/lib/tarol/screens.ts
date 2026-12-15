@@ -77,7 +77,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Business"
-    }
+    },
+    icon: "business-domain"
   },
   {
     name: "BusinessAreasScreen",
@@ -160,7 +161,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Business"
-    }
+    },
+    icon: "business-area"
   },
   {
     name: "ProcessesScreen",
@@ -288,7 +290,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Business"
-    }
+    },
+    icon: "process"
   },
   {
     name: "SpacesScreen",
@@ -371,7 +374,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "space"
   },
   {
     name: "TechnicalSystemsScreen",
@@ -454,7 +458,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "technical-system"
   },
   {
     name: "DevicesScreen",
@@ -530,7 +535,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "device"
   },
   {
     name: "ApplicationsScreen",
@@ -613,7 +619,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "application"
   },
   {
     name: "DataStoresScreen",
@@ -696,7 +703,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "data-store"
   },
   {
     name: "HostsScreen",
@@ -779,7 +787,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "host"
   },
   {
     name: "InterfacesScreen",
@@ -855,7 +864,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "interface"
   },
   {
     name: "SystemNeedsScreen",
@@ -925,7 +935,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "system-need"
   },
   {
     name: "NeedsScreen",
@@ -995,7 +1006,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "space-need"
   },
   {
     name: "SpaceTypeNeedsScreen",
@@ -1057,7 +1069,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Assets"
-    }
+    },
+    icon: "space-type-need"
   },
   {
     name: "InterestedPartiesScreen",
@@ -1149,7 +1162,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Context"
-    }
+    },
+    icon: "interested-party"
   },
   {
     name: "RequirementsScreen",
@@ -1243,7 +1257,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Context"
-    }
+    },
+    icon: "requirement"
   },
   {
     name: "RegimesScreen",
@@ -1343,7 +1358,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Context"
-    }
+    },
+    icon: "regime"
   },
   {
     name: "ClausesScreen",
@@ -1405,7 +1421,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Context"
-    }
+    },
+    icon: "clause"
   },
   {
     name: "ScopesScreen",
@@ -1523,7 +1540,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Context"
-    }
+    },
+    icon: "scope"
   },
   {
     name: "PoliciesScreen",
@@ -1613,7 +1631,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Leadership"
-    }
+    },
+    icon: "policy"
   },
   {
     name: "RolesScreen",
@@ -1675,7 +1694,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Leadership"
-    }
+    },
+    icon: "role"
   },
   {
     name: "ObjectivesScreen",
@@ -1751,7 +1771,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Leadership"
-    }
+    },
+    icon: "objective"
   },
   {
     name: "ManagementReviewsScreen",
@@ -1827,7 +1848,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Leadership"
-    }
+    },
+    icon: "management-review"
   },
   {
     name: "CommunicationScreen",
@@ -1896,7 +1918,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Leadership"
-    }
+    },
+    icon: "communication"
   },
   {
     name: "OrganisationScreen",
@@ -1928,7 +1951,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Organisation"
-    }
+    },
+    icon: "organisation"
   },
   {
     name: "SitesScreen",
@@ -2011,7 +2035,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Organisation"
-    }
+    },
+    icon: "site"
   },
   {
     name: "TeamsScreen",
@@ -2080,7 +2105,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Organisation"
-    }
+    },
+    icon: "team"
   },
   {
     name: "SiteCategoriesScreen",
@@ -2149,7 +2175,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Configuration"
-    }
+    },
+    icon: "site-category"
   },
   {
     name: "SpaceTypesScreen",
@@ -2218,7 +2245,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Configuration"
-    }
+    },
+    icon: "space-type"
   },
   {
     name: "SystemTypesScreen",
@@ -2287,7 +2315,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Configuration"
-    }
+    },
+    icon: "system-type"
   },
   {
     name: "OperatingSystemsScreen",
@@ -2356,7 +2385,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Configuration"
-    }
+    },
+    icon: "operating-system"
   },
   {
     name: "DataCategoriesScreen",
@@ -2425,7 +2455,8 @@ export const screens = [
     navigation: {
       hidden: false,
       group: "Configuration"
-    }
+    },
+    icon: "data-category"
   }
 ] as const;
 

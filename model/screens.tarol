@@ -2,13 +2,14 @@ context Atlas
 
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
 // policies (ISO/IEC 27001 clauses 4 and 5); the assets the processes need (D-20); last the catalogues an organisation
-// configures.
+// configures. Each screen names its menu icon, a picture the web app draws (ui/src/lib/NavIcon.svelte).
 navigation order "Business", "Assets", "Context", "Leadership", "Organisation", "Configuration"
 
 screen BusinessDomainsScreen {
   route "/business-domains"
   title en "Business domains" de "Geschäftsdomänen"
   navigation group "Business" en "Business" de "Geschäft"
+  icon "business-domain"
   shows BusinessDomains, BusinessDomainDetails
   tab "active" BusinessDomains where state = Active en "Active" de "Aktiv"
   actions DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
@@ -18,6 +19,7 @@ screen BusinessAreasScreen {
   route "/business-areas"
   title en "Business areas" de "Geschäftsbereiche"
   navigation group "Business"
+  icon "business-area"
   shows BusinessAreas, BusinessAreaDetails
   tab "active" BusinessAreas where state = Active en "Active" de "Aktiv"
   actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
@@ -27,6 +29,7 @@ screen ProcessesScreen {
   route "/processes"
   title en "Processes" de "Prozesse"
   navigation group "Business"
+  icon "process"
   shows BusinessProcesses, BusinessProcessDetails
   // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
   tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
@@ -39,6 +42,7 @@ screen InterestedPartiesScreen {
   route "/interested-parties"
   title en "Interested parties" de "Interessierte Parteien"
   navigation group "Context" en "Context" de "Kontext"
+  icon "interested-party"
   shows InterestedParties, InterestedPartyDetails
   tab "active" InterestedParties where state = Active en "Active" de "Aktiv"
   tab "customers" InterestedParties where kind = Customer and state = Active en "Customers" de "Kunden"
@@ -50,6 +54,7 @@ screen RequirementsScreen {
   route "/requirements"
   title en "Requirements" de "Anforderungen"
   navigation group "Context"
+  icon "requirement"
   shows Requirements, RequirementDetails
   // 4.2 c: the requirements the management system addresses; the others are recorded but handled elsewhere (D-11)
   tab "addressed" Requirements where addressed = true and state = InForce en "Addressed" de "Behandelt"
@@ -65,6 +70,7 @@ screen RegimesScreen {
   route "/regimes"
   title en "Regimes" de "Regelwerke"
   navigation group "Context"
+  icon "regime"
   shows Regimes, RegimeDetails
   tab "followed" Regimes where state = Active en "Followed" de "Befolgt"
   tab "standards" Regimes where kind = Standard and state = Active en "Standards" de "Normen"
@@ -77,6 +83,7 @@ screen ClausesScreen {
   route "/clauses"
   title en "Clauses and controls" de "Kapitel und Maßnahmen"
   navigation group "Context"
+  icon "clause"
   shows Clauses, ClauseDetails
   tab "in-force" Clauses where state = InForce en "In force" de "Gültig"
   actions RecordClause, ChangeClause, WithdrawClause
@@ -86,6 +93,7 @@ screen ScopesScreen {
   route "/scopes"
   title en "Scopes" de "Geltungsbereiche"
   navigation group "Context"
+  icon "scope"
   shows Scopes, ScopeDetails
   tab "active" Scopes where state = Active en "Active" de "Aktiv"
   actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
@@ -95,6 +103,7 @@ screen PoliciesScreen {
   route "/policies"
   title en "Policies" de "Leitlinien"
   navigation group "Leadership" en "Leadership" de "Führung"
+  icon "policy"
   shows Policies, PolicyDetails
   tab "in-force" Policies where state = InForce en "In force" de "In Kraft"
   tab "draft" Policies where state = Draft en "Drafts" de "Entwürfe"
@@ -105,6 +114,7 @@ screen RolesScreen {
   route "/roles"
   title en "Roles" de "Rollen"
   navigation group "Leadership"
+  icon "role"
   shows ManagementRoles, ManagementRoleDetails
   tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
   actions EstablishRole, ChangeRole, RetireRole
@@ -115,6 +125,7 @@ screen ObjectivesScreen {
   route "/objectives"
   title en "Objectives" de "Ziele"
   navigation group "Leadership"
+  icon "objective"
   shows Objectives, ObjectiveDetails
   tab "open" Objectives where state = Open en "Open" de "Offen"
   actions SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
@@ -124,6 +135,7 @@ screen ManagementReviewsScreen {
   route "/management-reviews"
   title en "Management reviews" de "Managementbewertungen"
   navigation group "Leadership"
+  icon "management-review"
   shows ManagementReviews, ManagementReviewDetails
   tab "planned" ManagementReviews where state = Planned en "Planned" de "Geplant"
   tab "held" ManagementReviews where state = Held en "Held" de "Durchgeführt"
@@ -134,6 +146,7 @@ screen CommunicationScreen {
   route "/communication"
   title en "Communication" de "Kommunikation"
   navigation group "Leadership"
+  icon "communication"
   shows Communications, CommunicationDetails
   tab "active" Communications where state = Active en "Active" de "Aktiv"
   actions AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
@@ -143,6 +156,7 @@ screen OrganisationScreen {
   route "/organisation"
   title en "Organisation" de "Organisation"
   navigation group "Organisation" en "Organisation" de "Organisation"
+  icon "organisation"
   shows OrganisationDetails
   actions DescribeOrganisation
 }
@@ -151,6 +165,7 @@ screen SitesScreen {
   route "/sites"
   title en "Sites" de "Standorte"
   navigation group "Organisation"
+  icon "site"
   shows Sites, SiteDetails
   tab "open" Sites where state = Open en "Open" de "In Betrieb"
   actions OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
@@ -160,6 +175,7 @@ screen SpacesScreen {
   route "/spaces"
   title en "Spaces" de "Räume"
   navigation group "Assets" en "Assets" de "Werte"
+  icon "space"
   shows Spaces, SpaceDetails
   tab "active" Spaces where state = Active en "Active" de "Aktiv"
   actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
@@ -169,6 +185,7 @@ screen TechnicalSystemsScreen {
   route "/technical-systems"
   title en "Technical systems" de "Technische Anlagen"
   navigation group "Assets"
+  icon "technical-system"
   shows TechnicalSystems, TechnicalSystemDetails
   tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
   actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
@@ -178,6 +195,7 @@ screen DevicesScreen {
   route "/devices"
   title en "Devices" de "Geräte"
   navigation group "Assets"
+  icon "device"
   shows Devices, DeviceDetails
   tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
   actions AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
@@ -187,6 +205,7 @@ screen ApplicationsScreen {
   route "/applications"
   title en "Applications" de "Anwendungen"
   navigation group "Assets"
+  icon "application"
   shows Applications, ApplicationDetails
   tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
   actions AddApplication, RenameApplication, ChangeApplication, AssignApplicationHosts, ChangeApplicationOwner, RetireApplication
@@ -196,6 +215,7 @@ screen DataStoresScreen {
   route "/data-stores"
   title en "Data stores" de "Datenspeicher"
   navigation group "Assets"
+  icon "data-store"
   shows DataStores, DataStoreDetails
   tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
   actions AddDataStore, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore
@@ -205,6 +225,7 @@ screen HostsScreen {
   route "/hosts"
   title en "Hosts" de "Hosts"
   navigation group "Assets"
+  icon "host"
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
   actions AddHost, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
@@ -213,6 +234,7 @@ screen InterfacesScreen {
   route "/interfaces"
   title en "Interfaces" de "Schnittstellen"
   navigation group "Assets"
+  icon "interface"
   shows Interfaces, InterfaceDetails
   tab "active" Interfaces where state = Active en "Active" de "Aktiv"
   actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
@@ -222,6 +244,7 @@ screen SystemNeedsScreen {
   route "/system-needs"
   title en "System needs" de "Anlagenbedarfe"
   navigation group "Assets"
+  icon "system-need"
   shows SystemNeeds, SystemNeedDetails
   tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
   tab "needed" SystemNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
@@ -232,6 +255,7 @@ screen NeedsScreen {
   route "/needs"
   title en "Space needs" de "Raumbedarfe"
   navigation group "Assets"
+  icon "space-need"
   shows Needs, NeedDetails
   tab "active" Needs where state = Active en "Active" de "Aktiv"
   tab "needed" Needs where importance = Needed and state = Active en "Needed" de "Notwendig"
@@ -242,6 +266,7 @@ screen SpaceTypeNeedsScreen {
   route "/space-type-needs"
   title en "Needs of kinds of space" de "Bedarfe an Raumarten"
   navigation group "Assets"
+  icon "space-type-need"
   shows SpaceTypeNeeds, SpaceTypeNeedDetails
   tab "active" SpaceTypeNeeds where state = Active en "Active" de "Aktiv"
   actions RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
@@ -251,6 +276,7 @@ screen SiteCategoriesScreen {
   route "/site-categories"
   title en "Site categories" de "Standortkategorien"
   navigation group "Configuration" en "Configuration" de "Einstellungen"
+  icon "site-category"
   shows SiteCategories, SiteCategoryDetails
   tab "active" SiteCategories where state = Active en "In use" de "In Verwendung"
   actions DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
@@ -260,6 +286,7 @@ screen SpaceTypesScreen {
   route "/space-types"
   title en "Space types" de "Raumtypen"
   navigation group "Configuration"
+  icon "space-type"
   shows SpaceTypes, SpaceTypeDetails
   tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
@@ -269,6 +296,7 @@ screen SystemTypesScreen {
   route "/system-types"
   title en "System types" de "Anlagentypen"
   navigation group "Configuration"
+  icon "system-type"
   shows SystemTypes, SystemTypeDetails
   tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
@@ -278,6 +306,7 @@ screen OperatingSystemsScreen {
   route "/operating-systems"
   title en "Operating systems" de "Betriebssysteme"
   navigation group "Configuration"
+  icon "operating-system"
   shows OperatingSystems, OperatingSystemDetails
   tab "active" OperatingSystems where state = Active en "In use" de "In Verwendung"
   actions DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
@@ -286,6 +315,7 @@ screen DataCategoriesScreen {
   route "/data-categories"
   title en "Data categories" de "Datenkategorien"
   navigation group "Configuration"
+  icon "data-category"
   shows DataCategories, DataCategoryDetails
   tab "active" DataCategories where state = Active en "In use" de "In Verwendung"
   actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
@@ -295,6 +325,7 @@ screen TeamsScreen {
   route "/teams"
   title en "Teams" de "Teams"
   navigation group "Organisation"
+  icon "team"
   shows Teams, TeamDetails
   tab "active" Teams where state = Active en "Active" de "Aktiv"
   actions FormTeam, RenameTeam, ChangeTeam, DisbandTeam

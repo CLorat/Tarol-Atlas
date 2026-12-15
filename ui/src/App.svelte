@@ -11,6 +11,7 @@
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
     import NavIcon from './lib/NavIcon.svelte';
+    import { isIconName } from './lib/icons';
     import Due from './lib/Due.svelte';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
@@ -70,11 +71,7 @@
         </a>
     </li>
 {/snippet}
-{#snippet policiesIcon()}<NavIcon name="PoliciesScreen" />{/snippet}
-{#snippet rolesIcon()}<NavIcon name="RolesScreen" />{/snippet}
-{#snippet objectivesIcon()}<NavIcon name="ObjectivesScreen" />{/snippet}
-{#snippet reviewsIcon()}<NavIcon name="ManagementReviewsScreen" />{/snippet}
-{#snippet communicationIcon()}<NavIcon name="CommunicationScreen" />{/snippet}
+{#snippet icon(name: string)}{#if isIconName(name)}<NavIcon {name} />{/if}{/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
 {#snippet contextNav()}
@@ -86,32 +83,6 @@
         </a>
     </li>
 {/snippet}
-{#snippet scopesIcon()}<NavIcon name="ScopesScreen" />{/snippet}
-{#snippet domainsIcon()}<NavIcon name="BusinessDomainsScreen" />{/snippet}
-{#snippet areasIcon()}<NavIcon name="BusinessAreasScreen" />{/snippet}
-{#snippet processesIcon()}<NavIcon name="ProcessesScreen" />{/snippet}
-{#snippet partiesIcon()}<NavIcon name="InterestedPartiesScreen" />{/snippet}
-{#snippet requirementsIcon()}<NavIcon name="RequirementsScreen" />{/snippet}
-{#snippet regimesIcon()}<NavIcon name="RegimesScreen" />{/snippet}
-{#snippet clausesIcon()}<NavIcon name="ClausesScreen" />{/snippet}
-{#snippet organisationIcon()}<NavIcon name="OrganisationScreen" />{/snippet}
-{#snippet sitesIcon()}<NavIcon name="SitesScreen" />{/snippet}
-{#snippet teamsIcon()}<NavIcon name="TeamsScreen" />{/snippet}
-{#snippet spacesIcon()}<NavIcon name="SpacesScreen" />{/snippet}
-{#snippet needsIcon()}<NavIcon name="NeedsScreen" />{/snippet}
-{#snippet spaceTypeNeedsIcon()}<NavIcon name="SpaceTypeNeedsScreen" />{/snippet}
-{#snippet systemsIcon()}<NavIcon name="TechnicalSystemsScreen" />{/snippet}
-{#snippet systemNeedsIcon()}<NavIcon name="SystemNeedsScreen" />{/snippet}
-{#snippet systemTypesIcon()}<NavIcon name="SystemTypesScreen" />{/snippet}
-{#snippet categoriesIcon()}<NavIcon name="SiteCategoriesScreen" />{/snippet}
-{#snippet spaceTypesIcon()}<NavIcon name="SpaceTypesScreen" />{/snippet}
-{#snippet devicesIcon()}<NavIcon name="DevicesScreen" />{/snippet}
-{#snippet applicationsIcon()}<NavIcon name="ApplicationsScreen" />{/snippet}
-{#snippet dataStoresIcon()}<NavIcon name="DataStoresScreen" />{/snippet}
-{#snippet interfacesIcon()}<NavIcon name="InterfacesScreen" />{/snippet}
-{#snippet dataCategoriesIcon()}<NavIcon name="DataCategoriesScreen" />{/snippet}
-{#snippet hostsIcon()}<NavIcon name="HostsScreen" />{/snippet}
-{#snippet operatingSystemsIcon()}<NavIcon name="OperatingSystemsScreen" />{/snippet}
 
 <ScreenApp
     {app}
@@ -132,39 +103,7 @@
         '/scopes/:id/statement': statementPage,
     }}
     navGroups={{ Context: contextNav, Assets: assetsNav }}
-    icons={{
-        BusinessDomainsScreen: domainsIcon,
-        BusinessAreasScreen: areasIcon,
-        ProcessesScreen: processesIcon,
-        InterestedPartiesScreen: partiesIcon,
-        RequirementsScreen: requirementsIcon,
-        RegimesScreen: regimesIcon,
-        ClausesScreen: clausesIcon,
-        ScopesScreen: scopesIcon,
-        PoliciesScreen: policiesIcon,
-        RolesScreen: rolesIcon,
-        ObjectivesScreen: objectivesIcon,
-        ManagementReviewsScreen: reviewsIcon,
-        CommunicationScreen: communicationIcon,
-        SpacesScreen: spacesIcon,
-        NeedsScreen: needsIcon,
-        SpaceTypeNeedsScreen: spaceTypeNeedsIcon,
-        TechnicalSystemsScreen: systemsIcon,
-        SystemNeedsScreen: systemNeedsIcon,
-        SystemTypesScreen: systemTypesIcon,
-        SiteCategoriesScreen: categoriesIcon,
-        SpaceTypesScreen: spaceTypesIcon,
-        DevicesScreen: devicesIcon,
-        ApplicationsScreen: applicationsIcon,
-        DataStoresScreen: dataStoresIcon,
-        InterfacesScreen: interfacesIcon,
-        DataCategoriesScreen: dataCategoriesIcon,
-        HostsScreen: hostsIcon,
-        OperatingSystemsScreen: operatingSystemsIcon,
-        OrganisationScreen: organisationIcon,
-        SitesScreen: sitesIcon,
-        TeamsScreen: teamsIcon,
-    }}
+    {icon}
 >
     {#snippet nav()}
         <li>
