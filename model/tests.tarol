@@ -834,12 +834,12 @@ test AnActiveInterfaceFromARetiredApplicationIsAToDo {
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
   given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
   given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
-  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+  then no finding interface-from-retired-application on link at 2026-12-15T11:00
   given RetireApplication on core by ada
-  then finding interface-from-retired-app on link at 2026-12-15T11:00
-  then no finding interface-to-retired-store on link at 2026-12-15T11:00
+  then finding interface-from-retired-application on link at 2026-12-15T11:00
+  then no finding interface-to-retired-data-store on link at 2026-12-15T11:00
   given RetireInterface on link by ada
-  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+  then no finding interface-from-retired-application on link at 2026-12-15T11:00
 }
 
 test AnActiveInterfaceToARetiredDataStoreIsAToDo {
@@ -851,8 +851,8 @@ test AnActiveInterfaceToARetiredDataStoreIsAToDo {
   given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
   given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
   given RetireDataStore on db by ada
-  then finding interface-to-retired-store on link at 2026-12-15T11:00
-  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+  then finding interface-to-retired-data-store on link at 2026-12-15T11:00
+  then no finding interface-from-retired-application on link at 2026-12-15T11:00
 }
 
 test AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo {
@@ -879,10 +879,10 @@ test AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos {
   given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
   given AddInterface { name <- "TMS database to its reports"  fromDataStore <- db  toApplication <- reports  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reports read orders and tours."  data <- [orders]  owner <- transport } by ada -> feed
   given RetireDataStore on db by ada
-  then finding interface-from-retired-store on feed at 2026-12-15T11:00
-  then no finding interface-to-retired-app on feed at 2026-12-15T11:00
+  then finding interface-from-retired-data-store on feed at 2026-12-15T11:00
+  then no finding interface-to-retired-application on feed at 2026-12-15T11:00
   given RetireApplication on reports by ada
-  then finding interface-to-retired-app on feed at 2026-12-15T11:00
+  then finding interface-to-retired-application on feed at 2026-12-15T11:00
 }
 
 // D-34: a space's protection level in the Spaces list covers the active needs on the active spaces inside it, to any depth

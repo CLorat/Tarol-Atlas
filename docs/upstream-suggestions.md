@@ -233,7 +233,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   list … row`) fail without `Within` or without `WithinWhere` in the generated rows **[verified]**. The second reference (a
   space's type needs at the process's sites) and the hosts are open as 55.
 
-### 51. `tarol check` passes a finding code too long for its projection
+### 51. `tarol check` passes a finding code too long for its projection (done, Tarol 0.1.0-preview.27)
 
 * **Met in:** D-31 (the interface to-dos).
 * **What happens:** `finding interface-from-retired-application …` passes `tarol check` and `tarol generate`, then the build
@@ -242,8 +242,11 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** `tarol check` refuses a code longer than 32 characters (or the projection name is shortened), and the
   skill's `findings.md` names the limit.
 * **Meanwhile:** short codes (`interface-from-retired-app`, `…-store`).
+* **Done (D-36):** Tarol-Language N-39 hashes a projection name over 40 characters. The codes are
+  `interface-{from,to}-retired-application` and `…-data-store` (projection `interface-from-retired-applicat-73947fb8`); their
+  model tests fail with the generated condition inverted **[verified]**.
 
-### 52. `count(list) == 0` in a finding generates C# that doesn't build
+### 52. `count(list) == 0` in a finding generates C# that doesn't build (done, Tarol 0.1.0-preview.27)
 
 * **Met in:** D-31 (`requirement-applies-nowhere`).
 * **What happens:** `count(r.areas) == 0` passes `check` and `generate`; the finding's row keeps the list as `Guid[]` and
@@ -251,6 +254,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** generate `Length` for an array (or keep the column as a list), and build a finding with a list count in
   Tarol-Language's own verification.
 * **Meanwhile:** `not any(r.areas)`, which generates `!Areas.Any()` and builds **[verified]**.
+* **Done (D-36):** `count(r.areas) == 0` generates `Areas.Length == 0` and builds; `requirement-applies-nowhere` says it so
+  (version 2); its model test fails with one count inverted in the generated code **[verified]**.
 
 ### 53. The overview's to-dos a finding can't say yet
 

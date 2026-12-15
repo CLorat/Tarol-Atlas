@@ -39,6 +39,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | in review |
 | 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | in review |
 | 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | in review |
+| 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -407,6 +408,15 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   changed in the generated `screens.ts` on purpose, two tests fail (3 instead of 6, `#/processes` without the tab); restored,
   they pass **[verified]**.
 * Screenshots: `overview.png`, `overview-todo.png`.
+
+### Step 8⁵, the workarounds for suggestions 51 and 52 undone (D-36)
+
+* The model: `interface-{from,to}-retired-{application,data-store}` (were `…-app`, `…-store`); `requirement-applies-nowhere`
+  version 2 with `count(…) == 0`. `npx tarol check .` clean; the generated code has the hashed projection name and
+  `Length` **[verified]**.
+* `dotnet test`: 138 passed; with the requirement's count and the application finding's condition inverted in the generated
+  code on purpose, 3 model tests fail; restored, they pass **[verified]**. `pnpm verify` (the typecheck holds the app's
+  sorting of every code) and `pnpm e2e` (59 tests) pass **[verified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

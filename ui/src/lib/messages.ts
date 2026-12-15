@@ -119,9 +119,9 @@ export const appEn: Readonly<Record<string, string>> = {
         'Retire {name}, or add it anew on its own: {whole}, which it is part of, is no longer used',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
     'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
-    'todo.interface-from-retired-app': 'Retire {name}: it still connects {component}, which is no longer used',
-    'todo.interface-from-retired-store': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-from-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-from-retired-data-store': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-to-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
-    'todo.interface-to-retired-app': 'Retire {name}: it still connects {component}, which is no longer used',
-    'todo.interface-to-retired-store': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-to-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-to-retired-data-store': 'Retire {name}: it still connects {component}, which is no longer used',
 };

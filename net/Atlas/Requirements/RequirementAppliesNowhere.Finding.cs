@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>The row of the finding requirement-applies-nowhere: what its condition, severity and values read (FD-1).</summary>
-[Projection("requirement-applies-nowhere-finding", Version = 1)]
+[Projection("requirement-applies-nowhere-finding", Version = 2)]
 public sealed partial record RequirementAppliesNowhereFindingRow(Guid Id, RequirementState State, bool Addressed, Guid[] Areas, Guid[] Sites, Guid[] Spaces, Guid[] SpaceTypes, Guid[] Systems, Guid[] SystemTypes, string Title)
 {
     public static RequirementAppliesNowhereFindingRow Empty(RecordedEvent r) => new(r.StreamId, RequirementState.InForce, default, [], [], [], [], [], [], "");
@@ -10,14 +10,14 @@ public sealed partial record RequirementAppliesNowhereFindingRow(Guid Id, Requir
     public RequirementAppliesNowhereFindingRow When(Requirement.Changed e) => this with { Addressed = e.Addressed, Areas = [.. e.Areas.Select(static v => v.Value)], Sites = [.. e.Sites.Select(static v => v.Value)], Spaces = [.. e.Spaces.Select(static v => v.Value)], SpaceTypes = [.. e.SpaceTypes.Select(static v => v.Value)], Systems = [.. e.Systems.Select(static v => v.Value)], SystemTypes = [.. e.SystemTypes.Select(static v => v.Value)], Title = e.Title.Value };
     public RequirementAppliesNowhereFindingRow When(Requirement.Withdrawn e) => this with { State = RequirementState.Withdrawn };
 
-    /// <summary>The finding's condition without the clock: (((((((r.state == Requirement.InForce) and r.addressed) and not any(r.areas)) and not any(r.sites)) and not any(r.spaces)) and not any(r.spaceTypes)) and not any(r.systems)) and not any(r.systemTypes).</summary>
-    public bool Holds => State == RequirementState.InForce && Addressed && !Areas.Any() && !Sites.Any() && !Spaces.Any() && !SpaceTypes.Any() && !Systems.Any() && !SystemTypes.Any();
+    /// <summary>The finding's condition without the clock: (((((((r.state == Requirement.InForce) and r.addressed) and (count(r.areas) == 0)) and (count(r.sites) == 0)) and (count(r.spaces) == 0)) and (count(r.spaceTypes) == 0)) and (count(r.systems) == 0)) and (count(r.systemTypes) == 0).</summary>
+    public bool Holds => State == RequirementState.InForce && Addressed && Areas.Length == 0 && Sites.Length == 0 && Spaces.Length == 0 && SpaceTypes.Length == 0 && Systems.Length == 0 && SystemTypes.Length == 0;
 }
 
 /// <summary>A requirement in force that the management system addresses but that names no business area, site, space, space type, technical system or system type (D-22): no scope can take it in until it says where it applies. A to-do (D-31).</summary>
 public static class RequirementAppliesNowhereFinding
 {
-    /// <summary>The rule (FD-1): (((((((r.state == Requirement.InForce) and r.addressed) and not any(r.areas)) and not any(r.sites)) and not any(r.spaces)) and not any(r.spaceTypes)) and not any(r.systems)) and not any(r.systemTypes).</summary>
+    /// <summary>The rule (FD-1): (((((((r.state == Requirement.InForce) and r.addressed) and (count(r.areas) == 0)) and (count(r.sites) == 0)) and (count(r.spaces) == 0)) and (count(r.spaceTypes) == 0)) and (count(r.systems) == 0)) and (count(r.systemTypes) == 0).</summary>
     public static FindingRule Rule { get; } = new FindingRule<RequirementAppliesNowhereFindingRow, Requirement>("requirement-applies-nowhere",
         static (_, q) => q with { Filters = [new("holds", true)] },
         static r => r.Id,

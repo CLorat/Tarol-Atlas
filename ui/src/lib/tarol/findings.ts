@@ -13,25 +13,25 @@ export const findings = {
       "component"
     ]
   },
-  "interface-from-retired-app": {
+  "interface-from-retired-application": {
     context: "Atlas",
     aggregate: "Interface",
     severities: [
       "info"
     ],
-    message: "finding.interface-from-retired-app",
+    message: "finding.interface-from-retired-application",
     values: [
       "name",
       "component"
     ]
   },
-  "interface-from-retired-store": {
+  "interface-from-retired-data-store": {
     context: "Atlas",
     aggregate: "Interface",
     severities: [
       "info"
     ],
-    message: "finding.interface-from-retired-store",
+    message: "finding.interface-from-retired-data-store",
     values: [
       "name",
       "component"
@@ -49,25 +49,25 @@ export const findings = {
       "component"
     ]
   },
-  "interface-to-retired-app": {
+  "interface-to-retired-application": {
     context: "Atlas",
     aggregate: "Interface",
     severities: [
       "info"
     ],
-    message: "finding.interface-to-retired-app",
+    message: "finding.interface-to-retired-application",
     values: [
       "name",
       "component"
     ]
   },
-  "interface-to-retired-store": {
+  "interface-to-retired-data-store": {
     context: "Atlas",
     aggregate: "Interface",
     severities: [
       "info"
     ],
-    message: "finding.interface-to-retired-store",
+    message: "finding.interface-to-retired-data-store",
     values: [
       "name",
       "component"

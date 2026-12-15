@@ -19,7 +19,7 @@ public sealed partial record InterfaceFromRetiredDeviceFindingRow(Guid Id, Inter
     public string FromDeviceName { get; init; } = "";
 }
 
-/// <summary>An active interface whose end is no longer used (D-27): retiring a component can't ask the interfaces, which name it in six columns (Tarol-Language 40). One finding per end, since a finding's names can't choose between them; the codes are short, since a projection name has at most 40 characters (upstream suggestion 51). To-dos (D-31).</summary>
+/// <summary>An active interface whose end is no longer used (D-27): retiring a component can't ask the interfaces, which name it in six columns (Tarol-Language 40). One finding per end, since a finding's names can't choose between them; a code longer than 32 characters builds since Tarol 0.1.0-preview.27 (upstream suggestion 51). To-dos (D-31).</summary>
 public static class InterfaceFromRetiredDeviceFinding
 {
     /// <summary>The rule (FD-1): ((i.state == Interface.Active) and (i.fromDevice != null)) and (i.fromDevice.state == Device.Retired).</summary>
