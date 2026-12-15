@@ -8,7 +8,7 @@ using Tarol.Search;
 using Tarol.Security;
 
 // Atlas's host (hand-written). With ConnectionStrings:Atlas the data is kept in PostgreSQL, else in memory (AtlasStorage, D-15);
-// the seed (seed/organisation.json) is loaded when Atlas:Seed names a file and the store is still empty. Development signs every request in as Atlas:Dev and Staging
+// the seed (seed/organisation.json, through the generated AtlasSeed) is loaded when Atlas:Seed names a file and the store is still empty. Development signs every request in as Atlas:Dev and Staging
 // as the fixed test user Atlas:TestUser (no identity provider yet, AtlasSignIn); other environments have no sign-in configured
 // and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -66,7 +66,7 @@ if (app.Configuration["Atlas:Seed"] is { Length: > 0 } seed)
 {
     // before the host listens, so /api/me answering means the data is in; into an empty store only, so a restart or a new
     // image keeps what was entered
-    if (!await AtlasSeed.RunIfEmpty(app.Services, seed, AtlasSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping))
+    if (!await AtlasStorage.SeedIfEmpty(app.Services, seed, AtlasSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping))
         app.Logger.LogInformation("The store holds data; the seed {Seed} is not loaded", seed);
 }
 

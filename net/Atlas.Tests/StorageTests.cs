@@ -30,16 +30,14 @@ public sealed class StorageTests : IAsyncLifetime
     public async Task The_seed_fills_an_empty_store_once()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
+        // a new database: the seed runs before the schema exists, as in the host before it starts
         await using (var first = Services(database.GetConnectionString()))
-        {
-            Assert.True(await AtlasStorage.IsEmpty(first, cancellationToken));
-            Assert.True(await AtlasSeed.RunIfEmpty(first, Seed, Tenant, cancellationToken));
-        }
+            Assert.True(await AtlasStorage.SeedIfEmpty(first, Seed, Tenant, cancellationToken));
 
         // a restart: new services on the same database
         await using var second = Services(database.GetConnectionString());
         Assert.False(await AtlasStorage.IsEmpty(second, cancellationToken));
-        Assert.False(await AtlasSeed.RunIfEmpty(second, Seed, Tenant, cancellationToken));
+        Assert.False(await AtlasStorage.SeedIfEmpty(second, Seed, Tenant, cancellationToken));
     }
 
     [Fact]
@@ -47,7 +45,7 @@ public sealed class StorageTests : IAsyncLifetime
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using (var first = Services(null))
-            Assert.True(await AtlasSeed.RunIfEmpty(first, Seed, Tenant, cancellationToken));
+            Assert.True(await AtlasStorage.SeedIfEmpty(first, Seed, Tenant, cancellationToken));
         await using var second = Services(null);
         Assert.True(await AtlasStorage.IsEmpty(second, cancellationToken));
     }

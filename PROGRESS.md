@@ -36,6 +36,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | done (#110) |
 | 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | in review |
 | 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | in review |
+| 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -356,6 +357,24 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   renamed to `server` in the generated `screens.ts` (`[ 'HostsScreen' ]`), and passes restored **[verified]**.
 * `pnpm e2e`: 58 tests and 39 screenshots pass; every screenshot showing the menu is byte-identical to before (only the
   tie-order pages of step 8 differ, not kept) **[verified]**.
+
+### Step 8², the generated seed (D-33)
+
+* The model: `seed` in the context block; `generate` writes `net/Atlas/Atlas.Seed.cs` and `Atlas.seed.schema.json`. `npx tarol
+  check .` clean **[verified]**.
+* `seed/organisation.json` converted from sections to 398 steps (a one-off script, not kept), each section's first step with a
+  `$comment`; valid against the generated schema **[verified]**. `net/Atlas.Host/AtlasSeed.cs` removed; the host and the
+  tests call the generated `AtlasSeed` through `AtlasStorage.SeedIfEmpty` (upstream suggestion 54).
+* The same data: the old loader with the old file and the generated loader with the new one, each into an in-memory store,
+  write the same 399 events (stream, version, type and version, actor `System:Seed`, payload; ids renumbered by first
+  appearance); with one mail address changed in the new file, the comparison fails **[verified]** (a scratch test, not kept).
+* `dotnet test`: 134 passed, the 2 `StorageTests` on PostgreSQL among them **[verified]**. With the emptiness check in
+  `SeedIfEmpty` broken on purpose, "the seed fills an empty store once" fails (`seed step 2 (FormTeam Management): …
+  Team.NameTaken`); restored, it passes. With the generated `RunIfEmpty` in its place on a new database it fails with
+  `42P01: relation "tarol.events" does not exist` **[verified]**.
+* `pnpm api:generate` unchanged; `pnpm e2e`: 58 tests and 39 screenshots pass on the host seeded by the generated loader;
+  no screenshot changes beyond the tie order of step 8 **[verified]**. The container image job (it greps the log for "The
+  store holds data; the seed … is not loaded") runs in CI **[unverified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
