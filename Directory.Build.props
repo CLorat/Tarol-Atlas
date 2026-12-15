@@ -22,7 +22,7 @@
     <NuGetAuditMode>all</NuGetAuditMode>
 
     <!-- The Tarol-Net release Atlas builds on; @clorat/tarol (package.json) and the @clorat UI packages have the same version. -->
-    <TarolVersion>0.1.0-preview.27</TarolVersion>
+    <TarolVersion>0.1.0-preview.28</TarolVersion>
     <Product>Tarol Atlas</Product>
   </PropertyGroup>
 
