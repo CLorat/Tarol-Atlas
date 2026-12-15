@@ -340,16 +340,11 @@ screen OverviewScreen {
   navigation hidden
   figures {
     count BusinessAreas where state = Active as areas en "Business areas" de "Geschäftsbereiche"
-    count BusinessProcesses where kind = ValueCreating and state = Active as valueCreating en "Value-creating processes" de "Wertschöpfende Prozesse"
-    // one figure per kind and per source, not `by kind`: Figures names an enum's values by their members (upstream suggestion 56)
-    count BusinessProcesses where kind = Management and state = Active as management en "Management processes" de "Managementprozesse"
-    count BusinessProcesses where kind = Supporting and state = Active as supporting en "Supporting processes" de "Unterstützende Prozesse"
+    // per kind and per source by the enum's texts (Tarol 0.1.0-preview.28, upstream suggestion 56; D-40)
+    count BusinessProcesses where state = Active by kind as processes en "Active processes by kind" de "Aktive Prozesse nach Art"
     count InterestedParties where state = Active as parties en "Interested parties" de "Interessierte Parteien"
     count Requirements where addressed = true and state = InForce as addressed en "Requirements addressed" de "Behandelte Anforderungen"
-    count Requirements where source = Standard and state = InForce as standards en "Standards in force" de "Gültige Normen"
-    count Requirements where source = Law and state = InForce as laws en "Laws in force" de "Gültige Gesetze"
-    count Requirements where source = Contract and state = InForce as contracts en "Contracts in force" de "Gültige Verträge"
-    count Requirements where source = Other and state = InForce as otherRequirements en "Other requirements in force" de "Sonstige gültige Anforderungen"
+    count Requirements where state = InForce by source as requirements en "Requirements in force by source" de "Gültige Anforderungen nach Quelle"
     count Scopes where state = Active as scopes en "Scopes" de "Geltungsbereiche"
     count Policies where state = InForce as policies en "Policies in force" de "Gültige Leitlinien"
     count ManagementRoles where state = Active as roles en "Roles" de "Rollen"
