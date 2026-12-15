@@ -161,12 +161,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   a second guard `not any(TechnicalSystems where parent == this and state != Retired)` is refused: "its guards ask 2 reverse
   questions …; a command asks one before it decides" **[verified]**. The skill lists it in `cannot-say.md` as not filed.
 * **Suggestion:** allow a guard per list (each a count of one list), or one guard over two lists.
-* **Meanwhile:** the needs keep the guard; a part in use of a retired system is a to-do on the overview.
+* **Meanwhile:** the needs keep the guard; a part in use of a retired system is a to-do on the overview (since D-31 the
+  finding `part-of-retired-system`, computed by the server).
 * **Met again in:** D-27. Retiring a device, an application or a data store should be refused while an active interface
   connects it, but an interface refers to a component from either side, and a reverse question must name one column:
   `any(Interfaces where (fromDevice == this or toDevice == this) and …)` is refused with "name the one column of Interfaces
   that refers to this" **[verified]**. Two guards, one per side, would ask two reverse questions, which is refused as above **[verified by reading]**.
-* **Meanwhile (D-27):** an active interface that connects a retired component is a to-do on the overview.
+* **Meanwhile (D-27):** an active interface that connects a retired component is a to-do on the overview (since D-31 six
+  findings `interface-{from,to}-retired-{device,app,store}`, one per end; an application or data store on a retired host is
+  still computed by the app, 53).
 
 ### 41. A reference names one aggregate
 
@@ -189,7 +192,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** allow the fields where the guard first tests the input against `null` (`x == null or X.field …`), as a
   finding already does for an optional reference.
 * **Meanwhile:** the host underneath and the operating system must exist but may be retired; a host in use on a retired host
-  is a to-do on the overview.
+  is a to-do on the overview (since D-31 the finding `host-on-retired-host`).
 
 ### 43. A guard can't name the aggregate itself
 
@@ -225,6 +228,40 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   tests fail once on purpose when the list's value is ignored. The lists show "needed" (own needs), the Protection needs
   page what an item earns.
 
+### 51. `tarol check` passes a finding code too long for its projection
+
+* **Met in:** D-31 (the interface to-dos).
+* **What happens:** `finding interface-from-retired-application …` passes `tarol check` and `tarol generate`, then the build
+  fails: "the name 'interface-from-retired-application-finding' must be lowercase letters, digits and hyphens, at most 40"
+  (TQRY001) **[verified]**. The finding's row is a projection named `<code>-finding`, so a code may have at most 32 characters.
+* **Suggestion:** `tarol check` refuses a code longer than 32 characters (or the projection name is shortened), and the
+  skill's `findings.md` names the limit.
+* **Meanwhile:** short codes (`interface-from-retired-app`, `…-store`).
+
+### 52. `count(list) == 0` in a finding generates C# that doesn't build
+
+* **Met in:** D-31 (`requirement-applies-nowhere`).
+* **What happens:** `count(r.areas) == 0` passes `check` and `generate`; the finding's row keeps the list as `Guid[]` and
+  `Holds` reads `Areas.Count == 0`, which fails with CS0019 ("'method group' and 'int'") **[verified]**.
+* **Suggestion:** generate `Length` for an array (or keep the column as a list), and build a finding with a list count in
+  Tarol-Language's own verification.
+* **Meanwhile:** `not any(r.areas)`, which generates `!Areas.Any()` and builds **[verified]**.
+
+### 53. The overview's to-dos a finding can't say yet
+
+* **Met in:** D-31 (the to-dos moved into the model).
+* **What happens:** three to-dos stay in the browser, computed over one page of at most 200 rows (47) and tested only by unit
+  tests **[verified by reading]**:
+  * a business domain without an active value-creating process: processes name their domains in a list, so the question is
+    a reverse question by a list of references (`not any(BusinessProcesses where domains has d …)`), N-23 in the skill's
+    `cannot-say.md`; a subdomain's processes count toward its domain besides (D-25);
+  * an area or site a scope has neither taken in nor left out: a finding about a pair (scope and area), over every active
+    area, not about one aggregate;
+  * an application or data store in use on a retired host: they name their hosts in a list (N-23 again).
+* **Suggestion:** a reverse question through a list column (`any(L where domains contains d …)`), and findings about the
+  elements of a list against another list (or a `for each` in a finding).
+* **Meanwhile:** `landscape.ts` (`businessToDos`), `scope.ts` (`undecided`) and `hosts.ts` (`onRetiredHosts`) in the app.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
@@ -242,7 +279,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **What happens:** a list answers at most 200 rows (`limit` 1 … 200); the overview reads one page of sites, teams and people
   to count them by state and kind.
 * **Suggestion:** a list's facet counts (`?facets=state,kind` → counts per value), so a start page needs no rows.
-* **Meanwhile:** one page of 200 rows each; enough for an organisation's sites, teams and contacts.
+* **Meanwhile:** one page of 200 rows each; enough for an organisation's sites, teams and contacts. Since D-31 the to-dos the
+  model can say are findings the server computes over every row; the figures and the to-dos of 53 still read one page.
 
 ### 48. A link to a list's tab
 
