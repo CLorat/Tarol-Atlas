@@ -1513,6 +1513,7 @@ export interface RequirementsRow {
   systemTypes: string[];
   state: RequirementState;
   interestedPartiesRequirementsWhere: boolean;
+  partyWithoutRequirementsFindingRequirementsCountWhere: boolean;
   retireInterestedPartyNoActiveRequirementsWhere: boolean;
   partyName?: string;
   partyKind?: PartyKind;
@@ -3563,11 +3564,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("host-out-of-support" | "host-support-ending" | "management-review-due" | "objective-due" | "policy-review-due")[] | undefined;
+  readonly code?: readonly ("host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-app" | "interface-from-retired-device" | "interface-from-retired-store" | "interface-to-retired-app" | "interface-to-retired-device" | "interface-to-retired-store" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Host" | "ManagementReview" | "Objective" | "Policy")[] | undefined;
+  readonly aggregate?: readonly ("Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "Team" | "TechnicalSystem")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -3581,11 +3582,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "host-out-of-support" | "host-support-ending" | "management-review-due" | "objective-due" | "policy-review-due";
+  code: "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-app" | "interface-from-retired-device" | "interface-from-retired-store" | "interface-to-retired-app" | "interface-to-retired-device" | "interface-to-retired-store" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Host" | "ManagementReview" | "Objective" | "Policy";
+  aggregate: "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "Team" | "TechnicalSystem";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -9077,6 +9078,9 @@ export const shapes = {
         interestedPartiesRequirementsWhere: {
           type: "boolean",
         },
+        partyWithoutRequirementsFindingRequirementsCountWhere: {
+          type: "boolean",
+        },
         retireInterestedPartyNoActiveRequirementsWhere: {
           type: "boolean",
         },
@@ -10118,7 +10122,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["host-out-of-support", "host-support-ending", "management-review-due", "objective-due", "policy-review-due"],
+          values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-app", "interface-from-retired-device", "interface-from-retired-store", "interface-to-retired-app", "interface-to-retired-device", "interface-to-retired-store", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
         },
         severity: {
           type: "enum",
@@ -10126,7 +10130,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Host", "ManagementReview", "Objective", "Policy"],
+          values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "Team", "TechnicalSystem"],
         },
         id: {
           type: "uuid",
@@ -10140,7 +10144,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["host-out-of-support", "host-support-ending", "management-review-due", "objective-due", "policy-review-due"],
+            values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-app", "interface-from-retired-device", "interface-from-retired-store", "interface-to-retired-app", "interface-to-retired-device", "interface-to-retired-store", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
           },
           optional: true,
         },
@@ -10156,7 +10160,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Host", "ManagementReview", "Objective", "Policy"],
+            values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "Team", "TechnicalSystem"],
           },
           optional: true,
         },

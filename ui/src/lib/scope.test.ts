@@ -87,6 +87,7 @@ const requirement = (
     state,
     interestedPartiesRequirementsWhere: state === 'InForce',
     retireInterestedPartyNoActiveRequirementsWhere: state === 'InForce',
+    partyWithoutRequirementsFindingRequirementsCountWhere: state === 'InForce',
     partyName: 'Party',
 });
 const scope = (over: Partial<ScopeDetails> = {}): ScopeDetails => ({

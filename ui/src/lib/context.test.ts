@@ -39,6 +39,7 @@ const requirement = (
     state,
     interestedPartiesRequirementsWhere: state === 'InForce',
     retireInterestedPartyNoActiveRequirementsWhere: state === 'InForce',
+    partyWithoutRequirementsFindingRequirementsCountWhere: state === 'InForce',
 });
 
 describe('party context', () => {
@@ -58,31 +59,5 @@ describe('party context', () => {
             { source: 'Law', count: 2 },
             { source: 'Contract', count: 1 },
         ]);
-    });
-
-    it('lists active parties without a requirement in force, by name', () => {
-        const c = partyContext(
-            [party('Pharma', 2), party('Neighbours', 0), party('Insurer', 0), party('Old', 0, 'Retired')],
-            [],
-        );
-        expect(c.partiesWithoutRequirements.map((p) => p.name)).toEqual(['Insurer', 'Neighbours']);
-    });
-
-    it('lists addressed requirements in force that name no area, site, space, technical system or type of either', () => {
-        const c = partyContext(
-            [],
-            [
-                requirement('NIS2', 'Law', true, {}),
-                requirement('Arbeitsschutz', 'Law', false, {}),
-                requirement('At a site', 'Contract', true, { sites: ['HAM'] }),
-                requirement('In an area', 'Contract', true, { areas: ['IT'] }),
-                requirement('In a space', 'Law', true, { spaces: ['Server room'] }),
-                requirement('Of a space type', 'Law', true, { spaceTypes: ['Cold room'] }),
-                requirement('Of a system', 'Law', true, { systems: ['ERP'] }),
-                requirement('Of a system type', 'Law', true, { systemTypes: ['Refrigeration'] }),
-                requirement('Withdrawn', 'Law', true, {}, 'Withdrawn'),
-            ],
-        );
-        expect(c.requirementsWithoutPlace.map((r) => r.title)).toEqual(['NIS2']);
     });
 });

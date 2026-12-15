@@ -12,7 +12,7 @@ import type {
     SystemNeedsRow,
     TechnicalSystemsRow,
 } from './api';
-import { partsOfRetiredSystems, protectionNeeds, type ProtectionInput } from './protection';
+import { protectionNeeds, type ProtectionInput } from './protection';
 
 const space = (
     name: string,
@@ -374,19 +374,5 @@ describe('protection needs', () => {
             availability: 'VeryHigh',
             runs: [{ name: 'Driver app backend', system: 'Driver app' }],
         });
-    });
-});
-
-describe('parts of retired systems', () => {
-    it('lists the parts in use whose whole is no longer used (D-26)', () => {
-        expect(
-            partsOfRetiredSystems([
-                system('Old refrigeration', null, 'Retired'),
-                system('Compressor set 1', 'Old refrigeration'),
-                system('Old valve', 'Old refrigeration', 'Retired'),
-                system('TMS'),
-                system('Driver app', 'TMS'),
-            ]),
-        ).toEqual([{ id: 'Compressor set 1', name: 'Compressor set 1', whole: 'Old refrigeration' }]);
     });
 });

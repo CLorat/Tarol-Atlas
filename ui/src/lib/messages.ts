@@ -42,18 +42,12 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.sitesByCategory': 'Open sites by category',
     'overview.todo': 'To do',
     'overview.todo.none':
-        'Nothing to do: every business domain has value-creating processes, every party has requirements and each of them a place, every scope has decided on every area and site, every policy is approved and none is due, every space and technical system is needed by a process, every part’s system is in use, every interface connects components in use, everything runs on hosts in use, every team is led by a role.',
+        'Nothing to do: nothing is due, every policy is approved, every business domain has value-creating processes, every scope has decided on every area and site, every party has requirements and each of them a place, every space and technical system is needed by a process, every part’s system is in use, every interface connects components in use, everything runs on hosts in use, every team is led by a role.',
     'overview.todo.processes': 'Describe the value-creating processes of {domain}',
-    'overview.todo.place':
-        'Say where {requirement} applies (business areas, sites, spaces or technical systems, or their types)',
-    'overview.todo.requirements': 'Record the requirements of {party}',
     'overview.todo.approve': 'Have {policy} approved ({approver})',
     'overview.todo.scope.area': 'Decide whether business area {item} is in {scope}',
     'overview.todo.scope.site': 'Decide whether site {item} is in {scope}',
-    'overview.todo.orphan': 'Retire {item}, or add it anew on its own: {whole}, which it is part of, is no longer used',
-    'overview.todo.dangling': 'Retire {item}: it still connects {component}, which is no longer used',
     'overview.todo.stranded': 'Move {item} to a host in use: it still runs on {host}, which is no longer used',
-    'overview.todo.lead': 'Name the role that leads {team}',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',
     'protection.title': 'Protection needs',
@@ -129,4 +123,18 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.management-review-due': 'Hold {title}: it was planned for {planned}',
     'due.host-out-of-support': 'Upgrade {name}: support for {os} ended on {ended}',
     'due.host-support-ending': 'Plan the upgrade of {name}: support for {os} ends on {ends}',
+    // D-31: the server's to-dos, shown on the overview
+    'todo.team-without-lead': 'Name the role that leads {name}',
+    'todo.party-without-requirements': 'Record the requirements of {name}',
+    'todo.requirement-applies-nowhere':
+        'Say where {title} applies (business areas, sites, spaces or technical systems, or their types)',
+    'todo.part-of-retired-system':
+        'Retire {name}, or add it anew on its own: {whole}, which it is part of, is no longer used',
+    'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
+    'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-from-retired-app': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-from-retired-store': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-to-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-to-retired-app': 'Retire {name}: it still connects {component}, which is no longer used',
+    'todo.interface-to-retired-store': 'Retire {name}: it still connects {component}, which is no longer used',
 };

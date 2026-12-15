@@ -292,17 +292,3 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         ],
     };
 }
-
-/**
- * Parts in use whose whole is no longer used (D-26): retiring a system can't also ask about its parts yet (a command asks
- * one list, Tarol-Language 40), so they are a to-do: retire the part, or keep it as a system of its own by adding it anew.
- */
-export function partsOfRetiredSystems(
-    systems: readonly TechnicalSystemsRow[],
-): readonly { readonly id: string; readonly name: string; readonly whole: string }[] {
-    const retired = new Map(systems.filter((a) => a.state === 'Retired').map((a) => [a.id, a.name]));
-    return systems
-        .filter((a) => a.state === 'InUse' && a.parent !== null && retired.has(a.parent))
-        .map((a) => ({ id: a.id, name: a.name, whole: retired.get(a.parent ?? '') ?? '' }))
-        .sort((x, y) => x.name.localeCompare(y.name));
-}

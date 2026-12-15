@@ -13,6 +13,14 @@ test('overview', async ({ page }) => {
     await page.screenshot({ path: join(out, 'overview.png') });
 });
 
+// D-31: the whole to-do list, the server's to-dos among the app's own
+test('overview to-dos', async ({ page }) => {
+    await page.goto('/');
+    const todo = page.getByRole('region', { name: 'To do' });
+    await expect(todo).toContainText('Record the requirements of');
+    await todo.screenshot({ path: join(out, 'overview-todo.png') });
+});
+
 test('landscape', async ({ page }) => {
     await page.goto('/#/landscape');
     await expect(page.getByRole('region', { name: 'Value creation, by business domain' })).toBeVisible();
