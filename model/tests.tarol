@@ -884,3 +884,71 @@ test AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos {
   given RetireApplication on reports by ada
   then finding interface-to-retired-app on feed at 2026-12-15T11:00
 }
+
+// D-34: a space's protection level in the Spaces list covers the active needs on the active spaces inside it, to any depth
+// (within parent, Tarol-Language D-63); a technical system's C/I/A in the TechnicalSystems list those on its parts in use.
+test ASpaceNeedsWhatTheSpacesInsideItNeed {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
+  given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
+  given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- warehousing } by ada -> store
+  given AddSubSpace { parent <- store  type <- hall  name <- "High-value cage"  owner <- warehousing } by ada -> cage
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordNeed { process <- storage  space <- cage  importance <- Needed  protection <- HighSecurity } by ada
+  when RecordNeed { process <- storage  space <- b  importance <- Needed  protection <- Internal } by ada
+  then list Spaces row b { protection <- HighSecurity }
+  then list Spaces row store { protection <- HighSecurity }
+  then list Spaces row cage { protection <- HighSecurity }
+  then list Spaces where protection >= HighSecurity count 3
+}
+
+test ARetiredSpaceInsidePassesNothingOn {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
+  given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
+  given AddSubSpace { parent <- b  type <- hall  name <- "Old cage"  owner <- warehousing } by ada -> cage
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordNeed { process <- storage  space <- cage  importance <- Needed  protection <- HighSecurity } by ada
+  given RetireSpace on cage by ada
+  when RecordNeed { process <- storage  space <- b  importance <- Needed  protection <- Internal } by ada
+  then list Spaces row b { protection <- Internal }
+  then list Spaces row cage { protection <- HighSecurity }
+}
+
+test AWholeNeedsWhatItsPartsNeed {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
+  given FormTeam { name <- "Facility" } by ada -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
+  given AddSubsystem { parent <- set1  name <- "Temperature controller"  type <- cooling  owner <- facility } by ada -> controller
+  given EstablishBusinessArea { owner <- facility  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- facility  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordSystemNeed { process <- storage  technicalSystem <- controller  importance <- Needed  confidentiality <- High  integrity <- VeryHigh  availability <- Normal } by ada
+  when RecordSystemNeed { process <- storage  technicalSystem <- plant  importance <- Needed  confidentiality <- Normal  integrity <- Normal  availability <- High } by ada
+  then list TechnicalSystems row plant { confidentiality <- High  integrity <- VeryHigh  availability <- High }
+  then list TechnicalSystems row set1 { confidentiality <- High  integrity <- VeryHigh  availability <- Normal }
+  then list TechnicalSystems where integrity >= VeryHigh count 3
+}
+
+test ARetiredPartPassesNothingOn {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
+  given FormTeam { name <- "Facility" } by ada -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given AddSubsystem { parent <- plant  name <- "Old compressor set"  type <- cooling  owner <- facility } by ada -> old
+  given AddSubsystem { parent <- old  name <- "Temperature controller"  type <- cooling  owner <- facility } by ada -> controller
+  given EstablishBusinessArea { owner <- facility  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- facility  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordSystemNeed { process <- storage  technicalSystem <- controller  importance <- Needed  confidentiality <- High  integrity <- VeryHigh  availability <- VeryHigh } by ada
+  given RetireTechnicalSystem on old by ada
+  when RecordSystemNeed { process <- storage  technicalSystem <- plant  importance <- Needed  confidentiality <- Normal  integrity <- Normal  availability <- Normal } by ada
+  then list TechnicalSystems row plant { confidentiality <- Normal  integrity <- Normal  availability <- Normal }
+  then list TechnicalSystems row old { confidentiality <- High  integrity <- VeryHigh  availability <- VeryHigh }
+}

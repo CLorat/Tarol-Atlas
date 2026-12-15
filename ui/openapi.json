@@ -58863,7 +58863,8 @@
           "state",
           "sitesSpacesWhere",
           "spaceTypesSpacesWhere",
-          "retireSpaceNoActiveSubSpacesWhere"
+          "retireSpaceNoActiveSubSpacesWhere",
+          "spacesProtectionWithin"
         ],
         "type": "object",
         "properties": {
@@ -58903,6 +58904,9 @@
             "type": "boolean"
           },
           "retireSpaceNoActiveSubSpacesWhere": {
+            "type": "boolean"
+          },
+          "spacesProtectionWithin": {
             "type": "boolean"
           },
           "siteName": {
@@ -59523,7 +59527,10 @@
           "vendor",
           "owner",
           "state",
-          "systemTypesSystemsWhere"
+          "systemTypesSystemsWhere",
+          "technicalSystemsConfidentialityWithin",
+          "technicalSystemsIntegrityWithin",
+          "technicalSystemsAvailabilityWithin"
         ],
         "type": "object",
         "properties": {
@@ -59559,6 +59566,15 @@
             "$ref": "#/components/schemas/TechnicalSystemState"
           },
           "systemTypesSystemsWhere": {
+            "type": "boolean"
+          },
+          "technicalSystemsConfidentialityWithin": {
+            "type": "boolean"
+          },
+          "technicalSystemsIntegrityWithin": {
+            "type": "boolean"
+          },
+          "technicalSystemsAvailabilityWithin": {
             "type": "boolean"
           },
           "typeName": {

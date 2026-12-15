@@ -393,7 +393,7 @@
     "Spaces/Space.Upcasters.cs": "f722768bf32742e85a12fcff4e227a898c2fc8d8da947f927b56be3845d4a1fb",
     "Spaces/SpaceDetails.View.cs": "8593797768aa6675c284df4827de57d4c60f8e36cdd9bafc2f8a14acf0ae20ab",
     "Spaces/SpaceState.Lifecycle.cs": "7720437a2ee0338f424d57d0a5336b0a651e10a3a2e30c571c320a3265d0c820",
-    "Spaces/SpacesRow.Projection.cs": "182ccdc5bf3e461dab28bd5efc93aaaaa9103a7c76599778b305d1e560bbe6ff",
+    "Spaces/SpacesRow.Projection.cs": "2379d9eeb23860499329828940098fc9a0a611fcddab93ed9a9e475173035e14",
     "SystemNeeds/ChangeSystemNeed.Change.cs": "03da5ce4dfe570ffea1f075152c4784647ebb4b4fd8df29d7f445e0be4dccc64",
     "SystemNeeds/DropSystemNeed.Change.cs": "87d5776488236d9c533a503466b20fe460e984bca4f7dccddc3ec833cc4d0e33",
     "SystemNeeds/RecordSystemNeed.Change.cs": "980239e688d652e5223649b5028c00b6465d94f5507cf1abb0721e67cfb893b5",
@@ -439,6 +439,6 @@
     "TechnicalSystems/TechnicalSystem.Upcasters.cs": "6de400b2deb7ceb204512c307dbc39b447f1c7738591fd1def938dfc1790a9b5",
     "TechnicalSystems/TechnicalSystemDetails.View.cs": "a9b2ad17a5b345c939f575648e957a014bb91c947695f9eed3256e50737bde05",
     "TechnicalSystems/TechnicalSystemState.Lifecycle.cs": "4f03ea85c98ebd242a9b5a9717181257fd0b6193c891ed76c06d10c581b49e2c",
-    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "d18155521d9fb03bf664bd2dcaca0e49e6d369edadfbec99074c7c38a083457c"
+    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "164954d8bd44231518c92be3b5bf6d8914c8e5bc6a568783b464ca75c8ff94e7"
   }
 }

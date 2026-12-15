@@ -20,11 +20,12 @@ import type {
 // applications and data stores in use run on it (a part nothing needs by its whole's), and among the hosts in use that
 // run on it, to any depth (D-28).
 //
-// D-29: what a space or technical system requires by its own active needs is the server's: the Spaces list keeps the
-// highest level (`protection`), the TechnicalSystems list the highest of each of C, I and A, as max rollups (Tarol-Language
-// 36). What reaches an item through a hierarchy or a second reference is still added here, because a rollup follows one
-// reference (Tarol-Language 45): the needs of a space's type by a process at its site, the spaces inside it, the parts of a
-// system, and the systems and hosts a host carries. The needs lists only name the processes here.
+// D-29, D-34: what a space or technical system requires by the active needs on it and on the items below it is the
+// server's: the Spaces list keeps the highest level (`protection`) over the active spaces inside it, the TechnicalSystems
+// list the highest of each of C, I and A over its parts in use, to any depth (max rollups within parent, Tarol-Language
+// D-63). What reaches an item through a second reference is still added here (upstream suggestion 55): the needs of a
+// space's type by a process at its site (on it and on the spaces inside it), and the systems and hosts a host carries.
+// The needs lists only name the processes here.
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
 const scale: readonly ProtectionNeed[] = ['Normal', 'High', 'VeryHigh'];
@@ -143,33 +144,34 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     for (const s of active)
         if (s.parent !== null && ids.has(s.parent)) inside.set(s.parent, [...(inside.get(s.parent) ?? []), s]);
 
-    const earned = new Map<string, ProtectionLevel | undefined>();
-    // depth first; a space already on the path is not entered again (the model has no cycle check yet, D-20)
-    const earn = (id: string, path: ReadonlySet<string>): ProtectionLevel | undefined => {
-        if (earned.has(id)) return earned.get(id);
-        let level: ProtectionLevel | undefined = own.get(id) ?? undefined;
+    // what reaches a space through a type: the needs of its type, and of the types of the active spaces inside it, to any
+    // depth; the needs on the spaces inside are already in the list's level (D-34). A space already on the path is not
+    // entered again (the model has no cycle check yet, D-20)
+    const typed = new Map<string, ProtectionLevel | undefined>();
+    const byType = (id: string, path: ReadonlySet<string>): ProtectionLevel | undefined => {
+        if (typed.has(id)) return typed.get(id);
+        let level: ProtectionLevel | undefined;
         for (const n of direct.get(id) ?? []) level = higher(levels, level, n.protection);
         for (const child of inside.get(id) ?? [])
-            if (!path.has(child.id)) level = higher(levels, level, earn(child.id, new Set([...path, child.id])));
-        earned.set(id, level);
+            if (!path.has(child.id)) level = higher(levels, level, byType(child.id, new Set([...path, child.id])));
+        typed.set(id, level);
         return level;
     };
+    const earn = (id: string): ProtectionLevel | undefined =>
+        higher(levels, own.get(id) ?? undefined, byType(id, new Set([id])));
 
     const spaces = active
         .map((s): SpaceProtection => ({
             id: s.id,
             name: s.name,
             where: s.siteName ?? '',
-            protection: earn(s.id, new Set([s.id])),
+            protection: earn(s.id),
             neededBy: (direct.get(s.id) ?? []).map((n) => n.source),
-            through: (inside.get(s.id) ?? [])
-                .filter((c) => earn(c.id, new Set([s.id, c.id])) !== undefined)
-                .map((c) => c.name),
+            through: (inside.get(s.id) ?? []).filter((c) => earn(c.id) !== undefined).map((c) => c.name),
         }))
         .sort(byLevelThenName);
 
-    // a whole earns what its parts in use earn (D-26), depth first; a part is set when it is added, so there is no cycle,
-    // but a system already on the path is not entered again
+    // a whole earns what its parts in use earn (D-26): the list's C, I and A already cover them, to any depth (D-34)
     const inUse = input.systems.filter((a) => a.state === 'InUse');
     const inUseIds = new Set(inUse.map((a) => a.id));
     const nameOf = new Map(inUse.map((a) => [a.id, a.name]));
@@ -179,27 +181,13 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     type Cia = Pick<SystemProtection, 'confidentiality' | 'integrity' | 'availability'>;
     const systemOf = new Map(inUse.map((a) => [a.id, a]));
     const needsOf = (id: string) => input.systemNeeds.filter((n) => n.state === 'Active' && n.technicalSystem === id);
-    const cia = new Map<string, Cia>();
-    const earnCia = (id: string, path: ReadonlySet<string>): Cia => {
-        const known = cia.get(id);
-        if (known !== undefined) return known;
-        const mine = systemOf.get(id);
-        let c: Cia = {
-            confidentiality: mine?.confidentiality ?? undefined,
-            integrity: mine?.integrity ?? undefined,
-            availability: mine?.availability ?? undefined,
+    const earnCia = (id: string): Cia => {
+        const row = systemOf.get(id);
+        return {
+            confidentiality: row?.confidentiality ?? undefined,
+            integrity: row?.integrity ?? undefined,
+            availability: row?.availability ?? undefined,
         };
-        for (const part of parts.get(id) ?? []) {
-            if (path.has(part.id)) continue;
-            const p = earnCia(part.id, new Set([...path, part.id]));
-            c = {
-                confidentiality: higher(scale, c.confidentiality, p.confidentiality),
-                integrity: higher(scale, c.integrity, p.integrity),
-                availability: higher(scale, c.availability, p.availability),
-            };
-        }
-        cia.set(id, c);
-        return c;
     };
     const earnsAny = (c: Cia) =>
         c.confidentiality !== undefined || c.integrity !== undefined || c.availability !== undefined;
@@ -209,10 +197,10 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
             id: a.id,
             name: a.name,
             where: a.typeName ?? '',
-            ...earnCia(a.id, new Set([a.id])),
+            ...earnCia(a.id),
             neededBy: needsOf(a.id).map((n) => ({ process: n.processName ?? '' })),
             through: (parts.get(a.id) ?? [])
-                .filter((p) => earnsAny(earnCia(p.id, new Set([a.id, p.id]))))
+                .filter((p) => earnsAny(earnCia(p.id)))
                 .map((p) => p.name)
                 .sort((x, y) => x.localeCompare(y)),
             partOf: a.parent === null ? undefined : nameOf.get(a.parent),
@@ -238,7 +226,7 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         let at: string | null | undefined = system;
         while (at !== null && at !== undefined && inUseIds.has(at) && !seen.has(at)) {
             seen.add(at);
-            const c = earnCia(at, new Set([at]));
+            const c = earnCia(at);
             if (earnsAny(c)) return c;
             at = parentOf.get(at);
         }

@@ -16,9 +16,9 @@ using Tarol.Security;
 namespace Atlas.Tests;
 
 /// <summary>
-/// D-29: the Spaces and TechnicalSystems lists keep the highest protection their own active needs require (a max rollup,
-/// Tarol-Language 36), on the seeded company in memory: a space or system with no active need of its own has none, and the
-/// lists filter by it. On top of the seed, Dispatch needs the server room and hiring the TMS less than the others do, and Dispatch
+/// D-29, D-34: the Spaces and TechnicalSystems lists keep the highest protection the active needs on an item and on the
+/// active items below it require (a max rollup within the hierarchy, Tarol-Language D-63), on the seeded company in memory:
+/// a space or system with no such need has none, and the lists filter by it. On top of the seed, Dispatch needs the server room and hiring the TMS less than the others do, and Dispatch
 /// needed the archive and inventory control the TMS more until those needs were dropped: the highest, and only of the active needs, counts.
 /// </summary>
 public sealed class ProtectionRollupTests
@@ -26,23 +26,29 @@ public sealed class ProtectionRollupTests
     private static readonly Guid Tenant = Guid.Parse("0193f3c2-5a00-7000-8000-0000000000ab");
 
     [Fact]
-    public async Task A_space_keeps_the_highest_level_its_own_active_needs_require()
+    public async Task A_space_keeps_the_highest_level_its_own_active_needs_and_those_inside_it_require()
     {
         var spaces = await Rows<SpacesRow>();
         Assert.Equal(ProtectionLevel.HighSecurity, spaces.Single(s => s.Name == "Server room").Protection);
         Assert.Equal(ProtectionLevel.Restricted, spaces.Single(s => s.Name == "Archive").Protection);
-        // a cold store earns its level through its type at the process's sites, Hall B through the spaces inside it: neither is
-        // a need of its own, so the list doesn't keep it (Tarol-Language 45)
+        // Hall B through the high-value cage inside it, the office building through its server room (D-34)
+        Assert.Equal(ProtectionLevel.HighSecurity, spaces.Single(s => s.Name == "Hall B").Protection);
+        Assert.Equal(ProtectionLevel.HighSecurity, spaces.Single(s => s.Name == "Office building").Protection);
+        Assert.Equal(ProtectionLevel.Internal, spaces.Single(s => s.Name == "Hall A").Protection);
+        // a cold store earns its level through its type at the process's sites: a second reference, which the list doesn't
+        // follow (upstream suggestion 55)
         Assert.Null(spaces.Single(s => s.Name == "Cold store 1").Protection);
-        Assert.Null(spaces.Single(s => s.Name == "Hall B").Protection);
     }
 
     [Fact]
-    public async Task A_technical_system_keeps_the_highest_of_each_its_own_active_needs_require()
+    public async Task A_technical_system_keeps_the_highest_of_each_its_own_active_needs_and_its_parts_require()
     {
         var systems = await Rows<TechnicalSystemsRow>();
         var tms = systems.Single(a => a.Name == "TMS");
         Assert.Equal((ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.VeryHigh), (tms.Confidentiality, tms.Integrity, tms.Availability));
+        // its own needs ask high integrity, its on-board units very high (D-34)
+        var telematics = systems.Single(a => a.Name == "Telematics");
+        Assert.Equal((ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.VeryHigh), (telematics.Confidentiality, telematics.Integrity, telematics.Availability));
         var part = systems.Single(a => a.Name == "Compressor set 1");
         Assert.Null(part.Confidentiality);
         Assert.Null(part.Integrity);
@@ -53,7 +59,7 @@ public sealed class ProtectionRollupTests
     public async Task The_spaces_filter_by_the_level_needed()
     {
         var spaces = await Rows<SpacesRow>(new RangeFilter("protection", RangeBound.AtLeast, ProtectionLevel.HighSecurity));
-        Assert.Equal(["High-value cage", "Server room"], spaces.Select(s => s.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["Hall B", "High-value cage", "Office building", "Server room"], spaces.Select(s => s.Name).Order(StringComparer.Ordinal));
     }
 
     private static async Task<IReadOnlyList<TRow>> Rows<TRow>(params RangeFilter[] ranges) where TRow : class, IProjection<TRow>

@@ -1765,6 +1765,7 @@ export interface SpacesRow {
   sitesSpacesWhere: boolean;
   spaceTypesSpacesWhere: boolean;
   retireSpaceNoActiveSubSpacesWhere: boolean;
+  spacesProtectionWithin: boolean;
   siteName?: string;
   typeName?: string;
   ownerName?: string;
@@ -1881,6 +1882,9 @@ export interface TechnicalSystemsRow {
   owner: string;
   state: TechnicalSystemState;
   systemTypesSystemsWhere: boolean;
+  technicalSystemsConfidentialityWithin: boolean;
+  technicalSystemsIntegrityWithin: boolean;
+  technicalSystemsAvailabilityWithin: boolean;
   typeName?: string;
   ownerName?: string;
   needs?: number;
@@ -10842,6 +10846,9 @@ export const shapes = {
         retireSpaceNoActiveSubSpacesWhere: {
           type: "boolean",
         },
+        spacesProtectionWithin: {
+          type: "boolean",
+        },
         siteName: {
           type: "text",
           optional: true,
@@ -11443,6 +11450,15 @@ export const shapes = {
           enum: "TechnicalSystemState",
         },
         systemTypesSystemsWhere: {
+          type: "boolean",
+        },
+        technicalSystemsConfidentialityWithin: {
+          type: "boolean",
+        },
+        technicalSystemsIntegrityWithin: {
+          type: "boolean",
+        },
+        technicalSystemsAvailabilityWithin: {
           type: "boolean",
         },
         typeName: {

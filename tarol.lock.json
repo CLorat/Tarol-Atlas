@@ -3794,7 +3794,7 @@
       ]
     },
     "Atlas/Spaces": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -3854,7 +3854,7 @@
           "name": "protection",
           "type": "ProtectionLevel?",
           "pii": false,
-          "rollup": "max Needs.protection by space where state == Active"
+          "rollup": "max Needs.protection by space where state == Active within parent where state == Active"
         },
         {
           "name": "sitesSpacesWhere",
@@ -3873,6 +3873,12 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Retired"
+        },
+        {
+          "name": "spacesProtectionWithin",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
@@ -4100,7 +4106,7 @@
       ]
     },
     "Atlas/TechnicalSystems": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -4154,22 +4160,40 @@
           "name": "confidentiality",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.confidentiality by technicalSystem where state == Active"
+          "rollup": "max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse"
         },
         {
           "name": "integrity",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.integrity by technicalSystem where state == Active"
+          "rollup": "max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse"
         },
         {
           "name": "availability",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.availability by technicalSystem where state == Active"
+          "rollup": "max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse"
         },
         {
           "name": "systemTypesSystemsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "technicalSystemsConfidentialityWithin",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "technicalSystemsIntegrityWithin",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "technicalSystemsAvailabilityWithin",
           "type": "Bool",
           "pii": false,
           "derived": "state == InUse"
