@@ -18,7 +18,9 @@ test('the overview counts the interested parties and their requirements, and wha
     await expectFigureValue(page, 'Requirements in force by source', 'Law or regulation', 6);
     await expectFigureValue(page, 'Requirements in force by source', 'Contract', 5);
     await expectFigureValue(page, 'Requirements in force by source', 'Standard or guideline', 7);
-    await expect(page.getByRole('list', { name: 'Requirements in force by source', exact: true })).not.toContainText('Other');
+    await expect(page.getByRole('list', { name: 'Requirements in force by source', exact: true })).not.toContainText(
+        'Other',
+    );
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Record the requirements of Neighbours of the Hamburg warehouse');
     await expect(todo).toContainText('Say where Report significant incidents within 24 hours applies');
