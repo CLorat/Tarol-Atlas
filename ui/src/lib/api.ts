@@ -2007,6 +2007,40 @@ export type ApplicationsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("system" | "hosts" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Applications (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ApplicationsFacets = {
+  /** The values of system held by the rows of the filters, the most frequent first (an array column: per element) */
+  system?: ({
+  /** A value of system (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of hosts held by the rows of the filters, the most frequent first (an array column: per element) */
+  hosts?: ({
+  /** A value of hosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes ApprovePolicy answers with, as the backend declares them (x-tarol-errors). */
@@ -2049,6 +2083,33 @@ export type BusinessAreasQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("domains" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of BusinessAreas (`facets: [...]`): per facet the values held, the most frequent first. */
+export type BusinessAreasFacets = {
+  /** The values of domains held by the rows of the filters, the most frequent first (an array column: per element) */
+  domains?: ({
+  /** A value of domains (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes BusinessDomainDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2071,6 +2132,26 @@ export type BusinessDomainsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("parent" | "state")[] | undefined;
+};
+
+/** The facet counts of BusinessDomains (`facets: [...]`): per facet the values held, the most frequent first. */
+export type BusinessDomainsFacets = {
+  /** The values of parent held by the rows of the filters, the most frequent first (an array column: per element) */
+  parent?: ({
+  /** A value of parent (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes BusinessProcessDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2103,6 +2184,61 @@ export type BusinessProcessesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "domains" | "area" | "owner" | "sites" | "regimes" | "state")[] | undefined;
+};
+
+/** The facet counts of BusinessProcesses (`facets: [...]`): per facet the values held, the most frequent first. */
+export type BusinessProcessesFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "ValueCreating" | "Management" | "Supporting" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of domains held by the rows of the filters, the most frequent first (an array column: per element) */
+  domains?: ({
+  /** A value of domains (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of area held by the rows of the filters, the most frequent first (an array column: per element) */
+  area?: ({
+  /** A value of area (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of sites held by the rows of the filters, the most frequent first (an array column: per element) */
+  sites?: ({
+  /** A value of sites (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
+  regimes?: ({
+  /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes CancelManagementReview answers with, as the backend declares them (x-tarol-errors). */
@@ -2379,6 +2515,26 @@ export type ClausesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("regime" | "state")[] | undefined;
+};
+
+/** The facet counts of Clauses (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ClausesFacets = {
+  /** The values of regime held by the rows of the filters, the most frequent first (an array column: per element) */
+  regime?: ({
+  /** A value of regime (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InForce" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes CloseSite answers with, as the backend declares them (x-tarol-errors). */
@@ -2411,6 +2567,40 @@ export type CommunicationsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("owner" | "regimes" | "processes" | "state")[] | undefined;
+};
+
+/** The facet counts of Communications (`facets: [...]`): per facet the values held, the most frequent first. */
+export type CommunicationsFacets = {
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
+  regimes?: ({
+  /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of processes held by the rows of the filters, the most frequent first (an array column: per element) */
+  processes?: ({
+  /** A value of processes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes DataCategories answers with, as the backend declares them (x-tarol-errors). */
@@ -2428,6 +2618,19 @@ export type DataCategoriesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of DataCategories (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataCategoriesFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes DataCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2459,6 +2662,47 @@ export type DataStoresQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("system" | "hosts" | "kind" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of DataStores (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataStoresFacets = {
+  /** The values of system held by the rows of the filters, the most frequent first (an array column: per element) */
+  system?: ({
+  /** A value of system (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of hosts held by the rows of the filters, the most frequent first (an array column: per element) */
+  hosts?: ({
+  /** A value of hosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Database" | "FileShare" | "ObjectStorage" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes DefineBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
@@ -2577,6 +2821,47 @@ export type DevicesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("system" | "kind" | "space" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Devices (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DevicesFacets = {
+  /** The values of system held by the rows of the filters, the most frequent first (an array column: per element) */
+  system?: ({
+  /** A value of system (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Sensor" | "Printer" | "Scale" | "Scanner" | "Controller" | "Terminal" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes DisbandTeam answers with, as the backend declares them (x-tarol-errors). */
@@ -2673,6 +2958,54 @@ export type HostsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "operatingSystem" | "runsOn" | "space" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Hosts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostsFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Physical" | "Virtual" | "Cloud" | "Container" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of operatingSystem held by the rows of the filters, the most frequent first (an array column: per element) */
+  operatingSystem?: ({
+  /** A value of operatingSystem (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of runsOn held by the rows of the filters, the most frequent first (an array column: per element) */
+  runsOn?: ({
+  /** A value of runsOn (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes InterestedParties answers with, as the backend declares them (x-tarol-errors). */
@@ -2694,6 +3027,33 @@ export type InterestedPartiesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of InterestedParties (`facets: [...]`): per facet the values held, the most frequent first. */
+export type InterestedPartiesFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes InterestedPartyDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2733,6 +3093,75 @@ export type InterfacesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("fromDevice" | "fromApplication" | "fromDataStore" | "toDevice" | "toApplication" | "toDataStore" | "data" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Interfaces (`facets: [...]`): per facet the values held, the most frequent first. */
+export type InterfacesFacets = {
+  /** The values of fromDevice held by the rows of the filters, the most frequent first (an array column: per element) */
+  fromDevice?: ({
+  /** A value of fromDevice (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of fromApplication held by the rows of the filters, the most frequent first (an array column: per element) */
+  fromApplication?: ({
+  /** A value of fromApplication (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of fromDataStore held by the rows of the filters, the most frequent first (an array column: per element) */
+  fromDataStore?: ({
+  /** A value of fromDataStore (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toDevice held by the rows of the filters, the most frequent first (an array column: per element) */
+  toDevice?: ({
+  /** A value of toDevice (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toApplication held by the rows of the filters, the most frequent first (an array column: per element) */
+  toApplication?: ({
+  /** A value of toApplication (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toDataStore held by the rows of the filters, the most frequent first (an array column: per element) */
+  toDataStore?: ({
+  /** A value of toDataStore (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of data held by the rows of the filters, the most frequent first (an array column: per element) */
+  data?: ({
+  /** A value of data (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes ManagementReviewDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2757,6 +3186,33 @@ export type ManagementReviewsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("chair" | "regimes" | "state")[] | undefined;
+};
+
+/** The facet counts of ManagementReviews (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ManagementReviewsFacets = {
+  /** The values of chair held by the rows of the filters, the most frequent first (an array column: per element) */
+  chair?: ({
+  /** A value of chair (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
+  regimes?: ({
+  /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Planned" | "Held" | "Cancelled" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes ManagementRoleDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2779,6 +3235,26 @@ export type ManagementRolesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("requirements" | "state")[] | undefined;
+};
+
+/** The facet counts of ManagementRoles (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ManagementRolesFacets = {
+  /** The values of requirements held by the rows of the filters, the most frequent first (an array column: per element) */
+  requirements?: ({
+  /** A value of requirements (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes MissObjective answers with, as the backend declares them (x-tarol-errors). */
@@ -2825,6 +3301,47 @@ export type NeedsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("process" | "space" | "importance" | "protection" | "state")[] | undefined;
+};
+
+/** The facet counts of Needs (`facets: [...]`): per facet the values held, the most frequent first. */
+export type NeedsFacets = {
+  /** The values of process held by the rows of the filters, the most frequent first (an array column: per element) */
+  process?: ({
+  /** A value of process (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of importance held by the rows of the filters, the most frequent first (an array column: per element) */
+  importance?: ({
+  /** A value of importance (null: the rows without one) */
+  value: "Needed" | "Helpful" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of protection held by the rows of the filters, the most frequent first (an array column: per element) */
+  protection?: ({
+  /** A value of protection (null: the rows without one) */
+  value: "Public" | "Internal" | "Restricted" | "HighSecurity" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Dropped" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes ObjectiveDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2851,6 +3368,40 @@ export type ObjectivesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("owner" | "regimes" | "processes" | "state")[] | undefined;
+};
+
+/** The facet counts of Objectives (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ObjectivesFacets = {
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
+  regimes?: ({
+  /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of processes held by the rows of the filters, the most frequent first (an array column: per element) */
+  processes?: ({
+  /** A value of processes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Open" | "Achieved" | "Missed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes OpenSite answers with, as the backend declares them (x-tarol-errors). */
@@ -2879,6 +3430,26 @@ export type OperatingSystemsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("family" | "state")[] | undefined;
+};
+
+/** The facet counts of OperatingSystems (`facets: [...]`): per facet the values held, the most frequent first. */
+export type OperatingSystemsFacets = {
+  /** The values of family held by the rows of the filters, the most frequent first (an array column: per element) */
+  family?: ({
+  /** A value of family (null: the rows without one) */
+  value: "Windows" | "Linux" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes OrganisationDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2915,6 +3486,54 @@ export type PoliciesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("owner" | "approver" | "requirements" | "areas" | "sites" | "state")[] | undefined;
+};
+
+/** The facet counts of Policies (`facets: [...]`): per facet the values held, the most frequent first. */
+export type PoliciesFacets = {
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of approver held by the rows of the filters, the most frequent first (an array column: per element) */
+  approver?: ({
+  /** A value of approver (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of requirements held by the rows of the filters, the most frequent first (an array column: per element) */
+  requirements?: ({
+  /** A value of requirements (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of areas held by the rows of the filters, the most frequent first (an array column: per element) */
+  areas?: ({
+  /** A value of areas (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of sites held by the rows of the filters, the most frequent first (an array column: per element) */
+  sites?: ({
+  /** A value of sites (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Draft" | "InForce" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes PolicyDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -2972,6 +3591,33 @@ export type RegimesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Regimes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RegimesFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Standard" | "Law" | "Guideline" | "Scheme" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes RemoveAreaExclusion answers with, as the backend declares them (x-tarol-errors). */
@@ -3154,6 +3800,103 @@ export type RequirementsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("party" | "partyKind" | "source" | "addressed" | "regime" | "owner" | "areas" | "sites" | "spaces" | "spaceTypes" | "systems" | "systemTypes" | "state")[] | undefined;
+};
+
+/** The facet counts of Requirements (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RequirementsFacets = {
+  /** The values of party held by the rows of the filters, the most frequent first (an array column: per element) */
+  party?: ({
+  /** A value of party (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of partyKind held by the rows of the filters, the most frequent first (an array column: per element) */
+  partyKind?: ({
+  /** A value of partyKind (null: the rows without one) */
+  value: "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of source held by the rows of the filters, the most frequent first (an array column: per element) */
+  source?: ({
+  /** A value of source (null: the rows without one) */
+  value: "Law" | "Contract" | "Standard" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of addressed held by the rows of the filters, the most frequent first (an array column: per element) */
+  addressed?: ({
+  /** A value of addressed (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regime held by the rows of the filters, the most frequent first (an array column: per element) */
+  regime?: ({
+  /** A value of regime (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of areas held by the rows of the filters, the most frequent first (an array column: per element) */
+  areas?: ({
+  /** A value of areas (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of sites held by the rows of the filters, the most frequent first (an array column: per element) */
+  sites?: ({
+  /** A value of sites (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of spaces held by the rows of the filters, the most frequent first (an array column: per element) */
+  spaces?: ({
+  /** A value of spaces (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of spaceTypes held by the rows of the filters, the most frequent first (an array column: per element) */
+  spaceTypes?: ({
+  /** A value of spaceTypes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of systems held by the rows of the filters, the most frequent first (an array column: per element) */
+  systems?: ({
+  /** A value of systems (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of systemTypes held by the rows of the filters, the most frequent first (an array column: per element) */
+  systemTypes?: ({
+  /** A value of systemTypes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InForce" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes RetireApplication answers with, as the backend declares them (x-tarol-errors). */
@@ -3306,6 +4049,40 @@ export type ScopesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("owner" | "areas" | "sites" | "state")[] | undefined;
+};
+
+/** The facet counts of Scopes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ScopesFacets = {
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of areas held by the rows of the filters, the most frequent first (an array column: per element) */
+  areas?: ({
+  /** A value of areas (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of sites held by the rows of the filters, the most frequent first (an array column: per element) */
+  sites?: ({
+  /** A value of sites (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SetAreaDomains answers with, as the backend declares them (x-tarol-errors). */
@@ -3371,6 +4148,19 @@ export type SiteCategoriesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of SiteCategories (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SiteCategoriesFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SiteCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -3398,6 +4188,33 @@ export type SitesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("categories" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Sites (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SitesFacets = {
+  /** The values of categories held by the rows of the filters, the most frequent first (an array column: per element) */
+  categories?: ({
+  /** A value of categories (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Open" | "Closed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SpaceDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -3432,6 +4249,47 @@ export type SpaceTypeNeedsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("process" | "spaceType" | "importance" | "protection" | "state")[] | undefined;
+};
+
+/** The facet counts of SpaceTypeNeeds (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpaceTypeNeedsFacets = {
+  /** The values of process held by the rows of the filters, the most frequent first (an array column: per element) */
+  process?: ({
+  /** A value of process (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of spaceType held by the rows of the filters, the most frequent first (an array column: per element) */
+  spaceType?: ({
+  /** A value of spaceType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of importance held by the rows of the filters, the most frequent first (an array column: per element) */
+  importance?: ({
+  /** A value of importance (null: the rows without one) */
+  value: "Needed" | "Helpful" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of protection held by the rows of the filters, the most frequent first (an array column: per element) */
+  protection?: ({
+  /** A value of protection (null: the rows without one) */
+  value: "Public" | "Internal" | "Restricted" | "HighSecurity" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Dropped" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SpaceTypes answers with, as the backend declares them (x-tarol-errors). */
@@ -3449,6 +4307,19 @@ export type SpaceTypesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of SpaceTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpaceTypesFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes Spaces answers with, as the backend declares them (x-tarol-errors). */
@@ -3476,6 +4347,54 @@ export type SpacesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("site" | "parent" | "type" | "owner" | "state" | "protection")[] | undefined;
+};
+
+/** The facet counts of Spaces (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpacesFacets = {
+  /** The values of site held by the rows of the filters, the most frequent first (an array column: per element) */
+  site?: ({
+  /** A value of site (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of parent held by the rows of the filters, the most frequent first (an array column: per element) */
+  parent?: ({
+  /** A value of parent (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of protection held by the rows of the filters, the most frequent first (an array column: per element) */
+  protection?: ({
+  /** A value of protection (null: the rows without one) */
+  value: "Public" | "Internal" | "Restricted" | "HighSecurity" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SystemNeedDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -3508,6 +4427,61 @@ export type SystemNeedsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("process" | "technicalSystem" | "importance" | "confidentiality" | "integrity" | "availability" | "state")[] | undefined;
+};
+
+/** The facet counts of SystemNeeds (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SystemNeedsFacets = {
+  /** The values of process held by the rows of the filters, the most frequent first (an array column: per element) */
+  process?: ({
+  /** A value of process (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of technicalSystem held by the rows of the filters, the most frequent first (an array column: per element) */
+  technicalSystem?: ({
+  /** A value of technicalSystem (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of importance held by the rows of the filters, the most frequent first (an array column: per element) */
+  importance?: ({
+  /** A value of importance (null: the rows without one) */
+  value: "Needed" | "Helpful" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of confidentiality held by the rows of the filters, the most frequent first (an array column: per element) */
+  confidentiality?: ({
+  /** A value of confidentiality (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of integrity held by the rows of the filters, the most frequent first (an array column: per element) */
+  integrity?: ({
+  /** A value of integrity (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of availability held by the rows of the filters, the most frequent first (an array column: per element) */
+  availability?: ({
+  /** A value of availability (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Dropped" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes SystemTypeDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -3528,6 +4502,19 @@ export type SystemTypesQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of SystemTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SystemTypesFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes TarolAudit answers with, as the backend declares them (x-tarol-errors). */
@@ -3639,6 +4626,26 @@ export type TeamsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("lead" | "state")[] | undefined;
+};
+
+/** The facet counts of Teams (`facets: [...]`): per facet the values held, the most frequent first. */
+export type TeamsFacets = {
+  /** The values of lead held by the rows of the filters, the most frequent first (an array column: per element) */
+  lead?: ({
+  /** A value of lead (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Disbanded" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes TechnicalSystemDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -3671,6 +4678,61 @@ export type TechnicalSystemsQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("parent" | "type" | "owner" | "state" | "confidentiality" | "integrity" | "availability")[] | undefined;
+};
+
+/** The facet counts of TechnicalSystems (`facets: [...]`): per facet the values held, the most frequent first. */
+export type TechnicalSystemsFacets = {
+  /** The values of parent held by the rows of the filters, the most frequent first (an array column: per element) */
+  parent?: ({
+  /** A value of parent (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of confidentiality held by the rows of the filters, the most frequent first (an array column: per element) */
+  confidentiality?: ({
+  /** A value of confidentiality (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of integrity held by the rows of the filters, the most frequent first (an array column: per element) */
+  integrity?: ({
+  /** A value of integrity (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of availability held by the rows of the filters, the most frequent first (an array column: per element) */
+  availability?: ({
+  /** A value of availability (null: the rows without one) */
+  value: "Normal" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes WithdrawClause answers with, as the backend declares them (x-tarol-errors). */
@@ -6872,6 +7934,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["system", "hosts", "owner", "state"],
     },
     businessAreaDetails: {
       kind: "view",
@@ -6960,6 +8023,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["domains", "owner", "state"],
     },
     businessDomainDetails: {
       kind: "view",
@@ -7029,6 +8093,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["parent", "state"],
     },
     businessProcessDetails: {
       kind: "view",
@@ -7205,6 +8270,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["kind", "domains", "area", "owner", "sites", "regimes", "state"],
     },
     clauseDetails: {
       kind: "view",
@@ -7290,6 +8356,7 @@ export const shapes = {
         },
       },
       sort: ["Code"],
+      facets: ["regime", "state"],
     },
     communicationDetails: {
       kind: "view",
@@ -7408,6 +8475,7 @@ export const shapes = {
         },
       },
       sort: ["Subject"],
+      facets: ["owner", "regimes", "processes", "state"],
     },
     dataCategories: {
       kind: "list",
@@ -7436,6 +8504,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["state"],
     },
     dataCategoryDetails: {
       kind: "view",
@@ -7581,6 +8650,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["system", "hosts", "kind", "owner", "state"],
     },
     deviceDetails: {
       kind: "view",
@@ -7706,6 +8776,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["system", "kind", "space", "owner", "state"],
     },
     hostDetails: {
       kind: "view",
@@ -7849,6 +8920,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["kind", "operatingSystem", "runsOn", "space", "owner", "state"],
     },
     interestedParties: {
       kind: "list",
@@ -7897,6 +8969,7 @@ export const shapes = {
         },
       },
       sort: ["Name", "Requirements"],
+      facets: ["kind", "owner", "state"],
     },
     interestedPartyDetails: {
       kind: "view",
@@ -8132,6 +9205,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "data", "owner", "state"],
     },
     managementReviewDetails: {
       kind: "view",
@@ -8247,6 +9321,7 @@ export const shapes = {
         },
       },
       sort: ["Title", "PlannedOn"],
+      facets: ["chair", "regimes", "state"],
     },
     managementRoleDetails: {
       kind: "view",
@@ -8319,6 +9394,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["requirements", "state"],
     },
     needDetails: {
       kind: "view",
@@ -8424,6 +9500,7 @@ export const shapes = {
         },
       },
       sort: ["Process"],
+      facets: ["process", "space", "importance", "protection", "state"],
     },
     objectiveDetails: {
       kind: "view",
@@ -8554,6 +9631,7 @@ export const shapes = {
         },
       },
       sort: ["Title", "DueOn"],
+      facets: ["owner", "regimes", "processes", "state"],
     },
     operatingSystemDetails: {
       kind: "view",
@@ -8624,6 +9702,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["family", "state"],
     },
     organisationDetails: {
       kind: "view",
@@ -8749,6 +9828,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
+      facets: ["owner", "approver", "requirements", "areas", "sites", "state"],
     },
     policyDetails: {
       kind: "view",
@@ -8912,6 +9992,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["kind", "owner", "state"],
     },
     requirementDetails: {
       kind: "view",
@@ -9178,6 +10259,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
+      facets: ["party", "partyKind", "source", "addressed", "regime", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "state"],
     },
     scopeDetails: {
       kind: "view",
@@ -9366,6 +10448,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["owner", "areas", "sites", "state"],
     },
     siteCategories: {
       kind: "list",
@@ -9394,6 +10477,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["state"],
     },
     siteCategoryDetails: {
       kind: "view",
@@ -9524,6 +10608,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["categories", "owner", "state"],
     },
     spaceDetails: {
       kind: "view",
@@ -9690,6 +10775,7 @@ export const shapes = {
         },
       },
       sort: ["Process"],
+      facets: ["process", "spaceType", "importance", "protection", "state"],
     },
     spaceTypes: {
       kind: "list",
@@ -9718,6 +10804,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["state"],
     },
     spaces: {
       kind: "list",
@@ -9807,6 +10894,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["site", "parent", "type", "owner", "state", "protection"],
     },
     systemNeedDetails: {
       kind: "view",
@@ -9947,6 +11035,7 @@ export const shapes = {
         },
       },
       sort: ["Process"],
+      facets: ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability", "state"],
     },
     systemTypeDetails: {
       kind: "view",
@@ -10000,6 +11089,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["state"],
     },
     tarolAudit: {
       kind: "list",
@@ -10280,6 +11370,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["lead", "state"],
     },
     technicalSystemDetails: {
       kind: "view",
@@ -10420,6 +11511,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
+      facets: ["parent", "type", "owner", "state", "confidentiality", "integrity", "availability"],
     },
   },
 } as const;
@@ -11460,7 +12552,37 @@ export const rules = {
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
 export const limits = {
+  applications: { facets: { maxItems: 8 } },
+  businessAreas: { facets: { maxItems: 8 } },
+  businessDomains: { facets: { maxItems: 8 } },
+  businessProcesses: { facets: { maxItems: 8 } },
+  clauses: { facets: { maxItems: 8 } },
+  communications: { facets: { maxItems: 8 } },
+  dataCategories: { facets: { maxItems: 8 } },
+  dataStores: { facets: { maxItems: 8 } },
+  devices: { facets: { maxItems: 8 } },
+  hosts: { facets: { maxItems: 8 } },
+  interestedParties: { facets: { maxItems: 8 } },
+  interfaces: { facets: { maxItems: 8 } },
+  managementReviews: { facets: { maxItems: 8 } },
+  managementRoles: { facets: { maxItems: 8 } },
+  needs: { facets: { maxItems: 8 } },
+  objectives: { facets: { maxItems: 8 } },
+  operatingSystems: { facets: { maxItems: 8 } },
+  policies: { facets: { maxItems: 8 } },
+  regimes: { facets: { maxItems: 8 } },
+  requirements: { facets: { maxItems: 8 } },
+  scopes: { facets: { maxItems: 8 } },
+  siteCategories: { facets: { maxItems: 8 } },
+  sites: { facets: { maxItems: 8 } },
+  spaceTypeNeeds: { facets: { maxItems: 8 } },
+  spaceTypes: { facets: { maxItems: 8 } },
+  spaces: { facets: { maxItems: 8 } },
+  systemNeeds: { facets: { maxItems: 8 } },
+  systemTypes: { facets: { maxItems: 8 } },
   tarolAudit: { target: { maxItems: 100 }, limit: { minimum: 1, maximum: 200 } },
+  teams: { facets: { maxItems: 8 } },
+  technicalSystems: { facets: { maxItems: 8 } },
 } as const;
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
@@ -12148,9 +13270,9 @@ export function tarol(client: TarolClient) {
         return client.read<ApplicationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ApplicationDetails, ApplicationDetailsCode>>;
       },
       /** GET /api/applications */
-      applications: (query?: ApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationsRow>, ApplicationsCode>> => {
+      applications: (query?: ApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationsRow, ApplicationsFacets>, ApplicationsCode>> => {
         const r = requests.applications(query);
-        return client.read<Page<ApplicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationsRow>, ApplicationsCode>>;
+        return client.read<Page<ApplicationsRow, ApplicationsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationsRow, ApplicationsFacets>, ApplicationsCode>>;
       },
       /** GET /api/business-areas/{businessArea} */
       businessAreaDetails: (p: { readonly businessArea: BusinessAreaId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessAreaDetails, BusinessAreaDetailsCode>> => {
@@ -12158,9 +13280,9 @@ export function tarol(client: TarolClient) {
         return client.read<BusinessAreaDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<BusinessAreaDetails, BusinessAreaDetailsCode>>;
       },
       /** GET /api/business-areas */
-      businessAreas: (query?: BusinessAreasQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessAreasRow>, BusinessAreasCode>> => {
+      businessAreas: (query?: BusinessAreasQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessAreasRow, BusinessAreasFacets>, BusinessAreasCode>> => {
         const r = requests.businessAreas(query);
-        return client.read<Page<BusinessAreasRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessAreasRow>, BusinessAreasCode>>;
+        return client.read<Page<BusinessAreasRow, BusinessAreasFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessAreasRow, BusinessAreasFacets>, BusinessAreasCode>>;
       },
       /** GET /api/business-domains/{businessDomain} */
       businessDomainDetails: (p: { readonly businessDomain: BusinessDomainId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessDomainDetails, BusinessDomainDetailsCode>> => {
@@ -12168,9 +13290,9 @@ export function tarol(client: TarolClient) {
         return client.read<BusinessDomainDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<BusinessDomainDetails, BusinessDomainDetailsCode>>;
       },
       /** GET /api/business-domains */
-      businessDomains: (query?: BusinessDomainsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessDomainsRow>, BusinessDomainsCode>> => {
+      businessDomains: (query?: BusinessDomainsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessDomainsRow, BusinessDomainsFacets>, BusinessDomainsCode>> => {
         const r = requests.businessDomains(query);
-        return client.read<Page<BusinessDomainsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessDomainsRow>, BusinessDomainsCode>>;
+        return client.read<Page<BusinessDomainsRow, BusinessDomainsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessDomainsRow, BusinessDomainsFacets>, BusinessDomainsCode>>;
       },
       /** GET /api/business-processes/{businessProcess} */
       businessProcessDetails: (p: { readonly businessProcess: BusinessProcessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<BusinessProcessDetails, BusinessProcessDetailsCode>> => {
@@ -12178,9 +13300,9 @@ export function tarol(client: TarolClient) {
         return client.read<BusinessProcessDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<BusinessProcessDetails, BusinessProcessDetailsCode>>;
       },
       /** GET /api/business-processes */
-      businessProcesses: (query?: BusinessProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>> => {
+      businessProcesses: (query?: BusinessProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessProcessesRow, BusinessProcessesFacets>, BusinessProcessesCode>> => {
         const r = requests.businessProcesses(query);
-        return client.read<Page<BusinessProcessesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessProcessesRow>, BusinessProcessesCode>>;
+        return client.read<Page<BusinessProcessesRow, BusinessProcessesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessProcessesRow, BusinessProcessesFacets>, BusinessProcessesCode>>;
       },
       /** GET /api/clauses/{clause} */
       clauseDetails: (p: { readonly clause: ClauseId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ClauseDetails, ClauseDetailsCode>> => {
@@ -12188,9 +13310,9 @@ export function tarol(client: TarolClient) {
         return client.read<ClauseDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ClauseDetails, ClauseDetailsCode>>;
       },
       /** GET /api/clauses */
-      clauses: (query?: ClausesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClausesRow>, ClausesCode>> => {
+      clauses: (query?: ClausesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClausesRow, ClausesFacets>, ClausesCode>> => {
         const r = requests.clauses(query);
-        return client.read<Page<ClausesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClausesRow>, ClausesCode>>;
+        return client.read<Page<ClausesRow, ClausesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClausesRow, ClausesFacets>, ClausesCode>>;
       },
       /** GET /api/communications/{communication} */
       communicationDetails: (p: { readonly communication: CommunicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<CommunicationDetails, CommunicationDetailsCode>> => {
@@ -12198,14 +13320,14 @@ export function tarol(client: TarolClient) {
         return client.read<CommunicationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<CommunicationDetails, CommunicationDetailsCode>>;
       },
       /** GET /api/communications */
-      communications: (query?: CommunicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<CommunicationsRow>, CommunicationsCode>> => {
+      communications: (query?: CommunicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<CommunicationsRow, CommunicationsFacets>, CommunicationsCode>> => {
         const r = requests.communications(query);
-        return client.read<Page<CommunicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CommunicationsRow>, CommunicationsCode>>;
+        return client.read<Page<CommunicationsRow, CommunicationsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CommunicationsRow, CommunicationsFacets>, CommunicationsCode>>;
       },
       /** GET /api/data-categories */
-      dataCategories: (query?: DataCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataCategoriesRow>, DataCategoriesCode>> => {
+      dataCategories: (query?: DataCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataCategoriesRow, DataCategoriesFacets>, DataCategoriesCode>> => {
         const r = requests.dataCategories(query);
-        return client.read<Page<DataCategoriesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataCategoriesRow>, DataCategoriesCode>>;
+        return client.read<Page<DataCategoriesRow, DataCategoriesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataCategoriesRow, DataCategoriesFacets>, DataCategoriesCode>>;
       },
       /** GET /api/data-categories/{dataCategory} */
       dataCategoryDetails: (p: { readonly dataCategory: DataCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>> => {
@@ -12218,9 +13340,9 @@ export function tarol(client: TarolClient) {
         return client.read<DataStoreDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataStoreDetails, DataStoreDetailsCode>>;
       },
       /** GET /api/data-stores */
-      dataStores: (query?: DataStoresQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoresRow>, DataStoresCode>> => {
+      dataStores: (query?: DataStoresQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoresRow, DataStoresFacets>, DataStoresCode>> => {
         const r = requests.dataStores(query);
-        return client.read<Page<DataStoresRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoresRow>, DataStoresCode>>;
+        return client.read<Page<DataStoresRow, DataStoresFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoresRow, DataStoresFacets>, DataStoresCode>>;
       },
       /** GET /api/devices/{device} */
       deviceDetails: (p: { readonly device: DeviceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceDetails, DeviceDetailsCode>> => {
@@ -12228,9 +13350,9 @@ export function tarol(client: TarolClient) {
         return client.read<DeviceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DeviceDetails, DeviceDetailsCode>>;
       },
       /** GET /api/devices */
-      devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow>, DevicesCode>> => {
+      devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>> => {
         const r = requests.devices(query);
-        return client.read<Page<DevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow>, DevicesCode>>;
+        return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
       },
       /** GET /api/hosts/{host} */
       hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {
@@ -12238,14 +13360,14 @@ export function tarol(client: TarolClient) {
         return client.read<HostDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HostDetails, HostDetailsCode>>;
       },
       /** GET /api/hosts */
-      hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow>, HostsCode>> => {
+      hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow, HostsFacets>, HostsCode>> => {
         const r = requests.hosts(query);
-        return client.read<Page<HostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostsRow>, HostsCode>>;
+        return client.read<Page<HostsRow, HostsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostsRow, HostsFacets>, HostsCode>>;
       },
       /** GET /api/interested-parties */
-      interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>> => {
+      interestedParties: (query?: InterestedPartiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterestedPartiesRow, InterestedPartiesFacets>, InterestedPartiesCode>> => {
         const r = requests.interestedParties(query);
-        return client.read<Page<InterestedPartiesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterestedPartiesRow>, InterestedPartiesCode>>;
+        return client.read<Page<InterestedPartiesRow, InterestedPartiesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterestedPartiesRow, InterestedPartiesFacets>, InterestedPartiesCode>>;
       },
       /** GET /api/interested-parties/{interestedParty} */
       interestedPartyDetails: (p: { readonly interestedParty: InterestedPartyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<InterestedPartyDetails, InterestedPartyDetailsCode>> => {
@@ -12258,9 +13380,9 @@ export function tarol(client: TarolClient) {
         return client.read<InterfaceDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<InterfaceDetails, InterfaceDetailsCode>>;
       },
       /** GET /api/interfaces */
-      interfaces: (query?: InterfacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterfacesRow>, InterfacesCode>> => {
+      interfaces: (query?: InterfacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterfacesRow, InterfacesFacets>, InterfacesCode>> => {
         const r = requests.interfaces(query);
-        return client.read<Page<InterfacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterfacesRow>, InterfacesCode>>;
+        return client.read<Page<InterfacesRow, InterfacesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterfacesRow, InterfacesFacets>, InterfacesCode>>;
       },
       /** GET /api/management-reviews/{managementReview} */
       managementReviewDetails: (p: { readonly managementReview: ManagementReviewId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>> => {
@@ -12268,9 +13390,9 @@ export function tarol(client: TarolClient) {
         return client.read<ManagementReviewDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>>;
       },
       /** GET /api/management-reviews */
-      managementReviews: (query?: ManagementReviewsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementReviewsRow>, ManagementReviewsCode>> => {
+      managementReviews: (query?: ManagementReviewsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementReviewsRow, ManagementReviewsFacets>, ManagementReviewsCode>> => {
         const r = requests.managementReviews(query);
-        return client.read<Page<ManagementReviewsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementReviewsRow>, ManagementReviewsCode>>;
+        return client.read<Page<ManagementReviewsRow, ManagementReviewsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementReviewsRow, ManagementReviewsFacets>, ManagementReviewsCode>>;
       },
       /** GET /api/management-roles/{managementRole} */
       managementRoleDetails: (p: { readonly managementRole: ManagementRoleId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementRoleDetails, ManagementRoleDetailsCode>> => {
@@ -12278,9 +13400,9 @@ export function tarol(client: TarolClient) {
         return client.read<ManagementRoleDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ManagementRoleDetails, ManagementRoleDetailsCode>>;
       },
       /** GET /api/management-roles */
-      managementRoles: (query?: ManagementRolesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementRolesRow>, ManagementRolesCode>> => {
+      managementRoles: (query?: ManagementRolesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagementRolesRow, ManagementRolesFacets>, ManagementRolesCode>> => {
         const r = requests.managementRoles(query);
-        return client.read<Page<ManagementRolesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementRolesRow>, ManagementRolesCode>>;
+        return client.read<Page<ManagementRolesRow, ManagementRolesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ManagementRolesRow, ManagementRolesFacets>, ManagementRolesCode>>;
       },
       /** GET /api/needs/{need} */
       needDetails: (p: { readonly need: NeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NeedDetails, NeedDetailsCode>> => {
@@ -12288,9 +13410,9 @@ export function tarol(client: TarolClient) {
         return client.read<NeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NeedDetails, NeedDetailsCode>>;
       },
       /** GET /api/needs */
-      needs: (query?: NeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NeedsRow>, NeedsCode>> => {
+      needs: (query?: NeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NeedsRow, NeedsFacets>, NeedsCode>> => {
         const r = requests.needs(query);
-        return client.read<Page<NeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NeedsRow>, NeedsCode>>;
+        return client.read<Page<NeedsRow, NeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NeedsRow, NeedsFacets>, NeedsCode>>;
       },
       /** GET /api/objectives/{objective} */
       objectiveDetails: (p: { readonly objective: ObjectiveId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>> => {
@@ -12298,9 +13420,9 @@ export function tarol(client: TarolClient) {
         return client.read<ObjectiveDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>>;
       },
       /** GET /api/objectives */
-      objectives: (query?: ObjectivesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ObjectivesRow>, ObjectivesCode>> => {
+      objectives: (query?: ObjectivesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ObjectivesRow, ObjectivesFacets>, ObjectivesCode>> => {
         const r = requests.objectives(query);
-        return client.read<Page<ObjectivesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ObjectivesRow>, ObjectivesCode>>;
+        return client.read<Page<ObjectivesRow, ObjectivesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ObjectivesRow, ObjectivesFacets>, ObjectivesCode>>;
       },
       /** GET /api/operating-systems/{operatingSystem} */
       operatingSystemDetails: (p: { readonly operatingSystem: OperatingSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<OperatingSystemDetails, OperatingSystemDetailsCode>> => {
@@ -12308,9 +13430,9 @@ export function tarol(client: TarolClient) {
         return client.read<OperatingSystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<OperatingSystemDetails, OperatingSystemDetailsCode>>;
       },
       /** GET /api/operating-systems */
-      operatingSystems: (query?: OperatingSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<OperatingSystemsRow>, OperatingSystemsCode>> => {
+      operatingSystems: (query?: OperatingSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<OperatingSystemsRow, OperatingSystemsFacets>, OperatingSystemsCode>> => {
         const r = requests.operatingSystems(query);
-        return client.read<Page<OperatingSystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<OperatingSystemsRow>, OperatingSystemsCode>>;
+        return client.read<Page<OperatingSystemsRow, OperatingSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<OperatingSystemsRow, OperatingSystemsFacets>, OperatingSystemsCode>>;
       },
       /** GET /api/organisation */
       organisationDetails: (options: Omit<ReadOptions, 'query'> = {}): Promise<Result<OrganisationDetails, OrganisationDetailsCode>> => {
@@ -12318,9 +13440,9 @@ export function tarol(client: TarolClient) {
         return client.read<OrganisationDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<OrganisationDetails, OrganisationDetailsCode>>;
       },
       /** GET /api/policies */
-      policies: (query?: PoliciesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<PoliciesRow>, PoliciesCode>> => {
+      policies: (query?: PoliciesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<PoliciesRow, PoliciesFacets>, PoliciesCode>> => {
         const r = requests.policies(query);
-        return client.read<Page<PoliciesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<PoliciesRow>, PoliciesCode>>;
+        return client.read<Page<PoliciesRow, PoliciesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<PoliciesRow, PoliciesFacets>, PoliciesCode>>;
       },
       /** GET /api/policies/{policy} */
       policyDetails: (p: { readonly policy: PolicyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PolicyDetails, PolicyDetailsCode>> => {
@@ -12333,9 +13455,9 @@ export function tarol(client: TarolClient) {
         return client.read<RegimeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RegimeDetails, RegimeDetailsCode>>;
       },
       /** GET /api/regimes */
-      regimes: (query?: RegimesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RegimesRow>, RegimesCode>> => {
+      regimes: (query?: RegimesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RegimesRow, RegimesFacets>, RegimesCode>> => {
         const r = requests.regimes(query);
-        return client.read<Page<RegimesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow>, RegimesCode>>;
+        return client.read<Page<RegimesRow, RegimesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow, RegimesFacets>, RegimesCode>>;
       },
       /** GET /api/requirements/{requirement} */
       requirementDetails: (p: { readonly requirement: RequirementId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RequirementDetails, RequirementDetailsCode>> => {
@@ -12343,9 +13465,9 @@ export function tarol(client: TarolClient) {
         return client.read<RequirementDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RequirementDetails, RequirementDetailsCode>>;
       },
       /** GET /api/requirements */
-      requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow>, RequirementsCode>> => {
+      requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>> => {
         const r = requests.requirements(query);
-        return client.read<Page<RequirementsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow>, RequirementsCode>>;
+        return client.read<Page<RequirementsRow, RequirementsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>>;
       },
       /** GET /api/scopes/{scope} */
       scopeDetails: (p: { readonly scope: ScopeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ScopeDetails, ScopeDetailsCode>> => {
@@ -12353,14 +13475,14 @@ export function tarol(client: TarolClient) {
         return client.read<ScopeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ScopeDetails, ScopeDetailsCode>>;
       },
       /** GET /api/scopes */
-      scopes: (query?: ScopesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ScopesRow>, ScopesCode>> => {
+      scopes: (query?: ScopesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ScopesRow, ScopesFacets>, ScopesCode>> => {
         const r = requests.scopes(query);
-        return client.read<Page<ScopesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ScopesRow>, ScopesCode>>;
+        return client.read<Page<ScopesRow, ScopesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ScopesRow, ScopesFacets>, ScopesCode>>;
       },
       /** GET /api/site-categories */
-      siteCategories: (query?: SiteCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SiteCategoriesRow>, SiteCategoriesCode>> => {
+      siteCategories: (query?: SiteCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SiteCategoriesRow, SiteCategoriesFacets>, SiteCategoriesCode>> => {
         const r = requests.siteCategories(query);
-        return client.read<Page<SiteCategoriesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SiteCategoriesRow>, SiteCategoriesCode>>;
+        return client.read<Page<SiteCategoriesRow, SiteCategoriesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SiteCategoriesRow, SiteCategoriesFacets>, SiteCategoriesCode>>;
       },
       /** GET /api/site-categories/{siteCategory} */
       siteCategoryDetails: (p: { readonly siteCategory: SiteCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SiteCategoryDetails, SiteCategoryDetailsCode>> => {
@@ -12373,9 +13495,9 @@ export function tarol(client: TarolClient) {
         return client.read<SiteDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SiteDetails, SiteDetailsCode>>;
       },
       /** GET /api/sites */
-      sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow>, SitesCode>> => {
+      sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow, SitesFacets>, SitesCode>> => {
         const r = requests.sites(query);
-        return client.read<Page<SitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow>, SitesCode>>;
+        return client.read<Page<SitesRow, SitesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow, SitesFacets>, SitesCode>>;
       },
       /** GET /api/spaces/{space} */
       spaceDetails: (p: { readonly space: SpaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceDetails, SpaceDetailsCode>> => {
@@ -12393,19 +13515,19 @@ export function tarol(client: TarolClient) {
         return client.read<SpaceTypeNeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceTypeNeedDetails, SpaceTypeNeedDetailsCode>>;
       },
       /** GET /api/space-type-needs */
-      spaceTypeNeeds: (query?: SpaceTypeNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypeNeedsRow>, SpaceTypeNeedsCode>> => {
+      spaceTypeNeeds: (query?: SpaceTypeNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypeNeedsRow, SpaceTypeNeedsFacets>, SpaceTypeNeedsCode>> => {
         const r = requests.spaceTypeNeeds(query);
-        return client.read<Page<SpaceTypeNeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypeNeedsRow>, SpaceTypeNeedsCode>>;
+        return client.read<Page<SpaceTypeNeedsRow, SpaceTypeNeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypeNeedsRow, SpaceTypeNeedsFacets>, SpaceTypeNeedsCode>>;
       },
       /** GET /api/space-types */
-      spaceTypes: (query?: SpaceTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypesRow>, SpaceTypesCode>> => {
+      spaceTypes: (query?: SpaceTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypesRow, SpaceTypesFacets>, SpaceTypesCode>> => {
         const r = requests.spaceTypes(query);
-        return client.read<Page<SpaceTypesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypesRow>, SpaceTypesCode>>;
+        return client.read<Page<SpaceTypesRow, SpaceTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypesRow, SpaceTypesFacets>, SpaceTypesCode>>;
       },
       /** GET /api/spaces */
-      spaces: (query?: SpacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpacesRow>, SpacesCode>> => {
+      spaces: (query?: SpacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpacesRow, SpacesFacets>, SpacesCode>> => {
         const r = requests.spaces(query);
-        return client.read<Page<SpacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpacesRow>, SpacesCode>>;
+        return client.read<Page<SpacesRow, SpacesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpacesRow, SpacesFacets>, SpacesCode>>;
       },
       /** GET /api/system-needs/{systemNeed} */
       systemNeedDetails: (p: { readonly systemNeed: SystemNeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemNeedDetails, SystemNeedDetailsCode>> => {
@@ -12413,9 +13535,9 @@ export function tarol(client: TarolClient) {
         return client.read<SystemNeedDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SystemNeedDetails, SystemNeedDetailsCode>>;
       },
       /** GET /api/system-needs */
-      systemNeeds: (query?: SystemNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemNeedsRow>, SystemNeedsCode>> => {
+      systemNeeds: (query?: SystemNeedsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemNeedsRow, SystemNeedsFacets>, SystemNeedsCode>> => {
         const r = requests.systemNeeds(query);
-        return client.read<Page<SystemNeedsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemNeedsRow>, SystemNeedsCode>>;
+        return client.read<Page<SystemNeedsRow, SystemNeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemNeedsRow, SystemNeedsFacets>, SystemNeedsCode>>;
       },
       /** GET /api/system-types/{systemType} */
       systemTypeDetails: (p: { readonly systemType: SystemTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemTypeDetails, SystemTypeDetailsCode>> => {
@@ -12423,9 +13545,9 @@ export function tarol(client: TarolClient) {
         return client.read<SystemTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SystemTypeDetails, SystemTypeDetailsCode>>;
       },
       /** GET /api/system-types */
-      systemTypes: (query?: SystemTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemTypesRow>, SystemTypesCode>> => {
+      systemTypes: (query?: SystemTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemTypesRow, SystemTypesFacets>, SystemTypesCode>> => {
         const r = requests.systemTypes(query);
-        return client.read<Page<SystemTypesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemTypesRow>, SystemTypesCode>>;
+        return client.read<Page<SystemTypesRow, SystemTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemTypesRow, SystemTypesFacets>, SystemTypesCode>>;
       },
       /** Policy: history */
       tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolAuditRow>, TarolAuditCode>> => {
@@ -12561,9 +13683,9 @@ export function tarol(client: TarolClient) {
         return client.read<TeamDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<TeamDetails, TeamDetailsCode>>;
       },
       /** GET /api/teams */
-      teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow>, TeamsCode>> => {
+      teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>> => {
         const r = requests.teams(query);
-        return client.read<Page<TeamsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow>, TeamsCode>>;
+        return client.read<Page<TeamsRow, TeamsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>>;
       },
       /** GET /api/technical-systems/{technicalSystem} */
       technicalSystemDetails: (p: { readonly technicalSystem: TechnicalSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>> => {
@@ -12571,9 +13693,9 @@ export function tarol(client: TarolClient) {
         return client.read<TechnicalSystemDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>>;
       },
       /** GET /api/technical-systems */
-      technicalSystems: (query?: TechnicalSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemsRow>, TechnicalSystemsCode>> => {
+      technicalSystems: (query?: TechnicalSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>> => {
         const r = requests.technicalSystems(query);
-        return client.read<Page<TechnicalSystemsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemsRow>, TechnicalSystemsCode>>;
+        return client.read<Page<TechnicalSystemsRow, TechnicalSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>>;
       },
     },
   };

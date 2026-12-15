@@ -1359,11 +1359,11 @@ public sealed class AtlasModelTests
         Assert.Equal(facility, recorded5.Owner);
         Assert.Equal("Leak checks on refrigeration", recorded5.Title.Value);
         Assert.Equal(RequirementSource.Law, recorded5.Source);
-        Assert.Equal(new Id<BusinessArea>[] { }, recorded5.Areas);
-        Assert.Equal(new Id<Site>[] { }, recorded5.Sites);
-        Assert.Equal(new Id<Space>[] { }, recorded5.Spaces);
+        Assert.Empty(recorded5.Areas);
+        Assert.Empty(recorded5.Sites);
+        Assert.Empty(recorded5.Spaces);
         Assert.Equal(new Id<SpaceType>[] { cold }, recorded5.SpaceTypes);
-        Assert.Equal(new Id<TechnicalSystem>[] { }, recorded5.Systems);
+        Assert.Empty(recorded5.Systems);
         Assert.Equal(new Id<SystemType>[] { cooling }, recorded5.SystemTypes);
     }
 

@@ -32,8 +32,9 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | done (#106) |
 | 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | done (#107) |
 | 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | done (#108) |
-| 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | in review |
-| 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | in review |
+| 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | done (#109) |
+| 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | done (#110) |
+| 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -328,6 +329,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * Screenshots: `overview-todo.png` (new: the whole to-do list, the server's to-dos among the app's); the others unchanged.
 * Found on the way: a finding code over 32 characters and `count(list) == 0` in a finding pass `tarol check` but don't build
   (upstream suggestions 51, 52); three to-dos stay in the app until a finding can say them (53).
+
+### Step 8, Tarol 0.1.0-preview.27
+
+* `TarolVersion`, `@clorat/tarol` and the five `@clorat/tarol-*` packages at 0.1.0-preview.27, the lockfiles with them.
+  `npx tarol check .` clean; `npx tarol generate .` changes only the tarol-model skill (the new constructs) and the model
+  tests, where an empty list in `then emits` is now `Assert.Empty(…)` (Tarol-Language's *Changed*); `net/Atlas` and the UI
+  manifest are unchanged **[verified]**.
+* `pnpm api:generate`: the OpenAPI document and `api.ts` gain the lists' `facets` parameter and answer (Tarol-Net §28,
+  additive); nothing else changes **[verified]**.
+* `dotnet build net/Atlas.slnx -c Release`: no warning. `dotnet test`: 132 passed; the 2 `StorageTests` failed here because
+  Docker Hub answered 429 for `postgres:17-alpine` **[verified]**; CI runs them **[unverified]**.
+* `pnpm verify`: 29 unit tests, build (main chunk 289 kB, framework 170 kB) **[verified]**. `pnpm e2e`: 58 tests and the 39
+  screenshots pass **[verified]**.
+* Screenshots: two runs on the same version order tied rows differently (the needs, clauses and regime pages), so those
+  changes are not kept; `system-type.png` is renewed, it still showed the column labels from before D-30 **[verified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
