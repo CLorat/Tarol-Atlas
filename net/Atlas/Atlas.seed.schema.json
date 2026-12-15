@@ -4942,6 +4942,7 @@
             "additionalProperties": false
           },
           {
+            "description": "A space type stays fixed or mobile: its spaces stand inside buildings or have a home site (D-42).",
             "type": "object",
             "properties": {
               "DefineSpaceType": {
@@ -4959,11 +4960,18 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "mobility": {
+                    "enum": [
+                      "Fixed",
+                      "Mobile"
+                    ]
                   }
                 },
                 "additionalProperties": false,
                 "required": [
-                  "name"
+                  "name",
+                  "mobility"
                 ]
               },
               "as": {
@@ -5088,7 +5096,7 @@
             "additionalProperties": false
           },
           {
-            "description": "A space directly at an open site: `Hall B`, `Office building`.",
+            "description": "A space directly at an open site: `Hall B`, `Office building`; a mobile one at its home site, a fleet with its number of units: `Reefer trailers (Schmitz S.KO)`, 40 (D-42).",
             "type": "object",
             "properties": {
               "AddSpace": {
@@ -5121,6 +5129,13 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
                   }
                 },
                 "additionalProperties": false,
@@ -5179,6 +5194,13 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
                   }
                 },
                 "additionalProperties": false,
@@ -5241,7 +5263,7 @@
             "additionalProperties": false
           },
           {
-            "description": "Its type and description.",
+            "description": "Its type, fixed like it or mobile like it, and description.",
             "type": "object",
             "properties": {
               "ChangeSpace": {
@@ -5283,6 +5305,45 @@
             },
             "required": [
               "ChangeSpace"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "How many alike units the space stands for, or none for a single one (D-42).",
+            "type": "object",
+            "properties": {
+              "CountFleet": {
+                "type": "object",
+                "properties": {
+                  "space": {
+                    "description": "The name of a Space an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "space"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Space, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "CountFleet"
             ],
             "additionalProperties": false
           },
@@ -6625,11 +6686,15 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "isoRelevant": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false,
                 "required": [
-                  "name"
+                  "name",
+                  "isoRelevant"
                 ]
               },
               "as": {
@@ -6643,6 +6708,42 @@
             },
             "required": [
               "DefineSystemType"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "What a system of this type is when it is added; the systems already added keep theirs (D-42).",
+            "type": "object",
+            "properties": {
+              "SetSystemTypeIsoDefault": {
+                "type": "object",
+                "properties": {
+                  "systemType": {
+                    "description": "The name of a SystemType an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "isoRelevant": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "systemType",
+                  "isoRelevant"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the SystemType, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetSystemTypeIsoDefault"
             ],
             "additionalProperties": false
           },
@@ -6789,6 +6890,13 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
                   }
                 },
                 "additionalProperties": false,
@@ -6854,6 +6962,13 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
                   }
                 },
                 "additionalProperties": false,
@@ -7007,6 +7122,121 @@
             "additionalProperties": false
           },
           {
+            "description": "The space it stands in, fixed or mobile, or none (D-42): the telematics unit in the reefer trailers. Its owner stays.",
+            "type": "object",
+            "properties": {
+              "LocateTechnicalSystem": {
+                "type": "object",
+                "properties": {
+                  "technicalSystem": {
+                    "description": "The name of a TechnicalSystem an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "location": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "technicalSystem"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the TechnicalSystem, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "LocateTechnicalSystem"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "How many units of it are in use, or none (D-42). A system located in a fleet counts one per unit of the fleet instead.",
+            "type": "object",
+            "properties": {
+              "CountTechnicalSystemUnits": {
+                "type": "object",
+                "properties": {
+                  "technicalSystem": {
+                    "description": "The name of a TechnicalSystem an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "technicalSystem"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the TechnicalSystem, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "CountTechnicalSystemUnits"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Relevant to the ISMS (ISO 27001) or not, unlike its type's default (D-42). Switched off, the confidentiality, integrity and availability on its needs are kept but no longer count; switched on again, they count again.",
+            "type": "object",
+            "properties": {
+              "SetTechnicalSystemIsoRelevance": {
+                "type": "object",
+                "properties": {
+                  "technicalSystem": {
+                    "description": "The name of a TechnicalSystem an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "isoRelevant": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "technicalSystem",
+                  "isoRelevant"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the TechnicalSystem, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetTechnicalSystemIsoRelevance"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "No longer used, once no process needs it.",
             "type": "object",
             "properties": {
@@ -7064,21 +7294,24 @@
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "integrity": {
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "availability": {
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "note": {
@@ -7094,10 +7327,7 @@
                 "required": [
                   "process",
                   "technicalSystem",
-                  "importance",
-                  "confidentiality",
-                  "integrity",
-                  "availability"
+                  "importance"
                 ]
               },
               "as": {
@@ -7115,6 +7345,7 @@
             "additionalProperties": false
           },
           {
+            "description": "A change can't read the system (a command reads only what its input names); the finding `cia-missing` reports a need on a relevant system without them.",
             "type": "object",
             "properties": {
               "ChangeSystemNeed": {
@@ -7135,21 +7366,24 @@
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "integrity": {
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "availability": {
                     "enum": [
                       "Normal",
                       "High",
-                      "VeryHigh"
+                      "VeryHigh",
+                      null
                     ]
                   },
                   "note": {
@@ -7164,10 +7398,7 @@
                 "additionalProperties": false,
                 "required": [
                   "systemNeed",
-                  "importance",
-                  "confidentiality",
-                  "integrity",
-                  "availability"
+                  "importance"
                 ]
               },
               "as": {

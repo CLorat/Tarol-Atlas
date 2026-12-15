@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.</summary>
-[Projection("technical-systems", Version = 4)]
-public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, string? Vendor, Guid Owner, TechnicalSystemState State)
+[Projection("technical-systems", Version = 5)]
+public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, Guid Owner, bool IsoRelevant, TechnicalSystemState State)
 {
-    public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, null, default, TechnicalSystemState.InUse);
-    public TechnicalSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = TechnicalSystemState.InUse };
+    public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, default, default, TechnicalSystemState.InUse);
+    public TechnicalSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.InUse };
+    public TechnicalSystemsRow When(TechnicalSystem.IsoRelevanceSet e) => this with { IsoRelevant = e.IsoRelevant };
     public TechnicalSystemsRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
-    public TechnicalSystemsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable() };
+    public TechnicalSystemsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value };
     public TechnicalSystemsRow When(TechnicalSystem.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public TechnicalSystemsRow When(TechnicalSystem.Retired e) => this with { State = TechnicalSystemState.Retired };
 
@@ -43,4 +44,4 @@ public enum TechnicalSystemsSort { Name }
 
 /// <summary>Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.</summary>
 [Endpoint("GET /api/technical-systems")]
-public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, TechnicalSystemState? State, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;
+public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, bool? IsoRelevant, TechnicalSystemState? State, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;

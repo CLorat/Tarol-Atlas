@@ -20,6 +20,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'party-without-requirements': 'todo',
     'requirement-applies-nowhere': 'todo',
     'part-of-retired-system': 'todo',
+    'cia-missing': 'todo',
+    'units-counted-twice': 'todo',
     'host-on-retired-host': 'todo',
     'interface-from-retired-device': 'todo',
     'interface-from-retired-application': 'todo',
@@ -52,6 +54,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     InterestedParty: '/interested-parties',
     Requirement: '/requirements',
     TechnicalSystem: '/technical-systems',
+    SystemNeed: '/system-needs',
     Interface: '/interfaces',
 };
 

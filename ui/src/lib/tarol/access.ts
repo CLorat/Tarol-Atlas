@@ -229,6 +229,12 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  countFleet: {
+    editor: "always"
+  },
+  countTechnicalSystemUnits: {
+    editor: "always"
+  },
   dataCategories: {
     viewer: "always",
     editor: "always"
@@ -357,6 +363,13 @@ export const access = {
   },
   interfaces: {
     viewer: "always",
+    editor: "always"
+  },
+  locatedSystems: {
+    viewer: "always",
+    editor: "always"
+  },
+  locateTechnicalSystem: {
     editor: "always"
   },
   managementReviewDetails: {
@@ -619,6 +632,12 @@ export const access = {
     editor: "always"
   },
   setSiteCategories: {
+    editor: "always"
+  },
+  setSystemTypeIsoDefault: {
+    editor: "always"
+  },
+  setTechnicalSystemIsoRelevance: {
     editor: "always"
   },
   siteCategories: {

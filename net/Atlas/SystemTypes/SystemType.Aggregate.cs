@@ -4,6 +4,7 @@ namespace Atlas;
 /// <summary>
 /// A type of technical system (D-21), configured as data like space types: `IT system`, `Refrigeration`,
 /// `Temperature-controlled transport`, `Building technology`.
+/// A type says whether its systems are relevant to the ISMS (ISO 27001) by default (D-42): an IT system is, refrigeration is not.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = SystemTypeErrors.SystemTypeNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SystemTypeState.Retired)])]
@@ -11,13 +12,22 @@ public partial class SystemType : AggregateRoot<SystemType>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public SystemTypeName Name { get; private set; }
     public Option<Description> Description { get; private set; }
+    public bool IsoRelevant { get; private set; }
     public SystemTypeState State { get; private set; }
 
-    public static Result<SystemType> DefineSystemType(SystemTypeName name, Option<Description> description, DateTimeOffset now)
+    public static Result<SystemType> DefineSystemType(SystemTypeName name, Option<Description> description, bool isoRelevant, DateTimeOffset now)
     {
         var systemType = new SystemType(Id<SystemType>.New(now));
-        systemType.Raise(new Defined(name, description));
+        systemType.Raise(new Defined(name, description, isoRelevant));
         return systemType;
+    }
+
+    /// <summary>What a system of this type is when it is added; the systems already added keep theirs (D-42).</summary>
+    public Result SetSystemTypeIsoDefault(bool isoRelevant)
+    {
+        if (State is SystemTypeState.Retired) return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
+        if (IsoRelevant == isoRelevant) return Result.Success();
+        return Raise(new IsoDefaultSet(isoRelevant));
     }
 
     public Result RenameSystemType(SystemTypeName name)

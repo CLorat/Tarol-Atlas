@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/system-types/{systemType}")]
-public sealed record SystemTypeDetails(Guid Id, SystemTypeName Name, Option<Description> Description, SystemTypeState State) : IView<SystemType, SystemTypeDetails>
+public sealed record SystemTypeDetails(Guid Id, SystemTypeName Name, Option<Description> Description, bool IsoRelevant, SystemTypeState State) : IView<SystemType, SystemTypeDetails>
 {
-    public static SystemTypeDetails From(SystemType systemType) => new(systemType.Id.Value, systemType.Name, systemType.Description, systemType.State);
+    public static SystemTypeDetails From(SystemType systemType) => new(systemType.Id.Value, systemType.Name, systemType.Description, systemType.IsoRelevant, systemType.State);
 }

@@ -10,9 +10,11 @@ value SystemTypeName: String (length 1..100) en "Name" de "Name"
 
 /// A type of technical system (D-21), configured as data like space types: `IT system`, `Refrigeration`,
 /// `Temperature-controlled transport`, `Building technology`.
+/// A type says whether its systems are relevant to the ISMS (ISO 27001) by default (D-42): an IT system is, refrigeration is not.
 aggregate SystemType {
   name: SystemTypeName
   description: Description?
+  isoRelevant: Bool en "ISO 27001 relevant by default" de "Standardmäßig ISO-27001-relevant"
 
   searchable title name
 
@@ -22,7 +24,14 @@ aggregate SystemType {
 
   unique name ignoring case raises SystemTypeNameTaken released in Retired
 
-  event Defined en "Defined" de "Angelegt" { name: SystemTypeName  description: Description?  -> Active }
+  event Defined version 2 en "Defined" de "Angelegt" {
+    name: SystemTypeName
+    description: Description?
+    isoRelevant: Bool
+    upcast from 1 { isoRelevant <- true }
+    -> Active
+  }
+  event IsoDefaultSet en "ISO 27001 default set" de "ISO-27001-Vorgabe gesetzt" { isoRelevant: Bool }
   event Renamed en "Renamed" de "Umbenannt" { name: SystemTypeName }
   event Described en "Described" de "Beschrieben" { description: Description? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -36,7 +45,16 @@ command DefineSystemType creates SystemType {
   label en "Add a system type" de "Anlagentyp anlegen"
   name: SystemTypeName
   description: Description?
+  isoRelevant: Bool en "ISO 27001 relevant by default" de "Standardmäßig ISO-27001-relevant"
   emits Defined from input
+}
+
+/// What a system of this type is when it is added; the systems already added keep theirs (D-42).
+command SetSystemTypeIsoDefault on SystemType {
+  label en "ISO 27001 default" de "ISO-27001-Vorgabe"
+  isoRelevant: Bool en "ISO 27001 relevant by default" de "Standardmäßig ISO-27001-relevant"
+  skip when isoRelevant == input.isoRelevant
+  emits IsoDefaultSet from input
 }
 
 command RenameSystemType on SystemType {
@@ -66,10 +84,10 @@ view SystemTypeDetails of SystemType {
 }
 
 /// Every system type with the number of technical systems in use of it.
-list SystemTypes of SystemType version 1 {
-  columns name sort default, state,
+list SystemTypes of SystemType version 2 {
+  columns name sort default, isoRelevant, state,
     count TechnicalSystems by type where state == InUse as systems en "Technical systems" de "Technische Anlagen"
-  filter state
+  filter isoRelevant, state
   picker
 }
 
@@ -81,6 +99,10 @@ list SystemTypes of SystemType version 1 {
 /// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
 /// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
+/// A technical system stands for a kind or a standard configuration, never for single units (D-42): `Standard client laptop`
+/// is one system for 250 laptops, `Reefer trailer technology (Schmitz S.KO)` one for 40 trailers. It may be located in a
+/// space, fixed or mobile, and then counts one per unit of that space's fleet; ownership stays with its own team. Only a
+/// system relevant to the ISMS (ISO 27001) carries confidentiality, integrity and availability (D-42).
 aggregate TechnicalSystem {
   name: SystemName
   type: SystemType
@@ -88,6 +110,9 @@ aggregate TechnicalSystem {
   owner: Team
   description: Description?
   parent: TechnicalSystem? en "Part of" de "Teil von"
+  location: Space? en "Located in" de "Steht in"
+  units: Units? en "Units in use" de "Einheiten im Einsatz"
+  isoRelevant: Bool en "ISO 27001" de "ISO 27001"
 
   searchable title name
 
@@ -97,16 +122,21 @@ aggregate TechnicalSystem {
 
   unique name ignoring case raises SystemNameTaken released in Retired
 
-  event Added version 2 en "Added" de "Angelegt" {
+  event Added version 3 en "Added" de "Angelegt" {
     name: SystemName
     type: SystemType
     vendor: Vendor?
     owner: Team
     description: Description?
     parent: TechnicalSystem?
-    upcast from 1 { parent <- null }
+    units: Units?
+    isoRelevant: Bool
+    upcast from 2 { units <- null  isoRelevant <- true }
     -> InUse
   }
+  event Located en "Located" de "Aufgestellt" { location: Space? }
+  event UnitsCounted en "Units counted" de "Einheiten gezählt" { units: Units? }
+  event IsoRelevanceSet en "ISO 27001 relevance set" de "ISO-27001-Relevanz gesetzt" { isoRelevant: Bool }
   event Renamed en "Renamed" de "Umbenannt" { name: SystemName }
   event Changed en "Changed" de "Geändert" { type: SystemType  vendor: Vendor?  description: Description? }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
@@ -128,11 +158,12 @@ command AddTechnicalSystem creates TechnicalSystem {
   vendor: Vendor?
   owner: Team
   description: Description?
+  units: Units? en "Units in use" de "Einheiten im Einsatz"
   reads Team at input.owner
   reads SystemType at input.type
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   guard activeType: SystemType.state == SystemType.Active raises SystemTypeRetiredChosen
-  emits Added from input { parent <- null }
+  emits Added from input { parent <- null  isoRelevant <- SystemType.isoRelevant }
 }
 
 /// A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.
@@ -146,11 +177,13 @@ command AddSubsystem creates TechnicalSystem {
   vendor: Vendor?
   owner: Team
   description: Description?
+  units: Units? en "Units in use" de "Einheiten im Einsatz"
   reads TechnicalSystem at input.parent
   reads Team at input.owner
+  reads SystemType at input.type
   guard wholeInUse: TechnicalSystem.state == TechnicalSystem.InUse raises WholeRetired
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
-  emits Added from input
+  emits Added from input { isoRelevant <- SystemType.isoRelevant }
 }
 
 command RenameTechnicalSystem on TechnicalSystem {
@@ -178,6 +211,30 @@ command ChangeTechnicalSystemOwner on TechnicalSystem {
   emits OwnerChanged from input
 }
 
+/// The space it stands in, fixed or mobile, or none (D-42): the telematics unit in the reefer trailers. Its owner stays.
+command LocateTechnicalSystem on TechnicalSystem {
+  label en "Locate" de "Aufstellen"
+  location: Space? en "Located in" de "Steht in"
+  reads Space at input.location
+  emits Located from input
+}
+
+/// How many units of it are in use, or none (D-42). A system located in a fleet counts one per unit of the fleet instead.
+command CountTechnicalSystemUnits on TechnicalSystem {
+  label en "Count the units" de "Einheiten zählen"
+  units: Units? en "Units in use" de "Einheiten im Einsatz"
+  emits UnitsCounted from input
+}
+
+/// Relevant to the ISMS (ISO 27001) or not, unlike its type's default (D-42). Switched off, the confidentiality, integrity
+/// and availability on its needs are kept but no longer count; switched on again, they count again.
+command SetTechnicalSystemIsoRelevance on TechnicalSystem {
+  label en "ISO 27001 relevance" de "ISO-27001-Relevanz"
+  isoRelevant: Bool en "ISO 27001" de "ISO 27001"
+  skip when isoRelevant == input.isoRelevant
+  emits IsoRelevanceSet from input
+}
+
 /// No longer used, once no process needs it.
 command RetireTechnicalSystem on TechnicalSystem {
   label en "Retire" de "Aufgeben"
@@ -198,16 +255,18 @@ view TechnicalSystemDetails of TechnicalSystem {
 }
 
 /// Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.
-list TechnicalSystems of TechnicalSystem version 4 {
+list TechnicalSystems of TechnicalSystem version 5 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). Confidentiality, integrity and availability
   // are the highest the active needs on it and on its parts in use require, to any depth (D-29, D-34: within parent,
-  // Tarol-Language D-63); a part of a retired part is not reached.
-  columns name sort default, parent, type, type.name, vendor, owner, owner.name, state,
+  // Tarol-Language D-63); a part of a retired part is not reached. Only the needs on systems relevant to the ISMS count (D-42).
+  // The vendor, where it stands and how many units are on its page and the space's (LocatedSystems), so the list fits at
+  // 1440 px (D-42, upstream suggestion 50).
+  columns name sort default, parent, type, type.name, owner, owner.name, isoRelevant, state,
     count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von",
-    max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse as confidentiality en "Confidentiality" de "Vertraulichkeit",
-    max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse as integrity en "Integrity" de "Integrität",
-    max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse as availability en "Availability" de "Verfügbarkeit"
-  filter parent, type, owner, state, confidentiality, integrity, availability
+    max SystemNeeds.confidentiality by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as confidentiality en "Confidentiality" de "Vertraulichkeit",
+    max SystemNeeds.integrity by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as integrity en "Integrity" de "Integrität",
+    max SystemNeeds.availability by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as availability en "Availability" de "Verfügbarkeit"
+  filter parent, type, owner, isoRelevant, state, confidentiality, integrity, availability
   picker
 }
 
@@ -217,9 +276,9 @@ aggregate SystemNeed {
   process: BusinessProcess
   technicalSystem: TechnicalSystem
   importance: NeedImportance en "How much" de "Wie sehr"
-  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
-  integrity: ProtectionNeed en "Integrity" de "Integrität"
-  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
+  confidentiality: ProtectionNeed? en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed? en "Integrity" de "Integrität"
+  availability: ProtectionNeed? en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
 
   states en "State" de "Status"
@@ -228,24 +287,24 @@ aggregate SystemNeed {
 
   unique (process, technicalSystem) raises SystemNeedExists released in Dropped
 
-  event Recorded version 2 en "Recorded" de "Erfasst" {
+  event Recorded version 3 en "Recorded" de "Erfasst" {
     process: BusinessProcess
     technicalSystem: TechnicalSystem
     importance: NeedImportance
-    confidentiality: ProtectionNeed
-    integrity: ProtectionNeed
-    availability: ProtectionNeed
+    confidentiality: ProtectionNeed?
+    integrity: ProtectionNeed?
+    availability: ProtectionNeed?
     note: Description?
-    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
+    upcast from 2 { }
     -> Active
   }
-  event Changed version 2 en "Changed" de "Geändert" {
+  event Changed version 3 en "Changed" de "Geändert" {
     importance: NeedImportance
-    confidentiality: ProtectionNeed
-    integrity: ProtectionNeed
-    availability: ProtectionNeed
+    confidentiality: ProtectionNeed?
+    integrity: ProtectionNeed?
+    availability: ProtectionNeed?
     note: Description?
-    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
+    upcast from 2 { }
   }
   event Dropped en "Dropped" de "Entfallen" { -> Dropped }
 
@@ -253,6 +312,8 @@ aggregate SystemNeed {
   error SystemNeedExists conflict en "The process already needs this technical system." de "Der Prozess benötigt diese technische Anlage schon."
   error SystemNeedDropped conflict en "The need is dropped; record it again instead." de "Der Bedarf ist entfallen; bitte neu erfassen."
   error NeedingProcessNotActive conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+  error NotIsoRelevant conflict en "The technical system isn't relevant to ISO 27001; record the need without confidentiality, integrity and availability." de "Die technische Anlage ist nicht ISO-27001-relevant; bitte den Bedarf ohne Vertraulichkeit, Integrität und Verfügbarkeit erfassen."
+  error CiaRequired conflict en "The technical system is relevant to ISO 27001; set confidentiality, integrity and availability." de "Die technische Anlage ist ISO-27001-relevant; bitte Vertraulichkeit, Integrität und Verfügbarkeit setzen."
   error SystemNotInUse conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
 }
 
@@ -261,23 +322,28 @@ command RecordSystemNeed creates SystemNeed {
   process: BusinessProcess
   technicalSystem: TechnicalSystem
   importance: NeedImportance en "How much" de "Wie sehr"
-  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
-  integrity: ProtectionNeed en "Integrity" de "Integrität"
-  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
+  confidentiality: ProtectionNeed? en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed? en "Integrity" de "Integrität"
+  availability: ProtectionNeed? en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
   reads BusinessProcess at input.process
   reads TechnicalSystem at input.technicalSystem
   guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises NeedingProcessNotActive
   guard inUse: TechnicalSystem.state == TechnicalSystem.InUse raises SystemNotInUse
+  // D-42: C/I/A only on a system relevant to the ISMS, and all three there
+  guard ciaOnlyIfRelevant: TechnicalSystem.isoRelevant or (input.confidentiality == null and input.integrity == null and input.availability == null) raises NotIsoRelevant
+  guard ciaIfRelevant: not TechnicalSystem.isoRelevant or (input.confidentiality != null and input.integrity != null and input.availability != null) raises CiaRequired
   emits Recorded from input
 }
 
+/// A change can't read the system (a command reads only what its input names); the finding `cia-missing` reports a need on a
+/// relevant system without them.
 command ChangeSystemNeed on SystemNeed {
   label en "Change" de "Ändern"
   importance: NeedImportance en "How much" de "Wie sehr"
-  confidentiality: ProtectionNeed en "Confidentiality" de "Vertraulichkeit"
-  integrity: ProtectionNeed en "Integrity" de "Integrität"
-  availability: ProtectionNeed en "Availability" de "Verfügbarkeit"
+  confidentiality: ProtectionNeed? en "Confidentiality" de "Vertraulichkeit"
+  integrity: ProtectionNeed? en "Integrity" de "Integrität"
+  availability: ProtectionNeed? en "Availability" de "Verfügbarkeit"
   note: Description? en "What for" de "Wofür"
   emits Changed from input
 }
@@ -294,8 +360,9 @@ view SystemNeedDetails of SystemNeed {
 
 /// Every system need, with the confidentiality, integrity and availability the process requires of the system, which the
 /// technical system earns (D-23).
-list SystemNeeds of SystemNeed version 4 {
-  columns process sort default, process.name, technicalSystem, technicalSystem.name, importance,
+list SystemNeeds of SystemNeed version 5 {
+  // technicalSystem.isoRelevant: only these needs' C/I/A count toward the system (D-42)
+  columns process sort default, process.name, technicalSystem, technicalSystem.name, technicalSystem.isoRelevant, importance,
     confidentiality, integrity, availability, state
   filter process, technicalSystem, importance, confidentiality, integrity, availability, state
 }
@@ -306,3 +373,25 @@ finding part-of-retired-system info about TechnicalSystem s
   names s.name, s.parent.name as whole
   en "Retire {name}, or add it anew on its own: {whole}, which it is part of, is no longer used."
   de "{name} außer Betrieb nehmen oder neu für sich aufnehmen: {whole}, zu dem es gehört, wird nicht mehr verwendet."
+
+/// A need of a process on a system relevant to the ISMS without confidentiality, integrity or availability (D-42): recorded
+/// before the system was switched on, or changed without them. A to-do.
+/// The technical systems located in a space, with how many units are in use and the space's own name (D-42): a space's page lists
+/// them as the systems it contains; a fleet counts them one per unit. Not on a screen of its own.
+list LocatedSystems of TechnicalSystem version 1 {
+  columns name sort default, type, type.name, owner, owner.name, location, units, isoRelevant, state
+  filter location, state
+}
+
+finding cia-missing info about SystemNeed n
+  when n.state == Active and n.technicalSystem.isoRelevant and (n.confidentiality == null or n.integrity == null or n.availability == null)
+  names n.process.name as process, n.technicalSystem.name as system
+  en "Set confidentiality, integrity and availability on the need of {process} for {system}: it is relevant to ISO 27001."
+  de "Vertraulichkeit, Integrität und Verfügbarkeit am Bedarf von {process} an {system} setzen: die Anlage ist ISO-27001-relevant."
+
+/// A system located in a fleet that counts its units itself (D-42): the fleet counts them, one per unit. A to-do.
+finding units-counted-twice info about TechnicalSystem s
+  when s.state == InUse and s.units != null and s.location != null and s.location.units != null
+  names s.name, s.location.name as fleet
+  en "Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet."
+  de "Die Einheiten im Einsatz von {name} entfernen: die Anlage steht in {fleet}, eine je Einheit der Flotte."

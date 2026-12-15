@@ -4,9 +4,10 @@ namespace Atlas;
 /// <summary>
 /// What the technical systems in use pass to the hosts they run on (D-28, D-41): their confidentiality, integrity and
 /// availability over the active needs on them and on their parts in use (as the TechnicalSystems list keeps them), and the
-/// hosts their applications and data stores in use run on. Not on a screen: HostProtection reads it.
+/// hosts their applications and data stores in use run on. Only the needs on systems relevant to ISO 27001 count (D-42). Not on a
+/// screen: HostProtection reads it.
 /// </summary>
-[Projection("system-hosts", Version = 1)]
+[Projection("system-hosts", Version = 2)]
 public sealed partial record SystemHostsRow(Guid Id, [Sort] string Name, Guid? Parent, TechnicalSystemState State)
 {
     public static SystemHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, TechnicalSystemState.InUse);
@@ -58,7 +59,8 @@ public enum SystemHostsSort { Name }
 /// <summary>
 /// What the technical systems in use pass to the hosts they run on (D-28, D-41): their confidentiality, integrity and
 /// availability over the active needs on them and on their parts in use (as the TechnicalSystems list keeps them), and the
-/// hosts their applications and data stores in use run on. Not on a screen: HostProtection reads it.
+/// hosts their applications and data stores in use run on. Only the needs on systems relevant to ISO 27001 count (D-42). Not on a
+/// screen: HostProtection reads it.
 /// </summary>
 [Endpoint("GET /api/system-hosts")]
 public sealed record SystemHosts(SystemHostsSort Sort = SystemHostsSort.Name) : IQuery<SystemHostsRow>;

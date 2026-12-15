@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class Space
 {
-    [EventType("space.added", 2)]
-    public sealed record Added(Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("space.added", 3)]
+    public sealed record Added(Id<Site> Site, Option<Id<Space>> Parent, Id<SpaceType> Type, SpaceName Name, Id<Team> Owner, Option<Description> Description, Mobility Mobility, Option<Units> Units) : Event;
     private void On(Added e)
     {
         Site = e.Site;
@@ -13,8 +13,13 @@ public partial class Space
         Name = e.Name;
         Owner = e.Owner;
         Description = e.Description;
+        Mobility = e.Mobility;
+        Units = e.Units;
         State = SpaceState.Active;
     }
+
+    public sealed record FleetCounted(Option<Units> Units) : Event;
+    private void On(FleetCounted e) => Units = e.Units;
 
     public sealed record Renamed(SpaceName Name) : Event;
     private void On(Renamed e) => Name = e.Name;

@@ -13,6 +13,12 @@ public static class SystemNeedErrors
     /// <summary>That process is retired; choose an active one.</summary>
     public const string NeedingProcessNotActive = "SystemNeed.NeedingProcessNotActive";
 
+    /// <summary>The technical system isn't relevant to ISO 27001; record the need without confidentiality, integrity and availability.</summary>
+    public const string NotIsoRelevant = "SystemNeed.NotIsoRelevant";
+
+    /// <summary>The technical system is relevant to ISO 27001; set confidentiality, integrity and availability.</summary>
+    public const string CiaRequired = "SystemNeed.CiaRequired";
+
     /// <summary>That technical system is no longer used; choose one in use.</summary>
     public const string SystemNotInUse = "SystemNeed.SystemNotInUse";
 }

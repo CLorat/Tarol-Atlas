@@ -471,6 +471,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "CountFleet",
+        request: "countFleet",
+        label: "command.CountFleet",
+        aggregate: "Space",
+        kind: "change"
+      },
+      {
         operation: "ChangeSpaceOwner",
         request: "changeSpaceOwner",
         label: "command.ChangeSpaceOwner",
@@ -551,6 +558,27 @@ export const screens = [
         operation: "ChangeTechnicalSystem",
         request: "changeTechnicalSystem",
         label: "command.ChangeTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "LocateTechnicalSystem",
+        request: "locateTechnicalSystem",
+        label: "command.LocateTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "CountTechnicalSystemUnits",
+        request: "countTechnicalSystemUnits",
+        label: "command.CountTechnicalSystemUnits",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "SetTechnicalSystemIsoRelevance",
+        request: "setTechnicalSystemIsoRelevance",
+        label: "command.SetTechnicalSystemIsoRelevance",
         aggregate: "TechnicalSystem",
         kind: "change"
       },
@@ -2419,6 +2447,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSystemTypeIsoDefault",
+        request: "setSystemTypeIsoDefault",
+        label: "command.SetSystemTypeIsoDefault",
+        aggregate: "SystemType",
+        kind: "change"
+      },
+      {
         operation: "RetireSystemType",
         request: "retireSystemType",
         label: "command.RetireSystemType",
@@ -3129,6 +3164,30 @@ export const reads = {
       toDeviceName: "toDevice"
     }
   },
+  locatedSystems: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "type",
+      "typeName",
+      "owner",
+      "ownerName",
+      "location",
+      "units",
+      "isoRelevant",
+      "state"
+    ],
+    references: {
+      location: "Space",
+      owner: "Team",
+      type: "SystemType"
+    },
+    copies: {
+      ownerName: "owner",
+      typeName: "type"
+    }
+  },
   managementReviewDetails: {
     kind: "view",
     aggregate: "ManagementReview",
@@ -3561,6 +3620,11 @@ export const reads = {
         label: "related.SpaceDetails.Spaces"
       },
       {
+        request: "locatedSystems",
+        column: "location",
+        label: "related.SpaceDetails.LocatedSystems"
+      },
+      {
         request: "needs",
         column: "space",
         label: "related.SpaceDetails.Needs"
@@ -3582,6 +3646,8 @@ export const reads = {
       "parent",
       "type",
       "typeName",
+      "mobility",
+      "units",
       "owner",
       "ownerName",
       "state",
@@ -3675,6 +3741,7 @@ export const reads = {
     aggregate: "SpaceType",
     columns: [
       "name",
+      "mobility",
       "state",
       "spaces"
     ]
@@ -3714,6 +3781,7 @@ export const reads = {
       "processName",
       "technicalSystem",
       "technicalSystemName",
+      "technicalSystemIsoRelevant",
       "importance",
       "confidentiality",
       "integrity",
@@ -3726,6 +3794,7 @@ export const reads = {
     },
     copies: {
       processName: "process",
+      technicalSystemIsoRelevant: "technicalSystem",
       technicalSystemName: "technicalSystem"
     }
   },
@@ -3751,6 +3820,7 @@ export const reads = {
     aggregate: "SystemType",
     columns: [
       "name",
+      "isoRelevant",
       "state",
       "systems"
     ]
@@ -3827,6 +3897,7 @@ export const reads = {
     aggregate: "TechnicalSystem",
     title: "name",
     references: {
+      location: "Space",
       owner: "Team",
       parent: "TechnicalSystem",
       type: "SystemType"
@@ -3872,9 +3943,9 @@ export const reads = {
       "parent",
       "type",
       "typeName",
-      "vendor",
       "owner",
       "ownerName",
+      "isoRelevant",
       "state",
       "needs",
       "confidentiality",

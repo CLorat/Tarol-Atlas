@@ -11,25 +11,31 @@ public partial class SystemNeed : AggregateRoot<SystemNeed>
     public Id<BusinessProcess> Process { get; private set; }
     public Id<TechnicalSystem> TechnicalSystem { get; private set; }
     public NeedImportance Importance { get; private set; }
-    public ProtectionNeed Confidentiality { get; private set; }
-    public ProtectionNeed Integrity { get; private set; }
-    public ProtectionNeed Availability { get; private set; }
+    public Option<ProtectionNeed> Confidentiality { get; private set; }
+    public Option<ProtectionNeed> Integrity { get; private set; }
+    public Option<ProtectionNeed> Availability { get; private set; }
     public Option<Description> Note { get; private set; }
     public SystemNeedState State { get; private set; }
 
-    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
+    public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
     {
         if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(SystemNeedErrors.NeedingProcessNotActive);
         if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(SystemNeedErrors.SystemNotInUse);
+        if (!(technicalSystemAggregate.IsoRelevant || confidentiality is null && integrity is null && availability is null)) return Error.Conflict(SystemNeedErrors.NotIsoRelevant);
+        if (!(!technicalSystemAggregate.IsoRelevant || confidentiality is not null && integrity is not null && availability is not null)) return Error.Conflict(SystemNeedErrors.CiaRequired);
         var systemNeed = new SystemNeed(Id<SystemNeed>.New(now));
-        systemNeed.Raise(new Recorded(process, technicalSystem, importance, confidentiality, integrity, availability, note));
+        systemNeed.Raise(new Recorded(process, technicalSystem, importance, confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), note));
         return systemNeed;
     }
 
-    public Result ChangeSystemNeed(NeedImportance importance, ProtectionNeed confidentiality, ProtectionNeed integrity, ProtectionNeed availability, Option<Description> note)
+    /// <summary>
+    /// A change can't read the system (a command reads only what its input names); the finding `cia-missing` reports a need on a
+    /// relevant system without them.
+    /// </summary>
+    public Result ChangeSystemNeed(NeedImportance importance, ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<Description> note)
     {
         if (State is SystemNeedState.Dropped) return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
-        return Raise(new Changed(importance, confidentiality, integrity, availability, note));
+        return Raise(new Changed(importance, confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), note));
     }
 
     public Result DropSystemNeed()

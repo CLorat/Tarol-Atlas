@@ -19,6 +19,12 @@ public static class SpaceErrors
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string SpaceOwnerDisbanded = "Space.SpaceOwnerDisbanded";
 
+    /// <summary>A mobile space can't stand inside a fixed one; add it at its home site, or inside a mobile space.</summary>
+    public const string MobileInFixed = "Space.MobileInFixed";
+
+    /// <summary>That space type is fixed where this space is mobile, or mobile where it is fixed; choose one like it.</summary>
+    public const string MobilityDiffers = "Space.MobilityDiffers";
+
     /// <summary>The space is still divided into active spaces; retire them first.</summary>
     public const string HasActiveSubSpaces = "Space.HasActiveSubSpaces";
 }

@@ -323,6 +323,23 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   0.1.0-preview.28): `AtlasAudit.Aggregates` registers `AddModule(GeneratedModule.Module).Remove<Issue>().Remove<Person>()`; a
   new aggregate is audited from its first build. `AuditTests` fails with Person not removed **[verified]**.
 
+### 58. A model test can't expect a value's own rule
+
+* **Met in:** step 10¹ (`value Units: Int (min 1)`, D-42).
+* **What happens:** `then error "Units.Min"` generates `Assert.IsType<Error>`, but the pipeline answers a value's rule as
+  `Invalid` with the code `Range` **[verified]**; only an error the model declares `invalid` is checked as `Invalid`.
+* **Suggestion:** `then invalid <field> [code]` (or `then error "Range" at units`) for a value's own rule.
+* **Meanwhile:** `FleetUnitsTests` (hand-written) runs the generated pipeline and expects `Invalid` with `Range`.
+
+### 59. A view can't show a field of the aggregate a reference names
+
+* **Met in:** step 10¹ (a system located in a fleet, D-42).
+* **What happens:** `view TechnicalSystemDetails of TechnicalSystem { shows all, location.units }` is refused by the parser
+  **[verified]**; a list's copy (`location.units`) is the only way, and its header is the reference's label (suggestion 44).
+* **Suggestion:** `shows location.units as fleet en "Units of the fleet"`, `shows location.site`, read from the referenced
+  aggregate's list like a copy.
+* **Meanwhile:** the system's page links the space it is located in, whose page shows its fleet and home site.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
@@ -379,6 +396,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a priority per column (in the model's list, `columns … vendor secondary`, or a `ScreenApp` option), whose
   columns the table hides below a width and offers back through a column menu; and headers that may break onto two lines.
 * **Meanwhile:** the three protection columns are headed by their name alone (D-30), so all ten fit at 1440 px.
+* **Met again in:** step 10¹ (D-42): with the location, units and ISO 27001 columns the technical systems list was 1907 px
+  wide in its 1180 px frame, the spaces list 1423 px. The vendor left the technical systems list, location and units moved
+  to their own list on the space's page, and both lists' labels are short; both fit exactly **[verified]**.
 
 ### 56. A figure by an enum names its values by their members (done, Tarol 0.1.0-preview.28)
 

@@ -5,6 +5,9 @@ namespace Atlas;
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
 /// type says what it is; a team answers for it. Processes name the spaces, or kinds of space, they need, each with the
 /// protection level it requires; a space earns the highest of these and of the spaces inside it (D-23). A space stays at its site; one under another space is at the same site.
+/// A mobile space (D-42), a reefer trailer, has its type's mobility: its site is its home site, it stands inside no fixed
+/// space, and it may contain spaces of its own (the reefer compartment). It may stand for a fleet of alike units ("40 reefer
+/// trailers"); there are no records per unit.
 /// </summary>
 [Searchable]
 [Unique(nameof(Site), nameof(Name), Error = SpaceErrors.SpaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SpaceState.Retired)])]
@@ -16,25 +19,31 @@ public partial class Space : AggregateRoot<Space>
     [SearchTitle, Searchable(SearchWeight.A)] public SpaceName Name { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Mobility Mobility { get; private set; }
+    public Option<Units> Units { get; private set; }
     public SpaceState State { get; private set; }
 
-    /// <summary>A space directly at an open site: `Hall B`, `Office building`.</summary>
-    public static Result<Space> AddSpace(Id<Site> site, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Site siteAggregate, Team team, DateTimeOffset now)
+    /// <summary>
+    /// A space directly at an open site: `Hall B`, `Office building`; a mobile one at its home site, a fleet with its number of
+    /// units: `Reefer trailers (Schmitz S.KO)`, 40 (D-42).
+    /// </summary>
+    public static Result<Space> AddSpace(Id<Site> site, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Option<Units> units, Site siteAggregate, Team team, SpaceType spaceType, DateTimeOffset now)
     {
         if (siteAggregate.State != SiteState.Open) return Error.Conflict(SpaceErrors.SiteNotOpen);
         if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
         var space = new Space(Id<Space>.New(now));
-        space.Raise(new Added(site, default, type, name, owner, description));
+        space.Raise(new Added(site, default, type, name, owner, description, spaceType.Mobility, units));
         return space;
     }
 
     /// <summary>A space inside an active space, at its site: `Cold store 1` in `Hall B`.</summary>
-    public static Result<Space> AddSubSpace(Id<Space> parent, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Space spaceAggregate, Team team, DateTimeOffset now)
+    public static Result<Space> AddSubSpace(Id<Space> parent, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Option<Units> units, Space spaceAggregate, Team team, SpaceType spaceType, DateTimeOffset now)
     {
         if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(SpaceErrors.ParentRetired);
         if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
+        if (!(spaceType.Mobility == Mobility.Fixed || spaceAggregate.Mobility == Mobility.Mobile)) return Error.Conflict(SpaceErrors.MobileInFixed);
         var space = new Space(Id<Space>.New(now));
-        space.Raise(new Added(spaceAggregate.Site, parent, type, name, owner, description));
+        space.Raise(new Added(spaceAggregate.Site, parent, type, name, owner, description, spaceType.Mobility, units));
         return space;
     }
 
@@ -45,11 +54,19 @@ public partial class Space : AggregateRoot<Space>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its type and description.</summary>
-    public Result ChangeSpace(Id<SpaceType> type, Option<Description> description)
+    /// <summary>Its type, fixed like it or mobile like it, and description.</summary>
+    public Result ChangeSpace(Id<SpaceType> type, Option<Description> description, SpaceType spaceType)
     {
         if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (spaceType.Mobility != Mobility) return Error.Conflict(SpaceErrors.MobilityDiffers);
         return Raise(new Changed(type, description));
+    }
+
+    /// <summary>How many alike units the space stands for, or none for a single one (D-42).</summary>
+    public Result CountFleet(Option<Units> units)
+    {
+        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
+        return Raise(new FleetCounted(units));
     }
 
     public Result ChangeSpaceOwner(Id<Team> owner, Team team)

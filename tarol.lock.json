@@ -2151,7 +2151,7 @@
       ]
     },
     "Atlas/space_type.defined": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -2161,6 +2161,11 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "mobility",
+          "type": "Mobility",
           "pii": false
         }
       ]
@@ -2190,7 +2195,7 @@
       "fields": []
     },
     "Atlas/space.added": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "site",
@@ -2221,6 +2226,16 @@
           "name": "description",
           "type": "Description?",
           "pii": false
+        },
+        {
+          "name": "mobility",
+          "type": "Mobility",
+          "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
         }
       ]
     },
@@ -2235,6 +2250,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space.fleet_counted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "units",
+          "type": "Units?",
           "pii": false
         }
       ]
@@ -2264,7 +2289,7 @@
       "fields": []
     },
     "Atlas/system_need.changed": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "importance",
@@ -2273,17 +2298,17 @@
         },
         {
           "name": "confidentiality",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "integrity",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "availability",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
@@ -2298,7 +2323,7 @@
       "fields": []
     },
     "Atlas/system_need.recorded": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "process",
@@ -2317,17 +2342,17 @@
         },
         {
           "name": "confidentiality",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "integrity",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "availability",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
@@ -2338,7 +2363,7 @@
       ]
     },
     "Atlas/system_type.defined": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -2349,6 +2374,11 @@
           "name": "description",
           "type": "Description?",
           "pii": false
+        },
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
+          "pii": false
         }
       ]
     },
@@ -2358,6 +2388,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/system_type.iso_default_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
           "pii": false
         }
       ]
@@ -2480,7 +2520,7 @@
       ]
     },
     "Atlas/technical_system.added": {
-      "version": 2,
+      "version": 3,
       "fields": [
         {
           "name": "name",
@@ -2511,6 +2551,16 @@
           "name": "parent",
           "type": "TechnicalSystem?",
           "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
+        },
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
+          "pii": false
         }
       ]
     },
@@ -2530,6 +2580,26 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.iso_relevance_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.located": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "location",
+          "type": "Space?",
           "pii": false
         }
       ]
@@ -2557,6 +2627,16 @@
     "Atlas/technical_system.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/technical_system.units_counted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
+        }
+      ]
     }
   },
   "lists": {
@@ -3334,6 +3414,58 @@
         }
       ]
     },
+    "Atlas/LocatedSystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
+        },
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "typeName",
+          "type": "SystemTypeName",
+          "pii": false,
+          "copied": "type.name from SystemTypes"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/ManagementReviews": {
       "version": 2,
       "columns": [
@@ -3904,7 +4036,7 @@
       ]
     },
     "Atlas/Spaces": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -3924,6 +4056,16 @@
         {
           "name": "type",
           "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "mobility",
+          "type": "Mobility",
+          "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
           "pii": false
         },
         {
@@ -4089,11 +4231,16 @@
       ]
     },
     "Atlas/SpaceTypes": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "SpaceTypeName",
+          "pii": false
+        },
+        {
+          "name": "mobility",
+          "type": "Mobility",
           "pii": false
         },
         {
@@ -4110,7 +4257,7 @@
       ]
     },
     "Atlas/SystemHosts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4131,19 +4278,19 @@
           "name": "confidentiality",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.confidentiality by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "integrity",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.integrity by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "availability",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.availability by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "applicationHosts",
@@ -4214,7 +4361,7 @@
       ]
     },
     "Atlas/SystemNeeds": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "process",
@@ -4233,17 +4380,17 @@
         },
         {
           "name": "confidentiality",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "integrity",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
           "name": "availability",
-          "type": "ProtectionNeed",
+          "type": "ProtectionNeed?",
           "pii": false
         },
         {
@@ -4264,22 +4411,28 @@
           "copied": "technicalSystem.name from TechnicalSystems"
         },
         {
+          "name": "technicalSystemIsoRelevant",
+          "type": "Bool",
+          "pii": false,
+          "copied": "technicalSystem.isoRelevant from TechnicalSystems"
+        },
+        {
           "name": "systemHostsConfidentialityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "systemHostsIntegrityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "systemHostsAvailabilityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "technicalSystemsNeedsWhere",
@@ -4291,19 +4444,19 @@
           "name": "technicalSystemsConfidentialityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "technicalSystemsIntegrityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "technicalSystemsAvailabilityWhere",
           "type": "Bool",
           "pii": false,
-          "derived": "state == Active"
+          "derived": "(state == Active) and technicalSystemIsoRelevant"
         },
         {
           "name": "retireTechnicalSystemNotNeededWhere",
@@ -4314,11 +4467,16 @@
       ]
     },
     "Atlas/SystemTypes": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "SystemTypeName",
+          "pii": false
+        },
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
           "pii": false
         },
         {
@@ -4392,7 +4550,7 @@
       ]
     },
     "Atlas/TechnicalSystems": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -4410,13 +4568,13 @@
           "pii": false
         },
         {
-          "name": "vendor",
-          "type": "Vendor?",
+          "name": "owner",
+          "type": "Team",
           "pii": false
         },
         {
-          "name": "owner",
-          "type": "Team",
+          "name": "isoRelevant",
+          "type": "Bool",
           "pii": false
         },
         {
@@ -4446,19 +4604,19 @@
           "name": "confidentiality",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.confidentiality by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "integrity",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.integrity by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "availability",
           "type": "ProtectionNeed?",
           "pii": false,
-          "rollup": "max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse"
+          "rollup": "max SystemNeeds.availability by technicalSystem where (state == Active) and technicalSystemIsoRelevant within parent where state == InUse"
         },
         {
           "name": "systemTypesSystemsWhere",
@@ -4488,6 +4646,65 @@
     }
   },
   "findings": {
+    "Atlas/cia-missing": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "SystemNeedState",
+          "pii": false
+        },
+        {
+          "name": "technicalSystem",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed?",
+          "pii": false
+        },
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "technicalSystemIsoRelevant",
+          "type": "Bool",
+          "pii": false,
+          "copied": "technicalSystem.isoRelevant from TechnicalSystems"
+        },
+        {
+          "name": "processName",
+          "type": "ProcessName",
+          "pii": false,
+          "copied": "process.name from BusinessProcesses"
+        },
+        {
+          "name": "technicalSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "technicalSystem.name from TechnicalSystems"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "n.state == SystemNeed.Active and n.technicalSystem.isoRelevant and ((n.confidentiality == null) or (n.integrity == null)) or (n.availability == null)"
+        }
+      ]
+    },
     "Atlas/host-on-retired-host": {
       "version": 1,
       "columns": [
@@ -5069,6 +5286,49 @@
           "type": "Bool",
           "pii": false,
           "derived": "t.state == Team.Active and t.lead == null"
+        }
+      ]
+    },
+    "Atlas/units-counted-twice": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "locationUnits",
+          "type": "Units?",
+          "pii": false,
+          "copied": "location.units from Spaces"
+        },
+        {
+          "name": "locationName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "location.name from Spaces"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == TechnicalSystem.InUse and s.units != null and s.location != null and s.location.units != null"
         }
       ]
     }

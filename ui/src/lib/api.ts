@@ -165,6 +165,7 @@ export interface AddSpace {
   type: IdOfSpaceType;
   name: SpaceName;
   description: Description | null;
+  units: Units | null;
 }
 
 export interface AddSubSpace {
@@ -173,15 +174,17 @@ export interface AddSubSpace {
   type: IdOfSpaceType;
   name: SpaceName;
   description: Description | null;
+  units: Units | null;
 }
 
 export interface AddSubsystem {
   parent: IdOfTechnicalSystem;
   owner: IdOfTeam;
-  name: SystemName;
   type: IdOfSystemType;
+  name: SystemName;
   vendor: Vendor | null;
   description: Description | null;
+  units: Units | null;
 }
 
 export interface AddTechnicalSystem {
@@ -190,6 +193,7 @@ export interface AddTechnicalSystem {
   name: SystemName;
   vendor: Vendor | null;
   description: Description | null;
+  units: Units | null;
 }
 
 export type Address = string;
@@ -559,9 +563,9 @@ export interface ChangeSpaceTypeNeed {
 
 export interface ChangeSystemNeed {
   importance: NeedImportance;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
   note: Description | null;
 }
 
@@ -663,6 +667,14 @@ export interface CommunicationsRow {
 
 export type ComponentName = string;
 
+export interface CountFleet {
+  units: Units | null;
+}
+
+export interface CountTechnicalSystemUnits {
+  units: Units | null;
+}
+
 export type Counterpart = string;
 
 export interface DataCategoriesRow {
@@ -749,6 +761,7 @@ export interface DefineSiteCategory {
 export interface DefineSpaceType {
   name: SpaceTypeName;
   description: Description | null;
+  mobility: Mobility;
 }
 
 export interface DefineSubdomain {
@@ -760,6 +773,7 @@ export interface DefineSubdomain {
 export interface DefineSystemType {
   name: SystemTypeName;
   description: Description | null;
+  isoRelevant: boolean;
 }
 
 export interface DescribeBusinessDomain {
@@ -1079,6 +1093,23 @@ export type JsonNode = string | number | boolean | object | JsonNode[];
 
 export type LegalName = string;
 
+export interface LocateTechnicalSystem {
+  location: IdOfSpace | null;
+}
+
+export interface LocatedSystemsRow {
+  id: string;
+  name: string;
+  type: string;
+  owner: string;
+  location: string | null;
+  units: number | null;
+  isoRelevant: boolean;
+  state: TechnicalSystemState;
+  typeName?: string;
+  ownerName?: string;
+}
+
 export type MailAddress = string;
 
 export interface ManagementReviewDetails {
@@ -1129,6 +1160,8 @@ export interface ManagementRolesRow {
 export interface MissObjective {
   outcome: Description | null;
 }
+
+export type Mobility = "Fixed" | "Mobile";
 
 export interface MoveHost {
   runsOn: IdOfHost | null;
@@ -1361,9 +1394,9 @@ export interface RecordSystemNeed {
   process: IdOfBusinessProcess;
   technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
   note: Description | null;
 }
 
@@ -1674,6 +1707,14 @@ export interface SetSiteCategories {
   categories: IdOfSiteCategory[];
 }
 
+export interface SetSystemTypeIsoDefault {
+  isoRelevant: boolean;
+}
+
+export interface SetTechnicalSystemIsoRelevance {
+  isoRelevant: boolean;
+}
+
 export interface SiteCategoriesRow {
   id: string;
   name: string;
@@ -1728,6 +1769,8 @@ export interface SpaceDetails {
   name: SpaceName;
   owner: IdOfTeam;
   description: Description | null;
+  mobility: Mobility;
+  units: Units | null;
   state: SpaceState;
 }
 
@@ -1739,6 +1782,7 @@ export interface SpaceTypeDetails {
   id: string;
   name: SpaceTypeName;
   description: Description | null;
+  mobility: Mobility;
   state: SpaceTypeState;
 }
 
@@ -1785,6 +1829,7 @@ export type SpaceTypeState = "Active" | "Retired";
 export interface SpaceTypesRow {
   id: string;
   name: string;
+  mobility: Mobility;
   state: SpaceTypeState;
   spaces?: number;
 }
@@ -1795,6 +1840,8 @@ export interface SpacesRow {
   site: string;
   parent: string | null;
   type: string;
+  mobility: Mobility;
+  units: number | null;
   owner: string;
   state: SpaceState;
   sitesSpacesWhere: boolean;
@@ -1840,9 +1887,9 @@ export interface SystemNeedDetails {
   process: IdOfBusinessProcess;
   technicalSystem: IdOfTechnicalSystem;
   importance: NeedImportance;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
   note: Description | null;
   state: SystemNeedState;
 }
@@ -1854,9 +1901,9 @@ export interface SystemNeedsRow {
   process: string;
   technicalSystem: string;
   importance: NeedImportance;
-  confidentiality: ProtectionNeed;
-  integrity: ProtectionNeed;
-  availability: ProtectionNeed;
+  confidentiality: ProtectionNeed | null;
+  integrity: ProtectionNeed | null;
+  availability: ProtectionNeed | null;
   state: SystemNeedState;
   systemHostsConfidentialityWhere: boolean;
   systemHostsIntegrityWhere: boolean;
@@ -1868,12 +1915,14 @@ export interface SystemNeedsRow {
   retireTechnicalSystemNotNeededWhere: boolean;
   processName?: string;
   technicalSystemName?: string;
+  technicalSystemIsoRelevant?: boolean;
 }
 
 export interface SystemTypeDetails {
   id: string;
   name: SystemTypeName;
   description: Description | null;
+  isoRelevant: boolean;
   state: SystemTypeState;
 }
 
@@ -1884,6 +1933,7 @@ export type SystemTypeState = "Active" | "Retired";
 export interface SystemTypesRow {
   id: string;
   name: string;
+  isoRelevant: boolean;
   state: SystemTypeState;
   systems?: number;
 }
@@ -1927,6 +1977,9 @@ export interface TechnicalSystemDetails {
   owner: IdOfTeam;
   description: Description | null;
   parent: IdOfTechnicalSystem | null;
+  location: IdOfSpace | null;
+  units: Units | null;
+  isoRelevant: boolean;
   state: TechnicalSystemState;
 }
 
@@ -1937,8 +1990,8 @@ export interface TechnicalSystemsRow {
   name: string;
   parent: string | null;
   type: string;
-  vendor: string | null;
   owner: string;
+  isoRelevant: boolean;
   state: TechnicalSystemState;
   systemTypesSystemsWhere: boolean;
   technicalSystemsConfidentialityWithin: boolean;
@@ -1951,6 +2004,8 @@ export interface TechnicalSystemsRow {
   integrity?: ProtectionNeed | null;
   availability?: ProtectionNeed | null;
 }
+
+export type Units = number;
 
 export type Url = string;
 
@@ -2017,19 +2072,19 @@ export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
 
 /** The codes AddSpace answers with, as the backend declares them (x-tarol-errors). */
-export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "SpaceType.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddSpace. */
 export type AddSpaceInput = AddSpace;
 
 /** The codes AddSubSpace answers with, as the backend declares them (x-tarol-errors). */
-export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.AlreadyExists" | "Space.NotFound" | "Space.ParentRetired" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.AlreadyExists" | "Space.MobileInFixed" | "Space.NotFound" | "Space.ParentRetired" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "SpaceType.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddSubSpace. */
 export type AddSubSpaceInput = AddSubSpace;
 
 /** The codes AddSubsystem answers with, as the backend declares them (x-tarol-errors). */
-export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.AlreadyExists" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.WholeRetired";
+export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.AlreadyExists" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.WholeRetired";
 
 /** The input of AddSubsystem. */
 export type AddSubsystemInput = AddSubsystem;
@@ -2509,7 +2564,7 @@ export type ChangeSiteOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 export type ChangeSiteOwnerInput = { readonly site: SiteId } & ChangeSiteOwner;
 
 /** The codes ChangeSpace answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
+export type ChangeSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.MobilityDiffers" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "SpaceType.NotFound" | "Stream.VersionConflict";
 
 /** The input of ChangeSpace. */
 export type ChangeSpaceInput = { readonly space: SpaceId } & ChangeSpace;
@@ -2665,6 +2720,18 @@ export type CommunicationsFacets = {
   count: number;
 })[];
 };
+
+/** The codes CountFleet answers with, as the backend declares them (x-tarol-errors). */
+export type CountFleetCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
+
+/** The input of CountFleet. */
+export type CountFleetInput = { readonly space: SpaceId } & CountFleet;
+
+/** The codes CountTechnicalSystemUnits answers with, as the backend declares them (x-tarol-errors). */
+export type CountTechnicalSystemUnitsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of CountTechnicalSystemUnits. */
+export type CountTechnicalSystemUnitsInput = { readonly technicalSystem: TechnicalSystemId } & CountTechnicalSystemUnits;
 
 /** The codes DataCategories answers with, as the backend declares them (x-tarol-errors). */
 export type DataCategoriesCode = "Auth.Forbidden" | "Projection.Building";
@@ -3242,6 +3309,51 @@ export type InterfacesFacets = {
 })[];
 };
 
+/** The codes LocateTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type LocateTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of LocateTechnicalSystem. */
+export type LocateTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & LocateTechnicalSystem;
+
+/** The codes LocatedSystems answers with, as the backend declares them (x-tarol-errors). */
+export type LocatedSystemsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of LocatedSystems. */
+export type LocatedSystemsQuery = {
+  /** Equal to the row's location; absent: any */
+  readonly location?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("location" | "state")[] | undefined;
+};
+
+/** The facet counts of LocatedSystems (`facets: [...]`): per facet the values held, the most frequent first. */
+export type LocatedSystemsFacets = {
+  /** The values of location held by the rows of the filters, the most frequent first (an array column: per element) */
+  location?: ({
+  /** A value of location (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes ManagementReviewDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ManagementReviewDetailsCode = "Auth.Forbidden" | "ManagementReview.NotFound";
 
@@ -3642,7 +3754,7 @@ export type RecordSpaceTypeNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFou
 export type RecordSpaceTypeNeedInput = RecordSpaceTypeNeed;
 
 /** The codes RecordSystemNeed answers with, as the backend declares them (x-tarol-errors). */
-export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.NeedingProcessNotActive" | "SystemNeed.SystemNeedExists" | "SystemNeed.SystemNotInUse" | "TechnicalSystem.NotFound";
+export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemNeed.CiaRequired" | "SystemNeed.NeedingProcessNotActive" | "SystemNeed.NotIsoRelevant" | "SystemNeed.SystemNeedExists" | "SystemNeed.SystemNotInUse" | "TechnicalSystem.NotFound";
 
 /** The input of RecordSystemNeed. */
 export type RecordSystemNeedInput = RecordSystemNeed;
@@ -4211,6 +4323,18 @@ export type SetSiteCategoriesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of SetSiteCategories. */
 export type SetSiteCategoriesInput = { readonly site: SiteId } & SetSiteCategories;
 
+/** The codes SetSystemTypeIsoDefault answers with, as the backend declares them (x-tarol-errors). */
+export type SetSystemTypeIsoDefaultCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "SystemType.SystemTypeNameTaken" | "SystemType.SystemTypeRetired";
+
+/** The input of SetSystemTypeIsoDefault. */
+export type SetSystemTypeIsoDefaultInput = { readonly systemType: SystemTypeId } & SetSystemTypeIsoDefault;
+
+/** The codes SetTechnicalSystemIsoRelevance answers with, as the backend declares them (x-tarol-errors). */
+export type SetTechnicalSystemIsoRelevanceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of SetTechnicalSystemIsoRelevance. */
+export type SetTechnicalSystemIsoRelevanceInput = { readonly technicalSystem: TechnicalSystemId } & SetTechnicalSystemIsoRelevance;
+
 /** The codes SiteCategories answers with, as the backend declares them (x-tarol-errors). */
 export type SiteCategoriesCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -4399,6 +4523,8 @@ export type SpaceTypesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of SpaceTypes. */
 export type SpaceTypesQuery = {
+  /** Equal to the row's mobility; absent: any */
+  readonly mobility?: "Fixed" | "Mobile" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -4410,11 +4536,18 @@ export type SpaceTypesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly "state"[] | undefined;
+  readonly facets?: readonly ("mobility" | "state")[] | undefined;
 };
 
 /** The facet counts of SpaceTypes (`facets: [...]`): per facet the values held, the most frequent first. */
 export type SpaceTypesFacets = {
+  /** The values of mobility held by the rows of the filters, the most frequent first (an array column: per element) */
+  mobility?: ({
+  /** A value of mobility (null: the rows without one) */
+  value: "Fixed" | "Mobile" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
@@ -4435,6 +4568,8 @@ export type SpacesQuery = {
   readonly parent?: string | undefined;
   /** Equal to the row's type; absent: any */
   readonly type?: string | undefined;
+  /** Equal to the row's mobility; absent: any */
+  readonly mobility?: "Fixed" | "Mobile" | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -4450,7 +4585,7 @@ export type SpacesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("site" | "parent" | "type" | "owner" | "state" | "protection")[] | undefined;
+  readonly facets?: readonly ("site" | "parent" | "type" | "mobility" | "owner" | "state" | "protection")[] | undefined;
 };
 
 /** The facet counts of Spaces (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4473,6 +4608,13 @@ export type SpacesFacets = {
   type?: ({
   /** A value of type (null: the rows without one) */
   value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of mobility held by the rows of the filters, the most frequent first (an array column: per element) */
+  mobility?: ({
+  /** A value of mobility (null: the rows without one) */
+  value: "Fixed" | "Mobile" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4609,6 +4751,8 @@ export type SystemTypesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of SystemTypes. */
 export type SystemTypesQuery = {
+  /** Equal to the row's iso_relevant; absent: any */
+  readonly isoRelevant?: boolean | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -4620,11 +4764,18 @@ export type SystemTypesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly "state"[] | undefined;
+  readonly facets?: readonly ("isoRelevant" | "state")[] | undefined;
 };
 
 /** The facet counts of SystemTypes (`facets: [...]`): per facet the values held, the most frequent first. */
 export type SystemTypesFacets = {
+  /** The values of isoRelevant held by the rows of the filters, the most frequent first (an array column: per element) */
+  isoRelevant?: ({
+  /** A value of isoRelevant (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
@@ -4668,11 +4819,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead" | "units-counted-twice")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "Team" | "TechnicalSystem")[] | undefined;
+  readonly aggregate?: readonly ("Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -4686,11 +4837,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead";
+  code: "cia-missing" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead" | "units-counted-twice";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "Team" | "TechnicalSystem";
+  aggregate: "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -4779,6 +4930,8 @@ export type TechnicalSystemsQuery = {
   readonly type?: string | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
+  /** Equal to the row's iso_relevant; absent: any */
+  readonly isoRelevant?: boolean | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Retired" | undefined;
   /** Equal to the row's confidentiality; absent: any */
@@ -4796,7 +4949,7 @@ export type TechnicalSystemsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("parent" | "type" | "owner" | "state" | "confidentiality" | "integrity" | "availability")[] | undefined;
+  readonly facets?: readonly ("parent" | "type" | "owner" | "isoRelevant" | "state" | "confidentiality" | "integrity" | "availability")[] | undefined;
 };
 
 /** The facet counts of TechnicalSystems (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4819,6 +4972,13 @@ export type TechnicalSystemsFacets = {
   owner?: ({
   /** A value of owner (null: the rows without one) */
   value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of isoRelevant held by the rows of the filters, the most frequent first (an array column: per element) */
+  isoRelevant?: ({
+  /** A value of isoRelevant (null: the rows without one) */
+  value: boolean | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4895,6 +5055,7 @@ export const shapes = {
     InterfaceState: ["Active", "Retired"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
+    Mobility: ["Fixed", "Mobile"],
     NeedImportance: ["Needed", "Helpful"],
     NeedState: ["Active", "Dropped"],
     ObjectiveState: ["Open", "Achieved", "Missed"],
@@ -5239,6 +5400,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
       },
     },
     addSubSpace: {
@@ -5264,6 +5429,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
       },
     },
     addSubsystem: {
@@ -5278,12 +5447,12 @@ export const shapes = {
           type: "id",
           id: "Team",
         },
-        name: {
-          type: "text",
-        },
         type: {
           type: "id",
           id: "SystemType",
+        },
+        name: {
+          type: "text",
         },
         vendor: {
           type: "text",
@@ -5291,6 +5460,10 @@ export const shapes = {
         },
         description: {
           type: "text",
+          nullable: true,
+        },
+        units: {
+          type: "integer",
           nullable: true,
         },
       },
@@ -5316,6 +5489,10 @@ export const shapes = {
         },
         description: {
           type: "text",
+          nullable: true,
+        },
+        units: {
+          type: "integer",
           nullable: true,
         },
       },
@@ -6231,14 +6408,17 @@ export const shapes = {
         confidentiality: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         integrity: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         note: {
           type: "text",
@@ -6348,6 +6528,36 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    countFleet: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {
+        units: {
+          type: "integer",
+          nullable: true,
+        },
+      },
+    },
+    countTechnicalSystemUnits: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        units: {
+          type: "integer",
+          nullable: true,
+        },
+      },
     },
     defineBusinessDomain: {
       kind: "creation",
@@ -6474,6 +6684,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        mobility: {
+          type: "enum",
+          enum: "Mobility",
+        },
       },
     },
     defineSubdomain: {
@@ -6503,6 +6717,9 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+        isoRelevant: {
+          type: "boolean",
         },
       },
     },
@@ -6876,6 +7093,22 @@ export const shapes = {
         },
       },
     },
+    locateTechnicalSystem: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        location: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+      },
+    },
     missObjective: {
       kind: "change",
       params: {
@@ -7160,14 +7393,17 @@ export const shapes = {
         confidentiality: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         integrity: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         note: {
           type: "text",
@@ -7902,6 +8138,34 @@ export const shapes = {
             type: "id",
             id: "SiteCategory",
           },
+        },
+      },
+    },
+    setSystemTypeIsoDefault: {
+      kind: "change",
+      params: {
+        systemType: {
+          type: "id",
+          id: "SystemType",
+        },
+      },
+      fields: {
+        isoRelevant: {
+          type: "boolean",
+        },
+      },
+    },
+    setTechnicalSystemIsoRelevance: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        isoRelevant: {
+          type: "boolean",
         },
       },
     },
@@ -9409,6 +9673,60 @@ export const shapes = {
       sort: ["Name"],
       facets: ["fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "data", "owner", "state"],
     },
+    locatedSystems: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "uuid",
+        },
+        owner: {
+          type: "uuid",
+        },
+        location: {
+          type: "uuid",
+          nullable: true,
+        },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
+        isoRelevant: {
+          type: "boolean",
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        location: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["location", "state"],
+    },
     managementReviewDetails: {
       kind: "view",
       params: {
@@ -10848,6 +11166,14 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        mobility: {
+          type: "enum",
+          enum: "Mobility",
+        },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SpaceState",
@@ -10872,6 +11198,10 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+        mobility: {
+          type: "enum",
+          enum: "Mobility",
         },
         state: {
           type: "enum",
@@ -11043,6 +11373,10 @@ export const shapes = {
         name: {
           type: "text",
         },
+        mobility: {
+          type: "enum",
+          enum: "Mobility",
+        },
         state: {
           type: "enum",
           enum: "SpaceTypeState",
@@ -11053,6 +11387,11 @@ export const shapes = {
         },
       },
       filters: {
+        mobility: {
+          type: "enum",
+          values: ["Fixed", "Mobile"],
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -11060,7 +11399,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["state"],
+      facets: ["mobility", "state"],
     },
     spaces: {
       kind: "list",
@@ -11081,6 +11420,14 @@ export const shapes = {
         },
         type: {
           type: "uuid",
+        },
+        mobility: {
+          type: "enum",
+          enum: "Mobility",
+        },
+        units: {
+          type: "integer",
+          nullable: true,
         },
         owner: {
           type: "uuid",
@@ -11137,6 +11484,11 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
+        mobility: {
+          type: "enum",
+          values: ["Fixed", "Mobile"],
+          optional: true,
+        },
         owner: {
           type: "uuid",
           optional: true,
@@ -11153,7 +11505,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["site", "parent", "type", "owner", "state", "protection"],
+      facets: ["site", "parent", "type", "mobility", "owner", "state", "protection"],
     },
     systemHosts: {
       kind: "list",
@@ -11263,14 +11615,17 @@ export const shapes = {
         confidentiality: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         integrity: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         note: {
           type: "text",
@@ -11302,14 +11657,17 @@ export const shapes = {
         confidentiality: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         integrity: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         availability: {
           type: "enum",
           enum: "ProtectionNeed",
+          nullable: true,
         },
         state: {
           type: "enum",
@@ -11345,6 +11703,10 @@ export const shapes = {
         },
         technicalSystemName: {
           type: "text",
+          optional: true,
+        },
+        technicalSystemIsoRelevant: {
+          type: "boolean",
           optional: true,
         },
       },
@@ -11405,6 +11767,9 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        isoRelevant: {
+          type: "boolean",
+        },
         state: {
           type: "enum",
           enum: "SystemTypeState",
@@ -11421,6 +11786,9 @@ export const shapes = {
         name: {
           type: "text",
         },
+        isoRelevant: {
+          type: "boolean",
+        },
         state: {
           type: "enum",
           enum: "SystemTypeState",
@@ -11431,6 +11799,10 @@ export const shapes = {
         },
       },
       filters: {
+        isoRelevant: {
+          type: "boolean",
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -11438,7 +11810,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["state"],
+      facets: ["isoRelevant", "state"],
     },
     tarolAudit: {
       kind: "list",
@@ -11561,7 +11933,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
+          values: ["cia-missing", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead", "units-counted-twice"],
         },
         severity: {
           type: "enum",
@@ -11569,7 +11941,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "Team", "TechnicalSystem"],
+          values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem"],
         },
         id: {
           type: "uuid",
@@ -11583,7 +11955,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
+            values: ["cia-missing", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead", "units-counted-twice"],
           },
           optional: true,
         },
@@ -11599,7 +11971,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "Team", "TechnicalSystem"],
+            values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem"],
           },
           optional: true,
         },
@@ -11757,6 +12129,18 @@ export const shapes = {
           id: "TechnicalSystem",
           nullable: true,
         },
+        location: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
+        isoRelevant: {
+          type: "boolean",
+        },
         state: {
           type: "enum",
           enum: "TechnicalSystemState",
@@ -11780,12 +12164,11 @@ export const shapes = {
         type: {
           type: "uuid",
         },
-        vendor: {
-          type: "text",
-          nullable: true,
-        },
         owner: {
           type: "uuid",
+        },
+        isoRelevant: {
+          type: "boolean",
         },
         state: {
           type: "enum",
@@ -11847,6 +12230,10 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
+        isoRelevant: {
+          type: "boolean",
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["InUse", "Retired"],
@@ -11869,7 +12256,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["parent", "type", "owner", "state", "confidentiality", "integrity", "availability"],
+      facets: ["parent", "type", "owner", "isoRelevant", "state", "confidentiality", "integrity", "availability"],
     },
   },
 } as const;
@@ -12020,6 +12407,10 @@ export const requests = {
   communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
   /** GET /api/communications */
   communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
+  /** POST /api/spaces/{space}/count-fleet */
+  countFleet: ({ space, ...body }: CountFleetInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/count-fleet`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
+  countTechnicalSystemUnits: ({ technicalSystem, ...body }: CountTechnicalSystemUnitsInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/count-technical-system-units`, body }),
   /** GET /api/data-categories */
   dataCategories: (query: DataCategoriesQuery = {}): ReadRequest => ({ path: `/api/data-categories`, query }),
   /** GET /api/data-categories/{dataCategory} */
@@ -12098,6 +12489,10 @@ export const requests = {
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
   interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
+  /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
+  locateTechnicalSystem: ({ technicalSystem, ...body }: LocateTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/locate-technical-system`, body }),
+  /** GET /api/located-systems */
+  locatedSystems: (query: LocatedSystemsQuery = {}): ReadRequest => ({ path: `/api/located-systems`, query }),
   /** GET /api/management-reviews/{managementReview} */
   managementReviewDetails: ({ managementReview }: { readonly managementReview: ManagementReviewId }): ReadRequest => ({ path: `/api/management-reviews/${enc(managementReview)}`, subject: managementReview, stream: "ManagementReview" }),
   /** GET /api/management-reviews */
@@ -12260,6 +12655,10 @@ export const requests = {
   setScopeBoundary: ({ scope, ...body }: SetScopeBoundaryInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/set-scope-boundary`, body }),
   /** POST /api/sites/{site}/set-site-categories */
   setSiteCategories: ({ site, ...body }: SetSiteCategoriesInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/set-site-categories`, body }),
+  /** POST /api/system-types/{systemType}/set-system-type-iso-default */
+  setSystemTypeIsoDefault: ({ systemType, ...body }: SetSystemTypeIsoDefaultInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/set-system-type-iso-default`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/set-technical-system-iso-relevance */
+  setTechnicalSystemIsoRelevance: ({ technicalSystem, ...body }: SetTechnicalSystemIsoRelevanceInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/set-technical-system-iso-relevance`, body }),
   /** GET /api/site-categories */
   siteCategories: (query: SiteCategoriesQuery = {}): ReadRequest => ({ path: `/api/site-categories`, query }),
   /** GET /api/site-categories/{siteCategory} */
@@ -12388,6 +12787,7 @@ export const rules = {
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   addSubSpace: {
     "parent": [{"rule":"Required","code":"Required"}],
@@ -12395,14 +12795,16 @@ export const rules = {
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   addSubsystem: {
     "parent": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
-    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "type": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   addTechnicalSystem: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -12410,6 +12812,7 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   adoptRegime: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -12593,9 +12996,6 @@ export const rules = {
   },
   changeSystemNeed: {
     "importance": [{"rule":"Required","code":"Required"}],
-    "confidentiality": [{"rule":"Required","code":"Required"}],
-    "integrity": [{"rule":"Required","code":"Required"}],
-    "availability": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeTeam: {
@@ -12616,6 +13016,12 @@ export const rules = {
   },
   classifyProcess: {
     "kind": [{"rule":"Required","code":"Required"}],
+  },
+  countFleet: {
+    "units": [{"rule":"Range","code":"Range","min":1}],
+  },
+  countTechnicalSystemUnits: {
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   defineBusinessDomain: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -12649,6 +13055,7 @@ export const rules = {
   defineSpaceType: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "mobility": [{"rule":"Required","code":"Required"}],
   },
   defineSubdomain: {
     "parent": [{"rule":"Required","code":"Required"}],
@@ -12658,6 +13065,7 @@ export const rules = {
   defineSystemType: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "isoRelevant": [{"rule":"Required","code":"Required"}],
   },
   describeBusinessDomain: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -12797,9 +13205,6 @@ export const rules = {
     "process": [{"rule":"Required","code":"Required"}],
     "technicalSystem": [{"rule":"Required","code":"Required"}],
     "importance": [{"rule":"Required","code":"Required"}],
-    "confidentiality": [{"rule":"Required","code":"Required"}],
-    "integrity": [{"rule":"Required","code":"Required"}],
-    "availability": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   removeAreaExclusion: {
@@ -12912,6 +13317,12 @@ export const rules = {
   setSiteCategories: {
     "categories": [{"rule":"Required","code":"Required"}],
   },
+  setSystemTypeIsoDefault: {
+    "isoRelevant": [{"rule":"Required","code":"Required"}],
+  },
+  setTechnicalSystemIsoRelevance: {
+    "isoRelevant": [{"rule":"Required","code":"Required"}],
+  },
 } as const;
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
@@ -12928,6 +13339,7 @@ export const limits = {
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
   interfaces: { facets: { maxItems: 8 } },
+  locatedSystems: { facets: { maxItems: 8 } },
   managementReviews: { facets: { maxItems: 8 } },
   managementRoles: { facets: { maxItems: 8 } },
   needs: { facets: { maxItems: 8 } },
@@ -12960,9 +13372,9 @@ export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
-  addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
-  addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
-  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired"],
+  addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.MobileInFixed", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired"],
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
@@ -13010,7 +13422,7 @@ export const errors = {
   changeScopeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Scope.ScopeWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
-  changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
+  changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.MobilityDiffers", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceType.NotFound", "Stream.VersionConflict"],
   changeSpaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Space.SpaceRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "Stream.VersionConflict"],
   changeSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists"],
@@ -13023,6 +13435,8 @@ export const errors = {
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
+  countFleet: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
+  countTechnicalSystemUnits: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   dataCategories: ["Auth.Forbidden", "Projection.Building"],
   dataCategoryDetails: ["Auth.Forbidden", "DataCategory.NotFound"],
   dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
@@ -13062,6 +13476,8 @@ export const errors = {
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
+  locateTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
+  locatedSystems: ["Auth.Forbidden", "Projection.Building"],
   managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
   managementReviews: ["Auth.Forbidden", "Projection.Building"],
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
@@ -13084,7 +13500,7 @@ export const errors = {
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
-  recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NeedingProcessNotActive", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
+  recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.CiaRequired", "SystemNeed.NeedingProcessNotActive", "SystemNeed.NotIsoRelevant", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -13143,6 +13559,8 @@ export const errors = {
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   setSiteCategories: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
+  setSystemTypeIsoDefault: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
+  setTechnicalSystemIsoRelevance: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   siteCategories: ["Auth.Forbidden", "Projection.Building"],
   siteCategoryDetails: ["Auth.Forbidden", "SiteCategory.NotFound"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
@@ -13356,6 +13774,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/spaces/{space}/count-fleet */
+      countFleet: (input: CountFleetInput, options?: ChangeOptions): Promise<Result<undefined, CountFleetCode>> =>
+        client.change(requests.countFleet(input), options) as Promise<Result<undefined, CountFleetCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
+      countTechnicalSystemUnits: (input: CountTechnicalSystemUnitsInput, options?: ChangeOptions): Promise<Result<undefined, CountTechnicalSystemUnitsCode>> =>
+        client.change(requests.countTechnicalSystemUnits(input), options) as Promise<Result<undefined, CountTechnicalSystemUnitsCode>>,
       /** POST /api/business-domains */
       defineBusinessDomain: (input: DefineBusinessDomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>> =>
         client.change<Created<BusinessDomainId>>(requests.defineBusinessDomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>>,
@@ -13434,6 +13858,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/hold-management-review */
       holdManagementReview: (input: HoldManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, HoldManagementReviewCode>> =>
         client.change(requests.holdManagementReview(input), options) as Promise<Result<undefined, HoldManagementReviewCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
+      locateTechnicalSystem: (input: LocateTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, LocateTechnicalSystemCode>> =>
+        client.change(requests.locateTechnicalSystem(input), options) as Promise<Result<undefined, LocateTechnicalSystemCode>>,
       /** POST /api/objectives/{objective}/miss-objective */
       missObjective: (input: MissObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, MissObjectiveCode>> =>
         client.change(requests.missObjective(input), options) as Promise<Result<undefined, MissObjectiveCode>>,
@@ -13620,6 +14047,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/set-site-categories */
       setSiteCategories: (input: SetSiteCategoriesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteCategoriesCode>> =>
         client.change(requests.setSiteCategories(input), options) as Promise<Result<undefined, SetSiteCategoriesCode>>,
+      /** POST /api/system-types/{systemType}/set-system-type-iso-default */
+      setSystemTypeIsoDefault: (input: SetSystemTypeIsoDefaultInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemTypeIsoDefaultCode>> =>
+        client.change(requests.setSystemTypeIsoDefault(input), options) as Promise<Result<undefined, SetSystemTypeIsoDefaultCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/set-technical-system-iso-relevance */
+      setTechnicalSystemIsoRelevance: (input: SetTechnicalSystemIsoRelevanceInput, options?: ChangeOptions): Promise<Result<undefined, SetTechnicalSystemIsoRelevanceCode>> =>
+        client.change(requests.setTechnicalSystemIsoRelevance(input), options) as Promise<Result<undefined, SetTechnicalSystemIsoRelevanceCode>>,
       /** POST /api/clauses/{clause}/withdraw-clause */
       withdrawClause: (input: WithdrawClauseInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawClauseCode>> =>
         client.change(requests.withdrawClause(input), options) as Promise<Result<undefined, WithdrawClauseCode>>,
@@ -13755,6 +14188,11 @@ export function tarol(client: TarolClient) {
       interfaces: (query?: InterfacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<InterfacesRow, InterfacesFacets>, InterfacesCode>> => {
         const r = requests.interfaces(query);
         return client.read<Page<InterfacesRow, InterfacesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<InterfacesRow, InterfacesFacets>, InterfacesCode>>;
+      },
+      /** GET /api/located-systems */
+      locatedSystems: (query?: LocatedSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<LocatedSystemsRow, LocatedSystemsFacets>, LocatedSystemsCode>> => {
+        const r = requests.locatedSystems(query);
+        return client.read<Page<LocatedSystemsRow, LocatedSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<LocatedSystemsRow, LocatedSystemsFacets>, LocatedSystemsCode>>;
       },
       /** GET /api/management-reviews/{managementReview} */
       managementReviewDetails: (p: { readonly managementReview: ManagementReviewId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ManagementReviewDetails, ManagementReviewDetailsCode>> => {

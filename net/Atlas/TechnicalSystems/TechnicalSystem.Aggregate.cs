@@ -10,6 +10,10 @@ namespace Atlas;
 /// answers for it, processes record that they need it with the confidentiality, integrity and availability they require,
 /// and it earns the highest of each (D-23). "System" alone is the whole (the management system with its processes), so this one is technical; IT is one
 /// supplier of technical systems among others.
+/// A technical system stands for a kind or a standard configuration, never for single units (D-42): `Standard client laptop`
+/// is one system for 250 laptops, `Reefer trailer technology (Schmitz S.KO)` one for 40 trailers. It may be located in a
+/// space, fixed or mobile, and then counts one per unit of that space's fleet; ownership stays with its own team. Only a
+/// system relevant to the ISMS (ISO 27001) carries confidentiality, integrity and availability (D-42).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = TechnicalSystemErrors.SystemNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(TechnicalSystemState.Retired)])]
@@ -21,24 +25,27 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Id<TechnicalSystem>> Parent { get; private set; }
+    public Option<Id<Space>> Location { get; private set; }
+    public Option<Units> Units { get; private set; }
+    public bool IsoRelevant { get; private set; }
     public TechnicalSystemState State { get; private set; }
 
-    public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Team team, SystemType systemType, DateTimeOffset now)
+    public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
-        technicalSystem.Raise(new Added(name, type, vendor, owner, description, default));
+        technicalSystem.Raise(new Added(name, type, vendor, owner, description, default, units, systemType.IsoRelevant));
         return technicalSystem;
     }
 
     /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
-    public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystemAggregate, Team team, DateTimeOffset now)
+    public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, TechnicalSystem technicalSystemAggregate, Team team, SystemType systemType, DateTimeOffset now)
     {
         if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
-        technicalSystem.Raise(new Added(name, type, vendor, owner, description, parent));
+        technicalSystem.Raise(new Added(name, type, vendor, owner, description, parent, units, systemType.IsoRelevant));
         return technicalSystem;
     }
 
@@ -62,6 +69,31 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         if (Owner == owner) return Result.Success();
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
+    }
+
+    /// <summary>The space it stands in, fixed or mobile, or none (D-42): the telematics unit in the reefer trailers. Its owner stays.</summary>
+    public Result LocateTechnicalSystem(Option<Id<Space>> location)
+    {
+        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        return Raise(new Located(location));
+    }
+
+    /// <summary>How many units of it are in use, or none (D-42). A system located in a fleet counts one per unit of the fleet instead.</summary>
+    public Result CountTechnicalSystemUnits(Option<Units> units)
+    {
+        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        return Raise(new UnitsCounted(units));
+    }
+
+    /// <summary>
+    /// Relevant to the ISMS (ISO 27001) or not, unlike its type's default (D-42). Switched off, the confidentiality, integrity
+    /// and availability on its needs are kept but no longer count; switched on again, they count again.
+    /// </summary>
+    public Result SetTechnicalSystemIsoRelevance(bool isoRelevant)
+    {
+        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (IsoRelevant == isoRelevant) return Result.Success();
+        return Raise(new IsoRelevanceSet(isoRelevant));
     }
 
     /// <summary>No longer used, once no process needs it.</summary>
