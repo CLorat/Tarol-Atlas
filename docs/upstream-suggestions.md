@@ -263,3 +263,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   `@media print` in `AppShell` that leaves the main content alone.
 * **Meanwhile:** a *Scope statements* entry in the Context menu lists the statements; `app.css` hides the header and the
   menu when printing.
+
+### 50. A list's less important columns, at a narrower width
+
+* **Met in:** step 7¹¹ (the technical systems list, D-30).
+* **What happens:** a generated list shows every column of the model's `columns` on one line; `DataTable` wraps the table in
+  `.t-table-scroll` (`overflow-x: auto`) and headers don't break (`white-space: nowrap`) **[verified by reading]**
+  (`@clorat/tarol-components` 0.1.0-preview.26). With ten columns, the technical systems list was 1277 px wide in a 1180 px
+  frame at 1440 px: the last column sat behind a sideways scroll **[verified]**. `Column.wrap` lets a cell break, but only in a
+  hand-written `ListScreen`; `ScreenApp` takes no column options, and its `cells` override changes a cell, not a header.
+* **Suggestion:** a priority per column (in the model's list, `columns … vendor secondary`, or a `ScreenApp` option), whose
+  columns the table hides below a width and offers back through a column menu; and headers that may break onto two lines.
+* **Meanwhile:** the three protection columns are headed by their name alone (D-30), so all ten fit at 1440 px.

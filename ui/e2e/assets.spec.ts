@@ -256,3 +256,12 @@ test('hosts run applications and data stores, earn their protection and are due 
     ).toBeVisible();
     await expect(page.getByRole('link', { name: /wms-db-01: support for Windows Server 2016/ })).toBeVisible();
 });
+
+test('the technical systems list shows every column at 1440 px without scrolling sideways', async ({ page }) => {
+    await page.goto('/#/technical-systems');
+    await expect(systemRow(page, 'TMS')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Availability' })).toBeVisible();
+    const scroll = page.locator('.t-table-scroll');
+    const { client, width } = await scroll.evaluate((e) => ({ client: e.clientWidth, width: e.scrollWidth }));
+    expect(width, 'the table is wider than its frame: a column is cut off at the right').toBeLessThanOrEqual(client);
+});
