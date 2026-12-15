@@ -754,3 +754,133 @@ test ARetiredHostIsNotDue {
   given RetireHost on db by ada
   then no finding host-out-of-support on db at 2027-02-01
 }
+
+// D-31: the overview's to-dos that the model can say, reported by the server
+test ATeamWithoutALeadIsAToDoUntilARoleLeadsIt {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-15T10:00 -> facility
+  then finding team-without-lead on facility at 2026-12-15T11:00
+  given EstablishRole { name <- "Head of facility"  responsibilities <- "Runs the sites."  requirements <- [] } by ada -> head
+  given ChangeTeam { lead <- head } on facility by ada
+  then no finding team-without-lead on facility at 2026-12-15T11:00
+}
+
+test ADisbandedTeamIsNoToDo {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-15T10:00 -> facility
+  given DisbandTeam on facility by ada
+  then no finding team-without-lead on facility at 2026-12-15T11:00
+}
+
+test APartyWithoutARequirementInForceIsAToDo {
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-15T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  then finding party-without-requirements on insurer at 2026-12-15T11:00
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
+  then no finding party-without-requirements on insurer at 2026-12-15T11:00
+  given WithdrawRequirement on mfa by ada
+  then finding party-without-requirements on insurer at 2026-12-15T11:00
+  given RetireInterestedParty on insurer by ada
+  then no finding party-without-requirements on insurer at 2026-12-15T11:00
+}
+
+test AnAddressedRequirementThatAppliesNowhereIsAToDo {
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-15T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
+  then finding requirement-applies-nowhere on mfa at 2026-12-15T11:00
+  given ChangeRequirement { title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [itType] } on mfa by ada
+  then no finding requirement-applies-nowhere on mfa at 2026-12-15T11:00
+}
+
+test ARequirementNotAddressedOrWithdrawnIsNoToDo {
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-15T10:00 -> compliance
+  given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "Annual premium"  source <- Contract  addressed <- false  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> premium
+  then no finding requirement-applies-nowhere on premium at 2026-12-15T11:00
+  given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
+  given WithdrawRequirement on mfa by ada
+  then no finding requirement-applies-nowhere on mfa at 2026-12-15T11:00
+}
+
+test APartInUseOfARetiredSystemIsAToDo {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-15T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
+  then no finding part-of-retired-system on set1 at 2026-12-15T11:00
+  given RetireTechnicalSystem on plant by ada
+  then finding part-of-retired-system on set1 at 2026-12-15T11:00
+  given RetireTechnicalSystem on set1 by ada
+  then no finding part-of-retired-system on set1 at 2026-12-15T11:00
+}
+
+test AHostInUseOnARetiredHostIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-15T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx1
+  given AddHost { name <- "ham-esx-02"  kind <- Physical  owner <- ops } by ada -> esx2
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx1  owner <- ops } by ada -> vm
+  then no finding host-on-retired-host on vm at 2026-12-15T11:00
+  given RetireHost on esx1 by ada
+  then finding host-on-retired-host on vm at 2026-12-15T11:00
+  given MoveHost { runsOn <- esx2 } on vm by ada
+  then no finding host-on-retired-host on vm at 2026-12-15T11:00
+}
+
+test AnActiveInterfaceFromARetiredApplicationIsAToDo {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
+  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+  given RetireApplication on core by ada
+  then finding interface-from-retired-app on link at 2026-12-15T11:00
+  then no finding interface-to-retired-store on link at 2026-12-15T11:00
+  given RetireInterface on link by ada
+  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+}
+
+test AnActiveInterfaceToARetiredDataStoreIsAToDo {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
+  given RetireDataStore on db by ada
+  then finding interface-to-retired-store on link at 2026-12-15T11:00
+  then no finding interface-from-retired-app on link at 2026-12-15T11:00
+}
+
+test AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo {
+  given FormTeam { name <- "Warehousing" } by ada at 2026-12-15T10:00 -> warehousing
+  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
+  given AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing } by ada -> sensor
+  given AddDevice { system <- monitoring  name <- "Cold store 1 gateway"  kind <- Sensor  owner <- warehousing } by ada -> gateway
+  given DefineDataCategory { name <- "Temperatures" } by ada -> temperatures
+  given AddInterface { name <- "Sensor to gateway"  fromDevice <- sensor  toDevice <- gateway  protocol <- "LoRaWAN"  ports <- "-"  purpose <- "Sends the temperature."  data <- [temperatures]  owner <- warehousing } by ada -> radio
+  given RetireDevice on sensor by ada
+  then finding interface-from-retired-device on radio at 2026-12-15T11:00
+  then no finding interface-to-retired-device on radio at 2026-12-15T11:00
+  given RetireDevice on gateway by ada
+  then finding interface-to-retired-device on radio at 2026-12-15T11:00
+}
+
+test AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS reports"  owner <- transport } by ada -> reports
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given AddInterface { name <- "TMS database to its reports"  fromDataStore <- db  toApplication <- reports  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reports read orders and tours."  data <- [orders]  owner <- transport } by ada -> feed
+  given RetireDataStore on db by ada
+  then finding interface-from-retired-store on feed at 2026-12-15T11:00
+  then no finding interface-to-retired-app on feed at 2026-12-15T11:00
+  given RetireApplication on reports by ada
+  then finding interface-to-retired-app on feed at 2026-12-15T11:00
+}

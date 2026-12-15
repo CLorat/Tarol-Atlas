@@ -299,3 +299,10 @@ list SystemNeeds of SystemNeed version 3 {
     confidentiality, integrity, availability, state
   filter process, technicalSystem, importance, confidentiality, integrity, availability, state
 }
+
+/// A part in use of a technical system no longer used (D-26): retire the part, or add it anew on its own. A to-do (D-31).
+finding part-of-retired-system info about TechnicalSystem s
+  when s.state == InUse and s.parent != null and s.parent.state == Retired
+  names s.name, s.parent.name as whole
+  en "Retire {name}, or add it anew on its own: {whole}, which it is part of, is no longer used."
+  de "{name} außer Betrieb nehmen oder neu für sich aufnehmen: {whole}, zu dem es gehört, wird nicht mehr verwendet."
