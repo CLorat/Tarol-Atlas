@@ -272,7 +272,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   elements of a list against another list (or a `for each` in a finding).
 * **Meanwhile:** `landscape.ts` (`businessToDos`), `scope.ts` (`undecided`) and `hosts.ts` (`onRetiredHosts`) in the app.
 
-### 54. The generated seed's `RunIfEmpty` on a new PostgreSQL database
+### 54. The generated seed's `RunIfEmpty` on a new PostgreSQL database (done, Tarol 0.1.0-preview.28)
 
 * **Met in:** D-33 (the generated seed loader replaces `AtlasSeed.cs`).
 * **What happens:** `AtlasSeed.RunIfEmpty` reads `IEventFeed.ReadAll` before anything has created the store's schema; the host
@@ -283,6 +283,11 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   whose schema doesn't exist yet (or `RunIfEmpty` preparing the store first).
 * **Meanwhile:** `AtlasStorage.SeedIfEmpty` asks `AtlasStorage.IsEmpty` (which creates the schema) and calls the generated
   `AtlasSeed.Run`, as Tarol-Language's docs say; the generated `RunIfEmpty` is unused.
+* **Done (D-38):** Tarol-Net's `TarolStore.IsEmpty` prepares the store (its `StorePreparation`s: `EnsureSchema`) before it
+  reads the feed (CLorat/Tarol-Net#188), and the generated `RunIfEmpty` calls it (CLorat/Tarol-Language#38), in Tarol
+  0.1.0-preview.28. `AtlasStorage.SeedIfEmpty` and `IsEmpty` are gone; `StorageTests` run `RunIfEmpty` on a new PostgreSQL
+  database and fail with `42P01` with the old loader **[verified]**. The seed runner in `Tarol.Changes` (N-40's other half) is
+  still open.
 
 ### 55. A rollup through a second reference
 
@@ -298,7 +303,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `ui/src/lib/protection.ts` adds these two paths to the lists' values; its tests fail once on purpose when
   a space's type needs inside it are not followed, or the parts are maximised again on top of the list.
 
-### 57. Audit every aggregate of the model
+### 57. Audit every aggregate of the model (done, Tarol 0.1.0-preview.28)
 
 * **Met in:** D-37 (a review found the history covering 10 of 31 aggregates).
 * **What happens:** `AddAudit(a => a.Add<Site>()…)` names each aggregate; search has a generated `AddAtlas()`, the change
@@ -308,6 +313,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   `AuditRegistry.AddModule(module)`.
 * **Meanwhile:** `AtlasAudit.Aggregates` lists the 31 by hand; `AuditTests` compares them with the event codec's stream
   types and fails with one left out **[verified]**.
+* **Done (D-39):** Tarol-Net's `AuditRegistry.AddModule(module)` and `Remove<T>()` (CLorat/Tarol-Net#189, Tarol
+  0.1.0-preview.28): `AtlasAudit.Aggregates` registers `AddModule(GeneratedModule.Module).Remove<Issue>().Remove<Person>()`; a
+  new aggregate is audited from its first build. `AuditTests` fails with Person not removed **[verified]**.
 
 ## Tarol-Svelte
 

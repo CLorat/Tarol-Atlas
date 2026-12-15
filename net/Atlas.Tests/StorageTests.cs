@@ -4,21 +4,25 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Tarol.Audit;
 using Tarol.Changes;
+using Tarol.Kernel;
+using Tarol.Persistence;
 using Tarol.Queries;
 using Tarol.Search;
 using Tarol.Security;
+using Tarol.StronglyTypedId;
 using Testcontainers.PostgreSql;
 
 namespace Atlas.Tests;
 
 /// <summary>
-/// Atlas on PostgreSQL (D-15), as the host wires it (AtlasStorage): the seed goes into an empty store, and a second start on
-/// the same database keeps the data and does not load the seed again (it would be refused: the names are taken).
+/// Atlas on PostgreSQL (D-15), as the host wires it (AtlasStorage): the generated seed's <c>RunIfEmpty</c> fills a new database
+/// before the host starts (Tarol's <c>TarolStore.IsEmpty</c> creates the schema first, upstream suggestion 54), and a second
+/// start on the same database keeps the data and does not load the seed again (it would be refused: the names are taken).
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class StorageTests : IAsyncLifetime
 {
-    private static readonly Guid Tenant = Guid.Parse("0193f3c2-5a00-7000-8000-0000000000aa");
+    private static readonly Id<ITenant> Tenant = Id<ITenant>.From(Guid.Parse("0193f3c2-5a00-7000-8000-0000000000aa"));
     private static readonly string Seed = Path.Combine(Root(), "seed", "organisation.json");
     private readonly PostgreSqlContainer database = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -32,12 +36,12 @@ public sealed class StorageTests : IAsyncLifetime
         var cancellationToken = TestContext.Current.CancellationToken;
         // a new database: the seed runs before the schema exists, as in the host before it starts
         await using (var first = Services(database.GetConnectionString()))
-            Assert.True(await AtlasStorage.SeedIfEmpty(first, Seed, Tenant, cancellationToken));
+            Assert.True(await AtlasSeed.RunIfEmpty(first, Seed, Tenant, cancellationToken));
 
         // a restart: new services on the same database
         await using var second = Services(database.GetConnectionString());
-        Assert.False(await AtlasStorage.IsEmpty(second, cancellationToken));
-        Assert.False(await AtlasStorage.SeedIfEmpty(second, Seed, Tenant, cancellationToken));
+        Assert.False(await TarolStore.IsEmpty(second, cancellationToken));
+        Assert.False(await AtlasSeed.RunIfEmpty(second, Seed, Tenant, cancellationToken));
     }
 
     [Fact]
@@ -45,9 +49,9 @@ public sealed class StorageTests : IAsyncLifetime
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using (var first = Services(null))
-            Assert.True(await AtlasStorage.SeedIfEmpty(first, Seed, Tenant, cancellationToken));
+            Assert.True(await AtlasSeed.RunIfEmpty(first, Seed, Tenant, cancellationToken));
         await using var second = Services(null);
-        Assert.True(await AtlasStorage.IsEmpty(second, cancellationToken));
+        Assert.True(await TarolStore.IsEmpty(second, cancellationToken));
     }
 
     private static ServiceProvider Services(string? connectionString)
