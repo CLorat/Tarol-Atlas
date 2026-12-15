@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every data store with its system, kind, technology and owner.</summary>
-[Projection("data-stores", Version = 2)]
+[Projection("data-stores", Version = 3)]
 public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid System, StoreKind Kind, string? Technology, Guid[] Hosts, Guid Owner, DataStoreState State)
 {
     public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", default, StoreKind.Database, null, [], default, DataStoreState.InUse);
@@ -12,6 +12,9 @@ public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid Sys
     public DataStoresRow When(DataStore.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public DataStoresRow When(DataStore.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public DataStoresRow When(DataStore.Retired e) => this with { State = DataStoreState.Retired };
+
+    /// <summary>Whether the row counts in SystemHosts.storeHosts (a rollup over DataStores): state == InUse.</summary>
+    public bool SystemHostsStoreHostsWhere => State == DataStoreState.InUse;
 
     [From<TechnicalSystemsRow>(nameof(System), nameof(TechnicalSystemsRow.Name))]
     public string SystemName { get; init; } = "";

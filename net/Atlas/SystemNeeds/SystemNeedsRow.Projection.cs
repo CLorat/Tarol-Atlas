@@ -5,13 +5,22 @@ namespace Atlas;
 /// Every system need, with the confidentiality, integrity and availability the process requires of the system, which the
 /// technical system earns (D-23).
 /// </summary>
-[Projection("system-needs", Version = 3)]
+[Projection("system-needs", Version = 4)]
 public sealed partial record SystemNeedsRow(Guid Id, [Sort] Guid Process, Guid TechnicalSystem, NeedImportance Importance, ProtectionNeed Confidentiality, ProtectionNeed Integrity, ProtectionNeed Availability, SystemNeedState State)
 {
     public static SystemNeedsRow Empty(RecordedEvent r) => new(r.StreamId, default, default, NeedImportance.Needed, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, SystemNeedState.Active);
     public SystemNeedsRow When(SystemNeed.Recorded e) => this with { Process = e.Process.Value, TechnicalSystem = e.TechnicalSystem.Value, Importance = e.Importance, Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability, State = SystemNeedState.Active };
     public SystemNeedsRow When(SystemNeed.Changed e) => this with { Importance = e.Importance, Confidentiality = e.Confidentiality, Integrity = e.Integrity, Availability = e.Availability };
     public SystemNeedsRow When(SystemNeed.Dropped e) => this with { State = SystemNeedState.Dropped };
+
+    /// <summary>Whether the row counts in SystemHosts.confidentiality (a rollup over SystemNeeds): state == Active.</summary>
+    public bool SystemHostsConfidentialityWhere => State == SystemNeedState.Active;
+
+    /// <summary>Whether the row counts in SystemHosts.integrity (a rollup over SystemNeeds): state == Active.</summary>
+    public bool SystemHostsIntegrityWhere => State == SystemNeedState.Active;
+
+    /// <summary>Whether the row counts in SystemHosts.availability (a rollup over SystemNeeds): state == Active.</summary>
+    public bool SystemHostsAvailabilityWhere => State == SystemNeedState.Active;
 
     /// <summary>Whether the row counts in TechnicalSystems.needs (a rollup over SystemNeeds): state == Active.</summary>
     public bool TechnicalSystemsNeedsWhere => State == SystemNeedState.Active;

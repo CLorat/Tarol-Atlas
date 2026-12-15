@@ -227,6 +227,7 @@ export interface ApplicationsRow {
   hosts: string[];
   owner: string;
   state: ApplicationState;
+  systemHostsApplicationHostsWhere: boolean;
   systemName?: string;
   ownerName?: string;
 }
@@ -345,6 +346,7 @@ export interface BusinessProcessesRow {
   businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
   regimesProcessesWhere: boolean;
+  spaceTypeNeedsSitesWhere: boolean;
   retireBusinessAreaNoActiveProcessesWhere: boolean;
   areaName?: string;
   ownerName?: string;
@@ -704,6 +706,7 @@ export interface DataStoresRow {
   hosts: string[];
   owner: string;
   state: DataStoreState;
+  systemHostsStoreHostsWhere: boolean;
   systemName?: string;
   ownerName?: string;
 }
@@ -922,6 +925,25 @@ export interface HostDetails {
 export type HostKind = "Physical" | "Virtual" | "Cloud" | "Container";
 
 export type HostName = string;
+
+export interface HostProtectionRow {
+  id: string;
+  name: string;
+  runsOn: string | null;
+  state: HostState;
+  hostProtectionApplicationConfidentialityWithin: boolean;
+  hostProtectionApplicationIntegrityWithin: boolean;
+  hostProtectionApplicationAvailabilityWithin: boolean;
+  hostProtectionStoreConfidentialityWithin: boolean;
+  hostProtectionStoreIntegrityWithin: boolean;
+  hostProtectionStoreAvailabilityWithin: boolean;
+  applicationConfidentiality?: ProtectionNeed | null;
+  applicationIntegrity?: ProtectionNeed | null;
+  applicationAvailability?: ProtectionNeed | null;
+  storeConfidentiality?: ProtectionNeed | null;
+  storeIntegrity?: ProtectionNeed | null;
+  storeAvailability?: ProtectionNeed | null;
+}
 
 export type HostState = "InUse" | "Retired";
 
@@ -1741,8 +1763,21 @@ export interface SpaceTypeNeedsRow {
   importance: NeedImportance;
   protection: ProtectionLevel;
   state: SpaceTypeNeedState;
+  spaceTypeProtectionProtectionWhere: boolean;
   processName?: string;
   spaceTypeName?: string;
+  sites?: string[];
+}
+
+export interface SpaceTypeProtectionRow {
+  id: string;
+  name: string;
+  type: string;
+  site: string;
+  parent: string | null;
+  state: SpaceState;
+  spaceTypeProtectionProtectionWithin: boolean;
+  protection?: ProtectionLevel | null;
 }
 
 export type SpaceTypeState = "Active" | "Retired";
@@ -1777,6 +1812,27 @@ export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
 
+export interface SystemHostsRow {
+  id: string;
+  name: string;
+  parent: string | null;
+  state: TechnicalSystemState;
+  hostProtectionApplicationConfidentialityWhere: boolean;
+  hostProtectionApplicationIntegrityWhere: boolean;
+  hostProtectionApplicationAvailabilityWhere: boolean;
+  hostProtectionStoreConfidentialityWhere: boolean;
+  hostProtectionStoreIntegrityWhere: boolean;
+  hostProtectionStoreAvailabilityWhere: boolean;
+  systemHostsConfidentialityWithin: boolean;
+  systemHostsIntegrityWithin: boolean;
+  systemHostsAvailabilityWithin: boolean;
+  confidentiality?: ProtectionNeed | null;
+  integrity?: ProtectionNeed | null;
+  availability?: ProtectionNeed | null;
+  applicationHosts?: string[];
+  storeHosts?: string[];
+}
+
 export type SystemName = string;
 
 export interface SystemNeedDetails {
@@ -1802,6 +1858,9 @@ export interface SystemNeedsRow {
   integrity: ProtectionNeed;
   availability: ProtectionNeed;
   state: SystemNeedState;
+  systemHostsConfidentialityWhere: boolean;
+  systemHostsIntegrityWhere: boolean;
+  systemHostsAvailabilityWhere: boolean;
   technicalSystemsNeedsWhere: boolean;
   technicalSystemsConfidentialityWhere: boolean;
   technicalSystemsIntegrityWhere: boolean;
@@ -2936,6 +2995,21 @@ export type HoldManagementReviewInput = { readonly managementReview: ManagementR
 
 /** The codes HostDetails answers with, as the backend declares them (x-tarol-errors). */
 export type HostDetailsCode = "Auth.Forbidden" | "Host.NotFound";
+
+/** The codes HostProtection answers with, as the backend declares them (x-tarol-errors). */
+export type HostProtectionCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostProtection. */
+export type HostProtectionQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes Hosts answers with, as the backend declares them (x-tarol-errors). */
 export type HostsCode = "Auth.Forbidden" | "Projection.Building";
@@ -4245,6 +4319,8 @@ export type SpaceTypeNeedsQuery = {
   readonly protection?: "Public" | "Internal" | "Restricted" | "HighSecurity" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Dropped" | undefined;
+  /** A value (repeat the key for more) in the row's sites; absent: any */
+  readonly sites?: readonly string[] | undefined;
   /** The order (default Process); the id breaks ties */
   readonly sort?: "Process" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4254,7 +4330,7 @@ export type SpaceTypeNeedsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("process" | "spaceType" | "importance" | "protection" | "state")[] | undefined;
+  readonly facets?: readonly ("process" | "spaceType" | "importance" | "protection" | "state" | "sites")[] | undefined;
 };
 
 /** The facet counts of SpaceTypeNeeds (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4294,6 +4370,28 @@ export type SpaceTypeNeedsFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+  /** The values of sites held by the rows of the filters, the most frequent first (an array column: per element) */
+  sites?: ({
+  /** A value of sites (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SpaceTypeProtection answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceTypeProtectionCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceTypeProtection. */
+export type SpaceTypeProtectionQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
 };
 
 /** The codes SpaceTypes answers with, as the backend declares them (x-tarol-errors). */
@@ -4399,6 +4497,21 @@ export type SpacesFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+};
+
+/** The codes SystemHosts answers with, as the backend declares them (x-tarol-errors). */
+export type SystemHostsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SystemHosts. */
+export type SystemHostsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
 };
 
 /** The codes SystemNeedDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -7906,6 +8019,9 @@ export const shapes = {
           type: "enum",
           enum: "ApplicationState",
         },
+        systemHostsApplicationHostsWhere: {
+          type: "boolean",
+        },
         systemName: {
           type: "text",
           optional: true,
@@ -8218,6 +8334,9 @@ export const shapes = {
           type: "boolean",
         },
         regimesProcessesWhere: {
+          type: "boolean",
+        },
+        spaceTypeNeedsSitesWhere: {
           type: "boolean",
         },
         retireBusinessAreaNoActiveProcessesWhere: {
@@ -8617,6 +8736,9 @@ export const shapes = {
           type: "enum",
           enum: "DataStoreState",
         },
+        systemHostsStoreHostsWhere: {
+          type: "boolean",
+        },
         systemName: {
           type: "text",
           optional: true,
@@ -8837,6 +8959,82 @@ export const shapes = {
           enum: "HostState",
         },
       },
+    },
+    hostProtection: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        runsOn: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+        hostProtectionApplicationConfidentialityWithin: {
+          type: "boolean",
+        },
+        hostProtectionApplicationIntegrityWithin: {
+          type: "boolean",
+        },
+        hostProtectionApplicationAvailabilityWithin: {
+          type: "boolean",
+        },
+        hostProtectionStoreConfidentialityWithin: {
+          type: "boolean",
+        },
+        hostProtectionStoreIntegrityWithin: {
+          type: "boolean",
+        },
+        hostProtectionStoreAvailabilityWithin: {
+          type: "boolean",
+        },
+        applicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        applicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        applicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
     },
     hosts: {
       kind: "list",
@@ -10744,12 +10942,22 @@ export const shapes = {
           type: "enum",
           enum: "SpaceTypeNeedState",
         },
+        spaceTypeProtectionProtectionWhere: {
+          type: "boolean",
+        },
         processName: {
           type: "text",
           optional: true,
         },
         spaceTypeName: {
           type: "text",
+          optional: true,
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
       },
@@ -10777,9 +10985,53 @@ export const shapes = {
           values: ["Active", "Dropped"],
           optional: true,
         },
+        sites: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       sort: ["Process"],
-      facets: ["process", "spaceType", "importance", "protection", "state"],
+      facets: ["process", "spaceType", "importance", "protection", "state", "sites"],
+    },
+    spaceTypeProtection: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "uuid",
+        },
+        site: {
+          type: "uuid",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceState",
+        },
+        spaceTypeProtectionProtectionWithin: {
+          type: "boolean",
+        },
+        protection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          nullable: true,
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
     },
     spaceTypes: {
       kind: "list",
@@ -10903,6 +11155,87 @@ export const shapes = {
       sort: ["Name"],
       facets: ["site", "parent", "type", "owner", "state", "protection"],
     },
+    systemHosts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+        hostProtectionApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        hostProtectionApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        hostProtectionApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        hostProtectionStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        hostProtectionStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        hostProtectionStoreAvailabilityWhere: {
+          type: "boolean",
+        },
+        systemHostsConfidentialityWithin: {
+          type: "boolean",
+        },
+        systemHostsIntegrityWithin: {
+          type: "boolean",
+        },
+        systemHostsAvailabilityWithin: {
+          type: "boolean",
+        },
+        confidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        integrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        availability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        applicationHosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        storeHosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     systemNeedDetails: {
       kind: "view",
       params: {
@@ -10981,6 +11314,15 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "SystemNeedState",
+        },
+        systemHostsConfidentialityWhere: {
+          type: "boolean",
+        },
+        systemHostsIntegrityWhere: {
+          type: "boolean",
+        },
+        systemHostsAvailabilityWhere: {
+          type: "boolean",
         },
         technicalSystemsNeedsWhere: {
           type: "boolean",
@@ -11744,6 +12086,8 @@ export const requests = {
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/hosts/{host} */
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
+  /** GET /api/host-protection */
+  hostProtection: (query: HostProtectionQuery = {}): ReadRequest => ({ path: `/api/host-protection`, query }),
   /** GET /api/hosts */
   hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
   /** GET /api/interested-parties */
@@ -11932,10 +12276,14 @@ export const requests = {
   spaceTypeNeedDetails: ({ spaceTypeNeed }: { readonly spaceTypeNeed: SpaceTypeNeedId }): ReadRequest => ({ path: `/api/space-type-needs/${enc(spaceTypeNeed)}`, subject: spaceTypeNeed, stream: "SpaceTypeNeed" }),
   /** GET /api/space-type-needs */
   spaceTypeNeeds: (query: SpaceTypeNeedsQuery = {}): ReadRequest => ({ path: `/api/space-type-needs`, query }),
+  /** GET /api/space-type-protection */
+  spaceTypeProtection: (query: SpaceTypeProtectionQuery = {}): ReadRequest => ({ path: `/api/space-type-protection`, query }),
   /** GET /api/space-types */
   spaceTypes: (query: SpaceTypesQuery = {}): ReadRequest => ({ path: `/api/space-types`, query }),
   /** GET /api/spaces */
   spaces: (query: SpacesQuery = {}): ReadRequest => ({ path: `/api/spaces`, query }),
+  /** GET /api/system-hosts */
+  systemHosts: (query: SystemHostsQuery = {}): ReadRequest => ({ path: `/api/system-hosts`, query }),
   /** GET /api/system-needs/{systemNeed} */
   systemNeedDetails: ({ systemNeed }: { readonly systemNeed: SystemNeedId }): ReadRequest => ({ path: `/api/system-needs/${enc(systemNeed)}`, subject: systemNeed, stream: "SystemNeed" }),
   /** GET /api/system-needs */
@@ -12708,6 +13056,7 @@ export const errors = {
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
+  hostProtection: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
@@ -12802,8 +13151,10 @@ export const errors = {
   spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
   spaceTypeNeedDetails: ["Auth.Forbidden", "SpaceTypeNeed.NotFound"],
   spaceTypeNeeds: ["Auth.Forbidden", "Projection.Building"],
+  spaceTypeProtection: ["Auth.Forbidden", "Projection.Building"],
   spaceTypes: ["Auth.Forbidden", "Projection.Building"],
   spaces: ["Auth.Forbidden", "Projection.Building"],
+  systemHosts: ["Auth.Forbidden", "Projection.Building"],
   systemNeedDetails: ["Auth.Forbidden", "SystemNeed.NotFound"],
   systemNeeds: ["Auth.Forbidden", "Projection.Building"],
   systemTypeDetails: ["Auth.Forbidden", "SystemType.NotFound"],
@@ -13375,6 +13726,11 @@ export function tarol(client: TarolClient) {
         const r = requests.hostDetails(p);
         return client.read<HostDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HostDetails, HostDetailsCode>>;
       },
+      /** GET /api/host-protection */
+      hostProtection: (query?: HostProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostProtectionRow>, HostProtectionCode>> => {
+        const r = requests.hostProtection(query);
+        return client.read<Page<HostProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostProtectionRow>, HostProtectionCode>>;
+      },
       /** GET /api/hosts */
       hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow, HostsFacets>, HostsCode>> => {
         const r = requests.hosts(query);
@@ -13535,6 +13891,11 @@ export function tarol(client: TarolClient) {
         const r = requests.spaceTypeNeeds(query);
         return client.read<Page<SpaceTypeNeedsRow, SpaceTypeNeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypeNeedsRow, SpaceTypeNeedsFacets>, SpaceTypeNeedsCode>>;
       },
+      /** GET /api/space-type-protection */
+      spaceTypeProtection: (query?: SpaceTypeProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypeProtectionRow>, SpaceTypeProtectionCode>> => {
+        const r = requests.spaceTypeProtection(query);
+        return client.read<Page<SpaceTypeProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceTypeProtectionRow>, SpaceTypeProtectionCode>>;
+      },
       /** GET /api/space-types */
       spaceTypes: (query?: SpaceTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceTypesRow, SpaceTypesFacets>, SpaceTypesCode>> => {
         const r = requests.spaceTypes(query);
@@ -13544,6 +13905,11 @@ export function tarol(client: TarolClient) {
       spaces: (query?: SpacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpacesRow, SpacesFacets>, SpacesCode>> => {
         const r = requests.spaces(query);
         return client.read<Page<SpacesRow, SpacesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpacesRow, SpacesFacets>, SpacesCode>>;
+      },
+      /** GET /api/system-hosts */
+      systemHosts: (query?: SystemHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemHostsRow>, SystemHostsCode>> => {
+        const r = requests.systemHosts(query);
+        return client.read<Page<SystemHostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemHostsRow>, SystemHostsCode>>;
       },
       /** GET /api/system-needs/{systemNeed} */
       systemNeedDetails: (p: { readonly systemNeed: SystemNeedId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SystemNeedDetails, SystemNeedDetailsCode>> => {

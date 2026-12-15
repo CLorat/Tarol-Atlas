@@ -294,7 +294,7 @@ view SystemNeedDetails of SystemNeed {
 
 /// Every system need, with the confidentiality, integrity and availability the process requires of the system, which the
 /// technical system earns (D-23).
-list SystemNeeds of SystemNeed version 3 {
+list SystemNeeds of SystemNeed version 4 {
   columns process sort default, process.name, technicalSystem, technicalSystem.name, importance,
     confidentiality, integrity, availability, state
   filter process, technicalSystem, importance, confidentiality, integrity, availability, state

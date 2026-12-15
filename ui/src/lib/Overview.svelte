@@ -22,6 +22,7 @@
         type HostsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
+        type SpaceTypeProtectionRow,
         type SpacesRow,
         requests,
         type BusinessAreasRow,
@@ -60,6 +61,8 @@
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
     const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    // D-41: what a space earns through its type, kept by the server
+    const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
     const lists = [
         sites,
         domains,
@@ -76,6 +79,7 @@
         dataStores,
         hosts,
         systemNeeds,
+        spaceTypeProtection,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
@@ -97,6 +101,9 @@
             hosts: hosts.value?.items ?? [],
             applications: applications.value?.items ?? [],
             dataStores: dataStores.value?.items ?? [],
+            spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
+            // only spaces and systems can be unneeded: what hosts earn is not asked here
+            hostProtection: [],
         }).unneeded,
     );
     // D-28: an application or data store in use on a host no longer used (a host on one is the server's, D-31)

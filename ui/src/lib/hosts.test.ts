@@ -24,6 +24,7 @@ const application = (name: string, hosts: string[], state: ApplicationsRow['stat
     hosts,
     owner: 'IT',
     state,
+    systemHostsApplicationHostsWhere: state === 'InUse',
 });
 const store = (name: string, hosts: string[]): DataStoresRow => ({
     id: name,
@@ -34,6 +35,7 @@ const store = (name: string, hosts: string[]): DataStoresRow => ({
     hosts,
     owner: 'IT',
     state: 'InUse',
+    systemHostsStoreHostsWhere: true,
 });
 
 describe('on retired hosts', () => {

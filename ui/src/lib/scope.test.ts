@@ -61,6 +61,7 @@ const process = (
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
+    spaceTypeNeedsSitesWhere: state === 'Active',
 });
 const requirement = (
     title: string,
@@ -187,6 +188,9 @@ describe('scope statement', () => {
             technicalSystemsIntegrityWhere: true,
             technicalSystemsAvailabilityWhere: true,
             retireTechnicalSystemNotNeededWhere: true,
+            systemHostsConfidentialityWhere: true,
+            systemHostsIntegrityWhere: true,
+            systemHostsAvailabilityWhere: true,
         });
         const assets = {
             spaces: [

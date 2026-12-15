@@ -2,11 +2,13 @@ import type {
     ApplicationsRow,
     BusinessProcessesRow,
     DataStoresRow,
+    HostProtectionRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
     ProtectionNeed,
     SpaceTypeNeedsRow,
+    SpaceTypeProtectionRow,
     SpacesRow,
     SystemNeedsRow,
     TechnicalSystemsRow,
@@ -20,12 +22,13 @@ import type {
 // applications and data stores in use run on it (a part nothing needs by its whole's), and among the hosts in use that
 // run on it, to any depth (D-28).
 //
-// D-29, D-34: what a space or technical system requires by the active needs on it and on the items below it is the
-// server's: the Spaces list keeps the highest level (`protection`) over the active spaces inside it, the TechnicalSystems
-// list the highest of each of C, I and A over its parts in use, to any depth (max rollups within parent, Tarol-Language
-// D-63). What reaches an item through a second reference is still added here (upstream suggestion 55): the needs of a
-// space's type by a process at its site (on it and on the spaces inside it), and the systems and hosts a host carries.
-// The needs lists only name the processes here.
+// D-29, D-34, D-41: what an item earns is the server's, to any depth: the Spaces list keeps the highest level (`protection`)
+// over the active needs on a space and the active spaces inside it, the list SpaceTypeProtection the highest the needs of its
+// type by an active process at its site require (a rollup matched by the space's type and site, Tarol-Language D-64), the
+// TechnicalSystems list the highest of each of C, I and A over a system's parts in use, and the list HostProtection what the
+// systems of the applications and data stores on a host and the hosts on it earn (a rollup over a rollup). Only a part
+// nothing needs that runs on a host is added here: it is covered by its whole (D-26), which is no highest value (upstream
+// suggestion 55, Tarol-Language N-43). The needs lists only name the processes here.
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
 const scale: readonly ProtectionNeed[] = ['Normal', 'High', 'VeryHigh'];
@@ -94,14 +97,18 @@ export interface ProtectionInput {
     readonly spaces: readonly SpacesRow[];
     readonly spaceNeeds: readonly NeedsRow[];
     readonly spaceTypeNeeds: readonly SpaceTypeNeedsRow[];
-    /** For a need of a kind of space: whether its process is active, and at which sites. */
+    /** For a need of a kind of space: whether its process is active, and at which sites (to name the needs). */
     readonly processes: readonly BusinessProcessesRow[];
+    /** D-41: what each space earns through its type, as the server keeps it. */
+    readonly spaceTypeProtection: readonly SpaceTypeProtectionRow[];
     readonly systems: readonly TechnicalSystemsRow[];
     readonly systemNeeds: readonly SystemNeedsRow[];
     /** D-28: the hosts, and the applications and data stores that run on them. */
     readonly hosts: readonly HostsRow[];
     readonly applications: readonly ApplicationsRow[];
     readonly dataStores: readonly DataStoresRow[];
+    /** D-41: what each host earns from the systems on it and the hosts on it, as the server keeps it. */
+    readonly hostProtection: readonly HostProtectionRow[];
 }
 
 const higher = <T>(order: readonly T[], a: T | undefined, b: T | undefined): T | undefined =>
@@ -144,21 +151,9 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     for (const s of active)
         if (s.parent !== null && ids.has(s.parent)) inside.set(s.parent, [...(inside.get(s.parent) ?? []), s]);
 
-    // what reaches a space through a type: the needs of its type, and of the types of the active spaces inside it, to any
-    // depth; the needs on the spaces inside are already in the list's level (D-34). A space already on the path is not
-    // entered again (the model has no cycle check yet, D-20)
-    const typed = new Map<string, ProtectionLevel | undefined>();
-    const byType = (id: string, path: ReadonlySet<string>): ProtectionLevel | undefined => {
-        if (typed.has(id)) return typed.get(id);
-        let level: ProtectionLevel | undefined;
-        for (const n of direct.get(id) ?? []) level = higher(levels, level, n.protection);
-        for (const child of inside.get(id) ?? [])
-            if (!path.has(child.id)) level = higher(levels, level, byType(child.id, new Set([...path, child.id])));
-        typed.set(id, level);
-        return level;
-    };
-    const earn = (id: string): ProtectionLevel | undefined =>
-        higher(levels, own.get(id) ?? undefined, byType(id, new Set([id])));
+    // what reaches a space through its type, on it and on the active spaces inside it, is the server's (D-41)
+    const typed = new Map(input.spaceTypeProtection.map((s) => [s.id, s.protection ?? undefined]));
+    const earn = (id: string): ProtectionLevel | undefined => higher(levels, own.get(id) ?? undefined, typed.get(id));
 
     const spaces = active
         .map((s): SpaceProtection => ({
@@ -237,16 +232,38 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         integrity: higher(scale, a.integrity, b.integrity),
         availability: higher(scale, a.availability, b.availability),
     });
-    const hostCia = new Map<string, Cia>();
-    const earnHost = (id: string, path: ReadonlySet<string>): Cia => {
-        const known = hostCia.get(id);
+    // the server's: the highest of each over the systems in use of what runs on it and over the hosts in use on it (D-41)
+    const server = new Map(
+        input.hostProtection.map((h): [string, Cia] => [
+            h.id,
+            max(
+                {
+                    confidentiality: h.applicationConfidentiality ?? undefined,
+                    integrity: h.applicationIntegrity ?? undefined,
+                    availability: h.applicationAvailability ?? undefined,
+                },
+                {
+                    confidentiality: h.storeConfidentiality ?? undefined,
+                    integrity: h.storeIntegrity ?? undefined,
+                    availability: h.storeAvailability ?? undefined,
+                },
+            ),
+        ]),
+    );
+    // added here: a part nothing needs is covered by its whole (D-26), on the host and on the hosts in use on it, depth
+    // first; a host may name itself or a loop as the host it runs on (Tarol-Language 43), so one on the path is not entered
+    const coveredOnly = new Map<string, Cia>();
+    const covered = (id: string, path: ReadonlySet<string>): Cia => {
+        const known = coveredOnly.get(id);
         if (known !== undefined) return known;
         let c: Cia = {};
-        for (const component of runsOn(id)) c = max(c, covering(component.system));
-        for (const h of onHost.get(id) ?? []) if (!path.has(h.id)) c = max(c, earnHost(h.id, new Set([...path, h.id])));
-        hostCia.set(id, c);
+        for (const component of runsOn(id))
+            if (!earnsAny(earnCia(component.system))) c = max(c, covering(component.system));
+        for (const h of onHost.get(id) ?? []) if (!path.has(h.id)) c = max(c, covered(h.id, new Set([...path, h.id])));
+        coveredOnly.set(id, c);
         return c;
     };
+    const earnHost = (id: string, path: ReadonlySet<string>): Cia => max(server.get(id) ?? {}, covered(id, path));
     const byHostNeedsThenName = (a: HostProtection, b: HostProtection) =>
         weight(b) - weight(a) || a.name.localeCompare(b.name);
     const hosts = hostsInUse

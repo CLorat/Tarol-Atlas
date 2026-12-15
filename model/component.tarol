@@ -317,7 +317,7 @@ view ApplicationDetails of Application {
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 2 {
+list Applications of Application version 3 {
   columns name sort default, system, system.name, vendor, release, hosts, owner, owner.name, state
   filter system, hosts, owner, state
   picker
@@ -428,7 +428,7 @@ view DataStoreDetails of DataStore {
 }
 
 /// Every data store with its system, kind, technology and owner.
-list DataStores of DataStore version 2 {
+list DataStores of DataStore version 3 {
   columns name sort default, system, system.name, kind, technology, hosts, owner, owner.name, state
   filter system, hosts, kind, owner, state
   picker

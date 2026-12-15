@@ -45,6 +45,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 9¹ | **The generated seed on a new database**: the host calls the generated `RunIfEmpty`, its own check is gone (suggestion 54; D-38) | in review |
 | 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | in review |
 | 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | in review |
+| 9⁴ | **Type needs and hosts on the server**: what a space earns through its type and what a host earns are list rollups; the browser adds only a part covered by its whole (suggestion 55; D-41) | in review |
 
 ### Step 1, what it gives [verified]
 

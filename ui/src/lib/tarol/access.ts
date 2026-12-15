@@ -335,6 +335,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  hostProtection: {
+    viewer: "always",
+    editor: "always"
+  },
   hosts: {
     viewer: "always",
     editor: "always"
@@ -653,7 +657,15 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  spaceTypeProtection: {
+    viewer: "always",
+    editor: "always"
+  },
   spaceTypes: {
+    viewer: "always",
+    editor: "always"
+  },
+  systemHosts: {
     viewer: "always",
     editor: "always"
   },

@@ -5,7 +5,7 @@ namespace Atlas;
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
 /// Its needs carry what it requires of each space and technical system (D-23).
 /// </summary>
-[Projection("business-processes", Version = 5)]
+[Projection("business-processes", Version = 6)]
 public sealed partial record BusinessProcessesRow(Guid Id, [Sort] string Name, ProcessKind Kind, Guid[] Domains, Guid Area, Guid Owner, Guid[] Sites, Guid[] Regimes, BusinessProcessState State)
 {
     public static BusinessProcessesRow Empty(RecordedEvent r) => new(r.StreamId, "", ProcessKind.ValueCreating, [], default, default, [], [], BusinessProcessState.Active);
@@ -27,6 +27,9 @@ public sealed partial record BusinessProcessesRow(Guid Id, [Sort] string Name, P
 
     /// <summary>Whether the row counts in Regimes.processes (a rollup over BusinessProcesses): state != Retired.</summary>
     public bool RegimesProcessesWhere => State != BusinessProcessState.Retired;
+
+    /// <summary>Whether the row counts in SpaceTypeNeeds.sites (a rollup over BusinessProcesses): state == Active.</summary>
+    public bool SpaceTypeNeedsSitesWhere => State == BusinessProcessState.Active;
 
     /// <summary>Whether the row counts in the guard RetireBusinessArea.noActiveProcesses (a rollup over BusinessProcesses): state != Retired.</summary>
     public bool RetireBusinessAreaNoActiveProcessesWhere => State != BusinessProcessState.Retired;
