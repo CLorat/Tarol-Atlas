@@ -3041,6 +3041,24 @@ export const reads = {
       }
     ]
   },
+  hostProtection: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "runsOn",
+      "state",
+      "applicationConfidentiality",
+      "applicationIntegrity",
+      "applicationAvailability",
+      "storeConfidentiality",
+      "storeIntegrity",
+      "storeAvailability"
+    ],
+    references: {
+      runsOn: "Host"
+    }
+  },
   hosts: {
     kind: "list",
     aggregate: "Host",
@@ -3673,15 +3691,34 @@ export const reads = {
       "spaceTypeName",
       "importance",
       "protection",
-      "state"
+      "state",
+      "sites"
     ],
     references: {
       process: "BusinessProcess",
+      sites: "Site",
       spaceType: "SpaceType"
     },
     copies: {
       processName: "process",
       spaceTypeName: "spaceType"
+    }
+  },
+  spaceTypeProtection: {
+    kind: "list",
+    aggregate: "Space",
+    columns: [
+      "name",
+      "type",
+      "site",
+      "parent",
+      "state",
+      "protection"
+    ],
+    references: {
+      parent: "Space",
+      site: "Site",
+      type: "SpaceType"
     }
   },
   spaceTypes: {
@@ -3692,6 +3729,25 @@ export const reads = {
       "state",
       "spaces"
     ]
+  },
+  systemHosts: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "parent",
+      "state",
+      "confidentiality",
+      "integrity",
+      "availability",
+      "applicationHosts",
+      "storeHosts"
+    ],
+    references: {
+      applicationHosts: "Host",
+      parent: "TechnicalSystem",
+      storeHosts: "Host"
+    }
   },
   systemNeedDetails: {
     kind: "view",

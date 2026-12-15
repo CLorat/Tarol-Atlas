@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 2)]
+[Projection("applications", Version = 3)]
 public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid Owner, ApplicationState State)
 {
     public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], default, ApplicationState.InUse);
@@ -12,6 +12,9 @@ public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid S
     public ApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public ApplicationsRow When(Application.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public ApplicationsRow When(Application.Retired e) => this with { State = ApplicationState.Retired };
+
+    /// <summary>Whether the row counts in SystemHosts.applicationHosts (a rollup over Applications): state == InUse.</summary>
+    public bool SystemHostsApplicationHostsWhere => State == ApplicationState.InUse;
 
     [From<TechnicalSystemsRow>(nameof(System), nameof(TechnicalSystemsRow.Name))]
     public string SystemName { get; init; } = "";

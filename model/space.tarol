@@ -264,8 +264,7 @@ view SpaceDetails of Space {
 list Spaces of Space version 4 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). The protection level is the highest the
   // active needs on it and on the active spaces inside it require, to any depth (D-29, D-34: within parent, Tarol-Language
-  // D-63); what it earns through its type at the process's sites is added on the protection needs page, since a rollup
-  // can't follow a second reference (upstream suggestion 55).
+  // D-63); what it earns through its type at the process's sites is the list SpaceTypeProtection (D-41).
   columns name sort default, site, site.name, parent, type, type.name, owner, owner.name, state,
     count Needs by space where state == Active as needs en "Needed by" de "Benötigt von",
     max Needs.protection by space where state == Active within parent where state == Active as protection en "Protection level needed" de "Benötigtes Schutzniveau"
@@ -417,7 +416,18 @@ view SpaceTypeNeedDetails of SpaceTypeNeed {
 }
 
 /// Every need of a kind of space, with the protection level it requires of every such space at the process's sites (D-23).
-list SpaceTypeNeeds of SpaceTypeNeed version 1 {
-  columns process sort default, process.name, spaceType, spaceType.name, importance, protection, state
-  filter process, spaceType, importance, protection, state
+list SpaceTypeNeeds of SpaceTypeNeed version 2 {
+  // the sites of the need's process while it is active: the sites where the need raises the spaces of its type (D-23, D-41)
+  columns process sort default, process.name, spaceType, spaceType.name, importance, protection, state,
+    collect BusinessProcesses.sites by id on process where state == Active as sites en "At sites" de "An Standorten"
+  filter process, spaceType, importance, protection, state, sites
+}
+
+/// What a space earns through the needs of its type (D-23, D-41): the highest level the active needs of its type require by an
+/// active process at its site, on it and on the active spaces inside it, to any depth (a rollup matched by the space's type and
+/// site, Tarol-Language D-64). Not on a screen: the protection needs page reads it beside the Spaces list's own level.
+list SpaceTypeProtection of Space version 1 {
+  columns name sort default, type, site, parent, state,
+    max SpaceTypeNeeds.protection by spaceType on type and sites on site where state == Active within parent where state == Active
+      as protection en "Protection level through its type" de "Schutzniveau über seinen Typ"
 }

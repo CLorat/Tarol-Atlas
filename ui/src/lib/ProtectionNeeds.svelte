@@ -14,9 +14,11 @@
         type ApplicationsRow,
         type BusinessProcessesRow,
         type DataStoresRow,
+        type HostProtectionRow,
         type HostsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
+        type SpaceTypeProtectionRow,
         type SpacesRow,
         type SystemNeedsRow,
         type TechnicalSystemsRow,
@@ -34,6 +36,9 @@
     const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
     const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
+    // D-41: what spaces earn through their type and hosts from what runs on them, kept by the server
+    const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
+    const hostProtection = query<Page<HostProtectionRow>>(() => requests.hostProtection({ limit: 200 }));
     const lists = [
         spaces,
         spaceNeeds,
@@ -44,6 +49,8 @@
         hosts,
         applications,
         dataStores,
+        spaceTypeProtection,
+        hostProtection,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -58,6 +65,8 @@
             hosts: hosts.value?.items ?? [],
             applications: applications.value?.items ?? [],
             dataStores: dataStores.value?.items ?? [],
+            spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
+            hostProtection: hostProtection.value?.items ?? [],
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;

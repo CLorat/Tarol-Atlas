@@ -952,3 +952,75 @@ test ARetiredPartPassesNothingOn {
   then list TechnicalSystems row plant { confidentiality <- Normal  integrity <- Normal  availability <- Normal }
   then list TechnicalSystems row old { confidentiality <- High  integrity <- VeryHigh  availability <- VeryHigh }
 }
+
+// D-41: a space earns the needs of its type by an active process at its site, on it and on the active spaces inside it
+// (SpaceTypeProtection: a rollup matched by the space's type and site, Tarol-Language D-64); the process's sites follow it.
+test ASpaceEarnsTheNeedsOfItsTypeAtItsSite {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
+  given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given OpenSite { owner <- warehousing  name <- "BRE-1"  categories <- [] } by ada -> bre
+  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
+  given AddSubSpace { parent <- b  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
+  given AddSpace { site <- bre  type <- cold  name <- "Cold store Bremen"  owner <- warehousing } by ada -> bremen
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- [ham]  regimes <- [] } by ada -> storage
+  when RecordSpaceTypeNeed { process <- storage  spaceType <- cold  importance <- Needed  protection <- Restricted } by ada
+  then list SpaceTypeNeeds where state == Active count 1
+  then list SpaceTypeProtection row store { protection <- Restricted }
+  then list SpaceTypeProtection row b { protection <- Restricted }
+  then list SpaceTypeProtection row bremen { protection <- null }
+  given SetProcessSites { sites <- [bre] } on storage by ada
+  then list SpaceTypeProtection row store { protection <- null }
+  then list SpaceTypeProtection row b { protection <- null }
+  then list SpaceTypeProtection row bremen { protection <- Restricted }
+  given RetireProcess on storage by ada
+  then list SpaceTypeProtection row bremen { protection <- null }
+}
+
+// D-41: a host earns what the technical systems of the applications and data stores in use on it earn, and what the hosts in
+// use on it earn, to any depth (HostProtection: a rollup over SystemHosts' rollups, Tarol-Language D-64).
+test AHostEarnsFromTheSystemsOnIt {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T09:00 -> transport
+  given FormTeam { name <- "Operations" } by ada -> ops
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
+  given AddSubsystem { parent <- tms  name <- "TMS planning"  type <- itType  owner <- ops } by ada -> planning
+  given AddTechnicalSystem { name <- "WMS"  type <- itType  owner <- ops } by ada -> wms
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given AddHost { name <- "ham-vm-01"  kind <- Virtual  runsOn <- esx  owner <- ops } by ada -> vm
+  given AddApplication { system <- planning  name <- "Tour planner"  owner <- ops } by ada -> planner
+  given AssignApplicationHosts { hosts <- [vm] } on planner by ada
+  given AddDataStore { system <- wms  name <- "WMS database"  kind <- Database  owner <- ops } by ada -> db
+  given AssignDataStoreHosts { hosts <- [esx] } on db by ada
+  given EstablishBusinessArea { owner <- ops  name <- "Line haul"  domains <- [transport] } by ada -> area
+  given DefineProcess { area <- area  owner <- ops  name <- "Tour planning"  kind <- ValueCreating  domains <- [transport]  sites <- []  regimes <- [] } by ada -> touring
+  when RecordSystemNeed { process <- touring  technicalSystem <- planning  importance <- Needed  confidentiality <- High  integrity <- VeryHigh  availability <- Normal } by ada
+  then list SystemHosts row planning { applicationHosts <- [vm] }
+  then list HostProtection row vm { applicationConfidentiality <- High  applicationIntegrity <- VeryHigh  applicationAvailability <- Normal }
+  then list HostProtection row esx { applicationConfidentiality <- High  applicationIntegrity <- VeryHigh  storeConfidentiality <- null }
+  given RecordSystemNeed { process <- touring  technicalSystem <- wms  importance <- Needed  confidentiality <- Normal  integrity <- Normal  availability <- VeryHigh } by ada
+  then list HostProtection row esx { storeAvailability <- VeryHigh  applicationAvailability <- Normal }
+  given AssignApplicationHosts { hosts <- [] } on planner by ada
+  then list HostProtection row esx { applicationConfidentiality <- null  storeAvailability <- VeryHigh }
+}
+
+// D-41: a host no longer in use passes nothing to the host it ran on.
+test ARetiredHostPassesNothingOn {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T09:00 -> transport
+  given FormTeam { name <- "Operations" } by ada -> ops
+  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given AddHost { name <- "ham-vm-01"  kind <- Virtual  runsOn <- esx  owner <- ops } by ada -> vm
+  given AddApplication { system <- tms  name <- "TMS"  owner <- ops } by ada -> app
+  given AssignApplicationHosts { hosts <- [vm] } on app by ada
+  given EstablishBusinessArea { owner <- ops  name <- "Line haul"  domains <- [transport] } by ada -> area
+  given DefineProcess { area <- area  owner <- ops  name <- "Tour planning"  kind <- ValueCreating  domains <- [transport]  sites <- []  regimes <- [] } by ada -> touring
+  given RecordSystemNeed { process <- touring  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- Normal  availability <- Normal } by ada
+  then list HostProtection row esx { applicationConfidentiality <- High }
+  given RetireHost on vm by ada
+  then list HostProtection row esx { applicationConfidentiality <- null }
+}

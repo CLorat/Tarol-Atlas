@@ -284,7 +284,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `AtlasStorage.SeedIfEmpty` asks `AtlasStorage.IsEmpty` (which creates the schema) and calls the generated
   `AtlasSeed.Run`, as Tarol-Language's docs say; the generated `RunIfEmpty` is unused.
 
-### 55. A rollup through a second reference
+### 55. A rollup through a second reference (done, Tarol 0.1.0-preview.28)
 
 * **Met in:** D-34 (45's hierarchy half done).
 * **What happens:** a `max` follows one reference of the counted list, and `within` the list's own `parent`. Two paths of
@@ -297,6 +297,11 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   through a copied reference and a list column (`by spaceType at site in process.sites`).
 * **Meanwhile:** `ui/src/lib/protection.ts` adds these two paths to the lists' values; its tests fail once on purpose when
   a space's type needs inside it are not followed, or the parts are maximised again on top of the list.
+* **Done (D-41):** Tarol-Net's `On`/`AndReference`/`AndOn`, `Reference = "Id"` and rollups over rollups (CLorat/Tarol-Net#190,
+  queries.md §29), Tarol-Language's `by … on …`, `and … on …`, `by id on …` (D-64, CLorat/Tarol-Language#40), in Tarol
+  0.1.0-preview.28. SpaceTypeProtection and HostProtection keep both paths on the server; `protection.ts` adds only a part
+  nothing needs, covered by its whole (a nearest-ancestor rule, Tarol-Language N-43). Model tests and unit tests fail when
+  broken **[verified]**.
 
 ### 57. Audit every aggregate of the model
 

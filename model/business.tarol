@@ -411,7 +411,7 @@ view BusinessProcessDetails of BusinessProcess {
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
 /// Its needs carry what it requires of each space and technical system (D-23).
-list BusinessProcesses of BusinessProcess version 5 {
+list BusinessProcesses of BusinessProcess version 6 {
   columns name sort default, kind, domains, area, area.name, owner, owner.name, sites, regimes, state
   filter kind, domains, area, owner, sites, regimes, state
   picker

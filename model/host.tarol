@@ -259,3 +259,29 @@ finding host-on-retired-host info about Host h
   names h.name, h.runsOn.name as host
   en "Move {name} to a host in use: it still runs on {host}, which is no longer used."
   de "{name} auf einen verwendeten Host verschieben: Es läuft noch auf {host}, der nicht mehr verwendet wird."
+
+/// What the technical systems in use pass to the hosts they run on (D-28, D-41): their confidentiality, integrity and
+/// availability over the active needs on them and on their parts in use (as the TechnicalSystems list keeps them), and the
+/// hosts their applications and data stores in use run on. Not on a screen: HostProtection reads it.
+list SystemHosts of TechnicalSystem version 1 {
+  columns name sort default, parent, state,
+    max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse as confidentiality,
+    max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse as integrity,
+    max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse as availability,
+    collect Applications.hosts by system where state == InUse as applicationHosts,
+    collect DataStores.hosts by system where state == InUse as storeHosts
+}
+
+/// What a host earns (D-28, D-41): the highest confidentiality, integrity and availability of the technical systems in use whose
+/// applications and data stores in use run on it, and of the hosts in use that run on it, to any depth (a rollup over the
+/// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
+/// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
+list HostProtection of Host version 1 {
+  columns name sort default, runsOn, state,
+    max SystemHosts.confidentiality by applicationHosts where state == InUse within runsOn where state == InUse as applicationConfidentiality,
+    max SystemHosts.integrity by applicationHosts where state == InUse within runsOn where state == InUse as applicationIntegrity,
+    max SystemHosts.availability by applicationHosts where state == InUse within runsOn where state == InUse as applicationAvailability,
+    max SystemHosts.confidentiality by storeHosts where state == InUse within runsOn where state == InUse as storeConfidentiality,
+    max SystemHosts.integrity by storeHosts where state == InUse within runsOn where state == InUse as storeIntegrity,
+    max SystemHosts.availability by storeHosts where state == InUse within runsOn where state == InUse as storeAvailability
+}

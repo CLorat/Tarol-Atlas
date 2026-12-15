@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every need of a kind of space, with the protection level it requires of every such space at the process's sites (D-23).</summary>
-[Projection("space-type-needs", Version = 1)]
+[Projection("space-type-needs", Version = 2)]
 public sealed partial record SpaceTypeNeedsRow(Guid Id, [Sort] Guid Process, Guid SpaceType, NeedImportance Importance, ProtectionLevel Protection, SpaceTypeNeedState State)
 {
     public static SpaceTypeNeedsRow Empty(RecordedEvent r) => new(r.StreamId, default, default, NeedImportance.Needed, ProtectionLevel.Public, SpaceTypeNeedState.Active);
@@ -10,14 +10,20 @@ public sealed partial record SpaceTypeNeedsRow(Guid Id, [Sort] Guid Process, Gui
     public SpaceTypeNeedsRow When(SpaceTypeNeed.Changed e) => this with { Importance = e.Importance, Protection = e.Protection };
     public SpaceTypeNeedsRow When(SpaceTypeNeed.Dropped e) => this with { State = SpaceTypeNeedState.Dropped };
 
+    /// <summary>Whether the row counts in SpaceTypeProtection.protection (a rollup over SpaceTypeNeeds): state == Active.</summary>
+    public bool SpaceTypeProtectionProtectionWhere => State == SpaceTypeNeedState.Active;
+
     [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Name))]
     public string ProcessName { get; init; } = "";
     [From<SpaceTypesRow>(nameof(SpaceType), nameof(SpaceTypesRow.Name))]
     public string SpaceTypeName { get; init; } = "";
+
+    [Collect<BusinessProcessesRow>(nameof(BusinessProcessesRow.Id), nameof(BusinessProcessesRow.Sites), Where = nameof(BusinessProcessesRow.SpaceTypeNeedsSitesWhere), On = nameof(Process))]
+    public Guid[] Sites { get; init; } = [];
 }
 
 public enum SpaceTypeNeedsSort { Process }
 
 /// <summary>Every need of a kind of space, with the protection level it requires of every such space at the process's sites (D-23).</summary>
 [Endpoint("GET /api/space-type-needs")]
-public sealed record SpaceTypeNeeds(Guid? Process, Guid? SpaceType, NeedImportance? Importance, ProtectionLevel? Protection, SpaceTypeNeedState? State, SpaceTypeNeedsSort Sort = SpaceTypeNeedsSort.Process) : IQuery<SpaceTypeNeedsRow>;
+public sealed record SpaceTypeNeeds(Guid? Process, Guid? SpaceType, NeedImportance? Importance, ProtectionLevel? Protection, SpaceTypeNeedState? State, Guid[]? Sites, SpaceTypeNeedsSort Sort = SpaceTypeNeedsSort.Process) : IQuery<SpaceTypeNeedsRow>;

@@ -3020,6 +3020,24 @@
         }
       ]
     },
+    "hostProtection": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "runsOn",
+        "state",
+        "applicationConfidentiality",
+        "applicationIntegrity",
+        "applicationAvailability",
+        "storeConfidentiality",
+        "storeIntegrity",
+        "storeAvailability"
+      ],
+      "references": {
+        "runsOn": "Host"
+      }
+    },
     "hosts": {
       "kind": "list",
       "aggregate": "Host",
@@ -3652,15 +3670,34 @@
         "spaceTypeName",
         "importance",
         "protection",
-        "state"
+        "state",
+        "sites"
       ],
       "references": {
         "process": "BusinessProcess",
+        "sites": "Site",
         "spaceType": "SpaceType"
       },
       "copies": {
         "processName": "process",
         "spaceTypeName": "spaceType"
+      }
+    },
+    "spaceTypeProtection": {
+      "kind": "list",
+      "aggregate": "Space",
+      "columns": [
+        "name",
+        "type",
+        "site",
+        "parent",
+        "state",
+        "protection"
+      ],
+      "references": {
+        "parent": "Space",
+        "site": "Site",
+        "type": "SpaceType"
       }
     },
     "spaceTypes": {
@@ -3671,6 +3708,25 @@
         "state",
         "spaces"
       ]
+    },
+    "systemHosts": {
+      "kind": "list",
+      "aggregate": "TechnicalSystem",
+      "columns": [
+        "name",
+        "parent",
+        "state",
+        "confidentiality",
+        "integrity",
+        "availability",
+        "applicationHosts",
+        "storeHosts"
+      ],
+      "references": {
+        "applicationHosts": "Host",
+        "parent": "TechnicalSystem",
+        "storeHosts": "Host"
+      }
     },
     "systemNeedDetails": {
       "kind": "view",
@@ -4654,6 +4710,10 @@
       "viewer": "always",
       "editor": "always"
     },
+    "hostProtection": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "hosts": {
       "viewer": "always",
       "editor": "always"
@@ -4972,7 +5032,15 @@
       "viewer": "always",
       "editor": "always"
     },
+    "spaceTypeProtection": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "spaceTypes": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "systemHosts": {
       "viewer": "always",
       "editor": "always"
     },

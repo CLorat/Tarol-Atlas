@@ -41,6 +41,7 @@ const process = (
     businessAreasProcessesWhere: state !== 'Retired',
     regimesProcessesWhere: state !== 'Retired',
     retireBusinessAreaNoActiveProcessesWhere: state !== 'Retired',
+    spaceTypeNeedsSitesWhere: state === 'Active',
 });
 describe('landscape', () => {
     it('puts the value-creating processes in one pillar per active domain, the others in their band, each by name', () => {

@@ -3,11 +3,13 @@ import type {
     ApplicationsRow,
     BusinessProcessesRow,
     DataStoresRow,
+    HostProtectionRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
     ProtectionNeed,
     SpaceTypeNeedsRow,
+    SpaceTypeProtectionRow,
     SpacesRow,
     SystemNeedsRow,
     TechnicalSystemsRow,
@@ -69,6 +71,7 @@ const process = (
     businessAreasProcessesWhere: true,
     regimesProcessesWhere: true,
     retireBusinessAreaNoActiveProcessesWhere: true,
+    spaceTypeNeedsSitesWhere: state === 'Active',
 });
 const typeNeed = (
     process: string,
@@ -82,6 +85,7 @@ const typeNeed = (
     importance: 'Needed',
     protection,
     state,
+    spaceTypeProtectionProtectionWhere: state === 'Active',
     processName: process,
     spaceTypeName: spaceType,
 });
@@ -126,6 +130,9 @@ const systemNeed = (process: string, target: string, [c, i, a]: Cia): SystemNeed
     technicalSystemsIntegrityWhere: true,
     technicalSystemsAvailabilityWhere: true,
     retireTechnicalSystemNotNeededWhere: true,
+    systemHostsConfidentialityWhere: true,
+    systemHostsIntegrityWhere: true,
+    systemHostsAvailabilityWhere: true,
     processName: process,
     technicalSystemName: target,
 });
@@ -139,8 +146,32 @@ const input = (over: Partial<ProtectionInput>): ProtectionInput => ({
     hosts: [],
     applications: [],
     dataStores: [],
+    spaceTypeProtection: [],
+    hostProtection: [],
     ...over,
 });
+// what the server's lists keep (D-41): a space's level through its type, a host's C/I/A through what runs on it
+const throughType = (row: SpacesRow, protection: ProtectionLevel): SpaceTypeProtectionRow =>
+    ({
+        id: row.id,
+        name: row.name,
+        type: row.type,
+        site: row.site,
+        parent: row.parent,
+        state: row.state,
+        protection,
+    }) as SpaceTypeProtectionRow;
+const earning = (name: string, application: Partial<Cia> = [], store: Partial<Cia> = []): HostProtectionRow =>
+    ({
+        id: name,
+        name,
+        applicationConfidentiality: application[0] ?? null,
+        applicationIntegrity: application[1] ?? null,
+        applicationAvailability: application[2] ?? null,
+        storeConfidentiality: store[0] ?? null,
+        storeIntegrity: store[1] ?? null,
+        storeAvailability: store[2] ?? null,
+    }) as HostProtectionRow;
 const host = (
     name: string,
     runsOn: string | null = null,
@@ -164,7 +195,17 @@ const application = (
     system: string,
     hosts: string[],
     state: ApplicationsRow['state'] = 'InUse',
-): ApplicationsRow => ({ id: name, name, system, vendor: null, release: null, hosts, owner: 'IT', state });
+): ApplicationsRow => ({
+    id: name,
+    name,
+    system,
+    vendor: null,
+    release: null,
+    hosts,
+    owner: 'IT',
+    state,
+    systemHostsApplicationHostsWhere: state === 'InUse',
+});
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
     id: name,
     name,
@@ -174,6 +215,7 @@ const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow
     hosts,
     owner: 'IT',
     state: 'InUse',
+    systemHostsStoreHostsWhere: true,
 });
 
 describe('protection needs', () => {
@@ -233,21 +275,25 @@ describe('protection needs', () => {
         expect(spaces.find((s) => s.name === 'Hall B')?.protection).toBeUndefined();
     });
 
-    it('raises a space by the needed kinds of the active spaces inside it, to any depth (D-23, D-34)', () => {
+    it('takes what a space earns through its type from the server, not from the needs again (D-23, D-41)', () => {
+        const hall = space('Hall B', null, 'Active', 'Hall', 'HAM-2');
+        const cooling = space('Cooling area', 'Hall B', 'Active', 'Hall', 'HAM-2');
+        const store = space('Cold store 1', 'Cooling area', 'Active', 'Cold room', 'HAM-2');
         const { spaces } = protectionNeeds(
             input({
-                spaces: [
-                    space('Hall B', null, 'Active', 'Hall', 'HAM-2'),
-                    space('Cooling area', 'Hall B', 'Active', 'Hall', 'HAM-2'),
-                    space('Cold store 1', 'Cooling area', 'Active', 'Cold room', 'HAM-2'),
-                    space('Old cold store', 'Hall B', 'Retired', 'Cold room', 'HAM-2'),
-                ],
+                spaces: [hall, cooling, store, space('Old cold store', 'Hall B', 'Retired', 'Cold room', 'HAM-2')],
                 processes: [process('Storage', ['HAM-2'])],
                 spaceTypeNeeds: [typeNeed('Storage', 'Cold room', 'Restricted')],
+                // the server's level reaches Hall B and the cooling area through the store inside them; Hall B's is higher
+                spaceTypeProtection: [
+                    throughType(hall, 'HighSecurity'),
+                    throughType(cooling, 'Restricted'),
+                    throughType(store, 'Restricted'),
+                ],
             }),
         );
         expect(spaces.find((s) => s.name === 'Hall B')).toMatchObject({
-            protection: 'Restricted',
+            protection: 'HighSecurity',
             through: ['Cooling area'],
         });
         expect(spaces.find((s) => s.name === 'Cooling area')).toMatchObject({
@@ -256,11 +302,12 @@ describe('protection needs', () => {
         });
     });
 
-    it('raises every active space of a needed kind at the active process’s sites, naming the need (D-23)', () => {
+    it('names the needs of a space’s kind by the active process at its site; the level is the server’s (D-23, D-41)', () => {
+        const store1 = space('Cold store 1', null, 'Active', 'Cold room', 'HAM-2');
         const { spaces } = protectionNeeds(
             input({
                 spaces: [
-                    space('Cold store 1', null, 'Active', 'Cold room', 'HAM-2'),
+                    store1,
                     needing(space('Cold store 2', null, 'Active', 'Cold room', 'HAM-2'), 'HighSecurity'),
                     space('Bremen cold room', null, 'Active', 'Cold room', 'BRE'),
                     space('Hall A', null, 'Active', 'Hall', 'HAM-2'),
@@ -271,6 +318,7 @@ describe('protection needs', () => {
                     typeNeed('Storage', 'Cold room', 'Restricted'),
                     typeNeed('Old storage', 'Cold room', 'HighSecurity'),
                 ],
+                spaceTypeProtection: [throughType(store1, 'Restricted')],
             }),
         );
         const of = (name: string) => spaces.find((s) => s.name === name);
@@ -279,6 +327,7 @@ describe('protection needs', () => {
             neededBy: [{ process: 'Storage', spaceType: 'Cold room' }],
         });
         expect(of('Cold store 2')?.protection).toBe('HighSecurity');
+        // without the server's row the type's need gives no level: the page computes none itself
         expect(of('Bremen cold room')?.protection).toBeUndefined();
         expect(of('Hall A')?.protection).toBeUndefined();
     });
@@ -382,6 +431,13 @@ describe('protection needs', () => {
                     application('Retired WMS app', 'WMS', ['portal-01'], 'Retired'),
                 ],
                 dataStores: [dataStore('WMS database', 'WMS', ['wms-db-01'])],
+                hostProtection: [
+                    earning('esx-01', ['High', 'High', 'VeryHigh'], ['Normal', 'VeryHigh', 'High']),
+                    earning('tms-app-01', ['High', 'High', 'VeryHigh']),
+                    earning('wms-db-01', [], ['Normal', 'VeryHigh', 'High']),
+                    earning('portal-01'),
+                    earning('idle-01'),
+                ],
             }),
         );
         expect(hosts.find((h) => h.name === 'tms-app-01')).toMatchObject({
@@ -413,6 +469,7 @@ describe('protection needs', () => {
                 systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'High', 'High'])],
                 hosts: [host('loop-01', 'loop-01')],
                 applications: [application('TMS core', 'TMS', ['loop-01'])],
+                hostProtection: [earning('loop-01', ['High', 'High', 'High'])],
             }),
         );
         expect(hosts[0]).toMatchObject({ name: 'loop-01', availability: 'High', through: [] });
@@ -431,6 +488,21 @@ describe('protection needs', () => {
             confidentiality: 'High',
             availability: 'VeryHigh',
             runs: [{ name: 'Driver app backend', system: 'Driver app' }],
+        });
+    });
+
+    it('takes what a host earns from the server, also from what the page’s lists do not show (D-41)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                hosts: [host('esx-01')],
+                hostProtection: [earning('esx-01', ['Normal', 'High', 'Normal'], ['VeryHigh', 'Normal', 'Normal'])],
+            }),
+        );
+        expect(hosts[0]).toMatchObject({
+            confidentiality: 'VeryHigh',
+            integrity: 'High',
+            availability: 'Normal',
+            runs: [],
         });
     });
 });
