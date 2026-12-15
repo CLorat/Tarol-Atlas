@@ -1981,8 +1981,8 @@
     },
     {
       "DefineSystemType": {
-        "name": "Temperature-controlled transport",
-        "description": "The reefer units and temperature recorders of the trailers, with their link to telematics.",
+        "name": "Vehicle technology",
+        "description": "The technology on trucks and trailers: reefer units, temperature recorders and telematics units.",
         "isoRelevant": true
       }
     },
@@ -2082,7 +2082,7 @@
     {
       "AddTechnicalSystem": {
         "name": "S.KO reefer technology",
-        "type": "Temperature-controlled transport",
+        "type": "Vehicle technology",
         "owner": "Fleet garage",
         "description": "The technology of each Schmitz S.KO reefer trailer, one per trailer of the fleet: reefer unit, temperature recorder, telematics unit. The garage answers for it; its telematics unit is IT's.",
         "vendor": "Schmitz Cargobull"
@@ -3469,7 +3469,7 @@
         "addressed": true,
         "regime": "EU GDP guidelines 2013/C 343/01",
         "systemTypes": [
-          "Temperature-controlled transport"
+          "Vehicle technology"
         ],
         "description": "Trailers that carry medicines keep 15–25 °C and their temperature recorders are calibrated.",
         "spaceTypes": [

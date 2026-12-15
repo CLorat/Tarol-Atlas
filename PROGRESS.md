@@ -454,7 +454,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * The seed: mobile space types tractor unit, reefer trailer, swap body (and the fixed reefer compartment); `S.KO reefer
   trailers` (40, Fleet garage, home site HAM-W) with its compartment, needed by Line haul (restricted); TAPA TSR on all three
   mobile types, the GDP vehicle requirement on reefer trailers; `S.KO reefer technology` (the former cold-chain trailer
-  system) with the parts *Reefer unit* (garage, refrigeration, not relevant) and *Trailer telematics unit* (IT), all three
+  system, its type *Vehicle technology*, formerly *Temperature-controlled transport*) with the parts *Reefer unit* (garage, refrigeration, not relevant) and *Trailer telematics unit* (IT), all three
   located in the fleet; *Standard client laptop* (250 units). Refrigeration isn't relevant by its type: the cold store
   refrigeration's need has its importance only; temperature monitoring is switched on.
 * Screenshots: `mobile-space.png` new; `spaces.png`, `technical-systems.png`, `space-types.png`, `system-types.png`,

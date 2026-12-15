@@ -122,7 +122,7 @@ test('only systems relevant to ISO 27001 earn C, I and A, and systems are typed 
     // refrigeration isn't relevant by its type; the monitoring is, switched on for its cold-chain records
     await expect(line('Temperature monitoring')).toContainText('Refrigeration');
     await expect(line('Temperature monitoring')).toContainText('Very high');
-    await expect(line('S.KO reefer technology')).toContainText('Temperature-controlled transport');
+    await expect(line('S.KO reefer technology')).toContainText('Vehicle technology');
     await expect(line('Cold store refrigeration')).toHaveCount(0);
     await page.goto('/#/technical-systems');
     await expect(systemRow(page, 'Cold store refrigeration')).not.toContainText('High');
