@@ -41,7 +41,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | in review |
 | 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | in review |
 | 8⁶ | **The history covers every aggregate**: 31 instead of 10, the log rebuilt once (D-37) | in review |
-| 9 | **Tarol 0.1.0-preview.28**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed's `RunIfEmpty` asks Tarol's `TarolStore.IsEmpty` | waiting for the release |
+| 9 | **Tarol 0.1.0-preview.28**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed's `RunIfEmpty` asks Tarol's `TarolStore.IsEmpty` | in review |
 
 ### Step 1, what it gives [verified]
 
