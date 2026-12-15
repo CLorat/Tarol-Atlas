@@ -75,7 +75,8 @@
       "navigation": {
         "hidden": false,
         "group": "Business"
-      }
+      },
+      "icon": "business-domain"
     },
     {
       "name": "BusinessAreasScreen",
@@ -158,7 +159,8 @@
       "navigation": {
         "hidden": false,
         "group": "Business"
-      }
+      },
+      "icon": "business-area"
     },
     {
       "name": "ProcessesScreen",
@@ -286,7 +288,8 @@
       "navigation": {
         "hidden": false,
         "group": "Business"
-      }
+      },
+      "icon": "process"
     },
     {
       "name": "SpacesScreen",
@@ -369,7 +372,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "space"
     },
     {
       "name": "TechnicalSystemsScreen",
@@ -452,7 +456,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "technical-system"
     },
     {
       "name": "DevicesScreen",
@@ -528,7 +533,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "device"
     },
     {
       "name": "ApplicationsScreen",
@@ -611,7 +617,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "application"
     },
     {
       "name": "DataStoresScreen",
@@ -694,7 +701,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "data-store"
     },
     {
       "name": "HostsScreen",
@@ -777,7 +785,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "host"
     },
     {
       "name": "InterfacesScreen",
@@ -853,7 +862,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "interface"
     },
     {
       "name": "SystemNeedsScreen",
@@ -923,7 +933,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "system-need"
     },
     {
       "name": "NeedsScreen",
@@ -993,7 +1004,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "space-need"
     },
     {
       "name": "SpaceTypeNeedsScreen",
@@ -1055,7 +1067,8 @@
       "navigation": {
         "hidden": false,
         "group": "Assets"
-      }
+      },
+      "icon": "space-type-need"
     },
     {
       "name": "InterestedPartiesScreen",
@@ -1147,7 +1160,8 @@
       "navigation": {
         "hidden": false,
         "group": "Context"
-      }
+      },
+      "icon": "interested-party"
     },
     {
       "name": "RequirementsScreen",
@@ -1241,7 +1255,8 @@
       "navigation": {
         "hidden": false,
         "group": "Context"
-      }
+      },
+      "icon": "requirement"
     },
     {
       "name": "RegimesScreen",
@@ -1341,7 +1356,8 @@
       "navigation": {
         "hidden": false,
         "group": "Context"
-      }
+      },
+      "icon": "regime"
     },
     {
       "name": "ClausesScreen",
@@ -1403,7 +1419,8 @@
       "navigation": {
         "hidden": false,
         "group": "Context"
-      }
+      },
+      "icon": "clause"
     },
     {
       "name": "ScopesScreen",
@@ -1521,7 +1538,8 @@
       "navigation": {
         "hidden": false,
         "group": "Context"
-      }
+      },
+      "icon": "scope"
     },
     {
       "name": "PoliciesScreen",
@@ -1611,7 +1629,8 @@
       "navigation": {
         "hidden": false,
         "group": "Leadership"
-      }
+      },
+      "icon": "policy"
     },
     {
       "name": "RolesScreen",
@@ -1673,7 +1692,8 @@
       "navigation": {
         "hidden": false,
         "group": "Leadership"
-      }
+      },
+      "icon": "role"
     },
     {
       "name": "ObjectivesScreen",
@@ -1749,7 +1769,8 @@
       "navigation": {
         "hidden": false,
         "group": "Leadership"
-      }
+      },
+      "icon": "objective"
     },
     {
       "name": "ManagementReviewsScreen",
@@ -1825,7 +1846,8 @@
       "navigation": {
         "hidden": false,
         "group": "Leadership"
-      }
+      },
+      "icon": "management-review"
     },
     {
       "name": "CommunicationScreen",
@@ -1894,7 +1916,8 @@
       "navigation": {
         "hidden": false,
         "group": "Leadership"
-      }
+      },
+      "icon": "communication"
     },
     {
       "name": "OrganisationScreen",
@@ -1926,7 +1949,8 @@
       "navigation": {
         "hidden": false,
         "group": "Organisation"
-      }
+      },
+      "icon": "organisation"
     },
     {
       "name": "SitesScreen",
@@ -2009,7 +2033,8 @@
       "navigation": {
         "hidden": false,
         "group": "Organisation"
-      }
+      },
+      "icon": "site"
     },
     {
       "name": "TeamsScreen",
@@ -2078,7 +2103,8 @@
       "navigation": {
         "hidden": false,
         "group": "Organisation"
-      }
+      },
+      "icon": "team"
     },
     {
       "name": "SiteCategoriesScreen",
@@ -2147,7 +2173,8 @@
       "navigation": {
         "hidden": false,
         "group": "Configuration"
-      }
+      },
+      "icon": "site-category"
     },
     {
       "name": "SpaceTypesScreen",
@@ -2216,7 +2243,8 @@
       "navigation": {
         "hidden": false,
         "group": "Configuration"
-      }
+      },
+      "icon": "space-type"
     },
     {
       "name": "SystemTypesScreen",
@@ -2285,7 +2313,8 @@
       "navigation": {
         "hidden": false,
         "group": "Configuration"
-      }
+      },
+      "icon": "system-type"
     },
     {
       "name": "OperatingSystemsScreen",
@@ -2354,7 +2383,8 @@
       "navigation": {
         "hidden": false,
         "group": "Configuration"
-      }
+      },
+      "icon": "operating-system"
     },
     {
       "name": "DataCategoriesScreen",
@@ -2423,7 +2453,8 @@
       "navigation": {
         "hidden": false,
         "group": "Configuration"
-      }
+      },
+      "icon": "data-category"
     }
   ],
   "reads": {

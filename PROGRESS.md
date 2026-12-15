@@ -35,6 +35,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | done (#109) |
 | 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | done (#110) |
 | 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | in review |
+| 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -344,6 +345,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   screenshots pass **[verified]**.
 * Screenshots: two runs on the same version order tied rows differently (the needs, clauses and regime pages), so those
   changes are not kept; `system-type.png` is renewed, it still showed the column labels from before D-30 **[verified]**.
+
+### Step 8¹, screen icons from the model (D-32)
+
+* The model: `icon "<name>"` on each of the 31 screens. `npx tarol check .` clean; `generate` writes `screens[].icon` into
+  `screens.ts` and the manifest; `net/` unchanged **[verified]**.
+* `App.svelte`: one `icon` snippet instead of 31 snippets and the `icons` map; the pictures move from `NavIcon.svelte` into
+  `icons.ts`, keyed by the model's names **[verified]**.
+* `pnpm verify`: 31 unit tests; the new "a picture for every screen icon the model names" fails with the hosts screen's icon
+  renamed to `server` in the generated `screens.ts` (`[ 'HostsScreen' ]`), and passes restored **[verified]**.
+* `pnpm e2e`: 58 tests and 39 screenshots pass; every screenshot showing the menu is byte-identical to before (only the
+  tie-order pages of step 8 differ, not kept) **[verified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
