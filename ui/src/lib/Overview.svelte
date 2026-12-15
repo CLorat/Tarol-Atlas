@@ -1,10 +1,12 @@
 <!--
   @component
   The start page: the organisation as described, its figures (business areas, value-creating processes, interested parties,
-  requirements the management system addresses, open sites by kind, teams) and a short to-do list of what is missing: core
-  areas without processes, parties without requirements,
-  addressed requirements that apply nowhere, areas and sites a scope hasn't decided on, what is due (a policy to review),
-  drafts to approve, teams no role leads. To-dos, never findings. Issues and people are taken out (D-24).
+  requirements the management system addresses, open sites by kind, teams) and a short to-do list: what is due (a policy to
+  review), drafts to approve, what the server says is to do (D-31: parties without requirements, requirements that apply
+  nowhere, parts of retired systems, interfaces to retired components, hosts on retired hosts, teams no role leads), and
+  what only the app can tell yet (domains without value-creating processes, areas and sites a scope hasn't decided on,
+  spaces and systems nothing needs, applications and data stores on retired hosts). To-dos, never findings. Issues and
+  people are taken out (D-24).
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -13,11 +15,9 @@
     import {
         type SystemNeedsRow,
         type TechnicalSystemsRow,
-        type DevicesRow,
         type ApplicationsRow,
         type DataStoresRow,
         type HostsRow,
-        type InterfacesRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpacesRow,
@@ -39,10 +39,9 @@
     } from './api';
     import { partyContext } from './context';
     import { businessToDos } from './landscape';
-    import { due, leadership } from './leadership';
+    import { due, leadership, toDos } from './leadership';
     import { overview } from './overview';
-    import { partsOfRetiredSystems, protectionNeeds } from './protection';
-    import { interfacesToRetired } from './components';
+    import { protectionNeeds } from './protection';
     import { onRetiredHosts } from './hosts';
     import { undecided } from './scope';
 
@@ -66,10 +65,8 @@
     const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
     const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
     const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
     const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
     const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     const lists = [
@@ -90,10 +87,8 @@
         spaceNeeds,
         spaceTypeNeeds,
         systems,
-        devices,
         applications,
         dataStores,
-        interfaces,
         hosts,
         systemNeeds,
     ];
@@ -107,7 +102,9 @@
     const activeScopes = $derived((scopes.value?.items ?? []).filter((x) => x.state === 'Active').length);
     const open = $derived(undecided(scopes.value?.items ?? [], areas.value?.items ?? [], sites.value?.items ?? []));
     const l = $derived(leadership(policies.value?.items ?? [], roles.value?.items ?? []));
+    // D-31: what is due and what the server says is to do come from one answer of /api/due, the due first
     const dueNow = $derived(due(dueRows.value?.items ?? []));
+    const serverToDos = $derived(toDos(dueRows.value?.items ?? []));
     const o = $derived(
         overview(
             organisation.value ?? null,
@@ -130,31 +127,16 @@
             dataStores: dataStores.value?.items ?? [],
         }).unneeded,
     );
-    // D-26: a part still in use of a system no longer used
-    const orphans = $derived(partsOfRetiredSystems(systems.value?.items ?? []));
-    // D-27: an active interface that still connects a component no longer used
-    const dangling = $derived(
-        interfacesToRetired(
-            interfaces.value?.items ?? [],
-            devices.value?.items ?? [],
-            applications.value?.items ?? [],
-            dataStores.value?.items ?? [],
-        ),
-    );
-    // D-28: a host, application or data store in use on a host no longer used
+    // D-28: an application or data store in use on a host no longer used (a host on one is the server's, D-31)
     const stranded = $derived(
         onRetiredHosts(hosts.value?.items ?? [], applications.value?.items ?? [], dataStores.value?.items ?? []),
     );
-    const strandedPage = { host: 'hosts', application: 'applications', store: 'data-stores' } as const;
+    const strandedPage = { application: 'applications', store: 'data-stores' } as const;
     const nothingToDo = $derived(
         unneeded.length === 0 &&
-            orphans.length === 0 &&
-            dangling.length === 0 &&
             stranded.length === 0 &&
-            o.teamsWithoutLead.length === 0 &&
+            serverToDos.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
-            c.partiesWithoutRequirements.length === 0 &&
-            c.requirementsWithoutPlace.length === 0 &&
             open.length === 0 &&
             dueNow.length === 0 &&
             l.drafts.length === 0,
@@ -254,7 +236,7 @@
             {:else}
                 <ul aria-labelledby="todo">
                     {#each dueNow as item (`${item.code}/${item.id}`)}
-                        <li><a href={item.href}>{t(`due.${item.code}`, item.values)}</a></li>
+                        <li><a href={item.href}>{t(item.text, item.values)}</a></li>
                     {/each}
                     {#each l.drafts as p (p.id)}
                         <li>
@@ -275,29 +257,13 @@
                             </a>
                         </li>
                     {/each}
-                    {#each c.requirementsWithoutPlace as r (r.id)}
-                        <li>
-                            <a href="#/requirements/{r.id}">{t('overview.todo.place', { requirement: r.title })}</a>
-                        </li>
-                    {/each}
-                    {#each c.partiesWithoutRequirements as p (p.id)}
-                        <li>
-                            <a href="#/interested-parties/{p.id}">
-                                {t('overview.todo.requirements', { party: p.name })}
-                            </a>
-                        </li>
+                    {#each serverToDos as item (`${item.code}/${item.id}`)}
+                        <li><a href={item.href}>{t(item.text, item.values)}</a></li>
                     {/each}
                     {#each unneeded as u (u.id)}
                         <li>
                             <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
-                            </a>
-                        </li>
-                    {/each}
-                    {#each dangling as d (`${d.id}/${d.component}`)}
-                        <li>
-                            <a href="#/interfaces/{d.id}">
-                                {t('overview.todo.dangling', { item: d.name, component: d.component })}
                             </a>
                         </li>
                     {/each}
@@ -307,16 +273,6 @@
                                 {t('overview.todo.stranded', { item: h.name, host: h.host })}
                             </a>
                         </li>
-                    {/each}
-                    {#each orphans as p (p.id)}
-                        <li>
-                            <a href="#/technical-systems/{p.id}">
-                                {t('overview.todo.orphan', { item: p.name, whole: p.whole })}
-                            </a>
-                        </li>
-                    {/each}
-                    {#each o.teamsWithoutLead as team (team.id)}
-                        <li><a href="#/teams/{team.id}">{t('overview.todo.lead', { team: team.name })}</a></li>
                     {/each}
                 </ul>
             {/if}

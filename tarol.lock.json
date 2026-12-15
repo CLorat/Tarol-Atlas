@@ -3539,7 +3539,7 @@
       ]
     },
     "Atlas/Requirements": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "title",
@@ -3646,6 +3646,12 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        },
+        {
+          "name": "partyWithoutRequirementsFindingRequirementsCountWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InForce"
         },
         {
           "name": "retireInterestedPartyNoActiveRequirementsWhere",
@@ -4172,6 +4178,44 @@
     }
   },
   "findings": {
+    "Atlas/host-on-retired-host": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "runsOnState",
+          "type": "HostState",
+          "pii": false,
+          "copied": "runsOn.state from Hosts"
+        },
+        {
+          "name": "runsOnName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "runsOn.name from Hosts"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.runsOn != null and h.runsOn.state == Host.Retired"
+        }
+      ]
+    },
     "Atlas/host-out-of-support": {
       "version": 1,
       "columns": [
@@ -4248,6 +4292,234 @@
         }
       ]
     },
+    "Atlas/interface-from-retired-app": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "fromApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromApplicationState",
+          "type": "ApplicationState",
+          "pii": false,
+          "copied": "fromApplication.state from Applications"
+        },
+        {
+          "name": "fromApplicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromApplication.name from Applications"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.fromApplication != null and i.fromApplication.state == Application.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-from-retired-device": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "fromDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromDeviceState",
+          "type": "DeviceState",
+          "pii": false,
+          "copied": "fromDevice.state from Devices"
+        },
+        {
+          "name": "fromDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromDevice.name from Devices"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.fromDevice != null and i.fromDevice.state == Device.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-from-retired-store": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromDataStoreState",
+          "type": "DataStoreState",
+          "pii": false,
+          "copied": "fromDataStore.state from DataStores"
+        },
+        {
+          "name": "fromDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromDataStore.name from DataStores"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.fromDataStore != null and i.fromDataStore.state == DataStore.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-to-retired-app": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "toApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "toApplicationState",
+          "type": "ApplicationState",
+          "pii": false,
+          "copied": "toApplication.state from Applications"
+        },
+        {
+          "name": "toApplicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toApplication.name from Applications"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.toApplication != null and i.toApplication.state == Application.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-to-retired-device": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "toDeviceState",
+          "type": "DeviceState",
+          "pii": false,
+          "copied": "toDevice.state from Devices"
+        },
+        {
+          "name": "toDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDevice.name from Devices"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.toDevice != null and i.toDevice.state == Device.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-to-retired-store": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "toDataStoreState",
+          "type": "DataStoreState",
+          "pii": false,
+          "copied": "toDataStore.state from DataStores"
+        },
+        {
+          "name": "toDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDataStore.name from DataStores"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.toDataStore != null and i.toDataStore.state == DataStore.Retired"
+        }
+      ]
+    },
     "Atlas/management-review-due": {
       "version": 1,
       "columns": [
@@ -4300,6 +4572,71 @@
         }
       ]
     },
+    "Atlas/part-of-retired-system": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "parentState",
+          "type": "TechnicalSystemState",
+          "pii": false,
+          "copied": "parent.state from TechnicalSystems"
+        },
+        {
+          "name": "parentName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "parent.name from TechnicalSystems"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == TechnicalSystem.InUse and s.parent != null and s.parent.state == TechnicalSystem.Retired"
+        }
+      ]
+    },
+    "Atlas/party-without-requirements": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterestedPartyState",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "PartyName",
+          "pii": false
+        },
+        {
+          "name": "requirementsCount",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Requirements by party where state == InForce"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == InterestedParty.Active"
+        }
+      ]
+    },
     "Atlas/policy-review-due": {
       "version": 1,
       "columns": [
@@ -4334,6 +4671,94 @@
           "type": "Date",
           "pii": false,
           "derived": "p.approvedOn + days(p.reviewDays)"
+        }
+      ]
+    },
+    "Atlas/requirement-applies-nowhere": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "RequirementState",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "spaceTypes",
+          "type": "List<SpaceType>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "systemTypes",
+          "type": "List<SystemType>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == Requirement.InForce and r.addressed and not any(r.areas) and not any(r.sites) and not any(r.spaces) and not any(r.spaceTypes) and not any(r.systems) and not any(r.systemTypes)"
+        }
+      ]
+    },
+    "Atlas/team-without-lead": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "TeamState",
+          "pii": false
+        },
+        {
+          "name": "lead",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "t.state == Team.Active and t.lead == null"
         }
       ]
     }

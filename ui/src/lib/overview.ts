@@ -1,7 +1,7 @@
 // The overview's figures, computed from the organisation and its lists (pure, so it is tested without a server).
 import type { OrganisationDetails, SiteCategoriesRow, SitesRow, TeamsRow } from './api';
 
-/** What the overview shows: the organisation, its open sites by category (D-20), and the to-dos of step 1. */
+/** What the overview shows: the organisation, its open sites by category (D-20) and its teams; teams no role leads are the server's to-dos (D-31). */
 export interface Overview {
     readonly name: string | null;
     readonly description: string | null;
@@ -9,8 +9,6 @@ export interface Overview {
     /** Open sites per site category in use; a site used as several counts in each, so the counts may add up to more. */
     readonly sitesByCategory: readonly { readonly id: string; readonly name: string; readonly count: number }[];
     readonly teams: number;
-    /** Active teams without a management role leading them (D-24): who answers for them is unclear (a to-do, not a finding). */
-    readonly teamsWithoutLead: readonly { readonly id: string; readonly name: string }[];
 }
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
@@ -23,7 +21,6 @@ export function overview(
     categories: readonly SiteCategoriesRow[] = [],
 ): Overview {
     const open = sites.filter((s) => s.state === 'Open');
-    const active = teams.filter((t) => t.state === 'Active');
     return {
         name: organisation?.name ?? null,
         description: organisation?.description ?? null,
@@ -33,10 +30,6 @@ export function overview(
             .map((c) => ({ id: c.id, name: c.name, count: open.filter((s) => s.categories.includes(c.id)).length }))
             .filter((c) => c.count > 0)
             .sort((a, b) => b.count - a.count || byName(a, b)),
-        teams: active.length,
-        teamsWithoutLead: active
-            .filter((t) => t.lead === null)
-            .map((t) => ({ id: t.id, name: t.name }))
-            .sort(byName),
+        teams: teams.filter((t) => t.state === 'Active').length,
     };
 }

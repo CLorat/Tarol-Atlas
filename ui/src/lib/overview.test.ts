@@ -57,14 +57,13 @@ describe('overview', () => {
         ]);
     });
 
-    it('lists active teams no role leads as to-dos, by name', () => {
+    it('counts the active teams', () => {
         const o = overview(
             null,
             [],
             [team('IT', null), team('HR', null), team('Garage', 'head-of-garage'), team('Old', null, 'Disbanded')],
         );
         expect(o.teams).toBe(3);
-        expect(o.teamsWithoutLead.map((t) => t.name)).toEqual(['HR', 'IT']);
     });
 
     it("takes the organisation's name and description, and none before it is described", () => {

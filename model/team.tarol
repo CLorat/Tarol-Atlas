@@ -128,3 +128,9 @@ list Teams of Team version 2 {
   filter lead, state
   picker
 }
+
+/// An active team no management role leads (D-7, D-24): who answers for it is unclear. A to-do on the overview (D-31).
+finding team-without-lead info about Team t
+  when t.state == Active and t.lead == null
+  names t.name
+  en "Name the role that leads {name}." de "Die Rolle benennen, die {name} leitet."

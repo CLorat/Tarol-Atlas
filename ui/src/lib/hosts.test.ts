@@ -37,7 +37,7 @@ const store = (name: string, hosts: string[]): DataStoresRow => ({
 });
 
 describe('on retired hosts', () => {
-    it('lists the hosts, applications and data stores in use on a host no longer used (D-28)', () => {
+    it('lists the applications and data stores in use on a host no longer used (D-28); hosts are the server’s (D-31)', () => {
         const hosts = [
             host('esx-old', null, 'Retired'),
             host('esx-01'),
@@ -54,7 +54,6 @@ describe('on retired hosts', () => {
         ).toEqual([
             { kind: 'application', id: 'TMS core', name: 'TMS core', host: 'gone-vm' },
             { kind: 'store', id: 'TMS database', name: 'TMS database', host: 'esx-old' },
-            { kind: 'host', id: 'tms-app-01', name: 'tms-app-01', host: 'esx-old' },
         ]);
     });
 });

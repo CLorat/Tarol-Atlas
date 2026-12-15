@@ -253,9 +253,25 @@ view RequirementDetails of Requirement {
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.
-list Requirements of Requirement version 3 {
+list Requirements of Requirement version 4 {
   columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, owner, owner.name,
     areas, sites, spaces, spaceTypes, systems, systemTypes, state
   filter party, partyKind, source, addressed, regime, owner, areas, sites, spaces, spaceTypes, systems, systemTypes, state
   picker
 }
+
+/// An active interested party without a requirement in force (D-11): what it requires is not recorded yet. A to-do on the
+/// overview (D-31).
+finding party-without-requirements info about InterestedParty p
+  when p.state == Active and not any(Requirements where party == p and state == InForce)
+  names p.name
+  en "Record the requirements of {name}." de "Die Anforderungen von {name} erfassen."
+
+/// A requirement in force that the management system addresses but that names no business area, site, space, space type,
+/// technical system or system type (D-22): no scope can take it in until it says where it applies. A to-do (D-31).
+finding requirement-applies-nowhere info about Requirement r
+  when r.state == InForce and r.addressed and not any(r.areas) and not any(r.sites) and not any(r.spaces)
+    and not any(r.spaceTypes) and not any(r.systems) and not any(r.systemTypes)
+  names r.title
+  en "Say where {title} applies (business areas, sites, spaces or technical systems, or their types)."
+  de "Angeben, wo {title} gilt (Geschäftsbereiche, Standorte, Räume oder technische Anlagen, oder deren Typen)."

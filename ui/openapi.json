@@ -45702,11 +45702,22 @@
               "type": "array",
               "items": {
                 "enum": [
+                  "host-on-retired-host",
                   "host-out-of-support",
                   "host-support-ending",
+                  "interface-from-retired-app",
+                  "interface-from-retired-device",
+                  "interface-from-retired-store",
+                  "interface-to-retired-app",
+                  "interface-to-retired-device",
+                  "interface-to-retired-store",
                   "management-review-due",
                   "objective-due",
-                  "policy-review-due"
+                  "part-of-retired-system",
+                  "party-without-requirements",
+                  "policy-review-due",
+                  "requirement-applies-nowhere",
+                  "team-without-lead"
                 ],
                 "type": "string"
               }
@@ -45737,9 +45748,14 @@
               "items": {
                 "enum": [
                   "Host",
+                  "InterestedParty",
+                  "Interface",
                   "ManagementReview",
                   "Objective",
-                  "Policy"
+                  "Policy",
+                  "Requirement",
+                  "Team",
+                  "TechnicalSystem"
                 ],
                 "type": "string"
               }
@@ -45849,11 +45865,22 @@
                         "properties": {
                           "code": {
                             "enum": [
+                              "host-on-retired-host",
                               "host-out-of-support",
                               "host-support-ending",
+                              "interface-from-retired-app",
+                              "interface-from-retired-device",
+                              "interface-from-retired-store",
+                              "interface-to-retired-app",
+                              "interface-to-retired-device",
+                              "interface-to-retired-store",
                               "management-review-due",
                               "objective-due",
-                              "policy-review-due"
+                              "part-of-retired-system",
+                              "party-without-requirements",
+                              "policy-review-due",
+                              "requirement-applies-nowhere",
+                              "team-without-lead"
                             ],
                             "type": "string",
                             "description": "The finding (its message is the client\u0027s text of this code)"
@@ -45870,9 +45897,14 @@
                           "aggregate": {
                             "enum": [
                               "Host",
+                              "InterestedParty",
+                              "Interface",
                               "ManagementReview",
                               "Objective",
-                              "Policy"
+                              "Policy",
+                              "Requirement",
+                              "Team",
+                              "TechnicalSystem"
                             ],
                             "type": "string",
                             "description": "The aggregate the finding is about"
@@ -53124,6 +53156,7 @@
           "systemTypes",
           "state",
           "interestedPartiesRequirementsWhere",
+          "partyWithoutRequirementsFindingRequirementsCountWhere",
           "retireInterestedPartyNoActiveRequirementsWhere"
         ],
         "type": "object",
@@ -53208,6 +53241,9 @@
             "$ref": "#/components/schemas/RequirementState"
           },
           "interestedPartiesRequirementsWhere": {
+            "type": "boolean"
+          },
+          "partyWithoutRequirementsFindingRequirementsCountWhere": {
             "type": "boolean"
           },
           "retireInterestedPartyNoActiveRequirementsWhere": {

@@ -33,6 +33,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | done (#107) |
 | 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | done (#108) |
 | 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | in review |
+| 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -310,6 +311,23 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   sideways", fails with the old labels put back in the generated messages (1277 > 1180) and passes restored. German labels
   shortened alike **[unverified]** (the e2e tests run in English).
 * Screenshot: `technical-systems.png`.
+
+### Step 7¹², to-dos in the model (D-31)
+
+* The model: 11 `info` findings (`team-without-lead`, `party-without-requirements`, `requirement-applies-nowhere`,
+  `part-of-retired-system`, `host-on-retired-host`, six `interface-*-retired-*`), Requirements list version 4. `npm run
+  model:check` clean, `npm run model:verify` reports no difference **[verified]**.
+* `dotnet test --solution net/Atlas.slnx`: 132 passed; the 2 `StorageTests` need Docker (PostgreSQL in a container), which
+  this session's container lacks, so they failed here with "Failed to connect to Docker endpoint" **[verified]**; CI runs
+  them **[unverified]**. 11 new model tests; with each finding's generated condition inverted on purpose (and the party's
+  reverse question turned round), its tests fail; restored, they pass **[verified]**.
+* `pnpm verify`: 29 unit tests (the interface, part, team, party and requirement rules and their tests are gone from the app;
+  3 new on the due/to-do split, which fail when `team-without-lead` is sorted as due on purpose) **[verified]**.
+  `pnpm e2e`: 58 tests; the new one, "the server's to-dos open their item and stay off the Due list", fails when the Due
+  list asks for every code on purpose, and passes restored **[verified]**.
+* Screenshots: `overview-todo.png` (new: the whole to-do list, the server's to-dos among the app's); the others unchanged.
+* Found on the way: a finding code over 32 characters and `count(list) == 0` in a finding pass `tarol check` but don't build
+  (upstream suggestions 51, 52); three to-dos stay in the app until a finding can say them (53).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

@@ -1966,4 +1966,402 @@ public sealed class AtlasModelTests
         var found1 = (await rows1.Findings(HostOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 2, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found1.Items, f => f.Code == "host-out-of-support");
     }
+
+    [Fact]
+    public async Task ATeamWithoutALeadIsAToDoUntilARoleLeadsIt()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<TeamWithoutLeadFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(TeamWithoutLeadFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = facility.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "team-without-lead");
+        var outcome2 = await test.When(new EstablishRole(new RoleName("Head of facility"), new RoleText("Runs the sites."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishRole: {outcome2.Result}");
+        var head = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ChangeTeam(facility, Option.None, head, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given ChangeTeam: {outcome3.Result}");
+        var rows2 = ProjectionTest<TeamWithoutLeadFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(TeamWithoutLeadFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = facility.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "team-without-lead");
+    }
+
+    [Fact]
+    public async Task ADisbandedTeamIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(facility), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var rows1 = ProjectionTest<TeamWithoutLeadFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(TeamWithoutLeadFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = facility.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "team-without-lead");
+    }
+
+    [Fact]
+    public async Task APartyWithoutARequirementInForceIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<RequirementsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<PartyWithoutRequirementsFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(PartyWithoutRequirementsFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = insurer.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "party-without-requirements");
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var mfa = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows2 = ProjectionTest<PartyWithoutRequirementsFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(PartyWithoutRequirementsFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = insurer.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "party-without-requirements");
+        var outcome4 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given WithdrawRequirement: {outcome4.Result}");
+        var rows3 = ProjectionTest<PartyWithoutRequirementsFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(PartyWithoutRequirementsFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = insurer.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "party-without-requirements");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireInterestedParty(insurer), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireInterestedParty: {outcome5.Result}");
+        var rows4 = ProjectionTest<PartyWithoutRequirementsFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(PartyWithoutRequirementsFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = insurer.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "party-without-requirements");
+    }
+
+    [Fact]
+    public async Task AnAddressedRequirementThatAppliesNowhereIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RecordRequirement: {outcome4.Result}");
+        var mfa = (Id<Requirement>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = mfa.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "requirement-applies-nowhere");
+        var outcome5 = await test.When(new ChangeRequirement(mfa, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { itType }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ChangeRequirement: {outcome5.Result}");
+        var rows2 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = mfa.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "requirement-applies-nowhere");
+    }
+
+    [Fact]
+    public async Task ARequirementNotAddressedOrWithdrawnIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("Annual premium"), Option.None, RequirementSource.Contract, Option.None, false, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordRequirement: {outcome3.Result}");
+        var premium = (Id<Requirement>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = premium.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "requirement-applies-nowhere");
+        var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RecordRequirement: {outcome4.Result}");
+        var mfa = (Id<Requirement>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new WithdrawRequirement(mfa), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given WithdrawRequirement: {outcome5.Result}");
+        var rows2 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = mfa.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "requirement-applies-nowhere");
+    }
+
+    [Fact]
+    public async Task APartInUseOfARetiredSystemIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
+        var set1 = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<PartOfRetiredSystemFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(PartOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = set1.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "part-of-retired-system");
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireTechnicalSystem(plant), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome5.Result}");
+        var rows2 = ProjectionTest<PartOfRetiredSystemFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(PartOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = set1.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "part-of-retired-system");
+        await asked.CatchUp();
+        var outcome6 = await test.When(new RetireTechnicalSystem(set1), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome6.Result}");
+        var rows3 = ProjectionTest<PartOfRetiredSystemFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(PartOfRetiredSystemFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = set1.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "part-of-retired-system");
+    }
+
+    [Fact]
+    public async Task AHostInUseOnARetiredHostIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx1 = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-02"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx2 = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddHost(esx1, Option.None, ops, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddHost: {outcome4.Result}");
+        var vm = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostOnRetiredHostFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostOnRetiredHostFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = vm.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-on-retired-host");
+        var outcome5 = await test.When(new RetireHost(esx1), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireHost: {outcome5.Result}");
+        var rows2 = ProjectionTest<HostOnRetiredHostFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(HostOnRetiredHostFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = vm.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "host-on-retired-host");
+        var outcome6 = await test.When(new MoveHost(vm, esx2, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given MoveHost: {outcome6.Result}");
+        var rows3 = ProjectionTest<HostOnRetiredHostFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(HostOnRetiredHostFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = vm.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "host-on-retired-host");
+    }
+
+    [Fact]
+    public async Task AnActiveInterfaceFromARetiredApplicationIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), Option.None, core, Option.None, Option.None, Option.None, db, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddInterface: {outcome7.Result}");
+        var link = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "interface-from-retired-app");
+        var outcome8 = await test.When(new RetireApplication(core), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireApplication: {outcome8.Result}");
+        var rows2 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "interface-from-retired-app");
+        var rows3 = ProjectionTest<InterfaceToRetiredStoreFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(InterfaceToRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "interface-to-retired-store");
+        var outcome9 = await test.When(new RetireInterface(link), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RetireInterface: {outcome9.Result}");
+        var rows4 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "interface-from-retired-app");
+    }
+
+    [Fact]
+    public async Task AnActiveInterfaceToARetiredDataStoreIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), Option.None, core, Option.None, Option.None, Option.None, db, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddInterface: {outcome7.Result}");
+        var link = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new RetireDataStore(db), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireDataStore: {outcome8.Result}");
+        var rows1 = ProjectionTest<InterfaceToRetiredStoreFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(InterfaceToRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "interface-to-retired-store");
+        var rows2 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-from-retired-app");
+    }
+
+    [Fact]
+    public async Task AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDevice: {outcome4.Result}");
+        var sensor = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 gateway"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDevice: {outcome5.Result}");
+        var gateway = (Id<Device>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Temperatures"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var temperatures = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(warehousing, new InterfaceName("Sensor to gateway"), sensor, Option.None, Option.None, gateway, Option.None, Option.None, new Protocol("LoRaWAN"), new Ports("-"), new InterfacePurpose("Sends the temperature."), new Id<DataCategory>[] { temperatures }), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddInterface: {outcome7.Result}");
+        var radio = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new RetireDevice(sensor), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireDevice: {outcome8.Result}");
+        var rows1 = ProjectionTest<InterfaceFromRetiredDeviceFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(InterfaceFromRetiredDeviceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = radio.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "interface-from-retired-device");
+        var rows2 = ProjectionTest<InterfaceToRetiredDeviceFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(InterfaceToRetiredDeviceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = radio.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-to-retired-device");
+        var outcome9 = await test.When(new RetireDevice(gateway), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RetireDevice: {outcome9.Result}");
+        var rows3 = ProjectionTest<InterfaceToRetiredDeviceFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(InterfaceToRetiredDeviceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = radio.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "interface-to-retired-device");
+    }
+
+    [Fact]
+    public async Task AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS reports"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var reports = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
+        var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS database to its reports"), Option.None, Option.None, db, Option.None, reports, Option.None, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reports read orders and tours."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddInterface: {outcome7.Result}");
+        var feed = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new RetireDataStore(db), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RetireDataStore: {outcome8.Result}");
+        var rows1 = ProjectionTest<InterfaceFromRetiredStoreFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(InterfaceFromRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "interface-from-retired-store");
+        var rows2 = ProjectionTest<InterfaceToRetiredAppFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(InterfaceToRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-to-retired-app");
+        var outcome9 = await test.When(new RetireApplication(reports), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RetireApplication: {outcome9.Result}");
+        var rows3 = ProjectionTest<InterfaceToRetiredAppFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(InterfaceToRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "interface-to-retired-app");
+    }
 }

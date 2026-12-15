@@ -557,3 +557,42 @@ list Interfaces of Interface version 2 {
     toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, protocol, ports, data, owner, owner.name, state
   filter fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, owner, state
 }
+
+/// An active interface whose end is no longer used (D-27): retiring a component can't ask the interfaces, which name it in
+/// six columns (Tarol-Language 40). One finding per end, since a finding's names can't choose between them; the codes are
+/// short, since a projection name has at most 40 characters (upstream suggestion 51). To-dos (D-31).
+finding interface-from-retired-device info about Interface i
+  when i.state == Active and i.fromDevice != null and i.fromDevice.state == Retired
+  names i.name, i.fromDevice.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."
+
+finding interface-from-retired-app info about Interface i
+  when i.state == Active and i.fromApplication != null and i.fromApplication.state == Retired
+  names i.name, i.fromApplication.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."
+
+finding interface-from-retired-store info about Interface i
+  when i.state == Active and i.fromDataStore != null and i.fromDataStore.state == Retired
+  names i.name, i.fromDataStore.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."
+
+finding interface-to-retired-device info about Interface i
+  when i.state == Active and i.toDevice != null and i.toDevice.state == Retired
+  names i.name, i.toDevice.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."
+
+finding interface-to-retired-app info about Interface i
+  when i.state == Active and i.toApplication != null and i.toApplication.state == Retired
+  names i.name, i.toApplication.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."
+
+finding interface-to-retired-store info about Interface i
+  when i.state == Active and i.toDataStore != null and i.toDataStore.state == Retired
+  names i.name, i.toDataStore.name as component
+  en "Retire {name}: it still connects {component}, which is no longer used."
+  de "{name} außer Betrieb nehmen: Sie verbindet noch {component}, das nicht mehr verwendet wird."

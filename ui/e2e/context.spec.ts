@@ -24,6 +24,18 @@ test('the overview counts the interested parties and their requirements, and wha
     await expect(todo).not.toContainText('Say where Leak checks on refrigeration systems by certified staff applies');
 });
 
+// D-31: the server says what is to do; a to-do opens its item and is not on the Due list
+test("the server's to-dos open their item and stay off the Due list", async ({ page }) => {
+    await page.goto('/');
+    const todo = page.getByRole('region', { name: 'To do' });
+    await todo.getByRole('link', { name: 'Record the requirements of Neighbours of the Hamburg warehouse' }).click();
+    await expect(page.getByRole('heading', { name: 'Neighbours of the Hamburg warehouse', level: 1 })).toBeVisible();
+    await page.goto('/#/due');
+    await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();
+    await expect(page.getByRole('main')).not.toContainText('Record the requirements');
+    await expect(page.getByRole('main')).not.toContainText('Say where');
+});
+
 test('an interested party shows its requirements', async ({ page }) => {
     await page.goto('/#/interested-parties');
     await expect(rows(page)).toHaveCount(11);

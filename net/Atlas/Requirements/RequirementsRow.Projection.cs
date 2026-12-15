@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every requirement with its party, source, whether the management system addresses it, and where it applies.</summary>
-[Projection("requirements", Version = 3)]
+[Projection("requirements", Version = 4)]
 public sealed partial record RequirementsRow(Guid Id, [Sort] string Title, Guid Party, RequirementSource Source, string? Reference, bool Addressed, Guid? Regime, Guid Owner, Guid[] Areas, Guid[] Sites, Guid[] Spaces, Guid[] SpaceTypes, Guid[] Systems, Guid[] SystemTypes, RequirementState State)
 {
     public static RequirementsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, RequirementSource.Law, null, default, null, default, [], [], [], [], [], [], RequirementState.InForce);
@@ -13,6 +13,9 @@ public sealed partial record RequirementsRow(Guid Id, [Sort] string Title, Guid 
 
     /// <summary>Whether the row counts in InterestedParties.requirements (a rollup over Requirements): state != Withdrawn.</summary>
     public bool InterestedPartiesRequirementsWhere => State != RequirementState.Withdrawn;
+
+    /// <summary>Whether the row counts in the finding party-without-requirements (a rollup over Requirements): state == InForce.</summary>
+    public bool PartyWithoutRequirementsFindingRequirementsCountWhere => State == RequirementState.InForce;
 
     /// <summary>Whether the row counts in the guard RetireInterestedParty.noActiveRequirements (a rollup over Requirements): state != Withdrawn.</summary>
     public bool RetireInterestedPartyNoActiveRequirementsWhere => State != RequirementState.Withdrawn;

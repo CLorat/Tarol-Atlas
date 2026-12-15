@@ -252,3 +252,10 @@ finding host-support-ending info about Host h
     and h.operatingSystem.endOfSupport >= today and h.operatingSystem.endOfSupport < today + 183 d
   names h.name, h.operatingSystem.name as os, h.operatingSystem.endOfSupport as ends
   en "Plan the upgrade of {name}: support for {os} ends on {ends}." de "Aktualisierung von {name} planen: Der Support für {os} endet am {ends}."
+
+/// A host in use on a host no longer used (D-28): move it, or the host was retired too early. A to-do (D-31).
+finding host-on-retired-host info about Host h
+  when h.state == InUse and h.runsOn != null and h.runsOn.state == Retired
+  names h.name, h.runsOn.name as host
+  en "Move {name} to a host in use: it still runs on {host}, which is no longer used."
+  de "{name} auf einen verwendeten Host verschieben: Es läuft noch auf {host}, der nicht mehr verwendet wird."

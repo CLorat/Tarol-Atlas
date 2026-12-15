@@ -4824,6 +4824,84 @@
   },
   "findings": [
     {
+      "code": "interface-from-retired-device",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-from-retired-device",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
+      "code": "interface-from-retired-app",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-from-retired-app",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
+      "code": "interface-from-retired-store",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-from-retired-store",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
+      "code": "interface-to-retired-device",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-to-retired-device",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
+      "code": "interface-to-retired-app",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-to-retired-app",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
+      "code": "interface-to-retired-store",
+      "context": "Atlas",
+      "aggregate": "Interface",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.interface-to-retired-store",
+      "values": [
+        "name",
+        "component"
+      ]
+    },
+    {
       "code": "host-out-of-support",
       "context": "Atlas",
       "aggregate": "Host",
@@ -4849,6 +4927,43 @@
         "name",
         "os",
         "ends"
+      ]
+    },
+    {
+      "code": "host-on-retired-host",
+      "context": "Atlas",
+      "aggregate": "Host",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.host-on-retired-host",
+      "values": [
+        "name",
+        "host"
+      ]
+    },
+    {
+      "code": "party-without-requirements",
+      "context": "Atlas",
+      "aggregate": "InterestedParty",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.party-without-requirements",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "requirement-applies-nowhere",
+      "context": "Atlas",
+      "aggregate": "Requirement",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.requirement-applies-nowhere",
+      "values": [
+        "title"
       ]
     },
     {
@@ -4888,6 +5003,31 @@
       "values": [
         "title",
         "planned"
+      ]
+    },
+    {
+      "code": "team-without-lead",
+      "context": "Atlas",
+      "aggregate": "Team",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.team-without-lead",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "part-of-retired-system",
+      "context": "Atlas",
+      "aggregate": "TechnicalSystem",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.part-of-retired-system",
+      "values": [
+        "name",
+        "whole"
       ]
     }
   ],
