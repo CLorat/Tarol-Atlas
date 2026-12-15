@@ -16,7 +16,9 @@ test('the overview shows the business domain in figures and what is to do in it'
     await expectFigureValue(page, 'Active processes by kind', 'Value-creating', 6);
     await expectFigureValue(page, 'Active processes by kind', 'Management', 3);
     await expectFigureValue(page, 'Active processes by kind', 'Supporting', 6);
-    await expect(page.getByRole('list', { name: 'Active processes by kind', exact: true })).not.toContainText('ValueCreating');
+    await expect(page.getByRole('list', { name: 'Active processes by kind', exact: true })).not.toContainText(
+        'ValueCreating',
+    );
     // D-24: issues are taken out until the assets are settled
     await expect(page.getByRole('region', { name: 'The organisation in figures' })).not.toContainText('issues');
     const todo = page.getByRole('region', { name: 'To do' });
