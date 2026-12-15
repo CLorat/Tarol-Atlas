@@ -303,7 +303,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `ui/src/lib/protection.ts` adds these two paths to the lists' values; its tests fail once on purpose when
   a space's type needs inside it are not followed, or the parts are maximised again on top of the list.
 
-### 57. Audit every aggregate of the model
+### 57. Audit every aggregate of the model (done, Tarol 0.1.0-preview.28)
 
 * **Met in:** D-37 (a review found the history covering 10 of 31 aggregates).
 * **What happens:** `AddAudit(a => a.Add<Site>()…)` names each aggregate; search has a generated `AddAtlas()`, the change
@@ -313,6 +313,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   `AuditRegistry.AddModule(module)`.
 * **Meanwhile:** `AtlasAudit.Aggregates` lists the 31 by hand; `AuditTests` compares them with the event codec's stream
   types and fails with one left out **[verified]**.
+* **Done (D-39):** Tarol-Net's `AuditRegistry.AddModule(module)` and `Remove<T>()` (CLorat/Tarol-Net#189, Tarol
+  0.1.0-preview.28): `AtlasAudit.Aggregates` registers `AddModule(GeneratedModule.Module).Remove<Issue>().Remove<Person>()`; a
+  new aggregate is audited from its first build. `AuditTests` fails with Person not removed **[verified]**.
 
 ## Tarol-Svelte
 
