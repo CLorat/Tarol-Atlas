@@ -4,8 +4,9 @@ namespace Atlas.Hosting;
 
 /// <summary>
 /// What the change log (<c>/api/history</c>) covers: every aggregate of the model, field by field, but the two the model only
-/// keeps as empty shells for their stored events (Issue and Person, D-24). Tarol-Net has no "every aggregate of the module",
-/// so the list is written here and <c>AuditTests</c> fails when an aggregate is missing (upstream suggestion 57).
+/// keeps as empty shells for their stored events (Issue and Person, D-24). The aggregates come from the generated module
+/// (Tarol's <c>AuditRegistry.AddModule</c>, upstream suggestion 57), so one added to the model is in the log from its first
+/// build; <c>AuditTests</c> compares the registry with the event codec's stream types.
 /// </summary>
 public static class AtlasAudit
 {
@@ -17,18 +18,9 @@ public static class AtlasAudit
     public static void Aggregates(AuditRegistry audit)
     {
         ArgumentNullException.ThrowIfNull(audit);
-        // version 2: the log is rebuilt from the feed once, so the stored events of the aggregates added in D-37 are in it
-        // too (reads and denials are kept)
+        // version 2: the log was rebuilt from the feed once, so the stored events of the aggregates added in D-37 are in it
+        // too (reads and denials are kept); the set of aggregates is the same since
         audit.Version = 2;
-        // organisation, business domain and context (steps 1 … 5′)
-        audit.Add<Organisation>().Add<Site>().Add<Team>().Add<BusinessDomain>().Add<BusinessArea>().Add<BusinessProcess>()
-            .Add<InterestedParty>().Add<Requirement>().Add<Scope>().Add<Regime>().Add<Clause>()
-            // leadership and steering (D-13, D-18)
-            .Add<Policy>().Add<ManagementRole>().Add<Objective>().Add<ManagementReview>().Add<Communication>()
-            // the catalogues and the assets (D-20 … D-28)
-            .Add<SiteCategory>().Add<SpaceType>().Add<Space>().Add<Need>().Add<SpaceTypeNeed>()
-            .Add<SystemType>().Add<TechnicalSystem>().Add<SystemNeed>()
-            .Add<DataCategory>().Add<Device>().Add<Application>().Add<DataStore>().Add<Interface>()
-            .Add<OperatingSystem>().Add<Host>();
+        audit.AddModule(GeneratedModule.Module).Remove<Issue>().Remove<Person>();
     }
 }
