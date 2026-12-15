@@ -286,8 +286,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Done (D-38):** Tarol-Net's `TarolStore.IsEmpty` prepares the store (its `StorePreparation`s: `EnsureSchema`) before it
   reads the feed (CLorat/Tarol-Net#188), and the generated `RunIfEmpty` calls it (CLorat/Tarol-Language#38), in Tarol
   0.1.0-preview.28. `AtlasStorage.SeedIfEmpty` and `IsEmpty` are gone; `StorageTests` run `RunIfEmpty` on a new PostgreSQL
-  database and fail with `42P01` with the old loader **[verified]**. The seed runner in `Tarol.Changes` (N-40's other half) is
-  still open.
+  database and fail with `42P01` with the old loader **[verified]**. The seed runner in `Tarol.Changes` (N-40's other half)
+  followed in Tarol 0.1.0-preview.29 (CLorat/Tarol-Net#192, CLorat/Tarol-Language#42): `Atlas.Seed.cs` only lists Atlas's
+  commands for Tarol's `SeedRunner` (1,627 lines to 350); the steps, names and refusals are the same.
 
 ### 55. A rollup through a second reference (done, Tarol 0.1.0-preview.28)
 

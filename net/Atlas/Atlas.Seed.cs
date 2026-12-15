@@ -11,6 +11,312 @@ public static class AtlasSeed
 {
     private static readonly System.Text.Json.JsonSerializerOptions Json = ValueObjectJson.Options(AtlasJson.Default);
 
+    /// <summary>Atlas's commands as Tarol-Net's seed runner reads and runs them (N-40).</summary>
+    public static SeedRunner Runner { get; } = new("Atlas", [
+        new SeedCommand<DefineBusinessDomain>("DefineBusinessDomain", "BusinessDomain", Json.GetTypeInfo<DefineBusinessDomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<DefineSubdomain>("DefineSubdomain", "BusinessDomain", Json.GetTypeInfo<DefineSubdomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["parent", "name", "description"], Required = ["parent", "name"], References = [new("parent", "BusinessDomain")], Title = "name" },
+        new SeedCommand<RenameBusinessDomain>("RenameBusinessDomain", "BusinessDomain", Json.GetTypeInfo<RenameBusinessDomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessDomain", "name"], Required = ["businessDomain", "name"], References = [new("businessDomain", "BusinessDomain")] },
+        new SeedCommand<DescribeBusinessDomain>("DescribeBusinessDomain", "BusinessDomain", Json.GetTypeInfo<DescribeBusinessDomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessDomain", "description"], Required = ["businessDomain"], References = [new("businessDomain", "BusinessDomain")] },
+        new SeedCommand<RetireBusinessDomain>("RetireBusinessDomain", "BusinessDomain", Json.GetTypeInfo<RetireBusinessDomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessDomain"], Required = ["businessDomain"], References = [new("businessDomain", "BusinessDomain")] },
+        new SeedCommand<EstablishBusinessArea>("EstablishBusinessArea", "BusinessArea", Json.GetTypeInfo<EstablishBusinessArea>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "name", "domains", "description"], Required = ["owner", "name"], Lists = ["domains"], References = [new("owner", "Team"), new("domains", "BusinessDomain")], Title = "name" },
+        new SeedCommand<RenameBusinessArea>("RenameBusinessArea", "BusinessArea", Json.GetTypeInfo<RenameBusinessArea>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessArea", "name"], Required = ["businessArea", "name"], References = [new("businessArea", "BusinessArea")] },
+        new SeedCommand<ChangeBusinessArea>("ChangeBusinessArea", "BusinessArea", Json.GetTypeInfo<ChangeBusinessArea>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessArea", "description"], Required = ["businessArea"], References = [new("businessArea", "BusinessArea")] },
+        new SeedCommand<SetAreaDomains>("SetAreaDomains", "BusinessArea", Json.GetTypeInfo<SetAreaDomains>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessArea", "domains"], Required = ["businessArea"], Lists = ["domains"], References = [new("businessArea", "BusinessArea"), new("domains", "BusinessDomain")] },
+        new SeedCommand<ChangeBusinessAreaOwner>("ChangeBusinessAreaOwner", "BusinessArea", Json.GetTypeInfo<ChangeBusinessAreaOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessArea", "owner"], Required = ["businessArea", "owner"], References = [new("businessArea", "BusinessArea"), new("owner", "Team")] },
+        new SeedCommand<RetireBusinessArea>("RetireBusinessArea", "BusinessArea", Json.GetTypeInfo<RetireBusinessArea>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessArea"], Required = ["businessArea"], References = [new("businessArea", "BusinessArea")] },
+        new SeedCommand<DefineProcess>("DefineProcess", "BusinessProcess", Json.GetTypeInfo<DefineProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["area", "owner", "name", "kind", "domains", "description", "inputs", "outputs", "boundary", "sites", "regimes"], Required = ["area", "owner", "name", "kind"], Lists = ["domains", "sites", "regimes"], References = [new("area", "BusinessArea"), new("owner", "Team"), new("domains", "BusinessDomain"), new("sites", "Site"), new("regimes", "Regime")], Title = "name" },
+        new SeedCommand<RenameProcess>("RenameProcess", "BusinessProcess", Json.GetTypeInfo<RenameProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "name"], Required = ["businessProcess", "name"], References = [new("businessProcess", "BusinessProcess")] },
+        new SeedCommand<DescribeProcess>("DescribeProcess", "BusinessProcess", Json.GetTypeInfo<DescribeProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "description", "inputs", "outputs", "boundary"], Required = ["businessProcess"], References = [new("businessProcess", "BusinessProcess")] },
+        new SeedCommand<ClassifyProcess>("ClassifyProcess", "BusinessProcess", Json.GetTypeInfo<ClassifyProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "kind"], Required = ["businessProcess", "kind"], References = [new("businessProcess", "BusinessProcess")] },
+        new SeedCommand<SetProcessDomains>("SetProcessDomains", "BusinessProcess", Json.GetTypeInfo<SetProcessDomains>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "domains"], Required = ["businessProcess"], Lists = ["domains"], References = [new("businessProcess", "BusinessProcess"), new("domains", "BusinessDomain")] },
+        new SeedCommand<SetProcessSites>("SetProcessSites", "BusinessProcess", Json.GetTypeInfo<SetProcessSites>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "sites"], Required = ["businessProcess"], Lists = ["sites"], References = [new("businessProcess", "BusinessProcess"), new("sites", "Site")] },
+        new SeedCommand<SetProcessRegimes>("SetProcessRegimes", "BusinessProcess", Json.GetTypeInfo<SetProcessRegimes>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "regimes"], Required = ["businessProcess"], Lists = ["regimes"], References = [new("businessProcess", "BusinessProcess"), new("regimes", "Regime")] },
+        new SeedCommand<MoveProcess>("MoveProcess", "BusinessProcess", Json.GetTypeInfo<MoveProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "area"], Required = ["businessProcess", "area"], References = [new("businessProcess", "BusinessProcess"), new("area", "BusinessArea")] },
+        new SeedCommand<ChangeProcessOwner>("ChangeProcessOwner", "BusinessProcess", Json.GetTypeInfo<ChangeProcessOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "owner"], Required = ["businessProcess", "owner"], References = [new("businessProcess", "BusinessProcess"), new("owner", "Team")] },
+        new SeedCommand<RetireProcess>("RetireProcess", "BusinessProcess", Json.GetTypeInfo<RetireProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess"], Required = ["businessProcess"], References = [new("businessProcess", "BusinessProcess")] },
+        new SeedCommand<DefineDataCategory>("DefineDataCategory", "DataCategory", Json.GetTypeInfo<DefineDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameDataCategory>("RenameDataCategory", "DataCategory", Json.GetTypeInfo<RenameDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataCategory", "name"], Required = ["dataCategory", "name"], References = [new("dataCategory", "DataCategory")] },
+        new SeedCommand<DescribeDataCategory>("DescribeDataCategory", "DataCategory", Json.GetTypeInfo<DescribeDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataCategory", "description"], Required = ["dataCategory"], References = [new("dataCategory", "DataCategory")] },
+        new SeedCommand<RetireDataCategory>("RetireDataCategory", "DataCategory", Json.GetTypeInfo<RetireDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataCategory"], Required = ["dataCategory"], References = [new("dataCategory", "DataCategory")] },
+        new SeedCommand<AddDevice>("AddDevice", "Device", Json.GetTypeInfo<AddDevice>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["system", "name", "kind", "vendor", "model", "space", "owner", "description"], Required = ["system", "name", "kind", "owner"], References = [new("system", "TechnicalSystem"), new("space", "Space"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameDevice>("RenameDevice", "Device", Json.GetTypeInfo<RenameDevice>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device", "name"], Required = ["device", "name"], References = [new("device", "Device")] },
+        new SeedCommand<ChangeDevice>("ChangeDevice", "Device", Json.GetTypeInfo<ChangeDevice>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device", "kind", "vendor", "model", "space", "description"], Required = ["device", "kind"], References = [new("device", "Device"), new("space", "Space")] },
+        new SeedCommand<ChangeDeviceOwner>("ChangeDeviceOwner", "Device", Json.GetTypeInfo<ChangeDeviceOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device", "owner"], Required = ["device", "owner"], References = [new("device", "Device"), new("owner", "Team")] },
+        new SeedCommand<RetireDevice>("RetireDevice", "Device", Json.GetTypeInfo<RetireDevice>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device"], Required = ["device"], References = [new("device", "Device")] },
+        new SeedCommand<AddApplication>("AddApplication", "Application", Json.GetTypeInfo<AddApplication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["system", "name", "vendor", "release", "owner", "description"], Required = ["system", "name", "owner"], References = [new("system", "TechnicalSystem"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameApplication>("RenameApplication", "Application", Json.GetTypeInfo<RenameApplication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "name"], Required = ["application", "name"], References = [new("application", "Application")] },
+        new SeedCommand<ChangeApplication>("ChangeApplication", "Application", Json.GetTypeInfo<ChangeApplication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "vendor", "release", "description"], Required = ["application"], References = [new("application", "Application")] },
+        new SeedCommand<AssignApplicationHosts>("AssignApplicationHosts", "Application", Json.GetTypeInfo<AssignApplicationHosts>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "hosts"], Required = ["application"], Lists = ["hosts"], References = [new("application", "Application"), new("hosts", "Host")] },
+        new SeedCommand<ChangeApplicationOwner>("ChangeApplicationOwner", "Application", Json.GetTypeInfo<ChangeApplicationOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "owner"], Required = ["application", "owner"], References = [new("application", "Application"), new("owner", "Team")] },
+        new SeedCommand<RetireApplication>("RetireApplication", "Application", Json.GetTypeInfo<RetireApplication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application"], Required = ["application"], References = [new("application", "Application")] },
+        new SeedCommand<AddDataStore>("AddDataStore", "DataStore", Json.GetTypeInfo<AddDataStore>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["system", "name", "kind", "technology", "owner", "description"], Required = ["system", "name", "kind", "owner"], References = [new("system", "TechnicalSystem"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameDataStore>("RenameDataStore", "DataStore", Json.GetTypeInfo<RenameDataStore>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "name"], Required = ["dataStore", "name"], References = [new("dataStore", "DataStore")] },
+        new SeedCommand<ChangeDataStore>("ChangeDataStore", "DataStore", Json.GetTypeInfo<ChangeDataStore>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "kind", "technology", "description"], Required = ["dataStore", "kind"], References = [new("dataStore", "DataStore")] },
+        new SeedCommand<AssignDataStoreHosts>("AssignDataStoreHosts", "DataStore", Json.GetTypeInfo<AssignDataStoreHosts>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "hosts"], Required = ["dataStore"], Lists = ["hosts"], References = [new("dataStore", "DataStore"), new("hosts", "Host")] },
+        new SeedCommand<ChangeDataStoreOwner>("ChangeDataStoreOwner", "DataStore", Json.GetTypeInfo<ChangeDataStoreOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "owner"], Required = ["dataStore", "owner"], References = [new("dataStore", "DataStore"), new("owner", "Team")] },
+        new SeedCommand<RetireDataStore>("RetireDataStore", "DataStore", Json.GetTypeInfo<RetireDataStore>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore"], Required = ["dataStore"], References = [new("dataStore", "DataStore")] },
+        new SeedCommand<AddInterface>("AddInterface", "Interface", Json.GetTypeInfo<AddInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "protocol", "ports", "purpose", "data", "owner"], Required = ["name", "protocol", "purpose", "owner"], Lists = ["data"], References = [new("fromDevice", "Device"), new("fromApplication", "Application"), new("fromDataStore", "DataStore"), new("toDevice", "Device"), new("toApplication", "Application"), new("toDataStore", "DataStore"), new("data", "DataCategory"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameInterface>("RenameInterface", "Interface", Json.GetTypeInfo<RenameInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interface", "name"], Required = ["interface", "name"], References = [new("interface", "Interface")] },
+        new SeedCommand<ChangeInterface>("ChangeInterface", "Interface", Json.GetTypeInfo<ChangeInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interface", "protocol", "ports", "purpose", "data"], Required = ["interface", "protocol", "purpose"], Lists = ["data"], References = [new("interface", "Interface"), new("data", "DataCategory")] },
+        new SeedCommand<ChangeInterfaceOwner>("ChangeInterfaceOwner", "Interface", Json.GetTypeInfo<ChangeInterfaceOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interface", "owner"], Required = ["interface", "owner"], References = [new("interface", "Interface"), new("owner", "Team")] },
+        new SeedCommand<RetireInterface>("RetireInterface", "Interface", Json.GetTypeInfo<RetireInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
+        new SeedCommand<DefineOperatingSystem>("DefineOperatingSystem", "OperatingSystem", Json.GetTypeInfo<DefineOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "family", "endOfSupport"], Required = ["name", "family"], Title = "name" },
+        new SeedCommand<RenameOperatingSystem>("RenameOperatingSystem", "OperatingSystem", Json.GetTypeInfo<RenameOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["operatingSystem", "name"], Required = ["operatingSystem", "name"], References = [new("operatingSystem", "OperatingSystem")] },
+        new SeedCommand<ChangeOperatingSystem>("ChangeOperatingSystem", "OperatingSystem", Json.GetTypeInfo<ChangeOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["operatingSystem", "family", "endOfSupport"], Required = ["operatingSystem", "family"], References = [new("operatingSystem", "OperatingSystem")] },
+        new SeedCommand<RetireOperatingSystem>("RetireOperatingSystem", "OperatingSystem", Json.GetTypeInfo<RetireOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["operatingSystem"], Required = ["operatingSystem"], References = [new("operatingSystem", "OperatingSystem")] },
+        new SeedCommand<AddHost>("AddHost", "Host", Json.GetTypeInfo<AddHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "operatingSystem", "runsOn", "space", "provider", "region", "owner", "description"], Required = ["name", "kind", "owner"], References = [new("operatingSystem", "OperatingSystem"), new("runsOn", "Host"), new("space", "Space"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameHost>("RenameHost", "Host", Json.GetTypeInfo<RenameHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "name"], Required = ["host", "name"], References = [new("host", "Host")] },
+        new SeedCommand<ChangeHost>("ChangeHost", "Host", Json.GetTypeInfo<ChangeHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "operatingSystem", "description"], Required = ["host"], References = [new("host", "Host"), new("operatingSystem", "OperatingSystem")] },
+        new SeedCommand<MoveHost>("MoveHost", "Host", Json.GetTypeInfo<MoveHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "runsOn", "space", "provider", "region"], Required = ["host"], References = [new("host", "Host"), new("runsOn", "Host"), new("space", "Space")] },
+        new SeedCommand<ChangeHostOwner>("ChangeHostOwner", "Host", Json.GetTypeInfo<ChangeHostOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "owner"], Required = ["host", "owner"], References = [new("host", "Host"), new("owner", "Team")] },
+        new SeedCommand<RetireHost>("RetireHost", "Host", Json.GetTypeInfo<RetireHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
+        new SeedCommand<DescribeOrganisation>("DescribeOrganisation", "Organisation", Json.GetTypeInfo<DescribeOrganisation>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "legalName", "registerEntry", "description", "website"], Required = ["name"] },
+        new SeedCommand<AddInterestedParty>("AddInterestedParty", "InterestedParty", Json.GetTypeInfo<AddInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "name", "kind", "description"], Required = ["owner", "name", "kind"], References = [new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameInterestedParty>("RenameInterestedParty", "InterestedParty", Json.GetTypeInfo<RenameInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interestedParty", "name"], Required = ["interestedParty", "name"], References = [new("interestedParty", "InterestedParty")] },
+        new SeedCommand<ChangeInterestedParty>("ChangeInterestedParty", "InterestedParty", Json.GetTypeInfo<ChangeInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interestedParty", "kind", "description"], Required = ["interestedParty", "kind"], References = [new("interestedParty", "InterestedParty")] },
+        new SeedCommand<ChangeInterestedPartyOwner>("ChangeInterestedPartyOwner", "InterestedParty", Json.GetTypeInfo<ChangeInterestedPartyOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interestedParty", "owner"], Required = ["interestedParty", "owner"], References = [new("interestedParty", "InterestedParty"), new("owner", "Team")] },
+        new SeedCommand<RetireInterestedParty>("RetireInterestedParty", "InterestedParty", Json.GetTypeInfo<RetireInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interestedParty"], Required = ["interestedParty"], References = [new("interestedParty", "InterestedParty")] },
+        new SeedCommand<RecordRequirement>("RecordRequirement", "Requirement", Json.GetTypeInfo<RecordRequirement>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["party", "owner", "title", "description", "source", "reference", "addressed", "regime", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], Required = ["party", "owner", "title", "source", "addressed"], Lists = ["areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], References = [new("party", "InterestedParty"), new("owner", "Team"), new("regime", "Regime"), new("areas", "BusinessArea"), new("sites", "Site"), new("spaces", "Space"), new("spaceTypes", "SpaceType"), new("systems", "TechnicalSystem"), new("systemTypes", "SystemType")], Title = "title" },
+        new SeedCommand<ChangeRequirement>("ChangeRequirement", "Requirement", Json.GetTypeInfo<ChangeRequirement>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["requirement", "title", "description", "source", "reference", "addressed", "regime", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], Required = ["requirement", "title", "source", "addressed"], Lists = ["areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], References = [new("requirement", "Requirement"), new("regime", "Regime"), new("areas", "BusinessArea"), new("sites", "Site"), new("spaces", "Space"), new("spaceTypes", "SpaceType"), new("systems", "TechnicalSystem"), new("systemTypes", "SystemType")] },
+        new SeedCommand<ChangeRequirementOwner>("ChangeRequirementOwner", "Requirement", Json.GetTypeInfo<ChangeRequirementOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["requirement", "owner"], Required = ["requirement", "owner"], References = [new("requirement", "Requirement"), new("owner", "Team")] },
+        new SeedCommand<WithdrawRequirement>("WithdrawRequirement", "Requirement", Json.GetTypeInfo<WithdrawRequirement>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["requirement"], Required = ["requirement"], References = [new("requirement", "Requirement")] },
+        new SeedCommand<DraftPolicy>("DraftPolicy", "Policy", Json.GetTypeInfo<DraftPolicy>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "approver", "title", "description", "document", "reviewDays", "requirements", "areas", "sites"], Required = ["owner", "approver", "title", "reviewDays"], Lists = ["requirements", "areas", "sites"], References = [new("owner", "Team"), new("approver", "ManagementRole"), new("requirements", "Requirement"), new("areas", "BusinessArea"), new("sites", "Site")], Title = "title" },
+        new SeedCommand<ChangePolicy>("ChangePolicy", "Policy", Json.GetTypeInfo<ChangePolicy>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["policy", "approver", "title", "description", "document", "reviewDays", "requirements", "areas", "sites"], Required = ["policy", "approver", "title", "reviewDays"], Lists = ["requirements", "areas", "sites"], References = [new("policy", "Policy"), new("approver", "ManagementRole"), new("requirements", "Requirement"), new("areas", "BusinessArea"), new("sites", "Site")] },
+        new SeedCommand<ApprovePolicy>("ApprovePolicy", "Policy", Json.GetTypeInfo<ApprovePolicy>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["policy", "approvedVersion", "approvedOn"], Required = ["policy", "approvedVersion", "approvedOn"], References = [new("policy", "Policy")] },
+        new SeedCommand<ReviewPolicy>("ReviewPolicy", "Policy", Json.GetTypeInfo<ReviewPolicy>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["policy", "approvedVersion", "approvedOn"], Required = ["policy", "approvedVersion", "approvedOn"], References = [new("policy", "Policy")] },
+        new SeedCommand<ChangePolicyOwner>("ChangePolicyOwner", "Policy", Json.GetTypeInfo<ChangePolicyOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["policy", "owner"], Required = ["policy", "owner"], References = [new("policy", "Policy"), new("owner", "Team")] },
+        new SeedCommand<RetirePolicy>("RetirePolicy", "Policy", Json.GetTypeInfo<RetirePolicy>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["policy"], Required = ["policy"], References = [new("policy", "Policy")] },
+        new SeedCommand<EstablishRole>("EstablishRole", "ManagementRole", Json.GetTypeInfo<EstablishRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "responsibilities", "authorities", "requirements"], Required = ["name", "responsibilities"], Lists = ["requirements"], References = [new("requirements", "Requirement")], Title = "name" },
+        new SeedCommand<ChangeRole>("ChangeRole", "ManagementRole", Json.GetTypeInfo<ChangeRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementRole", "name", "responsibilities", "authorities", "requirements"], Required = ["managementRole", "name", "responsibilities"], Lists = ["requirements"], References = [new("managementRole", "ManagementRole"), new("requirements", "Requirement")] },
+        new SeedCommand<RetireRole>("RetireRole", "ManagementRole", Json.GetTypeInfo<RetireRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementRole"], Required = ["managementRole"], References = [new("managementRole", "ManagementRole")] },
+        new SeedCommand<AdoptRegime>("AdoptRegime", "Regime", Json.GetTypeInfo<AdoptRegime>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "name", "kind", "reference", "description"], Required = ["owner", "name", "kind"], References = [new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameRegime>("RenameRegime", "Regime", Json.GetTypeInfo<RenameRegime>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime", "name"], Required = ["regime", "name"], References = [new("regime", "Regime")] },
+        new SeedCommand<ChangeRegime>("ChangeRegime", "Regime", Json.GetTypeInfo<ChangeRegime>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime", "kind", "reference", "description"], Required = ["regime", "kind"], References = [new("regime", "Regime")] },
+        new SeedCommand<ChangeRegimeOwner>("ChangeRegimeOwner", "Regime", Json.GetTypeInfo<ChangeRegimeOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime", "owner"], Required = ["regime", "owner"], References = [new("regime", "Regime"), new("owner", "Team")] },
+        new SeedCommand<RetireRegime>("RetireRegime", "Regime", Json.GetTypeInfo<RetireRegime>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime"], Required = ["regime"], References = [new("regime", "Regime")] },
+        new SeedCommand<RecordClause>("RecordClause", "Clause", Json.GetTypeInfo<RecordClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime", "code", "title", "group", "description"], Required = ["regime", "code", "title"], References = [new("regime", "Regime")], Title = "title" },
+        new SeedCommand<ChangeClause>("ChangeClause", "Clause", Json.GetTypeInfo<ChangeClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["clause", "code", "title", "group", "description"], Required = ["clause", "code", "title"], References = [new("clause", "Clause")] },
+        new SeedCommand<WithdrawClause>("WithdrawClause", "Clause", Json.GetTypeInfo<WithdrawClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["clause"], Required = ["clause"], References = [new("clause", "Clause")] },
+        new SeedCommand<SetScope>("SetScope", "Scope", Json.GetTypeInfo<SetScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "name", "statement"], Required = ["owner", "name"], References = [new("owner", "Team")], Title = "name" },
+        new SeedCommand<ChangeScope>("ChangeScope", "Scope", Json.GetTypeInfo<ChangeScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "name", "statement"], Required = ["scope", "name"], References = [new("scope", "Scope")] },
+        new SeedCommand<SetScopeBoundary>("SetScopeBoundary", "Scope", Json.GetTypeInfo<SetScopeBoundary>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "areas", "sites"], Required = ["scope"], Lists = ["areas", "sites"], References = [new("scope", "Scope"), new("areas", "BusinessArea"), new("sites", "Site")] },
+        new SeedCommand<ExcludeArea>("ExcludeArea", "Scope", Json.GetTypeInfo<ExcludeArea>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "area", "reason"], Required = ["scope", "area", "reason"], References = [new("scope", "Scope"), new("area", "BusinessArea")] },
+        new SeedCommand<RemoveAreaExclusion>("RemoveAreaExclusion", "Scope", Json.GetTypeInfo<RemoveAreaExclusion>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "area"], Required = ["scope", "area"], References = [new("scope", "Scope"), new("area", "BusinessArea")] },
+        new SeedCommand<ExcludeSite>("ExcludeSite", "Scope", Json.GetTypeInfo<ExcludeSite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "site", "reason"], Required = ["scope", "site", "reason"], References = [new("scope", "Scope"), new("site", "Site")] },
+        new SeedCommand<RemoveSiteExclusion>("RemoveSiteExclusion", "Scope", Json.GetTypeInfo<RemoveSiteExclusion>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "site"], Required = ["scope", "site"], References = [new("scope", "Scope"), new("site", "Site")] },
+        new SeedCommand<AddScopeInterface>("AddScopeInterface", "Scope", Json.GetTypeInfo<AddScopeInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "kind", "counterpart", "description"], Required = ["scope", "kind", "counterpart"], References = [new("scope", "Scope")] },
+        new SeedCommand<RemoveScopeInterface>("RemoveScopeInterface", "Scope", Json.GetTypeInfo<RemoveScopeInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "counterpart"], Required = ["scope", "counterpart"], References = [new("scope", "Scope")] },
+        new SeedCommand<ChangeScopeOwner>("ChangeScopeOwner", "Scope", Json.GetTypeInfo<ChangeScopeOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope", "owner"], Required = ["scope", "owner"], References = [new("scope", "Scope"), new("owner", "Team")] },
+        new SeedCommand<WithdrawScope>("WithdrawScope", "Scope", Json.GetTypeInfo<WithdrawScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["scope"], Required = ["scope"], References = [new("scope", "Scope")] },
+        new SeedCommand<OpenSite>("OpenSite", "Site", Json.GetTypeInfo<OpenSite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "name", "categories", "address", "description"], Required = ["owner", "name"], Lists = ["categories"], References = [new("owner", "Team"), new("categories", "SiteCategory")], Title = "name" },
+        new SeedCommand<RenameSite>("RenameSite", "Site", Json.GetTypeInfo<RenameSite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site", "name"], Required = ["site", "name"], References = [new("site", "Site")] },
+        new SeedCommand<ChangeSite>("ChangeSite", "Site", Json.GetTypeInfo<ChangeSite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site", "address", "description"], Required = ["site"], References = [new("site", "Site")] },
+        new SeedCommand<SetSiteCategories>("SetSiteCategories", "Site", Json.GetTypeInfo<SetSiteCategories>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site", "categories"], Required = ["site"], Lists = ["categories"], References = [new("site", "Site"), new("categories", "SiteCategory")] },
+        new SeedCommand<ChangeSiteOwner>("ChangeSiteOwner", "Site", Json.GetTypeInfo<ChangeSiteOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site", "owner"], Required = ["site", "owner"], References = [new("site", "Site"), new("owner", "Team")] },
+        new SeedCommand<CloseSite>("CloseSite", "Site", Json.GetTypeInfo<CloseSite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site"], Required = ["site"], References = [new("site", "Site")] },
+        new SeedCommand<DefineSiteCategory>("DefineSiteCategory", "SiteCategory", Json.GetTypeInfo<DefineSiteCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameSiteCategory>("RenameSiteCategory", "SiteCategory", Json.GetTypeInfo<RenameSiteCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["siteCategory", "name"], Required = ["siteCategory", "name"], References = [new("siteCategory", "SiteCategory")] },
+        new SeedCommand<DescribeSiteCategory>("DescribeSiteCategory", "SiteCategory", Json.GetTypeInfo<DescribeSiteCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["siteCategory", "description"], Required = ["siteCategory"], References = [new("siteCategory", "SiteCategory")] },
+        new SeedCommand<RetireSiteCategory>("RetireSiteCategory", "SiteCategory", Json.GetTypeInfo<RetireSiteCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["siteCategory"], Required = ["siteCategory"], References = [new("siteCategory", "SiteCategory")] },
+        new SeedCommand<DefineSpaceType>("DefineSpaceType", "SpaceType", Json.GetTypeInfo<DefineSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameSpaceType>("RenameSpaceType", "SpaceType", Json.GetTypeInfo<RenameSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceType", "name"], Required = ["spaceType", "name"], References = [new("spaceType", "SpaceType")] },
+        new SeedCommand<DescribeSpaceType>("DescribeSpaceType", "SpaceType", Json.GetTypeInfo<DescribeSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceType", "description"], Required = ["spaceType"], References = [new("spaceType", "SpaceType")] },
+        new SeedCommand<RetireSpaceType>("RetireSpaceType", "SpaceType", Json.GetTypeInfo<RetireSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceType"], Required = ["spaceType"], References = [new("spaceType", "SpaceType")] },
+        new SeedCommand<AddSpace>("AddSpace", "Space", Json.GetTypeInfo<AddSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["site", "type", "name", "owner", "description"], Required = ["site", "type", "name", "owner"], References = [new("site", "Site"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<AddSubSpace>("AddSubSpace", "Space", Json.GetTypeInfo<AddSubSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["parent", "type", "name", "owner", "description"], Required = ["parent", "type", "name", "owner"], References = [new("parent", "Space"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameSpace>("RenameSpace", "Space", Json.GetTypeInfo<RenameSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space", "name"], Required = ["space", "name"], References = [new("space", "Space")] },
+        new SeedCommand<ChangeSpace>("ChangeSpace", "Space", Json.GetTypeInfo<ChangeSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space", "type", "description"], Required = ["space", "type"], References = [new("space", "Space"), new("type", "SpaceType")] },
+        new SeedCommand<ChangeSpaceOwner>("ChangeSpaceOwner", "Space", Json.GetTypeInfo<ChangeSpaceOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space", "owner"], Required = ["space", "owner"], References = [new("space", "Space"), new("owner", "Team")] },
+        new SeedCommand<RetireSpace>("RetireSpace", "Space", Json.GetTypeInfo<RetireSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space"], Required = ["space"], References = [new("space", "Space")] },
+        new SeedCommand<RecordNeed>("RecordNeed", "Need", Json.GetTypeInfo<RecordNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["process", "space", "importance", "protection", "note"], Required = ["process", "space", "importance", "protection"], References = [new("process", "BusinessProcess"), new("space", "Space")] },
+        new SeedCommand<ChangeNeed>("ChangeNeed", "Need", Json.GetTypeInfo<ChangeNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["need", "importance", "protection", "note"], Required = ["need", "importance", "protection"], References = [new("need", "Need")] },
+        new SeedCommand<DropNeed>("DropNeed", "Need", Json.GetTypeInfo<DropNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["need"], Required = ["need"], References = [new("need", "Need")] },
+        new SeedCommand<RecordSpaceTypeNeed>("RecordSpaceTypeNeed", "SpaceTypeNeed", Json.GetTypeInfo<RecordSpaceTypeNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["process", "spaceType", "importance", "protection", "note"], Required = ["process", "spaceType", "importance", "protection"], References = [new("process", "BusinessProcess"), new("spaceType", "SpaceType")] },
+        new SeedCommand<ChangeSpaceTypeNeed>("ChangeSpaceTypeNeed", "SpaceTypeNeed", Json.GetTypeInfo<ChangeSpaceTypeNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceTypeNeed", "importance", "protection", "note"], Required = ["spaceTypeNeed", "importance", "protection"], References = [new("spaceTypeNeed", "SpaceTypeNeed")] },
+        new SeedCommand<DropSpaceTypeNeed>("DropSpaceTypeNeed", "SpaceTypeNeed", Json.GetTypeInfo<DropSpaceTypeNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceTypeNeed"], Required = ["spaceTypeNeed"], References = [new("spaceTypeNeed", "SpaceTypeNeed")] },
+        new SeedCommand<SetObjective>("SetObjective", "Objective", Json.GetTypeInfo<SetObjective>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "title", "description", "measure", "target", "plan", "dueOn", "regimes", "processes"], Required = ["owner", "title", "dueOn"], Lists = ["regimes", "processes"], References = [new("owner", "Team"), new("regimes", "Regime"), new("processes", "BusinessProcess")], Title = "title" },
+        new SeedCommand<ChangeObjective>("ChangeObjective", "Objective", Json.GetTypeInfo<ChangeObjective>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["objective", "title", "description", "measure", "target", "plan", "dueOn", "regimes", "processes"], Required = ["objective", "title", "dueOn"], Lists = ["regimes", "processes"], References = [new("objective", "Objective"), new("regimes", "Regime"), new("processes", "BusinessProcess")] },
+        new SeedCommand<ChangeObjectiveOwner>("ChangeObjectiveOwner", "Objective", Json.GetTypeInfo<ChangeObjectiveOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["objective", "owner"], Required = ["objective", "owner"], References = [new("objective", "Objective"), new("owner", "Team")] },
+        new SeedCommand<AchieveObjective>("AchieveObjective", "Objective", Json.GetTypeInfo<AchieveObjective>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["objective", "outcome"], Required = ["objective"], References = [new("objective", "Objective")] },
+        new SeedCommand<MissObjective>("MissObjective", "Objective", Json.GetTypeInfo<MissObjective>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["objective", "outcome"], Required = ["objective"], References = [new("objective", "Objective")] },
+        new SeedCommand<PlanManagementReview>("PlanManagementReview", "ManagementReview", Json.GetTypeInfo<PlanManagementReview>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["title", "plannedOn", "chair", "regimes"], Required = ["title", "plannedOn", "chair"], Lists = ["regimes"], References = [new("chair", "ManagementRole"), new("regimes", "Regime")], Title = "title" },
+        new SeedCommand<ReplanManagementReview>("ReplanManagementReview", "ManagementReview", Json.GetTypeInfo<ReplanManagementReview>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementReview", "plannedOn", "chair", "regimes"], Required = ["managementReview", "plannedOn", "chair"], Lists = ["regimes"], References = [new("managementReview", "ManagementReview"), new("chair", "ManagementRole"), new("regimes", "Regime")] },
+        new SeedCommand<HoldManagementReview>("HoldManagementReview", "ManagementReview", Json.GetTypeInfo<HoldManagementReview>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementReview", "heldOn", "attendees", "inputs", "decisions", "actions"], Required = ["managementReview", "heldOn"], Lists = ["attendees"], References = [new("managementReview", "ManagementReview"), new("attendees", "ManagementRole")] },
+        new SeedCommand<CancelManagementReview>("CancelManagementReview", "ManagementReview", Json.GetTypeInfo<CancelManagementReview>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementReview"], Required = ["managementReview"], References = [new("managementReview", "ManagementReview")] },
+        new SeedCommand<AddCommunication>("AddCommunication", "Communication", Json.GetTypeInfo<AddCommunication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["owner", "subject", "audience", "timing", "channel", "regimes", "processes"], Required = ["owner", "subject", "audience", "timing", "channel"], Lists = ["regimes", "processes"], References = [new("owner", "Team"), new("regimes", "Regime"), new("processes", "BusinessProcess")], Title = "subject" },
+        new SeedCommand<ChangeCommunication>("ChangeCommunication", "Communication", Json.GetTypeInfo<ChangeCommunication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["communication", "subject", "audience", "timing", "channel", "regimes", "processes"], Required = ["communication", "subject", "audience", "timing", "channel"], Lists = ["regimes", "processes"], References = [new("communication", "Communication"), new("regimes", "Regime"), new("processes", "BusinessProcess")] },
+        new SeedCommand<ChangeCommunicationOwner>("ChangeCommunicationOwner", "Communication", Json.GetTypeInfo<ChangeCommunicationOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["communication", "owner"], Required = ["communication", "owner"], References = [new("communication", "Communication"), new("owner", "Team")] },
+        new SeedCommand<RetireCommunication>("RetireCommunication", "Communication", Json.GetTypeInfo<RetireCommunication>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["communication"], Required = ["communication"], References = [new("communication", "Communication")] },
+        new SeedCommand<FormTeam>("FormTeam", "Team", Json.GetTypeInfo<FormTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], Required = ["name"], References = [new("lead", "ManagementRole")], Title = "name" },
+        new SeedCommand<RenameTeam>("RenameTeam", "Team", Json.GetTypeInfo<RenameTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["team", "name"], Required = ["team", "name"], References = [new("team", "Team")] },
+        new SeedCommand<ChangeTeam>("ChangeTeam", "Team", Json.GetTypeInfo<ChangeTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["team", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], Required = ["team"], References = [new("team", "Team"), new("lead", "ManagementRole")] },
+        new SeedCommand<DisbandTeam>("DisbandTeam", "Team", Json.GetTypeInfo<DisbandTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["team"], Required = ["team"], References = [new("team", "Team")] },
+        new SeedCommand<DefineSystemType>("DefineSystemType", "SystemType", Json.GetTypeInfo<DefineSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameSystemType>("RenameSystemType", "SystemType", Json.GetTypeInfo<RenameSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemType", "name"], Required = ["systemType", "name"], References = [new("systemType", "SystemType")] },
+        new SeedCommand<DescribeSystemType>("DescribeSystemType", "SystemType", Json.GetTypeInfo<DescribeSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemType", "description"], Required = ["systemType"], References = [new("systemType", "SystemType")] },
+        new SeedCommand<RetireSystemType>("RetireSystemType", "SystemType", Json.GetTypeInfo<RetireSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemType"], Required = ["systemType"], References = [new("systemType", "SystemType")] },
+        new SeedCommand<AddTechnicalSystem>("AddTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<AddTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "type", "vendor", "owner", "description"], Required = ["name", "type", "owner"], References = [new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<AddSubsystem>("AddSubsystem", "TechnicalSystem", Json.GetTypeInfo<AddSubsystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["parent", "name", "type", "vendor", "owner", "description"], Required = ["parent", "name", "type", "owner"], References = [new("parent", "TechnicalSystem"), new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameTechnicalSystem>("RenameTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<RenameTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "name"], Required = ["technicalSystem", "name"], References = [new("technicalSystem", "TechnicalSystem")] },
+        new SeedCommand<ChangeTechnicalSystem>("ChangeTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "type", "vendor", "description"], Required = ["technicalSystem", "type"], References = [new("technicalSystem", "TechnicalSystem"), new("type", "SystemType")] },
+        new SeedCommand<ChangeTechnicalSystemOwner>("ChangeTechnicalSystemOwner", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystemOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "owner"], Required = ["technicalSystem", "owner"], References = [new("technicalSystem", "TechnicalSystem"), new("owner", "Team")] },
+        new SeedCommand<RetireTechnicalSystem>("RetireTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<RetireTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem"], Required = ["technicalSystem"], References = [new("technicalSystem", "TechnicalSystem")] },
+        new SeedCommand<RecordSystemNeed>("RecordSystemNeed", "SystemNeed", Json.GetTypeInfo<RecordSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability"], References = [new("process", "BusinessProcess"), new("technicalSystem", "TechnicalSystem")] },
+        new SeedCommand<ChangeSystemNeed>("ChangeSystemNeed", "SystemNeed", Json.GetTypeInfo<ChangeSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance", "confidentiality", "integrity", "availability"], References = [new("systemNeed", "SystemNeed")] },
+        new SeedCommand<DropSystemNeed>("DropSystemNeed", "SystemNeed", Json.GetTypeInfo<DropSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemNeed"], Required = ["systemNeed"], References = [new("systemNeed", "SystemNeed")] },
+    ]);
+
     /// <summary>
     /// Runs the file if the store holds no event yet, never into data in use; also before the host starts, on a new database
     /// whose schema the store creates first (<see cref="TarolStore.IsEmpty"/>).
@@ -20,13 +326,8 @@ public static class AtlasSeed
     /// <param name="tenant">The tenant to fill, or none.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <returns><see langword="true"/> when the seed ran, <see langword="false"/> when the store held data.</returns>
-    public static async Task<bool> RunIfEmpty(IServiceProvider services, string path, Option<Id<Tarol.Kernel.ITenant>> tenant, CancellationToken cancellationToken)
-    {
-        if (!await TarolStore.IsEmpty(services, cancellationToken))
-            return false;
-        await Run(services, path, tenant, cancellationToken);
-        return true;
-    }
+    public static Task<bool> RunIfEmpty(IServiceProvider services, string path, Option<Id<Tarol.Kernel.ITenant>> tenant, CancellationToken cancellationToken)
+        => Runner.RunIfEmpty(services, path, tenant, cancellationToken);
 
     /// <summary>Runs the file in a scope of the host's services, at the host's time.</summary>
     /// <param name="services">The host's services.</param>
@@ -34,14 +335,8 @@ public static class AtlasSeed
     /// <param name="tenant">The tenant to fill, or none.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <returns>The number of steps run.</returns>
-    public static async Task<int> Run(IServiceProvider services, string path, Option<Id<Tarol.Kernel.ITenant>> tenant, CancellationToken cancellationToken)
-    {
-        using var scope = services.CreateScope();
-        var clock = scope.ServiceProvider.GetService<TimeProvider>() ?? TimeProvider.System;
-        await using var file = File.OpenRead(path);
-        var context = Tarol.Kernel.OperationContext.Start(Tarol.Kernel.Actor.System("Seed"), tenant, clock);
-        return await Run(scope.ServiceProvider.GetRequiredService<ChangePipeline>(), context, file, cancellationToken);
-    }
+    public static Task<int> Run(IServiceProvider services, string path, Option<Id<Tarol.Kernel.ITenant>> tenant, CancellationToken cancellationToken)
+        => Runner.Run(services, path, tenant, cancellationToken);
 
     /// <summary>Runs the file's steps in order, each through the pipeline in <paramref name="context"/>.</summary>
     /// <param name="pipeline">The change pipeline.</param>
@@ -50,1578 +345,6 @@ public static class AtlasSeed
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <returns>The number of steps run.</returns>
     /// <exception cref="InvalidOperationException">A step is malformed, names an unknown item or is refused.</exception>
-    public static async Task<int> Run(ChangePipeline pipeline, Tarol.Kernel.OperationContext context, Stream file, CancellationToken cancellationToken)
-    {
-        var root = await System.Text.Json.Nodes.JsonNode.ParseAsync(file, cancellationToken: cancellationToken);
-        var steps = root?["steps"] as System.Text.Json.Nodes.JsonArray ?? throw new InvalidOperationException("seed: the file has no steps");
-        var names = new Names();
-        for (var number = 1; number <= steps.Count; number++)
-        {
-            var (command, input, name) = Step(steps[number - 1], number);
-            string at;
-            Guid id;
-            switch (command)
-            {
-                case "DefineBusinessDomain":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DefineBusinessDomain>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessDomain", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "DefineSubdomain":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["parent", "name", "description"], ["parent", "name"], []);
-                    names.Refer(input, "parent", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<DefineSubdomain>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessDomain", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameBusinessDomain":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessDomain", "name"], ["businessDomain", "name"], []);
-                    names.Refer(input, "businessDomain", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<RenameBusinessDomain>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessDomain", id, null, name, at);
-                    break;
-                }
-                case "DescribeBusinessDomain":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessDomain", "description"], ["businessDomain"], []);
-                    names.Refer(input, "businessDomain", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<DescribeBusinessDomain>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessDomain", id, null, name, at);
-                    break;
-                }
-                case "RetireBusinessDomain":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessDomain"], ["businessDomain"], []);
-                    names.Refer(input, "businessDomain", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<RetireBusinessDomain>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessDomain", id, null, name, at);
-                    break;
-                }
-                case "EstablishBusinessArea":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["owner", "name", "domains", "description"], ["owner", "name"], ["domains"]);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "domains", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<EstablishBusinessArea>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameBusinessArea":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessArea", "name"], ["businessArea", "name"], []);
-                    names.Refer(input, "businessArea", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<RenameBusinessArea>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, null, name, at);
-                    break;
-                }
-                case "ChangeBusinessArea":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessArea", "description"], ["businessArea"], []);
-                    names.Refer(input, "businessArea", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<ChangeBusinessArea>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, null, name, at);
-                    break;
-                }
-                case "SetAreaDomains":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessArea", "domains"], ["businessArea"], ["domains"]);
-                    names.Refer(input, "businessArea", "BusinessArea", at);
-                    names.Refer(input, "domains", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<SetAreaDomains>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, null, name, at);
-                    break;
-                }
-                case "ChangeBusinessAreaOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessArea", "owner"], ["businessArea", "owner"], []);
-                    names.Refer(input, "businessArea", "BusinessArea", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeBusinessAreaOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, null, name, at);
-                    break;
-                }
-                case "RetireBusinessArea":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessArea"], ["businessArea"], []);
-                    names.Refer(input, "businessArea", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<RetireBusinessArea>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessArea", id, null, name, at);
-                    break;
-                }
-                case "DefineProcess":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["area", "owner", "name", "kind", "domains", "description", "inputs", "outputs", "boundary", "sites", "regimes"], ["area", "owner", "name", "kind"], ["domains", "sites", "regimes"]);
-                    names.Refer(input, "area", "BusinessArea", at);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "domains", "BusinessDomain", at);
-                    names.Refer(input, "sites", "Site", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    id = Done(await pipeline.Run(Read<DefineProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameProcess":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "name"], ["businessProcess", "name"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<RenameProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "DescribeProcess":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "description", "inputs", "outputs", "boundary"], ["businessProcess"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<DescribeProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "ClassifyProcess":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "kind"], ["businessProcess", "kind"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<ClassifyProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "SetProcessDomains":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "domains"], ["businessProcess"], ["domains"]);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    names.Refer(input, "domains", "BusinessDomain", at);
-                    id = Done(await pipeline.Run(Read<SetProcessDomains>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "SetProcessSites":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "sites"], ["businessProcess"], ["sites"]);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    names.Refer(input, "sites", "Site", at);
-                    id = Done(await pipeline.Run(Read<SetProcessSites>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "SetProcessRegimes":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "regimes"], ["businessProcess"], ["regimes"]);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    id = Done(await pipeline.Run(Read<SetProcessRegimes>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "MoveProcess":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "area"], ["businessProcess", "area"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    names.Refer(input, "area", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<MoveProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "ChangeProcessOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess", "owner"], ["businessProcess", "owner"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeProcessOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "RetireProcess":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["businessProcess"], ["businessProcess"], []);
-                    names.Refer(input, "businessProcess", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<RetireProcess>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("BusinessProcess", id, null, name, at);
-                    break;
-                }
-                case "DefineDataCategory":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DefineDataCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataCategory", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameDataCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataCategory", "name"], ["dataCategory", "name"], []);
-                    names.Refer(input, "dataCategory", "DataCategory", at);
-                    id = Done(await pipeline.Run(Read<RenameDataCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataCategory", id, null, name, at);
-                    break;
-                }
-                case "DescribeDataCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataCategory", "description"], ["dataCategory"], []);
-                    names.Refer(input, "dataCategory", "DataCategory", at);
-                    id = Done(await pipeline.Run(Read<DescribeDataCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataCategory", id, null, name, at);
-                    break;
-                }
-                case "RetireDataCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataCategory"], ["dataCategory"], []);
-                    names.Refer(input, "dataCategory", "DataCategory", at);
-                    id = Done(await pipeline.Run(Read<RetireDataCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataCategory", id, null, name, at);
-                    break;
-                }
-                case "AddDevice":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["system", "name", "kind", "vendor", "model", "space", "owner", "description"], ["system", "name", "kind", "owner"], []);
-                    names.Refer(input, "system", "TechnicalSystem", at);
-                    names.Refer(input, "space", "Space", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddDevice>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Device", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameDevice":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["device", "name"], ["device", "name"], []);
-                    names.Refer(input, "device", "Device", at);
-                    id = Done(await pipeline.Run(Read<RenameDevice>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Device", id, null, name, at);
-                    break;
-                }
-                case "ChangeDevice":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["device", "kind", "vendor", "model", "space", "description"], ["device", "kind"], []);
-                    names.Refer(input, "device", "Device", at);
-                    names.Refer(input, "space", "Space", at);
-                    id = Done(await pipeline.Run(Read<ChangeDevice>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Device", id, null, name, at);
-                    break;
-                }
-                case "ChangeDeviceOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["device", "owner"], ["device", "owner"], []);
-                    names.Refer(input, "device", "Device", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeDeviceOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Device", id, null, name, at);
-                    break;
-                }
-                case "RetireDevice":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["device"], ["device"], []);
-                    names.Refer(input, "device", "Device", at);
-                    id = Done(await pipeline.Run(Read<RetireDevice>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Device", id, null, name, at);
-                    break;
-                }
-                case "AddApplication":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["system", "name", "vendor", "release", "owner", "description"], ["system", "name", "owner"], []);
-                    names.Refer(input, "system", "TechnicalSystem", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddApplication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameApplication":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["application", "name"], ["application", "name"], []);
-                    names.Refer(input, "application", "Application", at);
-                    id = Done(await pipeline.Run(Read<RenameApplication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, null, name, at);
-                    break;
-                }
-                case "ChangeApplication":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["application", "vendor", "release", "description"], ["application"], []);
-                    names.Refer(input, "application", "Application", at);
-                    id = Done(await pipeline.Run(Read<ChangeApplication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, null, name, at);
-                    break;
-                }
-                case "AssignApplicationHosts":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["application", "hosts"], ["application"], ["hosts"]);
-                    names.Refer(input, "application", "Application", at);
-                    names.Refer(input, "hosts", "Host", at);
-                    id = Done(await pipeline.Run(Read<AssignApplicationHosts>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, null, name, at);
-                    break;
-                }
-                case "ChangeApplicationOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["application", "owner"], ["application", "owner"], []);
-                    names.Refer(input, "application", "Application", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeApplicationOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, null, name, at);
-                    break;
-                }
-                case "RetireApplication":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["application"], ["application"], []);
-                    names.Refer(input, "application", "Application", at);
-                    id = Done(await pipeline.Run(Read<RetireApplication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Application", id, null, name, at);
-                    break;
-                }
-                case "AddDataStore":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["system", "name", "kind", "technology", "owner", "description"], ["system", "name", "kind", "owner"], []);
-                    names.Refer(input, "system", "TechnicalSystem", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddDataStore>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameDataStore":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataStore", "name"], ["dataStore", "name"], []);
-                    names.Refer(input, "dataStore", "DataStore", at);
-                    id = Done(await pipeline.Run(Read<RenameDataStore>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, null, name, at);
-                    break;
-                }
-                case "ChangeDataStore":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataStore", "kind", "technology", "description"], ["dataStore", "kind"], []);
-                    names.Refer(input, "dataStore", "DataStore", at);
-                    id = Done(await pipeline.Run(Read<ChangeDataStore>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, null, name, at);
-                    break;
-                }
-                case "AssignDataStoreHosts":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataStore", "hosts"], ["dataStore"], ["hosts"]);
-                    names.Refer(input, "dataStore", "DataStore", at);
-                    names.Refer(input, "hosts", "Host", at);
-                    id = Done(await pipeline.Run(Read<AssignDataStoreHosts>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, null, name, at);
-                    break;
-                }
-                case "ChangeDataStoreOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataStore", "owner"], ["dataStore", "owner"], []);
-                    names.Refer(input, "dataStore", "DataStore", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeDataStoreOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, null, name, at);
-                    break;
-                }
-                case "RetireDataStore":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["dataStore"], ["dataStore"], []);
-                    names.Refer(input, "dataStore", "DataStore", at);
-                    id = Done(await pipeline.Run(Read<RetireDataStore>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("DataStore", id, null, name, at);
-                    break;
-                }
-                case "AddInterface":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "protocol", "ports", "purpose", "data", "owner"], ["name", "protocol", "purpose", "owner"], ["data"]);
-                    names.Refer(input, "fromDevice", "Device", at);
-                    names.Refer(input, "fromApplication", "Application", at);
-                    names.Refer(input, "fromDataStore", "DataStore", at);
-                    names.Refer(input, "toDevice", "Device", at);
-                    names.Refer(input, "toApplication", "Application", at);
-                    names.Refer(input, "toDataStore", "DataStore", at);
-                    names.Refer(input, "data", "DataCategory", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Interface", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameInterface":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interface", "name"], ["interface", "name"], []);
-                    names.Refer(input, "interface", "Interface", at);
-                    id = Done(await pipeline.Run(Read<RenameInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Interface", id, null, name, at);
-                    break;
-                }
-                case "ChangeInterface":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interface", "protocol", "ports", "purpose", "data"], ["interface", "protocol", "purpose"], ["data"]);
-                    names.Refer(input, "interface", "Interface", at);
-                    names.Refer(input, "data", "DataCategory", at);
-                    id = Done(await pipeline.Run(Read<ChangeInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Interface", id, null, name, at);
-                    break;
-                }
-                case "ChangeInterfaceOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interface", "owner"], ["interface", "owner"], []);
-                    names.Refer(input, "interface", "Interface", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeInterfaceOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Interface", id, null, name, at);
-                    break;
-                }
-                case "RetireInterface":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interface"], ["interface"], []);
-                    names.Refer(input, "interface", "Interface", at);
-                    id = Done(await pipeline.Run(Read<RetireInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Interface", id, null, name, at);
-                    break;
-                }
-                case "DefineOperatingSystem":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "family", "endOfSupport"], ["name", "family"], []);
-                    id = Done(await pipeline.Run(Read<DefineOperatingSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("OperatingSystem", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameOperatingSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["operatingSystem", "name"], ["operatingSystem", "name"], []);
-                    names.Refer(input, "operatingSystem", "OperatingSystem", at);
-                    id = Done(await pipeline.Run(Read<RenameOperatingSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("OperatingSystem", id, null, name, at);
-                    break;
-                }
-                case "ChangeOperatingSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["operatingSystem", "family", "endOfSupport"], ["operatingSystem", "family"], []);
-                    names.Refer(input, "operatingSystem", "OperatingSystem", at);
-                    id = Done(await pipeline.Run(Read<ChangeOperatingSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("OperatingSystem", id, null, name, at);
-                    break;
-                }
-                case "RetireOperatingSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["operatingSystem"], ["operatingSystem"], []);
-                    names.Refer(input, "operatingSystem", "OperatingSystem", at);
-                    id = Done(await pipeline.Run(Read<RetireOperatingSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("OperatingSystem", id, null, name, at);
-                    break;
-                }
-                case "AddHost":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "kind", "operatingSystem", "runsOn", "space", "provider", "region", "owner", "description"], ["name", "kind", "owner"], []);
-                    names.Refer(input, "operatingSystem", "OperatingSystem", at);
-                    names.Refer(input, "runsOn", "Host", at);
-                    names.Refer(input, "space", "Space", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddHost>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameHost":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["host", "name"], ["host", "name"], []);
-                    names.Refer(input, "host", "Host", at);
-                    id = Done(await pipeline.Run(Read<RenameHost>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, null, name, at);
-                    break;
-                }
-                case "ChangeHost":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["host", "operatingSystem", "description"], ["host"], []);
-                    names.Refer(input, "host", "Host", at);
-                    names.Refer(input, "operatingSystem", "OperatingSystem", at);
-                    id = Done(await pipeline.Run(Read<ChangeHost>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, null, name, at);
-                    break;
-                }
-                case "MoveHost":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["host", "runsOn", "space", "provider", "region"], ["host"], []);
-                    names.Refer(input, "host", "Host", at);
-                    names.Refer(input, "runsOn", "Host", at);
-                    names.Refer(input, "space", "Space", at);
-                    id = Done(await pipeline.Run(Read<MoveHost>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, null, name, at);
-                    break;
-                }
-                case "ChangeHostOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["host", "owner"], ["host", "owner"], []);
-                    names.Refer(input, "host", "Host", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeHostOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, null, name, at);
-                    break;
-                }
-                case "RetireHost":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["host"], ["host"], []);
-                    names.Refer(input, "host", "Host", at);
-                    id = Done(await pipeline.Run(Read<RetireHost>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Host", id, null, name, at);
-                    break;
-                }
-                case "DescribeOrganisation":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["name", "legalName", "registerEntry", "description", "website"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DescribeOrganisation>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Organisation", id, null, name, at);
-                    break;
-                }
-                case "AddInterestedParty":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["owner", "name", "kind", "description"], ["owner", "name", "kind"], []);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddInterestedParty>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("InterestedParty", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameInterestedParty":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interestedParty", "name"], ["interestedParty", "name"], []);
-                    names.Refer(input, "interestedParty", "InterestedParty", at);
-                    id = Done(await pipeline.Run(Read<RenameInterestedParty>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("InterestedParty", id, null, name, at);
-                    break;
-                }
-                case "ChangeInterestedParty":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interestedParty", "kind", "description"], ["interestedParty", "kind"], []);
-                    names.Refer(input, "interestedParty", "InterestedParty", at);
-                    id = Done(await pipeline.Run(Read<ChangeInterestedParty>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("InterestedParty", id, null, name, at);
-                    break;
-                }
-                case "ChangeInterestedPartyOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interestedParty", "owner"], ["interestedParty", "owner"], []);
-                    names.Refer(input, "interestedParty", "InterestedParty", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeInterestedPartyOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("InterestedParty", id, null, name, at);
-                    break;
-                }
-                case "RetireInterestedParty":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["interestedParty"], ["interestedParty"], []);
-                    names.Refer(input, "interestedParty", "InterestedParty", at);
-                    id = Done(await pipeline.Run(Read<RetireInterestedParty>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("InterestedParty", id, null, name, at);
-                    break;
-                }
-                case "RecordRequirement":
-                {
-                    at = At(number, command, name ?? Text(input, "title"));
-                    Inputs(input, at, ["party", "owner", "title", "description", "source", "reference", "addressed", "regime", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], ["party", "owner", "title", "source", "addressed"], ["areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"]);
-                    names.Refer(input, "party", "InterestedParty", at);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "regime", "Regime", at);
-                    names.Refer(input, "areas", "BusinessArea", at);
-                    names.Refer(input, "sites", "Site", at);
-                    names.Refer(input, "spaces", "Space", at);
-                    names.Refer(input, "spaceTypes", "SpaceType", at);
-                    names.Refer(input, "systems", "TechnicalSystem", at);
-                    names.Refer(input, "systemTypes", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<RecordRequirement>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Requirement", id, Text(input, "title"), name, at);
-                    break;
-                }
-                case "ChangeRequirement":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["requirement", "title", "description", "source", "reference", "addressed", "regime", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], ["requirement", "title", "source", "addressed"], ["areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"]);
-                    names.Refer(input, "requirement", "Requirement", at);
-                    names.Refer(input, "regime", "Regime", at);
-                    names.Refer(input, "areas", "BusinessArea", at);
-                    names.Refer(input, "sites", "Site", at);
-                    names.Refer(input, "spaces", "Space", at);
-                    names.Refer(input, "spaceTypes", "SpaceType", at);
-                    names.Refer(input, "systems", "TechnicalSystem", at);
-                    names.Refer(input, "systemTypes", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<ChangeRequirement>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Requirement", id, null, name, at);
-                    break;
-                }
-                case "ChangeRequirementOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["requirement", "owner"], ["requirement", "owner"], []);
-                    names.Refer(input, "requirement", "Requirement", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeRequirementOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Requirement", id, null, name, at);
-                    break;
-                }
-                case "WithdrawRequirement":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["requirement"], ["requirement"], []);
-                    names.Refer(input, "requirement", "Requirement", at);
-                    id = Done(await pipeline.Run(Read<WithdrawRequirement>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Requirement", id, null, name, at);
-                    break;
-                }
-                case "DraftPolicy":
-                {
-                    at = At(number, command, name ?? Text(input, "title"));
-                    Inputs(input, at, ["owner", "approver", "title", "description", "document", "reviewDays", "requirements", "areas", "sites"], ["owner", "approver", "title", "reviewDays"], ["requirements", "areas", "sites"]);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "approver", "ManagementRole", at);
-                    names.Refer(input, "requirements", "Requirement", at);
-                    names.Refer(input, "areas", "BusinessArea", at);
-                    names.Refer(input, "sites", "Site", at);
-                    id = Done(await pipeline.Run(Read<DraftPolicy>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, Text(input, "title"), name, at);
-                    break;
-                }
-                case "ChangePolicy":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["policy", "approver", "title", "description", "document", "reviewDays", "requirements", "areas", "sites"], ["policy", "approver", "title", "reviewDays"], ["requirements", "areas", "sites"]);
-                    names.Refer(input, "policy", "Policy", at);
-                    names.Refer(input, "approver", "ManagementRole", at);
-                    names.Refer(input, "requirements", "Requirement", at);
-                    names.Refer(input, "areas", "BusinessArea", at);
-                    names.Refer(input, "sites", "Site", at);
-                    id = Done(await pipeline.Run(Read<ChangePolicy>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, null, name, at);
-                    break;
-                }
-                case "ApprovePolicy":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["policy", "approvedVersion", "approvedOn"], ["policy", "approvedVersion", "approvedOn"], []);
-                    names.Refer(input, "policy", "Policy", at);
-                    id = Done(await pipeline.Run(Read<ApprovePolicy>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, null, name, at);
-                    break;
-                }
-                case "ReviewPolicy":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["policy", "approvedVersion", "approvedOn"], ["policy", "approvedVersion", "approvedOn"], []);
-                    names.Refer(input, "policy", "Policy", at);
-                    id = Done(await pipeline.Run(Read<ReviewPolicy>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, null, name, at);
-                    break;
-                }
-                case "ChangePolicyOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["policy", "owner"], ["policy", "owner"], []);
-                    names.Refer(input, "policy", "Policy", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangePolicyOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, null, name, at);
-                    break;
-                }
-                case "RetirePolicy":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["policy"], ["policy"], []);
-                    names.Refer(input, "policy", "Policy", at);
-                    id = Done(await pipeline.Run(Read<RetirePolicy>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Policy", id, null, name, at);
-                    break;
-                }
-                case "EstablishRole":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "responsibilities", "authorities", "requirements"], ["name", "responsibilities"], ["requirements"]);
-                    names.Refer(input, "requirements", "Requirement", at);
-                    id = Done(await pipeline.Run(Read<EstablishRole>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementRole", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "ChangeRole":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["managementRole", "name", "responsibilities", "authorities", "requirements"], ["managementRole", "name", "responsibilities"], ["requirements"]);
-                    names.Refer(input, "managementRole", "ManagementRole", at);
-                    names.Refer(input, "requirements", "Requirement", at);
-                    id = Done(await pipeline.Run(Read<ChangeRole>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementRole", id, null, name, at);
-                    break;
-                }
-                case "RetireRole":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["managementRole"], ["managementRole"], []);
-                    names.Refer(input, "managementRole", "ManagementRole", at);
-                    id = Done(await pipeline.Run(Read<RetireRole>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementRole", id, null, name, at);
-                    break;
-                }
-                case "AdoptRegime":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["owner", "name", "kind", "reference", "description"], ["owner", "name", "kind"], []);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AdoptRegime>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Regime", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameRegime":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["regime", "name"], ["regime", "name"], []);
-                    names.Refer(input, "regime", "Regime", at);
-                    id = Done(await pipeline.Run(Read<RenameRegime>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Regime", id, null, name, at);
-                    break;
-                }
-                case "ChangeRegime":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["regime", "kind", "reference", "description"], ["regime", "kind"], []);
-                    names.Refer(input, "regime", "Regime", at);
-                    id = Done(await pipeline.Run(Read<ChangeRegime>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Regime", id, null, name, at);
-                    break;
-                }
-                case "ChangeRegimeOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["regime", "owner"], ["regime", "owner"], []);
-                    names.Refer(input, "regime", "Regime", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeRegimeOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Regime", id, null, name, at);
-                    break;
-                }
-                case "RetireRegime":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["regime"], ["regime"], []);
-                    names.Refer(input, "regime", "Regime", at);
-                    id = Done(await pipeline.Run(Read<RetireRegime>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Regime", id, null, name, at);
-                    break;
-                }
-                case "RecordClause":
-                {
-                    at = At(number, command, name ?? Text(input, "title"));
-                    Inputs(input, at, ["regime", "code", "title", "group", "description"], ["regime", "code", "title"], []);
-                    names.Refer(input, "regime", "Regime", at);
-                    id = Done(await pipeline.Run(Read<RecordClause>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Clause", id, Text(input, "title"), name, at);
-                    break;
-                }
-                case "ChangeClause":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["clause", "code", "title", "group", "description"], ["clause", "code", "title"], []);
-                    names.Refer(input, "clause", "Clause", at);
-                    id = Done(await pipeline.Run(Read<ChangeClause>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Clause", id, null, name, at);
-                    break;
-                }
-                case "WithdrawClause":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["clause"], ["clause"], []);
-                    names.Refer(input, "clause", "Clause", at);
-                    id = Done(await pipeline.Run(Read<WithdrawClause>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Clause", id, null, name, at);
-                    break;
-                }
-                case "SetScope":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["owner", "name", "statement"], ["owner", "name"], []);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<SetScope>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "ChangeScope":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "name", "statement"], ["scope", "name"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    id = Done(await pipeline.Run(Read<ChangeScope>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "SetScopeBoundary":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "areas", "sites"], ["scope"], ["areas", "sites"]);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "areas", "BusinessArea", at);
-                    names.Refer(input, "sites", "Site", at);
-                    id = Done(await pipeline.Run(Read<SetScopeBoundary>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "ExcludeArea":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "area", "reason"], ["scope", "area", "reason"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "area", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<ExcludeArea>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "RemoveAreaExclusion":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "area"], ["scope", "area"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "area", "BusinessArea", at);
-                    id = Done(await pipeline.Run(Read<RemoveAreaExclusion>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "ExcludeSite":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "site", "reason"], ["scope", "site", "reason"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "site", "Site", at);
-                    id = Done(await pipeline.Run(Read<ExcludeSite>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "RemoveSiteExclusion":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "site"], ["scope", "site"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "site", "Site", at);
-                    id = Done(await pipeline.Run(Read<RemoveSiteExclusion>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "AddScopeInterface":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "kind", "counterpart", "description"], ["scope", "kind", "counterpart"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    id = Done(await pipeline.Run(Read<AddScopeInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "RemoveScopeInterface":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "counterpart"], ["scope", "counterpart"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    id = Done(await pipeline.Run(Read<RemoveScopeInterface>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "ChangeScopeOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope", "owner"], ["scope", "owner"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeScopeOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "WithdrawScope":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["scope"], ["scope"], []);
-                    names.Refer(input, "scope", "Scope", at);
-                    id = Done(await pipeline.Run(Read<WithdrawScope>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Scope", id, null, name, at);
-                    break;
-                }
-                case "OpenSite":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["owner", "name", "categories", "address", "description"], ["owner", "name"], ["categories"]);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "categories", "SiteCategory", at);
-                    id = Done(await pipeline.Run(Read<OpenSite>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameSite":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["site", "name"], ["site", "name"], []);
-                    names.Refer(input, "site", "Site", at);
-                    id = Done(await pipeline.Run(Read<RenameSite>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, null, name, at);
-                    break;
-                }
-                case "ChangeSite":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["site", "address", "description"], ["site"], []);
-                    names.Refer(input, "site", "Site", at);
-                    id = Done(await pipeline.Run(Read<ChangeSite>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, null, name, at);
-                    break;
-                }
-                case "SetSiteCategories":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["site", "categories"], ["site"], ["categories"]);
-                    names.Refer(input, "site", "Site", at);
-                    names.Refer(input, "categories", "SiteCategory", at);
-                    id = Done(await pipeline.Run(Read<SetSiteCategories>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, null, name, at);
-                    break;
-                }
-                case "ChangeSiteOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["site", "owner"], ["site", "owner"], []);
-                    names.Refer(input, "site", "Site", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeSiteOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, null, name, at);
-                    break;
-                }
-                case "CloseSite":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["site"], ["site"], []);
-                    names.Refer(input, "site", "Site", at);
-                    id = Done(await pipeline.Run(Read<CloseSite>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Site", id, null, name, at);
-                    break;
-                }
-                case "DefineSiteCategory":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DefineSiteCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SiteCategory", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameSiteCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["siteCategory", "name"], ["siteCategory", "name"], []);
-                    names.Refer(input, "siteCategory", "SiteCategory", at);
-                    id = Done(await pipeline.Run(Read<RenameSiteCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SiteCategory", id, null, name, at);
-                    break;
-                }
-                case "DescribeSiteCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["siteCategory", "description"], ["siteCategory"], []);
-                    names.Refer(input, "siteCategory", "SiteCategory", at);
-                    id = Done(await pipeline.Run(Read<DescribeSiteCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SiteCategory", id, null, name, at);
-                    break;
-                }
-                case "RetireSiteCategory":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["siteCategory"], ["siteCategory"], []);
-                    names.Refer(input, "siteCategory", "SiteCategory", at);
-                    id = Done(await pipeline.Run(Read<RetireSiteCategory>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SiteCategory", id, null, name, at);
-                    break;
-                }
-                case "DefineSpaceType":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DefineSpaceType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceType", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameSpaceType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["spaceType", "name"], ["spaceType", "name"], []);
-                    names.Refer(input, "spaceType", "SpaceType", at);
-                    id = Done(await pipeline.Run(Read<RenameSpaceType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceType", id, null, name, at);
-                    break;
-                }
-                case "DescribeSpaceType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["spaceType", "description"], ["spaceType"], []);
-                    names.Refer(input, "spaceType", "SpaceType", at);
-                    id = Done(await pipeline.Run(Read<DescribeSpaceType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceType", id, null, name, at);
-                    break;
-                }
-                case "RetireSpaceType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["spaceType"], ["spaceType"], []);
-                    names.Refer(input, "spaceType", "SpaceType", at);
-                    id = Done(await pipeline.Run(Read<RetireSpaceType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceType", id, null, name, at);
-                    break;
-                }
-                case "AddSpace":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["site", "type", "name", "owner", "description"], ["site", "type", "name", "owner"], []);
-                    names.Refer(input, "site", "Site", at);
-                    names.Refer(input, "type", "SpaceType", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddSpace>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "AddSubSpace":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["parent", "type", "name", "owner", "description"], ["parent", "type", "name", "owner"], []);
-                    names.Refer(input, "parent", "Space", at);
-                    names.Refer(input, "type", "SpaceType", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddSubSpace>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameSpace":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["space", "name"], ["space", "name"], []);
-                    names.Refer(input, "space", "Space", at);
-                    id = Done(await pipeline.Run(Read<RenameSpace>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, null, name, at);
-                    break;
-                }
-                case "ChangeSpace":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["space", "type", "description"], ["space", "type"], []);
-                    names.Refer(input, "space", "Space", at);
-                    names.Refer(input, "type", "SpaceType", at);
-                    id = Done(await pipeline.Run(Read<ChangeSpace>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, null, name, at);
-                    break;
-                }
-                case "ChangeSpaceOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["space", "owner"], ["space", "owner"], []);
-                    names.Refer(input, "space", "Space", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeSpaceOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, null, name, at);
-                    break;
-                }
-                case "RetireSpace":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["space"], ["space"], []);
-                    names.Refer(input, "space", "Space", at);
-                    id = Done(await pipeline.Run(Read<RetireSpace>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Space", id, null, name, at);
-                    break;
-                }
-                case "RecordNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["process", "space", "importance", "protection", "note"], ["process", "space", "importance", "protection"], []);
-                    names.Refer(input, "process", "BusinessProcess", at);
-                    names.Refer(input, "space", "Space", at);
-                    id = Done(await pipeline.Run(Read<RecordNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Need", id, null, name, at);
-                    break;
-                }
-                case "ChangeNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["need", "importance", "protection", "note"], ["need", "importance", "protection"], []);
-                    names.Refer(input, "need", "Need", at);
-                    id = Done(await pipeline.Run(Read<ChangeNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Need", id, null, name, at);
-                    break;
-                }
-                case "DropNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["need"], ["need"], []);
-                    names.Refer(input, "need", "Need", at);
-                    id = Done(await pipeline.Run(Read<DropNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Need", id, null, name, at);
-                    break;
-                }
-                case "RecordSpaceTypeNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["process", "spaceType", "importance", "protection", "note"], ["process", "spaceType", "importance", "protection"], []);
-                    names.Refer(input, "process", "BusinessProcess", at);
-                    names.Refer(input, "spaceType", "SpaceType", at);
-                    id = Done(await pipeline.Run(Read<RecordSpaceTypeNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceTypeNeed", id, null, name, at);
-                    break;
-                }
-                case "ChangeSpaceTypeNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["spaceTypeNeed", "importance", "protection", "note"], ["spaceTypeNeed", "importance", "protection"], []);
-                    names.Refer(input, "spaceTypeNeed", "SpaceTypeNeed", at);
-                    id = Done(await pipeline.Run(Read<ChangeSpaceTypeNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceTypeNeed", id, null, name, at);
-                    break;
-                }
-                case "DropSpaceTypeNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["spaceTypeNeed"], ["spaceTypeNeed"], []);
-                    names.Refer(input, "spaceTypeNeed", "SpaceTypeNeed", at);
-                    id = Done(await pipeline.Run(Read<DropSpaceTypeNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SpaceTypeNeed", id, null, name, at);
-                    break;
-                }
-                case "SetObjective":
-                {
-                    at = At(number, command, name ?? Text(input, "title"));
-                    Inputs(input, at, ["owner", "title", "description", "measure", "target", "plan", "dueOn", "regimes", "processes"], ["owner", "title", "dueOn"], ["regimes", "processes"]);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    names.Refer(input, "processes", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<SetObjective>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Objective", id, Text(input, "title"), name, at);
-                    break;
-                }
-                case "ChangeObjective":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["objective", "title", "description", "measure", "target", "plan", "dueOn", "regimes", "processes"], ["objective", "title", "dueOn"], ["regimes", "processes"]);
-                    names.Refer(input, "objective", "Objective", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    names.Refer(input, "processes", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<ChangeObjective>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Objective", id, null, name, at);
-                    break;
-                }
-                case "ChangeObjectiveOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["objective", "owner"], ["objective", "owner"], []);
-                    names.Refer(input, "objective", "Objective", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeObjectiveOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Objective", id, null, name, at);
-                    break;
-                }
-                case "AchieveObjective":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["objective", "outcome"], ["objective"], []);
-                    names.Refer(input, "objective", "Objective", at);
-                    id = Done(await pipeline.Run(Read<AchieveObjective>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Objective", id, null, name, at);
-                    break;
-                }
-                case "MissObjective":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["objective", "outcome"], ["objective"], []);
-                    names.Refer(input, "objective", "Objective", at);
-                    id = Done(await pipeline.Run(Read<MissObjective>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Objective", id, null, name, at);
-                    break;
-                }
-                case "PlanManagementReview":
-                {
-                    at = At(number, command, name ?? Text(input, "title"));
-                    Inputs(input, at, ["title", "plannedOn", "chair", "regimes"], ["title", "plannedOn", "chair"], ["regimes"]);
-                    names.Refer(input, "chair", "ManagementRole", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    id = Done(await pipeline.Run(Read<PlanManagementReview>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementReview", id, Text(input, "title"), name, at);
-                    break;
-                }
-                case "ReplanManagementReview":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["managementReview", "plannedOn", "chair", "regimes"], ["managementReview", "plannedOn", "chair"], ["regimes"]);
-                    names.Refer(input, "managementReview", "ManagementReview", at);
-                    names.Refer(input, "chair", "ManagementRole", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    id = Done(await pipeline.Run(Read<ReplanManagementReview>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementReview", id, null, name, at);
-                    break;
-                }
-                case "HoldManagementReview":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["managementReview", "heldOn", "attendees", "inputs", "decisions", "actions"], ["managementReview", "heldOn"], ["attendees"]);
-                    names.Refer(input, "managementReview", "ManagementReview", at);
-                    names.Refer(input, "attendees", "ManagementRole", at);
-                    id = Done(await pipeline.Run(Read<HoldManagementReview>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementReview", id, null, name, at);
-                    break;
-                }
-                case "CancelManagementReview":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["managementReview"], ["managementReview"], []);
-                    names.Refer(input, "managementReview", "ManagementReview", at);
-                    id = Done(await pipeline.Run(Read<CancelManagementReview>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("ManagementReview", id, null, name, at);
-                    break;
-                }
-                case "AddCommunication":
-                {
-                    at = At(number, command, name ?? Text(input, "subject"));
-                    Inputs(input, at, ["owner", "subject", "audience", "timing", "channel", "regimes", "processes"], ["owner", "subject", "audience", "timing", "channel"], ["regimes", "processes"]);
-                    names.Refer(input, "owner", "Team", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    names.Refer(input, "processes", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<AddCommunication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Communication", id, Text(input, "subject"), name, at);
-                    break;
-                }
-                case "ChangeCommunication":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["communication", "subject", "audience", "timing", "channel", "regimes", "processes"], ["communication", "subject", "audience", "timing", "channel"], ["regimes", "processes"]);
-                    names.Refer(input, "communication", "Communication", at);
-                    names.Refer(input, "regimes", "Regime", at);
-                    names.Refer(input, "processes", "BusinessProcess", at);
-                    id = Done(await pipeline.Run(Read<ChangeCommunication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Communication", id, null, name, at);
-                    break;
-                }
-                case "ChangeCommunicationOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["communication", "owner"], ["communication", "owner"], []);
-                    names.Refer(input, "communication", "Communication", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeCommunicationOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Communication", id, null, name, at);
-                    break;
-                }
-                case "RetireCommunication":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["communication"], ["communication"], []);
-                    names.Refer(input, "communication", "Communication", at);
-                    id = Done(await pipeline.Run(Read<RetireCommunication>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Communication", id, null, name, at);
-                    break;
-                }
-                case "FormTeam":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], ["name"], []);
-                    names.Refer(input, "lead", "ManagementRole", at);
-                    id = Done(await pipeline.Run(Read<FormTeam>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Team", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameTeam":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["team", "name"], ["team", "name"], []);
-                    names.Refer(input, "team", "Team", at);
-                    id = Done(await pipeline.Run(Read<RenameTeam>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Team", id, null, name, at);
-                    break;
-                }
-                case "ChangeTeam":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["team", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], ["team"], []);
-                    names.Refer(input, "team", "Team", at);
-                    names.Refer(input, "lead", "ManagementRole", at);
-                    id = Done(await pipeline.Run(Read<ChangeTeam>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Team", id, null, name, at);
-                    break;
-                }
-                case "DisbandTeam":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["team"], ["team"], []);
-                    names.Refer(input, "team", "Team", at);
-                    id = Done(await pipeline.Run(Read<DisbandTeam>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("Team", id, null, name, at);
-                    break;
-                }
-                case "DefineSystemType":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "description"], ["name"], []);
-                    id = Done(await pipeline.Run(Read<DefineSystemType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemType", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameSystemType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["systemType", "name"], ["systemType", "name"], []);
-                    names.Refer(input, "systemType", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<RenameSystemType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemType", id, null, name, at);
-                    break;
-                }
-                case "DescribeSystemType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["systemType", "description"], ["systemType"], []);
-                    names.Refer(input, "systemType", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<DescribeSystemType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemType", id, null, name, at);
-                    break;
-                }
-                case "RetireSystemType":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["systemType"], ["systemType"], []);
-                    names.Refer(input, "systemType", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<RetireSystemType>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemType", id, null, name, at);
-                    break;
-                }
-                case "AddTechnicalSystem":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["name", "type", "vendor", "owner", "description"], ["name", "type", "owner"], []);
-                    names.Refer(input, "type", "SystemType", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddTechnicalSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "AddSubsystem":
-                {
-                    at = At(number, command, name ?? Text(input, "name"));
-                    Inputs(input, at, ["parent", "name", "type", "vendor", "owner", "description"], ["parent", "name", "type", "owner"], []);
-                    names.Refer(input, "parent", "TechnicalSystem", at);
-                    names.Refer(input, "type", "SystemType", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<AddSubsystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, Text(input, "name"), name, at);
-                    break;
-                }
-                case "RenameTechnicalSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["technicalSystem", "name"], ["technicalSystem", "name"], []);
-                    names.Refer(input, "technicalSystem", "TechnicalSystem", at);
-                    id = Done(await pipeline.Run(Read<RenameTechnicalSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, null, name, at);
-                    break;
-                }
-                case "ChangeTechnicalSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["technicalSystem", "type", "vendor", "description"], ["technicalSystem", "type"], []);
-                    names.Refer(input, "technicalSystem", "TechnicalSystem", at);
-                    names.Refer(input, "type", "SystemType", at);
-                    id = Done(await pipeline.Run(Read<ChangeTechnicalSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, null, name, at);
-                    break;
-                }
-                case "ChangeTechnicalSystemOwner":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["technicalSystem", "owner"], ["technicalSystem", "owner"], []);
-                    names.Refer(input, "technicalSystem", "TechnicalSystem", at);
-                    names.Refer(input, "owner", "Team", at);
-                    id = Done(await pipeline.Run(Read<ChangeTechnicalSystemOwner>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, null, name, at);
-                    break;
-                }
-                case "RetireTechnicalSystem":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["technicalSystem"], ["technicalSystem"], []);
-                    names.Refer(input, "technicalSystem", "TechnicalSystem", at);
-                    id = Done(await pipeline.Run(Read<RetireTechnicalSystem>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("TechnicalSystem", id, null, name, at);
-                    break;
-                }
-                case "RecordSystemNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability", "note"], ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability"], []);
-                    names.Refer(input, "process", "BusinessProcess", at);
-                    names.Refer(input, "technicalSystem", "TechnicalSystem", at);
-                    id = Done(await pipeline.Run(Read<RecordSystemNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemNeed", id, null, name, at);
-                    break;
-                }
-                case "ChangeSystemNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], ["systemNeed", "importance", "confidentiality", "integrity", "availability"], []);
-                    names.Refer(input, "systemNeed", "SystemNeed", at);
-                    id = Done(await pipeline.Run(Read<ChangeSystemNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemNeed", id, null, name, at);
-                    break;
-                }
-                case "DropSystemNeed":
-                {
-                    at = At(number, command, name);
-                    Inputs(input, at, ["systemNeed"], ["systemNeed"], []);
-                    names.Refer(input, "systemNeed", "SystemNeed", at);
-                    id = Done(await pipeline.Run(Read<DropSystemNeed>(input, at), context, cancellationToken: cancellationToken), at);
-                    names.Add("SystemNeed", id, null, name, at);
-                    break;
-                }
-                default:
-                    throw new InvalidOperationException($"{At(number, command, name)}: {command} is no command of Atlas");
-            }
-        }
-        return steps.Count;
-    }
-
-    // a step: { "<Command>": { …input… }, "as": "<name>" }, with an optional "$comment"
-    private static (string Command, System.Text.Json.Nodes.JsonObject Input, string? Name) Step(System.Text.Json.Nodes.JsonNode? node, int number)
-    {
-        if (node is not System.Text.Json.Nodes.JsonObject step)
-            throw new InvalidOperationException($"seed step {number}: a step is an object");
-        var name = step["as"] is { } named ? Text(named) ?? throw new InvalidOperationException($"seed step {number}: \"as\" is a name") : null;
-        var commands = step.Where(p => p.Key is not ("as" or "$comment")).ToList();
-        if (commands is not [var (command, value)])
-            throw new InvalidOperationException($"seed step {number}: a step names one command, not {commands.Count}");
-        return value is System.Text.Json.Nodes.JsonObject input ? (command, input, name)
-            : throw new InvalidOperationException($"{At(number, command, name)}: the command's input is an object");
-    }
-
-    private static string At(int number, string command, string? name) => name is null ? $"seed step {number} ({command})" : $"seed step {number} ({command} {name})";
-
-    // the input's members: none unknown, the required ones given, an absent list empty
-    private static void Inputs(System.Text.Json.Nodes.JsonObject input, string at, string[] members, string[] required, string[] lists)
-    {
-        foreach (var (key, _) in input)
-            if (!members.Contains(key))
-                throw new InvalidOperationException($"{at}: no input {key}");
-        foreach (var key in required)
-            if (input[key] is null)
-                throw new InvalidOperationException($"{at}: {key} is missing");
-        foreach (var key in lists)
-            input[key] ??= new System.Text.Json.Nodes.JsonArray();
-    }
-
-    // the command from its input, as the API reads it; its values' rules are checked by the pipeline
-    private static T Read<T>(System.Text.Json.Nodes.JsonObject input, string at)
-    {
-        try
-        {
-            return System.Text.Json.JsonSerializer.Deserialize(input, (System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>)Json.GetTypeInfo(typeof(T)))
-                ?? throw new InvalidOperationException($"{at}: no input");
-        }
-        catch (System.Text.Json.JsonException e)
-        {
-            throw new InvalidOperationException($"{at}: {e.Message}", e);
-        }
-    }
-
-    private static Guid Done(Result<ChangeOutcome> result, string at)
-        => result.TryGetValue(out ChangeOutcome outcome) ? outcome.StreamId : throw new InvalidOperationException($"{at}: {result}");
-
-    private static string? Text(System.Text.Json.Nodes.JsonObject input, string key) => input[key] is { } value ? Text(value) : null;
-
-    private static string? Text(System.Text.Json.Nodes.JsonNode value)
-        => value is System.Text.Json.Nodes.JsonValue v && v.TryGetValue(out string? text) && text.Length > 0 ? text : null;
-
-    // the items the steps created, by aggregate and name (a title, or a step's "as"); a name two items share names neither
-    private sealed class Names
-    {
-        private readonly Dictionary<(string Aggregate, string Name), Guid?> _ids = [];
-        private readonly HashSet<(string Aggregate, string Name)> _given = [];
-
-        public void Add(string aggregate, Guid id, string? title, string? name, string at)
-        {
-            if (name is not null)
-            {
-                if (!_given.Add((aggregate, name)))
-                    throw new InvalidOperationException($"{at}: an earlier step named a {aggregate} {name}");
-                _ids[(aggregate, name)] = id;
-            }
-            // a name given with "as" wins over another item's title
-            if (title is null || title == name || _given.Contains((aggregate, title)))
-                return;
-            _ids[(aggregate, title)] = _ids.TryGetValue((aggregate, title), out var other) && other != id ? null : id;
-        }
-
-        // a reference by name, as the id the API takes; a list of them; none (absent or null)
-        public void Refer(System.Text.Json.Nodes.JsonObject input, string key, string aggregate, string at)
-        {
-            switch (input[key])
-            {
-                case null:
-                    return;
-                case System.Text.Json.Nodes.JsonArray items:
-                    for (var i = 0; i < items.Count; i++)
-                        items[i] = Id(items[i], aggregate, at);
-                    return;
-                default:
-                    input[key] = Id(input[key], aggregate, at);
-                    return;
-            }
-        }
-
-        private System.Text.Json.Nodes.JsonNode Id(System.Text.Json.Nodes.JsonNode? node, string aggregate, string at)
-        {
-            var name = node is null ? null : Text(node);
-            if (name is null)
-                throw new InvalidOperationException($"{at}: a {aggregate} is named by a text");
-            if (!_ids.TryGetValue((aggregate, name), out var id))
-                throw new InvalidOperationException($"{at}: unknown {aggregate} {name}");
-            return id is { } found ? System.Text.Json.Nodes.JsonValue.Create(found.ToString())
-                : throw new InvalidOperationException($"{at}: two items are named {aggregate} {name}; name one with \"as\"");
-        }
-    }
+    public static Task<int> Run(ChangePipeline pipeline, Tarol.Kernel.OperationContext context, Stream file, CancellationToken cancellationToken)
+        => Runner.Run(pipeline, context, file, cancellationToken);
 }
