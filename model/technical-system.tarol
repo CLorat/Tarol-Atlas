@@ -204,9 +204,9 @@ list TechnicalSystems of TechnicalSystem version 3 {
   // page, since a rollup follows one reference, not a hierarchy (Tarol-Language 45).
   columns name sort default, parent, type, type.name, vendor, owner, owner.name, state,
     count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von",
-    max SystemNeeds.confidentiality by technicalSystem where state == Active as confidentiality en "Confidentiality needed" de "Benötigte Vertraulichkeit",
-    max SystemNeeds.integrity by technicalSystem where state == Active as integrity en "Integrity needed" de "Benötigte Integrität",
-    max SystemNeeds.availability by technicalSystem where state == Active as availability en "Availability needed" de "Benötigte Verfügbarkeit"
+    max SystemNeeds.confidentiality by technicalSystem where state == Active as confidentiality en "Confidentiality" de "Vertraulichkeit",
+    max SystemNeeds.integrity by technicalSystem where state == Active as integrity en "Integrity" de "Integrität",
+    max SystemNeeds.availability by technicalSystem where state == Active as availability en "Availability" de "Verfügbarkeit"
   filter parent, type, owner, state, confidentiality, integrity, availability
   picker
 }

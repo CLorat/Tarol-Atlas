@@ -31,7 +31,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7⁷ | **Parts of technical systems**: a technical system consists of parts, to any depth; a whole earns what its parts' needs require, a part nothing needs is covered by its whole (D-26) | done (#105) |
 | 7⁸ | **Components and interfaces**: devices (OT: sensors, printers, scales, …), applications and data stores sit in a technical system or one of its parts; interfaces connect two of them and say protocol, ports, purpose and the categories of data they carry (D-27) | done (#106) |
 | 7⁹ | **Hosts**: physical servers in a space, virtual machines and container platforms on another host, cloud instances at a provider; applications and data stores run on one or more hosts; operating systems are data, and a host is due as its operating system's support ends; a host earns the protection of what runs on it (D-28) | done (#107) |
-| 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | in review |
+| 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | done (#108) |
+| 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -299,6 +300,16 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * `pnpm verify`: 30 unit tests; with the list's level ignored on purpose, for spaces and for systems, the protection tests
   fail; restored, they pass. `pnpm e2e`: 56 tests; the Protection needs page shows what it showed before.
 * Screenshots: `spaces.png` and `technical-systems.png` show the new columns and filters.
+
+### Step 7¹¹, the technical systems list fits at 1440 px (D-30) [verified]
+
+* At 1440 px the list's table was 1277 px wide in a 1180 px frame: Tarol-Svelte's table scrolls sideways, so *Availability
+  needed* was cut off at the right. Headed *Confidentiality*, *Integrity* and *Availability*, the table is 1180 px wide.
+  Tarol-Svelte has no way to hide a less important column or let a header break (upstream suggestion 50).
+* `pnpm e2e`: 57 tests. The new one, "the technical systems list shows every column at 1440 px without scrolling
+  sideways", fails with the old labels put back in the generated messages (1277 > 1180) and passes restored. German labels
+  shortened alike **[unverified]** (the e2e tests run in English).
+* Screenshot: `technical-systems.png`.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
