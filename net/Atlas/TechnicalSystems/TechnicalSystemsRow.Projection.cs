@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.</summary>
-[Projection("technical-systems", Version = 3)]
+[Projection("technical-systems", Version = 4)]
 public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, string? Vendor, Guid Owner, TechnicalSystemState State)
 {
     public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, null, default, TechnicalSystemState.InUse);
@@ -15,6 +15,15 @@ public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Gu
     /// <summary>Whether the row counts in SystemTypes.systems (a rollup over TechnicalSystems): state == InUse.</summary>
     public bool SystemTypesSystemsWhere => State == TechnicalSystemState.InUse;
 
+    /// <summary>Whether the row is entered below another in TechnicalSystems.confidentiality (a max or min within the hierarchy): state == InUse.</summary>
+    public bool TechnicalSystemsConfidentialityWithin => State == TechnicalSystemState.InUse;
+
+    /// <summary>Whether the row is entered below another in TechnicalSystems.integrity (a max or min within the hierarchy): state == InUse.</summary>
+    public bool TechnicalSystemsIntegrityWithin => State == TechnicalSystemState.InUse;
+
+    /// <summary>Whether the row is entered below another in TechnicalSystems.availability (a max or min within the hierarchy): state == InUse.</summary>
+    public bool TechnicalSystemsAvailabilityWithin => State == TechnicalSystemState.InUse;
+
     [From<SystemTypesRow>(nameof(Type), nameof(SystemTypesRow.Name))]
     public string TypeName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
@@ -22,11 +31,11 @@ public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Gu
 
     [Count<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), Where = nameof(SystemNeedsRow.TechnicalSystemsNeedsWhere))]
     public int Needs { get; init; }
-    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Confidentiality), Where = nameof(SystemNeedsRow.TechnicalSystemsConfidentialityWhere))]
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Confidentiality), Where = nameof(SystemNeedsRow.TechnicalSystemsConfidentialityWhere), Within = nameof(Parent), WithinWhere = nameof(TechnicalSystemsConfidentialityWithin))]
     public ProtectionNeed? Confidentiality { get; init; }
-    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Integrity), Where = nameof(SystemNeedsRow.TechnicalSystemsIntegrityWhere))]
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Integrity), Where = nameof(SystemNeedsRow.TechnicalSystemsIntegrityWhere), Within = nameof(Parent), WithinWhere = nameof(TechnicalSystemsIntegrityWithin))]
     public ProtectionNeed? Integrity { get; init; }
-    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Availability), Where = nameof(SystemNeedsRow.TechnicalSystemsAvailabilityWhere))]
+    [Max<SystemNeedsRow>(nameof(SystemNeedsRow.TechnicalSystem), nameof(SystemNeedsRow.Availability), Where = nameof(SystemNeedsRow.TechnicalSystemsAvailabilityWhere), Within = nameof(Parent), WithinWhere = nameof(TechnicalSystemsAvailabilityWithin))]
     public ProtectionNeed? Availability { get; init; }
 }
 

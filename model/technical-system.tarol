@@ -198,15 +198,15 @@ view TechnicalSystemDetails of TechnicalSystem {
 }
 
 /// Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.
-list TechnicalSystems of TechnicalSystem version 3 {
+list TechnicalSystems of TechnicalSystem version 4 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). Confidentiality, integrity and availability
-  // are the highest its own active needs require (D-29); what a whole earns from its parts is added on the protection needs
-  // page, since a rollup follows one reference, not a hierarchy (Tarol-Language 45).
+  // are the highest the active needs on it and on its parts in use require, to any depth (D-29, D-34: within parent,
+  // Tarol-Language D-63); a part of a retired part is not reached.
   columns name sort default, parent, type, type.name, vendor, owner, owner.name, state,
     count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von",
-    max SystemNeeds.confidentiality by technicalSystem where state == Active as confidentiality en "Confidentiality" de "Vertraulichkeit",
-    max SystemNeeds.integrity by technicalSystem where state == Active as integrity en "Integrity" de "Integrität",
-    max SystemNeeds.availability by technicalSystem where state == Active as availability en "Availability" de "Verfügbarkeit"
+    max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse as confidentiality en "Confidentiality" de "Vertraulichkeit",
+    max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse as integrity en "Integrity" de "Integrität",
+    max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse as availability en "Availability" de "Verfügbarkeit"
   filter parent, type, owner, state, confidentiality, integrity, availability
   picker
 }

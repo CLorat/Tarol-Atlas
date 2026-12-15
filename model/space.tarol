@@ -261,13 +261,14 @@ view SpaceDetails of Space {
 }
 
 /// Every space with its site, the space it is part of, its type, owner and the number of processes that need it.
-list Spaces of Space version 3 {
-  // parent.name is refused for a list of its own aggregate (Tarol-Language 35). The protection level is the highest its own
-  // active needs require (D-29); what it earns through its type at the process's sites and the spaces inside it is added on
-  // the protection needs page, since a rollup follows one reference, not a hierarchy (Tarol-Language 45).
+list Spaces of Space version 4 {
+  // parent.name is refused for a list of its own aggregate (Tarol-Language 35). The protection level is the highest the
+  // active needs on it and on the active spaces inside it require, to any depth (D-29, D-34: within parent, Tarol-Language
+  // D-63); what it earns through its type at the process's sites is added on the protection needs page, since a rollup
+  // can't follow a second reference (upstream suggestion 55).
   columns name sort default, site, site.name, parent, type, type.name, owner, owner.name, state,
     count Needs by space where state == Active as needs en "Needed by" de "Benötigt von",
-    max Needs.protection by space where state == Active as protection en "Protection level needed" de "Benötigtes Schutzniveau"
+    max Needs.protection by space where state == Active within parent where state == Active as protection en "Protection level needed" de "Benötigtes Schutzniveau"
   filter site, parent, type, owner, state, protection
   picker
 }

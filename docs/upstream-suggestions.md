@@ -211,7 +211,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** label a copy by the copied field's label, or allow `as x en "…" de "…"` on a copy.
 * **Meanwhile:** the hosts list leaves out the end of support; it is on the operating system's page and in the Due texts.
 
-### 45. A rollup through a hierarchy or a second reference
+### 45. A rollup through a hierarchy or a second reference (the hierarchy done, Tarol 0.1.0-preview.27)
 
 * **Met in:** D-29 (the max rollups of 36).
 * **What happens:** a `max` follows one reference of the counted list (`by space`). What an item earns beyond its own needs
@@ -227,6 +227,11 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `ui/src/lib/protection.ts` takes each item's own maximum from the list and adds only those paths; its
   tests fail once on purpose when the list's value is ignored. The lists show "needed" (own needs), the Protection needs
   page what an item earns.
+* **Done (D-34), the hierarchy:** Tarol-Language D-63 and Tarol-Net §27 (`within parent`, `Within`/`WithinWhere`) in
+  0.1.0-preview.27. The Spaces list (version 4) keeps the highest level over the active spaces inside a space, the
+  TechnicalSystems list (version 4) the highest C/I/A over a system's parts in use, to any depth; four model tests (`then
+  list … row`) fail without `Within` or without `WithinWhere` in the generated rows **[verified]**. The second reference (a
+  space's type needs at the process's sites) and the hosts are open as 55.
 
 ### 51. `tarol check` passes a finding code too long for its projection
 
@@ -273,6 +278,20 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   whose schema doesn't exist yet (or `RunIfEmpty` preparing the store first).
 * **Meanwhile:** `AtlasStorage.SeedIfEmpty` asks `AtlasStorage.IsEmpty` (which creates the schema) and calls the generated
   `AtlasSeed.Run`, as Tarol-Language's docs say; the generated `RunIfEmpty` is unused.
+
+### 55. A rollup through a second reference
+
+* **Met in:** D-34 (45's hierarchy half done).
+* **What happens:** a `max` follows one reference of the counted list, and `within` the list's own `parent`. Two paths of
+  D-23 and D-28 are neither **[verified by reading]** (Tarol-Language D-63 "not chosen"):
+  * a space earns the needs of its type by an active process whose sites include the space's site: `SpaceTypeNeeds` names
+    the type, not the space, and the process's sites are a list on another aggregate;
+  * a host earns what the technical systems of the applications and data stores on it earn (they name their hosts in a
+    list), a part's whole when nothing needs the part, and the hosts that run on it (`Host.runsOn`, recursively).
+* **Suggestion:** a rollup over a rollup (`max TechnicalSystems.confidentiality …` through the components' hosts) or a `by`
+  through a copied reference and a list column (`by spaceType at site in process.sites`).
+* **Meanwhile:** `ui/src/lib/protection.ts` adds these two paths to the lists' values; its tests fail once on purpose when
+  a space's type needs inside it are not followed, or the parts are maximised again on top of the list.
 
 ## Tarol-Svelte
 

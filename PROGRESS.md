@@ -37,6 +37,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | in review |
 | 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | in review |
 | 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | in review |
+| 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -375,6 +376,22 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * `pnpm api:generate` unchanged; `pnpm e2e`: 58 tests and 39 screenshots pass on the host seeded by the generated loader;
   no screenshot changes beyond the tie order of step 8 **[verified]**. The container image job (it greps the log for "The
   store holds data; the seed … is not loaded") runs in CI **[unverified]**.
+
+### Step 8³, rollups within a hierarchy (D-34)
+
+* The model: Spaces and TechnicalSystems lists version 4, their `max` columns `within parent where state == Active` (or
+  `InUse`). `npx tarol check .` clean **[verified]**.
+* `dotnet test`: 138 passed **[verified]**; 4 new model tests of lists (D-61): a space needs what the spaces inside it need
+  (two levels deep, and the filter `protection >= HighSecurity` finds 3), a retired space inside passes nothing on, a whole
+  needs what its parts need, a retired part passes nothing on. Without `Within` in the generated rows on purpose, 6 tests
+  fail (3 model tests and the 3 `ProtectionRollupTests`); without `WithinWhere`, the 2 retired-item tests fail; restored,
+  they pass **[verified]**. `ProtectionRollupTests` now expect Hall B and the office building at *high security*, Hall A
+  *internal*, the telematics' integrity *very high* through its on-board units; Cold store 1 still none (its type, 55).
+* `pnpm verify`: 34 unit tests; with the type needs of the spaces inside not followed, and with the parts maximised again
+  on top of the list, on purpose, one test each fails; restored, they pass **[verified]**. The typed client gains the rows'
+  `…Within` booleans.
+* `pnpm e2e`: 58 tests and 39 screenshots pass **[verified]**. `spaces.png` and `technical-systems.png` show the parents'
+  levels; `protection-needs.png` differs only in the order of process names (tie order), so it is not kept **[verified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

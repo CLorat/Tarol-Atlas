@@ -154,6 +154,7 @@ describe('scope statement', () => {
             sitesSpacesWhere: true,
             spaceTypesSpacesWhere: true,
             retireSpaceNoActiveSubSpacesWhere: true,
+            spacesProtectionWithin: state === 'Active',
         });
         const system = (
             name: string,
@@ -168,6 +169,9 @@ describe('scope statement', () => {
             owner: 'o',
             state,
             systemTypesSystemsWhere: true,
+            technicalSystemsConfidentialityWithin: state === 'InUse',
+            technicalSystemsIntegrityWithin: state === 'InUse',
+            technicalSystemsAvailabilityWithin: state === 'InUse',
         });
         const need = (of: string, by: string, state: SystemNeedsRow['state'] = 'Active'): SystemNeedsRow => ({
             id: `${by}/${of}`,

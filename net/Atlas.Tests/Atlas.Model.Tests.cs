@@ -2364,4 +2364,219 @@ public sealed class AtlasModelTests
         var found3 = (await rows3.Findings(InterfaceToRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.Contains(found3.Items, f => f.Code == "interface-to-retired-app");
     }
+
+    [Fact]
+    public async Task ASpaceNeedsWhatTheSpacesInsideItNeed()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
+        var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var hall = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var b = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSubSpace: {outcome6.Result}");
+        var store = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddSubSpace(store, warehousing, hall, new SpaceName("High-value cage"), Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddSubSpace: {outcome7.Result}");
+        var cage = (Id<Space>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given EstablishBusinessArea: {outcome8.Result}");
+        var area = (Id<BusinessArea>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given DefineProcess: {outcome9.Result}");
+        var storage = (Id<BusinessProcess>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new RecordNeed(storage, cage, NeedImportance.Needed, ProtectionLevel.HighSecurity, Option.None), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given RecordNeed: {outcome10.Result}");
+        var need = (Id<Need>)outcome10.Result.GetValueOrThrow().StreamId;
+        var outcome11 = await test.When(new RecordNeed(storage, b, NeedImportance.Needed, ProtectionLevel.Internal, Option.None), Actor.User("ada"));
+        var need2 = (Id<Need>)outcome11.Result.GetValueOrThrow().StreamId;
+        var spacesRows = ProjectionTest<SpacesRow>.Over(test.Store);
+        await spacesRows.CatchUp();
+        var row1 = spacesRows.Row(b.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionLevel.HighSecurity, row1.Protection);
+        await spacesRows.CatchUp();
+        var row2 = spacesRows.Row(store.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionLevel.HighSecurity, row2.Protection);
+        await spacesRows.CatchUp();
+        var row3 = spacesRows.Row(cage.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Equal(ProtectionLevel.HighSecurity, row3.Protection);
+        await spacesRows.CatchUp();
+        var page4 = (await spacesRows.Search(new ListQuery(tenant.Value) { Ranges = [new RangeFilter(nameof(SpacesRow.Protection), RangeBound.AtLeast, ProtectionLevel.HighSecurity)], Count = true })).GetValueOrThrow();
+        Assert.Equal(3L, page4.Total);
+    }
+
+    [Fact]
+    public async Task ARetiredSpaceInsidePassesNothingOn()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<SpacesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
+        var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var hall = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var b = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Old cage"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSubSpace: {outcome6.Result}");
+        var cage = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given EstablishBusinessArea: {outcome7.Result}");
+        var area = (Id<BusinessArea>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DefineProcess: {outcome8.Result}");
+        var storage = (Id<BusinessProcess>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new RecordNeed(storage, cage, NeedImportance.Needed, ProtectionLevel.HighSecurity, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RecordNeed: {outcome9.Result}");
+        var need = (Id<Need>)outcome9.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome10 = await test.When(new RetireSpace(cage), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given RetireSpace: {outcome10.Result}");
+        var outcome11 = await test.When(new RecordNeed(storage, b, NeedImportance.Needed, ProtectionLevel.Internal, Option.None), Actor.User("ada"));
+        var need2 = (Id<Need>)outcome11.Result.GetValueOrThrow().StreamId;
+        var spacesRows = ProjectionTest<SpacesRow>.Over(test.Store);
+        await spacesRows.CatchUp();
+        var row1 = spacesRows.Row(b.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionLevel.Internal, row1.Protection);
+        await spacesRows.CatchUp();
+        var row2 = spacesRows.Row(cage.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionLevel.HighSecurity, row2.Protection);
+    }
+
+    [Fact]
+    public async Task AWholeNeedsWhatItsPartsNeed()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSubsystem: {outcome5.Result}");
+        var set1 = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubsystem(set1, facility, new SystemName("Temperature controller"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSubsystem: {outcome6.Result}");
+        var controller = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given EstablishBusinessArea: {outcome7.Result}");
+        var area = (Id<BusinessArea>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new DefineProcess(area, facility, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DefineProcess: {outcome8.Result}");
+        var storage = (Id<BusinessProcess>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new RecordSystemNeed(storage, controller, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RecordSystemNeed: {outcome9.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new RecordSystemNeed(storage, plant, NeedImportance.Needed, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.High, Option.None), Actor.User("ada"));
+        var systemNeed2 = (Id<SystemNeed>)outcome10.Result.GetValueOrThrow().StreamId;
+        var technicalSystemsRows = ProjectionTest<TechnicalSystemsRow>.Over(test.Store);
+        await technicalSystemsRows.CatchUp();
+        var row1 = technicalSystemsRows.Row(plant.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.High, row1.Confidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row1.Integrity);
+        Assert.Equal(ProtectionNeed.High, row1.Availability);
+        await technicalSystemsRows.CatchUp();
+        var row2 = technicalSystemsRows.Row(set1.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionNeed.High, row2.Confidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, row2.Availability);
+        await technicalSystemsRows.CatchUp();
+        var page3 = (await technicalSystemsRows.Search(new ListQuery(tenant.Value) { Ranges = [new RangeFilter(nameof(TechnicalSystemsRow.Integrity), RangeBound.AtLeast, ProtectionNeed.VeryHigh)], Count = true })).GetValueOrThrow();
+        Assert.Equal(3L, page3.Total);
+    }
+
+    [Fact]
+    public async Task ARetiredPartPassesNothingOn()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        var asked = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Old compressor set"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSubsystem: {outcome5.Result}");
+        var old = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubsystem(old, facility, new SystemName("Temperature controller"), cooling, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSubsystem: {outcome6.Result}");
+        var controller = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given EstablishBusinessArea: {outcome7.Result}");
+        var area = (Id<BusinessArea>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new DefineProcess(area, facility, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DefineProcess: {outcome8.Result}");
+        var storage = (Id<BusinessProcess>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new RecordSystemNeed(storage, controller, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.VeryHigh, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given RecordSystemNeed: {outcome9.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome9.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome10 = await test.When(new RetireTechnicalSystem(old), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome10.Result}");
+        var outcome11 = await test.When(new RecordSystemNeed(storage, plant, NeedImportance.Needed, ProtectionNeed.Normal, ProtectionNeed.Normal, ProtectionNeed.Normal, Option.None), Actor.User("ada"));
+        var systemNeed2 = (Id<SystemNeed>)outcome11.Result.GetValueOrThrow().StreamId;
+        var technicalSystemsRows = ProjectionTest<TechnicalSystemsRow>.Over(test.Store);
+        await technicalSystemsRows.CatchUp();
+        var row1 = technicalSystemsRows.Row(plant.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.Normal, row1.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, row1.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, row1.Availability);
+        await technicalSystemsRows.CatchUp();
+        var row2 = technicalSystemsRows.Row(old.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionNeed.High, row2.Confidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.Integrity);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.Availability);
+    }
 }

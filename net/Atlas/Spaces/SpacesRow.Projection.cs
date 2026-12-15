@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every space with its site, the space it is part of, its type, owner and the number of processes that need it.</summary>
-[Projection("spaces", Version = 3)]
+[Projection("spaces", Version = 4)]
 public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, Guid? Parent, Guid Type, Guid Owner, SpaceState State)
 {
     public static SpacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, default, SpaceState.Active);
@@ -21,6 +21,9 @@ public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, G
     /// <summary>Whether the row counts in the guard RetireSpace.noActiveSubSpaces (a rollup over Spaces): state != Retired.</summary>
     public bool RetireSpaceNoActiveSubSpacesWhere => State != SpaceState.Retired;
 
+    /// <summary>Whether the row is entered below another in Spaces.protection (a max or min within the hierarchy): state == Active.</summary>
+    public bool SpacesProtectionWithin => State == SpaceState.Active;
+
     [From<SitesRow>(nameof(Site), nameof(SitesRow.Name))]
     public string SiteName { get; init; } = "";
     [From<SpaceTypesRow>(nameof(Type), nameof(SpaceTypesRow.Name))]
@@ -30,7 +33,7 @@ public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, G
 
     [Count<NeedsRow>(nameof(NeedsRow.Space), Where = nameof(NeedsRow.SpacesNeedsWhere))]
     public int Needs { get; init; }
-    [Max<NeedsRow>(nameof(NeedsRow.Space), nameof(NeedsRow.Protection), Where = nameof(NeedsRow.SpacesProtectionWhere))]
+    [Max<NeedsRow>(nameof(NeedsRow.Space), nameof(NeedsRow.Protection), Where = nameof(NeedsRow.SpacesProtectionWhere), Within = nameof(Parent), WithinWhere = nameof(SpacesProtectionWithin))]
     public ProtectionLevel? Protection { get; init; }
 }
 

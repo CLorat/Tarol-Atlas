@@ -31,6 +31,7 @@ const space = (
     sitesSpacesWhere: true,
     spaceTypesSpacesWhere: true,
     retireSpaceNoActiveSubSpacesWhere: true,
+    spacesProtectionWithin: state === 'Active',
     siteName: site,
 });
 const need = (
@@ -97,10 +98,13 @@ const system = (
     owner: 'IT',
     state,
     systemTypesSystemsWhere: true,
+    technicalSystemsConfidentialityWithin: state === 'InUse',
+    technicalSystemsIntegrityWithin: state === 'InUse',
+    technicalSystemsAvailabilityWithin: state === 'InUse',
     typeName: 'IT system',
 });
 type Cia = [ProtectionNeed, ProtectionNeed, ProtectionNeed];
-// what the lists' max rollups keep (D-29): the highest its own active needs require
+// what the lists' max rollups keep (D-29, D-34): the highest the active needs on it and on the items below it require
 const needing = (row: SpacesRow, protection: ProtectionLevel): SpacesRow => ({ ...row, protection });
 const requiring = (row: TechnicalSystemsRow, [c, i, a]: Cia): TechnicalSystemsRow => ({
     ...row,
@@ -196,11 +200,12 @@ describe('protection needs', () => {
         });
     });
 
-    it('gives a space the highest of the active spaces inside it, and lists the space nothing needs', () => {
+    it('names the active spaces inside a space that earn a level, and lists the space nothing needs (D-34)', () => {
         const { spaces, unneeded } = protectionNeeds(
             input({
                 spaces: [
-                    space('Hall B'),
+                    // the list's level covers the active spaces inside (within parent)
+                    needing(space('Hall B'), 'HighSecurity'),
                     needing(space('High-value cage', 'Hall B'), 'HighSecurity'),
                     needing(space('Old cage', 'Hall B', 'Retired'), 'HighSecurity'),
                     space('Yard'),
@@ -215,6 +220,40 @@ describe('protection needs', () => {
         expect(hall).toMatchObject({ protection: 'HighSecurity', through: ['High-value cage'], neededBy: [] });
         expect(spaces.map((s) => s.name)).toEqual(['Hall B', 'High-value cage', 'Yard']);
         expect(unneeded).toEqual([{ kind: 'space', id: 'Yard', name: 'Yard' }]);
+    });
+
+    it('takes the level of the spaces inside from the list, not from their rows again (D-34)', () => {
+        const { spaces } = protectionNeeds(
+            input({
+                spaces: [space('Hall B'), needing(space('High-value cage', 'Hall B'), 'HighSecurity')],
+                spaceNeeds: [need('Storage', 'High-value cage', 'HighSecurity')],
+            }),
+        );
+        // the server didn't raise Hall B, so the page doesn't either
+        expect(spaces.find((s) => s.name === 'Hall B')?.protection).toBeUndefined();
+    });
+
+    it('raises a space by the needed kinds of the active spaces inside it, to any depth (D-23, D-34)', () => {
+        const { spaces } = protectionNeeds(
+            input({
+                spaces: [
+                    space('Hall B', null, 'Active', 'Hall', 'HAM-2'),
+                    space('Cooling area', 'Hall B', 'Active', 'Hall', 'HAM-2'),
+                    space('Cold store 1', 'Cooling area', 'Active', 'Cold room', 'HAM-2'),
+                    space('Old cold store', 'Hall B', 'Retired', 'Cold room', 'HAM-2'),
+                ],
+                processes: [process('Storage', ['HAM-2'])],
+                spaceTypeNeeds: [typeNeed('Storage', 'Cold room', 'Restricted')],
+            }),
+        );
+        expect(spaces.find((s) => s.name === 'Hall B')).toMatchObject({
+            protection: 'Restricted',
+            through: ['Cooling area'],
+        });
+        expect(spaces.find((s) => s.name === 'Cooling area')).toMatchObject({
+            protection: 'Restricted',
+            through: ['Cold store 1'],
+        });
     });
 
     it('raises every active space of a needed kind at the active process’s sites, naming the need (D-23)', () => {
@@ -263,12 +302,13 @@ describe('protection needs', () => {
         expect(unneeded).toEqual([{ kind: 'system', id: 'ERP', name: 'ERP' }]);
     });
 
-    it('gives a whole the highest of each its parts in use earn, to any depth (D-26)', () => {
+    it('names the parts in use a whole earns through; the list covers them (D-26, D-34)', () => {
         const { systems, unneeded } = protectionNeeds(
             input({
                 systems: [
-                    system('Refrigeration'),
-                    requiring(system('Compressor set 1', 'Refrigeration'), ['High', 'Normal', 'Normal']),
+                    // the list's C, I and A cover its parts in use, to any depth (within parent)
+                    requiring(system('Refrigeration'), ['High', 'High', 'VeryHigh']),
+                    requiring(system('Compressor set 1', 'Refrigeration'), ['High', 'High', 'VeryHigh']),
                     requiring(system('Condenser 1', 'Compressor set 1'), ['Normal', 'High', 'VeryHigh']),
                     requiring(system('Old controller', 'Refrigeration', 'Retired'), [
                         'VeryHigh',
@@ -296,6 +336,24 @@ describe('protection needs', () => {
         expect(systems.find((a) => a.name === 'Spare valve')).toMatchObject({ neededBy: [], partOf: 'Refrigeration' });
         expect(unneeded).toEqual([{ kind: 'system', id: 'Spare pump', name: 'Spare pump' }]);
     });
+
+    it('takes a whole’s C, I and A from the list, not from its parts again (D-34)', () => {
+        const { systems } = protectionNeeds(
+            input({
+                systems: [
+                    requiring(system('Refrigeration'), ['Normal', 'Normal', 'Normal']),
+                    requiring(system('Compressor set 1', 'Refrigeration'), ['VeryHigh', 'VeryHigh', 'VeryHigh']),
+                ],
+            }),
+        );
+        expect(systems.find((a) => a.name === 'Refrigeration')).toMatchObject({
+            confidentiality: 'Normal',
+            integrity: 'Normal',
+            availability: 'Normal',
+            through: ['Compressor set 1'],
+        });
+    });
+
     it('gives a host the highest of each the systems of what runs on it earn, and the hosts on it (D-28)', () => {
         const { hosts } = protectionNeeds(
             input({
