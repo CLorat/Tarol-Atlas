@@ -61,7 +61,7 @@ describe('to-dos', () => {
         { code: 'host-support-ending', severity: 'Info', aggregate: 'Host', id: 'h1', values: { name: 'wms-db-01' } },
         { code: 'team-without-lead', severity: 'Info', aggregate: 'Team', id: 't1', values: { name: 'Facility' } },
         {
-            code: 'interface-to-retired-store',
+            code: 'interface-to-retired-data-store',
             severity: 'Info',
             aggregate: 'Interface',
             id: 'i1',
@@ -71,13 +71,13 @@ describe('to-dos', () => {
 
     it('keeps the to-dos out of what is due, and what is due out of the to-dos', () => {
         expect(due(rows).map((d) => d.code)).toEqual(['host-support-ending']);
-        expect(toDos(rows).map((d) => d.code)).toEqual(['team-without-lead', 'interface-to-retired-store']);
+        expect(toDos(rows).map((d) => d.code)).toEqual(['team-without-lead', 'interface-to-retired-data-store']);
     });
 
     it("opens each to-do's item with the app's to-do text", () => {
         expect(toDos(rows)[1]).toEqual({
-            code: 'interface-to-retired-store',
-            text: 'todo.interface-to-retired-store',
+            code: 'interface-to-retired-data-store',
+            text: 'todo.interface-to-retired-data-store',
             id: 'i1',
             href: '#/interfaces/i1',
             values: { name: 'TMS core to its database', component: 'TMS database' },

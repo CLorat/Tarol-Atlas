@@ -4555,7 +4555,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-app" | "interface-from-retired-device" | "interface-from-retired-store" | "interface-to-retired-app" | "interface-to-retired-device" | "interface-to-retired-store" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead")[] | undefined;
+  readonly code?: readonly ("host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -4573,7 +4573,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-app" | "interface-from-retired-device" | "interface-from-retired-store" | "interface-to-retired-app" | "interface-to-retired-device" | "interface-to-retired-store" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead";
+  code: "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -11219,7 +11219,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-app", "interface-from-retired-device", "interface-from-retired-store", "interface-to-retired-app", "interface-to-retired-device", "interface-to-retired-store", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
+          values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
         },
         severity: {
           type: "enum",
@@ -11241,7 +11241,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-app", "interface-from-retired-device", "interface-from-retired-store", "interface-to-retired-app", "interface-to-retired-device", "interface-to-retired-store", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
+            values: ["host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead"],
           },
           optional: true,
         },

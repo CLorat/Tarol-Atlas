@@ -5037,26 +5037,26 @@
       ]
     },
     {
-      "code": "interface-from-retired-app",
+      "code": "interface-from-retired-application",
       "context": "Atlas",
       "aggregate": "Interface",
       "severities": [
         "info"
       ],
-      "message": "finding.interface-from-retired-app",
+      "message": "finding.interface-from-retired-application",
       "values": [
         "name",
         "component"
       ]
     },
     {
-      "code": "interface-from-retired-store",
+      "code": "interface-from-retired-data-store",
       "context": "Atlas",
       "aggregate": "Interface",
       "severities": [
         "info"
       ],
-      "message": "finding.interface-from-retired-store",
+      "message": "finding.interface-from-retired-data-store",
       "values": [
         "name",
         "component"
@@ -5076,26 +5076,26 @@
       ]
     },
     {
-      "code": "interface-to-retired-app",
+      "code": "interface-to-retired-application",
       "context": "Atlas",
       "aggregate": "Interface",
       "severities": [
         "info"
       ],
-      "message": "finding.interface-to-retired-app",
+      "message": "finding.interface-to-retired-application",
       "values": [
         "name",
         "component"
       ]
     },
     {
-      "code": "interface-to-retired-store",
+      "code": "interface-to-retired-data-store",
       "context": "Atlas",
       "aggregate": "Interface",
       "severities": [
         "info"
       ],
-      "message": "finding.interface-to-retired-store",
+      "message": "finding.interface-to-retired-data-store",
       "values": [
         "name",
         "component"

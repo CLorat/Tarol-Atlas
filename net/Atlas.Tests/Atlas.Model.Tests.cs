@@ -2214,26 +2214,26 @@ public sealed class AtlasModelTests
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), Option.None, core, Option.None, Option.None, Option.None, db, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }), Actor.User("ada"));
         Assert.True(outcome7.Result.IsSuccess, $"given AddInterface: {outcome7.Result}");
         var link = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
-        var rows1 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        var rows1 = ProjectionTest<InterfaceFromRetiredApplicationFindingRow>.Over(test.Store);
         await rows1.CatchUp();
-        var found1 = (await rows1.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.DoesNotContain(found1.Items, f => f.Code == "interface-from-retired-app");
+        var found1 = (await rows1.Findings(InterfaceFromRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "interface-from-retired-application");
         var outcome8 = await test.When(new RetireApplication(core), Actor.User("ada"));
         Assert.True(outcome8.Result.IsSuccess, $"given RetireApplication: {outcome8.Result}");
-        var rows2 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        var rows2 = ProjectionTest<InterfaceFromRetiredApplicationFindingRow>.Over(test.Store);
         await rows2.CatchUp();
-        var found2 = (await rows2.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.Contains(found2.Items, f => f.Code == "interface-from-retired-app");
-        var rows3 = ProjectionTest<InterfaceToRetiredStoreFindingRow>.Over(test.Store);
+        var found2 = (await rows2.Findings(InterfaceFromRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "interface-from-retired-application");
+        var rows3 = ProjectionTest<InterfaceToRetiredDataStoreFindingRow>.Over(test.Store);
         await rows3.CatchUp();
-        var found3 = (await rows3.Findings(InterfaceToRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.DoesNotContain(found3.Items, f => f.Code == "interface-to-retired-store");
+        var found3 = (await rows3.Findings(InterfaceToRetiredDataStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "interface-to-retired-data-store");
         var outcome9 = await test.When(new RetireInterface(link), Actor.User("ada"));
         Assert.True(outcome9.Result.IsSuccess, $"given RetireInterface: {outcome9.Result}");
-        var rows4 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        var rows4 = ProjectionTest<InterfaceFromRetiredApplicationFindingRow>.Over(test.Store);
         await rows4.CatchUp();
-        var found4 = (await rows4.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.DoesNotContain(found4.Items, f => f.Code == "interface-from-retired-app");
+        var found4 = (await rows4.Findings(InterfaceFromRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "interface-from-retired-application");
     }
 
     [Fact]
@@ -2265,14 +2265,14 @@ public sealed class AtlasModelTests
         var link = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
         var outcome8 = await test.When(new RetireDataStore(db), Actor.User("ada"));
         Assert.True(outcome8.Result.IsSuccess, $"given RetireDataStore: {outcome8.Result}");
-        var rows1 = ProjectionTest<InterfaceToRetiredStoreFindingRow>.Over(test.Store);
+        var rows1 = ProjectionTest<InterfaceToRetiredDataStoreFindingRow>.Over(test.Store);
         await rows1.CatchUp();
-        var found1 = (await rows1.Findings(InterfaceToRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.Contains(found1.Items, f => f.Code == "interface-to-retired-store");
-        var rows2 = ProjectionTest<InterfaceFromRetiredAppFindingRow>.Over(test.Store);
+        var found1 = (await rows1.Findings(InterfaceToRetiredDataStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "interface-to-retired-data-store");
+        var rows2 = ProjectionTest<InterfaceFromRetiredApplicationFindingRow>.Over(test.Store);
         await rows2.CatchUp();
-        var found2 = (await rows2.Findings(InterfaceFromRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-from-retired-app");
+        var found2 = (await rows2.Findings(InterfaceFromRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-from-retired-application");
     }
 
     [Fact]
@@ -2349,20 +2349,20 @@ public sealed class AtlasModelTests
         var feed = (Id<Interface>)outcome7.Result.GetValueOrThrow().StreamId;
         var outcome8 = await test.When(new RetireDataStore(db), Actor.User("ada"));
         Assert.True(outcome8.Result.IsSuccess, $"given RetireDataStore: {outcome8.Result}");
-        var rows1 = ProjectionTest<InterfaceFromRetiredStoreFindingRow>.Over(test.Store);
+        var rows1 = ProjectionTest<InterfaceFromRetiredDataStoreFindingRow>.Over(test.Store);
         await rows1.CatchUp();
-        var found1 = (await rows1.Findings(InterfaceFromRetiredStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.Contains(found1.Items, f => f.Code == "interface-from-retired-store");
-        var rows2 = ProjectionTest<InterfaceToRetiredAppFindingRow>.Over(test.Store);
+        var found1 = (await rows1.Findings(InterfaceFromRetiredDataStoreFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "interface-from-retired-data-store");
+        var rows2 = ProjectionTest<InterfaceToRetiredApplicationFindingRow>.Over(test.Store);
         await rows2.CatchUp();
-        var found2 = (await rows2.Findings(InterfaceToRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-to-retired-app");
+        var found2 = (await rows2.Findings(InterfaceToRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "interface-to-retired-application");
         var outcome9 = await test.When(new RetireApplication(reports), Actor.User("ada"));
         Assert.True(outcome9.Result.IsSuccess, $"given RetireApplication: {outcome9.Result}");
-        var rows3 = ProjectionTest<InterfaceToRetiredAppFindingRow>.Over(test.Store);
+        var rows3 = ProjectionTest<InterfaceToRetiredApplicationFindingRow>.Over(test.Store);
         await rows3.CatchUp();
-        var found3 = (await rows3.Findings(InterfaceToRetiredAppFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
-        Assert.Contains(found3.Items, f => f.Code == "interface-to-retired-app");
+        var found3 = (await rows3.Findings(InterfaceToRetiredApplicationFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = feed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "interface-to-retired-application");
     }
 
     [Fact]

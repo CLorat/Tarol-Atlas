@@ -22,11 +22,11 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'part-of-retired-system': 'todo',
     'host-on-retired-host': 'todo',
     'interface-from-retired-device': 'todo',
-    'interface-from-retired-app': 'todo',
-    'interface-from-retired-store': 'todo',
+    'interface-from-retired-application': 'todo',
+    'interface-from-retired-data-store': 'todo',
     'interface-to-retired-device': 'todo',
-    'interface-to-retired-app': 'todo',
-    'interface-to-retired-store': 'todo',
+    'interface-to-retired-application': 'todo',
+    'interface-to-retired-data-store': 'todo',
 };
 
 /** The codes the Due list asks the server for: only what is due, no to-dos. */

@@ -4316,7 +4316,7 @@
         }
       ]
     },
-    "Atlas/interface-from-retired-app": {
+    "Atlas/interface-from-retired-application": {
       "version": 1,
       "columns": [
         {
@@ -4351,6 +4351,44 @@
           "type": "Bool",
           "pii": false,
           "derived": "i.state == Interface.Active and i.fromApplication != null and i.fromApplication.state == Application.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-from-retired-data-store": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "fromDataStoreState",
+          "type": "DataStoreState",
+          "pii": false,
+          "copied": "fromDataStore.state from DataStores"
+        },
+        {
+          "name": "fromDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "fromDataStore.name from DataStores"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.fromDataStore != null and i.fromDataStore.state == DataStore.Retired"
         }
       ]
     },
@@ -4392,45 +4430,7 @@
         }
       ]
     },
-    "Atlas/interface-from-retired-store": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "state",
-          "type": "InterfaceState",
-          "pii": false
-        },
-        {
-          "name": "fromDataStore",
-          "type": "DataStore?",
-          "pii": false
-        },
-        {
-          "name": "name",
-          "type": "InterfaceName",
-          "pii": false
-        },
-        {
-          "name": "fromDataStoreState",
-          "type": "DataStoreState",
-          "pii": false,
-          "copied": "fromDataStore.state from DataStores"
-        },
-        {
-          "name": "fromDataStoreName",
-          "type": "ComponentName",
-          "pii": false,
-          "copied": "fromDataStore.name from DataStores"
-        },
-        {
-          "name": "holds",
-          "type": "Bool",
-          "pii": false,
-          "derived": "i.state == Interface.Active and i.fromDataStore != null and i.fromDataStore.state == DataStore.Retired"
-        }
-      ]
-    },
-    "Atlas/interface-to-retired-app": {
+    "Atlas/interface-to-retired-application": {
       "version": 1,
       "columns": [
         {
@@ -4465,6 +4465,44 @@
           "type": "Bool",
           "pii": false,
           "derived": "i.state == Interface.Active and i.toApplication != null and i.toApplication.state == Application.Retired"
+        }
+      ]
+    },
+    "Atlas/interface-to-retired-data-store": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "toDataStoreState",
+          "type": "DataStoreState",
+          "pii": false,
+          "copied": "toDataStore.state from DataStores"
+        },
+        {
+          "name": "toDataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDataStore.name from DataStores"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "i.state == Interface.Active and i.toDataStore != null and i.toDataStore.state == DataStore.Retired"
         }
       ]
     },
@@ -4503,44 +4541,6 @@
           "type": "Bool",
           "pii": false,
           "derived": "i.state == Interface.Active and i.toDevice != null and i.toDevice.state == Device.Retired"
-        }
-      ]
-    },
-    "Atlas/interface-to-retired-store": {
-      "version": 1,
-      "columns": [
-        {
-          "name": "state",
-          "type": "InterfaceState",
-          "pii": false
-        },
-        {
-          "name": "toDataStore",
-          "type": "DataStore?",
-          "pii": false
-        },
-        {
-          "name": "name",
-          "type": "InterfaceName",
-          "pii": false
-        },
-        {
-          "name": "toDataStoreState",
-          "type": "DataStoreState",
-          "pii": false,
-          "copied": "toDataStore.state from DataStores"
-        },
-        {
-          "name": "toDataStoreName",
-          "type": "ComponentName",
-          "pii": false,
-          "copied": "toDataStore.name from DataStores"
-        },
-        {
-          "name": "holds",
-          "type": "Bool",
-          "pii": false,
-          "derived": "i.state == Interface.Active and i.toDataStore != null and i.toDataStore.state == DataStore.Retired"
         }
       ]
     },
@@ -4699,7 +4699,7 @@
       ]
     },
     "Atlas/requirement-applies-nowhere": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "state",
@@ -4756,7 +4756,7 @@
           "name": "holds",
           "type": "Bool",
           "pii": false,
-          "derived": "r.state == Requirement.InForce and r.addressed and not any(r.areas) and not any(r.sites) and not any(r.spaces) and not any(r.spaceTypes) and not any(r.systems) and not any(r.systemTypes)"
+          "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0"
         }
       ]
     },
