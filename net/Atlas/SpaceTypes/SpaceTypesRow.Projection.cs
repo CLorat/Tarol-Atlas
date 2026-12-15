@@ -2,11 +2,11 @@
 namespace Atlas;
 
 /// <summary>Every space type with the number of active spaces of it.</summary>
-[Projection("space-types", Version = 1)]
-public sealed partial record SpaceTypesRow(Guid Id, [Sort] string Name, SpaceTypeState State)
+[Projection("space-types", Version = 2)]
+public sealed partial record SpaceTypesRow(Guid Id, [Sort] string Name, Mobility Mobility, SpaceTypeState State)
 {
-    public static SpaceTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", SpaceTypeState.Active);
-    public SpaceTypesRow When(SpaceType.Defined e) => this with { Name = e.Name.Value, State = SpaceTypeState.Active };
+    public static SpaceTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", Mobility.Fixed, SpaceTypeState.Active);
+    public SpaceTypesRow When(SpaceType.Defined e) => this with { Name = e.Name.Value, Mobility = e.Mobility, State = SpaceTypeState.Active };
     public SpaceTypesRow When(SpaceType.Renamed e) => this with { Name = e.Name.Value };
     public SpaceTypesRow When(SpaceType.Retired e) => this with { State = SpaceTypeState.Retired };
 
@@ -18,4 +18,4 @@ public enum SpaceTypesSort { Name }
 
 /// <summary>Every space type with the number of active spaces of it.</summary>
 [Endpoint("GET /api/space-types")]
-public sealed record SpaceTypes(SpaceTypeState? State, SpaceTypesSort Sort = SpaceTypesSort.Name) : IQuery<SpaceTypesRow>;
+public sealed record SpaceTypes(Mobility? Mobility, SpaceTypeState? State, SpaceTypesSort Sort = SpaceTypesSort.Name) : IQuery<SpaceTypesRow>;

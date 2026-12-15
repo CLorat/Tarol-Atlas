@@ -3,11 +3,13 @@ namespace Atlas;
 
 public partial class SpaceType
 {
-    public sealed record Defined(SpaceTypeName Name, Option<Description> Description) : Event;
+    [EventType("space_type.defined", 2)]
+    public sealed record Defined(SpaceTypeName Name, Option<Description> Description, Mobility Mobility) : Event;
     private void On(Defined e)
     {
         Name = e.Name;
         Description = e.Description;
+        Mobility = e.Mobility;
         State = SpaceTypeState.Active;
     }
 

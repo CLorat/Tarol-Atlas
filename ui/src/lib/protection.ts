@@ -85,7 +85,10 @@ export interface ProtectionNeeds {
     readonly spaces: readonly SpaceProtection[];
     readonly systems: readonly SystemProtection[];
     readonly hosts: readonly HostProtection[];
-    /** Active spaces and technical systems in use that nothing needs: no protection need is decided for them. */
+    /**
+     * Active spaces, and technical systems in use relevant to ISO 27001, that nothing needs: no protection need is decided for
+     * them (D-42).
+     */
     readonly unneeded: readonly {
         readonly kind: 'space' | 'system';
         readonly id: string;
@@ -187,7 +190,10 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
     const earnsAny = (c: Cia) =>
         c.confidentiality !== undefined || c.integrity !== undefined || c.availability !== undefined;
 
+    // D-42: only a system relevant to the ISMS (ISO 27001) has confidentiality, integrity and availability to show; the list
+    // already counts only the needs on relevant systems, so another one earns nothing and is left off the page
     const systems = inUse
+        .filter((a) => a.isoRelevant)
         .map((a): SystemProtection => ({
             id: a.id,
             name: a.name,

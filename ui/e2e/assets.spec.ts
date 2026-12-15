@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
-// A system's row also links the system it is part of (D-26), so find it by its first cell.
+// A system's row also links the system it is part of (D-26), so find it by its first cell; so is a space's with spaces inside.
 const systemRow = (page: Page, name: string) =>
     rows(page).filter({ has: page.locator('td').first().getByRole('link', { name, exact: true }) });
 const open = (page: Page, name: string) =>
@@ -93,11 +93,13 @@ test('the site categories and space types are configured as data', async ({ page
     await page.getByRole('button', { name: 'Add a space type' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add a space type' });
     await dialog.getByRole('textbox', { name: /^Name/ }).fill('Battery charging room');
+    await dialog.getByRole('combobox', { name: /^Fixed or mobile/ }).selectOption({ label: 'Fixed' });
     await dialog.getByRole('button', { name: 'Add a space type' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Battery charging room', level: 1 })).toBeVisible();
     await page.goto('/#/space-types');
-    await expect(rows(page)).toHaveCount(13);
+    await expect(rows(page)).toHaveCount(17);
+    await expect(row(page, 'Reefer trailer')).toContainText('Mobile');
 });
 
 test('a space divided into active spaces is not retired', async ({ page }) => {
@@ -110,19 +112,23 @@ test('a space divided into active spaces is not retired', async ({ page }) => {
     await expect(dialog).toContainText('still divided into active spaces');
 });
 
-test('the refrigeration earns its protection from the cold chain, and systems are typed as data', async ({ page }) => {
+test('only systems relevant to ISO 27001 earn C, I and A, and systems are typed as data (D-42)', async ({ page }) => {
     await page.goto('/#/protection-needs');
     const systems = page.locator('section', {
         has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
     });
     const line = (name: string) =>
         systems.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
-    await expect(line('Cold store refrigeration')).toContainText('Refrigeration');
-    await expect(line('Cold store refrigeration')).toContainText('Very high');
-    await expect(line('Cold-chain trailer system')).toContainText('Temperature-controlled transport');
+    // refrigeration isn't relevant by its type; the monitoring is, switched on for its cold-chain records
+    await expect(line('Temperature monitoring')).toContainText('Refrigeration');
+    await expect(line('Temperature monitoring')).toContainText('Very high');
+    await expect(line('S.KO reefer technology')).toContainText('Temperature-controlled transport');
+    await expect(line('Cold store refrigeration')).toHaveCount(0);
+    await page.goto('/#/technical-systems');
+    await expect(systemRow(page, 'Cold store refrigeration')).not.toContainText('High');
     await page.goto('/#/system-types');
     await expect(rows(page)).toHaveCount(5);
-    await expect(row(page, 'IT system')).toContainText('8');
+    await expect(row(page, 'IT system')).toContainText('10');
 });
 
 test('a requirement applies to technical systems, spaces and their types (D-22)', async ({ page }) => {
@@ -257,11 +263,50 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(page.getByRole('link', { name: /wms-db-01: support for Windows Server 2016/ })).toBeVisible();
 });
 
-test('the technical systems list shows every column at 1440 px without scrolling sideways', async ({ page }) => {
+for (const [path, last] of [
+    ['technical-systems', 'Availability'],
+    ['spaces', 'Needed by'],
+] as const)
+    test(`the ${path.replace('-', ' ')} list shows every column at 1440 px without scrolling sideways`, async ({
+        page,
+    }) => {
+        await page.goto(`/#/${path}`);
+        await expect(rows(page).first()).toBeVisible();
+        await expect(page.getByRole('columnheader', { name: last, exact: true })).toBeVisible();
+        const scroll = page.locator('.t-table-scroll');
+        const { client, width } = await scroll.evaluate((e) => ({ client: e.clientWidth, width: e.scrollWidth }));
+        expect(width, 'the table is wider than its frame: a column is cut off at the right').toBeLessThanOrEqual(
+            client,
+        );
+    });
+
+test('a trailer fleet is a mobile space at its home site, and the systems in it count one per trailer (D-42)', async ({
+    page,
+}) => {
+    await page.goto('/#/spaces');
+    const fleet = systemRow(page, 'S.KO reefer trailers');
+    await expect(fleet).toContainText('HAM-W');
+    await expect(fleet).toContainText('Mobile');
+    await expect(fleet).toContainText('40');
+    await open(page, 'S.KO reefer trailers');
+    await expect(page.getByRole('heading', { name: 'S.KO reefer trailers', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Divided into' })).toContainText('Reefer compartment');
+    const contains = page.getByRole('region', { name: 'Contains systems' });
+    // the trailers are the garage's; the telematics unit in them stays IT's
+    await expect(contains.locator('tr', { hasText: 'S.KO reefer technology' })).toContainText('Fleet garage');
+    await expect(contains.locator('tr', { hasText: 'Trailer telematics unit' })).toContainText('IT');
+    await expect(page.getByRole('region', { name: 'Needed by' })).toContainText('Line haul');
+    // TAPA TSR and GDP apply to every reefer trailer through its type
+    await page.goto('/#/space-types');
+    await page.getByRole('link', { name: 'Reefer trailer', exact: true }).click();
+    const typeRequirements = page.getByRole('region', { name: 'Requirements for every space of this type' });
+    await expect(typeRequirements).toContainText('Secure high-value transports');
+    await expect(typeRequirements).toContainText('Qualified temperature-controlled vehicles with calibrated recorders');
+    // a system stands for a kind, never a unit: 250 laptops are one record
     await page.goto('/#/technical-systems');
-    await expect(systemRow(page, 'TMS')).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Availability' })).toBeVisible();
-    const scroll = page.locator('.t-table-scroll');
-    const { client, width } = await scroll.evaluate((e) => ({ client: e.clientWidth, width: e.scrollWidth }));
-    expect(width, 'the table is wider than its frame: a column is cut off at the right').toBeLessThanOrEqual(client);
+    await systemRow(page, 'Standard client laptop')
+        .getByRole('link', { name: 'Standard client laptop', exact: true })
+        .click();
+    await expect(page.getByRole('heading', { name: 'Standard client laptop', level: 1 })).toBeVisible();
+    await expect(page.getByText('250', { exact: true })).toBeVisible();
 });

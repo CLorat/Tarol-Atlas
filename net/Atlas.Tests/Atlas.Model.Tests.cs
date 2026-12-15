@@ -927,12 +927,12 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new CloseSite(ham), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given CloseSite: {outcome4.Result}");
-        var outcome5 = await test.When(new AddSpace(ham, facility, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, facility, cold, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SiteNotOpen");
         Assert.Equal(SpaceErrors.SiteNotOpen, Assert.IsType<Error>(violation5).Code);
     }
@@ -948,13 +948,13 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var hall = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
         var b = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         var space = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
         var added5 = Assert.Single(outcome5.Events.OfType<Space.Added>());
         Assert.Equal(ham, added5.Site);
@@ -975,13 +975,13 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var hall = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
         var space = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("hall b"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("hall b"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SpaceNameTaken");
         Assert.Equal(SpaceErrors.SpaceNameTaken, Assert.IsType<Error>(violation5).Code);
     }
@@ -999,16 +999,16 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var hall = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
         var b = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome5 = await test.When(new RetireSpace(b), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given RetireSpace: {outcome5.Result}");
-        var outcome6 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ParentRetired");
         Assert.Equal(SpaceErrors.ParentRetired, Assert.IsType<Error>(violation6).Code);
     }
@@ -1029,10 +1029,10 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
         var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
         var cold = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var store = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -1063,10 +1063,10 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
         var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
         var cold = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, cold, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var store = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -1096,13 +1096,13 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var hall = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSpace(ham, facility, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
         var b = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubSpace(b, facility, hall, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSubSpace: {outcome5.Result}");
         var space = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1128,10 +1128,10 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
         var haul = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
         var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
         var tms = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("ada"));
@@ -1156,7 +1156,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -1184,7 +1184,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -1208,13 +1208,13 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var technicalSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(itTeam, itType, new SystemName("tms"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(itTeam, itType, new SystemName("tms"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SystemNameTaken");
         Assert.Equal(TechnicalSystemErrors.SystemNameTaken, Assert.IsType<Error>(violation4).Code);
     }
@@ -1230,10 +1230,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
@@ -1263,10 +1263,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("Old TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("Old TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var old = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1296,10 +1296,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
@@ -1325,12 +1325,12 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new RetireSystemType(cooling), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given RetireSystemType: {outcome3.Result}");
-        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SystemTypeRetiredChosen");
         Assert.Equal(TechnicalSystemErrors.SystemTypeRetiredChosen, Assert.IsType<Error>(violation4).Code);
     }
@@ -1346,10 +1346,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(facility, new PartyName("Environmental authority"), PartyKind.Authority, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var authority = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
         var cold = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RecordRequirement(authority, facility, new RequirementTitle("Leak checks on refrigeration"), Option.None, RequirementSource.Law, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { cold }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { cooling }), Actor.User("ada"));
@@ -1464,13 +1464,13 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Compressor set 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         var technicalSystem = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         var added4 = Assert.Single(outcome4.Events.OfType<TechnicalSystem.Added>());
         Assert.Equal(plant, added4.Parent);
@@ -1487,16 +1487,16 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Compressor set 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
         var set1 = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubsystem(set1, facility, new SystemName("Condenser 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubsystem(set1, facility, cooling, new SystemName("Condenser 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         var technicalSystem = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
         var added5 = Assert.Single(outcome5.Events.OfType<TechnicalSystem.Added>());
         Assert.Equal(set1, added5.Parent);
@@ -1515,16 +1515,16 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Old refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Old refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
         var outcome4 = await test.When(new RetireTechnicalSystem(plant), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given RetireTechnicalSystem: {outcome4.Result}");
-        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Compressor set 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error WholeRetired");
         Assert.Equal(TechnicalSystemErrors.WholeRetired, Assert.IsType<Error>(violation5).Code);
     }
@@ -1537,10 +1537,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1562,10 +1562,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, itType, new SystemName("Old WMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, itType, new SystemName("Old WMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var old = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         await asked.CatchUp();
@@ -1584,10 +1584,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1617,10 +1617,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1645,10 +1645,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1670,10 +1670,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1695,10 +1695,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1804,10 +1804,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new OpenSite(ops, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
         var hamburg = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Server room"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Server room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
         var serverRoom = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSpace(hamburg, ops, serverRoom, new SpaceName("Server room"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSpace(hamburg, ops, serverRoom, new SpaceName("Server room"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
         var room = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, room, Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -1867,10 +1867,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2063,7 +2063,7 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new AddInterestedParty(compliance, new PartyName("Insurer"), PartyKind.Insurer, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
         var insurer = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new RecordRequirement(insurer, compliance, new RequirementTitle("MFA for remote access"), Option.None, RequirementSource.Contract, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
@@ -2122,13 +2122,13 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var plant = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Compressor set 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddSubsystem: {outcome4.Result}");
         var set1 = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<PartOfRetiredSystemFindingRow>.Over(test.Store);
@@ -2196,10 +2196,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2245,10 +2245,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2284,10 +2284,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2329,10 +2329,10 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
         var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
         var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS reports"), Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2380,16 +2380,16 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
         var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
         var hall = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var b = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddSubSpace: {outcome6.Result}");
         var store = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
-        var outcome7 = await test.When(new AddSubSpace(store, warehousing, hall, new SpaceName("High-value cage"), Option.None), Actor.User("ada"));
+        var outcome7 = await test.When(new AddSubSpace(store, warehousing, hall, new SpaceName("High-value cage"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome7.Result.IsSuccess, $"given AddSubSpace: {outcome7.Result}");
         var cage = (Id<Space>)outcome7.Result.GetValueOrThrow().StreamId;
         var outcome8 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -2438,13 +2438,13 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new OpenSite(warehousing, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given OpenSite: {outcome3.Result}");
         var ham = (Id<Site>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
         var hall = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
         var b = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Old cage"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddSubSpace(b, warehousing, hall, new SpaceName("Old cage"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddSubSpace: {outcome6.Result}");
         var cage = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -2484,16 +2484,16 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Compressor set 1"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Compressor set 1"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSubsystem: {outcome5.Result}");
         var set1 = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddSubsystem(set1, facility, new SystemName("Temperature controller"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddSubsystem(set1, facility, cooling, new SystemName("Temperature controller"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddSubsystem: {outcome6.Result}");
         var controller = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -2539,16 +2539,16 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubsystem(plant, facility, new SystemName("Old compressor set"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubsystem(plant, facility, cooling, new SystemName("Old compressor set"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSubsystem: {outcome5.Result}");
         var old = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddSubsystem(old, facility, new SystemName("Temperature controller"), cooling, Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddSubsystem(old, facility, cooling, new SystemName("Temperature controller"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddSubsystem: {outcome6.Result}");
         var controller = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -2598,19 +2598,19 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new OpenSite(warehousing, new SiteName("BRE-1"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given OpenSite: {outcome4.Result}");
         var bre = (Id<Site>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineSpaceType(new SpaceTypeName("Hall"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineSpaceType: {outcome5.Result}");
         var hall = (Id<SpaceType>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineSpaceType: {outcome6.Result}");
         var cold = (Id<SpaceType>)outcome6.Result.GetValueOrThrow().StreamId;
-        var outcome7 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None), Actor.User("ada"));
+        var outcome7 = await test.When(new AddSpace(ham, warehousing, hall, new SpaceName("Hall B"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome7.Result.IsSuccess, $"given AddSpace: {outcome7.Result}");
         var b = (Id<Space>)outcome7.Result.GetValueOrThrow().StreamId;
-        var outcome8 = await test.When(new AddSubSpace(b, warehousing, cold, new SpaceName("Cold store 1"), Option.None), Actor.User("ada"));
+        var outcome8 = await test.When(new AddSubSpace(b, warehousing, cold, new SpaceName("Cold store 1"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome8.Result.IsSuccess, $"given AddSubSpace: {outcome8.Result}");
         var store = (Id<Space>)outcome8.Result.GetValueOrThrow().StreamId;
-        var outcome9 = await test.When(new AddSpace(bre, warehousing, cold, new SpaceName("Cold store Bremen"), Option.None), Actor.User("ada"));
+        var outcome9 = await test.When(new AddSpace(bre, warehousing, cold, new SpaceName("Cold store Bremen"), Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome9.Result.IsSuccess, $"given AddSpace: {outcome9.Result}");
         var bremen = (Id<Space>)outcome9.Result.GetValueOrThrow().StreamId;
         var outcome10 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
@@ -2672,16 +2672,16 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var ops = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new AddSubsystem(tms, ops, new SystemName("TMS planning"), itType, Option.None, Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new AddSubsystem(tms, ops, itType, new SystemName("TMS planning"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddSubsystem: {outcome5.Result}");
         var planning = (Id<TechnicalSystem>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("WMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("WMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
         var wms = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2755,10 +2755,10 @@ public sealed class AtlasModelTests
         var outcome2 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
         var ops = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
-        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None), Actor.User("ada"));
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
         var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
         var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new AddHost(Option.None, Option.None, ops, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
@@ -2792,5 +2792,435 @@ public sealed class AtlasModelTests
         var row2 = hostProtectionRows.Row(esx.Value, tenant);
         Assert.NotNull(row2);
         Assert.Null(row2.ApplicationConfidentiality);
+    }
+
+    [Fact]
+    public async Task AMobileSpaceHasAHomeSiteAndAFleet()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var reefer = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(yard, garage, reefer, new SpaceName("Reefer trailers"), Option.None, new Units(40)), Actor.User("ada"));
+        var space = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var added4 = Assert.Single(outcome4.Events.OfType<Space.Added>());
+        Assert.Equal(yard, added4.Site);
+        Assert.True(added4.Parent.IsNone);
+        Assert.Equal(reefer, added4.Type);
+        Assert.Equal("Reefer trailers", added4.Name.Value);
+        Assert.Equal(garage, added4.Owner);
+        Assert.Equal(Mobility.Mobile, added4.Mobility);
+        Assert.Equal(40, added4.Units.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public async Task AMobileSpaceContainsSpaces()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var reefer = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer compartment"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var compartment = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(yard, garage, reefer, new SpaceName("Reefer trailers"), Option.None, new Units(40)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var trailers = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubSpace(trailers, garage, compartment, new SpaceName("Reefer compartment"), Option.None, Option.None), Actor.User("ada"));
+        var space = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
+        var added6 = Assert.Single(outcome6.Events.OfType<Space.Added>());
+        Assert.Equal(yard, added6.Site);
+        Assert.Equal(trailers, added6.Parent);
+        Assert.Equal(Mobility.Fixed, added6.Mobility);
+    }
+
+    [Fact]
+    public async Task AMobileSpaceStandsInsideNoFixedOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Yard"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var yardType = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var reefer = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(yard, garage, yardType, new SpaceName("Trailer yard"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var trailerYard = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubSpace(trailerYard, garage, reefer, new SpaceName("Reefer trailers"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error MobileInFixed");
+        Assert.Equal(SpaceErrors.MobileInFixed, Assert.IsType<Error>(violation6).Code);
+    }
+
+    [Fact]
+    public async Task AMobileSpaceStandsInsideAMobileOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Tractor unit"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var tractor = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Swap body"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var swap = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(yard, garage, tractor, new SpaceName("Swap body trucks"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var trucks = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSubSpace(trucks, garage, swap, new SpaceName("Swap bodies"), Option.None, Option.None), Actor.User("ada"));
+        var space = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
+        Assert.True(outcome6.Result.IsSuccess, $"{outcome6.Result}");
+    }
+
+    [Fact]
+    public async Task ASpaceKeepsItsMobility()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Yard"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var yardType = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var reefer = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSpace(yard, garage, yardType, new SpaceName("Trailer yard"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSpace: {outcome5.Result}");
+        var trailerYard = (Id<Space>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ChangeSpace(trailerYard, reefer, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error MobilityDiffers");
+        Assert.Equal(SpaceErrors.MobilityDiffers, Assert.IsType<Error>(violation6).Code);
+    }
+
+    [Fact]
+    public async Task ASystemIsIsoRelevantAsItsTypeSays()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        var technicalSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var technicalSystemsRows = ProjectionTest<TechnicalSystemsRow>.Over(test.Store);
+        await technicalSystemsRows.CatchUp();
+        var page1 = (await technicalSystemsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TechnicalSystemsRow.IsoRelevant), false)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
+    public async Task ANeedOfASystemNotRelevantCarriesNoCia()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, facility, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var storage = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(storage, plant, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotIsoRelevant");
+        Assert.Equal(SystemNeedErrors.NotIsoRelevant, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ANeedOfASystemNotRelevantHasImportanceOnly()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var facility = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(facility, cooling, new SystemName("Cold store refrigeration"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var plant = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(facility, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, facility, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var storage = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(storage, plant, NeedImportance.Needed, null, null, null, Option.None), Actor.User("ada"));
+        var systemNeed = (Id<SystemNeed>)outcome7.Result.GetValueOrThrow().StreamId;
+        Assert.True(outcome7.Result.IsSuccess, $"{outcome7.Result}");
+    }
+
+    [Fact]
+    public async Task ANeedOfARelevantSystemCarriesCia()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var haul = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, ProtectionNeed.High, null, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error CiaRequired");
+        Assert.Equal(SystemNeedErrors.CiaRequired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ASystemSwitchedOffKeepsButHidesItsCia()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var haul = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RecordSystemNeed: {outcome7.Result}");
+        var need = (Id<SystemNeed>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new SetTechnicalSystemIsoRelevance(tms, false), Actor.User("ada"));
+        var technicalSystemsRows = ProjectionTest<TechnicalSystemsRow>.Over(test.Store);
+        await technicalSystemsRows.CatchUp();
+        var row1 = technicalSystemsRows.Row(tms.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Null(row1.Confidentiality);
+        Assert.Null(row1.Integrity);
+        Assert.Null(row1.Availability);
+        var systemNeedsRows = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+        await systemNeedsRows.CatchUp();
+        var row2 = systemNeedsRows.Row(need.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionNeed.High, row2.Confidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.Availability);
+        var systemHostsRows = ProjectionTest<SystemHostsRow>.Over(test.Store);
+        await systemHostsRows.CatchUp();
+        var row3 = systemHostsRows.Row(tms.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Null(row3.Confidentiality);
+        Assert.Null(row3.Integrity);
+        Assert.Null(row3.Availability);
+    }
+
+    [Fact]
+    public async Task ASystemSwitchedOnAgainCountsItsCiaAgain()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(transport, itType, new SystemName("TMS"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var haul = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(haul, tms, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RecordSystemNeed: {outcome7.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new SetTechnicalSystemIsoRelevance(tms, false), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given SetTechnicalSystemIsoRelevance: {outcome8.Result}");
+        var outcome9 = await test.When(new SetTechnicalSystemIsoRelevance(tms, true), Actor.User("ada"));
+        var technicalSystemsRows = ProjectionTest<TechnicalSystemsRow>.Over(test.Store);
+        await technicalSystemsRows.CatchUp();
+        var row1 = technicalSystemsRows.Row(tms.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.High, row1.Confidentiality);
+        Assert.Equal(ProtectionNeed.High, row1.Integrity);
+        Assert.Equal(ProtectionNeed.VeryHigh, row1.Availability);
+        await technicalSystemsRows.CatchUp();
+        var page2 = (await technicalSystemsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TechnicalSystemsRow.IsoRelevant), true)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page2.Total);
+    }
+
+    [Fact]
+    public async Task ASystemSwitchedOnNeedsCiaOnItsNeeds()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var warehouse = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var cooling = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(warehousing, cooling, new SystemName("Temperature monitoring"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { warehouse }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishBusinessArea: {outcome5.Result}");
+        var area = (Id<BusinessArea>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { warehouse }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var storage = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordSystemNeed(storage, monitoring, NeedImportance.Needed, null, null, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given RecordSystemNeed: {outcome7.Result}");
+        var need = (Id<SystemNeed>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new SetTechnicalSystemIsoRelevance(monitoring, true), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given SetTechnicalSystemIsoRelevance: {outcome8.Result}");
+        var rows1 = ProjectionTest<CiaMissingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(CiaMissingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = need.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "cia-missing");
+    }
+
+    [Fact]
+    public async Task ASystemLocatedInAFleetIsCountedByIt()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var reefer = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(yard, garage, reefer, new SpaceName("Reefer trailers"), Option.None, new Units(40)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var trailers = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddTechnicalSystem(garage, itType, new SystemName("Trailer telematics unit"), Option.None, Option.None, new Units(40)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
+        var box = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new LocateTechnicalSystem(box, trailers), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given LocateTechnicalSystem: {outcome7.Result}");
+        var locatedSystemsRows = ProjectionTest<LocatedSystemsRow>.Over(test.Store);
+        await locatedSystemsRows.CatchUp();
+        var page1 = (await locatedSystemsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(LocatedSystemsRow.Location), trailers.Value)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+        var rows1 = ProjectionTest<UnitsCountedTwiceFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(UnitsCountedTwiceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = box.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "units-counted-twice");
+    }
+
+    [Fact]
+    public async Task ASystemCountedByItsFleetAlone()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 15, 23, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Fleet garage"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var garage = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(garage, new SiteName("HAM-W"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var yard = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Reefer trailer"), Option.None, Mobility.Mobile), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var reefer = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(yard, garage, reefer, new SpaceName("Reefer trailers"), Option.None, new Units(40)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var trailers = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddTechnicalSystem(garage, itType, new SystemName("Trailer telematics unit"), Option.None, Option.None, new Units(40)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
+        var box = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new LocateTechnicalSystem(box, trailers), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given LocateTechnicalSystem: {outcome7.Result}");
+        var outcome8 = await test.When(new CountTechnicalSystemUnits(box, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given CountTechnicalSystemUnits: {outcome8.Result}");
+        var rows1 = ProjectionTest<UnitsCountedTwiceFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(UnitsCountedTwiceFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = box.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "units-counted-twice");
     }
 }

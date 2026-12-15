@@ -33,6 +33,8 @@ const space = (
     sitesSpacesWhere: true,
     spaceTypesSpacesWhere: true,
     retireSpaceNoActiveSubSpacesWhere: true,
+    mobility: 'Fixed',
+    units: null,
     spacesProtectionWithin: state === 'Active',
     siteName: site,
 });
@@ -98,8 +100,8 @@ const system = (
     name,
     parent,
     type: 'IT system',
-    vendor: null,
     owner: 'IT',
+    isoRelevant: true,
     state,
     systemTypesSystemsWhere: true,
     technicalSystemsConfidentialityWithin: state === 'InUse',
@@ -349,6 +351,33 @@ describe('protection needs', () => {
             availability: 'VeryHigh',
         });
         expect(unneeded).toEqual([{ kind: 'system', id: 'ERP', name: 'ERP' }]);
+    });
+
+    it('leaves a system not relevant to ISO 27001 off the page, needed or not (D-42)', () => {
+        const refrigeration = { ...system('Cold store refrigeration'), isoRelevant: false };
+        const { systems, unneeded } = protectionNeeds(
+            input({
+                systems: [
+                    requiring(system('WMS'), ['High', 'VeryHigh', 'VeryHigh']),
+                    refrigeration,
+                    {
+                        ...system('Compressor set 1', 'Cold store refrigeration'),
+                        isoRelevant: false,
+                    },
+                ],
+                systemNeeds: [
+                    systemNeed('Storage', 'WMS', ['High', 'VeryHigh', 'VeryHigh']),
+                    {
+                        ...systemNeed('Storage', 'Cold store refrigeration', ['Normal', 'Normal', 'Normal']),
+                        confidentiality: null,
+                        integrity: null,
+                        availability: null,
+                    },
+                ],
+            }),
+        );
+        expect(systems.map((a) => a.name)).toEqual(['WMS']);
+        expect(unneeded).toEqual([]);
     });
 
     it('names the parts in use a whole earns through; the list covers them (D-26, D-34)', () => {

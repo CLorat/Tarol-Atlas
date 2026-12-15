@@ -262,12 +262,13 @@ finding host-on-retired-host info about Host h
 
 /// What the technical systems in use pass to the hosts they run on (D-28, D-41): their confidentiality, integrity and
 /// availability over the active needs on them and on their parts in use (as the TechnicalSystems list keeps them), and the
-/// hosts their applications and data stores in use run on. Not on a screen: HostProtection reads it.
-list SystemHosts of TechnicalSystem version 1 {
+/// hosts their applications and data stores in use run on. Only the needs on systems relevant to ISO 27001 count (D-42). Not on a
+/// screen: HostProtection reads it.
+list SystemHosts of TechnicalSystem version 2 {
   columns name sort default, parent, state,
-    max SystemNeeds.confidentiality by technicalSystem where state == Active within parent where state == InUse as confidentiality,
-    max SystemNeeds.integrity by technicalSystem where state == Active within parent where state == InUse as integrity,
-    max SystemNeeds.availability by technicalSystem where state == Active within parent where state == InUse as availability,
+    max SystemNeeds.confidentiality by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as confidentiality,
+    max SystemNeeds.integrity by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as integrity,
+    max SystemNeeds.availability by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as availability,
     collect Applications.hosts by system where state == InUse as applicationHosts,
     collect DataStores.hosts by system where state == InUse as storeHosts
 }

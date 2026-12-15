@@ -1,6 +1,6 @@
 {
   "$schema": "../net/Atlas/Atlas.seed.schema.json",
-  "$comment": "A fictional logistics company, loaded by the generated seed loader AtlasSeed (Tarol-Language D-62; the steps' form is net/Atlas/Atlas.seed.schema.json): each step is one command with its input as the API takes it, run as System(\"Seed\") through the pipeline, so the values' rules, guards and unique keys refuse a step as they refuse the API. An item is referred to by its name (its title); a space by \"SITE/Name\", the name its step gives it with \"as\", since a space's name is unique at its site only. Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): a team is formed first and led by a management role once the roles exist (ChangeTeam). Figures are example data [unverified]; so are the F-gas and GDP references (D-22) and the operating systems' end of support (D-28). One objective is past its day, one host runs an operating system out of support and one is due for its upgrade.",
+  "$comment": "A fictional logistics company, loaded by the generated seed loader AtlasSeed (Tarol-Language D-62; the steps' form is net/Atlas/Atlas.seed.schema.json): each step is one command with its input as the API takes it, run as System(\"Seed\") through the pipeline, so the values' rules, guards and unique keys refuse a step as they refuse the API. An item is referred to by its name (its title); a space by \"SITE/Name\", the name its step gives it with \"as\", since a space's name is unique at its site only. Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): a team is formed first and led by a management role once the roles exist (ChangeTeam). Figures are example data [unverified]; so are the F-gas and GDP references (D-22) and the operating systems' end of support (D-28). Mobile spaces, fleets and systems located in them (D-42): 40 reefer trailers at HAM-W with their technology. One objective is past its day, one host runs an operating system out of support and one is due for its upgrade.",
   "steps": [
     {
       "DescribeOrganisation": {
@@ -116,72 +116,113 @@
     {
       "DefineSpaceType": {
         "name": "Building",
-        "description": "A whole building or a separate part of one."
+        "description": "A whole building or a separate part of one.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Office area",
-        "description": "Desks for a team."
+        "description": "Desks for a team.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
-        "name": "Meeting room"
+        "name": "Meeting room",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Server room",
-        "description": "IT equipment with cooling, power backup and access control."
+        "description": "IT equipment with cooling, power backup and access control.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Archive",
-        "description": "Paper records."
+        "description": "Paper records.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Hall",
-        "description": "A storage or handling hall."
+        "description": "A storage or handling hall.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Cold room",
-        "description": "Temperature-controlled storage (2–8 °C or 15–25 °C), monitored."
+        "description": "Temperature-controlled storage (2–8 °C or 15–25 °C), monitored.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Secured cage",
-        "description": "A locked, alarmed area for high-value goods (TAPA)."
+        "description": "A locked, alarmed area for high-value goods (TAPA).",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Dangerous goods store",
-        "description": "Storage for ADR goods, with spill containment."
+        "description": "Storage for ADR goods, with spill containment.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Loading dock",
-        "description": "Doors and ramps where trucks are loaded and unloaded."
+        "description": "Doors and ramps where trucks are loaded and unloaded.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Yard",
-        "description": "Parking and manoeuvring outside."
+        "description": "Parking and manoeuvring outside.",
+        "mobility": "Fixed"
       }
     },
     {
       "DefineSpaceType": {
         "name": "Workshop bay",
-        "description": "A bay where vehicles are serviced."
+        "description": "A bay where vehicles are serviced.",
+        "mobility": "Fixed"
+      }
+    },
+    {
+      "$comment": "Mobile space types (D-42): a space of these has a home site and stands inside no fixed space; it may stand for a fleet of alike units",
+      "DefineSpaceType": {
+        "name": "Tractor unit",
+        "mobility": "Mobile",
+        "description": "A truck that pulls a semi-trailer."
+      }
+    },
+    {
+      "DefineSpaceType": {
+        "name": "Reefer trailer",
+        "mobility": "Mobile",
+        "description": "A refrigerated semi-trailer, 2–8 °C or 15–25 °C, with a temperature recorder."
+      }
+    },
+    {
+      "DefineSpaceType": {
+        "name": "Swap body",
+        "mobility": "Mobile",
+        "description": "A load unit that moves between trucks and stands at the depots."
+      }
+    },
+    {
+      "DefineSpaceType": {
+        "name": "Reefer compartment",
+        "mobility": "Fixed",
+        "description": "The refrigerated cargo space of a reefer trailer, inside it."
       }
     },
     {
@@ -1708,6 +1749,28 @@
       "as": "FRA/Depot yard"
     },
     {
+      "$comment": "A mobile space at its home site, a fleet of 40 alike trailers with its compartment (D-42)",
+      "AddSpace": {
+        "site": "HAM-W",
+        "name": "S.KO reefer trailers",
+        "type": "Reefer trailer",
+        "owner": "Fleet garage",
+        "units": 40,
+        "description": "40 Schmitz S.KO trailers, 2–8 °C, for pharma loads; at home in the trailer yard."
+      },
+      "as": "HAM-W/S.KO reefer trailers"
+    },
+    {
+      "AddSubSpace": {
+        "parent": "HAM-W/S.KO reefer trailers",
+        "name": "Reefer compartment",
+        "type": "Reefer compartment",
+        "owner": "Fleet garage",
+        "description": "Sealed during the tour; opened only at loading and delivery."
+      },
+      "as": "HAM-W/Reefer compartment"
+    },
+    {
       "$comment": "What each process needs of a space, and of a kind of space at its sites, with the protection level (D-23)",
       "RecordNeed": {
         "process": "Storage and cold chain",
@@ -1763,6 +1826,15 @@
         "space": "BRE/Cross-dock hall",
         "importance": "Needed",
         "protection": "Internal"
+      }
+    },
+    {
+      "RecordNeed": {
+        "process": "Line haul",
+        "space": "HAM-W/S.KO reefer trailers",
+        "importance": "Needed",
+        "protection": "Restricted",
+        "note": "Pharma and high-value loads on the road (GDP, TAPA TSR)."
       }
     },
     {
@@ -1896,31 +1968,36 @@
       "$comment": "The system types, the technical systems and their parts, and what the processes need of them (D-21, D-26)",
       "DefineSystemType": {
         "name": "IT system",
-        "description": "Software with what it runs on: servers, networks, the apps on phones and handhelds."
+        "description": "Software with what it runs on: servers, networks, the apps on phones and handhelds.",
+        "isoRelevant": true
       }
     },
     {
       "DefineSystemType": {
         "name": "Refrigeration",
-        "description": "Cooling for the cold stores: compressors, evaporators, controllers and the temperature sensors."
+        "description": "Cooling for the cold stores: compressors, evaporators, controllers and the temperature sensors.",
+        "isoRelevant": false
       }
     },
     {
       "DefineSystemType": {
         "name": "Temperature-controlled transport",
-        "description": "The reefer units and temperature recorders of the trailers, with their link to telematics."
+        "description": "The reefer units and temperature recorders of the trailers, with their link to telematics.",
+        "isoRelevant": true
       }
     },
     {
       "DefineSystemType": {
         "name": "Building technology",
-        "description": "Power, heating, ventilation and the building management system."
+        "description": "Power, heating, ventilation and the building management system.",
+        "isoRelevant": true
       }
     },
     {
       "DefineSystemType": {
         "name": "Security system",
-        "description": "Access control, video and alarms."
+        "description": "Access control, video and alarms.",
+        "isoRelevant": true
       }
     },
     {
@@ -1953,6 +2030,13 @@
         "type": "Refrigeration",
         "owner": "Warehousing",
         "description": "Sensors in the cold stores and a gateway; alarms to the on-call phone."
+      }
+    },
+    {
+      "$comment": "Refrigeration isn't relevant to ISO 27001 by default; the monitoring is, as its records are the cold chain's evidence (D-42)",
+      "SetTechnicalSystemIsoRelevance": {
+        "technicalSystem": "Temperature monitoring",
+        "isoRelevant": true
       }
     },
     {
@@ -1997,10 +2081,11 @@
     },
     {
       "AddTechnicalSystem": {
-        "name": "Cold-chain trailer system",
+        "name": "S.KO reefer technology",
         "type": "Temperature-controlled transport",
         "owner": "Fleet garage",
-        "description": "The reefer units and temperature recorders of the 2–8 °C trailers, read through telematics."
+        "description": "The technology of each Schmitz S.KO reefer trailer, one per trailer of the fleet: reefer unit, temperature recorder, telematics unit. The garage answers for it; its telematics unit is IT's.",
+        "vendor": "Schmitz Cargobull"
       }
     },
     {
@@ -2009,6 +2094,16 @@
         "type": "Building technology",
         "owner": "Facility",
         "description": "Power with the emergency generator, heating and ventilation at HAM and HAM-2."
+      }
+    },
+    {
+      "$comment": "A system stands for a kind, never for single units (D-42): one record for every standard laptop",
+      "AddTechnicalSystem": {
+        "name": "Standard client laptop",
+        "type": "IT system",
+        "owner": "IT",
+        "units": 250,
+        "description": "The company laptop with the standard image: encrypted, managed, for office staff and dispatchers."
       }
     },
     {
@@ -2054,6 +2149,44 @@
         "type": "IT system",
         "owner": "Fleet garage",
         "description": "The units in trucks and trailers: positions, driving times, the ADR documents on board."
+      }
+    },
+    {
+      "AddSubsystem": {
+        "name": "Reefer unit",
+        "parent": "S.KO reefer technology",
+        "type": "Refrigeration",
+        "owner": "Fleet garage",
+        "vendor": "Carrier Transicold",
+        "description": "The refrigeration unit and its temperature recorder on each trailer."
+      }
+    },
+    {
+      "AddSubsystem": {
+        "name": "Trailer telematics unit",
+        "parent": "S.KO reefer technology",
+        "type": "IT system",
+        "owner": "IT",
+        "description": "The telematics box on each trailer: position, door contacts and the recorder's temperatures, sent to Telematics."
+      }
+    },
+    {
+      "$comment": "Systems located in a mobile space count one per unit of its fleet; their owners stay (D-42)",
+      "LocateTechnicalSystem": {
+        "technicalSystem": "S.KO reefer technology",
+        "location": "HAM-W/S.KO reefer trailers"
+      }
+    },
+    {
+      "LocateTechnicalSystem": {
+        "technicalSystem": "Reefer unit",
+        "location": "HAM-W/S.KO reefer trailers"
+      }
+    },
+    {
+      "LocateTechnicalSystem": {
+        "technicalSystem": "Trailer telematics unit",
+        "location": "HAM-W/S.KO reefer trailers"
       }
     },
     {
@@ -2263,16 +2396,13 @@
         "process": "Storage and cold chain",
         "technicalSystem": "Cold store refrigeration",
         "importance": "Needed",
-        "confidentiality": "High",
-        "integrity": "VeryHigh",
-        "availability": "VeryHigh",
         "note": "2–8 °C in the cold stores."
       }
     },
     {
       "RecordSystemNeed": {
         "process": "Line haul",
-        "technicalSystem": "Cold-chain trailer system",
+        "technicalSystem": "S.KO reefer technology",
         "importance": "Needed",
         "confidentiality": "Normal",
         "integrity": "High",
@@ -2283,7 +2413,7 @@
     {
       "RecordSystemNeed": {
         "process": "Regional distribution",
-        "technicalSystem": "Cold-chain trailer system",
+        "technicalSystem": "S.KO reefer technology",
         "importance": "Needed",
         "confidentiality": "Normal",
         "integrity": "High",
@@ -2294,7 +2424,7 @@
     {
       "RecordSystemNeed": {
         "process": "Vehicle maintenance",
-        "technicalSystem": "Cold-chain trailer system",
+        "technicalSystem": "S.KO reefer technology",
         "importance": "Helpful",
         "confidentiality": "Normal",
         "integrity": "High",
@@ -2332,6 +2462,17 @@
         "integrity": "VeryHigh",
         "availability": "High",
         "note": "The transport documents and the route on board, as ADR requires."
+      }
+    },
+    {
+      "RecordSystemNeed": {
+        "process": "Line haul",
+        "technicalSystem": "Trailer telematics unit",
+        "importance": "Needed",
+        "confidentiality": "Normal",
+        "integrity": "High",
+        "availability": "High",
+        "note": "Where the trailer is, whether its doors were opened, its temperatures on the road."
       }
     },
     {
@@ -3094,6 +3235,11 @@
           "HAM",
           "BRE",
           "FRA"
+        ],
+        "spaceTypes": [
+          "Tractor unit",
+          "Reefer trailer",
+          "Swap body"
         ]
       }
     },
@@ -3325,7 +3471,10 @@
         "systemTypes": [
           "Temperature-controlled transport"
         ],
-        "description": "Trailers that carry medicines keep 15–25 °C and their temperature recorders are calibrated."
+        "description": "Trailers that carry medicines keep 15–25 °C and their temperature recorders are calibrated.",
+        "spaceTypes": [
+          "Reefer trailer"
+        ]
       }
     },
     {

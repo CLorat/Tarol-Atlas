@@ -224,7 +224,7 @@ public static class AtlasSeed
         new SeedCommand<RetireSiteCategory>("RetireSiteCategory", "SiteCategory", Json.GetTypeInfo<RetireSiteCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["siteCategory"], Required = ["siteCategory"], References = [new("siteCategory", "SiteCategory")] },
         new SeedCommand<DefineSpaceType>("DefineSpaceType", "SpaceType", Json.GetTypeInfo<DefineSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+            { Members = ["name", "description", "mobility"], Required = ["name", "mobility"], Title = "name" },
         new SeedCommand<RenameSpaceType>("RenameSpaceType", "SpaceType", Json.GetTypeInfo<RenameSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["spaceType", "name"], Required = ["spaceType", "name"], References = [new("spaceType", "SpaceType")] },
         new SeedCommand<DescribeSpaceType>("DescribeSpaceType", "SpaceType", Json.GetTypeInfo<DescribeSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -232,13 +232,15 @@ public static class AtlasSeed
         new SeedCommand<RetireSpaceType>("RetireSpaceType", "SpaceType", Json.GetTypeInfo<RetireSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["spaceType"], Required = ["spaceType"], References = [new("spaceType", "SpaceType")] },
         new SeedCommand<AddSpace>("AddSpace", "Space", Json.GetTypeInfo<AddSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["site", "type", "name", "owner", "description"], Required = ["site", "type", "name", "owner"], References = [new("site", "Site"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
+            { Members = ["site", "type", "name", "owner", "description", "units"], Required = ["site", "type", "name", "owner"], References = [new("site", "Site"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
         new SeedCommand<AddSubSpace>("AddSubSpace", "Space", Json.GetTypeInfo<AddSubSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["parent", "type", "name", "owner", "description"], Required = ["parent", "type", "name", "owner"], References = [new("parent", "Space"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
+            { Members = ["parent", "type", "name", "owner", "description", "units"], Required = ["parent", "type", "name", "owner"], References = [new("parent", "Space"), new("type", "SpaceType"), new("owner", "Team")], Title = "name" },
         new SeedCommand<RenameSpace>("RenameSpace", "Space", Json.GetTypeInfo<RenameSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["space", "name"], Required = ["space", "name"], References = [new("space", "Space")] },
         new SeedCommand<ChangeSpace>("ChangeSpace", "Space", Json.GetTypeInfo<ChangeSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["space", "type", "description"], Required = ["space", "type"], References = [new("space", "Space"), new("type", "SpaceType")] },
+        new SeedCommand<CountFleet>("CountFleet", "Space", Json.GetTypeInfo<CountFleet>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space", "units"], Required = ["space"], References = [new("space", "Space")] },
         new SeedCommand<ChangeSpaceOwner>("ChangeSpaceOwner", "Space", Json.GetTypeInfo<ChangeSpaceOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["space", "owner"], Required = ["space", "owner"], References = [new("space", "Space"), new("owner", "Team")] },
         new SeedCommand<RetireSpace>("RetireSpace", "Space", Json.GetTypeInfo<RetireSpace>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -290,7 +292,9 @@ public static class AtlasSeed
         new SeedCommand<DisbandTeam>("DisbandTeam", "Team", Json.GetTypeInfo<DisbandTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["team"], Required = ["team"], References = [new("team", "Team")] },
         new SeedCommand<DefineSystemType>("DefineSystemType", "SystemType", Json.GetTypeInfo<DefineSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+            { Members = ["name", "description", "isoRelevant"], Required = ["name", "isoRelevant"], Title = "name" },
+        new SeedCommand<SetSystemTypeIsoDefault>("SetSystemTypeIsoDefault", "SystemType", Json.GetTypeInfo<SetSystemTypeIsoDefault>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["systemType", "isoRelevant"], Required = ["systemType", "isoRelevant"], References = [new("systemType", "SystemType")] },
         new SeedCommand<RenameSystemType>("RenameSystemType", "SystemType", Json.GetTypeInfo<RenameSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemType", "name"], Required = ["systemType", "name"], References = [new("systemType", "SystemType")] },
         new SeedCommand<DescribeSystemType>("DescribeSystemType", "SystemType", Json.GetTypeInfo<DescribeSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -298,21 +302,27 @@ public static class AtlasSeed
         new SeedCommand<RetireSystemType>("RetireSystemType", "SystemType", Json.GetTypeInfo<RetireSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemType"], Required = ["systemType"], References = [new("systemType", "SystemType")] },
         new SeedCommand<AddTechnicalSystem>("AddTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<AddTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "type", "vendor", "owner", "description"], Required = ["name", "type", "owner"], References = [new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+            { Members = ["name", "type", "vendor", "owner", "description", "units"], Required = ["name", "type", "owner"], References = [new("type", "SystemType"), new("owner", "Team")], Title = "name" },
         new SeedCommand<AddSubsystem>("AddSubsystem", "TechnicalSystem", Json.GetTypeInfo<AddSubsystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["parent", "name", "type", "vendor", "owner", "description"], Required = ["parent", "name", "type", "owner"], References = [new("parent", "TechnicalSystem"), new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+            { Members = ["parent", "name", "type", "vendor", "owner", "description", "units"], Required = ["parent", "name", "type", "owner"], References = [new("parent", "TechnicalSystem"), new("type", "SystemType"), new("owner", "Team")], Title = "name" },
         new SeedCommand<RenameTechnicalSystem>("RenameTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<RenameTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem", "name"], Required = ["technicalSystem", "name"], References = [new("technicalSystem", "TechnicalSystem")] },
         new SeedCommand<ChangeTechnicalSystem>("ChangeTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem", "type", "vendor", "description"], Required = ["technicalSystem", "type"], References = [new("technicalSystem", "TechnicalSystem"), new("type", "SystemType")] },
         new SeedCommand<ChangeTechnicalSystemOwner>("ChangeTechnicalSystemOwner", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystemOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem", "owner"], Required = ["technicalSystem", "owner"], References = [new("technicalSystem", "TechnicalSystem"), new("owner", "Team")] },
+        new SeedCommand<LocateTechnicalSystem>("LocateTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<LocateTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "location"], Required = ["technicalSystem"], References = [new("technicalSystem", "TechnicalSystem"), new("location", "Space")] },
+        new SeedCommand<CountTechnicalSystemUnits>("CountTechnicalSystemUnits", "TechnicalSystem", Json.GetTypeInfo<CountTechnicalSystemUnits>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "units"], Required = ["technicalSystem"], References = [new("technicalSystem", "TechnicalSystem")] },
+        new SeedCommand<SetTechnicalSystemIsoRelevance>("SetTechnicalSystemIsoRelevance", "TechnicalSystem", Json.GetTypeInfo<SetTechnicalSystemIsoRelevance>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "isoRelevant"], Required = ["technicalSystem", "isoRelevant"], References = [new("technicalSystem", "TechnicalSystem")] },
         new SeedCommand<RetireTechnicalSystem>("RetireTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<RetireTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem"], Required = ["technicalSystem"], References = [new("technicalSystem", "TechnicalSystem")] },
         new SeedCommand<RecordSystemNeed>("RecordSystemNeed", "SystemNeed", Json.GetTypeInfo<RecordSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability"], References = [new("process", "BusinessProcess"), new("technicalSystem", "TechnicalSystem")] },
+            { Members = ["process", "technicalSystem", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["process", "technicalSystem", "importance"], References = [new("process", "BusinessProcess"), new("technicalSystem", "TechnicalSystem")] },
         new SeedCommand<ChangeSystemNeed>("ChangeSystemNeed", "SystemNeed", Json.GetTypeInfo<ChangeSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance", "confidentiality", "integrity", "availability"], References = [new("systemNeed", "SystemNeed")] },
+            { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance"], References = [new("systemNeed", "SystemNeed")] },
         new SeedCommand<DropSystemNeed>("DropSystemNeed", "SystemNeed", Json.GetTypeInfo<DropSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemNeed"], Required = ["systemNeed"], References = [new("systemNeed", "SystemNeed")] },
     ]);

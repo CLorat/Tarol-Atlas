@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`. What a space is; how
-/// sensitive it is follows from the processes that need it (D-21).
+/// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`, and mobile ones (D-42):
+/// `Reefer trailer`, `Swap body`. What a space is; how sensitive it is follows from the processes that need it (D-21).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = SpaceTypeErrors.SpaceTypeNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(SpaceTypeState.Retired)])]
@@ -11,12 +11,14 @@ public partial class SpaceType : AggregateRoot<SpaceType>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public SpaceTypeName Name { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Mobility Mobility { get; private set; }
     public SpaceTypeState State { get; private set; }
 
-    public static Result<SpaceType> DefineSpaceType(SpaceTypeName name, Option<Description> description, DateTimeOffset now)
+    /// <summary>A space type stays fixed or mobile: its spaces stand inside buildings or have a home site (D-42).</summary>
+    public static Result<SpaceType> DefineSpaceType(SpaceTypeName name, Option<Description> description, Mobility mobility, DateTimeOffset now)
     {
         var spaceType = new SpaceType(Id<SpaceType>.New(now));
-        spaceType.Raise(new Defined(name, description));
+        spaceType.Raise(new Defined(name, description, mobility));
         return spaceType;
     }
 

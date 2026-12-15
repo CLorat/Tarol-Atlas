@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/system-types")]
-public sealed partial record DefineSystemType(SystemTypeName Name, Option<Description> Description) : ICreation<SystemType>, IValidatable
+public sealed partial record DefineSystemType(SystemTypeName Name, Option<Description> Description, bool IsoRelevant) : ICreation<SystemType>, IValidatable
 {
-    public Result<SystemType> Execute(ChangeContext context) => SystemType.DefineSystemType(Name, Description, context.Now);
+    public Result<SystemType> Execute(ChangeContext context) => SystemType.DefineSystemType(Name, Description, IsoRelevant, context.Now);
 }

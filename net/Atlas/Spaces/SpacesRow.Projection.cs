@@ -2,11 +2,12 @@
 namespace Atlas;
 
 /// <summary>Every space with its site, the space it is part of, its type, owner and the number of processes that need it.</summary>
-[Projection("spaces", Version = 4)]
-public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, Guid? Parent, Guid Type, Guid Owner, SpaceState State)
+[Projection("spaces", Version = 5)]
+public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, Guid? Parent, Guid Type, Mobility Mobility, int? Units, Guid Owner, SpaceState State)
 {
-    public static SpacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, default, SpaceState.Active);
-    public SpacesRow When(Space.Added e) => this with { Name = e.Name.Value, Site = e.Site.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, State = SpaceState.Active };
+    public static SpacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, Mobility.Fixed, null, default, SpaceState.Active);
+    public SpacesRow When(Space.Added e) => this with { Name = e.Name.Value, Site = e.Site.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Mobility = e.Mobility, Units = e.Units.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = SpaceState.Active };
+    public SpacesRow When(Space.FleetCounted e) => this with { Units = e.Units.Map(static v => v.Value).ToNullable() };
     public SpacesRow When(Space.Renamed e) => this with { Name = e.Name.Value };
     public SpacesRow When(Space.Changed e) => this with { Type = e.Type.Value };
     public SpacesRow When(Space.OwnerChanged e) => this with { Owner = e.Owner.Value };
@@ -41,4 +42,4 @@ public enum SpacesSort { Name }
 
 /// <summary>Every space with its site, the space it is part of, its type, owner and the number of processes that need it.</summary>
 [Endpoint("GET /api/spaces")]
-public sealed record Spaces(Guid? Site, Guid? Parent, Guid? Type, Guid? Owner, SpaceState? State, ProtectionLevel? Protection, SpacesSort Sort = SpacesSort.Name) : IQuery<SpacesRow>;
+public sealed record Spaces(Guid? Site, Guid? Parent, Guid? Type, Mobility? Mobility, Guid? Owner, SpaceState? State, ProtectionLevel? Protection, SpacesSort Sort = SpacesSort.Name) : IQuery<SpacesRow>;

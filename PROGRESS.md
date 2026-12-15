@@ -34,19 +34,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 7¹⁰ | **Protection in the lists**: Tarol 0.1.0-preview.26; the Spaces and Technical systems lists keep the highest protection their own needs require (max rollups) and filter by it; the web app adds only what reaches an item through a hierarchy (D-29) | done (#108) |
 | 7¹¹ | **Technical systems list fits at 1440 px**: the confidentiality, integrity and availability columns are headed by their name alone, so all ten columns show without scrolling sideways (D-30) | done (#109) |
 | 7¹² | **To-dos in the model**: the overview's to-dos the model can say (teams without a lead, parties without requirements, requirements that apply nowhere, parts of retired systems, hosts on retired hosts, interfaces to retired components) are findings the server computes over every row; the app shows them as to-dos and keeps the Due list to what is due (D-31) | done (#110) |
-| 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | in review |
-| 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | in review |
-| 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | in review |
-| 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | in review |
-| 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | in review |
-| 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | in review |
-| 8⁶ | **The history covers every aggregate**: 31 instead of 10, the log rebuilt once (D-37) | in review |
+| 8 | **Tarol 0.1.0-preview.27**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated code, the typed client and the app work as before | done (#111) |
+| 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | done (#112) |
+| 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | done (#113) |
+| 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | done (#114) |
+| 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | done (#115) |
+| 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | done (#116) |
+| 8⁶ | **The history covers every aggregate**: 31 instead of 10, the log rebuilt once (D-37) | done (#117) |
 | 9 | **Tarol 0.1.0-preview.28**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed's `RunIfEmpty` asks Tarol's `TarolStore.IsEmpty` | done (#118) |
 | 9¹ | **The generated seed on a new database**: the host calls the generated `RunIfEmpty`, its own check is gone (suggestion 54; D-38) | done (#119) |
 | 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | done (#120) |
 | 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | done (#121) |
 | 9⁴ | **Type needs and hosts on the server**: what a space earns through its type and what a host earns are list rollups; the browser adds only a part covered by its whole (suggestion 55; D-41) | done (#122) |
-| 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | in review |
+| 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | done (#123) |
+| 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -433,6 +434,33 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   the new `AuditTests` fails with `Host` left out (31 expected, 30) and passes restored **[verified]**. The running host
   answers `/api/history?streamType=host` (and `technical_system`) with the seed's events **[verified]**. The rebuild on the
   test site's PostgreSQL is [unverified] until the deploy.
+
+### Step 10¹, mobile spaces and the ISO 27001 flag (D-42) [verified]
+
+* The model: `Mobility` on a space type (copied to its spaces), `Units` (`Int (min 1)`) for a fleet and for the units of a system
+  in use, `location` on a technical system, `isoRelevant` on a system type (the default) and a system (its own, switched by
+  `SetTechnicalSystemIsoRelevance`), C/I/A optional on a system need. Events upcast from the version before: space types
+  and spaces are fixed and single, system types and systems relevant, needs keep their ratings (`UpcastTests`). Lists
+  SpaceTypes v2, Spaces v5, SystemTypes v2, TechnicalSystems v5, SystemNeeds v5, SystemHosts v2, new LocatedSystems.
+* `npx tarol check .` clean; `dotnet test`: 162 tests. Broken on purpose, one at a time, each fails a test and passes
+  restored **[verified]**: a mobile space inside a fixed one (`AMobileSpaceStandsInsideNoFixedOne`), a type of other mobility
+  (`ASpaceKeepsItsMobility`), C/I/A on a system not relevant (`ANeedOfASystemNotRelevantCarriesNoCia`), a relevant system
+  without all three (`ANeedOfARelevantSystemCarriesCia`), the relevance filter of the TechnicalSystems and SystemHosts rollups
+  (`ASystemSwitchedOffKeepsButHidesItsCia`), the type's default (5 tests), the findings `cia-missing` and
+  `units-counted-twice`, and `Units` at `min 0` (`FleetUnitsTests`, hand-written: upstream suggestion 58).
+* `pnpm verify`: 31 unit tests; the Protection needs page leaves out systems not relevant, and fails when it doesn't
+  **[verified]**. `pnpm e2e`: 61 tests, among them the fleet's page and both lists' width at 1440 px; the spaces list fails
+  with the long labels put back (1318 > 1180) **[verified]**.
+* The seed: mobile space types tractor unit, reefer trailer, swap body (and the fixed reefer compartment); `S.KO reefer
+  trailers` (40, Fleet garage, home site HAM-W) with its compartment, needed by Line haul (restricted); TAPA TSR on all three
+  mobile types, the GDP vehicle requirement on reefer trailers; `S.KO reefer technology` (the former cold-chain trailer
+  system) with the parts *Reefer unit* (garage, refrigeration, not relevant) and *Trailer telematics unit* (IT), all three
+  located in the fleet; *Standard client laptop* (250 units). Refrigeration isn't relevant by its type: the cold store
+  refrigeration's need has its importance only; temperature monitoring is switched on.
+* Screenshots: `mobile-space.png` new; `spaces.png`, `technical-systems.png`, `space-types.png`, `system-types.png`,
+  `protection-needs.png` and the pages that show the seed's counts updated.
+* Not shown, for want of a way (upstream suggestion 59): the fleet's size and home site on a system's own page; it links the
+  space it is located in. The vendor left the technical systems list to fit it (suggestion 50); it is on the system's page.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

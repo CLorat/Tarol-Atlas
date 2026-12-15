@@ -2,11 +2,12 @@
 namespace Atlas;
 
 /// <summary>Every system type with the number of technical systems in use of it.</summary>
-[Projection("system-types", Version = 1)]
-public sealed partial record SystemTypesRow(Guid Id, [Sort] string Name, SystemTypeState State)
+[Projection("system-types", Version = 2)]
+public sealed partial record SystemTypesRow(Guid Id, [Sort] string Name, bool IsoRelevant, SystemTypeState State)
 {
-    public static SystemTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", SystemTypeState.Active);
-    public SystemTypesRow When(SystemType.Defined e) => this with { Name = e.Name.Value, State = SystemTypeState.Active };
+    public static SystemTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, SystemTypeState.Active);
+    public SystemTypesRow When(SystemType.Defined e) => this with { Name = e.Name.Value, IsoRelevant = e.IsoRelevant, State = SystemTypeState.Active };
+    public SystemTypesRow When(SystemType.IsoDefaultSet e) => this with { IsoRelevant = e.IsoRelevant };
     public SystemTypesRow When(SystemType.Renamed e) => this with { Name = e.Name.Value };
     public SystemTypesRow When(SystemType.Retired e) => this with { State = SystemTypeState.Retired };
 
@@ -18,4 +19,4 @@ public enum SystemTypesSort { Name }
 
 /// <summary>Every system type with the number of technical systems in use of it.</summary>
 [Endpoint("GET /api/system-types")]
-public sealed record SystemTypes(SystemTypeState? State, SystemTypesSort Sort = SystemTypesSort.Name) : IQuery<SystemTypesRow>;
+public sealed record SystemTypes(bool? IsoRelevant, SystemTypeState? State, SystemTypesSort Sort = SystemTypesSort.Name) : IQuery<SystemTypesRow>;

@@ -8,7 +8,7 @@ namespace Atlas.Tests;
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
 /// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
 /// domain yet; before D-20 a site drops its kind and is used as no category; before D-21 a process is internal with normal needs and a space drops its protection level; before D-24 a person named as approver, chair, attendee or team lead reads as none, an area drops its head, and the events of people, issues, team members and filled roles read as nothing (the generated upcasters,
-/// checked on payloads as the version before stored them).
+/// checked on payloads as the version before stored them). Before D-42 a space type and a space are fixed, a space and a system stand for one unit, a system type and a system are relevant to ISO 27001, and a system need keeps its ratings; a version upcasts only from the one before (Tarol-Language 32).
 /// </summary>
 public sealed class UpcastTests
 {
@@ -68,13 +68,30 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void ASystemAddedBeforePartsIsAWhole()
+    public void ASystemAddedBeforeD42IsIsoRelevantAndCountsNoUnits()
     {
-        var payload = JsonNode.Parse("""{"name":"TMS","type":"0193f3c2-5a00-7000-8000-000000000001","vendor":null,"owner":"0193f3c2-5a00-7000-8000-000000000002","description":null}""")!.AsObject();
-        new TechnicalSystemAddedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"name":"TMS","type":"0193f3c2-5a00-7000-8000-000000000001","vendor":null,"owner":"0193f3c2-5a00-7000-8000-000000000002","description":null,"parent":null}""")!.AsObject();
+        new TechnicalSystemAddedV2ToV3().Upcast(payload);
         var added = payload.Deserialize<TechnicalSystem.Added>(Json)!;
         Assert.Equal("TMS", added.Name.Value);
-        Assert.True(added.Parent.IsNone);
+        Assert.True(added.IsoRelevant);
+        Assert.True(added.Units.IsNone);
+    }
+
+    [Fact]
+    public void ASystemTypeDefinedBeforeD42IsIsoRelevant()
+    {
+        var payload = JsonNode.Parse("""{"name":"IT system","description":null}""")!.AsObject();
+        new SystemTypeDefinedV1ToV2().Upcast(payload);
+        Assert.True(payload.Deserialize<SystemType.Defined>(Json)!.IsoRelevant);
+    }
+
+    [Fact]
+    public void ASpaceTypeDefinedBeforeD42IsFixed()
+    {
+        var payload = JsonNode.Parse("""{"name":"Hall","description":null}""")!.AsObject();
+        new SpaceTypeDefinedV1ToV2().Upcast(payload);
+        Assert.Equal(Mobility.Fixed, payload.Deserialize<SpaceType.Defined>(Json)!.Mobility);
     }
 
     [Fact]
@@ -172,33 +189,34 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void ASystemNeedRecordedBeforeRatingsRequiresNormal()
+    public void ASystemNeedRecordedBeforeD42KeepsItsRatings()
     {
-        var payload = JsonNode.Parse("""{"process":"0193f3c2-5a00-7000-8000-000000000001","technicalSystem":"0193f3c2-5a00-7000-8000-000000000002","importance":"Needed","note":null}""")!.AsObject();
-        new SystemNeedRecordedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"process":"0193f3c2-5a00-7000-8000-000000000001","technicalSystem":"0193f3c2-5a00-7000-8000-000000000002","importance":"Needed","confidentiality":"High","integrity":"Normal","availability":"VeryHigh","note":null}""")!.AsObject();
+        new SystemNeedRecordedV2ToV3().Upcast(payload);
         var recorded = payload.Deserialize<SystemNeed.Recorded>(Json)!;
-        Assert.Equal(ProtectionNeed.Normal, recorded.Confidentiality);
-        Assert.Equal(ProtectionNeed.Normal, recorded.Integrity);
-        Assert.Equal(ProtectionNeed.Normal, recorded.Availability);
+        Assert.Equal(ProtectionNeed.High, recorded.Confidentiality.GetValueOrThrow());
+        Assert.Equal(ProtectionNeed.Normal, recorded.Integrity.GetValueOrThrow());
+        Assert.Equal(ProtectionNeed.VeryHigh, recorded.Availability.GetValueOrThrow());
     }
 
     [Fact]
-    public void ASystemNeedChangedBeforeRatingsRequiresNormal()
+    public void ASystemNeedChangedBeforeD42KeepsItsRatings()
     {
-        var payload = JsonNode.Parse("""{"importance":"Helpful","note":null}""")!.AsObject();
-        new SystemNeedChangedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"importance":"Helpful","confidentiality":"Normal","integrity":"High","availability":"Normal","note":null}""")!.AsObject();
+        new SystemNeedChangedV2ToV3().Upcast(payload);
         var changed = payload.Deserialize<SystemNeed.Changed>(Json)!;
-        Assert.Equal(ProtectionNeed.Normal, changed.Confidentiality);
-        Assert.Equal(ProtectionNeed.Normal, changed.Availability);
+        Assert.Equal(ProtectionNeed.High, changed.Integrity.GetValueOrThrow());
     }
 
     [Fact]
-    public void ASpaceAddedWithAProtectionLevelReadsWithoutIt()
+    public void ASpaceAddedBeforeD42IsFixedAndSingle()
     {
-        var payload = JsonNode.Parse("""{"site":"0193f3c2-5a00-7000-8000-000000000001","parent":null,"type":"0193f3c2-5a00-7000-8000-000000000002","name":"HR offices","protection":"Restricted","owner":"0193f3c2-5a00-7000-8000-000000000003","description":null}""")!.AsObject();
-        new SpaceAddedV1ToV2().Upcast(payload);
+        var payload = JsonNode.Parse("""{"site":"0193f3c2-5a00-7000-8000-000000000001","parent":null,"type":"0193f3c2-5a00-7000-8000-000000000002","name":"HR offices","owner":"0193f3c2-5a00-7000-8000-000000000003","description":null}""")!.AsObject();
+        new SpaceAddedV2ToV3().Upcast(payload);
         var added = payload.Deserialize<Space.Added>(Json)!;
         Assert.Equal("HR offices", added.Name.Value);
+        Assert.Equal(Mobility.Fixed, added.Mobility);
+        Assert.True(added.Units.IsNone);
     }
 
     [Fact]

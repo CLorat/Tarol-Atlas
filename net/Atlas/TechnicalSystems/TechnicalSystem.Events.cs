@@ -3,8 +3,8 @@ namespace Atlas;
 
 public partial class TechnicalSystem
 {
-    [EventType("technical_system.added", 2)]
-    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Vendor> Vendor, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent) : Event;
+    [EventType("technical_system.added", 3)]
+    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Vendor> Vendor, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Units> Units, bool IsoRelevant) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -13,8 +13,19 @@ public partial class TechnicalSystem
         Owner = e.Owner;
         Description = e.Description;
         Parent = e.Parent;
+        Units = e.Units;
+        IsoRelevant = e.IsoRelevant;
         State = TechnicalSystemState.InUse;
     }
+
+    public sealed record Located(Option<Id<Space>> Location) : Event;
+    private void On(Located e) => Location = e.Location;
+
+    public sealed record UnitsCounted(Option<Units> Units) : Event;
+    private void On(UnitsCounted e) => Units = e.Units;
+
+    public sealed record IsoRelevanceSet(bool IsoRelevant) : Event;
+    private void On(IsoRelevanceSet e) => IsoRelevant = e.IsoRelevant;
 
     public sealed record Renamed(SystemName Name) : Event;
     private void On(Renamed e) => Name = e.Name;

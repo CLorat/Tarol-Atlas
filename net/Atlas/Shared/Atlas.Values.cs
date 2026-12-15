@@ -61,6 +61,13 @@ public enum RegimeKind { Standard, Law, Guideline, Scheme }
 [JsonConverter(typeof(JsonStringEnumConverter<InterfaceKind>))]
 public enum InterfaceKind { Interface, Dependency }
 
+/// <summary>
+/// Whether a space stays where it is or moves (D-42): a hall stays, a trailer moves. A mobile space has a home site instead of
+/// standing inside a building.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Mobility>))]
+public enum Mobility { Fixed, Mobile }
+
 /// <summary>How much a process depends on what it needs (ADR-007 Q-8).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<NeedImportance>))]
 public enum NeedImportance { Needed, Helpful }

@@ -42,6 +42,14 @@ test('system type with its requirements', async ({ page }) => {
     await page.screenshot({ path: join(out, 'system-type.png'), fullPage: true });
 });
 
+test('a mobile space: the trailer fleet with the systems in it (D-42)', async ({ page }) => {
+    await page.goto('/#/spaces');
+    await page.locator('td').first().getByRole('link').first().waitFor();
+    await page.getByRole('link', { name: 'S.KO reefer trailers', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Contains systems' })).toContainText('Trailer telematics unit');
+    await page.screenshot({ path: join(out, 'mobile-space.png'), fullPage: true });
+});
+
 test('due', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();

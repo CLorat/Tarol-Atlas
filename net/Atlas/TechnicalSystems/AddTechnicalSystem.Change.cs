@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/technical-systems")]
-public sealed partial record AddTechnicalSystem([Read] Id<Team> Owner, [Read] Id<SystemType> Type, SystemName Name, Option<Vendor> Vendor, Option<Description> Description) : ICreation<TechnicalSystem>, IValidatable
+public sealed partial record AddTechnicalSystem([Read] Id<Team> Owner, [Read] Id<SystemType> Type, SystemName Name, Option<Vendor> Vendor, Option<Description> Description, Option<Units> Units) : ICreation<TechnicalSystem>, IValidatable
 {
-    public Result<TechnicalSystem> Execute(ChangeContext context) => TechnicalSystem.AddTechnicalSystem(Name, Type, Vendor, Owner, Description, context.Read<Team>(), context.Read<SystemType>(), context.Now);
+    public Result<TechnicalSystem> Execute(ChangeContext context) => TechnicalSystem.AddTechnicalSystem(Name, Type, Vendor, Owner, Description, Units, context.Read<Team>(), context.Read<SystemType>(), context.Now);
 }

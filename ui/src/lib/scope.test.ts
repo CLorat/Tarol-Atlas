@@ -155,6 +155,8 @@ describe('scope statement', () => {
             sitesSpacesWhere: true,
             spaceTypesSpacesWhere: true,
             retireSpaceNoActiveSubSpacesWhere: true,
+            mobility: 'Fixed',
+            units: null,
             spacesProtectionWithin: state === 'Active',
         });
         const system = (
@@ -166,8 +168,8 @@ describe('scope statement', () => {
             name,
             parent: null,
             type: uuid(type),
-            vendor: null,
             owner: 'o',
+            isoRelevant: true,
             state,
             systemTypesSystemsWhere: true,
             technicalSystemsConfidentialityWithin: state === 'InUse',

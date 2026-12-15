@@ -191,6 +191,30 @@ export const findings = {
       "name",
       "whole"
     ]
+  },
+  "cia-missing": {
+    context: "Atlas",
+    aggregate: "SystemNeed",
+    severities: [
+      "info"
+    ],
+    message: "finding.cia-missing",
+    values: [
+      "process",
+      "system"
+    ]
+  },
+  "units-counted-twice": {
+    context: "Atlas",
+    aggregate: "TechnicalSystem",
+    severities: [
+      "info"
+    ],
+    message: "finding.units-counted-twice",
+    values: [
+      "name",
+      "fleet"
+    ]
   }
 } as const;
 

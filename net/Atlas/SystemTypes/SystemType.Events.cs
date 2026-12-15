@@ -3,13 +3,18 @@ namespace Atlas;
 
 public partial class SystemType
 {
-    public sealed record Defined(SystemTypeName Name, Option<Description> Description) : Event;
+    [EventType("system_type.defined", 2)]
+    public sealed record Defined(SystemTypeName Name, Option<Description> Description, bool IsoRelevant) : Event;
     private void On(Defined e)
     {
         Name = e.Name;
         Description = e.Description;
+        IsoRelevant = e.IsoRelevant;
         State = SystemTypeState.Active;
     }
+
+    public sealed record IsoDefaultSet(bool IsoRelevant) : Event;
+    private void On(IsoDefaultSet e) => IsoRelevant = e.IsoRelevant;
 
     public sealed record Renamed(SystemTypeName Name) : Event;
     private void On(Renamed e) => Name = e.Name;

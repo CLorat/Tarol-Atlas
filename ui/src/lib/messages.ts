@@ -117,6 +117,10 @@ export const appEn: Readonly<Record<string, string>> = {
         'Say where {title} applies (business areas, sites, spaces or technical systems, or their types)',
     'todo.part-of-retired-system':
         'Retire {name}, or add it anew on its own: {whole}, which it is part of, is no longer used',
+    'todo.cia-missing':
+        'Set confidentiality, integrity and availability on the need of {process} for {system}: it is relevant to ISO 27001',
+    'todo.units-counted-twice':
+        'Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
     'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-from-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',

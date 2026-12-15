@@ -178,7 +178,7 @@ screen SpacesScreen {
   icon "space"
   shows Spaces, SpaceDetails
   tab "active" Spaces where state = Active en "Active" de "Aktiv"
-  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, ChangeSpaceOwner, RetireSpace
+  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace
 }
 
 screen TechnicalSystemsScreen {
@@ -188,7 +188,7 @@ screen TechnicalSystemsScreen {
   icon "technical-system"
   shows TechnicalSystems, TechnicalSystemDetails
   tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
-  actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
 }
 
 screen DevicesScreen {
@@ -299,7 +299,7 @@ screen SystemTypesScreen {
   icon "system-type"
   shows SystemTypes, SystemTypeDetails
   tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
-  actions DefineSystemType, RenameSystemType, DescribeSystemType, RetireSystemType
+  actions DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
 }
 
 screen OperatingSystemsScreen {

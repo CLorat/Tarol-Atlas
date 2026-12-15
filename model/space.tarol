@@ -6,6 +6,14 @@ value SiteCategoryName: String (length 1..100) en "Name" de "Name"
 value SpaceTypeName: String (length 1..100) en "Name" de "Name"
 /// A space's name as people use it at the site: `Cold store 1`, `HR offices`, `Hall B`.
 value SpaceName: String (length 1..150) en "Name" de "Name"
+/// How many alike units a record stands for: `40` reefer trailers of one kind, `250` standard client laptops (D-42).
+value Units: Int (min 1) en "Units" de "Einheiten"
+
+/// Whether a space stays where it is or moves (D-42): a hall stays, a trailer moves. A mobile space has a home site instead of
+/// standing inside a building.
+enum Mobility:
+  Fixed en "Fixed" de "Ortsfest",
+  Mobile en "Mobile" de "Mobil"
 
 /// How much a process depends on what it needs (ADR-007 Q-8).
 enum NeedImportance:
@@ -75,11 +83,12 @@ list SiteCategories of SiteCategory version 1 {
   picker
 }
 
-/// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`. What a space is; how
-/// sensitive it is follows from the processes that need it (D-21).
+/// A type of space (D-20), configured as data: `Cold room`, `Office area`, `Server room`, `Yard`, and mobile ones (D-42):
+/// `Reefer trailer`, `Swap body`. What a space is; how sensitive it is follows from the processes that need it (D-21).
 aggregate SpaceType {
   name: SpaceTypeName
   description: Description?
+  mobility: Mobility en "Fixed or mobile" de "Ortsfest oder mobil"
 
   searchable title name
 
@@ -89,7 +98,13 @@ aggregate SpaceType {
 
   unique name ignoring case raises SpaceTypeNameTaken released in Retired
 
-  event Defined en "Defined" de "Angelegt" { name: SpaceTypeName  description: Description?  -> Active }
+  event Defined version 2 en "Defined" de "Angelegt" {
+    name: SpaceTypeName
+    description: Description?
+    mobility: Mobility
+    upcast from 1 { mobility <- "Fixed" }
+    -> Active
+  }
   event Renamed en "Renamed" de "Umbenannt" { name: SpaceTypeName }
   event Described en "Described" de "Beschrieben" { description: Description? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -99,10 +114,12 @@ aggregate SpaceType {
   error SpaceTypeRetired conflict en "The space type is no longer used; it can't be changed." de "Der Raumtyp wird nicht mehr verwendet und kann nicht mehr geändert werden."
 }
 
+/// A space type stays fixed or mobile: its spaces stand inside buildings or have a home site (D-42).
 command DefineSpaceType creates SpaceType {
   label en "Add a space type" de "Raumtyp anlegen"
   name: SpaceTypeName
   description: Description?
+  mobility: Mobility en "Fixed or mobile" de "Ortsfest oder mobil"
   emits Defined from input
 }
 
@@ -134,23 +151,28 @@ view SpaceTypeDetails of SpaceType {
 }
 
 /// Every space type with the number of active spaces of it.
-list SpaceTypes of SpaceType version 1 {
-  columns name sort default, state,
+list SpaceTypes of SpaceType version 2 {
+  columns name sort default, mobility, state,
     count Spaces by type where state != Retired as spaces en "Spaces" de "Räume"
-  filter state
+  filter mobility, state
   picker
 }
 
 /// A space at a site (D-20): a part of it, `Hall B`, `Cold store 1`, `HR offices`, divided further where it helps. Its
 /// type says what it is; a team answers for it. Processes name the spaces, or kinds of space, they need, each with the
 /// protection level it requires; a space earns the highest of these and of the spaces inside it (D-23). A space stays at its site; one under another space is at the same site.
+/// A mobile space (D-42), a reefer trailer, has its type's mobility: its site is its home site, it stands inside no fixed
+/// space, and it may contain spaces of its own (the reefer compartment). It may stand for a fleet of alike units ("40 reefer
+/// trailers"); there are no records per unit.
 aggregate Space {
-  site: Site
+  site: Site en "Site" de "Standort"
   parent: Space? en "Part of" de "Teil von"
   type: SpaceType
   name: SpaceName
   owner: Team
   description: Description?
+  mobility: Mobility en "Mobility" de "Mobilität"
+  units: Units? en "Fleet" de "Flotte"
 
   searchable title name
 
@@ -160,16 +182,19 @@ aggregate Space {
 
   unique (site, name) ignoring case raises SpaceNameTaken released in Retired
 
-  event Added version 2 en "Added" de "Angelegt" {
+  event Added version 3 en "Added" de "Angelegt" {
     site: Site
     parent: Space?
     type: SpaceType
     name: SpaceName
     owner: Team
     description: Description?
-    upcast from 1 { }
+    mobility: Mobility
+    units: Units?
+    upcast from 2 { mobility <- "Fixed"  units <- null }
     -> Active
   }
+  event FleetCounted en "Fleet counted" de "Flotte gezählt" { units: Units? }
   event Renamed en "Renamed" de "Umbenannt" { name: SpaceName }
   event Changed version 2 en "Changed" de "Geändert" {
     type: SpaceType
@@ -185,22 +210,27 @@ aggregate Space {
   error SiteNotOpen conflict en "That site is closed; choose an open one." de "Dieser Standort ist geschlossen; bitte einen offenen wählen."
   error ParentRetired conflict en "That space is retired; choose an active one." de "Dieser Raum ist aufgegeben; bitte einen aktiven wählen."
   error SpaceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error MobileInFixed conflict en "A mobile space can't stand inside a fixed one; add it at its home site, or inside a mobile space." de "Ein mobiler Raum kann nicht in einem ortsfesten stehen; bitte am Heimatstandort oder in einem mobilen Raum anlegen."
+  error MobilityDiffers conflict en "That space type is fixed where this space is mobile, or mobile where it is fixed; choose one like it." de "Dieser Raumtyp ist ortsfest, wo dieser Raum mobil ist, oder umgekehrt; bitte einen gleichartigen wählen."
   error HasActiveSubSpaces conflict en "The space is still divided into active spaces; retire them first." de "Der Raum ist noch in aktive Räume unterteilt; bitte diese zuerst aufgeben."
 }
 
-/// A space directly at an open site: `Hall B`, `Office building`.
+/// A space directly at an open site: `Hall B`, `Office building`; a mobile one at its home site, a fleet with its number of
+/// units: `Reefer trailers (Schmitz S.KO)`, 40 (D-42).
 command AddSpace creates Space {
   label en "Add a space" de "Raum anlegen"
-  site: Site
+  site: Site en "Site (home site if mobile)" de "Standort (Heimatstandort, wenn mobil)"
   type: SpaceType
   name: SpaceName
   owner: Team
   description: Description?
+  units: Units? en "Units in the fleet" de "Einheiten der Flotte"
   reads Site at input.site
   reads Team at input.owner
+  reads SpaceType at input.type
   guard openSite: Site.state == Site.Open raises SiteNotOpen
   guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
-  emits Added from input { parent <- null }
+  emits Added from input { parent <- null  mobility <- SpaceType.mobility }
 }
 
 /// A space inside an active space, at its site: `Cold store 1` in `Hall B`.
@@ -213,11 +243,14 @@ command AddSubSpace creates Space {
   name: SpaceName
   owner: Team
   description: Description?
+  units: Units? en "Units in the fleet" de "Einheiten der Flotte"
   reads Space at input.parent
   reads Team at input.owner
+  reads SpaceType at input.type
   guard activeParent: Space.state == Space.Active raises ParentRetired
   guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
-  emits Added from input { site <- Space.site }
+  guard notInFixed: SpaceType.mobility == Fixed or Space.mobility == Mobile raises MobileInFixed
+  emits Added from input { site <- Space.site  mobility <- SpaceType.mobility }
 }
 
 command RenameSpace on Space {
@@ -227,12 +260,21 @@ command RenameSpace on Space {
   emits Renamed from input
 }
 
-/// Its type and description.
+/// Its type, fixed like it or mobile like it, and description.
 command ChangeSpace on Space {
   label en "Change" de "Ändern"
   type: SpaceType
   description: Description?
+  reads SpaceType at input.type
+  guard sameMobility: SpaceType.mobility == mobility raises MobilityDiffers
   emits Changed from input
+}
+
+/// How many alike units the space stands for, or none for a single one (D-42).
+command CountFleet on Space {
+  label en "Count the fleet" de "Flotte zählen"
+  units: Units? en "Units in the fleet" de "Einheiten der Flotte"
+  emits FleetCounted from input
 }
 
 command ChangeSpaceOwner on Space {
@@ -256,19 +298,20 @@ view SpaceDetails of Space {
   shows all
   title name
   related Spaces by parent en "Divided into" de "Unterteilt in"
+  related LocatedSystems by location en "Contains systems" de "Enthält Anlagen"
   related Needs by space en "Needed by" de "Benötigt von"
   related Requirements by spaces en "Requirements" de "Anforderungen"
 }
 
 /// Every space with its site, the space it is part of, its type, owner and the number of processes that need it.
-list Spaces of Space version 4 {
+list Spaces of Space version 5 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). The protection level is the highest the
   // active needs on it and on the active spaces inside it require, to any depth (D-29, D-34: within parent, Tarol-Language
   // D-63); what it earns through its type at the process's sites is the list SpaceTypeProtection (D-41).
-  columns name sort default, site, site.name, parent, type, type.name, owner, owner.name, state,
+  columns name sort default, site, site.name, parent, type, type.name, mobility, units, owner, owner.name, state,
     count Needs by space where state == Active as needs en "Needed by" de "Benötigt von",
     max Needs.protection by space where state == Active within parent where state == Active as protection en "Protection level needed" de "Benötigtes Schutzniveau"
-  filter site, parent, type, owner, state, protection
+  filter site, parent, type, mobility, owner, state, protection
   picker
 }
 

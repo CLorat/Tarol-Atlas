@@ -358,7 +358,7 @@ test AProcessIsClassifiedOnItsOwn {
 test ASpaceIsAtAnOpenSite {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given CloseSite on ham by ada
   when AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- facility } by ada
   then error SiteNotOpen
@@ -367,7 +367,7 @@ test ASpaceIsAtAnOpenSite {
 test ASpaceInsideIsAtItsParentsSite {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
   when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
   then emits Added { site <- ham  parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility }
@@ -376,7 +376,7 @@ test ASpaceInsideIsAtItsParentsSite {
 test ASpaceNameIsUniqueAtItsSite {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada
   when AddSpace { site <- ham  type <- hall  name <- "hall b"  owner <- facility } by ada
   then error SpaceNameTaken
@@ -385,7 +385,7 @@ test ASpaceNameIsUniqueAtItsSite {
 test ASpaceInsideARetiredSpaceIsRefused {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
   given RetireSpace on b by ada
   when AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
@@ -396,7 +396,7 @@ test ANeedIsOfAnActiveSpace {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
@@ -409,7 +409,7 @@ test AProcessNeedsASpaceOnce {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given AddSpace { site <- ham  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
@@ -421,7 +421,7 @@ test AProcessNeedsASpaceOnce {
 test ASpaceDividedIntoActiveSpacesStays {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
   given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- facility } by ada -> b
   given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- facility } by ada
   when RetireSpace on b by ada
@@ -433,7 +433,7 @@ test ANeedSetsWhatTheProcessRequiresOfTheAsset {
   given FormTeam { name <- "Transport" } by ada -> transport
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   when RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada
   then emits Recorded { process <- haul  technicalSystem <- tms  importance <- Needed  confidentiality <- Normal  integrity <- High  availability <- VeryHigh }
@@ -442,7 +442,7 @@ test ANeedSetsWhatTheProcessRequiresOfTheAsset {
 test AProcessNeedsAKindOfSpaceOnce {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
   given RecordSpaceTypeNeed { process <- storage  spaceType <- cold  importance <- Needed  protection <- Restricted } by ada
@@ -453,7 +453,7 @@ test AProcessNeedsAKindOfSpaceOnce {
 test ANeedOfAKindOfSpaceIsOfATypeInUse {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-14T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
   given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
   given RetireSpaceType on cold by ada
@@ -463,7 +463,7 @@ test ANeedOfAKindOfSpaceIsOfATypeInUse {
 
 test ASystemNameIsUnique {
   given FormTeam { name <- "IT" } by ada at 2026-12-14T11:00 -> itTeam
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada
   when AddTechnicalSystem { name <- "tms"  type <- itType  owner <- itTeam } by ada
   then error SystemNameTaken
@@ -472,7 +472,7 @@ test ASystemNameIsUnique {
 test AProcessNeedsASystemOnce {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport" } by ada -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
@@ -484,7 +484,7 @@ test AProcessNeedsASystemOnce {
 test ANeedIsOfASystemInUse {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport" } by ada -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "Old TMS"  type <- itType  owner <- transport } by ada -> old
   given RetireTechnicalSystem on old by ada
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
@@ -496,7 +496,7 @@ test ANeedIsOfASystemInUse {
 test ASystemAProcessNeedsStays {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-14T11:00 -> road
   given FormTeam { name <- "Transport" } by ada -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
   given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
@@ -507,7 +507,7 @@ test ASystemAProcessNeedsStays {
 
 test ASystemIsOfATypeInUse {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T11:00 -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given RetireSystemType on cooling by ada
   when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
   then error SystemTypeRetiredChosen
@@ -516,8 +516,8 @@ test ASystemIsOfATypeInUse {
 test ARequirementAppliesToSystemTypesAndSpaces {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T12:00 -> facility
   given AddInterestedParty { owner <- facility  name <- "Environmental authority"  kind <- Authority } by ada -> authority
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   when RecordRequirement { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] } by ada
   then emits Recorded { party <- authority  owner <- facility  title <- "Leak checks on refrigeration"  source <- Law  areas <- []  sites <- []  spaces <- []  spaceTypes <- [cold]  systems <- []  systemTypes <- [cooling] }
 }
@@ -561,7 +561,7 @@ test ADomainWhoseSubdomainsAreRetiredGoes {
 // D-26: a large technical system consists of parts, technical systems themselves, to any depth
 test APartIsPartOfItsWhole {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   when AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada
   then emits Added { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility }
@@ -569,7 +569,7 @@ test APartIsPartOfItsWhole {
 
 test APartHasPartsOfItsOwn {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
   when AddSubsystem { parent <- set1  name <- "Condenser 1"  type <- cooling  owner <- facility } by ada
@@ -578,7 +578,7 @@ test APartHasPartsOfItsOwn {
 
 test APartOfARetiredSystemIsRefused {
   given FormTeam { name <- "Facility" } by ada at 2026-12-14T10:00 -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Old refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   given RetireTechnicalSystem on plant by ada
   when AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada
@@ -588,7 +588,7 @@ test APartOfARetiredSystemIsRefused {
 // D-27: devices, applications and data stores of a technical system, and the interfaces that connect them
 test ADeviceIsPartOfItsSystem {
   given FormTeam { name <- "Warehousing" } by ada at 2026-12-14T10:00 -> warehousing
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
   when AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing } by ada
   then emits Added { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing }
@@ -596,7 +596,7 @@ test ADeviceIsPartOfItsSystem {
 
 test AComponentOfARetiredSystemIsRefused {
   given FormTeam { name <- "Warehousing" } by ada at 2026-12-14T10:00 -> warehousing
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "Old WMS"  type <- itType  owner <- warehousing } by ada -> old
   given RetireTechnicalSystem on old by ada
   when AddDataStore { system <- old  name <- "Old WMS database"  kind <- Database  owner <- warehousing } by ada
@@ -605,7 +605,7 @@ test AComponentOfARetiredSystemIsRefused {
 
 test AnInterfaceConnectsAnApplicationToItsDataStore {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -616,7 +616,7 @@ test AnInterfaceConnectsAnApplicationToItsDataStore {
 
 test AnInterfaceComesFromExactlyOneComponent {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -627,7 +627,7 @@ test AnInterfaceComesFromExactlyOneComponent {
 
 test AnInterfaceGoesToExactlyOneComponent {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
@@ -637,7 +637,7 @@ test AnInterfaceGoesToExactlyOneComponent {
 
 test AnInterfaceConnectsTwoDifferentComponents {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
@@ -647,7 +647,7 @@ test AnInterfaceConnectsTwoDifferentComponents {
 
 test AnInterfaceCarriesSomeData {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -694,7 +694,7 @@ test ACloudInstanceRunsOnNoHostOfOurs {
 test OnlyAPhysicalServerStandsInASpace {
   given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
   given OpenSite { owner <- ops  name <- "HAM"  categories <- [] } by ada -> hamburg
-  given DefineSpaceType { name <- "Server room" } by ada -> serverRoom
+  given DefineSpaceType { name <- "Server room"  mobility <- Fixed } by ada -> serverRoom
   given AddSpace { site <- hamburg  type <- serverRoom  name <- "Server room"  owner <- ops } by ada -> room
   given AddHost { name <- "ham-esx-01"  kind <- Physical  space <- room  owner <- ops } by ada -> esx
   when AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- esx  space <- room  owner <- ops } by ada
@@ -720,7 +720,7 @@ test AVirtualMachineCannotBeMovedOffEveryHost {
 
 test AnApplicationRunsOnSeveralHosts {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- transport } by ada -> esx
@@ -785,7 +785,7 @@ test APartyWithoutARequirementInForceIsAToDo {
 test AnAddressedRequirementThatAppliesNowhereIsAToDo {
   given FormTeam { name <- "Compliance" } by ada at 2026-12-15T10:00 -> compliance
   given AddInterestedParty { owner <- compliance  name <- "Insurer"  kind <- Insurer } by ada -> insurer
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given RecordRequirement { party <- insurer  owner <- compliance  title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> mfa
   then finding requirement-applies-nowhere on mfa at 2026-12-15T11:00
   given ChangeRequirement { title <- "MFA for remote access"  source <- Contract  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [itType] } on mfa by ada
@@ -804,7 +804,7 @@ test ARequirementNotAddressedOrWithdrawnIsNoToDo {
 
 test APartInUseOfARetiredSystemIsAToDo {
   given FormTeam { name <- "Facility" } by ada at 2026-12-15T10:00 -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
   then no finding part-of-retired-system on set1 at 2026-12-15T11:00
@@ -828,7 +828,7 @@ test AHostInUseOnARetiredHostIsAToDo {
 
 test AnActiveInterfaceFromARetiredApplicationIsAToDo {
   given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -844,7 +844,7 @@ test AnActiveInterfaceFromARetiredApplicationIsAToDo {
 
 test AnActiveInterfaceToARetiredDataStoreIsAToDo {
   given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -857,7 +857,7 @@ test AnActiveInterfaceToARetiredDataStoreIsAToDo {
 
 test AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo {
   given FormTeam { name <- "Warehousing" } by ada at 2026-12-15T10:00 -> warehousing
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
   given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
   given AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing } by ada -> sensor
   given AddDevice { system <- monitoring  name <- "Cold store 1 gateway"  kind <- Sensor  owner <- warehousing } by ada -> gateway
@@ -872,7 +872,7 @@ test AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo {
 
 test AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos {
   given FormTeam { name <- "Transport" } by ada at 2026-12-15T10:00 -> transport
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS reports"  owner <- transport } by ada -> reports
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
@@ -891,7 +891,7 @@ test ASpaceNeedsWhatTheSpacesInsideItNeed {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
   given AddSubSpace { parent <- b  type <- hall  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given AddSubSpace { parent <- store  type <- hall  name <- "High-value cage"  owner <- warehousing } by ada -> cage
@@ -909,7 +909,7 @@ test ARetiredSpaceInsidePassesNothingOn {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
   given AddSubSpace { parent <- b  type <- hall  name <- "Old cage"  owner <- warehousing } by ada -> cage
   given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
@@ -924,7 +924,7 @@ test ARetiredSpaceInsidePassesNothingOn {
 test AWholeNeedsWhatItsPartsNeed {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
   given FormTeam { name <- "Facility" } by ada -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- true } by ada -> cooling
   given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   given AddSubsystem { parent <- plant  name <- "Compressor set 1"  type <- cooling  owner <- facility } by ada -> set1
   given AddSubsystem { parent <- set1  name <- "Temperature controller"  type <- cooling  owner <- facility } by ada -> controller
@@ -940,7 +940,7 @@ test AWholeNeedsWhatItsPartsNeed {
 test ARetiredPartPassesNothingOn {
   given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T09:00 -> warehouse
   given FormTeam { name <- "Facility" } by ada -> facility
-  given DefineSystemType { name <- "Refrigeration" } by ada -> cooling
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- true } by ada -> cooling
   given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
   given AddSubsystem { parent <- plant  name <- "Old compressor set"  type <- cooling  owner <- facility } by ada -> old
   given AddSubsystem { parent <- old  name <- "Temperature controller"  type <- cooling  owner <- facility } by ada -> controller
@@ -960,8 +960,8 @@ test ASpaceEarnsTheNeedsOfItsTypeAtItsSite {
   given FormTeam { name <- "Warehousing" } by ada -> warehousing
   given OpenSite { owner <- warehousing  name <- "HAM-2"  categories <- [] } by ada -> ham
   given OpenSite { owner <- warehousing  name <- "BRE-1"  categories <- [] } by ada -> bre
-  given DefineSpaceType { name <- "Hall" } by ada -> hall
-  given DefineSpaceType { name <- "Cold room" } by ada -> cold
+  given DefineSpaceType { name <- "Hall"  mobility <- Fixed } by ada -> hall
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
   given AddSpace { site <- ham  type <- hall  name <- "Hall B"  owner <- warehousing } by ada -> b
   given AddSubSpace { parent <- b  type <- cold  name <- "Cold store 1"  owner <- warehousing } by ada -> store
   given AddSpace { site <- bre  type <- cold  name <- "Cold store Bremen"  owner <- warehousing } by ada -> bremen
@@ -985,7 +985,7 @@ test ASpaceEarnsTheNeedsOfItsTypeAtItsSite {
 test AHostEarnsFromTheSystemsOnIt {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T09:00 -> transport
   given FormTeam { name <- "Operations" } by ada -> ops
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
   given AddSubsystem { parent <- tms  name <- "TMS planning"  type <- itType  owner <- ops } by ada -> planning
   given AddTechnicalSystem { name <- "WMS"  type <- itType  owner <- ops } by ada -> wms
@@ -1011,7 +1011,7 @@ test AHostEarnsFromTheSystemsOnIt {
 test ARetiredHostPassesNothingOn {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T09:00 -> transport
   given FormTeam { name <- "Operations" } by ada -> ops
-  given DefineSystemType { name <- "IT system" } by ada -> itType
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
   given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
   given AddHost { name <- "ham-vm-01"  kind <- Virtual  runsOn <- esx  owner <- ops } by ada -> vm
@@ -1023,4 +1023,157 @@ test ARetiredHostPassesNothingOn {
   then list HostProtection row esx { applicationConfidentiality <- High }
   given RetireHost on vm by ada
   then list HostProtection row esx { applicationConfidentiality <- null }
+}
+
+// D-42: mobile spaces with a home site, fleets of alike units, systems located in spaces, the ISO 27001 flag
+test AMobileSpaceHasAHomeSiteAndAFleet {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  when AddSpace { site <- yard  type <- reefer  name <- "Reefer trailers"  owner <- garage  units <- 40 } by ada
+  then emits Added { site <- yard  parent <- null  type <- reefer  name <- "Reefer trailers"  owner <- garage  mobility <- Mobile  units <- 40 }
+}
+
+test AMobileSpaceContainsSpaces {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  given DefineSpaceType { name <- "Reefer compartment"  mobility <- Fixed } by ada -> compartment
+  given AddSpace { site <- yard  type <- reefer  name <- "Reefer trailers"  owner <- garage  units <- 40 } by ada -> trailers
+  when AddSubSpace { parent <- trailers  type <- compartment  name <- "Reefer compartment"  owner <- garage } by ada
+  then emits Added { site <- yard  parent <- trailers  mobility <- Fixed }
+}
+
+test AMobileSpaceStandsInsideNoFixedOne {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Yard"  mobility <- Fixed } by ada -> yardType
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  given AddSpace { site <- yard  type <- yardType  name <- "Trailer yard"  owner <- garage } by ada -> trailerYard
+  when AddSubSpace { parent <- trailerYard  type <- reefer  name <- "Reefer trailers"  owner <- garage } by ada
+  then error MobileInFixed
+}
+
+test AMobileSpaceStandsInsideAMobileOne {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Tractor unit"  mobility <- Mobile } by ada -> tractor
+  given DefineSpaceType { name <- "Swap body"  mobility <- Mobile } by ada -> swap
+  given AddSpace { site <- yard  type <- tractor  name <- "Swap body trucks"  owner <- garage } by ada -> trucks
+  when AddSubSpace { parent <- trucks  type <- swap  name <- "Swap bodies"  owner <- garage } by ada
+  then ok
+}
+
+test ASpaceKeepsItsMobility {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Yard"  mobility <- Fixed } by ada -> yardType
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  given AddSpace { site <- yard  type <- yardType  name <- "Trailer yard"  owner <- garage } by ada -> trailerYard
+  when ChangeSpace { type <- reefer } on trailerYard by ada
+  then error MobilityDiffers
+}
+
+test ASystemIsIsoRelevantAsItsTypeSays {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-15T23:00 -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  when AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada
+  then list TechnicalSystems where isoRelevant == false count 1
+}
+
+test ANeedOfASystemNotRelevantCarriesNoCia {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T23:00 -> warehouse
+  given FormTeam { name <- "Facility" } by ada -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given EstablishBusinessArea { owner <- facility  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- facility  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  when RecordSystemNeed { process <- storage  technicalSystem <- plant  importance <- Needed  confidentiality <- High  integrity <- High  availability <- High } by ada
+  then error NotIsoRelevant
+}
+
+test ANeedOfASystemNotRelevantHasImportanceOnly {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T23:00 -> warehouse
+  given FormTeam { name <- "Facility" } by ada -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store refrigeration"  type <- cooling  owner <- facility } by ada -> plant
+  given EstablishBusinessArea { owner <- facility  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- facility  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  when RecordSystemNeed { process <- storage  technicalSystem <- plant  importance <- Needed } by ada
+  then ok
+}
+
+test ANeedOfARelevantSystemCarriesCia {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T23:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
+  when RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed  confidentiality <- High } by ada
+  then error CiaRequired
+}
+
+test ASystemSwitchedOffKeepsButHidesItsCia {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T23:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- High  availability <- VeryHigh } by ada -> need
+  when SetTechnicalSystemIsoRelevance { isoRelevant <- false } on tms by ada
+  then list TechnicalSystems row tms { confidentiality <- null  integrity <- null  availability <- null }
+  then list SystemNeeds row need { confidentiality <- High  availability <- VeryHigh }
+  then list SystemHosts row tms { confidentiality <- null  integrity <- null  availability <- null }
+}
+
+test ASystemSwitchedOnAgainCountsItsCiaAgain {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-15T23:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> haul
+  given RecordSystemNeed { process <- haul  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- High  availability <- VeryHigh } by ada
+  given SetTechnicalSystemIsoRelevance { isoRelevant <- false } on tms by ada
+  when SetTechnicalSystemIsoRelevance { isoRelevant <- true } on tms by ada
+  then list TechnicalSystems row tms { confidentiality <- High  integrity <- High  availability <- VeryHigh }
+  then list TechnicalSystems where isoRelevant == true count 1
+}
+
+test ASystemSwitchedOnNeedsCiaOnItsNeeds {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-15T23:00 -> warehouse
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [warehouse] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Storage"  kind <- ValueCreating  domains <- [warehouse]  sites <- []  regimes <- [] } by ada -> storage
+  given RecordSystemNeed { process <- storage  technicalSystem <- monitoring  importance <- Needed } by ada -> need
+  given SetTechnicalSystemIsoRelevance { isoRelevant <- true } on monitoring by ada
+  then finding cia-missing on need at 2026-12-16
+}
+
+test ASystemLocatedInAFleetIsCountedByIt {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  given AddSpace { site <- yard  type <- reefer  name <- "Reefer trailers"  owner <- garage  units <- 40 } by ada -> trailers
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Trailer telematics unit"  type <- itType  owner <- garage  units <- 40 } by ada -> box
+  given LocateTechnicalSystem { location <- trailers } on box by ada
+  then list LocatedSystems where location == trailers count 1
+  then finding units-counted-twice on box at 2026-12-16
+}
+
+test ASystemCountedByItsFleetAlone {
+  given FormTeam { name <- "Fleet garage" } by ada at 2026-12-15T23:00 -> garage
+  given OpenSite { owner <- garage  name <- "HAM-W"  categories <- [] } by ada -> yard
+  given DefineSpaceType { name <- "Reefer trailer"  mobility <- Mobile } by ada -> reefer
+  given AddSpace { site <- yard  type <- reefer  name <- "Reefer trailers"  owner <- garage  units <- 40 } by ada -> trailers
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Trailer telematics unit"  type <- itType  owner <- garage  units <- 40 } by ada -> box
+  given LocateTechnicalSystem { location <- trailers } on box by ada
+  given CountTechnicalSystemUnits { units <- null } on box by ada
+  then no finding units-counted-twice on box at 2026-12-16
 }
