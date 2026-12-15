@@ -182,7 +182,7 @@
     "Needs/Need.Upcasters.cs": "8d0821dd06eb6f047aa04804d295c9c2a1cf6e0ed8366c5fed20f640e2590c04",
     "Needs/NeedDetails.View.cs": "7669dfc4c5a73efbddabccb17c0ca043fdf93d68cbbe0792ca0ed8ace32b448a",
     "Needs/NeedState.Lifecycle.cs": "e67a98e9ef3f41c926214bbb8a6d8a2065b4eb0781c508695b073dd096267212",
-    "Needs/NeedsRow.Projection.cs": "66e8a0440731b8ab7d2aa097986496b63d964fdeb9d1459d5782c9330fc3557c",
+    "Needs/NeedsRow.Projection.cs": "5524c2d159e92fbc928e63e8dbcd0ccd03bbfd58d02f945b5906b112100c9e02",
     "Needs/RecordNeed.Change.cs": "a32e6945a26099c68de87fb690b1515adbf06d2fe1ebe7653f040914acdb6b23",
     "Objectives/AchieveObjective.Change.cs": "512c7224ebc3aa4102754d884aa4129c385304b5387e4e576c2a1281999d2096",
     "Objectives/ChangeObjective.Change.cs": "dd443968077c3df53069ce2d4c5c4ab2873761a7b69a0747f673182c98b57e9a",
@@ -382,7 +382,7 @@
     "Spaces/Space.Upcasters.cs": "f722768bf32742e85a12fcff4e227a898c2fc8d8da947f927b56be3845d4a1fb",
     "Spaces/SpaceDetails.View.cs": "8593797768aa6675c284df4827de57d4c60f8e36cdd9bafc2f8a14acf0ae20ab",
     "Spaces/SpaceState.Lifecycle.cs": "7720437a2ee0338f424d57d0a5336b0a651e10a3a2e30c571c320a3265d0c820",
-    "Spaces/SpacesRow.Projection.cs": "88c00eca523cf804236fb40354fb8dbb4898ce9311e48723bd3ff6e7a81b5de8",
+    "Spaces/SpacesRow.Projection.cs": "182ccdc5bf3e461dab28bd5efc93aaaaa9103a7c76599778b305d1e560bbe6ff",
     "SystemNeeds/ChangeSystemNeed.Change.cs": "03da5ce4dfe570ffea1f075152c4784647ebb4b4fd8df29d7f445e0be4dccc64",
     "SystemNeeds/DropSystemNeed.Change.cs": "87d5776488236d9c533a503466b20fe460e984bca4f7dccddc3ec833cc4d0e33",
     "SystemNeeds/RecordSystemNeed.Change.cs": "980239e688d652e5223649b5028c00b6465d94f5507cf1abb0721e67cfb893b5",
@@ -392,7 +392,7 @@
     "SystemNeeds/SystemNeed.Upcasters.cs": "915fec6c796f3dbeea936c202c6e5c0ba4e08d44e1bf68bc95bea488690b8967",
     "SystemNeeds/SystemNeedDetails.View.cs": "1ecd78682c68deb1c977df3bb2c3b953555ea2ac9ffcfe5016f432ab837a3b9b",
     "SystemNeeds/SystemNeedState.Lifecycle.cs": "dac3d72870c7965edd3118dc2009996d45740fdbe361adb913c6862f7203c6cd",
-    "SystemNeeds/SystemNeedsRow.Projection.cs": "fde3d0120dcd1ab08fffd1b6f2d992034a928000f694c324a18490ae3d4c6fa7",
+    "SystemNeeds/SystemNeedsRow.Projection.cs": "27168dd23da6e4fab511506df38bc796d6184a91015b345746b85913a84e8580",
     "SystemTypes/DefineSystemType.Change.cs": "c37e065d2a21fa03ed8e2e69c747ab9b050bbd02edf88842c43f46f72d2cf9ed",
     "SystemTypes/DescribeSystemType.Change.cs": "dbc93ef3fce9f4562903d8352704056b5b35b1e02d63672d93642aeab8eedd05",
     "SystemTypes/RenameSystemType.Change.cs": "bcfb10c2506d5e7856b0e2a83e37a133e2fcc309294b5171e5d9ac61419ce219",
@@ -426,6 +426,6 @@
     "TechnicalSystems/TechnicalSystem.Upcasters.cs": "6de400b2deb7ceb204512c307dbc39b447f1c7738591fd1def938dfc1790a9b5",
     "TechnicalSystems/TechnicalSystemDetails.View.cs": "a9b2ad17a5b345c939f575648e957a014bb91c947695f9eed3256e50737bde05",
     "TechnicalSystems/TechnicalSystemState.Lifecycle.cs": "4f03ea85c98ebd242a9b5a9717181257fd0b6193c891ed76c06d10c581b49e2c",
-    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "154a716c15909a592b185ccdeedf2a93bcd1ef34f1c0ba6e0960e7a8e7486930"
+    "TechnicalSystems/TechnicalSystemsRow.Projection.cs": "d18155521d9fb03bf664bd2dcaca0e49e6d369edadfbec99074c7c38a083457c"
   }
 }

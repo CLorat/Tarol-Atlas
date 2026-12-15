@@ -198,11 +198,16 @@ view TechnicalSystemDetails of TechnicalSystem {
 }
 
 /// Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.
-list TechnicalSystems of TechnicalSystem version 2 {
-  // parent.name is refused for a list of its own aggregate (Tarol-Language 35)
+list TechnicalSystems of TechnicalSystem version 3 {
+  // parent.name is refused for a list of its own aggregate (Tarol-Language 35). Confidentiality, integrity and availability
+  // are the highest its own active needs require (D-29); what a whole earns from its parts is added on the protection needs
+  // page, since a rollup follows one reference, not a hierarchy (Tarol-Language 45).
   columns name sort default, parent, type, type.name, vendor, owner, owner.name, state,
-    count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von"
-  filter parent, type, owner, state
+    count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von",
+    max SystemNeeds.confidentiality by technicalSystem where state == Active as confidentiality en "Confidentiality needed" de "Benötigte Vertraulichkeit",
+    max SystemNeeds.integrity by technicalSystem where state == Active as integrity en "Integrity needed" de "Benötigte Integrität",
+    max SystemNeeds.availability by technicalSystem where state == Active as availability en "Availability needed" de "Benötigte Verfügbarkeit"
+  filter parent, type, owner, state, confidentiality, integrity, availability
   picker
 }
 
@@ -289,7 +294,7 @@ view SystemNeedDetails of SystemNeed {
 
 /// Every system need, with the confidentiality, integrity and availability the process requires of the system, which the
 /// technical system earns (D-23).
-list SystemNeeds of SystemNeed version 2 {
+list SystemNeeds of SystemNeed version 3 {
   columns process sort default, process.name, technicalSystem, technicalSystem.name, importance,
     confidentiality, integrity, availability, state
   filter process, technicalSystem, importance, confidentiality, integrity, availability, state

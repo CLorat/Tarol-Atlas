@@ -178,6 +178,9 @@ describe('scope statement', () => {
             availability: 'Normal',
             state,
             technicalSystemsNeedsWhere: true,
+            technicalSystemsConfidentialityWhere: true,
+            technicalSystemsIntegrityWhere: true,
+            technicalSystemsAvailabilityWhere: true,
             retireTechnicalSystemNotNeededWhere: true,
         });
         const assets = {

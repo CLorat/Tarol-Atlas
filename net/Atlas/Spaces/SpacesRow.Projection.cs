@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every space with its site, the space it is part of, its type, owner and the number of processes that need it.</summary>
-[Projection("spaces", Version = 2)]
+[Projection("spaces", Version = 3)]
 public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, Guid? Parent, Guid Type, Guid Owner, SpaceState State)
 {
     public static SpacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, default, SpaceState.Active);
@@ -30,10 +30,12 @@ public sealed partial record SpacesRow(Guid Id, [Sort] string Name, Guid Site, G
 
     [Count<NeedsRow>(nameof(NeedsRow.Space), Where = nameof(NeedsRow.SpacesNeedsWhere))]
     public int Needs { get; init; }
+    [Max<NeedsRow>(nameof(NeedsRow.Space), nameof(NeedsRow.Protection), Where = nameof(NeedsRow.SpacesProtectionWhere))]
+    public ProtectionLevel? Protection { get; init; }
 }
 
 public enum SpacesSort { Name }
 
 /// <summary>Every space with its site, the space it is part of, its type, owner and the number of processes that need it.</summary>
 [Endpoint("GET /api/spaces")]
-public sealed record Spaces(Guid? Site, Guid? Parent, Guid? Type, Guid? Owner, SpaceState? State, SpacesSort Sort = SpacesSort.Name) : IQuery<SpacesRow>;
+public sealed record Spaces(Guid? Site, Guid? Parent, Guid? Type, Guid? Owner, SpaceState? State, ProtectionLevel? Protection, SpacesSort Sort = SpacesSort.Name) : IQuery<SpacesRow>;

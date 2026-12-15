@@ -46,6 +46,7 @@ const need = (
     protection,
     state,
     spacesNeedsWhere: state === 'Active',
+    spacesProtectionWhere: state === 'Active',
     processName: process,
     spaceName: target,
 });
@@ -99,6 +100,14 @@ const system = (
     typeName: 'IT system',
 });
 type Cia = [ProtectionNeed, ProtectionNeed, ProtectionNeed];
+// what the lists' max rollups keep (D-29): the highest its own active needs require
+const needing = (row: SpacesRow, protection: ProtectionLevel): SpacesRow => ({ ...row, protection });
+const requiring = (row: TechnicalSystemsRow, [c, i, a]: Cia): TechnicalSystemsRow => ({
+    ...row,
+    confidentiality: c,
+    integrity: i,
+    availability: a,
+});
 const systemNeed = (process: string, target: string, [c, i, a]: Cia): SystemNeedsRow => ({
     id: `${process}/${target}`,
     process,
@@ -109,6 +118,9 @@ const systemNeed = (process: string, target: string, [c, i, a]: Cia): SystemNeed
     availability: a,
     state: 'Active',
     technicalSystemsNeedsWhere: true,
+    technicalSystemsConfidentialityWhere: true,
+    technicalSystemsIntegrityWhere: true,
+    technicalSystemsAvailabilityWhere: true,
     retireTechnicalSystemNotNeededWhere: true,
     processName: process,
     technicalSystemName: target,
@@ -161,20 +173,26 @@ const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow
 });
 
 describe('protection needs', () => {
-    it('gives each space the highest level its active needs require', () => {
+    it('takes a space’s own level from the list and names its active needs (D-29)', () => {
         const { spaces } = protectionNeeds(
             input({
-                spaces: [space('Cold store 1')],
+                spaces: [needing(space('Cold store 1'), 'Restricted'), space('Yard')],
                 spaceNeeds: [
                     need('Inventory', 'Cold store 1', 'Internal'),
                     need('Storage', 'Cold store 1', 'Restricted'),
                     need('Gone', 'Cold store 1', 'HighSecurity', 'Dropped'),
+                    // the list's max is the truth: a need's level is not maximised again here
+                    need('Yard work', 'Yard', 'HighSecurity'),
                 ],
             }),
         );
         expect(spaces[0]).toMatchObject({
             protection: 'Restricted',
             neededBy: [{ process: 'Inventory' }, { process: 'Storage' }],
+        });
+        expect(spaces.find((s) => s.name === 'Yard')).toMatchObject({
+            protection: undefined,
+            neededBy: [{ process: 'Yard work' }],
         });
     });
 
@@ -183,8 +201,8 @@ describe('protection needs', () => {
             input({
                 spaces: [
                     space('Hall B'),
-                    space('High-value cage', 'Hall B'),
-                    space('Old cage', 'Hall B', 'Retired'),
+                    needing(space('High-value cage', 'Hall B'), 'HighSecurity'),
+                    needing(space('Old cage', 'Hall B', 'Retired'), 'HighSecurity'),
                     space('Yard'),
                 ],
                 spaceNeeds: [
@@ -204,7 +222,7 @@ describe('protection needs', () => {
             input({
                 spaces: [
                     space('Cold store 1', null, 'Active', 'Cold room', 'HAM-2'),
-                    space('Cold store 2', null, 'Active', 'Cold room', 'HAM-2'),
+                    needing(space('Cold store 2', null, 'Active', 'Cold room', 'HAM-2'), 'HighSecurity'),
                     space('Bremen cold room', null, 'Active', 'Cold room', 'BRE'),
                     space('Hall A', null, 'Active', 'Hall', 'HAM-2'),
                 ],
@@ -226,10 +244,10 @@ describe('protection needs', () => {
         expect(of('Hall A')?.protection).toBeUndefined();
     });
 
-    it('gives a technical system the highest of each of C, I and A its needs require', () => {
+    it('takes a technical system’s C, I and A from the list (D-29)', () => {
         const { systems, unneeded } = protectionNeeds(
             input({
-                systems: [system('TMS'), system('ERP')],
+                systems: [requiring(system('TMS'), ['High', 'High', 'VeryHigh']), system('ERP')],
                 systemNeeds: [
                     systemNeed('Line haul', 'TMS', ['Normal', 'High', 'VeryHigh']),
                     systemNeed('Dispatch', 'TMS', ['High', 'High', 'High']),
@@ -250,9 +268,13 @@ describe('protection needs', () => {
             input({
                 systems: [
                     system('Refrigeration'),
-                    system('Compressor set 1', 'Refrigeration'),
-                    system('Condenser 1', 'Compressor set 1'),
-                    system('Old controller', 'Refrigeration', 'Retired'),
+                    requiring(system('Compressor set 1', 'Refrigeration'), ['High', 'Normal', 'Normal']),
+                    requiring(system('Condenser 1', 'Compressor set 1'), ['Normal', 'High', 'VeryHigh']),
+                    requiring(system('Old controller', 'Refrigeration', 'Retired'), [
+                        'VeryHigh',
+                        'VeryHigh',
+                        'VeryHigh',
+                    ]),
                     system('Spare valve', 'Refrigeration'),
                     system('Spare pump'),
                 ],
@@ -277,7 +299,11 @@ describe('protection needs', () => {
     it('gives a host the highest of each the systems of what runs on it earn, and the hosts on it (D-28)', () => {
         const { hosts } = protectionNeeds(
             input({
-                systems: [system('TMS'), system('WMS'), system('Old portal', null, 'Retired')],
+                systems: [
+                    requiring(system('TMS'), ['High', 'High', 'VeryHigh']),
+                    requiring(system('WMS'), ['Normal', 'VeryHigh', 'High']),
+                    requiring(system('Old portal', null, 'Retired'), ['VeryHigh', 'VeryHigh', 'VeryHigh']),
+                ],
                 systemNeeds: [
                     systemNeed('Order to delivery', 'TMS', ['High', 'High', 'VeryHigh']),
                     systemNeed('Storage', 'WMS', ['Normal', 'VeryHigh', 'High']),
@@ -325,7 +351,7 @@ describe('protection needs', () => {
     it('stops at a host that runs on itself (D-28)', () => {
         const { hosts } = protectionNeeds(
             input({
-                systems: [system('TMS')],
+                systems: [requiring(system('TMS'), ['High', 'High', 'High'])],
                 systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'High', 'High'])],
                 hosts: [host('loop-01', 'loop-01')],
                 applications: [application('TMS core', 'TMS', ['loop-01'])],
@@ -337,7 +363,7 @@ describe('protection needs', () => {
     it('gives a host what the whole earns of a part nothing needs that runs on it (D-28)', () => {
         const { hosts } = protectionNeeds(
             input({
-                systems: [system('TMS'), system('Driver app', 'TMS')],
+                systems: [requiring(system('TMS'), ['High', 'Normal', 'VeryHigh']), system('Driver app', 'TMS')],
                 systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'Normal', 'VeryHigh'])],
                 hosts: [host('driver-app-k8s', null, 'InUse', 'Container')],
                 applications: [application('Driver app backend', 'Driver app', ['driver-app-k8s'])],

@@ -3397,7 +3397,8 @@
         "owner",
         "ownerName",
         "state",
-        "needs"
+        "needs",
+        "protection"
       ],
       "references": {
         "owner": "Team",
@@ -3649,7 +3650,10 @@
         "owner",
         "ownerName",
         "state",
-        "needs"
+        "needs",
+        "confidentiality",
+        "integrity",
+        "availability"
       ],
       "references": {
         "owner": "Team",

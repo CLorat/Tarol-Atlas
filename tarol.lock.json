@@ -3288,7 +3288,7 @@
       ]
     },
     "Atlas/Needs": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "process",
@@ -3329,6 +3329,12 @@
         },
         {
           "name": "spacesNeedsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "spacesProtectionWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -3782,7 +3788,7 @@
       ]
     },
     "Atlas/Spaces": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -3837,6 +3843,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Needs by space where state == Active"
+        },
+        {
+          "name": "protection",
+          "type": "ProtectionLevel?",
+          "pii": false,
+          "rollup": "max Needs.protection by space where state == Active"
         },
         {
           "name": "sitesSpacesWhere",
@@ -3922,7 +3934,7 @@
       ]
     },
     "Atlas/SystemNeeds": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "process",
@@ -3973,6 +3985,24 @@
         },
         {
           "name": "technicalSystemsNeedsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "technicalSystemsConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "technicalSystemsIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "technicalSystemsAvailabilityWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -4064,7 +4094,7 @@
       ]
     },
     "Atlas/TechnicalSystems": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -4113,6 +4143,24 @@
           "type": "Int",
           "pii": false,
           "rollup": "count SystemNeeds by technicalSystem where state == Active"
+        },
+        {
+          "name": "confidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemNeeds.confidentiality by technicalSystem where state == Active"
+        },
+        {
+          "name": "integrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemNeeds.integrity by technicalSystem where state == Active"
+        },
+        {
+          "name": "availability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemNeeds.availability by technicalSystem where state == Active"
         },
         {
           "name": "systemTypesSystemsWhere",
