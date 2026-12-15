@@ -262,6 +262,18 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   elements of a list against another list (or a `for each` in a finding).
 * **Meanwhile:** `landscape.ts` (`businessToDos`), `scope.ts` (`undecided`) and `hosts.ts` (`onRetiredHosts`) in the app.
 
+### 54. The generated seed's `RunIfEmpty` on a new PostgreSQL database
+
+* **Met in:** D-33 (the generated seed loader replaces `AtlasSeed.cs`).
+* **What happens:** `AtlasSeed.RunIfEmpty` reads `IEventFeed.ReadAll` before anything has created the store's schema; the host
+  seeds before it starts, so on a new PostgreSQL database it fails with `42P01: relation "tarol.events" does not exist`
+  **[verified]** (`StorageTests` with `RunIfEmpty` in place of the host's check). Tarol-Language knows it (N-40, "a host on
+  PostgreSQL asks its own `IsEmpty` and calls `Run`").
+* **Suggestion:** N-40: the seed runner in `Tarol.Changes`, and the event feed answering "is the store empty" on a store
+  whose schema doesn't exist yet (or `RunIfEmpty` preparing the store first).
+* **Meanwhile:** `AtlasStorage.SeedIfEmpty` asks `AtlasStorage.IsEmpty` (which creates the schema) and calls the generated
+  `AtlasSeed.Run`, as Tarol-Language's docs say; the generated `RunIfEmpty` is unused.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

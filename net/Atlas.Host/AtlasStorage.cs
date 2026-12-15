@@ -1,4 +1,5 @@
 using Tarol.Audit;
+using Tarol.Kernel;
 using Tarol.Audit.Npgsql;
 using Tarol.Persistence;
 using Tarol.Persistence.Npgsql;
@@ -6,6 +7,7 @@ using Tarol.Queries;
 using Tarol.Queries.Npgsql;
 using Tarol.Search;
 using Tarol.Search.Npgsql;
+using Tarol.StronglyTypedId;
 
 namespace Atlas.Hosting;
 
@@ -38,6 +40,25 @@ public static class AtlasStorage
         => string.IsNullOrEmpty(connectionString)
             ? tarol.UseInMemoryAudit().UseInMemorySearch()
             : tarol.UseNpgsqlAudit().UseNpgsqlSearch();
+
+    /// <summary>
+    /// Loads the seed file (seed/organisation.json) through the generated loader <see cref="AtlasSeed"/> (Tarol-Language D-62)
+    /// if the store holds no event yet, never into data in use. The store is asked by <see cref="IsEmpty"/>, not by the
+    /// loader's own <c>RunIfEmpty</c>: that reads the event feed before the PostgreSQL schema exists, and the seed runs before
+    /// the host starts (Tarol-Language N-40, upstream suggestion 54).
+    /// </summary>
+    /// <param name="services">The host's services.</param>
+    /// <param name="path">The seed file.</param>
+    /// <param name="tenant">The tenant to fill.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns><see langword="true"/> when the seed was loaded, <see langword="false"/> when the store held data.</returns>
+    public static async Task<bool> SeedIfEmpty(IServiceProvider services, string path, Guid tenant, CancellationToken cancellationToken)
+    {
+        if (!await IsEmpty(services, cancellationToken))
+            return false;
+        await AtlasSeed.Run(services, path, (Id<ITenant>)tenant, cancellationToken);
+        return true;
+    }
 
     /// <summary>
     /// Whether the store holds no event yet: the seed fills an empty store only, never one in use. Creates or upgrades the

@@ -60,7 +60,7 @@ public sealed class ProtectionRollupTests
     {
         await using var services = Services();
         var cancellationToken = TestContext.Current.CancellationToken;
-        await AtlasSeed.Run(services, Seed, Tenant, cancellationToken);
+        await AtlasSeed.Run(services, Seed, (Id<ITenant>)Tenant, cancellationToken);
         await NeedsBeyondTheSeed(services, cancellationToken);
         var test = ProjectionTest<TRow>.Over(services.GetRequiredService<IEventFeed>());
         await test.CatchUp();

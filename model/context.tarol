@@ -2,6 +2,8 @@
 /// they need and the requirements that apply (docs/adr/007). Every change is an event; the history of each item is its stream.
 context Atlas {
   routePrefix "/api"
+  // the seed loader AtlasSeed and its file's schema (Tarol-Language D-62): seed/organisation.json, loaded into an empty store
+  seed
   term Organisation "The company Atlas describes: one per tenant, with its name, legal name and what it does"
   term Site "A place the organisation works at: a head office, a depot, a warehouse, a workshop, a data centre; owned by a team"
   term Team "A team that owns part of the organisation: how to reach it, how it is on call, and its members"
