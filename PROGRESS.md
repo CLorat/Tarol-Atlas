@@ -42,9 +42,10 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8⁵ | **Workarounds undone**: the interface finding codes in full, `count(…) == 0` in `requirement-applies-nowhere` (suggestions 51, 52; D-36) | in review |
 | 8⁶ | **The history covers every aggregate**: 31 instead of 10, the log rebuilt once (D-37) | in review |
 | 9 | **Tarol 0.1.0-preview.28**: the bump alone (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed's `RunIfEmpty` asks Tarol's `TarolStore.IsEmpty` | waiting for the release |
-| 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | waiting for the release |
-| 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | waiting for the release |
 | 9¹ | **The generated seed on a new database**: the host calls the generated `RunIfEmpty`, its own check is gone (suggestion 54; D-38) | waiting for the release |
+| 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | waiting for the release |
+| 9² | **Every aggregate audited through the module**: `AddModule(GeneratedModule.Module)` without Issue and Person instead of 31 names (suggestion 57; D-39) | waiting for the release |
+| 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | waiting for the release |
 
 ### Step 1, what it gives [verified]
 
