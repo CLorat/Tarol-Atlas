@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectFigure } from './figures';
+import { expectFigure, expectFigureValue } from './figures';
 
 // Step 2, D-19 and D-25 on the seeded fictional company: 2 business domains (Warehousing and Transport) divided into 4
 // subdomains (Line haul and Distribution; Contract logistics and Cold chain), 8 business areas,
@@ -11,11 +11,14 @@ const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRol
 test('the overview shows the business domain in figures and what is to do in it', async ({ page }) => {
     await page.goto('/');
     await expectFigure(page, 'Business areas', 8);
-    await expectFigure(page, 'Value-creating processes', 6);
+    // D-40: one figure per kind, each named by the enum's text, not its member (upstream suggestion 56)
+    await expectFigure(page, 'Active processes by kind', 15);
+    await expectFigureValue(page, 'Active processes by kind', 'Value-creating', 6);
+    await expectFigureValue(page, 'Active processes by kind', 'Management', 3);
+    await expectFigureValue(page, 'Active processes by kind', 'Supporting', 6);
+    await expect(page.getByRole('list', { name: 'Active processes by kind', exact: true })).not.toContainText('ValueCreating');
     // D-24: issues are taken out until the assets are settled
     await expect(page.getByRole('region', { name: 'The organisation in figures' })).not.toContainText('issues');
-    await expectFigure(page, 'Management processes', 3);
-    await expectFigure(page, 'Supporting processes', 6);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toBeVisible();
     await expect(todo).not.toContainText('Describe the value-creating processes of');
@@ -25,10 +28,10 @@ test('a figure opens its list on the tab with the same values (D-35)', async ({ 
     await page.goto('/');
     await page
         .getByRole('region', { name: 'The organisation in figures' })
-        .getByRole('link', { name: 'Value-creating processes' })
+        .getByRole('link', { name: 'Business areas' })
         .click();
-    await expect(page).toHaveURL(/#\/processes\?tab=core$/);
-    await expect(page.getByRole('tab', { name: 'Value-creating', selected: true })).toBeVisible();
+    await expect(page).toHaveURL(/#\/business-areas\?tab=active$/);
+    await expect(page.getByRole('tab', { name: 'Active', selected: true })).toBeVisible();
 });
 
 test('the process landscape puts one pillar per business domain between management and support', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectFigure } from './figures';
+import { expectFigure, expectFigureValue } from './figures';
 
 // Step 3 on the seeded fictional company: 11 interested parties (the Hamburg warehouse's neighbours without requirements yet)
 // and 18 requirements in force (ISO/IEC 27001, ISO 9001, GDP and TAPA among them, D-14, D-17), 16 of them addressed by the
@@ -13,10 +13,12 @@ test('the overview counts the interested parties and their requirements, and wha
     await page.goto('/');
     await expectFigure(page, 'Interested parties', 11);
     await expectFigure(page, 'Requirements addressed', 16);
-    await expectFigure(page, 'Laws in force', 6);
-    await expectFigure(page, 'Contracts in force', 5);
-    await expectFigure(page, 'Standards in force', 7);
-    await expectFigure(page, 'Other requirements in force', 0);
+    // D-40: per source, named by the enum's text (upstream suggestion 56); no requirement says Other, so it is not listed
+    await expectFigure(page, 'Requirements in force by source', 18);
+    await expectFigureValue(page, 'Requirements in force by source', 'Law or regulation', 6);
+    await expectFigureValue(page, 'Requirements in force by source', 'Contract', 5);
+    await expectFigureValue(page, 'Requirements in force by source', 'Standard or guideline', 7);
+    await expect(page.getByRole('list', { name: 'Requirements in force by source', exact: true })).not.toContainText('Other');
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Record the requirements of Neighbours of the Hamburg warehouse');
     await expect(todo).toContainText('Say where Report significant incidents within 24 hours applies');
