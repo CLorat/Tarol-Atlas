@@ -1,7 +1,7 @@
 // What is due and to do (ISO/IEC 27001 5.2, 5.3), from the server's due list and the policies and roles (pure, so it is
 // tested without a server). The server decides what is due and what is to do (the model's findings at /api/due: D-13, D-18,
 // D-28 for what is due, D-31 for the to-dos); the app only shows it, as due or as a to-do, never as a finding.
-import type { ManagementRolesRow, PoliciesRow, TarolFindingsRow } from './api';
+import type { PoliciesRow, TarolFindingsRow } from './api';
 
 type Code = TarolFindingsRow['code'];
 
@@ -73,24 +73,12 @@ export function toDos(rows: readonly TarolFindingsRow[]): readonly DueItem[] {
     return rows.filter((r) => kinds[r.code] === 'todo').map(item);
 }
 
-/** What leadership shows on the overview. */
-export interface Leadership {
-    /** Policies in force. */
-    readonly inForce: number;
-    /** Drafts waiting for their approval, by title. */
-    readonly drafts: readonly { readonly id: string; readonly title: string; readonly approver: string | null }[];
-    /** Active roles. */
-    readonly roles: number;
-}
-
-export function leadership(policies: readonly PoliciesRow[], roles: readonly ManagementRolesRow[]): Leadership {
-    const active = roles.filter((r) => r.state === 'Active');
-    return {
-        inForce: policies.filter((p) => p.state === 'InForce').length,
-        drafts: policies
-            .filter((p) => p.state === 'Draft')
-            .map((p) => ({ id: p.id, title: p.title, approver: p.approverName ?? null }))
-            .sort((a, b) => a.title.localeCompare(b.title)),
-        roles: active.length,
-    };
+/** The drafts waiting for their approval, by title (a to-do of the overview). */
+export function drafts(
+    policies: readonly PoliciesRow[],
+): readonly { readonly id: string; readonly title: string; readonly approver: string | null }[] {
+    return policies
+        .filter((p) => p.state === 'Draft')
+        .map((p) => ({ id: p.id, title: p.title, approver: p.approverName ?? null }))
+        .sort((a, b) => a.title.localeCompare(b.title));
 }

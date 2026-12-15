@@ -304,7 +304,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   query again.
 * **Meanwhile:** the header's Reload reloads the page.
 
-### 47. Counts for a start page
+### 47. Counts for a start page (done, Tarol 0.1.0-preview.27)
 
 * **Met in:** step 1 (the overview, D-7).
 * **What happens:** a list answers at most 200 rows (`limit` 1 … 200); the overview reads one page of sites, teams and people
@@ -312,8 +312,11 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a list's facet counts (`?facets=state,kind` → counts per value), so a start page needs no rows.
 * **Meanwhile:** one page of 200 rows each; enough for an organisation's sites, teams and contacts. Since D-31 the to-dos the
   model can say are findings the server computes over every row; the figures and the to-dos of 53 still read one page.
+* **Done (D-35):** Tarol-Net's facet counts (§28), Tarol-Language's `figures` and Tarol-Svelte's `Figures` in
+  0.1.0-preview.27. The overview's figures are the model's `OverviewScreen` figures, counted by the backend without rows;
+  `overview.ts`, `partyContext` and the counts in `leadership.ts` are gone **[verified]**. The to-dos of 53 still read one page.
 
-### 48. A link to a list's tab
+### 48. A link to a list's tab (done, Tarol 0.1.0-preview.27)
 
 * **Met in:** step 2 (the overview's "Value-creating processes" figure).
 * **What happens:** a screen's tabs (`tab "core" BusinessProcesses where …`) are chosen inside the list; the route
@@ -321,6 +324,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   in its own state).
 * **Suggestion:** the tab in the route (`#/processes?tab=core`, or `/processes/core`), so a figure or a to-do can open it.
 * **Meanwhile:** the figure links to the list, whose tab the reader picks.
+* **Done (D-35):** `#/processes?tab=core` opens the list on its tab (Tarol-Svelte 0.1.0-preview.27); a figure links to the tab
+  with the same values; an e2e test fails when the generated figure loses its tab **[verified]**.
 
 ### 49. A link from a generated detail page, and a print layout
 
@@ -344,3 +349,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a priority per column (in the model's list, `columns … vendor secondary`, or a `ScreenApp` option), whose
   columns the table hides below a width and offers back through a column menu; and headers that may break onto two lines.
 * **Meanwhile:** the three protection columns are headed by their name alone (D-30), so all ten fit at 1440 px.
+
+### 56. A figure by an enum names its values by their members
+
+* **Met in:** D-35 (the overview's figures).
+* **What happens:** `count BusinessProcesses where state = Active by kind` shows `ValueCreating 6`, `Supporting 6`,
+  `Management 3` instead of the enum's texts **[verified]** (the rendered overview). `Figures` names a value from the list's
+  *filter* shape, and tarol-codegen writes an enum filter as `{ type: "enum", values: [...] }` without the enum's name, so
+  `enum.ProcessKind.ValueCreating` is never looked up. Tarol-Svelte's own test passes because its fixture writes
+  `{ type: "enum", enum: "SiteState" }` by hand, which the generator doesn't **[verified by reading]**
+  (`packages/tarol-components/test/fixtures/sites.ts`). A reference (`by categories`) is named right.
+* **Suggestion:** tarol-codegen gives an enum filter its `enum` name (or `Figures` takes the field's shape), and the
+  component tests run on generated shapes.
+* **Meanwhile:** one figure per process kind and per requirement source, each linking to its tab
+  (`model/screens.tarol`, `OverviewScreen`).

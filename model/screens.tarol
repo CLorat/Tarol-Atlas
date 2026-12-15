@@ -330,3 +330,31 @@ screen TeamsScreen {
   tab "active" Teams where state = Active en "Active" de "Aktiv"
   actions FormTeam, RenameTeam, ChangeTeam, DisbandTeam
 }
+
+// The start page's figures (D-35): the backend counts every row of a list with fixed values, and per value of a filter
+// (Tarol-Net's facets), without reading a row, so they stay right past a list's 200 rows. The page itself is the web app's
+// (ui/src/lib/Overview.svelte, which shows these figures with the organisation and its to-dos); the screen is not in the menu.
+screen OverviewScreen {
+  route "/overview"
+  title en "Overview" de "Übersicht"
+  navigation hidden
+  figures {
+    count BusinessAreas where state = Active as areas en "Business areas" de "Geschäftsbereiche"
+    count BusinessProcesses where kind = ValueCreating and state = Active as valueCreating en "Value-creating processes" de "Wertschöpfende Prozesse"
+    // one figure per kind and per source, not `by kind`: Figures names an enum's values by their members (upstream suggestion 56)
+    count BusinessProcesses where kind = Management and state = Active as management en "Management processes" de "Managementprozesse"
+    count BusinessProcesses where kind = Supporting and state = Active as supporting en "Supporting processes" de "Unterstützende Prozesse"
+    count InterestedParties where state = Active as parties en "Interested parties" de "Interessierte Parteien"
+    count Requirements where addressed = true and state = InForce as addressed en "Requirements addressed" de "Behandelte Anforderungen"
+    count Requirements where source = Standard and state = InForce as standards en "Standards in force" de "Gültige Normen"
+    count Requirements where source = Law and state = InForce as laws en "Laws in force" de "Gültige Gesetze"
+    count Requirements where source = Contract and state = InForce as contracts en "Contracts in force" de "Gültige Verträge"
+    count Requirements where source = Other and state = InForce as otherRequirements en "Other requirements in force" de "Sonstige gültige Anforderungen"
+    count Scopes where state = Active as scopes en "Scopes" de "Geltungsbereiche"
+    count Policies where state = InForce as policies en "Policies in force" de "Gültige Leitlinien"
+    count ManagementRoles where state = Active as roles en "Roles" de "Rollen"
+    count Objectives where state = Open as objectives en "Open objectives" de "Offene Ziele"
+    count Sites where state = Open by categories as sites en "Open sites by category" de "Standorte in Betrieb nach Kategorie"
+    count Teams where state = Active as teams en "Teams" de "Teams"
+  }
+}

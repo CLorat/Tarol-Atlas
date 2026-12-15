@@ -38,6 +38,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 8¹ | **Screen icons from the model**: each screen names its icon (`icon "site"`); the app maps names to pictures in one snippet (D-32) | in review |
 | 8² | **The generated seed**: `seed/organisation.json` as the generated loader's steps, `AtlasSeed.cs` removed (D-33) | in review |
 | 8³ | **Rollups within a hierarchy**: the Spaces and Technical systems lists keep the protection of the items below (`within parent`); the app adds only type needs and hosts (D-34) | in review |
+| 8⁴ | **Figures**: the overview's figures are the model's `figures`, counted by the backend; each opens its list on its tab (D-35) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -392,6 +393,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   `…Within` booleans.
 * `pnpm e2e`: 58 tests and 39 screenshots pass **[verified]**. `spaces.png` and `technical-systems.png` show the parents'
   levels; `protection-needs.png` differs only in the order of process names (tie order), so it is not kept **[verified]**.
+
+### Step 8⁴, figures (D-35)
+
+* The model: `OverviewScreen` (not in the menu) with 16 figures. `npx tarol check .` clean **[verified]**.
+* The app: `Overview.svelte` shows them with `Figures`; `overview.ts`, `context.ts` and their tests, the counts in
+  `leadership.ts` (now `drafts`) and 13 texts are gone; the overview reads 6 lists fewer. The menu icon test skips a screen
+  not in the menu.
+* Found on the way: a figure `by kind` showed `ValueCreating`, not *Value-creating* (upstream suggestion 56), so processes
+  and requirements are one figure per kind and source **[verified]**.
+* `pnpm verify`: 29 unit tests **[verified]**. `pnpm e2e`: 59 tests; the figure assertions go through `e2e/figures.ts`; new:
+  "a figure opens its list on the tab with the same values". With the value-creating figure counting Management and its tab
+  changed in the generated `screens.ts` on purpose, two tests fail (3 instead of 6, `#/processes` without the tab); restored,
+  they pass **[verified]**.
+* Screenshots: `overview.png`, `overview-todo.png`.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

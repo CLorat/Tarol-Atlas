@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFigure } from './figures';
 
 // D-18 (the DQS whitepaper's K2) on the seeded fictional company: 3 open objectives (the temperature excursions one was due
 // on 2026-11-30, so it is due), the management review 2026 held and 2027 planned, and 6 rows of the communication matrix.
@@ -9,7 +10,7 @@ const due = 'Every temperature excursion recorded and assessed';
 
 test('the overview counts the open objectives and lists the one past its day', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('region', { name: 'The organisation in figures' })).toContainText('Open objectives 3');
+    await expectFigure(page, 'Open objectives', 3);
     await expect(page.getByRole('region', { name: 'To do' })).toContainText(
         `Evaluate ${due}: it was due on 2026-11-30`,
     );

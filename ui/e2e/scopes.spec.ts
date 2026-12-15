@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFigure } from './figures';
 
 // Step 4 on the seeded fictional company: one integrated scope (D-14), "Nordwind Logistik", covers 6 business areas and 4
 // sites, leaves out the fleet garage and its workshop, and hasn't decided on Facility; ISO/IEC 27001, ISO 9001 and GDP are
@@ -15,7 +16,7 @@ async function openStatement(page: Page, name: string): Promise<void> {
 
 test('the overview counts the scopes and lists what a scope has not decided on', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('region', { name: 'The organisation in figures' })).toContainText('Scopes 1');
+    await expectFigure(page, 'Scopes', 1);
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Decide whether business area Facility is in Nordwind Logistik');
 });
