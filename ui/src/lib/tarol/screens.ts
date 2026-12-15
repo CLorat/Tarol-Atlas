@@ -28,34 +28,13 @@ export const screens = [
         tab: "active"
       },
       {
-        key: "value-creating",
-        label: "figure.OverviewScreen.value-creating",
+        key: "processes",
+        label: "figure.OverviewScreen.processes",
         request: "businessProcesses",
         query: {
-          kind: "ValueCreating",
           state: "Active"
         },
-        tab: "core"
-      },
-      {
-        key: "management",
-        label: "figure.OverviewScreen.management",
-        request: "businessProcesses",
-        query: {
-          kind: "Management",
-          state: "Active"
-        },
-        tab: "management"
-      },
-      {
-        key: "supporting",
-        label: "figure.OverviewScreen.supporting",
-        request: "businessProcesses",
-        query: {
-          kind: "Supporting",
-          state: "Active"
-        },
-        tab: "supporting"
+        by: "kind"
       },
       {
         key: "parties",
@@ -77,43 +56,13 @@ export const screens = [
         tab: "addressed"
       },
       {
-        key: "standards",
-        label: "figure.OverviewScreen.standards",
+        key: "requirements",
+        label: "figure.OverviewScreen.requirements",
         request: "requirements",
         query: {
-          source: "Standard",
           state: "InForce"
         },
-        tab: "standard"
-      },
-      {
-        key: "laws",
-        label: "figure.OverviewScreen.laws",
-        request: "requirements",
-        query: {
-          source: "Law",
-          state: "InForce"
-        },
-        tab: "law"
-      },
-      {
-        key: "contracts",
-        label: "figure.OverviewScreen.contracts",
-        request: "requirements",
-        query: {
-          source: "Contract",
-          state: "InForce"
-        },
-        tab: "contract"
-      },
-      {
-        key: "other-requirements",
-        label: "figure.OverviewScreen.other-requirements",
-        request: "requirements",
-        query: {
-          source: "Other",
-          state: "InForce"
-        }
+        by: "source"
       },
       {
         key: "scopes",

@@ -366,7 +366,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   columns the table hides below a width and offers back through a column menu; and headers that may break onto two lines.
 * **Meanwhile:** the three protection columns are headed by their name alone (D-30), so all ten fit at 1440 px.
 
-### 56. A figure by an enum names its values by their members
+### 56. A figure by an enum names its values by their members (done, Tarol 0.1.0-preview.28)
 
 * **Met in:** D-35 (the overview's figures).
 * **What happens:** `count BusinessProcesses where state = Active by kind` shows `ValueCreating 6`, `Supporting 6`,
@@ -379,3 +379,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   component tests run on generated shapes.
 * **Meanwhile:** one figure per process kind and per requirement source, each linking to its tab
   (`model/screens.tarol`, `OverviewScreen`).
+* **Done (D-40):** Tarol-Svelte's `Figures` names a value through the row field's enum when the filter's enum has none, and
+  its test runs on the shape tarol-codegen writes (CLorat/Tarol-Svelte#107, Tarol 0.1.0-preview.28). The overview counts
+  `by kind` and `by source`; the e2e checks `Value-creating 6` and `Law or regulation 6` and fails with the old Figures
+  **[verified]**.
