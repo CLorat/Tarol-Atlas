@@ -418,3 +418,6 @@ ui/playwright-report/
 ui/.e2e/
 # never commit secrets: a compose file's .env holds the database password
 .env
+
+# the Fields plugin archive deploy/glpi/fetch-fields.sh downloads (pinned in deploy/glpi/fields.version)
+fields.tar.bz2
