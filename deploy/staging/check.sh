@@ -53,6 +53,7 @@ if getent hosts "$glpi_domain" > /dev/null; then
     code=$(check --netrc-file "$netrc" "$scheme://$glpi_domain/$path")
     [[ "$code" == 403 ]] || { echo "::error::$scheme://$glpi_domain/$path answered $code from outside"; exit 1; }
   done
+  echo "older API refused from outside: 403 (apirest.php, api.php/v1)"
   echo "glpi answers at https://$glpi_domain"
 else
   echo "::warning::$glpi_domain does not resolve: add its DNS record (deploy/README.md); GLPI was checked inside the VM only"
