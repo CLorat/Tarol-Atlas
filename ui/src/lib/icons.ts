@@ -53,6 +53,9 @@ const paths = {
     vendor: 'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 18a2 2 0 1 0 0-.01M17 18a2 2 0 1 0 0-.01',
     contract: 'M6 3h9l4 4v14H6zM15 3v4h4M9 10h7M9 13h7M9 18c1-1.5 2-1.5 3 0s2 1.5 3 0',
     'vendor-kind': 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 14h5v4h-5zM18 15.5h2.5v2.5H18',
+    // D-47: two boxes with arrows between them (an item and its GLPI item), a turning arrow with a clock hand (a sync run)
+    glpi: 'M3 6h7v12H3zM14 6h7v12h-7zM10 10h4M12.5 8.5L14 10l-1.5 1.5M14 14h-4M11.5 12.5L10 14l1.5 1.5',
+    'glpi-run': 'M12 3a9 9 0 1 0 9 9M21 3v6h-6M12 7v5l3 2',
 } as const;
 
 export type IconName = keyof typeof paths;
