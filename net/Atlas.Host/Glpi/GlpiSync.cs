@@ -17,8 +17,10 @@ public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
-    string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null)
+    string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
+    string? Criticality = null)
 {
+    // Criticality: the business criticality in its financial information (Infocom), by name (D-57).
     // Appliances: the systems whose Appliance holds the item (Appliance_Item, through the older API, D-45, D-56).
     // Covers: the Atlas items a contract covers, each linked to it through the newer API (D-56).
     // InfocomSupplierKey: the vendor whose Supplier is the item's supplier in its financial information (Infocom, D-55).
@@ -96,6 +98,20 @@ public static class GlpiMappings
 
     /// <summary>The version an application without a release is installed as.</summary>
     public const string UnknownRelease = "unknown";
+
+    /// <summary>
+    /// A system's business criticality (D-57): the highest of the confidentiality, integrity and availability Atlas derives
+    /// from the needs on it and its parts (D-29, D-34), named as Atlas names the level; none where nothing is derived (a
+    /// system the ISMS doesn't cover, or no needs), and GLPI's value then stays.
+    /// </summary>
+    public static string? Criticality(TechnicalSystemsRow system) =>
+        new[] { system.Confidentiality, system.Integrity, system.Availability }.Max() switch
+        {
+            ProtectionNeed.VeryHigh => "Very high",
+            ProtectionNeed.High => "High",
+            ProtectionNeed.Normal => "Normal",
+            _ => null,
+        };
 
     /// <summary>The newer API's route to the item types a contract can cover (D-56), or none.</summary>
     public static string? ContractRoute(string itemtype) => itemtype switch
@@ -399,7 +415,8 @@ public static class GlpiMappings
         IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null,
         IEnumerable<GlpiVendorsRow>? vendors = null, IReadOnlyDictionary<Guid, string>? vendorKinds = null,
         IEnumerable<GlpiContractsRow>? contracts = null,
-        IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null)
+        IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null,
+        IReadOnlyDictionary<Guid, string>? criticality = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -409,7 +426,11 @@ public static class GlpiMappings
         // a part system's Appliance sits in its parent's, so the parent comes first
         items.AddRange(ParentsFirst(
             [.. (systems ?? []).Select(s => TechnicalSystem(s, systemTypes?.GetValueOrDefault(s.Type) ?? "Other")
-                with { Appliances = s.Parent is { } parent ? [Key("TechnicalSystem", parent)] : null })],
+                with
+                {
+                    Appliances = s.Parent is { } parent ? [Key("TechnicalSystem", parent)] : null,
+                    Criticality = criticality?.GetValueOrDefault(s.Id),
+                })],
             item => item.Appliances?.FirstOrDefault()));
         // a host is in the Appliance of each system whose applications or databases run on it
         var hostSystems = apps.SelectMany(a => a.Hosts.Select(h => (Host: h, a.System)))
@@ -503,7 +524,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + (item.SupplierKey is { } supplier ? $"/supplier={supplier}" : "")
             + (item.InfocomSupplierKey is { } vendor ? $"/infocom={vendor}" : "")
             + (item.Appliances is { Count: > 0 } systems ? $"/in={string.Join(",", systems)}" : "")
-            + (item.Covers is { Count: > 0 } covers ? $"/covers={string.Join(",", covers)}" : ""))))[..32];
+            + (item.Covers is { Count: > 0 } covers ? $"/covers={string.Join(",", covers)}" : "")
+            + (item.Criticality is { } criticality ? $"/criticality={criticality}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -516,7 +538,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             missing.AddRange(await Installed(install, id.Value, dryRun, glpiIds, cancellationToken));
         if (item.SupplierKey is { } supplier && await Supplied(item.Type, id.Value, supplier, dryRun, glpiIds, cancellationToken) is { } unlinked)
             missing.Add(unlinked);
-        if (item.InfocomSupplierKey is { } vendor && await Financed(item.Route, id.Value, vendor, dryRun, glpiIds, cancellationToken) is { } unfinanced)
+        if ((item.InfocomSupplierKey is not null || item.Criticality is not null)
+            && await Financed(item, id.Value, dryRun, glpiIds, cancellationToken) is { } unfinanced)
             missing.Add(unfinanced);
         foreach (var system in item.Appliances ?? [])
             if (await InAppliance(item.Type, id.Value, system, dryRun, glpiIds, cancellationToken) is { } outside)
@@ -560,12 +583,23 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     }
 
     // the item's supplier in its financial information (Infocom, one per item; GLPI answers 404 while there is none)
-    private async Task<string?> Financed(
-        string route, long id, string vendor, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    private async Task<string?> Financed(GlpiItem item, long id, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
-        if (!glpiIds.TryGetValue(vendor, out var supplier))
-            return "Its vendor is not in GLPI yet.";
-        var infocom = $"{route}/{id}/Infocom";
+        long? supplier = null;
+        if (item.InfocomSupplierKey is { } vendor)
+        {
+            if (!glpiIds.TryGetValue(vendor, out var found))
+                return "Its vendor is not in GLPI yet.";
+            supplier = found;
+        }
+        long? criticality = null;
+        if (item.Criticality is { } level)
+        {
+            criticality = await Term(new GlpiTerm("business_criticity", "businesscriticities_id", "Dropdowns/BusinessCriticity", level, "business criticality"), dryRun, cancellationToken);
+            if (criticality is null)
+                return $"Its business criticality '{level}' is not in GLPI yet.";
+        }
+        var infocom = $"{item.Route}/{id}/Infocom";
         JsonObject? current;
         try
         {
@@ -575,11 +609,15 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         {
             current = null;
         }
-        if ((long?)current?["supplier"]?["id"] == supplier)
+        var body = new JsonObject();
+        if (supplier is { } s && (long?)current?["supplier"]?["id"] != s)
+            body["supplier"] = new JsonObject { ["id"] = s };
+        if (criticality is { } c && (long?)current?["business_criticity"]?["id"] != c)
+            body["business_criticity"] = new JsonObject { ["id"] = c };
+        if (body.Count == 0)
             return null;
         if (dryRun)
-            return "Its vendor is not its supplier in GLPI yet.";
-        var body = new JsonObject { ["supplier"] = new JsonObject { ["id"] = supplier } };
+            return body.ContainsKey("supplier") ? "Its vendor is not its supplier in GLPI yet." : "Its business criticality differs in GLPI.";
         if (current is null)
             await glpi.Create(infocom, body, cancellationToken);
         else

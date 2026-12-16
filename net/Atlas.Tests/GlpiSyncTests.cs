@@ -564,6 +564,38 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_systems_business_criticality_is_written_and_follows_a_change()
+    {
+        var atlas = await Organisation.Start();
+        var system = await atlas.TechnicalSystem("Cold chain monitoring", "Monitoring");
+
+        await atlas.Sync(glpi, dryRun: false, new Dictionary<Guid, string> { [system.Value] = "High" });
+
+        var appliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["id"]!;
+        Assert.Equal("High", (string?)(await glpi.Client.Get($"Assets/Appliance/{appliance}/Infocom", Cancel))["business_criticity"]?["name"]);
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false, new Dictionary<Guid, string> { [system.Value] = "High" });
+        Assert.Equal(events, atlas.Events);
+
+        await atlas.Sync(glpi, dryRun: true, new Dictionary<Guid, string> { [system.Value] = "Very high" });
+        Assert.Contains("business criticality", (await atlas.Links(atlas.Name(system))).Single().Note, StringComparison.Ordinal);
+        await atlas.Sync(glpi, dryRun: false, new Dictionary<Guid, string> { [system.Value] = "Very high" });
+        Assert.Equal("Very high", (string?)(await glpi.Client.Get($"Assets/Appliance/{appliance}/Infocom", Cancel))["business_criticity"]?["name"]);
+    }
+
+    [Fact]
+    public void A_systems_criticality_is_its_highest_derived_need_or_none()
+    {
+        TechnicalSystemsRow Row(ProtectionNeed? c, ProtectionNeed? i, ProtectionNeed? a) =>
+            new(Guid.NewGuid(), "TMS", null, Guid.NewGuid(), Guid.NewGuid(), true, TechnicalSystemState.InUse) { Confidentiality = c, Integrity = i, Availability = a };
+
+        Assert.Equal("Very high", GlpiMappings.Criticality(Row(ProtectionNeed.High, null, ProtectionNeed.VeryHigh)));
+        Assert.Equal("High", GlpiMappings.Criticality(Row(ProtectionNeed.Normal, ProtectionNeed.High, null)));
+        Assert.Equal("Normal", GlpiMappings.Criticality(Row(ProtectionNeed.Normal, null, null)));
+        Assert.Null(GlpiMappings.Criticality(Row(null, null, null)));
+    }
+
+    [Fact]
     public async Task A_contract_is_linked_to_what_it_covers()
     {
         var atlas = await Organisation.Start();
@@ -915,7 +947,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public async Task Close(Id<Site> site) => Succeed(await test.When(new CloseSite(site), Actor.User("ada")));
 
-        public async Task<GlpiSyncCounts> Sync(GlpiFixture glpi, bool dryRun)
+        public async Task<GlpiSyncCounts> Sync(GlpiFixture glpi, bool dryRun, IReadOnlyDictionary<Guid, string>? criticality = null)
         {
             var sites = await Rows<GlpiSitesRow>();
             var spaces = await Rows<GlpiSpacesRow>();
@@ -930,7 +962,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var systems = await Rows<GlpiSystemsRow>();
             var systemTypes = (await Rows<SystemTypesRow>()).ToDictionary(t => t.Id, t => t.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }

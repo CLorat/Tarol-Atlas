@@ -60,11 +60,12 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | done (#135) |
 | G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | done (#136) |
 | G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | done (#137) |
-| T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | in review |
-| G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | in review |
-| G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | in review |
-| G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | in review |
-| G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | in review |
+| T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | done (#138) |
+| G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | done (#139) |
+| G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | done (#140) |
+| G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | done (#141) |
+| G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | done (#142) |
+| G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)) | waiting for the owner's answers |
 
 ### Step 1, what it gives [verified]
@@ -579,6 +580,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2h, business criticality (D-57) [verified, except on the VM]
+
+* `GlpiMappings.Criticality` (the highest of a `TechnicalSystemsRow`'s confidentiality, integrity and availability) and the
+  Infocom step writing `business_criticity` beside the supplier. 2 new GLPI tests (44): the derivation (highest, none when
+  nothing is derived) and the write (written, a second run recording nothing, a change reported by a dry run and written).
+  Broken on purpose, each fails and passes restored **[verified]**: the lowest instead of the highest, the criticality not
+  passed on, never changed once written, the supplier dropped when the criticality is written. Not covered by a test: the
+  effect reading the levels from the list (a test would need processes with protection needs).
+* On the VM **[unverified]**: a dry run shows "Its business criticality differs in GLPI." for each ISMS-relevant system with
+  needs, then a run.
 
 ### Step G3b2g, Appliance parts and contract coverage (D-56) [verified, except on the VM]
 
