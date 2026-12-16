@@ -177,6 +177,11 @@ list GlpiContracts of Contract version 1 {
   columns subject sort default, vendor, starts, ends, noticeDays, autoRenews, dpa, description, state
 }
 
+/// What the sync reads of the technical systems (D-55): an Appliance each, of the type its system type names.
+list GlpiSystems of TechnicalSystem version 1 {
+  columns name sort default, type, vendor, vendorText, owner, location, description, state
+}
+
 list GlpiLinks of GlpiLink version 1 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
   filter glpiType, site, space, status

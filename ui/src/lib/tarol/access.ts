@@ -431,6 +431,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiSystems: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiTeams: {
     viewer: "always",
     editor: "always"
