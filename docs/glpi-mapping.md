@@ -3,7 +3,8 @@
 Step 2 of the GLPI work (plan row G, D-44): which Atlas item becomes which GLPI item, what is synced and what stays in Atlas,
 where the Atlas id lives in GLPI, how a system that is a kind meets GLPI's units, which GLPI fields Atlas lacks, and the open
 questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47, D-48), teams as Groups (3b2, D-49), hosts as Computers or
-Clusters and devices as Peripherals (D-50); the other item types follow in 3b2, new Atlas fields in step 4.
+Clusters and devices as Peripherals (D-50), applications as Software and databases as database instances (D-51); the
+other item types follow in 3b2, new Atlas fields in step 4.
 
 **Direction** (the owner, 2026-12-16: "Atlas leads, some read-back"): Atlas is the source of truth and writes to GLPI. Atlas
 reads a few facts back only to show them; nothing read back changes an Atlas item. GLPI's own data (what its inventory agent
@@ -89,8 +90,8 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 | Host, kind container platform | Cluster (`Management/Cluster`), type *Container platform* | → `name`, `group_tech`, `comment`, *Atlas id*, `status` *Retired* once retired (D-50). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified by reading]; the link type [verified] with a database and a software |
 | OperatingSystem | Operating system (dropdown) and an OS installation on the Computer | the entry (`OperatingSystem`, *Dropdowns → Operating systems* in the UI) is created through the **older API**, which the newer one cannot (G-6) **[verified]**; the installation on the Computer through the newer one (`/Assets/Computer/{id}/OSInstallation`) **[verified]**. End of support: Atlas only (GLPI has no such date) | [verified] |
 | Device | **Peripheral** (`Assets/Peripheral`) | → `name`, `type` ← kind (`PeripheralType`), `manufacturer` ← vendor text, `model` ← model (`PeripheralModel`), `location` ← where, `group_tech` ← owner, *Atlas id*, `status` *Retired* once retired (D-50); item of its system's Appliance. Not GLPI's *Sensor* or *Generic device*: in version 3.0 those are hardware components inside a computer, not items of their own **[verified by reading]** | [verified] |
-| Application | Software (`Assets/Software`) with a version (`/Assets/Software/{id}/Version`) ← release | → `name`, `manufacturer` ← vendor text, `comment`; runs on hosts → a software installation on each Computer (`/Assets/Computer/{id}/SoftwareInstallation`). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
-| DataStore, kind database | Database instance (`Management/DatabaseInstance`) on its host's Computer (`itemtype`, `items_id`) | → `name`, `version` ← technology, `comment`; one instance per host it runs on. Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
+| Application | Software (`Assets/Software`) with a version (`/Assets/Software/{id}/Version`) ← release (*unknown* if none) | → `name`, `manufacturer` ← vendor text, `comment` ("Ended in Atlas." once retired), *Atlas id*; runs on hosts → a software installation on each Computer (`/Assets/Computer/{id}/SoftwareInstallation`), none on a Cluster (D-51). The owner team as `group_tech`: not written, the newer API cannot (D-51). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
+| DataStore, kind database | Database instance (`Management/DatabaseInstance`) on its host's Computer or Cluster (`itemtype`, `items_id`) | → `name`, `version` ← technology, `comment`, *Atlas id* `atlas:DataStore:<id>/Host:<id>`, `state` *Retired* once retired; one instance per host it runs on, none without a host (D-51). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
 | DataStore, kinds file share and object storage | — | Atlas only, or its system's comment: GLPI has no item for a share or a bucket | [verified by reading] |
 | Interface, DataCategory | — | Atlas only: GLPI has no interface between applications; data categories have no counterpart | [verified by reading] |
 
@@ -129,6 +130,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a contract's supplier (write) | older API `Contract_Supplier` | issue #26282 (open: Supplier lacks fields and its contract and contact links) |
 | an operating system entry (write) | older API `OperatingSystem` | none found |
 | Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
+| a Software's technical group (write) | **not written** (D-51): the newer API ignores `group_tech` on Software; the older API can | not reported yet |
 
 Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers
 it.

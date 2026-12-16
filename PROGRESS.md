@@ -59,6 +59,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | done (#134) |
 | G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | in review |
 | G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | in review |
+| G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -572,6 +573,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2c, applications and data stores (D-51) [verified, except on the VM]
+
+* `GlpiMappings.Application` and `DataStore` from the lists `GlpiApplications` and `GlpiDataStores`; the engine's
+  installations (`GlpiInstall`: a version, installed on each host's Computer, added once and never removed) and plain-id
+  references that carry their item's type (a database instance's `itemtype` and `items_id`).
+* Found on GLPI 12.0.3 **[verified]**: the newer API ignores `group_tech` on Software (create and PATCH), while it works on
+  Computer, Peripheral and Cluster; the older API sets it. Not written (D-51), for the owner to decide.
+* `dotnet test`: 34 GLPI tests (3 new: an application with its release installed on two Computers and none on a Cluster, an
+  unknown release, a second run that adds no version or installation; a retired application; a database on a Computer and a
+  Cluster, a file share not synced, a retired database). Broken on purpose, one at a time, each fails and passes restored
+  **[verified]**: no installations, installed twice, versions never found, installations on a Cluster's id (it put one on the
+  Computer of that id), the release ignored, no maker, a retired application unmarked, a file share synced, the item type
+  not written, no technology, a retired database unmarked.
+* On the VM **[unverified]** until deployed: a dry run lists the applications and databases as "Not in GLPI yet", then a run.
 
 ### Step G3b2b, hosts and devices (D-50) [verified, except on the VM]
 
