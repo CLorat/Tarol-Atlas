@@ -21,8 +21,8 @@
  *      the newer API has no route for, D-45), whose id and secret are ATLAS_API_CLIENT_ID and ATLAS_API_CLIENT_SECRET (GLPI
  *      makes up its own on creation; Atlas's are written over them)
  *   5. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
- *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location included (D-48; a block from before gets
- *      the types it lacks); only "Atlas sync" may write it, every other profile may read it
+ *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location and Group included (D-48, D-49; a block
+ *      from before gets the types it lacks); only "Atlas sync" may write it, every other profile may read it
  *
  * GLPI has no console command for steps 2 to 5 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
  * classes. Prints one line per step and no secret.
@@ -57,7 +57,7 @@ $urlBase = getenv('GLPI_URL_BASE') ?: null;
 $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
-$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location'];
+$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
