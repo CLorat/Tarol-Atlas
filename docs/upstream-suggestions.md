@@ -427,6 +427,24 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** `aggregate Role formerly ManagementRole { … }`, reading the old stream and event names and writing the new.
 * **Meanwhile:** the aggregate keeps its old name; the screens and texts say *role*.
 
+### 69. A finding can't ask two lists joined by "or"
+
+* **Met in:** D-61 (a role's access review is due when it grants an application *or* a space).
+* **What happens:** `any(ApplicationAccesses where role == r …) or any(SpaceAccesses where role == r …)` is refused: a reverse
+  question stands on its own, joined by `and` **[verified]** (`tarol check`, Tarol 0.1.0-preview.29).
+* **Suggestion:** read each reverse question as its own rollup column and allow `or` between them, as between plain columns.
+* **Meanwhile:** every active role is due for its access review, whether it grants anything or not.
+
+### 70. A finding can't reach a value derived in another aggregate's list
+
+* **Met in:** D-61 (a role is reviewed half-yearly when it grants something of high protection, D-58 R-7).
+* **What happens:** an application's or a space's protection is derived in lists (D-29, D-63); a finding about the role
+  reads the role and, through one reference, its fields, but no list column of an item its grants name **[verified by
+  reading]** (findings reference, Tarol 0.1.0-preview.29).
+* **Suggestion:** a finding (or a list rollup) that reads a column of another list through a reference: `max(ApplicationAccesses
+  where role == r, a => a.application.system.confidentiality)`.
+* **Meanwhile:** the owner team chooses the days to the next review at each review: 365, or 182 for such a role.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
