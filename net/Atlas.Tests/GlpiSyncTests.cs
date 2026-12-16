@@ -442,6 +442,41 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         return await glpi.Client.Get($"{route}/{found}", Cancel);
     }
 
+    [Fact]
+    public async Task Teams_inside_teams_become_a_group_tree()
+    {
+        var atlas = await Organisation.Start();
+        var it = await atlas.FormTeam("IT");
+        var operations = await atlas.FormSubTeam(it, "System Operations");
+        var infrastructure = await atlas.FormSubTeam(operations, "Infrastructure");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var group = await Group(infrastructure);
+        Assert.Equal($"{atlas.Name(it)} > {atlas.Name(operations)} > {atlas.Name(infrastructure)}", (string?)group["completename"]);
+        Assert.Equal((long)(await Group(operations))["id"]!, (long?)group["parent"]?["id"]);
+        Assert.Null((await Group(it))["parent"]);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
+    public void Parents_come_before_their_teams_and_a_loop_is_placed_all_the_same()
+    {
+        var it = Guid.NewGuid();
+        var operations = Guid.NewGuid();
+        var a = Guid.NewGuid();
+        var b = Guid.NewGuid();
+        GlpiTeamsRow Row(Guid id, string name, Guid? partOf) => new(id, name, partOf, null, TeamState.Active);
+
+        var items = GlpiMappings.Items([], [], [Row(operations, "Ops", it), Row(it, "IT", null), Row(a, "A", b), Row(b, "B", a)]);
+
+        Assert.Equal(["IT", "Ops"], items.Take(2).Select(i => i.Name));
+        Assert.Equal(["A", "B"], items.Skip(2).Select(i => i.Name).Order());
+    }
+
     private async Task<JsonObject> Group(Id<Team> team)
     {
         var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.Key("Team", team.Value)), Cancel));
@@ -571,6 +606,15 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var id = await Create(new FormTeam(TeamName.Create(unique).GetValueOrThrow(),
                 description is null ? Option.None : Description.Create(description).GetValueOrThrow(),
                 Option.None, Option.None, Option.None, Option.None, Option.None, Option.None));
+            names[id.Value] = unique;
+            return id;
+        }
+
+        public async Task<Id<Team>> FormSubTeam(Id<Team> parent, string name)
+        {
+            var unique = $"{name} {suffix}";
+            var id = await Create(new FormSubTeam(parent, TeamName.Create(unique).GetValueOrThrow(), Option.None, Option.None,
+                Option.None, Option.None, Option.None, Option.None, Option.None));
             names[id.Value] = unique;
             return id;
         }
