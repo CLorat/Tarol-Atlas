@@ -12,6 +12,8 @@
     <PackageReference Include="xunit.v3.mtp-v2" />
     <!-- StorageTests.cs: a PostgreSQL in a container (needs Docker; Category=Integration) -->
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- GlpiTests.cs: GLPI 12 with MariaDB in containers, as deploy/glpi sets it up (needs Docker; Category=Integration; D-44) -->
+    <PackageReference Include="Testcontainers.MariaDb" />
     <ProjectReference Include="../Atlas/Atlas.csproj" />
     <!-- the host's sign-in by environment and the seed (SignInTests.cs, StorageTests.cs) -->
     <ProjectReference Include="../Atlas.Host/Atlas.Host.csproj" />
