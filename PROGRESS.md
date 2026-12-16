@@ -52,7 +52,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G1a | **GLPI for development and tests**: GLPI 12.0.3 (the official image, pinned to its digest) with MariaDB 11.8.9 in `deploy/glpi`, set up without a browser by `provision.php` (the high-level API on, the passwords, Atlas's API user and OAuth client); a Testcontainers fixture signs in to the API and writes and reads a location; nothing in Atlas talks to GLPI yet (D-44) | done (#126) |
 | G1b | **GLPI on the test site**: GLPI and MariaDB in the test site's stack at glpi.lorat.eu behind Caddy's lock; its database and config backed up with Atlas's (10 kept), `provision.php` and a health line on every deploy, the health check through the proxy; four secrets `STAGING_GLPI_*` (D-44) | done (#127) |
 | G2 | **The GLPI mapping**: each Atlas item to its GLPI 12.0.3 item and fields, what is synced and what stays in Atlas, the key (Atlas's map, and `code`, `external_id` or `number` in GLPI), ends without deletes, systems as Appliances, the GLPI fields Atlas lacks, questions G-1 … G-9 ([docs/glpi-mapping.md](docs/glpi-mapping.md)) | done (#128) |
-| G2′ | **Which GLPI API for what**: the newer API, GraphQL to read a ticket's items, the older API only for a contract's supplier, an OS entry and items into an appliance; G-6 decided (D-45) | in review |
+| G2′ | **Which GLPI API for what**: the newer API, GraphQL to read a ticket's items, the older API only for a contract's supplier, an OS entry and items into an appliance; G-6 decided (D-45) | done (#129) |
+| G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; G-3 (the Atlas id in GLPI) open with its options (D-46) | in review |
 
 ### Step 1, what it gives [verified]
 

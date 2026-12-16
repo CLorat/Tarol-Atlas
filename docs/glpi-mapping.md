@@ -40,7 +40,7 @@ Every synced item carries Atlas's id, so a rename in either system, or a GLPI it
 * **A rename** in Atlas renames the GLPI item (same id, same key) **[verified]**. A rename in GLPI is overwritten by the next
   sync, which lists it in the differences first (step 3's to-do view).
 * **An end** in Atlas (retired, closed, disbanded, ended) is never a delete. The sync sets GLPI's **status** to a status
-  named for it (`Retired in Atlas`, a State, **[verified]**) where the item has one, and otherwise adds `Ended in Atlas on …`
+  named `Retired` (a State, **[verified]**; the owner, G-4) where the item has one, and otherwise adds `Ended in Atlas on …`
   to the comment. Putting an item in GLPI's trash (`is_deleted`, **[verified]**: still readable, still listed unless filtered)
   or deleting it needs a rule the owner sets (G-4).
 * **An item that exists in GLPI but not in Atlas** (found by the agent, or entered by hand) is left alone; the to-do view lists
@@ -167,30 +167,44 @@ For step 4: the owner picks which Atlas should have. Each is optional in GLPI.
 | Purchase and warranty (Infocom: purchase date, warranty end, order and invoice numbers, value) | hosts, devices | warranty due dates as Atlas due items |
 | Network, IP addresses, domains, certificates | hosts | out of Atlas's scope so far |
 
-## Open questions for the owner
+## The owner's answers
 
-Each with a recommendation; the sync (step 3) follows the recommendation unless the owner decides otherwise.
+The owner answered on 2026-12-16 (their words in quotes); step 3 follows them. G-3 is still open.
 
-* **G-1 Units.** How does a system that is a kind meet GLPI's units? *Recommendation*: option 1, one Appliance per system;
-  Atlas never creates units, GLPI's people (or a rule) link units into it, and Atlas shows their count next to its own.
-* **G-2 Which systems go to GLPI.** All, or only those relevant to ISO 27001, or only IT? *Recommendation*: all systems in
-  use; GLPI is the asset list for every supplier of assets, and ISO relevance stays an Atlas field.
-* **G-3 Key on hosts and devices.** May Atlas write its id into the inventory number (`otherserial`) of the Computers and
-  Peripherals it creates? *Recommendation*: no; keep the key in Atlas's map and the comment, and leave the inventory number to
-  the people who label the hardware.
-* **G-4 Ends.** What happens in GLPI when an Atlas item ends? *Recommendation*: status `Retired in Atlas` (or a comment line
-  where there is no status), never the trash or a delete by the sync; GLPI's people move it to the trash when they want.
-* **G-5 Items only in GLPI.** What happens to items in GLPI that Atlas does not know (found by the agent)? *Recommendation*:
-  nothing automatic; the to-do view lists them, and someone adds them to Atlas or links them as units (G-1).
-* **G-6 Gaps in GLPI 12.0.3's newer API** (all four work in GLPI's UI and through the older API). *Decided* (the owner,
+* **G-1 Units.** "even in g-1 it is one system, and if i want details, i create a new asset and link it." One Appliance per
+  technical system; Atlas never creates units. Who wants a unit in GLPI creates the asset there and links it into the
+  Appliance; Atlas reads the count back.
+* **G-2 Which systems go to GLPI.** "all systems". Every technical system in use; ISO relevance stays an Atlas field.
+* **G-3 Key on hosts and devices.** "check if we can extend glpi, maybe even with a plugin." Open: see *Extending GLPI for
+  the Atlas id* below.
+* **G-4 Ends.** "it setts the status in glpi also to retured." An Atlas item that ends gets GLPI's status `Retired`
+  where the item has a status; otherwise a comment line. The sync never moves anything to the trash or deletes it.
+* **G-5 Items only in GLPI.** "nothing for now, i guess we will restrict asset creation in glpi by roles." The sync does
+  nothing with them; who may create assets in GLPI is set by its profiles.
+* **G-6 Gaps in GLPI 12.0.3's newer API** (all four work in GLPI's UI and through the older API). Decided (the owner,
   2026-12-16: "we go with the newer api and older for the things not working"): the newer API for everything, GraphQL to
   read a ticket's items, the older API only for a contract's supplier, an operating system entry and items into an appliance
   (*Which API for what*). On the test site that means the older API switched on, an API client entry for the Atlas
   container, the `graphql` scope on Atlas's OAuth client, and a second sign-in for the sync. Two of the gaps are not reported
   to GLPI yet (the OS entry, items into an appliance).
-* **G-7 Entities.** One organisation, one GLPI root entity? *Recommendation*: yes, everything in the root entity; Atlas's
-  sites are locations, not entities.
-* **G-8 Fields for step 4.** Which of the GLPI fields above should Atlas get? *Recommendation*: environment (production /
-  test) on technical systems, and warranty end on hosts and devices (it becomes a due item); the rest only when needed.
-* **G-9 When it runs.** On demand and on a schedule. *Recommendation*: on demand from the to-do view, and nightly; a dry run
-  first each time, listing what would change.
+* **G-7 Entities.** "Sites are locations." Everything in GLPI's root entity; sites and spaces are Locations.
+* **G-8 Fields for step 4.** "atlas for now none, we do this later." Atlas gets no GLPI fields for now; step 4 waits.
+* **G-9 When it runs.** "on demand and every 15 minutes." On demand from the to-do view and every 15 minutes, each run
+  working out the differences first (a dry run shows them without writing).
+
+## Extending GLPI for the Atlas id (G-3)
+
+GLPI 12.0.3 has no free key field on Computer, Peripheral, Supplier or Software. Ways to give them one:
+
+| Way | What it gives | Through which API | |
+|---|---|---|---|
+| **Fields plugin** (pluginsGLPI/fields 1.25.1, 2026-10-28, for GLPI 12.0.0 … 12.0.99) | custom fields on any item type, set up in GLPI's UI (*Setup → Additional fields*), shown on the item's form and searchable | **older API only**: its own `API.md` says "The use of the Fields plugin via the High Level API is not yet available"; a branch `feat_hlapi` (one commit, 2026-01-29) was never merged | [verified by reading] |
+| **A small Atlas plugin** of our own | GLPI 12's newer API lets a plugin change its schemas (`Hooks::REDEFINE_API_SCHEMAS`) and add routes (`Hooks::API_CONTROLLERS`): an `atlas_id` on each schema, and routes for the three writes D-45 sends to the older API | newer API | [verified by reading] `src/Glpi/Api/HL/Controller/AbstractController.php`, `Router.php` |
+| **Custom asset types** (GLPI core, *Setup → Asset definitions*) | custom fields, but only on types defined there, not on Computer and the other built-in ones | newer API (`Assets/Custom/{type}`) | [verified by reading] |
+| **No extension** | Atlas's map, and `atlas:<id>` in the comment | either | [verified] |
+
+*Recommendation*: the Fields plugin for the id (an "Atlas" block with one field, `Atlas id`, on Computer, Peripheral,
+Supplier, Software and DatabaseInstance), since it is maintained by GLPI's makers, needs no code of ours and shows the id on
+the form. The sync already uses the older API for three writes (D-45), so the plugin adds no new kind of access. A plugin of
+our own would also remove the older API, but it is PHP code to keep working with every GLPI release; worth it only if the
+older API goes away. Not yet tried on GLPI 12.0.3 here.
