@@ -1,11 +1,11 @@
 # The test site (5c, D-16): Caddy with automatic TLS and one password in front of the new product at atlas.<domain> and
-# the first cycle's catalogue at legacy.<domain>, and GLPI 12 at glpi.<domain> (D-44). Atlas keeps its data in PostgreSQL
+# the first cycle's catalogue at legacy.<domain>, and GLPI 12 at GLPI_DOMAIN (glpi.lorat.eu, D-44). Atlas keeps its data in PostgreSQL
 # (D-15) on the named volume atlas-db; GLPI in MariaDB on glpi-db and its files (with its encryption key) on glpi-data.
 # Only Caddy publishes ports. The legacy catalogue is legacy/v1's own stack (/opt/atlas/legacy, compose project
 # atlas-legacy); Caddy reaches it on the shared network "edge" as legacy-catalogue.
 #
 # On the VM in /opt/atlas, written by the deploy job; .env (never committed; see .env.example): ATLAS_IMAGE_TAG,
-# ATLAS_DOMAIN, BASIC_AUTH_USER, BASIC_AUTH_HASH, the GLPI secrets (GLPI_DB_PASSWORD, GLPI_ADMIN_PASSWORD, ATLAS_API_PASSWORD,
+# ATLAS_DOMAIN, GLPI_DOMAIN, BASIC_AUTH_USER, BASIC_AUTH_HASH, the GLPI secrets (GLPI_DB_PASSWORD, GLPI_ADMIN_PASSWORD, ATLAS_API_PASSWORD,
 # ATLAS_API_CLIENT_SECRET, from the environment's secrets), and ATLAS_DB_PASSWORD, which deploy.sh adds from a file it
 # generated on the first deploy. glpi-provision.php is deploy/glpi/provision.php, which deploy.sh runs after every start. The project name stays atlas-staging, the first cycle's: its volume caddy-data holds the certificates.
 name: atlas-staging
@@ -19,6 +19,7 @@ services:
       - '443:443/udp'
     environment:
       ATLAS_DOMAIN: ${ATLAS_DOMAIN:?set ATLAS_DOMAIN}
+      GLPI_DOMAIN: ${GLPI_DOMAIN:?set GLPI_DOMAIN}
       BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER}
       BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?set BASIC_AUTH_HASH}
     volumes:
@@ -57,7 +58,7 @@ services:
       GLPI_DB_USER: glpi
       GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD}
       # read by glpi-provision.php, which deploy.sh runs in this container
-      GLPI_URL_BASE: https://glpi.${ATLAS_DOMAIN:?set ATLAS_DOMAIN}
+      GLPI_URL_BASE: https://${GLPI_DOMAIN:?set GLPI_DOMAIN}
       GLPI_ADMIN_PASSWORD: ${GLPI_ADMIN_PASSWORD:?set GLPI_ADMIN_PASSWORD}
       ATLAS_API_PASSWORD: ${ATLAS_API_PASSWORD:?set ATLAS_API_PASSWORD}
       ATLAS_API_CLIENT_ID: tarol-atlas-staging

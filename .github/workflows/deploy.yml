@@ -2,7 +2,7 @@ name: Deploy
 
 # Deploys an image of the new product to the test site (D-16, deploy/README.md): the proxy, Atlas and its PostgreSQL in
 # /opt/atlas on the VM; atlas.<domain> serves Atlas, legacy.<domain> legacy/v1's catalogue (its own stack and deploy),
-# glpi.<domain> GLPI 12 with its MariaDB (D-44).
+# glpi.lorat.eu (vars.STAGING_GLPI_DOMAIN) GLPI 12 with its MariaDB (D-44).
 # Called by CI after a push to main published the image; run it by hand with an earlier tag to roll back (the database
 # stays as it is: events are upcast, never rewritten, so an older image reads it only if no event changed since).
 on:
@@ -45,6 +45,7 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
       DOMAIN: ${{ vars.STAGING_DOMAIN || 'atlas.lorat.eu' }}
+      GLPI_DOMAIN: ${{ vars.STAGING_GLPI_DOMAIN || 'glpi.lorat.eu' }}
       HOST: ${{ secrets.STAGING_HOST }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,8 +86,8 @@ jobs:
           scp deploy/staging/compose.yml deploy/staging/Caddyfile deploy/staging/deploy.sh staging:/opt/atlas/
           scp deploy/glpi/provision.php staging:/opt/atlas/glpi-provision.php
           # single quotes: compose would read the $ of the bcrypt hash as variables; deploy.sh adds ATLAS_DB_PASSWORD
-          { printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
-              "$TAG" "$DOMAIN" "$AUTH_USER" "$AUTH_HASH"
+          { printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nGLPI_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
+              "$TAG" "$DOMAIN" "$GLPI_DOMAIN" "$AUTH_USER" "$AUTH_HASH"
             printf "GLPI_DB_PASSWORD='%s'\nGLPI_ADMIN_PASSWORD='%s'\nATLAS_API_PASSWORD='%s'\nATLAS_API_CLIENT_SECRET='%s'\n" \
               "$GLPI_DB_PASSWORD" "$GLPI_ADMIN_PASSWORD" "$GLPI_API_PASSWORD" "$GLPI_API_CLIENT_SECRET"
           } | ssh staging 'umask 077 && cat > /opt/atlas/.env'
@@ -106,7 +107,7 @@ jobs:
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
           AUTH_PASSWORD: ${{ secrets.STAGING_BASIC_AUTH_PASSWORD }}
-        run: deploy/staging/check.sh "$DOMAIN"
+        run: deploy/staging/check.sh "$DOMAIN" "$GLPI_DOMAIN"
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/id_ed25519

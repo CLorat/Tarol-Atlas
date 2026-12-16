@@ -9,7 +9,7 @@
  *
  * It is idempotent: every run sets the same state again, so a changed secret is taken over by running it once more.
  *   1. the high-level API (/api.php, OAuth2) on, the legacy REST API (apirest.php) off: Atlas uses only the former; with
- *      GLPI_URL_BASE (the test site: https://glpi.atlas.lorat.eu) GLPI's own links point there
+ *      GLPI_URL_BASE (the test site: https://glpi.lorat.eu) GLPI's own links point there
  *   2. the default account `glpi` gets GLPI_ADMIN_PASSWORD; the other default accounts (tech, normal, post-only) are
  *      deactivated, since their passwords are the documented defaults
  *   3. the API user ATLAS_API_USER (default atlas-sync) with the profile Admin on the root entity, recursive, and the

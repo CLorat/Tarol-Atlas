@@ -1,7 +1,7 @@
 # The test site's proxy: TLS from Let's Encrypt for every name, and one password in front of both apps (D-16).
 # ATLAS_DOMAIN (atlas.lorat.eu) serves the new product (main); legacy.ATLAS_DOMAIN the first cycle's catalogue (legacy/v1's
-# stack, on the network edge); glpi.ATLAS_DOMAIN GLPI 12 (D-44); catalogue.ATLAS_DOMAIN, the catalogue's old name,
-# redirects to legacy.ATLAS_DOMAIN.
+# stack, on the network edge); GLPI_DOMAIN (glpi.lorat.eu) GLPI 12 (D-44); catalogue.ATLAS_DOMAIN, the catalogue's old
+# name, redirects to legacy.ATLAS_DOMAIN.
 # BASIC_AUTH_HASH is the output of `caddy hash-password` (bcrypt), never the password itself.
 
 (locked) {
@@ -23,7 +23,7 @@ legacy.{$ATLAS_DOMAIN} {
 	reverse_proxy legacy-catalogue:8080
 }
 
-glpi.{$ATLAS_DOMAIN} {
+{$GLPI_DOMAIN} {
 	import locked
 	# GLPI's links and its CSRF check (Sec-Fetch-Site, else Origin against Host) need the original host, which Caddy keeps
 	reverse_proxy glpi:80

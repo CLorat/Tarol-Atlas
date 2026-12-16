@@ -21,7 +21,7 @@ One Hetzner VM runs both cycles:
   deploy, `deploy/README.md` there).
 * <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to
   <https://legacy.atlas.lorat.eu> with the path and query.
-* <https://glpi.atlas.lorat.eu>: **GLPI 12** (D-44), the asset and service management Atlas will push to; deployed with
+* <https://glpi.lorat.eu>: **GLPI 12** (D-44), the asset and service management Atlas will push to; deployed with
   Atlas, its data in MariaDB on the VM. Sign in as `glpi` with `STAGING_GLPI_ADMIN_PASSWORD` (below).
 
 All of them ask for one shared user name and password first (basic auth at the proxy).
@@ -44,7 +44,7 @@ merge to main ─▶ CI: repository, model and backend, web app, container image
                                 "glpi health: glpi OK,db OK" → logout
                            check.sh: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/api/me with the
                            password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to legacy.atlas.lorat.eu;
-                           https://glpi.atlas.lorat.eu/api.php/status/all 200 and 401 (skipped with a warning while
+                           https://glpi.lorat.eu/api.php/status/all 200 and 401 (skipped with a warning while
                            the name doesn't resolve); otherwise the job fails
 ```
 
@@ -105,8 +105,8 @@ the GitHub repository.
    in that folder, ignored by git; keep it, `tofu destroy` needs it.
 
 4. **DNS** for `lorat.eu`: four A records to that address (AAAA to `ipv6` if you like): `atlas.lorat.eu`,
-   `legacy.atlas.lorat.eu`, `catalogue.atlas.lorat.eu` and `glpi.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus
-   `atlas.lorat.eu`).
+   `legacy.atlas.lorat.eu`, `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`) and
+   `glpi.lorat.eu`.
    Caddy gets the certificates on the first deploy once the names resolve.
 
 5. **The password**: choose a user name and a password, then hash it:
@@ -127,14 +127,15 @@ the GitHub repository.
    | `STAGING_BASIC_AUTH_PASSWORD` | the password of step 5 (the health check logs in with it) |
    | `STAGING_BASIC_AUTH_HASH` | the hash of step 5 (`$2a$14$…`) |
    | `STAGING_GLPI_DB_PASSWORD` | GLPI's MariaDB password; fixed when the database is first made (changing it: below) |
-   | `STAGING_GLPI_ADMIN_PASSWORD` | the password of GLPI's `glpi` account (Super-Admin), to sign in at glpi.atlas.lorat.eu |
+   | `STAGING_GLPI_ADMIN_PASSWORD` | the password of GLPI's `glpi` account (Super-Admin), to sign in at glpi.lorat.eu |
    | `STAGING_GLPI_API_PASSWORD` | the password of GLPI's API user `atlas-sync` |
    | `STAGING_GLPI_API_CLIENT_SECRET` | the secret of GLPI's OAuth client *Tarol Atlas* (id `tarol-atlas-staging`) |
 
    Make each GLPI value with `openssl rand -hex 24` (12 characters at least; no quote: the job writes them in single
    quotes). The deploy stops while one of them is missing.
 
-   Optional **environment variable** `STAGING_DOMAIN` (default `atlas.lorat.eu`).
+   Optional **environment variables** `STAGING_DOMAIN` (default `atlas.lorat.eu`) and `STAGING_GLPI_DOMAIN` (GLPI's
+   name, default `glpi.lorat.eu`).
 
    No personal access token is needed: CI pushes to GHCR and reads the `@clorat` and Tarol packages with the workflow's own
    `GITHUB_TOKEN` (`packages: write` only in the `publish` job), and the VM pulls with the deploy job's token, which expires

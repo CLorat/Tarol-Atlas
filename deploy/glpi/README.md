@@ -3,7 +3,7 @@
 Atlas leads and pushes its items to GLPI; it may read a few facts back for display, never to change an Atlas item (D-44).
 This folder is the GLPI Atlas talks to on your own machine and in the tests: **GLPI 12.0.3**, the official image
 [`glpi/glpi`](https://hub.docker.com/r/glpi/glpi) pinned to its digest, with **MariaDB 11.8.9**. The test site runs the same
-images at glpi.atlas.lorat.eu ([../README.md](../README.md#glpi)).
+images at glpi.lorat.eu ([../README.md](../README.md#glpi)).
 
 | File | For |
 |---|---|
