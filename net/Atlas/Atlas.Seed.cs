@@ -107,6 +107,18 @@ public static class AtlasSeed
             { Members = ["interface", "owner"], Required = ["interface", "owner"], References = [new("interface", "Interface"), new("owner", "Team")] },
         new SeedCommand<RetireInterface>("RetireInterface", "Interface", Json.GetTypeInfo<RetireInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
+        new SeedCommand<RecordGlpiWrite>("RecordGlpiWrite", "GlpiLink", Json.GetTypeInfo<RecordGlpiWrite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item", "name", "site", "space", "glpiType", "glpiId", "fingerprint", "checkedAt"], Required = ["item", "name", "glpiType", "glpiId", "fingerprint", "checkedAt"], References = [new("site", "Site"), new("space", "Space")] },
+        new SeedCommand<RecordGlpiDifference>("RecordGlpiDifference", "GlpiLink", Json.GetTypeInfo<RecordGlpiDifference>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item", "name", "site", "space", "glpiType", "glpiId", "note", "checkedAt"], Required = ["item", "name", "glpiType", "note", "checkedAt"], References = [new("site", "Site"), new("space", "Space")] },
+        new SeedCommand<RecordGlpiRefusal>("RecordGlpiRefusal", "GlpiLink", Json.GetTypeInfo<RecordGlpiRefusal>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item", "name", "site", "space", "glpiType", "note", "checkedAt"], Required = ["item", "name", "glpiType", "note", "checkedAt"], References = [new("site", "Site"), new("space", "Space")] },
+        new SeedCommand<RequestGlpiSync>("RequestGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<RequestGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dryRun"], Required = ["dryRun"] },
+        new SeedCommand<FinishGlpiSync>("FinishGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<FinishGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["glpiSyncRun", "finishedAt", "inSync", "differs", "refused"], Required = ["glpiSyncRun", "finishedAt", "inSync", "differs", "refused"], References = [new("glpiSyncRun", "GlpiSyncRun")] },
+        new SeedCommand<FailGlpiSync>("FailGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<FailGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["glpiSyncRun", "finishedAt", "note"], Required = ["glpiSyncRun", "finishedAt", "note"], References = [new("glpiSyncRun", "GlpiSyncRun")] },
         new SeedCommand<DefineOperatingSystem>("DefineOperatingSystem", "OperatingSystem", Json.GetTypeInfo<DefineOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "family", "endOfSupport"], Required = ["name", "family"], Title = "name" },
         new SeedCommand<RenameOperatingSystem>("RenameOperatingSystem", "OperatingSystem", Json.GetTypeInfo<RenameOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

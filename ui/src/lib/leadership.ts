@@ -34,6 +34,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'interface-to-retired-device': 'todo',
     'interface-to-retired-application': 'todo',
     'interface-to-retired-data-store': 'todo',
+    // D-47: what the last GLPI sync found
+    'glpi-differs': 'todo',
+    'glpi-refused': 'todo',
 };
 
 /** The codes the Due list asks the server for: only what is due, no to-dos. */
@@ -63,6 +66,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Interface: '/interfaces',
     Contract: '/contracts',
     Vendor: '/vendors',
+    GlpiLink: '/glpi',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

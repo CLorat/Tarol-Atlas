@@ -143,4 +143,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.interface-to-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-to-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-to-retired-data-store': 'Retire {name}: it still connects {component}, which is no longer used',
+    // D-47: what the last GLPI sync found; a sync run writes it
+    'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
+    'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
 };

@@ -129,8 +129,24 @@ public sealed partial class GlpiFixture : IAsyncLifetime
             throw new InvalidOperationException($"{command[^1]} failed ({result.ExitCode}): {result.Stdout}{result.Stderr}");
     }
 
+    // the test classes that use the fixture start it in parallel; one of them downloads, the others wait and find the file
+    private static readonly SemaphoreSlim Download = new(1, 1);
+
     /// <summary>The Fields archive <c>fields.version</c> pins, downloaded once per machine and checked like fetch-fields.sh.</summary>
     private static async Task<string> FieldsArchive(CancellationToken cancellationToken)
+    {
+        await Download.WaitAsync(cancellationToken);
+        try
+        {
+            return await FieldsArchiveAlone(cancellationToken);
+        }
+        finally
+        {
+            Download.Release();
+        }
+    }
+
+    private static async Task<string> FieldsArchiveAlone(CancellationToken cancellationToken)
     {
         var pin = File.ReadAllLines(Path.Combine(Root(), "deploy", "glpi", "fields.version"))
             .Where(line => line.Contains('=', StringComparison.Ordinal) && !line.StartsWith('#'))

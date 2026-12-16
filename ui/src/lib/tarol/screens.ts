@@ -2711,6 +2711,102 @@ export const screens = [
     icon: "vendor-kind"
   },
   {
+    name: "GlpiLinksScreen",
+    context: "Atlas",
+    route: "/glpi",
+    title: "screen.GlpiLinksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "GlpiLinks",
+        request: "glpiLinks",
+        aggregate: "GlpiLink",
+        route: "/glpi",
+        tabs: [
+          {
+            key: "differs",
+            label: "tab.GlpiLinksScreen.differs",
+            query: {
+              status: "Differs"
+            }
+          },
+          {
+            key: "refused",
+            label: "tab.GlpiLinksScreen.refused",
+            query: {
+              status: "Refused"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "GlpiLinkDetails",
+        request: "glpiLinkDetails",
+        aggregate: "GlpiLink",
+        route: "/glpi/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RequestGlpiSync",
+        request: "requestGlpiSync",
+        label: "command.RequestGlpiSync",
+        aggregate: "GlpiSyncRun",
+        kind: "create"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "glpi"
+  },
+  {
+    name: "GlpiSyncRunsScreen",
+    context: "Atlas",
+    route: "/glpi-runs",
+    title: "screen.GlpiSyncRunsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "GlpiSyncRuns",
+        request: "glpiSyncRuns",
+        aggregate: "GlpiSyncRun",
+        route: "/glpi-runs"
+      },
+      {
+        kind: "view",
+        operation: "GlpiSyncRunDetails",
+        request: "glpiSyncRunDetails",
+        aggregate: "GlpiSyncRun",
+        route: "/glpi-runs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RequestGlpiSync",
+        request: "requestGlpiSync",
+        label: "command.RequestGlpiSync",
+        aggregate: "GlpiSyncRun",
+        kind: "create"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "glpi-run"
+  },
+  {
     name: "OperatingSystemsScreen",
     context: "Atlas",
     route: "/operating-systems",
@@ -3345,6 +3441,83 @@ export const reads = {
       spaceName: "space",
       systemName: "system"
     }
+  },
+  glpiLinkDetails: {
+    kind: "view",
+    aggregate: "GlpiLink",
+    title: "name",
+    references: {
+      site: "Site",
+      space: "Space"
+    }
+  },
+  glpiLinks: {
+    kind: "list",
+    aggregate: "GlpiLink",
+    columns: [
+      "name",
+      "glpiType",
+      "glpiId",
+      "site",
+      "space",
+      "checkedAt",
+      "note",
+      "status"
+    ],
+    references: {
+      site: "Site",
+      space: "Space"
+    }
+  },
+  glpiSites: {
+    kind: "list",
+    aggregate: "Site",
+    columns: [
+      "name",
+      "address",
+      "description",
+      "state"
+    ]
+  },
+  glpiSpaces: {
+    kind: "list",
+    aggregate: "Space",
+    columns: [
+      "name",
+      "site",
+      "parent",
+      "type",
+      "typeName",
+      "description",
+      "state"
+    ],
+    references: {
+      parent: "Space",
+      site: "Site",
+      type: "SpaceType"
+    },
+    copies: {
+      typeName: "type"
+    }
+  },
+  glpiSyncRunDetails: {
+    kind: "view",
+    aggregate: "GlpiSyncRun",
+    title: "requestedAt"
+  },
+  glpiSyncRuns: {
+    kind: "list",
+    aggregate: "GlpiSyncRun",
+    columns: [
+      "requestedAt",
+      "dryRun",
+      "finishedAt",
+      "inSync",
+      "differs",
+      "refused",
+      "note",
+      "state"
+    ]
   },
   hostContracts: {
     kind: "list",
@@ -4589,6 +4762,14 @@ export const pickers = {
     list: "devices",
     label: "name"
   },
+  GlpiLink: {
+    list: "glpiLinks",
+    label: "name"
+  },
+  GlpiSyncRun: {
+    list: "glpiSyncRuns",
+    label: "note"
+  },
   Host: {
     list: "hosts",
     label: "name"
@@ -5063,6 +5244,7 @@ export const search: Readonly<Record<string, string>> = {
   data_category: "DataCategory",
   data_store: "DataStore",
   device: "Device",
+  glpi_link: "GlpiLink",
   host: "Host",
   interested_party: "InterestedParty",
   interface: "Interface",

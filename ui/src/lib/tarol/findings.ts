@@ -73,6 +73,32 @@ export const findings = {
       "component"
     ]
   },
+  "glpi-differs": {
+    context: "Atlas",
+    aggregate: "GlpiLink",
+    severities: [
+      "warning"
+    ],
+    message: "finding.glpi-differs",
+    values: [
+      "name",
+      "type",
+      "note"
+    ]
+  },
+  "glpi-refused": {
+    context: "Atlas",
+    aggregate: "GlpiLink",
+    severities: [
+      "warning"
+    ],
+    message: "finding.glpi-refused",
+    values: [
+      "name",
+      "type",
+      "note"
+    ]
+  },
   "host-out-of-support": {
     context: "Atlas",
     aggregate: "Host",

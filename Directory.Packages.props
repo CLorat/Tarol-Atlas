@@ -12,6 +12,8 @@
     <PackageVersion Include="Tarol.Persistence.Npgsql" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Queries.Npgsql" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Search.Npgsql" Version="$(TarolVersion)" />
+    <!-- the GLPI sync's effect and the reaction worker that runs it (D-47; AddMessaging without a bus) -->
+    <PackageVersion Include="Tarol.Messaging" Version="$(TarolVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <!-- test only: GLPI's MariaDB for GlpiTests (D-44); Testcontainers' own module at the same release as PostgreSql's -->
     <PackageVersion Include="Testcontainers.MariaDb" Version="4.17.0" />

@@ -1,0 +1,470 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using Atlas.Hosting;
+using Atlas.Hosting.Glpi;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Tarol.Changes;
+using Tarol.Kernel;
+using Tarol.Options;
+using Tarol.Primitives;
+using Tarol.Queries;
+using Tarol.Results;
+using Tarol.Security;
+using Tarol.StronglyTypedId;
+using Tarol.Validations;
+
+namespace Atlas.Tests;
+
+/// <summary>
+/// The sync of sites and spaces to GLPI Locations (D-47) against a real GLPI (<see cref="GlpiFixture"/>) and Atlas's real
+/// change pipeline on an in-memory store: the tree is written, a dry run writes nothing and records the differences, a
+/// second run records nothing new, a change made by hand in GLPI is reported and overwritten, a rename keeps the GLPI item,
+/// and an ended site stays in GLPI with "Ended in Atlas.". Every run uses its own sites, so the tests share one GLPI.
+/// </summary>
+[Trait("Category", "Integration")]
+public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task A_site_and_its_spaces_become_locations_in_their_tree()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Hamburg Hub", "Am Hafen 1");
+        var store = await atlas.Space(site, "Cold store");
+        var bay = await atlas.SubSpace(store, "Bay 3");
+
+        var counts = await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(new GlpiSyncCounts(3, 0, 0), counts);
+        var location = await Location(site);
+        Assert.Equal(atlas.Name(site), (string?)location["name"]);
+        Assert.Equal("Am Hafen 1", (string?)location["address"]);
+        var bayLocation = await Location(bay);
+        Assert.Equal($"{atlas.Name(site)} > {atlas.Name(store)} > {atlas.Name(bay)}", (string?)bayLocation["completename"]);
+        Assert.All(await atlas.Links(), link => Assert.Equal(GlpiStatus.InSync, link.Status));
+        Assert.Equal((int)(long)location["id"]!, (await atlas.Link(site)).GlpiId);
+    }
+
+    [Fact]
+    public async Task A_dry_run_writes_nothing_and_records_the_differences()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Bremen Depot");
+        var yard = await atlas.Space(site, "Yard");
+
+        var counts = await atlas.Sync(glpi, dryRun: true);
+
+        Assert.Equal(new GlpiSyncCounts(0, 2, 0), counts);
+        Assert.Empty(await Locations(site));
+        Assert.Equal(GlpiStatus.Differs, (await atlas.Link(site)).Status);
+        Assert.Equal("Not in GLPI yet.", (await atlas.Link(site)).Note);
+        Assert.Equal("Its parent is not in GLPI yet.", (await atlas.Link(yard)).Note);
+    }
+
+    [Fact]
+    public async Task A_second_run_records_nothing_new()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Kiel Office");
+        await atlas.Sync(glpi, dryRun: false);
+        var events = atlas.Events;
+
+        var counts = await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(new GlpiSyncCounts(1, 0, 0), counts);
+        Assert.Equal(events, atlas.Events);
+        await Location(site);
+    }
+
+    [Fact]
+    public async Task A_change_by_hand_in_GLPI_is_reported_by_a_dry_run_and_overwritten_by_a_run()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Lübeck Hub");
+        await atlas.Sync(glpi, dryRun: false);
+        var id = (long)(await Locations(site))[0]!["id"]!;
+        await glpi.Client.Update($"Dropdowns/Location/{id}", new JsonObject { ["name"] = "Renamed by hand" }, Cancel);
+
+        await atlas.Sync(glpi, dryRun: true);
+        var link = await atlas.Link(site);
+        Assert.Equal(GlpiStatus.Differs, link.Status);
+        Assert.Contains($"name 'Renamed by hand' instead of '{atlas.Name(site)}'", link.Note, StringComparison.Ordinal);
+
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(atlas.Name(site), (string?)(await glpi.Client.Get($"Dropdowns/Location/{id}", Cancel))["name"]);
+        Assert.Equal(GlpiStatus.InSync, (await atlas.Link(site)).Status);
+    }
+
+    [Fact]
+    public async Task A_renamed_site_keeps_its_GLPI_location()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Rostock Port");
+        await atlas.Sync(glpi, dryRun: false);
+        var id = (await atlas.Link(site)).GlpiId;
+
+        var renamed = await atlas.Rename(site, "Rostock Seaport");
+        await atlas.Sync(glpi, dryRun: false);
+
+        var location = await Location(site);
+        Assert.Equal(id, (int)(long)location["id"]!);
+        Assert.Equal(renamed, (string?)location["name"]);
+    }
+
+    [Fact]
+    public async Task An_ended_site_stays_in_GLPI_and_says_so()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Flensburg Store", description: "Closed for the winter.");
+        await atlas.Sync(glpi, dryRun: false);
+
+        await atlas.Close(site);
+        await atlas.Sync(glpi, dryRun: false);
+
+        var location = await Location(site);
+        Assert.Equal("Closed for the winter.\n\n" + GlpiMappings.Ended, ((string?)location["comment"])?.Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_location_of_the_same_name_made_in_GLPI_is_a_to_do_and_the_run_goes_on()
+    {
+        var atlas = await Organisation.Start();
+        var taken = await atlas.Site("Kiel \"Nord\", Pier 3; East");
+        var takenToo = await atlas.Site("O'Neill \"Yard\"");
+        var other = await atlas.Site("Husum Depot");
+        var byHand = await glpi.Client.Create("Dropdowns/Location", new JsonObject { ["name"] = atlas.Name(taken) }, Cancel);
+        await glpi.Client.Create("Dropdowns/Location", new JsonObject { ["name"] = atlas.Name(takenToo) }, Cancel);
+
+        var counts = await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(new GlpiSyncCounts(InSync: 1, Differs: 2, Refused: 0), counts);
+        Assert.Equal(GlpiStatus.Differs, (await atlas.Link(takenToo)).Status);
+        var link = await atlas.Link(taken);
+        Assert.Equal(GlpiStatus.Differs, link.Status);
+        Assert.Contains($"already holds '{atlas.Name(taken)}' here (id {byHand})", link.Note, StringComparison.Ordinal);
+        Assert.Empty(await Locations(taken));
+        Assert.Equal(GlpiStatus.InSync, (await atlas.Link(other)).Status);
+    }
+
+    private async Task<JsonObject> Location(Id<Site> site) => Assert.Single(await Locations(site))!.AsObject();
+
+    private async Task<JsonObject> Location(Id<Space> space) => Assert.Single(await Locations(space))!.AsObject();
+
+    private Task<JsonArray> Locations(Id<Site> site) => Locations(GlpiMappings.Key("Site", site.Value));
+
+    private Task<JsonArray> Locations(Id<Space> space) => Locations(GlpiMappings.Key("Space", space.Value));
+
+    private Task<JsonArray> Locations(string key) => glpi.Client.Search("Dropdowns/Location", $"code=={GlpiMappings.Code(key)}", Cancel);
+
+    /// <summary>An organisation in Atlas's real change pipeline on an in-memory store, with its own names for this run.</summary>
+    internal sealed class Organisation
+    {
+        private static readonly System.Text.Json.JsonSerializerOptions Json = ValueObjectJson.Options(AtlasJson.Default);
+        private readonly Id<ITenant> tenant = Id<ITenant>.New();
+        private readonly string suffix = Guid.NewGuid().ToString("N")[..6];
+        private readonly Dictionary<Guid, string> names = [];
+        private ChangeTest test = null!;
+        private Id<Team> team;
+        private Id<SpaceType> type;
+
+        public int Events => test.Store.Recorded.Count;
+
+        public static async Task<Organisation> Start()
+        {
+            var organisation = new Organisation();
+            organisation.test = ChangeTest.At(TimeProvider.System.GetUtcNow(), Json).InTenant(organisation.tenant);
+            organisation.team = await organisation.Create(new FormTeam(
+                TeamName.Create("Facility").GetValueOrThrow(), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None));
+            organisation.type = await organisation.Create(new DefineSpaceType(SpaceTypeName.Create("Store").GetValueOrThrow(), Option.None, Mobility.Fixed));
+            return organisation;
+        }
+
+        public string Name(Id<Site> site) => names[site.Value];
+
+        public string Name(Id<Space> space) => names[space.Value];
+
+        public async Task<Id<Site>> Site(string name, string? address = null, string? description = null)
+        {
+            var unique = $"{name} {suffix}";
+            var id = await Create(new OpenSite(team, SiteName.Create(unique).GetValueOrThrow(), [],
+                address is null ? Option.None : Address.Create(address).GetValueOrThrow(), description is null ? Option.None : Description.Create(description).GetValueOrThrow()));
+            names[id.Value] = unique;
+            return id;
+        }
+
+        public async Task<Id<Space>> Space(Id<Site> site, string name)
+        {
+            var id = await Create(new AddSpace(site, team, type, SpaceName.Create(name).GetValueOrThrow(), Option.None, Option.None));
+            names[id.Value] = name;
+            return id;
+        }
+
+        public async Task<Id<Space>> SubSpace(Id<Space> parent, string name)
+        {
+            var id = await Create(new AddSubSpace(parent, team, type, SpaceName.Create(name).GetValueOrThrow(), Option.None, Option.None));
+            names[id.Value] = name;
+            return id;
+        }
+
+        public async Task<string> Rename(Id<Site> site, string name)
+        {
+            var unique = $"{name} {suffix}";
+            Succeed(await test.When(new RenameSite(site, SiteName.Create(unique).GetValueOrThrow()), Actor.User("ada")));
+            names[site.Value] = unique;
+            return unique;
+        }
+
+        public async Task Close(Id<Site> site) => Succeed(await test.When(new CloseSite(site), Actor.User("ada")));
+
+        public async Task<GlpiSyncCounts> Sync(GlpiFixture glpi, bool dryRun)
+        {
+            var sites = await Rows<GlpiSitesRow>();
+            var spaces = await Rows<GlpiSpacesRow>();
+            return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
+                GlpiMappings.Items(sites, spaces), dryRun,
+                async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
+                Cancel);
+        }
+
+        public async Task<IReadOnlyList<GlpiLinksRow>> Links() => await Rows<GlpiLinksRow>();
+
+        public async Task<GlpiLinksRow> Link(Id<Site> site) => (await Links()).Single(l => l.Site == site.Value);
+
+        public async Task<GlpiLinksRow> Link(Id<Space> space) => (await Links()).Single(l => l.Space == space.Value);
+
+        private async Task<IReadOnlyList<TRow>> Rows<TRow>() where TRow : class, IProjection<TRow>
+        {
+            var rows = ProjectionTest<TRow>.Over(test.Store);
+            await rows.CatchUp();
+            return (await rows.Search(new ListQuery(tenant.Value) { Limit = ListQuery.MaxLimit })).GetValueOrThrow().Items;
+        }
+
+        private async Task<Id<T>> Create<T>(ICreation<T> creation) where T : Tarol.Primitives.AggregateRoot<T>, Tarol.Primitives.IAggregateRoot<T>
+        {
+            var outcome = await test.When(creation, Actor.User("ada"));
+            return (Id<T>)outcome.Result.GetValueOrThrow().StreamId;
+        }
+
+        private static void Succeed(ChangeTestOutcome outcome) =>
+            Assert.True(outcome.Result.IsSuccess, outcome.Result.TryGetValue(out Violation? v) ? v.ToString() : "");
+    }
+}
+
+/// <summary>
+/// The sync without a GLPI: an item GLPI refuses is recorded as refused and the run goes on; a GLPI that refuses the sign-in
+/// fails the run; the host reads GLPI's address and sign-in from configuration, or knows that it has none.
+/// </summary>
+public sealed class GlpiSyncRefusalTests
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task An_item_GLPI_refuses_is_recorded_and_the_run_goes_on()
+    {
+        var recorded = new List<object>();
+        using var http = new HttpClient(new FakeGlpi(create: HttpStatusCode.BadRequest));
+        await using var client = new GlpiClient(http, Options);
+        var items = GlpiMappings.Items(
+            [new GlpiSitesRow(Guid.NewGuid(), "A", null, null, SiteState.Open), new GlpiSitesRow(Guid.NewGuid(), "B", null, null, SiteState.Open)],
+            []);
+
+        var counts = await new GlpiSync(client, TimeProvider.System).Run(items, false, (change, _) =>
+        {
+            recorded.Add(change);
+            return ValueTask.CompletedTask;
+        }, Cancel);
+
+        Assert.Equal(new GlpiSyncCounts(0, 0, 2), counts);
+        Assert.All(recorded, change => Assert.IsType<RecordGlpiRefusal>(change));
+        Assert.Contains("400", ((RecordGlpiRefusal)recorded[0]).Note.Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_refused_sign_in_fails_the_run()
+    {
+        using var http = new HttpClient(new FakeGlpi(token: HttpStatusCode.Unauthorized));
+        await using var client = new GlpiClient(http, Options);
+        var items = GlpiMappings.Items([new GlpiSitesRow(Guid.NewGuid(), "A", null, null, SiteState.Open)], []);
+
+        var failure = await Assert.ThrowsAsync<GlpiException>(() =>
+            new GlpiSync(client, TimeProvider.System).Run(items, false, (_, _) => ValueTask.CompletedTask, Cancel));
+        Assert.Equal(HttpStatusCode.Unauthorized, failure.Status);
+    }
+
+    [Fact]
+    public void The_host_reads_GLPI_from_configuration_or_knows_it_has_none()
+    {
+        Assert.Null(GlpiSyncEffect.Options(Configuration(new())));
+        var options = GlpiSyncEffect.Options(Configuration(new()
+        {
+            ["Atlas:Glpi:Url"] = "http://glpi",
+            ["Atlas:Glpi:ClientId"] = "tarol-atlas-staging",
+            ["Atlas:Glpi:ClientSecret"] = "secret",
+            ["Atlas:Glpi:Password"] = "password",
+        }));
+        Assert.Equal(new GlpiOptions(new Uri("http://glpi/"), "tarol-atlas-staging", "secret", "atlas-sync", "password"), options);
+    }
+
+    [Fact]
+    public void Parents_come_before_their_spaces()
+    {
+        var site = Guid.NewGuid();
+        var parent = Guid.NewGuid();
+        var child = new GlpiSpacesRow(Guid.NewGuid(), "Bay", site, parent, Guid.NewGuid(), null, SpaceState.Active);
+        var store = new GlpiSpacesRow(parent, "Store", site, null, Guid.NewGuid(), null, SpaceState.Active);
+
+        var items = GlpiMappings.Items([new GlpiSitesRow(site, "HAM", null, null, SiteState.Open)], [child, store]);
+
+        Assert.Equal(["HAM", "Store", "Bay"], items.Select(i => i.Name));
+        Assert.Equal(GlpiMappings.Key("Space", parent), items[2].ParentKey);
+    }
+
+    private static GlpiOptions Options => new(new Uri("http://glpi/"), "client", "secret", "atlas-sync", "password");
+
+    private static IConfiguration Configuration(Dictionary<string, string?> values) =>
+        new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+
+    /// <summary>A GLPI that gives a token, finds nothing, and answers a create with <paramref name="create"/>.</summary>
+    private sealed class FakeGlpi(HttpStatusCode token = HttpStatusCode.OK, HttpStatusCode create = HttpStatusCode.Created) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            var (status, body) = path switch
+            {
+                _ when path.EndsWith("/token", StringComparison.Ordinal) =>
+                    (token, token == HttpStatusCode.OK ? """{"access_token":"t","expires_in":3600}""" : """{"error":"invalid_grant"}"""),
+                _ when request.Method == HttpMethod.Get => (HttpStatusCode.OK, "[]"),
+                _ => (create, create == HttpStatusCode.Created ? """{"id":1}""" : """{"status":"ERROR","title":"refused"}"""),
+            };
+            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+        }
+    }
+}
+
+/// <summary>
+/// The whole way of a requested sync, as the host wires it (AtlasGlpi): Atlas's services on an in-memory store with GLPI from
+/// configuration, the reaction worker running; a requested run is carried out after its commit by the effect, finishes
+/// with its counts and leaves the site in GLPI. Without configuration, the run fails at once and says why.
+/// </summary>
+[Trait("Category", "Integration")]
+public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task A_requested_run_is_carried_out_after_its_commit()
+    {
+        var options = glpi.Options;
+        await using var atlas = await Host.Start(new()
+        {
+            ["Atlas:Glpi:Url"] = options.Url.ToString(),
+            ["Atlas:Glpi:ClientId"] = options.ClientId,
+            ["Atlas:Glpi:ClientSecret"] = options.ClientSecret,
+            ["Atlas:Glpi:User"] = options.User,
+            ["Atlas:Glpi:Password"] = options.Password,
+        });
+        var site = await atlas.Site("Wiring " + Guid.NewGuid().ToString("N")[..6]);
+
+        var run = await atlas.Run(new RequestGlpiSync(false));
+
+        Assert.Equal(GlpiSyncRunState.Finished, run.State);
+        Assert.Equal(1, run.InSync);
+        var found = await glpi.Client.Search("Dropdowns/Location", $"code=={GlpiMappings.Code(GlpiMappings.Key("Site", site.Value))}", Cancel);
+        Assert.Single(found);
+    }
+
+    [Fact]
+    public async Task Without_GLPI_configured_a_run_fails_and_says_why()
+    {
+        await using var atlas = await Host.Start(new());
+
+        var run = await atlas.Run(new RequestGlpiSync(true));
+
+        Assert.Equal(GlpiSyncRunState.Failed, run.State);
+        Assert.Equal("GLPI is not configured (Atlas:Glpi).", run.Note);
+    }
+
+    private sealed class Host : IAsyncDisposable
+    {
+        private readonly Id<ITenant> tenant = Id<ITenant>.New();
+        private ServiceProvider services = null!;
+        private List<Microsoft.Extensions.Hosting.IHostedService> hosted = [];
+        private Id<Team> team;
+
+        public static async Task<Host> Start(Dictionary<string, string?> settings)
+        {
+            var host = new Host();
+            var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+            collection.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+            collection.AddLogging();
+            AtlasGlpi.AddAtlasGlpi(
+                collection.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
+                    .UseAtlasStore(null)
+                    .AddProjections(p => p.AddModules())
+                    .AddSecurity(roles => { }));
+            host.services = collection.BuildServiceProvider();
+            host.hosted = [.. host.services.GetServices<Microsoft.Extensions.Hosting.IHostedService>()];
+            foreach (var service in host.hosted)
+                await service.StartAsync(Cancel);
+            host.team = Id<Team>.From((await host.Change(new FormTeam(TeamName.Create("IT").GetValueOrThrow(),
+                Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None))).StreamId);
+            return host;
+        }
+
+        public async Task<Id<Site>> Site(string name)
+        {
+            var site = Id<Site>.From((await Change(new OpenSite(team, SiteName.Create(name).GetValueOrThrow(), [], Option.None, Option.None))).StreamId);
+            // the sync reads the list: wait until the site is in it, as it is long before anyone syncs
+            await Until(async () => (await Rows<GlpiSitesRow>()).Any(r => r.Id == site.Value));
+            return site;
+        }
+
+        public async Task<GlpiSyncRunsRow> Run(RequestGlpiSync request)
+        {
+            var run = (await Change(request)).StreamId;
+            GlpiSyncRunsRow? row = null;
+            await Until(async () =>
+            {
+                row = (await Rows<GlpiSyncRunsRow>()).SingleOrDefault(r => r.Id == run);
+                return row is not null && row.State != GlpiSyncRunState.Requested;
+            });
+            return row!;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            foreach (var service in hosted)
+                await service.StopAsync(CancellationToken.None);
+            await services.DisposeAsync();
+        }
+
+        private async Task<ChangeOutcome> Change<T>(IChange<T> change) where T : AggregateRoot<T>, IAggregateRoot<T> =>
+            (await services.GetRequiredService<ChangePipeline>().Run(change, Context, cancellationToken: Cancel)).GetValueOrThrow();
+
+        private async Task<ChangeOutcome> Change<T>(ICreation<T> creation) where T : AggregateRoot<T>, IAggregateRoot<T> =>
+            (await services.GetRequiredService<ChangePipeline>().Run(creation, Context, cancellationToken: Cancel)).GetValueOrThrow();
+
+        private OperationContext Context => OperationContext.Start(Actor.User("ada"), tenant, TimeProvider.System);
+
+        private async Task<IReadOnlyList<TRow>> Rows<TRow>() where TRow : class, IProjection<TRow>
+        {
+            var page = await services.GetRequiredService<IReadModels>().Store<TRow>().Search(new ListQuery(tenant.Value) { Limit = ListQuery.MaxLimit }, Cancel);
+            return page.TryGetValue(out Page<TRow>? found) ? found.Items : [];
+        }
+
+        private static async Task Until(Func<Task<bool>> done)
+        {
+            for (var i = 0; i < 300; i++)
+            {
+                if (await done())
+                    return;
+                await Task.Delay(100, Cancel);
+            }
+            throw new TimeoutException("not within 30 seconds");
+        }
+    }
+}

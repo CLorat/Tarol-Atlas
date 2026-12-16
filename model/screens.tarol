@@ -333,6 +333,28 @@ screen VendorKindsScreen {
   actions DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
 }
 
+/// Where each Atlas item stands in GLPI (D-47): what differs or was refused is a to-do; a sync run writes it.
+screen GlpiLinksScreen {
+  route "/glpi"
+  title en "GLPI" de "GLPI"
+  navigation group "Configuration"
+  icon "glpi"
+  shows GlpiLinks, GlpiLinkDetails
+  tab "differs" GlpiLinks where status = Differs en "Differs" de "Abweichend"
+  tab "refused" GlpiLinks where status = Refused en "Refused" de "Abgelehnt"
+  actions RequestGlpiSync
+}
+
+/// The sync runs, newest first, with what each found.
+screen GlpiSyncRunsScreen {
+  route "/glpi-runs"
+  title en "GLPI sync runs" de "GLPI-Abgleiche"
+  navigation group "Configuration"
+  icon "glpi-run"
+  shows GlpiSyncRuns, GlpiSyncRunDetails
+  actions RequestGlpiSync
+}
+
 screen OperatingSystemsScreen {
   route "/operating-systems"
   title en "Operating systems" de "Betriebssysteme"

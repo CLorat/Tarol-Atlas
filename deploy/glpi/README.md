@@ -90,6 +90,22 @@ gives a `session_token` for the header `Session-Token`; `POST /apirest.php/Opera
 adds an operating system entry, `PUT /apirest.php/Computer/<id>` with `{"input": {"atlasidfield": "atlas:…"}}` writes the
 Atlas id.
 
+## Sync Atlas with it
+
+A host started with `Atlas__Glpi__Url=http://localhost:8081/`, `Atlas__Glpi__ClientId`, `Atlas__Glpi__ClientSecret` and
+`Atlas__Glpi__Password` (the values of `.env`; `Atlas__Glpi__User` defaults to `atlas-sync`) writes its sites and spaces to
+this GLPI (D-47): *GLPI → Sync with GLPI* in the web app, or
+
+```bash
+curl -s -X POST http://127.0.0.1:5080/api/glpi-sync-runs -H 'Content-Type: application/json' \
+  -H 'X-Dev-Roles: editor,viewer' -d '{"dryRun": true}'
+```
+
+A dry run only records what differs; `"dryRun": false` writes. *GLPI sync runs* shows each run's counts, *GLPI* each item
+with its GLPI id and note, and the overview's to-dos what differs or what GLPI refused. A reseeded Atlas has new ids: its
+sites then meet the Locations of the last seed by name, and each is a to-do until its code is set or the old Location is
+renamed (or `docker compose down -v` starts GLPI afresh).
+
 ## In the tests
 
 `net/Atlas.Tests/GlpiFixture.cs` does the same with Testcontainers: MariaDB and GLPI (the images pinned in `compose.yml`,

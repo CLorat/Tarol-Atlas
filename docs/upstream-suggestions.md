@@ -27,6 +27,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a natural sort for a column (`sort natural`: digit runs compared as numbers), in the projection's order key.
 * **Meanwhile:** the clauses sort by text; the codes stay as their publishers write them.
 
+### 63. Effects alone still ask for a message transport
+
+* **Met in:** step G3b1 (D-47, the GLPI sync as an effect of `GlpiSyncRun.Requested`).
+* **What happens:** `AddMessaging("atlas", m => m.Effect<GlpiSyncRun.Requested, GlpiSyncEffect>("glpi-sync"))` with
+  `AddReactionWorker()` refuses to start without a transport, though an effect is carried out by the reaction worker from
+  the event store and no message leaves the host **[verified]** (Tarol 0.1.0-preview.29); the skill's text says effects
+  need no bus.
+* **Suggestion:** register effects without a transport, or name the in-process one as the default when only effects are
+  configured.
+* **Meanwhile:** `.UseInMemoryTransport()`, with a comment pointing here.
+
 ## Tarol-Language
 
 ### 27. Generated code passes the recommended analysis
@@ -138,7 +149,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 38. `then emits` with a boolean field generates a test that xUnit refuses
 
-* **Met in:** D-22 (`then emits Recorded { … addressed <- true … }`).
+* **Met in:** D-22 (`then emits Recorded { … addressed <- true … }`); again in step G3b1 (D-47, a sync run's `dryRun`).
 * **What happens:** the generated test asserts `Assert.Equal(true, recorded5.Addressed)`; the build refuses it with
   xUnit2004 (warnings are errors) **[verified]**.
 * **Suggestion:** emit `Assert.True` / `Assert.False` for a boolean literal.
@@ -358,12 +369,31 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 61. `field <- null` on an optional value field in `emits` doesn't build
 
-* **Met in:** step 10² (D-43, a new system without the vendor noted as text).
+* **Met in:** step 10² (D-43, a new system without the vendor noted as text); again in step G3b1 (D-47, a GLPI link's
+  note once the item is written).
 * **What happens:** `emits Added from input { vendorText <- null }` with `vendorText: Manufacturer?` passes `tarol check` and
   generates `Manufacturer.Create(default)`, which fails with CS8625 **[verified]**; `parent <- null` on a reference generates
   `default` and builds.
 * **Suggestion:** generate `Option.None` for `null` on any optional field.
 * **Meanwhile:** the field is left out of `emits`: an optional field left out is absent (`Option.None`) **[verified]**.
+
+### 62. `orStart` begins an aggregate from its required inputs only
+
+* **Met in:** step G3b1 (D-47, `RecordGlpiWrite on GlpiLink key (input.item) orStart`).
+* **What happens:** the generated start raises the start event with `default` for the command's optional inputs
+  (`new Started(item, name, default, default, glpiType, checkedAt)` for `site: Site?` and `space: Space?`), so a link
+  started by its first record loses them **[verified by reading]** the generated `GlpiLink.Aggregate.cs`.
+* **Suggestion:** pass every input the start event has a field for, optional ones included.
+* **Meanwhile:** the record events carry `site` and `space` too, so the first record sets them.
+
+### 64. `then state` and `then finding` without a binding pass `check` and stop `generate`
+
+* **Met in:** step G3b1 (D-47, the GLPI link's model tests).
+* **What happens:** a test whose `when` starts the aggregate through `orStart` (no `-> name` in `given`) and then says
+  `then state Active` or `then finding glpi-differs …` passes `tarol check`; `tarol generate` then fails, as it has no
+  stream to read the state or the finding from **[verified]** (Tarol 0.1.0-preview.29).
+* **Suggestion:** refuse it in `check` with the test and the `then`, or bind the stream the `when` started.
+* **Meanwhile:** such tests check `then emits` and the list; a to-do test starts the link in `given … -> link`.
 
 ## Tarol-Svelte
 

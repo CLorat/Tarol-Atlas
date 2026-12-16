@@ -1,0 +1,222 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using Tarol.Changes;
+using Tarol.Options;
+using Tarol.StronglyTypedId;
+
+namespace Atlas.Hosting.Glpi;
+
+/// <summary>
+/// One Atlas item as GLPI should hold it (D-47): its key on the <see cref="GlpiLink"/>, the GLPI type and route, the parent
+/// it sits under (an Atlas key, resolved to a GLPI id during the run) and the fields Atlas writes. Atlas writes only these
+/// fields; whatever else GLPI holds on the item stays GLPI's.
+/// </summary>
+public sealed record GlpiItem(
+    string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, string? ParentKey,
+    JsonObject Fields);
+
+/// <summary>What a run found: items now in GLPI (written or already the same), differing, refused.</summary>
+public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
+
+/// <summary>
+/// How Atlas's items become GLPI's (docs/glpi-mapping.md, D-46, D-47). Each item carries its key as <c>atlas:&lt;kind&gt;:&lt;id&gt;</c>
+/// in GLPI's <c>code</c>, where the sync finds it again; an ended item gets "Ended in Atlas." in its comment, since a GLPI
+/// Location has no status (G-4).
+/// </summary>
+public static class GlpiMappings
+{
+    /// <summary>GLPI's item type for sites and spaces.</summary>
+    public const string Location = "Location";
+
+    /// <summary>The comment's last line on an item Atlas has ended.</summary>
+    public const string Ended = "Ended in Atlas.";
+
+    private const string LocationRoute = "Dropdowns/Location";
+
+    /// <summary>The key of an Atlas item on its link: <c>Site:&lt;id&gt;</c>.</summary>
+    public static string Key(string kind, Guid id) => $"{kind}:{id}";
+
+    /// <summary>The value of GLPI's <c>code</c> that names an Atlas item.</summary>
+    public static string Code(string key) => "atlas:" + key;
+
+    /// <summary>A site: a Location at the top level, with the site's name, address and description.</summary>
+    public static GlpiItem Site(GlpiSitesRow site)
+    {
+        var key = Key("Site", site.Id);
+        return new GlpiItem(key, site.Name, Id<Site>.From(site.Id), Option.None, Location, LocationRoute, null, new JsonObject
+        {
+            ["name"] = site.Name,
+            ["address"] = site.Address ?? "",
+            ["comment"] = Comment(site.Description, site.State == SiteState.Closed),
+            ["code"] = Code(key),
+        });
+    }
+
+    /// <summary>A space: a Location under its parent space's, or under its site's.</summary>
+    public static GlpiItem Space(GlpiSpacesRow space)
+    {
+        var key = Key("Space", space.Id);
+        var parent = space.Parent is { } parentSpace ? Key("Space", parentSpace) : Key("Site", space.Site);
+        return new GlpiItem(key, space.Name, Option.None, Id<Space>.From(space.Id), Location, LocationRoute, parent, new JsonObject
+        {
+            ["name"] = space.Name,
+            ["comment"] = Comment(space.Description, space.State == SpaceState.Retired),
+            ["code"] = Code(key),
+        });
+    }
+
+    /// <summary>Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it.</summary>
+    public static IReadOnlyList<GlpiItem> Items(IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces)
+    {
+        var items = sites.Select(Site).ToList();
+        var pending = spaces.Select(Space).ToList();
+        var placed = items.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
+        while (pending.Count > 0)
+        {
+            var ready = pending.Where(s => s.ParentKey is null || placed.Contains(s.ParentKey) || !pending.Any(p => p.Key == s.ParentKey)).ToList();
+            if (ready.Count == 0)
+                ready = pending; // a loop of parents cannot be placed in order; each then reports its missing parent
+            foreach (var item in ready)
+            {
+                items.Add(item);
+                placed.Add(item.Key);
+                pending.Remove(item);
+            }
+        }
+        return items;
+    }
+
+    private static string Comment(string? description, bool ended) =>
+        ended ? (string.IsNullOrEmpty(description) ? Ended : description + "\n\n" + Ended) : description ?? "";
+}
+
+/// <summary>
+/// Compares each item with GLPI and, unless it is a dry run, writes what differs (D-47); records the outcome per item on
+/// its <see cref="GlpiLink"/> through the given recorder. Never deletes. An item GLPI refuses (a 4xx) is recorded as refused
+/// and the run goes on; a refused sign-in, a failing GLPI or none at all ends the run with the exception.
+/// </summary>
+public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
+{
+    public async Task<GlpiSyncCounts> Run(
+        IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
+        CancellationToken cancellationToken)
+    {
+        var glpiIds = new Dictionary<string, long>(StringComparer.Ordinal);
+        int inSync = 0, differs = 0, refused = 0;
+        foreach (var item in items)
+        {
+            var now = time.GetUtcNow();
+            try
+            {
+                var outcome = await One(item, dryRun, glpiIds, cancellationToken);
+                if (outcome.GlpiId is { } id)
+                    glpiIds[item.Key] = id;
+                if (outcome.Difference is { } difference)
+                {
+                    differs++;
+                    await record(new RecordGlpiDifference(
+                        AtlasItem.Create(item.Key).GetValueOrThrow(), AtlasItemName.Create(item.Name).GetValueOrThrow(), item.Site, item.Space, GlpiItemType.Create(item.Type).GetValueOrThrow(),
+                        outcome.GlpiId is { } known ? GlpiId.Create((int)known).GetValueOrThrow() : Option.None, GlpiNote.Create(Shorten(difference)).GetValueOrThrow(), now),
+                        cancellationToken);
+                }
+                else
+                {
+                    inSync++;
+                    await record(new RecordGlpiWrite(
+                        AtlasItem.Create(item.Key).GetValueOrThrow(), AtlasItemName.Create(item.Name).GetValueOrThrow(), item.Site, item.Space, GlpiItemType.Create(item.Type).GetValueOrThrow(),
+                        GlpiId.Create((int)outcome.GlpiId!.Value).GetValueOrThrow(), GlpiFingerprint.Create(Fingerprint(item, outcome.GlpiId.Value)).GetValueOrThrow(), now),
+                        cancellationToken);
+                }
+            }
+            // GLPI refused this item (a 4xx); a refused sign-in (401), GLPI's own failure (5xx) or no answer ends the run
+            catch (GlpiException refusal) when (refusal.Status is { } status && (int)status is >= 400 and < 500
+                && status != System.Net.HttpStatusCode.Unauthorized)
+            {
+                refused++;
+                await record(new RecordGlpiRefusal(
+                    AtlasItem.Create(item.Key).GetValueOrThrow(), AtlasItemName.Create(item.Name).GetValueOrThrow(), item.Site, item.Space, GlpiItemType.Create(item.Type).GetValueOrThrow(),
+                    GlpiNote.Create(Shorten(refusal.Message)).GetValueOrThrow(), now), cancellationToken);
+            }
+        }
+        return new GlpiSyncCounts(inSync, differs, refused);
+    }
+
+    /// <summary>The fingerprint of what Atlas wrote: the fields and the GLPI id, so a new GLPI item is a change too.</summary>
+    public static string Fingerprint(GlpiItem item, long glpiId) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{item.Type}/{glpiId}/{item.ParentKey}/{item.Fields.ToJsonString()}")))[..32];
+
+    private async Task<(long? GlpiId, string? Difference)> One(
+        GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        var wanted = item.Fields.DeepClone().AsObject();
+        if (item.ParentKey is not null)
+        {
+            if (!glpiIds.TryGetValue(item.ParentKey, out var parent))
+                return (null, "Its parent is not in GLPI yet.");
+            wanted["parent"] = new JsonObject { ["id"] = parent };
+        }
+        var code = (string)item.Fields["code"]!;
+        var found = await glpi.Search(item.Route, $"code=={code}", cancellationToken);
+        if (found.Count > 1)
+            return (null, $"GLPI holds {found.Count} items with the code {code}; remove all but one.");
+        if (found.Count == 0)
+        {
+            // GLPI keeps one location per name under a parent and refuses a second with a 500, so one made by hand (or by
+            // another Atlas) is a to-do, not a failed run; Atlas takes it over once it carries the code
+            var parentId = (long?)wanted["parent"]?["id"];
+            var sameName = (await glpi.Search(item.Route, NameFilter(item.Name), cancellationToken))
+                .FirstOrDefault(other => (long?)other?["parent"]?["id"] == parentId
+                    && string.Equals((string?)other?["name"], item.Name, StringComparison.OrdinalIgnoreCase));
+            if (sameName is not null)
+                return (null, $"GLPI already holds '{item.Name}' here (id {(long)sameName["id"]!}) without this item's code; "
+                    + $"set its code to {code} so Atlas takes it over, or rename it in GLPI.");
+            if (dryRun)
+                return (null, "Not in GLPI yet.");
+            return (await glpi.Create(item.Route, wanted, cancellationToken), null);
+        }
+        var current = found[0]!.AsObject();
+        var id = (long)current["id"]!;
+        var changed = Differences(wanted, current);
+        if (changed.Count == 0)
+            return (id, null);
+        if (dryRun)
+            return (id, "GLPI holds " + string.Join("; ", changed) + ".");
+        await glpi.Update($"{item.Route}/{id}", wanted, cancellationToken);
+        return (id, null);
+    }
+
+    /// <summary>The fields Atlas writes that GLPI holds otherwise, as "name 'X' instead of 'Y'".</summary>
+    private static List<string> Differences(JsonObject wanted, JsonObject current)
+    {
+        var differences = new List<string>();
+        foreach (var (field, value) in wanted)
+        {
+            if (field == "parent")
+            {
+                var want = (long?)value?["id"];
+                var have = (long?)current["parent"]?["id"];
+                if (want != have)
+                    differences.Add($"another parent ({have?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"} instead of {want})");
+                continue;
+            }
+            var wantText = (string?)value ?? "";
+            var haveText = current[field] is JsonValue v && v.TryGetValue(out string? text) ? text ?? "" : "";
+            if (!string.Equals(Normalize(wantText), Normalize(haveText), StringComparison.Ordinal))
+                differences.Add($"{field} '{Shorten(haveText, 60)}' instead of '{Shorten(wantText, 60)}'");
+        }
+        return differences;
+    }
+
+    // GLPI's RSQL knows no escapes: a value goes in the quotes it does not hold; one with both kinds is searched by its
+    // start, and the caller compares the names
+    private static string NameFilter(string name) =>
+        !name.Contains('"', StringComparison.Ordinal) ? $"name==\"{name}\""
+        : !name.Contains('\'', StringComparison.Ordinal) ? $"name=='{name}'"
+        : $"name=like=\"{name[..name.IndexOfAny(['"', '\''])]}*\"";
+
+    // GLPI stores text with \r\n where a form sent it; Atlas's line breaks are \n
+    private static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+
+    private static string Shorten(string text, int length = 2000) => text.Length <= length ? text : text[..(length - 1)] + "…";
+}
