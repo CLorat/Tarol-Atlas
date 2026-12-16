@@ -11,7 +11,9 @@
 # backup.
 #
 # Before an upgrade it dumps the database to backups/ (the last 10 are kept); afterwards it waits until Atlas is healthy and
-# checks that the store holds at least the events it held before.
+# checks that the store holds at least the events it held before. GLPI (D-44) the same way: its MariaDB dumped and its
+# config (with the key its secrets are encrypted with) archived beside Atlas's dump, the last 10 of each kept; after the
+# start glpi-provision.php sets the API, the passwords and Atlas's API client again, and GLPI's own status must be OK.
 set -euo pipefail
 cd "$(dirname "$0")"
 reset=false
@@ -54,6 +56,21 @@ if [[ -n "$(docker compose ps -q --status running postgres 2>/dev/null)" ]]; the
   ls -1t backups/*.dump | tail -n +11 | xargs -r rm --
   before=$(events)
 fi
+if [[ -n "$(docker compose ps -q --status running glpi-db 2>/dev/null)" ]]; then
+  mkdir -p backups
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  glpi_dump="backups/glpi-$stamp.sql.gz"
+  docker compose exec -T glpi-db sh -c 'mariadb-dump -uglpi -p"$MARIADB_PASSWORD" --single-transaction --routines glpi' \
+    | gzip > "$glpi_dump"
+  echo "backup: $glpi_dump ($(du -h "$glpi_dump" | cut -f1))"
+  ls -1t backups/glpi-*.sql.gz | tail -n +11 | xargs -r rm --
+  if [[ -n "$(docker compose ps -q --status running glpi 2>/dev/null)" ]]; then
+    glpi_config="backups/glpi-config-$stamp.tar.gz"
+    docker compose exec -T glpi tar -C /var/glpi -czf - config > "$glpi_config"
+    echo "backup: $glpi_config ($(du -h "$glpi_config" | cut -f1))"
+    ls -1t backups/glpi-config-*.tar.gz | tail -n +11 | xargs -r rm --
+  fi
+fi
 
 if [[ "$reset" == true ]]; then
   [[ -n "${dump:-}" && -s "$dump" ]] || { echo "reset refused: no backup was taken (is the database running?)" >&2; exit 1; }
@@ -85,6 +102,22 @@ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
 after=$(events)
 echo "events in the store: $before before, $after after"
 (( after >= before )) || { echo "the store lost events: $before before, $after after" >&2; exit 1; }
+
+# GLPI: installed or updated by its image's entrypoint before Apache starts, so healthy means ready; then the setup again
+# (idempotent: a changed secret is taken over) and GLPI's own status of itself and its database
+container=$(docker compose ps -q glpi)
+status=starting
+for _ in $(seq 90); do
+  status=$(docker inspect --format '{{.State.Health.Status}}' "$container")
+  [[ "$status" == healthy ]] && break
+  sleep 2
+done
+[[ "$status" == healthy ]] || { echo "glpi is $status after three minutes" >&2; docker compose logs --tail 80 glpi >&2; exit 1; }
+docker compose exec -T glpi php /opt/atlas/provision.php
+glpi_status=$(docker compose exec -T glpi curl -sf http://localhost/api.php/status/all || true)
+glpi_ok=$(grep -oE '"(glpi|db)":\{"status":"[A-Z_]+"' <<< "$glpi_status" | sed -E 's/"([a-z]+)":\{"status":"([A-Z_]+)"/\1 \2/' | paste -sd, - || true)
+echo "glpi health: $glpi_ok"
+[[ "$glpi_ok" == "glpi OK,db OK" ]] || { echo "glpi is not OK: ${glpi_status:-no answer}" >&2; exit 1; }
 
 # Unused images built more than a week ago go (until = creation time); a rollback to an older tag pulls it again.
 docker image prune --all --force --filter "until=168h" >/dev/null
