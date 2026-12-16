@@ -418,6 +418,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** a team's parent is set when it is formed (`FormSubTeam`) and never changed, so its tree can't loop; whom a team
   reports to can loop, and the organigram stops at a loop (D-52).
 
+### 68. An aggregate can't be renamed keeping its stored names
+
+* **Met in:** D-59 (`ManagementRole` becomes the general Role of D-58).
+* **What happens:** an aggregate's name is its stream type and its events' stored names, so renaming it in the model starts new
+  streams and leaves the stored events unread; `version n` and `upcast` change an event's shape, not its aggregate's name
+  **[verified by reading]** (the generated stream and event type names, Tarol 0.1.0-preview.29).
+* **Suggestion:** `aggregate Role formerly ManagementRole { … }`, reading the old stream and event names and writing the new.
+* **Meanwhile:** the aggregate keeps its old name; the screens and texts say *role*.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
