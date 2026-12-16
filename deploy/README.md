@@ -195,15 +195,24 @@ the database as above and restore a dump. The backups are on the same VM: copy o
 ### GLPI
 
 GLPI 12.0.3 and MariaDB 11.8.9, the images `deploy/glpi/compose.yml` pins (CI checks they are the same; D-44). The image
-installs the database on the first deploy and updates it when a newer image comes; `glpi-provision.php` then turns the
-high-level API on (the legacy `apirest.php` off), gives `glpi` its password, deactivates `tech`, `normal` and `post-only`, and
-gives the API user `atlas-sync` and the OAuth client *Tarol Atlas* their secrets, on every deploy: a changed secret takes
-effect with the next deploy. So the secrets are the passwords: **a password changed in GLPI's web interface** (for `glpi` or
-`atlas-sync`) **is overwritten by the next deploy**; change the secret instead. The deploy log shows `provision: …` (four lines, no secret) and `glpi health: glpi OK,db OK`.
+installs the database on the first deploy and updates it when a newer image comes. Every deploy then, in order:
+`glpi/fetch-fields.sh` downloads the Fields plugin's archive pinned in `deploy/glpi/fields.version` to
+`/opt/atlas/glpi/fields.tar.bz2` and checks its SHA-256 (kept while it holds), before the start; `install-fields.sh`
+installs or updates the plugin in GLPI (D-46); `provision.php` turns the newer API on and the older one on for Atlas's API
+client only (D-45), gives `glpi` its password, deactivates `tech`, `normal` and `post-only`, gives `atlas-sync` its profile
+*Atlas sync* and its password, the OAuth client *Tarol Atlas* its secret and the scopes `api`, `status`, `graphql`, and sets
+up the Fields block *Atlas* with the field *Atlas id*, which only *Atlas sync* writes. A changed secret takes effect with
+the next deploy. So the secrets are the passwords: **a password changed in GLPI's web interface** (for `glpi` or
+`atlas-sync`) **is overwritten by the next deploy**; change the secret instead. The deploy log shows `fields 1.25.1: …`,
+`install-fields: fields 1.25.1 is enabled`, `provision: …` (five lines, no secret) and `glpi health: glpi OK,db OK`.
+`STAGING_GLPI_API_CLIENT_SECRET` is also the older API's app token; no other secret is needed for it.
 
 * **Atlas reaches GLPI inside the VM** at `http://glpi/api.php` (the project's network), with a token for `atlas-sync`
-  (`deploy/glpi/README.md`). From outside, the lock's basic auth takes the `Authorization` header a token needs, so the API
-  is for Atlas only; the web interface works behind the lock.
+  (`deploy/glpi/README.md`), and at `http://glpi/apirest.php` for what the newer API can't (D-45), from the project's
+  addresses (`172.16.0.0-172.31.255.255`) with the app token. From outside, the lock's basic auth takes the `Authorization`
+  header a token needs, so the API is for Atlas only; Caddy refuses the older API (`/apirest.php`, `/api.php/v1`) from
+  outside with 403, since behind the proxy every caller has Caddy's address, which that range admits; `check.sh` checks it.
+  The web interface works behind the lock.
 * **Restore** a GLPI backup (GLPI stopped, so nothing writes meanwhile), and its config if the volume `glpi-data` was lost:
 
   ```bash
