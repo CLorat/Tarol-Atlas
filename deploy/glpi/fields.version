@@ -1,0 +1,5 @@
+# The Fields plugin GLPI carries the Atlas id in (D-46): the release, its archive and the archive's SHA-256. Read by
+# fetch-fields.sh, install-fields.sh, deploy.sh and the tests (GlpiFixture). A new release: all three lines together.
+FIELDS_VERSION=1.25.1
+FIELDS_URL=https://github.com/pluginsGLPI/fields/releases/download/1.25.1/glpi-fields-1.25.1.tar.bz2
+FIELDS_SHA256=c61777327192c651617dabf30dedffaf673f9c7ef1d5353b920d94d2f51380f5

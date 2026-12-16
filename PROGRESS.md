@@ -53,7 +53,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G1b | **GLPI on the test site**: GLPI and MariaDB in the test site's stack at glpi.lorat.eu behind Caddy's lock; its database and config backed up with Atlas's (10 kept), `provision.php` and a health line on every deploy, the health check through the proxy; four secrets `STAGING_GLPI_*` (D-44) | done (#127) |
 | G2 | **The GLPI mapping**: each Atlas item to its GLPI 12.0.3 item and fields, what is synced and what stays in Atlas, the key (Atlas's map, and `code`, `external_id` or `number` in GLPI), ends without deletes, systems as Appliances, the GLPI fields Atlas lacks, questions G-1 … G-9 ([docs/glpi-mapping.md](docs/glpi-mapping.md)) | done (#128) |
 | G2′ | **Which GLPI API for what**: the newer API, GraphQL to read a ticket's items, the older API only for a contract's supplier, an OS entry and items into an appliance; G-6 decided (D-45) | done (#129) |
-| G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; the Atlas id in GLPI through the Fields plugin, tried on 12.0.3 (D-46) | in review |
+| G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; the Atlas id in GLPI through the Fields plugin, tried on 12.0.3 (D-46) | done (#130) |
+| G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -543,6 +544,26 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   operating system entry, Software, database instances and clusters inside an appliance, a ticket's items (G-6).
 * `deploy/README.md`: a password changed in GLPI's web interface is overwritten by the next deploy;
   `STAGING_GLPI_DB_PASSWORD` stays as it is after the first deploy unless the database changes with it.
+
+### Step G3a, the GLPI client and what it needs (D-45, D-46) [verified, except on the VM]
+
+* `net/Atlas.Host/Glpi/GlpiClient.cs`: the newer API 3.0 (OAuth password grant, token kept until a minute before it runs
+  out, on an injected `TimeProvider`), GraphQL (read-only, the content type exactly `application/json`), the older API
+  (a session with the app token) for an operating system entry, a contract's supplier, items into an appliance and the Atlas
+  id (`FindByAtlasId`, anchored). No runtime use yet: the sync is 3b.
+* `deploy/glpi`: `fields.version` (Fields 1.25.1, its archive and SHA-256), `fetch-fields.sh` (host), `install-fields.sh`
+  (container), `provision.php` steps 1, 3, 4 and 5 extended. Idempotent: install and provisioning run twice on the dev stack
+  with the same result **[verified]**.
+* `dotnet test`: `GlpiTests` 8 (6 new), the fixture installing the plugin from the checked archive. Broken on purpose, one at
+  a time, each fails and passes restored **[verified]**: no `graphql` scope (both GraphQL tests), the older API off (six
+  tests), every profile writing the Atlas id (the profile test), the Atlas id read-only (both Atlas id tests), the search
+  unanchored (the Atlas id test), a wrong archive checksum (the fixture, all eight).
+* The test site: `glpi/` on the VM with the scripts and the archive, mounted at `/opt/atlas`; `deploy.sh` fetches the archive
+  before the start and runs `install-fields.sh` before `provision.php`; Caddy answers 403 for `/apirest.php` and
+  `/api.php/v1`. `deploy.test.sh` checks all three, each failing once on purpose **[verified]**. Locally behind Caddy: the
+  older API 403 from outside with the password, the newer 200; from a container on the stack's network the older API gives a
+  session with the app token and refuses a wrong one **[verified]**. On the VM **[unverified]** until the deploy's log.
+* No new staging secret: the OAuth secret is also the older API's app token.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

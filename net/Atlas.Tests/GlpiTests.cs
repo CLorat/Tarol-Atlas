@@ -1,33 +1,124 @@
 using System.Net;
+using System.Text.Json.Nodes;
+using Atlas.Hosting.Glpi;
 
 namespace Atlas.Tests;
 
 /// <summary>
-/// The GLPI that Atlas will push to (D-44), started by <see cref="GlpiFixture"/>: the API client is signed in and can write
-/// and read back, and a client with the wrong secret gets no token. Nothing in Atlas talks to GLPI yet; these tests prove
-/// the setup the sync will build on.
+/// The GLPI that Atlas pushes to (D-44 … D-46), started by <see cref="GlpiFixture"/>, through Atlas's <see cref="GlpiClient"/>:
+/// the newer API writes and reads, a wrong secret gets no token, the older API writes what the newer one can't (an operating
+/// system entry, a contract's supplier, an item into an appliance) and the Atlas id, which finds its item and which only
+/// Atlas's profile may write; GraphQL reads a ticket's items. Nothing in Atlas syncs yet; these prove the way the sync takes.
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class GlpiTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 {
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
     [Fact]
-    public async Task A_location_written_through_the_API_reads_back()
+    public async Task A_location_written_through_the_newer_API_reads_back()
     {
-        var cancellationToken = TestContext.Current.CancellationToken;
-        var name = "Atlas probe " + Guid.NewGuid().ToString("N")[..8];
+        var name = Unique("Atlas probe");
+        var id = await glpi.Client.Create("Dropdowns/Location", new JsonObject { ["name"] = name, ["comment"] = "made by GlpiTests" }, Cancel);
 
-        using var created = await glpi.Api.PostAsJsonAsync(
-            "Dropdowns/Location", new GlpiLocation(name, "made by GlpiTests"), GlpiJson.Default.GlpiLocation, cancellationToken);
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var id = (await created.Content.ReadFromJsonAsync(GlpiJson.Default.GlpiCreated, cancellationToken))!.Id;
-
-        var location = await glpi.Api.GetFromJsonAsync($"Dropdowns/Location/{id}", GlpiJson.Default.GlpiLocation, cancellationToken);
-        Assert.NotNull(location);
-        Assert.Equal(name, location.Name);
-        Assert.Equal("made by GlpiTests", location.Comment);
+        var location = await glpi.Client.Get($"Dropdowns/Location/{id}", Cancel);
+        Assert.Equal(name, (string?)location["name"]);
+        Assert.Equal("made by GlpiTests", (string?)location["comment"]);
     }
 
     [Fact]
-    public async Task A_wrong_client_secret_gets_no_token() =>
-        Assert.Null(await glpi.Token("not-the-secret", TestContext.Current.CancellationToken));
+    public async Task A_wrong_client_secret_gets_no_token()
+    {
+        var stranger = glpi.Connect(glpi.Options with { ClientSecret = "not-the-secret" });
+
+        var refused = await Assert.ThrowsAsync<GlpiException>(() => stranger.Get("Dropdowns/Location", Cancel));
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.Status);
+    }
+
+    [Fact]
+    public async Task An_operating_system_entry_written_through_the_older_API_names_a_computer_s_installation()
+    {
+        var name = Unique("Ubuntu");
+        var os = await glpi.Client.AddItem("OperatingSystem", new JsonObject { ["name"] = name }, Cancel);
+        var computer = await glpi.Client.Create("Assets/Computer", new JsonObject { ["name"] = Unique("host") }, Cancel);
+
+        var installation = await glpi.Client.Create(
+            $"Assets/Computer/{computer}/OSInstallation", new JsonObject { ["operatingsystem"] = new JsonObject { ["id"] = os } }, Cancel);
+
+        var read = await glpi.Client.Get($"Assets/Computer/{computer}/OSInstallation/{installation}", Cancel);
+        Assert.Equal(name, (string?)read["operatingsystem"]?["name"]);
+    }
+
+    [Fact]
+    public async Task A_contract_s_supplier_is_written_through_the_older_API()
+    {
+        var supplier = await glpi.Client.Create("Management/Supplier", new JsonObject { ["name"] = Unique("Vendor") }, Cancel);
+        var contract = await glpi.Client.Create("Management/Contract", new JsonObject { ["name"] = Unique("Contract") }, Cancel);
+
+        await glpi.Client.AddItem("Contract_Supplier", new JsonObject { ["contracts_id"] = contract, ["suppliers_id"] = supplier }, Cancel);
+
+        var suppliers = await glpi.Client.ListItems($"Contract/{contract}/Contract_Supplier", Cancel);
+        Assert.Equal([supplier], suppliers.Select(row => (long)row!["suppliers_id"]!));
+    }
+
+    [Fact]
+    public async Task An_item_put_into_an_appliance_through_the_older_API_reads_back_through_GraphQL()
+    {
+        var computer = await glpi.Client.Create("Assets/Computer", new JsonObject { ["name"] = Unique("db-host") }, Cancel);
+        var database = await glpi.Client.Create("Management/DatabaseInstance",
+            new JsonObject { ["name"] = Unique("db"), ["itemtype"] = "Computer", ["items_id"] = computer }, Cancel);
+        var appliance = await glpi.Client.Create("Assets/Appliance", new JsonObject { ["name"] = Unique("System") }, Cancel);
+
+        await glpi.Client.AddItem("Appliance_Item",
+            new JsonObject { ["appliances_id"] = appliance, ["itemtype"] = "DatabaseInstance", ["items_id"] = database }, Cancel);
+
+        var data = await glpi.Client.Query("{ Appliance_Item { itemtype items_id appliance { id } } }", Cancel);
+        Assert.Contains(data["Appliance_Item"]!.AsArray(), row =>
+            (string?)row!["itemtype"] == "DatabaseInstance" && (long?)row["items_id"] == database && (long?)row["appliance"]?["id"] == appliance);
+    }
+
+    [Fact]
+    public async Task A_ticket_s_items_read_through_GraphQL()
+    {
+        var computer = await glpi.Client.Create("Assets/Computer", new JsonObject { ["name"] = Unique("scale-pc") }, Cancel);
+        var ticket = await glpi.Client.Create("Assistance/Ticket", new JsonObject { ["name"] = Unique("Scale offline"), ["content"] = "probe" }, Cancel);
+        await glpi.Client.AddItem("Item_Ticket", new JsonObject { ["tickets_id"] = ticket, ["itemtype"] = "Computer", ["items_id"] = computer }, Cancel);
+
+        var data = await glpi.Client.Query("{ Ticket_Item { itemtype items_id ticket { id status { id } } } }", Cancel);
+
+        var link = Assert.Single(data["Ticket_Item"]!.AsArray(), row => (long?)row!["ticket"]?["id"] == ticket);
+        Assert.Equal("Computer", (string?)link!["itemtype"]);
+        Assert.Equal(computer, (long?)link["items_id"]);
+    }
+
+    [Fact]
+    public async Task The_Atlas_id_finds_its_item()
+    {
+        var computer = await glpi.Client.Create("Assets/Computer", new JsonObject { ["name"] = Unique("tms-app") }, Cancel);
+        var atlasId = "atlas:" + Guid.NewGuid();
+
+        await glpi.Client.UpdateItem("Computer", computer, new JsonObject { [GlpiClient.AtlasIdField] = atlasId }, Cancel);
+
+        Assert.Equal([computer], await glpi.Client.FindByAtlasId("Computer", atlasId, Cancel));
+        Assert.Empty(await glpi.Client.FindByAtlasId("Computer", "atlas:" + Guid.NewGuid(), Cancel));
+        // the search is anchored: a prefix of the id finds nothing
+        Assert.Empty(await glpi.Client.FindByAtlasId("Computer", atlasId[..^4], Cancel));
+    }
+
+    [Fact]
+    public async Task Only_Atlas_s_profile_writes_the_Atlas_id()
+    {
+        var supplier = await glpi.Client.Create("Management/Supplier", new JsonObject { ["name"] = Unique("Vendor") }, Cancel);
+        var atlasId = "atlas:" + Guid.NewGuid();
+        await glpi.Client.UpdateItem("Supplier", supplier, new JsonObject { [GlpiClient.AtlasIdField] = atlasId }, Cancel);
+        var admin = glpi.Connect(glpi.Options with { User = "glpi", Password = glpi.AdminPassword });
+
+        // GLPI's Super-Admin may change the supplier, but the Atlas id stays as Atlas wrote it
+        await admin.UpdateItem("Supplier", supplier, new JsonObject { [GlpiClient.AtlasIdField] = "atlas:changed-by-hand" }, Cancel);
+
+        Assert.Equal([supplier], await glpi.Client.FindByAtlasId("Supplier", atlasId, Cancel));
+        Assert.Empty(await glpi.Client.FindByAtlasId("Supplier", "atlas:changed-by-hand", Cancel));
+    }
+
+    private static string Unique(string name) => $"{name} {Guid.NewGuid().ToString("N")[..8]}";
 }

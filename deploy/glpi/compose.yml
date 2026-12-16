@@ -1,6 +1,7 @@
 # GLPI 12 for development and tests (D-44): the official image, pinned to its release and digest, with MariaDB. The image's
-# entrypoint installs the database on the first start (GLPI_DB_*); provision.php then turns the high-level API on, sets the
-# passwords and creates Atlas's API user and OAuth client (README.md next to this file). The test site's GLPI is a separate
+# entrypoint installs the database on the first start (GLPI_DB_*); install-fields.sh adds the Fields plugin and provision.php
+# turns the APIs on, sets the passwords and creates Atlas's API user, its profile, the OAuth and API clients and the Atlas id
+# field (README.md next to this file). The test site's GLPI is a separate
 # stack (deploy/staging). Secrets come from the environment (.env next to this file, not committed; .env.example lists them).
 #
 #   docker compose -f deploy/glpi/compose.yml up -d --wait
@@ -22,7 +23,7 @@ services:
       GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD}
     volumes:
       - glpi-data:/var/glpi # config (with the encryption key), documents, logs
-      - ./provision.php:/opt/atlas/provision.php:ro
+      - .:/opt/atlas:ro # provision.php, install-fields.sh, fields.version and the archive fetch-fields.sh downloads
     healthcheck:
       # status/all needs no sign-in once the high-level API is on; before provision.php the start page answers
       test: ['CMD-SHELL', 'curl -sf http://localhost/api.php/status/all || curl -sf -o /dev/null http://localhost/']
