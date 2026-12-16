@@ -9,7 +9,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=fields.version
 . "$here/fields.version"
 file=${1:-$here/fields.tar.bz2}
+# GLPI's container reads the archive as its own user, while deploy.sh runs with umask 077: a public release, readable by all
 if [[ -f "$file" ]] && echo "$FIELDS_SHA256  $file" | sha256sum -c --status; then
+  chmod 0644 "$file"
   echo "fields $FIELDS_VERSION: $file is there"
   exit 0
 fi
@@ -17,5 +19,6 @@ tmp="$file.part"
 trap 'rm -f "$tmp"' EXIT
 curl -fsSL --retry 3 -o "$tmp" "$FIELDS_URL"
 echo "$FIELDS_SHA256  $tmp" | sha256sum -c --status || { echo "fields $FIELDS_VERSION: the download's SHA-256 is not $FIELDS_SHA256" >&2; exit 1; }
+chmod 0644 "$tmp"
 mv "$tmp" "$file"
 echo "fields $FIELDS_VERSION: downloaded to $file"
