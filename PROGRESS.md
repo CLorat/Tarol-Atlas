@@ -54,7 +54,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G2 | **The GLPI mapping**: each Atlas item to its GLPI 12.0.3 item and fields, what is synced and what stays in Atlas, the key (Atlas's map, and `code`, `external_id` or `number` in GLPI), ends without deletes, systems as Appliances, the GLPI fields Atlas lacks, questions G-1 … G-9 ([docs/glpi-mapping.md](docs/glpi-mapping.md)) | done (#128) |
 | G2′ | **Which GLPI API for what**: the newer API, GraphQL to read a ticket's items, the older API only for a contract's supplier, an OS entry and items into an appliance; G-6 decided (D-45) | done (#129) |
 | G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; the Atlas id in GLPI through the Fields plugin, tried on 12.0.3 (D-46) | done (#130) |
-| G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | in review |
+| G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | done (#131) |
+| G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -568,6 +569,27 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b1, the GLPI sync for sites and spaces (D-47) [verified, except on the VM]
+
+* `model/glpi.tarol`: `GlpiLink` (status, GLPI id, fingerprint, note), the internal records `RecordGlpiWrite`,
+  `RecordGlpiDifference`, `RecordGlpiRefusal` (each skips what it already holds), `GlpiSyncRun` with `RequestGlpiSync`
+  (Editor), the lists, views and the to-dos `glpi-differs` and `glpi-refused`; 10 model tests.
+* `net/Atlas.Host/Glpi/GlpiSync.cs` (the mapping and the comparison) and `GlpiSyncEffect.cs` (the effect on
+  `GlpiSyncRun.Requested`, on Tarol's reaction worker; without `Atlas:Glpi` the run fails and says so).
+* `dotnet test`: 13 sync tests on GLPI in a container and on a fake one. Broken on purpose, one at a time, each fails and
+  passes restored **[verified]**: the site's address not written, every space under its site, an ended site not marked, a
+  dry run that creates, a name change not seen, a refused sign-in counted as a refusal, no parent before its children, no
+  failure without configuration, the write's skip changed, the to-do on the wrong status, the note kept after a write, a
+  same-name Location not caught.
+* The host with the seed and the dev GLPI: a dry run 30 differ (5 sites not in GLPI yet, 25 spaces under them); a run 30
+  in GLPI, the Locations in their tree with `atlas:Site:…` codes; after a reseed (new ids) the run finishes with 30 to-dos,
+  the 5 sites "already holds 'HAM' here … set its code to atlas:Site:…", and once one code is set by hand that site is in
+  GLPI with no note left **[verified]**. The to-dos show on the overview, the runs on *GLPI sync runs* **[verified]**
+  (screenshots, not committed).
+* The test site: the `atlas` service gets `Atlas__Glpi__*` from the secrets the deploy already writes
+  (`ATLAS_API_CLIENT_SECRET`, `ATLAS_API_PASSWORD`); no new staging secret. A run on the VM **[unverified]** until it is
+  deployed.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

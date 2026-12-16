@@ -213,6 +213,9 @@ the next deploy. So the secrets are the passwords: **a password changed in GLPI'
   header a token needs, so the API is for Atlas only; Caddy refuses the older API (`/apirest.php`, `/api.php/v1`) from
   outside with 403, since behind the proxy every caller has Caddy's address, which that range admits; `check.sh` checks it.
   The web interface works behind the lock.
+* **Atlas syncs with GLPI** (D-47) through `Atlas__Glpi__*` on the `atlas` service, from the secrets above
+  (`STAGING_GLPI_API_CLIENT_SECRET`, `STAGING_GLPI_API_PASSWORD`); no other secret. *GLPI → Sync with GLPI* on the test site,
+  first as a dry run; *GLPI sync runs* shows whether the run finished, and a run that could not reach GLPI says why.
 * **Restore** a GLPI backup (GLPI stopped, so nothing writes meanwhile), and its config if the volume `glpi-data` was lost:
 
   ```bash

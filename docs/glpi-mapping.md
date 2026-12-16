@@ -2,7 +2,8 @@
 
 Step 2 of the GLPI work (plan row G, D-44): which Atlas item becomes which GLPI item, what is synced and what stays in Atlas,
 where the Atlas id lives in GLPI, how a system that is a kind meets GLPI's units, which GLPI fields Atlas lacks, and the open
-questions (G-1 …). Nothing here is built yet: the sync is step 3, new Atlas fields step 4, both after the owner's answers.
+questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47); the other item types follow in 3b2, new
+Atlas fields in step 4.
 
 **Direction** (the owner, 2026-12-16: "Atlas leads, some read-back"): Atlas is the source of truth and writes to GLPI. Atlas
 reads a few facts back only to show them; nothing read back changes an Atlas item. GLPI's own data (what its inventory agent
