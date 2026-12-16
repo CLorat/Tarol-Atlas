@@ -15,7 +15,7 @@ namespace Atlas.Hosting.Glpi;
 /// </summary>
 public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
-    IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null)
+    IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null)
 {
     /// <summary>The fields that name an entry of a GLPI list (a type, a maker, a model, a status) by its name.</summary>
     public IReadOnlyList<GlpiTerm> Vocabulary => Terms ?? [];
@@ -37,7 +37,17 @@ public sealed record GlpiItem(
 /// A field of a GLPI item that names another Atlas item: in the newer API <c>{"id": …}</c> under <paramref name="Field"/>,
 /// in the older API the plain id under <paramref name="OlderField"/>; <paramref name="What"/> names it in a to-do.
 /// </summary>
-public sealed record GlpiReference(string Field, string OlderField, string Key, string What, bool Many = false);
+/// <remarks>
+/// <paramref name="Many"/>: a list of plain ids (<c>group_tech</c>). <paramref name="TypeField"/>: a plain id whose item type
+/// goes into that field (a database instance's <c>itemtype</c> and <c>items_id</c>).
+/// </remarks>
+public sealed record GlpiReference(string Field, string OlderField, string Key, string What, bool Many = false, string? TypeField = null);
+
+/// <summary>
+/// A software's version in GLPI and its installation on the Computers of the hosts it runs on (D-51); installed once, never
+/// uninstalled by the sync.
+/// </summary>
+public sealed record GlpiInstall(string Version, IReadOnlyList<string> HostKeys);
 
 /// <summary>
 /// A field of a GLPI item that names an entry of one of GLPI's lists (<paramref name="Route"/>, e.g. a computer type) by
@@ -64,6 +74,12 @@ public static class GlpiMappings
 
     /// <summary>GLPI's item types for hosts and devices (D-50).</summary>
     public const string Computer = "Computer", Cluster = "Cluster", Peripheral = "Peripheral";
+
+    /// <summary>GLPI's item types for applications and data stores (D-51).</summary>
+    public const string Software = "Software", DatabaseInstance = "DatabaseInstance";
+
+    /// <summary>The version an application without a release is installed as.</summary>
+    public const string UnknownRelease = "unknown";
 
     /// <summary>The status an ended item gets where GLPI has one (G-4); <c>provision.php</c> sets it up.</summary>
     public const string Retired = "Retired";
@@ -188,15 +204,64 @@ public static class GlpiMappings
             new JsonObject { ["name"] = device.Name, ["comment"] = device.Description ?? "" }, references, terms);
     }
 
+    /// <summary>
+    /// An application: a Software with its maker, its release a version installed on the Computers of its hosts (D-51). A
+    /// Software has no status (an ended one says so in its comment) and GLPI 12.0.3's newer API cannot set its technical
+    /// group, so the team stays in Atlas. Into its system's Appliance with the systems.
+    /// </summary>
+    public static GlpiItem Application(GlpiApplicationsRow application)
+    {
+        List<GlpiTerm> terms = [];
+        if (application.Vendor is { Length: > 0 } vendor)
+            terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
+        return new GlpiItem(Key("Application", application.Id), application.Name, Option.None, Option.None, Software, "Assets/Software",
+            new JsonObject
+            {
+                ["name"] = application.Name,
+                ["comment"] = Comment(application.Description, application.State == ApplicationState.Retired),
+            },
+            [], terms,
+            new GlpiInstall(application.Release is { Length: > 0 } release ? release : UnknownRelease,
+                [.. application.Hosts.Select(host => Key("Host", host))]));
+    }
+
+    /// <summary>
+    /// A data store that is a database: a GLPI database instance on each host it runs on (a Computer, or a Cluster for a
+    /// container platform), keyed by the data store and the host; on none, none (GLPI's instances run on an item, D-51). Its technology
+    /// is the instance's version text. File shares and object storage have no GLPI item and stay in Atlas. Retired: the
+    /// status Retired.
+    /// </summary>
+    public static IEnumerable<GlpiItem> DataStore(GlpiDataStoresRow store)
+    {
+        if (store.Kind != StoreKind.Database)
+            yield break;
+        List<GlpiTerm> terms = store.State == DataStoreState.Retired
+            ? [new("state", "states_id", "Dropdowns/State", Retired, "status", Adds: false)]
+            : [];
+        var fields = new JsonObject
+        {
+            ["name"] = store.Name,
+            ["version"] = store.Technology ?? "",
+            ["comment"] = store.Description ?? "",
+        };
+        var key = Key("DataStore", store.Id);
+        foreach (var host in store.Hosts)
+            yield return new GlpiItem($"{key}/{Key("Host", host)}", store.Name, Option.None, Option.None, DatabaseInstance,
+                "Management/DatabaseInstance", fields.DeepClone().AsObject(),
+                [new("items_id", "items_id", Key("Host", host), "host", TypeField: "itemtype")], terms);
+    }
+
     private static GlpiTerm RetiredStatus => new("status", "states_id", "Dropdowns/State", Retired, "status", Adds: false);
 
     /// <summary>
     /// Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it; then the
-    /// teams, which the items after them name as their technical group; then hosts and devices.
+    /// teams, which the items after them name as their technical group; then hosts and devices; then applications and data
+    /// stores, which name the hosts they run on.
     /// </summary>
     public static IReadOnlyList<GlpiItem> Items(
         IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams,
-        IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null)
+        IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null,
+        IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null)
     {
         var items = sites.Select(Site).ToList();
         var pending = spaces.Select(Space).ToList();
@@ -216,6 +281,8 @@ public static class GlpiMappings
         items.AddRange(teams.Select(Team));
         items.AddRange((hosts ?? []).Select(Host));
         items.AddRange((devices ?? []).Select(Device));
+        items.AddRange((applications ?? []).Select(Application));
+        items.AddRange((dataStores ?? []).SelectMany(DataStore));
         return items;
     }
 
@@ -232,6 +299,9 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 {
     private readonly Dictionary<(string Route, string Name), long> terms = [];
 
+    // the GLPI type each written item has, for a reference that names its item's type (a database instance's host)
+    private readonly Dictionary<string, string> glpiTypes = new(StringComparer.Ordinal);
+
     public async Task<GlpiSyncCounts> Run(
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
         CancellationToken cancellationToken)
@@ -245,7 +315,10 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             {
                 var outcome = await One(item, dryRun, glpiIds, cancellationToken);
                 if (outcome.GlpiId is { } id)
+                {
                     glpiIds[item.Key] = id;
+                    glpiTypes[item.Key] = item.Type;
+                }
                 if (outcome.Difference is { } difference)
                 {
                     differs++;
@@ -280,9 +353,55 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     public static string Fingerprint(GlpiItem item, long glpiId) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
             $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}"
-            + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}")))))[..32];
+            + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}"))
+            + (item.Install is { } install ? $"/install={install.Version}:{string.Join(",", install.HostKeys)}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
+        GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        var (id, difference) = await Item(item, dryRun, glpiIds, cancellationToken);
+        if (id is null || item.Install is not { } install)
+            return (id, difference);
+        var missing = await Installed(install, id.Value, dryRun, glpiIds, cancellationToken);
+        return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
+    }
+
+    // the software's version and its installation on each host's Computer; what is missing, for a dry run
+    private async Task<List<string>> Installed(
+        GlpiInstall install, long software, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        var missing = new List<string>();
+        var route = $"Assets/Software/{software}/Version";
+        var version = (await glpi.List(route, cancellationToken))
+            .FirstOrDefault(v => string.Equals((string?)v?["name"], install.Version, StringComparison.OrdinalIgnoreCase));
+        long versionId;
+        if (version is not null)
+            versionId = (long)version["id"]!;
+        else if (dryRun)
+            return [$"Its version '{install.Version}' is not in GLPI yet."];
+        else
+            versionId = await glpi.Create(route, new JsonObject { ["name"] = install.Version }, cancellationToken);
+        foreach (var host in install.HostKeys)
+        {
+            // GLPI installs software on a Computer; a container platform is a Cluster, which has no installations
+            if (!glpiIds.TryGetValue(host, out var computer) || glpiTypes[host] != GlpiMappings.Computer)
+            {
+                if (!glpiIds.ContainsKey(host))
+                    missing.Add("A host it runs on is not in GLPI yet.");
+                continue;
+            }
+            var installations = $"Assets/Computer/{computer}/SoftwareInstallation";
+            if ((await glpi.List(installations, cancellationToken)).Any(i => (long?)i?["softwareversion"]?["id"] == versionId))
+                continue;
+            if (dryRun)
+                missing.Add($"It is not installed on computer {computer} yet.");
+            else
+                await glpi.Create(installations, new JsonObject { ["softwareversion"] = new JsonObject { ["id"] = versionId } }, cancellationToken);
+        }
+        return missing;
+    }
+
+    private async Task<(long? GlpiId, string? Difference)> Item(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         var wanted = item.Fields.DeepClone().AsObject();
@@ -291,7 +410,13 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             if (!glpiIds.TryGetValue(reference.Key, out var referenced))
                 return (null, $"Its {reference.What} is not in GLPI yet.");
             // GLPI 12.0.3's newer API writes a list of groups as plain ids only, and ignores the objects it reads back
-            wanted[reference.Field] = reference.Many ? new JsonArray(referenced) : new JsonObject { ["id"] = referenced };
+            if (reference.TypeField is { } typeField)
+            {
+                wanted[reference.Field] = referenced;
+                wanted[typeField] = glpiTypes[reference.Key];
+            }
+            else
+                wanted[reference.Field] = reference.Many ? new JsonArray(referenced) : new JsonObject { ["id"] = referenced };
         }
         foreach (var term in item.Vocabulary)
         {
@@ -367,7 +492,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         foreach (var (field, value) in wanted)
         {
             if (item.References.FirstOrDefault(r => r.Field == field) is { } reference)
-                input[reference.OlderField] = reference.Many ? value?.DeepClone() : (long?)value?["id"] ?? 0;
+                input[reference.OlderField] = reference.Many || reference.TypeField is not null ? value?.DeepClone() : (long?)value?["id"] ?? 0;
             else if (item.Vocabulary.FirstOrDefault(t => t.Field == field) is { } term)
                 input[term.OlderField] = (long?)value?["id"] ?? 0;
             else
@@ -388,6 +513,13 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 var have = (long?)current[field]?["id"];
                 if (want != have)
                     differences.Add($"another {field} ({Ids(have is null ? [] : [have.Value])} instead of {want})");
+                continue;
+            }
+            if (value is JsonValue number && number.TryGetValue(out long wantId))
+            {
+                var haveId = current[field] is JsonValue held && held.TryGetValue(out long id) ? id : (long?)null;
+                if (wantId != haveId)
+                    differences.Add($"another {field} ({Ids(haveId is null ? [] : [haveId.Value])} instead of {wantId})");
                 continue;
             }
             if (value is JsonArray many)

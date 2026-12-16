@@ -63,6 +63,11 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
     public async Task Update(string path, JsonObject body, CancellationToken cancellationToken) =>
         await Send(HttpMethod.Patch, Newer(path), body, cancellationToken);
 
+    /// <summary>Lists the items of <paramref name="path"/> (<c>GET /api.php/v3.0/{path}</c>), e.g. a software's versions.</summary>
+    public async Task<JsonArray> List(string path, CancellationToken cancellationToken) =>
+        await Send(HttpMethod.Get, Newer(path), null, cancellationToken) as JsonArray
+            ?? throw new GlpiException(null, $"GET {path}: not a list");
+
     /// <summary>Lists the items of <paramref name="path"/> that match an RSQL filter, e.g. <c>code==atlas:…</c>.</summary>
     public async Task<JsonArray> Search(string path, string filter, CancellationToken cancellationToken) =>
         await Send(HttpMethod.Get, Newer($"{path}?filter={Uri.EscapeDataString(filter)}"), null, cancellationToken) as JsonArray
