@@ -48,7 +48,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 9⁴ | **Type needs and hosts on the server**: what a space earns through its type and what a host earns are list rollups; the browser adds only a part covered by its whole (suggestion 55; D-41) | done (#122) |
 | 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | done (#123) |
 | 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | done (#124) |
-| 10² | **Vendors and contracts**: vendors (kind as data, managing team, areas served, personal data) and contracts with one vendor (term, notice, renewal, DPA, what they cover, the requirements they answer); a vendor's criticality is derived from what its contracts cover; systems and cloud hosts name their vendor; contracts due for notice or run out are due, a vendor with personal data but no DPA and a system or cloud host without a vendor are to do (D-43) | in review |
+| 10² | **Vendors and contracts**: vendors (kind as data, managing team, areas served, personal data) and contracts with one vendor (term, notice, renewal, DPA, what they cover, the requirements they answer); a vendor's criticality is derived from what its contracts cover; systems and cloud hosts name their vendor; contracts due for notice or run out are due, a vendor with personal data but no DPA and a system or cloud host without a vendor are to do (D-43) | done (#125) |
+| G1a | **GLPI for development and tests**: GLPI 12.0.3 (the official image, pinned to its digest) with MariaDB 11.8.9 in `deploy/glpi`, set up without a browser by `provision.php` (the high-level API on, the passwords, Atlas's API user and OAuth client); a Testcontainers fixture signs in to the API and writes and reads a location; nothing in Atlas talks to GLPI yet (D-44) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -489,6 +490,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 * Screenshots: `vendor.png`, `contracts.png` new; `protection-needs.png`, `due.png`, `overview*.png` and the pages that show the
   seed's counts updated.
 * Not asked yet (upstream suggestion 60): whether what a contract that ran out covers is still in use.
+
+### Step G1a, GLPI for development and tests (D-44) [verified]
+
+* GLPI 12.0.3 exists with an official image: Docker Hub `glpi/glpi`, tags `12.0.3`, `12.0`, `12` and `latest` on digest
+  `sha256:a0aae20a…` (2026-12-13); the release's sources (tag `12.0.3` of glpi-project/glpi) were read for the API choice.
+* `deploy/glpi`: `compose.yml` (GLPI and MariaDB, named volumes, port 8081), `provision.php`, `.env.example`, `README.md`. The
+  README was followed as written on an empty stack: the install in about 20 seconds, `provision.php` its four lines (twice,
+  the same state), a token for `atlas-sync`, `POST /api.php/v3.0/Dropdowns/Location` 201 and the read back, `/api.php/doc`
+  and `/api.php/status/all` 200; `tech`, `normal` and `post-only` inactive **[verified]**.
+* `dotnet test --solution net/Atlas.slnx`: 184 tests (2 new: `GlpiTests`, `Category=Integration`, GLPI and MariaDB started in
+  about 15 seconds). Broken on purpose, one at a time, each fails and passes restored **[verified]**: the read back expecting
+  another comment (`A_location_written_through_the_API_reads_back`), and `provision.php` not setting the client secret (the
+  fixture is refused its token, both tests fail).
+* No package in Atlas or its host; the tests take `Testcontainers.MariaDb` (4.17.0, as `Testcontainers.PostgreSql`).
+* The admin password `glpi` gets is set by the script and not tried with a sign-in **[verified by reading]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
