@@ -84,7 +84,9 @@ jobs:
           GLPI_API_CLIENT_SECRET: ${{ secrets.STAGING_GLPI_API_CLIENT_SECRET }}
         run: |
           scp deploy/staging/compose.yml deploy/staging/Caddyfile deploy/staging/deploy.sh staging:/opt/atlas/
-          scp deploy/glpi/provision.php staging:/opt/atlas/glpi-provision.php
+          ssh staging 'mkdir -p /opt/atlas/glpi && rm -f /opt/atlas/glpi-provision.php'
+          scp deploy/glpi/provision.php deploy/glpi/install-fields.sh deploy/glpi/fields.version deploy/glpi/fetch-fields.sh \
+            staging:/opt/atlas/glpi/
           # single quotes: compose would read the $ of the bcrypt hash as variables; deploy.sh adds ATLAS_DB_PASSWORD
           { printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nGLPI_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
               "$TAG" "$DOMAIN" "$GLPI_DOMAIN" "$AUTH_USER" "$AUTH_HASH"

@@ -25,6 +25,10 @@ legacy.{$ATLAS_DOMAIN} {
 
 {$GLPI_DOMAIN} {
 	import locked
+	# GLPI's older REST API (apirest.php, also /api.php/v1) is for Atlas inside the stack only (D-45): from outside it is
+	# refused here, since behind this proxy every caller comes from Caddy's address, which GLPI's API client range admits
+	@olderApi path /apirest.php /apirest.php/* /api.php/v1 /api.php/v1/*
+	respond @olderApi 403
 	# GLPI's links and its CSRF check (Sec-Fetch-Site, else Origin against Host) need the original host, which Caddy keeps
 	reverse_proxy glpi:80
 }

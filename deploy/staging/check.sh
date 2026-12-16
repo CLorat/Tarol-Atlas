@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The test site's health check through the proxy (D-16), run by the deploy job after deploy.sh: both apps answer /api/me
 # with 200 with the password and 401 without, and the catalogue's old name redirects to legacy.<domain> (308, path and query
-# kept). GLPI (D-44) answers /api.php/status/all at its own name (the second argument, glpi.lorat.eu) the same way; until
+# kept). GLPI (D-44) answers /api.php/status/all at its own name (and refuses its older API from outside, D-45) (the second argument, glpi.lorat.eu) the same way; until
 # that name resolves (its DNS record is the owner's), it is skipped with a warning, and deploy.sh has checked GLPI from
 # inside already. AUTH_USER and AUTH_PASSWORD come from the environment. Retries while Caddy starts or gets its certificates.
 #
@@ -48,6 +48,11 @@ if getent hosts "$glpi_domain" > /dev/null; then
   [[ "$glpi" == 200 ]] || { echo "::error::$glpi_url answered $glpi with the password"; exit 1; }
   code=$(check "$glpi_url")
   [[ "$code" == 401 ]] || { echo "::error::$glpi_url answered $code without a password"; exit 1; }
+  # GLPI's older API is for Atlas inside the stack only (D-45): refused from outside, even with the password
+  for path in apirest.php/initSession api.php/v1/initSession; do
+    code=$(check --netrc-file "$netrc" "$scheme://$glpi_domain/$path")
+    [[ "$code" == 403 ]] || { echo "::error::$scheme://$glpi_domain/$path answered $code from outside"; exit 1; }
+  done
   echo "glpi answers at https://$glpi_domain"
 else
   echo "::warning::$glpi_domain does not resolve: add its DNS record (deploy/README.md); GLPI was checked inside the VM only"

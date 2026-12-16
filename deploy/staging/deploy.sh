@@ -13,7 +13,8 @@
 # Before an upgrade it dumps the database to backups/ (the last 10 are kept); afterwards it waits until Atlas is healthy and
 # checks that the store holds at least the events it held before. GLPI (D-44) the same way: its MariaDB dumped and its
 # config (with the key its secrets are encrypted with) archived beside Atlas's dump, the last 10 of each kept; after the
-# start glpi-provision.php sets the API, the passwords and Atlas's API client again, and GLPI's own status must be OK.
+# start install-fields.sh installs or updates the Fields plugin (the archive fetched and checked before the start) and
+# provision.php sets the APIs, the passwords, Atlas's profile, clients and Atlas id field again; GLPI's own status must be OK.
 set -euo pipefail
 cd "$(dirname "$0")"
 reset=false
@@ -80,6 +81,9 @@ if [[ "$reset" == true ]]; then
   before=0
 fi
 
+# the Fields plugin's archive (D-46), pinned in glpi/fields.version; kept while its checksum holds
+glpi/fetch-fields.sh glpi/fields.tar.bz2
+
 docker compose pull --quiet
 docker compose up -d --remove-orphans
 # Caddy reads its Caddyfile only when it starts, and compose doesn't see a changed bind-mounted file: recreate it when the
@@ -113,6 +117,7 @@ for _ in $(seq 90); do
   sleep 2
 done
 [[ "$status" == healthy ]] || { echo "glpi is $status after three minutes" >&2; docker compose logs --tail 80 glpi >&2; exit 1; }
+docker compose exec -T glpi bash /opt/atlas/install-fields.sh
 docker compose exec -T glpi php /opt/atlas/provision.php
 glpi_status=$(docker compose exec -T glpi curl -sf http://localhost/api.php/status/all || true)
 glpi_ok=$(grep -oE '"(glpi|db)":\{"status":"[A-Z_]+"' <<< "$glpi_status" | sed -E 's/"([a-z]+)":\{"status":"([A-Z_]+)"/\1 \2/' | paste -sd, - || true)

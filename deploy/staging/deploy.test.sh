@@ -2,7 +2,9 @@
 # Runs deploy.sh against a fake docker and checks the reset: only with --reset is the database volume removed, only after a
 # dump, never when the dump fails or the database isn't running; .db-password is kept. And GLPI (D-44): its database is
 # dumped and its config archived before the upgrade, the last 10 of each kept, glpi-provision.php runs, and a GLPI whose
-# status isn't OK fails the deploy; the test site runs the images deploy/glpi pins. CI runs it (repository job).
+# status isn't OK fails the deploy; the Fields archive is fetched before the start and the plugin installed before
+# provision.php (D-46); the test site runs the images deploy/glpi pins, and Caddy keeps GLPI's older API inside (D-45). CI
+# runs it (repository job).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
@@ -20,6 +22,7 @@ case "$*" in
   *mariadb-dump*) echo glpi-dump ;;
   *"tar -C /var/glpi"*) echo glpi-config ;;
   "compose ps -q glpi") echo glpi ;;
+  *install-fields.sh*) echo "install-fields: fields is enabled" ;;
   *provision.php*) echo "provision: high-level API on" ;;
   *status/all*) printf '{"glpi":{"status":"%s"},"db":{"status":"OK","main":{"status":"OK"}}}' "$GLPI_STATUS" ;;
   inspect*) echo healthy ;;
@@ -34,6 +37,9 @@ run() { # name, expected exit, PG_UP, DUMP_FAILS, args…
   local name=$1 expected=$2 dir="$work/$1"
   mkdir -p "$dir"
   cp "$here/deploy.sh" "$here/Caddyfile" "$dir/"
+  mkdir -p "$dir/glpi"
+  printf '#!/usr/bin/env bash\necho "fetch-fields $*" >> "$LOG"\n' > "$dir/glpi/fetch-fields.sh"
+  chmod +x "$dir/glpi/fetch-fields.sh"
   printf 'ATLAS_IMAGE_TAG=sha-x\n' > "$dir/.env"
   printf 'secret\n' > "$dir/.db-password"
   if [[ -n "${OLD_BACKUPS:-}" ]]; then # older GLPI backups than the ones this run takes
@@ -85,7 +91,13 @@ expect glpi "backs up before it pulls" bash -c "d=\$(grep -n mariadb-dump '$work
   p=\$(grep -n 'compose pull' '$work/glpi/log' | head -1 | cut -d: -f1); [[ -n \$d && -n \$p && \$d -lt \$p ]]"
 expect glpi "keeps the last 10 dumps" test "$(ls "$work/glpi/backups"/glpi-*.sql.gz | wc -l)" = 10
 expect glpi "keeps the last 10 configs" test "$(ls "$work/glpi/backups"/glpi-config-*.tar.gz | wc -l)" = 10
-expect glpi "runs glpi-provision.php" grep -q 'exec -T glpi php /opt/atlas/provision.php' "$work/glpi/log"
+expect glpi "runs provision.php" grep -q 'exec -T glpi php /opt/atlas/provision.php' "$work/glpi/log"
+before() { # name, first pattern, second pattern: both in the log, the first earlier
+  bash -c "a=\$(grep -n -- '$2' '$work/$1/log' | head -1 | cut -d: -f1); b=\$(grep -n -- '$3' '$work/$1/log' | head -1 | cut -d: -f1); \
+    [[ -n \$a && -n \$b && \$a -lt \$b ]]"; }
+expect glpi "fetches the Fields archive before the start" before glpi 'fetch-fields glpi/fields.tar.bz2' 'compose up'
+expect glpi "installs Fields before provision.php" before glpi 'install-fields.sh' 'provision.php'
+expect workflow "Caddy refuses GLPI's older API from outside" bash -c "grep -q '@olderApi path /apirest.php /apirest.php/\* /api.php/v1 /api.php/v1/\*' '$here/Caddyfile' && grep -q 'respond @olderApi 403' '$here/Caddyfile'"
 expect glpi "logs GLPI's health" grep -qx 'glpi health: glpi OK,db OK' "$work/glpi/out"
 
 GLPI_STATUS=PROBLEM run glpi-unwell 1 true false

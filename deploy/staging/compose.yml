@@ -7,7 +7,7 @@
 # On the VM in /opt/atlas, written by the deploy job; .env (never committed; see .env.example): ATLAS_IMAGE_TAG,
 # ATLAS_DOMAIN, GLPI_DOMAIN, BASIC_AUTH_USER, BASIC_AUTH_HASH, the GLPI secrets (GLPI_DB_PASSWORD, GLPI_ADMIN_PASSWORD, ATLAS_API_PASSWORD,
 # ATLAS_API_CLIENT_SECRET, from the environment's secrets), and ATLAS_DB_PASSWORD, which deploy.sh adds from a file it
-# generated on the first deploy. glpi-provision.php is deploy/glpi/provision.php, which deploy.sh runs after every start. The project name stays atlas-staging, the first cycle's: its volume caddy-data holds the certificates.
+# generated on the first deploy. glpi/ holds deploy/glpi's provision.php, install-fields.sh, fields.version and fetch-fields.sh, and the Fields archive deploy.sh fetches; deploy.sh runs install-fields.sh and provision.php after every start (D-45, D-46). The project name stays atlas-staging, the first cycle's: its volume caddy-data holds the certificates.
 name: atlas-staging
 services:
   caddy:
@@ -57,7 +57,7 @@ services:
       GLPI_DB_NAME: glpi
       GLPI_DB_USER: glpi
       GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD}
-      # read by glpi-provision.php, which deploy.sh runs in this container
+      # read by provision.php, which deploy.sh runs in this container
       GLPI_URL_BASE: https://${GLPI_DOMAIN:?set GLPI_DOMAIN}
       GLPI_ADMIN_PASSWORD: ${GLPI_ADMIN_PASSWORD:?set GLPI_ADMIN_PASSWORD}
       ATLAS_API_PASSWORD: ${ATLAS_API_PASSWORD:?set ATLAS_API_PASSWORD}
@@ -65,7 +65,7 @@ services:
       ATLAS_API_CLIENT_SECRET: ${ATLAS_API_CLIENT_SECRET:?set ATLAS_API_CLIENT_SECRET}
     volumes:
       - glpi-data:/var/glpi
-      - ./glpi-provision.php:/opt/atlas/provision.php:ro
+      - ./glpi:/opt/atlas:ro # provision.php, install-fields.sh, fields.version, fields.tar.bz2
     healthcheck:
       test: ['CMD-SHELL', 'curl -sf http://localhost/api.php/status/all || curl -sf -o /dev/null http://localhost/']
       interval: 10s
