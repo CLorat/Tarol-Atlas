@@ -39,7 +39,7 @@ docker compose exec -e GLPI_ADMIN_PASSWORD -e ATLAS_API_PASSWORD -e ATLAS_API_CL
 ```
 
 `install-fields.sh` checks the archive again, unpacks it into GLPI's marketplace when it holds another version, and installs
-and activates the plugin. `provision.php` prints five lines and no secret. Both can run again at any time (they set the
+and activates the plugin. `provision.php` prints six lines and no secret. Both can run again at any time (they set the
 same state; a changed secret is taken over):
 
 1. **The APIs**: GLPI 12's newer API (`/api.php`, OAuth 2) on. The older REST API (`apirest.php`, also `/api.php/v1`) on
