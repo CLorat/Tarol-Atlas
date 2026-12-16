@@ -1,7 +1,8 @@
 name: Deploy
 
 # Deploys an image of the new product to the test site (D-16, deploy/README.md): the proxy, Atlas and its PostgreSQL in
-# /opt/atlas on the VM; atlas.<domain> serves Atlas, legacy.<domain> legacy/v1's catalogue (its own stack and deploy).
+# /opt/atlas on the VM; atlas.<domain> serves Atlas, legacy.<domain> legacy/v1's catalogue (its own stack and deploy),
+# glpi.<domain> GLPI 12 with its MariaDB (D-44).
 # Called by CI after a push to main published the image; run it by hand with an earlier tag to roll back (the database
 # stays as it is: events are upcast, never rewritten, so an older image reads it only if no event changed since).
 on:
@@ -54,9 +55,10 @@ jobs:
           HAS_KEY: ${{ secrets.STAGING_SSH_KEY != '' }}
           HAS_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS != '' }}
           HAS_AUTH: ${{ secrets.STAGING_BASIC_AUTH_USER != '' && secrets.STAGING_BASIC_AUTH_PASSWORD != '' && secrets.STAGING_BASIC_AUTH_HASH != '' }}
+          HAS_GLPI: ${{ secrets.STAGING_GLPI_DB_PASSWORD != '' && secrets.STAGING_GLPI_ADMIN_PASSWORD != '' && secrets.STAGING_GLPI_API_PASSWORD != '' && secrets.STAGING_GLPI_API_CLIENT_SECRET != '' }}
         run: |
           [[ "$TAG" =~ ^sha-[0-9a-f]{40}$ ]] || { echo "::error::tag must be sha-<full commit>, got '$TAG'"; exit 1; }
-          [[ -n "$HOST" && "$HAS_KEY" == true && "$HAS_KNOWN_HOSTS" == true && "$HAS_AUTH" == true ]] || {
+          [[ -n "$HOST" && "$HAS_KEY" == true && "$HAS_KNOWN_HOSTS" == true && "$HAS_AUTH" == true && "$HAS_GLPI" == true ]] || {
             echo "::error::the environment 'staging' lacks a secret (deploy/README.md lists them)"; exit 1; }
       - name: SSH key and the VM's host key
         env:
@@ -75,12 +77,20 @@ jobs:
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
           AUTH_HASH: ${{ secrets.STAGING_BASIC_AUTH_HASH }}
+          GLPI_DB_PASSWORD: ${{ secrets.STAGING_GLPI_DB_PASSWORD }}
+          GLPI_ADMIN_PASSWORD: ${{ secrets.STAGING_GLPI_ADMIN_PASSWORD }}
+          GLPI_API_PASSWORD: ${{ secrets.STAGING_GLPI_API_PASSWORD }}
+          GLPI_API_CLIENT_SECRET: ${{ secrets.STAGING_GLPI_API_CLIENT_SECRET }}
         run: |
           scp deploy/staging/compose.yml deploy/staging/Caddyfile deploy/staging/deploy.sh staging:/opt/atlas/
+          scp deploy/glpi/provision.php staging:/opt/atlas/glpi-provision.php
           # single quotes: compose would read the $ of the bcrypt hash as variables; deploy.sh adds ATLAS_DB_PASSWORD
-          printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
-            "$TAG" "$DOMAIN" "$AUTH_USER" "$AUTH_HASH" | ssh staging 'umask 077 && cat > /opt/atlas/.env'
-      - name: Back up, pull, start, and wait until Atlas is healthy and kept its data
+          { printf "ATLAS_IMAGE_TAG=%s\nATLAS_DOMAIN=%s\nBASIC_AUTH_USER=%s\nBASIC_AUTH_HASH='%s'\n" \
+              "$TAG" "$DOMAIN" "$AUTH_USER" "$AUTH_HASH"
+            printf "GLPI_DB_PASSWORD='%s'\nGLPI_ADMIN_PASSWORD='%s'\nATLAS_API_PASSWORD='%s'\nATLAS_API_CLIENT_SECRET='%s'\n" \
+              "$GLPI_DB_PASSWORD" "$GLPI_ADMIN_PASSWORD" "$GLPI_API_PASSWORD" "$GLPI_API_CLIENT_SECRET"
+          } | ssh staging 'umask 077 && cat > /opt/atlas/.env'
+      - name: Back up (Atlas and GLPI), pull, start, and wait until Atlas kept its data and GLPI is healthy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
@@ -92,7 +102,7 @@ jobs:
           [[ "$RESET" == true ]] && args=(--reset)
           echo "reset: $RESET"
           printf '%s\n%s\n' "$ACTOR" "$GITHUB_TOKEN" | ssh staging /opt/atlas/deploy.sh "${args[@]}"
-      - name: Health check through the proxy (TLS, the lock, both apps, the old name's redirect)
+      - name: Health check through the proxy (TLS, the lock, both apps, GLPI, the old name's redirect)
         env:
           AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
           AUTH_PASSWORD: ${{ secrets.STAGING_BASIC_AUTH_PASSWORD }}
