@@ -47,7 +47,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 9³ | **Figures by kind and by source**: one figure per enum, its values named by the enum's texts (suggestion 56; D-40) | done (#121) |
 | 9⁴ | **Type needs and hosts on the server**: what a space earns through its type and what a host earns are list rollups; the browser adds only a part covered by its whole (suggestion 55; D-41) | done (#122) |
 | 10 | **Tarol 0.1.0-preview.29**: the bump (`TarolVersion`, `@clorat/tarol`, the `@clorat/tarol-*` packages); the generated seed runs through Tarol's `SeedRunner` and only lists Atlas's commands (suggestion 54's other half) | done (#123) |
-| 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | in review |
+| 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | done (#124) |
+| 10² | **Vendors and contracts**: vendors (kind as data, managing team, areas served, personal data) and contracts with one vendor (term, notice, renewal, DPA, what they cover, the requirements they answer); a vendor's criticality is derived from what its contracts cover; systems and cloud hosts name their vendor; contracts due for notice or run out are due, a vendor with personal data but no DPA and a system or cloud host without a vendor are to do (D-43) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -461,6 +462,33 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   `protection-needs.png` and the pages that show the seed's counts updated.
 * Not shown, for want of a way (upstream suggestion 59): the fleet's size and home site on a system's own page; it links the
   space it is located in. The vendor left the technical systems list to fit it (suggestion 50); it is on the system's page.
+
+### Step 10², vendors and contracts (D-43) [verified]
+
+* The model (`model/vendor.tarol`): `VendorKind`, `Vendor`, `Contract`; lists VendorKinds, Vendors, Contracts, one coverage
+  list per kind of item (SystemContracts, ApplicationContracts, DataStoreContracts, DeviceContracts, HostContracts,
+  SpaceContracts, RequirementContracts) and VendorProtection (rollups over SystemHosts v3, HostProtection v2 and
+  SpaceTypeProtection v2, which collect the vendors of the contracts in force covering them). A technical system names its
+  vendor, a host its provider: their texts upcast into notes (`vendorText`, `providerText`; TechnicalSystem `Added` v4,
+  `Changed` v2, Host `Added`/`Moved` v2); devices and applications keep the text (`Manufacturer`; their events v2, an empty
+  upcast). A cloud host without a provider is allowed now and a to-do (`CloudNeedsProvider` removed).
+* `npx tarol check .` clean; `dotnet test`: 182 tests (19 new model tests, 4 upcast tests). Broken on purpose, one at a time,
+  each fails a test and passes restored **[verified]**: the end after the start (`AContractEndsAfterItStarts`), a notice
+  without an end (`ANoticePeriodNeedsAnEnd`), an ended vendor (`AContractNeedsAnActiveVendor`), a vendor under contract
+  (`AVendorUnderContractStays`, `AVendorWhoseContractsEndedEnds`), a renewal not later (`ARenewalMovesTheEndLater`), the due
+  rules `contract-notice-due` (90 days made 30) and `contract-ran-out`, the to-dos `vendor-without-dpa`,
+  `system-without-vendor` and `cloud-host-without-vendor`, VendorProtection's filter (`AVendorEarnsWhatItsContractsCover`)
+  and the coverage collect's filter (`AVendorEarnsNothingOnceItsContractEnded`).
+* `pnpm verify`: 33 unit tests; the vendors on the Protection needs page fail without the server's values and without a
+  component's system **[verified]**. `pnpm e2e`: 70 tests, among them `suppliers.spec.ts` (6) and the contracts, vendors and
+  hosts lists' width at 1440 px (contracts 890, vendors 998, hosts 1032 px in the 1180 px frame); with the coverage columns
+  the contracts list scrolled sideways (screenshot before the split) **[verified]**.
+* The seed: 5 vendor kinds, 11 vendors, 8 contracts; every system has a vendor but Building management; the Webfleet contract
+  ran out on 2026-11-30, the Transporeon and Testo contracts are due for notice by the end of January 2027, HR Cloud GmbH
+  processes personal data without a DPA.
+* Screenshots: `vendor.png`, `contracts.png` new; `protection-needs.png`, `due.png`, `overview*.png` and the pages that show the
+  seed's counts updated.
+* Not asked yet (upstream suggestion 60): whether what a contract that ran out covers is still in use.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
