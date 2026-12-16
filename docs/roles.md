@@ -1,8 +1,8 @@
 # Roles: who may use what, and where they hold it
 
 A proposal for the owner, with questions **R-1 … R-9**. **Decided** (the owner, 2026-12-16: "as recommended"): every
-recommendation below holds (D-58). For R-8, nobody has said yet whether a directory exists, so the option is built and
-nothing is set until it matters.
+recommendation below holds (D-58). For R-8, there is no directory yet, so nothing is built for it; it is built
+when the owner says a directory exists (D-62).
 
 **The owner, 2026-12-16:** "also i need roles in GLPI so that roles can be assigned also to "users" there. Roles will be the
 backbone, who has access to what application and so on and security access to spaces. DOes this make sense?"
