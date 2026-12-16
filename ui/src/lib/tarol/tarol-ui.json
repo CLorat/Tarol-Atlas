@@ -3741,6 +3741,16 @@
         "space": "Space"
       }
     },
+    "glpiRoles": {
+      "kind": "list",
+      "aggregate": "ManagementRole",
+      "columns": [
+        "name",
+        "kind",
+        "responsibilities",
+        "state"
+      ]
+    },
     "glpiSites": {
       "kind": "list",
       "aggregate": "Site",
@@ -6040,6 +6050,10 @@
       "editor": "always"
     },
     "glpiLinks": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "glpiRoles": {
       "viewer": "always",
       "editor": "always"
     },

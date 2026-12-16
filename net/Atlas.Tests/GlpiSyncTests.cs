@@ -675,6 +675,69 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal(["A", "B"], items.Skip(2).Select(i => i.Name).Order());
     }
 
+    [Fact]
+    public async Task Roles_become_groups_under_roles_that_hold_no_items()
+    {
+        var atlas = await Organisation.Start();
+        var dispatcher = await atlas.EstablishOperationalRole("Dispatcher", "Plans the tours.");
+        var head = await atlas.EstablishRole("Head of IT", "Answers for IT.");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var roles = await glpi.Client.Get($"Administration/Group/{Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.RolesKey), Cancel))}", Cancel);
+        Assert.Null(roles["parent"]);
+        Assert.False((bool?)roles["may_contain_items"]);
+        var group = await Group(dispatcher);
+        Assert.Equal($"Roles > {atlas.Name(dispatcher)}", (string?)group["completename"]);
+        Assert.False((bool?)group["may_contain_items"]);
+        Assert.True((bool?)group["may_contain_users"]);
+        Assert.Equal("Operational role. Plans the tours.", (string?)group["comment"]);
+        Assert.Equal("Management role. Answers for IT.", (string?)(await Group(head))["comment"]);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
+    public async Task A_role_group_that_holds_items_again_differs_and_a_retired_role_is_marked()
+    {
+        var atlas = await Organisation.Start();
+        var driver = await atlas.EstablishOperationalRole("Driver", "Drives the tours.");
+        await atlas.Sync(glpi, dryRun: false);
+        var id = (long)(await Group(driver))["id"]!;
+        await glpi.Client.Update($"Administration/Group/{id}", new JsonObject { ["may_contain_items"] = true }, Cancel);
+
+        await atlas.Sync(glpi, dryRun: true);
+        var link = (await atlas.Links()).Single(l => l.Name == atlas.Name(driver));
+        Assert.Equal(GlpiStatus.Differs, link.Status);
+        Assert.Contains("may_contain_items on instead of off", link.Note, StringComparison.Ordinal);
+
+        await atlas.Retire(driver);
+        await atlas.Sync(glpi, dryRun: false);
+        var group = await Group(driver);
+        Assert.False((bool?)group["may_contain_items"]);
+        Assert.EndsWith(GlpiMappings.Ended, (string?)group["comment"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_group_roles_comes_only_with_roles_and_before_them()
+    {
+        Assert.DoesNotContain(GlpiMappings.Items([], [], []), i => i.Key == GlpiMappings.RolesKey);
+
+        var driver = Guid.NewGuid();
+        var items = GlpiMappings.Items([], [], [], roles: [new GlpiRolesRow(driver, "Driver", RoleKind.Operational, "Drives.", ManagementRoleState.Active)]);
+
+        Assert.Equal([GlpiMappings.RolesKey, GlpiMappings.Key("Role", driver)], items.Select(i => i.Key));
+        Assert.Equal(GlpiMappings.RolesKey, items[1].ParentKey);
+    }
+
+    private async Task<JsonObject> Group(Id<ManagementRole> role)
+    {
+        var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.Key("Role", role.Value)), Cancel));
+        return await glpi.Client.Get($"Administration/Group/{id}", Cancel);
+    }
+
     private async Task<JsonObject> Group(Id<Team> team)
     {
         var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.Key("Team", team.Value)), Cancel));
@@ -868,6 +931,26 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public async Task<GlpiLinksRow> Link(Id<Host> host) => (await Links()).Single(l => l.Name == names[host.Value]);
 
+        public async Task<Id<ManagementRole>> EstablishRole(string name, string responsibilities)
+        {
+            var unique = $"{name} {suffix}";
+            var id = await Create(new EstablishRole(RoleName.Create(unique).GetValueOrThrow(), RoleText.Create(responsibilities).GetValueOrThrow(), Option.None, []));
+            names[id.Value] = unique;
+            return id;
+        }
+
+        public async Task<Id<ManagementRole>> EstablishOperationalRole(string name, string responsibilities)
+        {
+            var unique = $"{name} {suffix}";
+            var id = await Create(new EstablishOperationalRole(team, RoleName.Create(unique).GetValueOrThrow(), RoleText.Create(responsibilities).GetValueOrThrow(), Option.None, []));
+            names[id.Value] = unique;
+            return id;
+        }
+
+        public async Task Retire(Id<ManagementRole> role) => Succeed(await test.When(new RetireRole(role), Actor.User("ada")));
+
+        public string Name(Id<ManagementRole> role) => names[role.Value];
+
         public Id<Team> Team => team;
 
         public string Name(Id<Site> site) => names[site.Value];
@@ -952,6 +1035,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var sites = await Rows<GlpiSitesRow>();
             var spaces = await Rows<GlpiSpacesRow>();
             var teams = await Rows<GlpiTeamsRow>();
+            var roles = await Rows<GlpiRolesRow>();
             var hosts = await Rows<GlpiHostsRow>();
             var devices = await Rows<GlpiDevicesRow>();
             var applications = await Rows<GlpiApplicationsRow>();
@@ -962,7 +1046,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var systems = await Rows<GlpiSystemsRow>();
             var systemTypes = (await Rows<SystemTypesRow>()).ToDictionary(t => t.Id, t => t.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }

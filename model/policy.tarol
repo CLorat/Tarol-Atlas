@@ -296,4 +296,5 @@ view ManagementRoleDetails of ManagementRole {
 list ManagementRoles of ManagementRole version 4 {
   columns name sort default, kind, owner, requirements, state
   filter kind, owner, requirements, state
+  picker
 }

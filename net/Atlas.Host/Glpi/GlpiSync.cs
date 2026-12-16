@@ -178,6 +178,38 @@ public static class GlpiMappings
         }, team.PartOf is { } parent ? [new GlpiReference("parent", "groups_id", Key("Team", parent), "parent")] : []);
     }
 
+    /// <summary>The key of the Group <em>Roles</em> that every role's Group sits under (D-58 R-2).</summary>
+    public const string RolesKey = "Roles";
+
+    /// <summary>
+    /// The Group <em>Roles</em>: GLPI's people put users into the role Groups under it, and Atlas reads how many hold each
+    /// (D-58 R-2, R-4). It holds no items, so it is never offered as an item's technical group (D-49).
+    /// </summary>
+    public static GlpiItem Roles() => new(RolesKey, "Roles", Option.None, Option.None, Group, GroupRoute, new JsonObject
+    {
+        ["name"] = "Roles",
+        ["comment"] = "The roles Atlas defines (D-58): a user put into a role's Group holds that role.",
+        ["may_contain_items"] = false,
+    }, [], OlderNames: ItemGroup);
+
+    /// <summary>
+    /// A role: a Group under <em>Roles</em> (D-58 R-2), never a Profile, which stays GLPI's rights to GLPI. It holds no items
+    /// (<c>may_contain_items</c> off), only users. Its comment says its kind and responsibilities; a retired role is marked.
+    /// </summary>
+    public static GlpiItem Role(GlpiRolesRow role)
+    {
+        var kind = role.Kind == RoleKind.Operational ? "Operational role" : "Management role";
+        return new GlpiItem(Key("Role", role.Id), role.Name, Option.None, Option.None, Group, GroupRoute, new JsonObject
+        {
+            ["name"] = role.Name,
+            ["comment"] = Comment($"{kind}. {role.Responsibilities}", role.State == ManagementRoleState.Retired),
+            ["may_contain_items"] = false,
+        }, [new GlpiReference("parent", "groups_id", RolesKey, "Group Roles")], OlderNames: ItemGroup);
+    }
+
+    // a Group's "may contain items" is is_itemgroup in the older API, which creates it
+    private static readonly Dictionary<string, string> ItemGroup = new(StringComparer.Ordinal) { ["may_contain_items"] = "is_itemgroup" };
+
     /// <summary>
     /// A host: a Computer of the type its kind names, in its space's Location, with its team as technical group; a container
     /// platform a Cluster (GLPI has no location on a Cluster). A cloud host's region goes into the comment; its provider and
@@ -405,7 +437,7 @@ public static class GlpiMappings
 
     /// <summary>
     /// What the items name comes before them (D-56): sites, then spaces with every parent before its children; teams (the
-    /// technical group of what follows); vendors (suppliers); technical systems, a parent before its parts (an Appliance holds
+    /// technical group of what follows); the Group Roles and the roles under it (D-58); vendors (suppliers); technical systems, a parent before its parts (an Appliance holds
     /// its parts); hosts, devices, applications and databases, each into its system's Appliance; contracts last, with what
     /// they cover.
     /// </summary>
@@ -416,12 +448,15 @@ public static class GlpiMappings
         IEnumerable<GlpiVendorsRow>? vendors = null, IReadOnlyDictionary<Guid, string>? vendorKinds = null,
         IEnumerable<GlpiContractsRow>? contracts = null,
         IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null,
-        IReadOnlyDictionary<Guid, string>? criticality = null)
+        IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
         var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
+        List<GlpiRolesRow> roleRows = [.. roles ?? []];
+        if (roleRows.Count > 0)
+            items.AddRange([Roles(), .. roleRows.Select(Role)]);
         items.AddRange((vendors ?? []).Select(v => Vendor(v, vendorKinds?.GetValueOrDefault(v.Kind) ?? "Other")));
         // a part system's Appliance sits in its parent's, so the parent comes first
         items.AddRange(ParentsFirst(
@@ -801,6 +836,13 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 var have = (long?)current[field]?["id"];
                 if (want != have)
                     differences.Add($"another {field} ({Ids(have is null ? [] : [have.Value])} instead of {want})");
+                continue;
+            }
+            if (value is JsonValue flag && flag.TryGetValue(out bool wantFlag))
+            {
+                var haveFlag = current[field] is JsonValue heldFlag && heldFlag.TryGetValue(out bool held) ? held : (bool?)null;
+                if (wantFlag != haveFlag)
+                    differences.Add($"{field} {(haveFlag is { } h ? (h ? "on" : "off") : "unset")} instead of {(wantFlag ? "on" : "off")}");
                 continue;
             }
             if (value is JsonValue number && number.TryGetValue(out long wantId))
