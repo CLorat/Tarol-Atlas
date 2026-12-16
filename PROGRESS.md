@@ -61,6 +61,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | done (#136) |
 | G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | done (#137) |
 | T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | in review |
+| G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -574,6 +575,18 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2d, vendors and contracts (D-53) [verified, except on the VM]
+
+* `GlpiMappings.Vendor` and `Contract` from the lists `GlpiVendors` and `GlpiContracts` (a vendor's kind named through
+  `VendorKinds`); the engine's older-API field names per item type and the contract's supplier link (`Contract_Supplier`).
+  `provision.php`: Contract in the block *Atlas*.
+* `dotnet test`: 38 GLPI tests (2 new: a vendor of its kind, ended; a contract of whole months and one of odd months and
+  notice, its supplier linked once, a second run recording nothing, ended). Broken on purpose, one at a time, each fails and
+  passes restored **[verified]**: no supplier link, linked twice, the older-API names missing, months rounded down, notice
+  rounded down, no renewal, no DPA line, an ended contract or vendor unmarked, no supplier type, Contract not provisioned.
+* On the VM **[unverified]** until deployed: the provision line names Contract; a dry run lists vendors and contracts as "Not
+  in GLPI yet", then a run.
 
 ### Step T1, teams inside teams and the organigram (D-52) [verified, except on the VM]
 
