@@ -3814,6 +3814,88 @@
         }
       ]
     },
+    "Atlas/GlpiApplications": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "release",
+          "type": "ApplicationVersion?",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ApplicationState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiDataStores": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "technology",
+          "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataStoreState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiDevices": {
       "version": 1,
       "columns": [

@@ -384,6 +384,14 @@ export const access = {
   formTeam: {
     editor: "always"
   },
+  glpiApplications: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiDataStores: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiDevices: {
     viewer: "always",
     editor: "always"
