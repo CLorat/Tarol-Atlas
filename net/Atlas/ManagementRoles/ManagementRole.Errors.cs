@@ -4,6 +4,9 @@ namespace Atlas;
 /// <summary>The error codes of ManagementRole: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class ManagementRoleErrors
 {
+    /// <summary>A review is recorded on or after the day it took place.</summary>
+    public const string ReviewedInTheFuture = "ManagementRole.ReviewedInTheFuture";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string RoleOwnerDisbanded = "ManagementRole.RoleOwnerDisbanded";
 

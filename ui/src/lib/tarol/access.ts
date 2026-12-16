@@ -767,6 +767,9 @@ export const access = {
   reviewPolicy: {
     editor: "always"
   },
+  reviewRoleAccess: {
+    editor: "always"
+  },
   scopeDetails: {
     viewer: "always",
     editor: "always"

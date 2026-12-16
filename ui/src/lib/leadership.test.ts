@@ -93,6 +93,8 @@ describe('to-dos', () => {
             'management-review-due',
             'objective-due',
             'policy-review-due',
+            'role-never-reviewed',
+            'role-review-due',
         ]);
     });
 });

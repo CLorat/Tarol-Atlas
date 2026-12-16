@@ -4273,4 +4273,87 @@ public sealed class AtlasModelTests
         Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error EntrySpaceRetired");
         Assert.Equal(SpaceAccessErrors.EntrySpaceRetired, Assert.IsType<Error>(violation7).Code);
     }
+
+    [Fact]
+    public async Task ANewRoleIsDueForItsFirstAccessReview()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RoleNeverReviewedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RoleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "role-never-reviewed");
+        var rows2 = ProjectionTest<RoleReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RoleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "role-review-due");
+    }
+
+    [Fact]
+    public async Task AReviewedRoleIsDueAfterTheDaysChosen()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new ReviewRoleAccess(director, new DateOnly(2026, 12, 16), new ReviewDays(182)), Actor.User("ada"));
+        var accessReviewed2 = Assert.Single(outcome2.Events.OfType<ManagementRole.AccessReviewed>());
+        Assert.Equal(182, accessReviewed2.ReviewDays.Value);
+        var rows1 = ProjectionTest<RoleNeverReviewedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RoleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "role-never-reviewed");
+        var rows2 = ProjectionTest<RoleReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RoleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 16, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "role-review-due");
+        var rows3 = ProjectionTest<RoleReviewDueFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(RoleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 17, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "role-review-due");
+    }
+
+    [Fact]
+    public async Task AReviewIsNotRecordedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new ReviewRoleAccess(director, new DateOnly(2026, 12, 17), new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error ReviewedInTheFuture");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == ManagementRoleErrors.ReviewedInTheFuture);
+    }
+
+    [Fact]
+    public async Task ARetiredRoleIsNeverDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ReviewRoleAccess(director, new DateOnly(2026, 12, 16), new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given ReviewRoleAccess: {outcome2.Result}");
+        var outcome3 = await test.When(new RetireRole(director), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireRole: {outcome3.Result}");
+        var rows1 = ProjectionTest<RoleReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RoleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "role-review-due");
+        var rows2 = ProjectionTest<RoleNeverReviewedFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RoleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "role-never-reviewed");
+    }
 }

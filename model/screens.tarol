@@ -118,7 +118,7 @@ screen RolesScreen {
   shows ManagementRoles, ManagementRoleDetails
   tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
   tab "operational" ManagementRoles where kind = Operational en "Operational" de "Operativ"
-  actions EstablishRole, EstablishOperationalRole, ChangeRole, ChangeRoleOwner, RetireRole
+  actions EstablishRole, EstablishOperationalRole, ChangeRole, ChangeRoleOwner, ReviewRoleAccess, RetireRole
 }
 
 // D-58: what a role grants, application by application and space by space

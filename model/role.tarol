@@ -139,3 +139,25 @@ finding role-without-owner info about ManagementRole r
   when r.state == Active and r.owner == null
   names r.name
   en "Name the team that answers for {name}." de "Das Team eintragen, das für {name} verantwortlich ist."
+
+/// The access of a role was reviewed (D-58 R-7, ISO/IEC 27001 A.5.18): its owner team checked who holds it in GLPI and what it
+/// grants. The next review is due after the days chosen.
+command ReviewRoleAccess on ManagementRole {
+  label en "Record an access review" de "Zugriffsüberprüfung festhalten"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  reviewDays: ReviewDays en "Next review in (days)" de "Nächste Überprüfung in (Tagen)"
+  guard notAhead: input.reviewedOn <= today raises ReviewedInTheFuture at reviewedOn
+  emits AccessReviewed from input
+}
+
+/// An active role whose access was never reviewed (D-58 R-7): due until its owner team records the first review.
+finding role-never-reviewed warning about ManagementRole r
+  when r.state == Active and r.reviewedOn == null
+  names r.name
+  en "Review the access of {name}: it was never reviewed." de "Den Zugriff von {name} überprüfen: er wurde noch nie überprüft."
+
+/// An active role past its next access review (D-58 R-7): the review day plus the days chosen at it.
+finding role-review-due warning about ManagementRole r
+  when r.state == Active and r.reviewedOn != null and r.reviewDays != null and r.reviewedOn + days(r.reviewDays) < today
+  names r.name, r.reviewedOn as reviewed
+  en "Review the access of {name}: last reviewed on {reviewed}, the review is due." de "Den Zugriff von {name} überprüfen: zuletzt überprüft am {reviewed}, die Überprüfung ist fällig."

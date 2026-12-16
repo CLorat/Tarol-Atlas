@@ -2014,6 +2014,13 @@
           "kind": "change"
         },
         {
+          "operation": "ReviewRoleAccess",
+          "request": "reviewRoleAccess",
+          "label": "command.ReviewRoleAccess",
+          "aggregate": "ManagementRole",
+          "kind": "change"
+        },
+        {
           "operation": "RetireRole",
           "request": "retireRole",
           "label": "command.RetireRole",
@@ -4144,6 +4151,8 @@
         "kind",
         "owner",
         "requirements",
+        "reviewedOn",
+        "reviewDays",
         "state"
       ],
       "references": {
@@ -6385,6 +6394,9 @@
     "reviewPolicy": {
       "editor": "always"
     },
+    "reviewRoleAccess": {
+      "editor": "always"
+    },
     "scopeDetails": {
       "viewer": "always",
       "editor": "always"
@@ -6776,6 +6788,31 @@
       "message": "finding.role-without-owner",
       "values": [
         "name"
+      ]
+    },
+    {
+      "code": "role-never-reviewed",
+      "context": "Atlas",
+      "aggregate": "ManagementRole",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.role-never-reviewed",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "role-review-due",
+      "context": "Atlas",
+      "aggregate": "ManagementRole",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.role-review-due",
+      "values": [
+        "name",
+        "reviewed"
       ]
     },
     {

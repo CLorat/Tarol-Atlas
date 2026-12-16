@@ -17,7 +17,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
   can execute AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
-  can execute EstablishOperationalRole, ChangeRoleOwner
+  can execute EstablishOperationalRole, ChangeRoleOwner, ReviewRoleAccess
   can execute GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
   can execute GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
   can execute DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory

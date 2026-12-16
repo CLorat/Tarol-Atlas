@@ -113,6 +113,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.loading': 'Loading what is due…',
     'due.none': 'Nothing is due.',
     'due.policy-review-due': 'Review {title}: approved on {approved}, the review is due',
+    'due.role-never-reviewed': 'Review the access of {name}: it was never reviewed',
+    'due.role-review-due': 'Review the access of {name}: last reviewed on {reviewed}, the review is due',
     'due.objective-due': 'Evaluate {title}: it was due on {due}',
     'due.management-review-due': 'Hold {title}: it was planned for {planned}',
     'due.host-out-of-support': 'Upgrade {name}: support for {os} ended on {ended}',
