@@ -169,14 +169,15 @@ For step 4: the owner picks which Atlas should have. Each is optional in GLPI.
 
 ## The owner's answers
 
-The owner answered on 2026-12-16 (their words in quotes); step 3 follows them. G-3 is still open.
+The owner answered on 2026-12-16 (their words in quotes); step 3 follows them.
 
 * **G-1 Units.** "even in g-1 it is one system, and if i want details, i create a new asset and link it." One Appliance per
   technical system; Atlas never creates units. Who wants a unit in GLPI creates the asset there and links it into the
   Appliance; Atlas reads the count back.
 * **G-2 Which systems go to GLPI.** "all systems". Every technical system in use; ISO relevance stays an Atlas field.
-* **G-3 Key on hosts and devices.** "check if we can extend glpi, maybe even with a plugin." Open: see *Extending GLPI for
-  the Atlas id* below.
+* **G-3 Key on hosts and devices.** "check if we can extend glpi, maybe even with a plugin." After the trial below:
+  "We use Field plugins, cause in the future they either change it to the ones the new way for asset does it, or they will also move the api to it". The Fields plugin carries the Atlas id; GLPI is expected either to fold such fields into its own
+  custom fields or to give the plugin the newer API, and the sync moves with it.
 * **G-4 Ends.** "it setts the status in glpi also to retured." An Atlas item that ends gets GLPI's status `Retired`
   where the item has a status; otherwise a comment line. The sync never moves anything to the trash or deletes it.
 * **G-5 Items only in GLPI.** "nothing for now, i guess we will restrict asset creation in glpi by roles." The sync does
@@ -214,7 +215,7 @@ Two things to know: a field created through the API is read-only by default (`is
 refuses the API's writes, so it has to be writable; and every profile gets write on a new container, so keeping people from
 editing the id means a profile of its own for `atlas-sync`.
 
-*Recommendation*: the Fields plugin, a container *Atlas* with the field *Atlas id* on the item types the sync writes
+*Decided* (G-3): the Fields plugin, a container *Atlas* with the field *Atlas id* on the item types the sync writes
 (Computer, Peripheral, Supplier, Software, DatabaseInstance, Cluster); the field and the profile rights set up by
 `provision.php`, the plugin pinned to 1.25.1 and its checksum. It is maintained by GLPI's makers, needs no code of ours and
 shows the id on the form; the sync already uses the older API for three writes (D-45), so it adds no new kind of access. A
