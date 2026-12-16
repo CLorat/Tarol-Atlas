@@ -408,6 +408,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiTeams: {
+    viewer: "always",
+    editor: "always"
+  },
   holdManagementReview: {
     editor: "always"
   },

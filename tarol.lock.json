@@ -3970,6 +3970,26 @@
         }
       ]
     },
+    "Atlas/GlpiTeams": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "TeamState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/HostContracts": {
       "version": 1,
       "columns": [
