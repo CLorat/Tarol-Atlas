@@ -124,7 +124,10 @@ public static class GlpiMappings
         }, [new GlpiReference("parent", "locations_id", parent, "parent")]);
     }
 
-    /// <summary>A team: a Group, named in GLPI as the technical group of what the team owns (D-49). A Group has no status.</summary>
+    /// <summary>
+    /// A team: a Group, named in GLPI as the technical group of what the team owns (D-49), under the Group of the team it is
+    /// part of (D-52; whom it reports to stays in Atlas). A Group has no status.
+    /// </summary>
     public static GlpiItem Team(GlpiTeamsRow team)
     {
         var key = Key("Team", team.Id);
@@ -132,7 +135,7 @@ public static class GlpiMappings
         {
             ["name"] = team.Name,
             ["comment"] = Comment(team.Description, team.State == TeamState.Disbanded),
-        }, []);
+        }, team.PartOf is { } parent ? [new GlpiReference("parent", "groups_id", Key("Team", parent), "parent")] : []);
     }
 
     /// <summary>
@@ -251,6 +254,26 @@ public static class GlpiMappings
                 [new("items_id", "items_id", Key("Host", host), "host", TypeField: "itemtype")], terms);
     }
 
+    // every parent before its children, so a parent is in GLPI when a child needs it
+    private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending)
+    {
+        var items = new List<GlpiItem>();
+        var placed = new HashSet<string>(StringComparer.Ordinal);
+        while (pending.Count > 0)
+        {
+            var ready = pending.Where(s => s.ParentKey is null || placed.Contains(s.ParentKey) || !pending.Any(p => p.Key == s.ParentKey)).ToList();
+            if (ready.Count == 0)
+                ready = [.. pending]; // a loop of parents cannot be placed in order; each then reports its missing parent
+            foreach (var item in ready)
+            {
+                items.Add(item);
+                placed.Add(item.Key);
+                pending.Remove(item);
+            }
+        }
+        return items;
+    }
+
     private static GlpiTerm RetiredStatus => new("status", "states_id", "Dropdowns/State", Retired, "status", Adds: false);
 
     /// <summary>
@@ -263,22 +286,8 @@ public static class GlpiMappings
         IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null,
         IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null)
     {
-        var items = sites.Select(Site).ToList();
-        var pending = spaces.Select(Space).ToList();
-        var placed = items.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
-        while (pending.Count > 0)
-        {
-            var ready = pending.Where(s => s.ParentKey is null || placed.Contains(s.ParentKey) || !pending.Any(p => p.Key == s.ParentKey)).ToList();
-            if (ready.Count == 0)
-                ready = pending; // a loop of parents cannot be placed in order; each then reports its missing parent
-            foreach (var item in ready)
-            {
-                items.Add(item);
-                placed.Add(item.Key);
-                pending.Remove(item);
-            }
-        }
-        items.AddRange(teams.Select(Team));
+        var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
+        items.AddRange(ParentsFirst([.. teams.Select(Team)]));
         items.AddRange((hosts ?? []).Select(Host));
         items.AddRange((devices ?? []).Select(Device));
         items.AddRange((applications ?? []).Select(Application));

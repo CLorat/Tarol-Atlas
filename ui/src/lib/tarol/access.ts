@@ -381,6 +381,9 @@ export const access = {
   excludeSite: {
     editor: "always"
   },
+  formSubTeam: {
+    editor: "always"
+  },
   formTeam: {
     editor: "always"
   },
@@ -638,6 +641,9 @@ export const access = {
   replanManagementReview: {
     editor: "always"
   },
+  reportTeamTo: {
+    editor: "always"
+  },
   requestGlpiSync: {
     editor: "always"
   },
@@ -806,6 +812,9 @@ export const access = {
   },
   spaceTypes: {
     viewer: "always",
+    editor: "always"
+  },
+  stopTeamReporting: {
     editor: "always"
   },
   systemContracts: {

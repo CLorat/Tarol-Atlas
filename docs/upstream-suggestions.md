@@ -38,6 +38,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   configured.
 * **Meanwhile:** `.UseInMemoryTransport()`, with a comment pointing here.
 
+### 67. Seed ids that stay the same across a reset
+
+* **Met in:** D-52 (IT's new teams on the test site, which also holds GLPI items keyed by Atlas's ids).
+* **What happens:** the seed runner gives every item it creates a new id, so a reset reloads the same seed under new ids
+  **[verified]** (two seeded hosts gave each site a different id); everything another system keys by them (GLPI's Atlas
+  ids, D-48) becomes unknown at once.
+* **Suggestion:** an id derived from the seed file and the step (a name-based UUID), or an `id` a step may set.
+* **Meanwhile:** the test site is not reset for new seed content; the owner adds it with the app's commands (D-52).
+
 ## Tarol-Language
 
 ### 27. Generated code passes the recommended analysis
@@ -88,7 +97,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 32. Upcasts from more than the version before
 
-* **Met in:** D-19 (`BusinessProcess.Defined`, `Policy.Drafted` and `Policy.Changed` go from version 2 to 3).
+* **Met in:** D-19 (`BusinessProcess.Defined`, `Policy.Drafted` and `Policy.Changed` go from version 2 to 3); again in D-52
+  (`Team.Formed` would have gone to version 3 for its parent: a sub-team gets the event `FormedInside` instead, so the
+  version 1 upcast stays).
 * **What happens:** an event may carry only `upcast from n-1`; `check` refuses a second block (`version 3 upcasts from 2, not 1`), and
   the generator then writes only the V2ToV3 upcaster, so a stored version 1 payload no longer reads **[verified]**
   (`@clorat/tarol` 0.1.0-preview.25).
@@ -167,7 +178,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 40. A command can ask only one list
 
-* **Met in:** D-26 (a technical system's parts).
+* **Met in:** D-26 (a technical system's parts); again in D-52 (disbanding a team asks its open sites, so it can't also
+  refuse while active teams are part of it or report to it; one guard over Teams can't name two columns either).
 * **What happens:** `RetireTechnicalSystem` already refuses while a process needs the system (`not any(SystemNeeds where …)`);
   a second guard `not any(TechnicalSystems where parent == this and state != Retired)` is refused: "its guards ask 2 reverse
   questions …; a command asks one before it decides" **[verified]**. The skill lists it in `cannot-say.md` as not filed.
@@ -395,6 +407,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** refuse it in `check` with the test and the `then`, or bind the stream the `when` started.
 * **Meanwhile:** such tests check `then emits` and the list; a to-do test starts the link in `given … -> link`.
 
+### 65. A guard can't check that a tree has no loop
+
+* **Met in:** D-52 (a team inside a team, a team that reports to another).
+* **What happens:** a command that sets a self-reference (`partOf: Team`, `reportsTo: Team`) can't refuse a value that is the
+  item itself or below it: a guard can't name the aggregate itself (43), and no expression walks a reference upwards.
+  `within parent` exists for list rollups only **[verified]** (`tarol check`, Tarol 0.1.0-preview.29).
+* **Suggestion:** `guard notBelow: input.partOf not within this by partOf raises …`, or a `tree by partOf` declaration that
+  refuses loops in every command setting it.
+* **Meanwhile:** a team's parent is set when it is formed (`FormSubTeam`) and never changed, so its tree can't loop; whom a team
+  reports to can loop, and the organigram stops at a loop (D-52).
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
@@ -472,3 +495,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   its test runs on the shape tarol-codegen writes (CLorat/Tarol-Svelte#107, Tarol 0.1.0-preview.28). The overview counts
   `by kind` and `by source`; the e2e checks `Value-creating 6` and `Law or regulation 6` and fails with the old Figures
   **[verified]**.
+
+### 66. A tree view of a self-reference
+
+* **Met in:** D-52 (the organigram: which team reports to which; a team's teams inside).
+* **What happens:** a screen shows a list or a view; a list of its own aggregate can't show a reference's name either
+  (Tarol-Language 35), and nothing draws rows as a tree by a reference to their own kind **[verified by reading]** the
+  screens reference.
+* **Suggestion:** `shows Teams as tree by reportsTo` (and `by partOf`): rows nested under the row they name, with a loop shown
+  once.
+* **Meanwhile:** the Teams list has the columns *Part of* and *Reports to*, and a team's page lists *Teams inside* and
+  *Reporting to it*.

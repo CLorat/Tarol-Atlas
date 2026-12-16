@@ -17,6 +17,10 @@ public partial class Team : AggregateRoot<Team>
     public Option<PhoneNumber> Phone { get; private set; }
     public Option<OnCallNote> OnCall { get; private set; }
     public Option<Url> OnCallSchedule { get; private set; }
+    /// <summary>The team it is part of (D-52): `Infrastructure` in `System Operations` in `IT`. GLPI's group tree follows it.</summary>
+    public Option<Id<Team>> PartOf { get; private set; }
+    /// <summary>Whom it reports to in the organigram (D-52): `IT` to `Management`. Atlas only; GLPI's groups don't show it.</summary>
+    public Option<Id<Team>> ReportsTo { get; private set; }
     public TeamState State { get; private set; }
 
     /// <summary>A new team, and the management role that leads it where one is set up already.</summary>
@@ -25,6 +29,39 @@ public partial class Team : AggregateRoot<Team>
         var team = new Team(Id<Team>.New(now));
         team.Raise(new Formed(name, description, lead, mail, chat, phone, onCall, onCallSchedule));
         return team;
+    }
+
+    /// <summary>
+    /// A new team inside an active one (D-52): `Infrastructure` in `System Operations`. Its place is set here only: a team
+    /// formed later can't be anyone's parent, so the tree has no loop (a move would need a check a guard can't say yet,
+    /// Tarol-Language 65).
+    /// </summary>
+    public static Result<Team> FormSubTeam(Id<Team> partOf, TeamName name, Option<Description> description, Option<Id<ManagementRole>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule, Team teamAggregate, DateTimeOffset now)
+    {
+        if (teamAggregate.State != TeamState.Active) return Error.Conflict(TeamErrors.ParentTeamDisbanded);
+        var team = new Team(Id<Team>.New(now));
+        team.Raise(new FormedInside(name, description, lead, mail, chat, phone, onCall, onCallSchedule, partOf));
+        return team;
+    }
+
+    /// <summary>
+    /// Whom the team reports to in the organigram (D-52). That it doesn't end up reporting to itself through others can't be
+    /// checked yet (Tarol-Language 43, 65); the organigram shows such a loop once and stops.
+    /// </summary>
+    public Result ReportTeamTo(Id<Team> reportsTo, Team team)
+    {
+        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (ReportsTo.IsSome && ReportsTo.GetValueOrThrow() == reportsTo) return Result.Success();
+        if (team.State != TeamState.Active) return Error.Conflict(TeamErrors.ReportsToDisbanded);
+        return Raise(new ReportingSet(reportsTo));
+    }
+
+    /// <summary>The team reports to no one (D-52): the top of the organigram.</summary>
+    public Result StopTeamReporting()
+    {
+        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (ReportsTo.IsNone) return Result.Success();
+        return Raise(new ReportingSet(default));
     }
 
     public Result RenameTeam(TeamName name)

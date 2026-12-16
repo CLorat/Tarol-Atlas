@@ -18,6 +18,28 @@ public partial class Team
         State = TeamState.Active;
     }
 
+    /// <summary>
+    /// A team formed inside another (D-52). An event of its own: Formed stays at version 2, whose upcast from 1 a version 3
+    /// would drop (Tarol-Language 32).
+    /// </summary>
+    public sealed record FormedInside(TeamName Name, Option<Description> Description, Option<Id<ManagementRole>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule, Id<Team> PartOf) : Event;
+    private void On(FormedInside e)
+    {
+        Name = e.Name;
+        Description = e.Description;
+        Lead = e.Lead;
+        Mail = e.Mail;
+        Chat = e.Chat;
+        Phone = e.Phone;
+        OnCall = e.OnCall;
+        OnCallSchedule = e.OnCallSchedule;
+        PartOf = e.PartOf;
+        State = TeamState.Active;
+    }
+
+    public sealed record ReportingSet(Option<Id<Team>> ReportsTo) : Event;
+    private void On(ReportingSet e) => ReportsTo = e.ReportsTo;
+
     public sealed record Renamed(TeamName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

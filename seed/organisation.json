@@ -83,6 +83,41 @@
       }
     },
     {
+      "$comment": "IT's structure (D-52, the owner): Development, and System Operations with the Service Desk and Infrastructure; IT reports to Management in the organigram",
+      "FormSubTeam": {
+        "partOf": "IT",
+        "name": "Development",
+        "description": "Builds and changes Nordwind's own applications and integrations."
+      }
+    },
+    {
+      "FormSubTeam": {
+        "partOf": "IT",
+        "name": "System Operations",
+        "description": "Runs the systems: the service desk and the infrastructure."
+      }
+    },
+    {
+      "FormSubTeam": {
+        "partOf": "System Operations",
+        "name": "Service Desk",
+        "description": "First contact for every IT question and fault."
+      }
+    },
+    {
+      "FormSubTeam": {
+        "partOf": "System Operations",
+        "name": "Infrastructure",
+        "description": "Servers, network, the server room and the cloud accounts."
+      }
+    },
+    {
+      "ReportTeamTo": {
+        "team": "IT",
+        "reportsTo": "Management"
+      }
+    },
+    {
       "$comment": "The catalogues an organisation configures (D-20): what its sites are used as, the types of space",
       "DefineSiteCategory": {
         "name": "Office",
@@ -4097,6 +4132,34 @@
         "phone": "+49 40 5555-1699",
         "onCall": "Weekdays 07:00–19:00 by phone; outside those hours the on-call engineer through the duty phone.",
         "onCallSchedule": "https://wiki.nordwind.example/it/on-call"
+      }
+    },
+    {
+      "ChangeTeam": {
+        "team": "Development",
+        "description": "Builds and changes Nordwind's own applications and integrations.",
+        "lead": "Head of IT"
+      }
+    },
+    {
+      "ChangeTeam": {
+        "team": "System Operations",
+        "description": "Runs the systems: the service desk and the infrastructure.",
+        "lead": "Head of IT"
+      }
+    },
+    {
+      "ChangeTeam": {
+        "team": "Service Desk",
+        "description": "First contact for every IT question and fault.",
+        "lead": "Head of IT"
+      }
+    },
+    {
+      "ChangeTeam": {
+        "team": "Infrastructure",
+        "description": "Servers, network, the server room and the cloud accounts.",
+        "lead": "Head of IT"
       }
     },
     {

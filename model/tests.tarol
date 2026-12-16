@@ -1360,3 +1360,52 @@ test AHostsProviderTextBecomesANote {
   when upcast Host.Added from 1 { name <- "telematics-portal"  kind <- "Cloud"  provider <- "AWS"  owner <- "00000000-0000-0000-0000-000000000002" }
   then reads { providerText <- "AWS"  provider <- null }
 }
+
+// The team hierarchy and the organigram (D-52)
+
+test ATeamIsFormedInsideAnActiveTeam {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  when FormSubTeam { partOf <- itTeam  name <- "System Operations" } by ada at 2026-12-16T10:05
+  then emits FormedInside { name <- "System Operations" }
+  then list Teams where partOf == itTeam count 1
+}
+
+test ATeamCannotBeFormedInsideADisbandedOne {
+  given FormTeam { name <- "Old IT" } by ada at 2026-12-16T10:00 -> old
+  given DisbandTeam on old by ada
+  when FormSubTeam { partOf <- old  name <- "Helpdesk" } by ada at 2026-12-16T10:05
+  then error ParentTeamDisbanded
+}
+
+test ATeamReportsToAnother {
+  given FormTeam { name <- "Management" } by ada at 2026-12-16T10:00 -> management
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  when ReportTeamTo { reportsTo <- management } on itTeam by ada at 2026-12-16T10:05
+  then emits ReportingSet { }
+  then list Teams where reportsTo == management count 1
+}
+
+test ReportingTheSameAgainRecordsNothing {
+  given FormTeam { name <- "Management" } by ada at 2026-12-16T10:00 -> management
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given ReportTeamTo { reportsTo <- management } on itTeam by ada
+  when ReportTeamTo { reportsTo <- management } on itTeam by ada at 2026-12-16T10:05
+  then emits nothing
+}
+
+test ATeamCannotReportToADisbandedOne {
+  given FormTeam { name <- "Board" } by ada at 2026-12-16T10:00 -> board
+  given DisbandTeam on board by ada
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  when ReportTeamTo { reportsTo <- board } on itTeam by ada at 2026-12-16T10:05
+  then error ReportsToDisbanded
+}
+
+test ATeamStopsReporting {
+  given FormTeam { name <- "Management" } by ada at 2026-12-16T10:00 -> management
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given ReportTeamTo { reportsTo <- management } on itTeam by ada
+  when StopTeamReporting on itTeam by ada at 2026-12-16T10:05
+  then emits ReportingSet { }
+  then list Teams where reportsTo == management count 0
+}

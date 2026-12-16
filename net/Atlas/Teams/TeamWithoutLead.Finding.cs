@@ -7,6 +7,7 @@ public sealed partial record TeamWithoutLeadFindingRow(Guid Id, TeamState State,
 {
     public static TeamWithoutLeadFindingRow Empty(RecordedEvent r) => new(r.StreamId, TeamState.Active, null, "");
     public TeamWithoutLeadFindingRow When(Team.Formed e) => this with { Lead = e.Lead.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TeamState.Active };
+    public TeamWithoutLeadFindingRow When(Team.FormedInside e) => this with { Lead = e.Lead.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TeamState.Active };
     public TeamWithoutLeadFindingRow When(Team.Renamed e) => this with { Name = e.Name.Value };
     public TeamWithoutLeadFindingRow When(Team.Changed e) => this with { Lead = e.Lead.Map(static v => v.Value).ToNullable() };
     public TeamWithoutLeadFindingRow When(Team.Disbanded e) => this with { State = TeamState.Disbanded };

@@ -2392,6 +2392,13 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "FormSubTeam",
+        request: "formSubTeam",
+        label: "command.FormSubTeam",
+        aggregate: "Team",
+        kind: "create"
+      },
+      {
         operation: "RenameTeam",
         request: "renameTeam",
         label: "command.RenameTeam",
@@ -2402,6 +2409,20 @@ export const screens = [
         operation: "ChangeTeam",
         request: "changeTeam",
         label: "command.ChangeTeam",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "ReportTeamTo",
+        request: "reportTeamTo",
+        label: "command.ReportTeamTo",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "StopTeamReporting",
+        request: "stopTeamReporting",
+        label: "command.StopTeamReporting",
         aggregate: "Team",
         kind: "change"
       },
@@ -3593,9 +3614,13 @@ export const reads = {
     aggregate: "Team",
     columns: [
       "name",
+      "partOf",
       "description",
       "state"
-    ]
+    ],
+    references: {
+      partOf: "Team"
+    }
   },
   hostContracts: {
     kind: "list",
@@ -4557,9 +4582,21 @@ export const reads = {
     aggregate: "Team",
     title: "name",
     references: {
-      lead: "ManagementRole"
+      lead: "ManagementRole",
+      partOf: "Team",
+      reportsTo: "Team"
     },
     related: [
+      {
+        request: "teams",
+        column: "partOf",
+        label: "related.TeamDetails.Teams.partOf"
+      },
+      {
+        request: "teams",
+        column: "reportsTo",
+        label: "related.TeamDetails.Teams.reportsTo"
+      },
       {
         request: "sites",
         column: "owner",
@@ -4612,6 +4649,8 @@ export const reads = {
     aggregate: "Team",
     columns: [
       "name",
+      "partOf",
+      "reportsTo",
       "lead",
       "leadName",
       "mail",
@@ -4623,7 +4662,9 @@ export const reads = {
       "sites"
     ],
     references: {
-      lead: "ManagementRole"
+      lead: "ManagementRole",
+      partOf: "Team",
+      reportsTo: "Team"
     },
     copies: {
       leadName: "lead"
@@ -5123,6 +5164,10 @@ export const hints = {
     responsibilities: "multiline",
     authorities: "multiline"
   },
+  formSubTeam: {
+    description: "multiline",
+    onCall: "multiline"
+  },
   formTeam: {
     description: "multiline",
     onCall: "multiline"
@@ -5235,6 +5280,9 @@ export const errorFields = {
   },
   establishRole: {
     "ManagementRole.RoleNameTaken": "name"
+  },
+  formSubTeam: {
+    "Team.NameTaken": "name"
   },
   formTeam: {
     "Team.NameTaken": "name"

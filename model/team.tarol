@@ -22,6 +22,10 @@ aggregate Team {
   phone: PhoneNumber?
   onCall: OnCallNote?
   onCallSchedule: Url?
+  /// The team it is part of (D-52): `Infrastructure` in `System Operations` in `IT`. GLPI's group tree follows it.
+  partOf: Team? en "Part of" de "Teil von"
+  /// Whom it reports to in the organigram (D-52): `IT` to `Management`. Atlas only; GLPI's groups don't show it.
+  reportsTo: Team? en "Reports to" de "Berichtet an"
 
   searchable title name
 
@@ -43,6 +47,21 @@ aggregate Team {
     upcast from 1 { lead <- null }
     -> Active
   }
+  /// A team formed inside another (D-52). An event of its own: Formed stays at version 2, whose upcast from 1 a version 3
+  /// would drop (Tarol-Language 32).
+  event FormedInside en "Formed inside" de "Darin gegründet" {
+    name: TeamName
+    description: Description?
+    lead: ManagementRole?
+    mail: MailAddress?
+    chat: ChatChannel?
+    phone: PhoneNumber?
+    onCall: OnCallNote?
+    onCallSchedule: Url?
+    partOf: Team
+    -> Active
+  }
+  event ReportingSet en "Reporting set" de "Berichtsweg gesetzt" { reportsTo: Team? }
   event Renamed en "Renamed" de "Umbenannt" { name: TeamName }
   event Changed version 2 en "Changed" de "Geändert" {
     description: Description?
@@ -63,6 +82,8 @@ aggregate Team {
   frozen in Disbanded raises TeamDisbanded
   error NameTaken conflict en "Another team has this name." de "Ein anderes Team hat diesen Namen."
   error TeamDisbanded conflict en "The team is disbanded; it can't be changed." de "Das Team ist aufgelöst und kann nicht mehr geändert werden."
+  error ParentTeamDisbanded conflict en "The team it would be part of is disbanded." de "Das Team, zu dem es gehören soll, ist aufgelöst."
+  error ReportsToDisbanded conflict en "The team it would report to is disbanded." de "Das Team, an das es berichten soll, ist aufgelöst."
   error OwnsSites conflict en "The team still owns open sites; give them another owner first." de "Das Team ist noch für offene Standorte verantwortlich; bitte zuerst ein anderes Team eintragen."
 }
 
@@ -78,6 +99,45 @@ command FormTeam creates Team {
   onCall: OnCallNote?
   onCallSchedule: Url?
   emits Formed from input
+}
+
+/// A new team inside an active one (D-52): `Infrastructure` in `System Operations`. Its place is set here only: a team
+/// formed later can't be anyone's parent, so the tree has no loop (a move would need a check a guard can't say yet,
+/// Tarol-Language 65).
+command FormSubTeam creates Team {
+  label en "Form a team inside" de "Team darin gründen"
+  // FormTeam already maps POST /api/teams (Tarol-Language 34)
+  route POST "/api/teams/inside"
+  partOf: Team en "Part of" de "Teil von"
+  name: TeamName
+  description: Description?
+  lead: ManagementRole? en "Led by" de "Geleitet von"
+  mail: MailAddress?
+  chat: ChatChannel?
+  phone: PhoneNumber?
+  onCall: OnCallNote?
+  onCallSchedule: Url?
+  reads Team at input.partOf
+  guard activeParent: Team.state == Team.Active raises ParentTeamDisbanded
+  emits FormedInside from input
+}
+
+/// Whom the team reports to in the organigram (D-52). That it doesn't end up reporting to itself through others can't be
+/// checked yet (Tarol-Language 43, 65); the organigram shows such a loop once and stops.
+command ReportTeamTo on Team {
+  label en "Reports to" de "Berichtet an"
+  reportsTo: Team en "Reports to" de "Berichtet an"
+  reads Team at input.reportsTo
+  skip when reportsTo != null and reportsTo == input.reportsTo
+  guard activeManager: Team.state == Team.Active raises ReportsToDisbanded
+  emits ReportingSet from input
+}
+
+/// The team reports to no one (D-52): the top of the organigram.
+command StopTeamReporting on Team {
+  label en "Reports to no one" de "Berichtet an niemanden"
+  skip when reportsTo == null
+  emits ReportingSet { reportsTo <- null }
 }
 
 command RenameTeam on Team {
@@ -105,6 +165,8 @@ command ChangeTeam on Team {
 command DisbandTeam on Team {
   label en "Disband" de "Auflösen"
   transitions Active -> Disbanded
+  // a team with active teams inside or reporting to it can't be refused yet: a command asks one list, and this one asks
+  // the sites (Tarol-Language 40); a disbanded team keeps its sub-teams, and the organigram shows them under it (D-52)
   guard ownsNoSites: not any(Sites where owner == this and state != Closed) raises OwnsSites
   emits Disbanded { }
 }
@@ -112,6 +174,8 @@ command DisbandTeam on Team {
 view TeamDetails of Team {
   shows all
   title name
+  related Teams by partOf en "Teams inside" de "Teams darin"
+  related Teams by reportsTo en "Reporting to it" de "Berichten an dieses"
   related Sites by owner en "Sites" de "Standorte"
   related BusinessAreas by owner en "Business areas" de "Geschäftsbereiche"
   related BusinessProcesses by owner en "Processes" de "Prozesse"
@@ -124,10 +188,10 @@ view TeamDetails of Team {
 }
 
 /// Every team, with its members and the number of open sites it owns.
-list Teams of Team version 2 {
-  columns name sort default, lead, lead.name, mail, chat, phone, onCall, onCallSchedule, state,
+list Teams of Team version 3 {
+  columns name sort default, partOf, reportsTo, lead, lead.name, mail, chat, phone, onCall, onCallSchedule, state,
     count Sites by owner where state != Closed as sites en "Sites" de "Standorte"
-  filter lead, state
+  filter partOf, reportsTo, lead, state
   picker
 }
 

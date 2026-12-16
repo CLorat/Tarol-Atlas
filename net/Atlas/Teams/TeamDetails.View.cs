@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/teams/{team}")]
-public sealed record TeamDetails(Guid Id, TeamName Name, Option<Description> Description, Option<Id<ManagementRole>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule, TeamState State) : IView<Team, TeamDetails>
+public sealed record TeamDetails(Guid Id, TeamName Name, Option<Description> Description, Option<Id<ManagementRole>> Lead, Option<MailAddress> Mail, Option<ChatChannel> Chat, Option<PhoneNumber> Phone, Option<OnCallNote> OnCall, Option<Url> OnCallSchedule, Option<Id<Team>> PartOf, Option<Id<Team>> ReportsTo, TeamState State) : IView<Team, TeamDetails>
 {
-    public static TeamDetails From(Team team) => new(team.Id.Value, team.Name, team.Description, team.Lead, team.Mail, team.Chat, team.Phone, team.OnCall, team.OnCallSchedule, team.State);
+    public static TeamDetails From(Team team) => new(team.Id.Value, team.Name, team.Description, team.Lead, team.Mail, team.Chat, team.Phone, team.OnCall, team.OnCallSchedule, team.PartOf, team.ReportsTo, team.State);
 }

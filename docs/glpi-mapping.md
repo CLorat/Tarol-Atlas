@@ -65,7 +65,7 @@ Legend: **→** Atlas writes it; **←** Atlas reads it back for display only; *
 
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
-| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, *Atlas id* (Fields) ← key (D-49; a Group shows in dropdowns, like a Location: one of the same name made by hand is a to-do). A disbanded team gets `Ended in Atlas.` in the comment. As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
+| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, `parent` ← the team it is part of (D-52; whom it reports to stays in Atlas), *Atlas id* (Fields) ← key (D-49; a Group shows in dropdowns, like a Location: one of the same name made by hand is a to-do). A disbanded team gets `Ended in Atlas.` in the comment. As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
 | ManagementRole | — | Atlas only: GLPI's profiles are permissions, not management roles; no person holds a role in Atlas yet (D-24) | [verified by reading] |
 
 ### Suppliers

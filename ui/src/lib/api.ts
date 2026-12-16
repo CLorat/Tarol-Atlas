@@ -1054,6 +1054,18 @@ export interface ExcludedSite {
 
 export type ExclusionReason = string;
 
+export interface FormSubTeam {
+  partOf: IdOfTeam;
+  name: TeamName;
+  description: Description | null;
+  lead: IdOfManagementRole | null;
+  mail: MailAddress | null;
+  chat: ChatChannel | null;
+  phone: PhoneNumber | null;
+  onCall: OnCallNote | null;
+  onCallSchedule: Url | null;
+}
+
 export interface FormTeam {
   name: TeamName;
   description: Description | null;
@@ -1197,6 +1209,7 @@ export interface GlpiSyncRunsRow {
 export interface GlpiTeamsRow {
   id: string;
   name: string;
+  partOf: string | null;
   description: string | null;
   state: TeamState;
 }
@@ -1852,6 +1865,10 @@ export interface ReplanManagementReview {
   regimes: IdOfRegime[];
 }
 
+export interface ReportTeamTo {
+  reportsTo: IdOfTeam;
+}
+
 export interface RequestGlpiSync {
   dryRun: boolean;
 }
@@ -2224,6 +2241,8 @@ export interface SpacesRow {
   protection?: ProtectionLevel | null;
 }
 
+export type StopTeamReporting = object;
+
 export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
@@ -2347,6 +2366,8 @@ export interface TeamDetails {
   phone: PhoneNumber | null;
   onCall: OnCallNote | null;
   onCallSchedule: Url | null;
+  partOf: IdOfTeam | null;
+  reportsTo: IdOfTeam | null;
   state: TeamState;
 }
 
@@ -2357,6 +2378,8 @@ export type TeamState = "Active" | "Disbanded";
 export interface TeamsRow {
   id: string;
   name: string;
+  partOf: string | null;
+  reportsTo: string | null;
   lead: string | null;
   mail: string | null;
   chat: string | null;
@@ -3783,6 +3806,12 @@ export type ExcludeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of ExcludeSite. */
 export type ExcludeSiteInput = { readonly scope: ScopeId } & ExcludeSite;
 
+/** The codes FormSubTeam answers with, as the backend declares them (x-tarol-errors). */
+export type FormSubTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.AlreadyExists" | "Team.NameTaken" | "Team.NotFound" | "Team.ParentTeamDisbanded";
+
+/** The input of FormSubTeam. */
+export type FormSubTeamInput = FormSubTeam;
+
 /** The codes FormTeam answers with, as the backend declares them (x-tarol-errors). */
 export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken";
 
@@ -4958,6 +4987,12 @@ export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplica
 /** The input of ReplanManagementReview. */
 export type ReplanManagementReviewInput = { readonly managementReview: ManagementReviewId } & ReplanManagementReview;
 
+/** The codes ReportTeamTo answers with, as the backend declares them (x-tarol-errors). */
+export type ReportTeamToCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.ReportsToDisbanded" | "Team.TeamDisbanded";
+
+/** The input of ReportTeamTo. */
+export type ReportTeamToInput = { readonly team: TeamId } & ReportTeamTo;
+
 /** The codes RequestGlpiSync answers with, as the backend declares them (x-tarol-errors). */
 export type RequestGlpiSyncCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -5765,6 +5800,12 @@ export type SpacesFacets = {
 })[];
 };
 
+/** The codes StopTeamReporting answers with, as the backend declares them (x-tarol-errors). */
+export type StopTeamReportingCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NameTaken" | "Team.NotFound" | "Team.TeamDisbanded";
+
+/** The input of StopTeamReporting. */
+export type StopTeamReportingInput = { readonly team: TeamId } & StopTeamReporting;
+
 /** The codes SystemContracts answers with, as the backend declares them (x-tarol-errors). */
 export type SystemContractsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -6111,6 +6152,10 @@ export type TeamsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Teams. */
 export type TeamsQuery = {
+  /** Equal to the row's part_of; absent: any */
+  readonly partOf?: string | undefined;
+  /** Equal to the row's reports_to; absent: any */
+  readonly reportsTo?: string | undefined;
   /** Equal to the row's lead; absent: any */
   readonly lead?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -6124,11 +6169,25 @@ export type TeamsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("lead" | "state")[] | undefined;
+  readonly facets?: readonly ("partOf" | "reportsTo" | "lead" | "state")[] | undefined;
 };
 
 /** The facet counts of Teams (`facets: [...]`): per facet the values held, the most frequent first. */
 export type TeamsFacets = {
+  /** The values of partOf held by the rows of the filters, the most frequent first (an array column: per element) */
+  partOf?: ({
+  /** A value of partOf (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of reportsTo held by the rows of the filters, the most frequent first (an array column: per element) */
+  reportsTo?: ({
+  /** A value of reportsTo (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of lead held by the rows of the filters, the most frequent first (an array column: per element) */
   lead?: ({
   /** A value of lead (null: the rows without one) */
@@ -8642,6 +8701,48 @@ export const shapes = {
         },
       },
     },
+    formSubTeam: {
+      kind: "creation",
+      params: {},
+      fields: {
+        partOf: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        lead: {
+          type: "id",
+          id: "ManagementRole",
+          nullable: true,
+        },
+        mail: {
+          type: "text",
+          nullable: true,
+        },
+        chat: {
+          type: "text",
+          nullable: true,
+        },
+        phone: {
+          type: "text",
+          nullable: true,
+        },
+        onCall: {
+          type: "text",
+          nullable: true,
+        },
+        onCallSchedule: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     formTeam: {
       kind: "creation",
       params: {},
@@ -9410,6 +9511,21 @@ export const shapes = {
         },
       },
     },
+    reportTeamTo: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {
+        reportsTo: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     requestGlpiSync: {
       kind: "creation",
       params: {},
@@ -9904,6 +10020,16 @@ export const shapes = {
           type: "boolean",
         },
       },
+    },
+    stopTeamReporting: {
+      kind: "change",
+      params: {
+        team: {
+          type: "id",
+          id: "Team",
+        },
+      },
+      fields: {},
     },
     withdrawClause: {
       kind: "change",
@@ -11676,6 +11802,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        partOf: {
+          type: "uuid",
+          nullable: true,
         },
         description: {
           type: "text",
@@ -14910,6 +15040,16 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        partOf: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        reportsTo: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "TeamState",
@@ -14925,6 +15065,14 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        partOf: {
+          type: "uuid",
+          nullable: true,
+        },
+        reportsTo: {
+          type: "uuid",
+          nullable: true,
         },
         lead: {
           type: "uuid",
@@ -14964,6 +15112,14 @@ export const shapes = {
         },
       },
       filters: {
+        partOf: {
+          type: "uuid",
+          optional: true,
+        },
+        reportsTo: {
+          type: "uuid",
+          optional: true,
+        },
         lead: {
           type: "uuid",
           optional: true,
@@ -14975,7 +15131,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["lead", "state"],
+      facets: ["partOf", "reportsTo", "lead", "state"],
     },
     technicalSystemDetails: {
       kind: "view",
@@ -15645,6 +15801,8 @@ export const requests = {
   excludeArea: ({ scope, ...body }: ExcludeAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-area`, body }),
   /** POST /api/scopes/{scope}/exclude-site */
   excludeSite: ({ scope, ...body }: ExcludeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-site`, body }),
+  /** POST /api/teams/inside */
+  formSubTeam: (body: FormSubTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams/inside`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** GET /api/glpi-applications */
@@ -15793,6 +15951,8 @@ export const requests = {
   renewContract: ({ contract, ...body }: RenewContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/renew-contract`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
   replanManagementReview: ({ managementReview, ...body }: ReplanManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/replan-management-review`, body }),
+  /** POST /api/teams/{team}/report-team-to */
+  reportTeamTo: ({ team, ...body }: ReportTeamToInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/report-team-to`, body }),
   /** POST /api/glpi-sync-runs */
   requestGlpiSync: (body: RequestGlpiSyncInput): ChangeRequest<Created<GlpiSyncRunId>> => ({ method: 'POST', path: `/api/glpi-sync-runs`, body }),
   /** GET /api/requirement-contracts */
@@ -15895,6 +16055,8 @@ export const requests = {
   spaceTypes: (query: SpaceTypesQuery = {}): ReadRequest => ({ path: `/api/space-types`, query }),
   /** GET /api/spaces */
   spaces: (query: SpacesQuery = {}): ReadRequest => ({ path: `/api/spaces`, query }),
+  /** POST /api/teams/{team}/stop-team-reporting */
+  stopTeamReporting: ({ team, ...body }: StopTeamReportingInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/stop-team-reporting`, body }),
   /** GET /api/system-contracts */
   systemContracts: (query: SystemContractsQuery = {}): ReadRequest => ({ path: `/api/system-contracts`, query }),
   /** GET /api/system-hosts */
@@ -16402,6 +16564,16 @@ export const rules = {
     "site": [{"rule":"Required","code":"Required"}],
     "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":500}],
   },
+  formSubTeam: {
+    "partOf": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "mail": [{"rule":"Length","code":"Length","min":3,"max":254}, {"rule":"Email","code":"Email"}],
+    "chat": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
+    "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
   formTeam: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -16558,6 +16730,9 @@ export const rules = {
     "chair": [{"rule":"Required","code":"Required"}],
     "plannedOn": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
+  },
+  reportTeamTo: {
+    "reportsTo": [{"rule":"Required","code":"Required"}],
   },
   requestGlpiSync: {
     "dryRun": [{"rule":"Required","code":"Required"}],
@@ -16787,6 +16962,7 @@ export const errors = {
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  formSubTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.AlreadyExists", "Team.NameTaken", "Team.NotFound", "Team.ParentTeamDisbanded"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   glpiApplications: ["Auth.Forbidden", "Projection.Building"],
   glpiDataStores: ["Auth.Forbidden", "Projection.Building"],
@@ -16861,6 +17037,7 @@ export const errors = {
   renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
   renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  reportTeamTo: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.ReportsToDisbanded", "Team.TeamDisbanded"],
   requestGlpiSync: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   requirementContracts: ["Auth.Forbidden", "Projection.Building"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
@@ -16912,6 +17089,7 @@ export const errors = {
   spaceTypeProtection: ["Auth.Forbidden", "Projection.Building"],
   spaceTypes: ["Auth.Forbidden", "Projection.Building"],
   spaces: ["Auth.Forbidden", "Projection.Building"],
+  stopTeamReporting: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   systemContracts: ["Auth.Forbidden", "Projection.Building"],
   systemHosts: ["Auth.Forbidden", "Projection.Building"],
   systemNeedDetails: ["Auth.Forbidden", "SystemNeed.NotFound"],
@@ -17229,6 +17407,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/exclude-site */
       excludeSite: (input: ExcludeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ExcludeSiteCode>> =>
         client.change(requests.excludeSite(input), options) as Promise<Result<undefined, ExcludeSiteCode>>,
+      /** POST /api/teams/inside */
+      formSubTeam: (input: FormSubTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormSubTeamCode>> =>
+        client.change<Created<TeamId>>(requests.formSubTeam(input), options) as Promise<Result<Created<TeamId>, FormSubTeamCode>>,
       /** POST /api/teams */
       formTeam: (input: FormTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormTeamCode>> =>
         client.change<Created<TeamId>>(requests.formTeam(input), options) as Promise<Result<Created<TeamId>, FormTeamCode>>,
@@ -17346,6 +17527,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/replan-management-review */
       replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
         client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
+      /** POST /api/teams/{team}/report-team-to */
+      reportTeamTo: (input: ReportTeamToInput, options?: ChangeOptions): Promise<Result<undefined, ReportTeamToCode>> =>
+        client.change(requests.reportTeamTo(input), options) as Promise<Result<undefined, ReportTeamToCode>>,
       /** POST /api/glpi-sync-runs */
       requestGlpiSync: (input: RequestGlpiSyncInput, options?: ChangeOptions): Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>> =>
         client.change<Created<GlpiSyncRunId>>(requests.requestGlpiSync(input), options) as Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>>,
@@ -17448,6 +17632,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/set-technical-system-iso-relevance */
       setTechnicalSystemIsoRelevance: (input: SetTechnicalSystemIsoRelevanceInput, options?: ChangeOptions): Promise<Result<undefined, SetTechnicalSystemIsoRelevanceCode>> =>
         client.change(requests.setTechnicalSystemIsoRelevance(input), options) as Promise<Result<undefined, SetTechnicalSystemIsoRelevanceCode>>,
+      /** POST /api/teams/{team}/stop-team-reporting */
+      stopTeamReporting: (input: StopTeamReportingInput, options?: ChangeOptions): Promise<Result<undefined, StopTeamReportingCode>> =>
+        client.change(requests.stopTeamReporting(input), options) as Promise<Result<undefined, StopTeamReportingCode>>,
       /** POST /api/clauses/{clause}/withdraw-clause */
       withdrawClause: (input: WithdrawClauseInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawClauseCode>> =>
         client.change(requests.withdrawClause(input), options) as Promise<Result<undefined, WithdrawClauseCode>>,

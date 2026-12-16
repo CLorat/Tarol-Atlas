@@ -57,9 +57,10 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | done (#131) |
 | G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | done (#132) |
 | G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | done (#134) |
-| G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | in review |
-| G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | in review |
-| G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | in review |
+| G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | done (#135) |
+| G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | done (#136) |
+| G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | done (#137) |
+| T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -573,6 +574,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step T1, teams inside teams and the organigram (D-52) [verified, except on the VM]
+
+* `model/team.tarol`: `partOf` and `reportsTo`; `FormSubTeam` (its own event `FormedInside`), `ReportTeamTo`,
+  `StopTeamReporting`; the team page's *Teams inside* and *Reporting to it*; the Teams list's *Part of* and *Reports to*
+  (version 3); 6 model tests. Not expressible yet, filed: a loop check (Tarol-Language 65), refusing to disband a team with
+  active teams inside (40 again), a tree view (Tarol-Svelte 66), seed ids stable across a reset (Tarol-Net 67).
+* GLPI: a sub-team's Group under its parent's, parents first (`GlpiTeams` version 2); 2 new GLPI tests.
+* The seed: IT with Development and System Operations, System Operations with the Service Desk and Infrastructure, IT
+  reporting to Management; `pnpm e2e` 71 pass (the teams' count 13, the team page's two new sections) **[verified]**.
+* Broken on purpose, one at a time, each fails and passes restored **[verified]**: no active-parent guard, no skip of the
+  same reporting, no active-manager guard, no Group parent, the parent written under the wrong older-API name, teams not
+  ordered parents first, the loop fallback sharing its list (it threw).
+* On the VM **[unverified]**: no reset; the owner forms the four teams inside IT and sets "IT reports to Management", then a
+  dry run shows them as "Not in GLPI yet", and a run builds IT > System Operations > Infrastructure in GLPI.
 
 ### Step G3b2c, applications and data stores (D-51) [verified, except on the VM]
 
