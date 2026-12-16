@@ -49,6 +49,10 @@ const paths = {
     'data-category': 'M6 3h9l4 4v14H6zM15 3v4h4M9 13l3-3h4v4l-3 3z',
     host: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.01M7 17h.01M11 7h6M11 17h6',
     'operating-system': 'M3 4h18v13H3zM8 21h8M12 17v4M7 9l3 2.5L7 14M12 14h4',
+    // D-43: a delivery truck (a vendor), a page with a signature line (a contract), a truck among shapes (a vendor kind)
+    vendor: 'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 18a2 2 0 1 0 0-.01M17 18a2 2 0 1 0 0-.01',
+    contract: 'M6 3h9l4 4v14H6zM15 3v4h4M9 10h7M9 13h7M9 18c1-1.5 2-1.5 3 0s2 1.5 3 0',
+    'vendor-kind': 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 14h5v4h-5zM18 15.5h2.5v2.5H18',
 } as const;
 
 export type IconName = keyof typeof paths;

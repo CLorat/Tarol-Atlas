@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 3)]
+[Projection("applications", Version = 4)]
 public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid Owner, ApplicationState State)
 {
     public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], default, ApplicationState.InUse);

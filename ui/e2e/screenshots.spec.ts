@@ -50,6 +50,20 @@ test('a mobile space: the trailer fleet with the systems in it (D-42)', async ({
     await page.screenshot({ path: join(out, 'mobile-space.png'), fullPage: true });
 });
 
+// D-43: a vendor with its contracts and what it supplies, and a contract with what it covers
+test('vendor', async ({ page }) => {
+    await page.goto('/#/vendors');
+    await page.getByRole('link', { name: 'Schmitz Cargobull', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Contracts' })).toContainText('Reefer trailer full-service lease');
+    await page.screenshot({ path: join(out, 'vendor.png'), fullPage: true });
+});
+
+test('contracts', async ({ page }) => {
+    await page.goto('/#/contracts');
+    await expect(page.getByRole('link', { name: 'Fleet telematics service', exact: true })).toBeVisible();
+    await page.screenshot({ path: join(out, 'contracts.png') });
+});
+
 test('due', async ({ page }) => {
     await page.goto('/#/due');
     await expect(page.getByRole('list', { name: 'Due' })).toBeVisible();

@@ -7,7 +7,7 @@ namespace Atlas;
 /// host is a to-do on the overview.
 /// </summary>
 [Endpoint("POST /api/hosts")]
-public sealed partial record AddHost([Read] Option<Id<Host>> RunsOn, [Read] Option<Id<OperatingSystem>> OperatingSystem, [Read] Id<Team> Owner, HostName Name, HostKind Kind, Option<Id<Space>> Space, Option<CloudProvider> Provider, Option<CloudRegion> Region, Option<Description> Description) : ICreation<Host>, IValidatable
+public sealed partial record AddHost([Read] Option<Id<Host>> RunsOn, [Read] Option<Id<OperatingSystem>> OperatingSystem, [Read] Id<Team> Owner, [Read] Option<Id<Vendor>> Provider, HostName Name, HostKind Kind, Option<Id<Space>> Space, Option<CloudRegion> Region, Option<Description> Description) : ICreation<Host>, IValidatable
 {
     public Result<Host> Execute(ChangeContext context) => Host.AddHost(Name, Kind, OperatingSystem, RunsOn, Space, Provider, Region, Owner, Description, context.Read<Team>(), context.Now);
 }

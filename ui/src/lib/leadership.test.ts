@@ -86,6 +86,8 @@ describe('to-dos', () => {
 
     it('asks the server only for what is due on the Due list', () => {
         expect([...dueCodes].sort()).toEqual([
+            'contract-notice-due',
+            'contract-ran-out',
             'host-out-of-support',
             'host-support-ending',
             'management-review-due',

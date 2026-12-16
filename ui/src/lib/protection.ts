@@ -1,7 +1,9 @@
 import type {
     ApplicationsRow,
     BusinessProcessesRow,
+    ContractState,
     DataStoresRow,
+    DevicesRow,
     HostProtectionRow,
     HostsRow,
     NeedsRow,
@@ -12,6 +14,8 @@ import type {
     SpacesRow,
     SystemNeedsRow,
     TechnicalSystemsRow,
+    VendorProtectionRow,
+    VendorsRow,
 } from './api';
 
 // D-23: a process sets what it requires on each need. A need of a space, or of a kind of space, sets the protection level;
@@ -29,6 +33,11 @@ import type {
 // systems of the applications and data stores on a host and the hosts on it earn (a rollup over a rollup). Only a part
 // nothing needs that runs on a host is added here: it is covered by its whole (D-26), which is no highest value (upstream
 // suggestion 55, Tarol-Language N-43). The needs lists only name the processes here.
+//
+// D-43: a vendor's criticality is never set: it is the highest of what its contracts in force cover earns. The list
+// VendorProtection keeps it for the technical systems, hosts and spaces they cover (rollups over the rollups of SystemHosts,
+// HostProtection and SpaceTypeProtection). Added here: an application, data store or device a contract covers earns its
+// system's (a part nothing needs its whole's), and a host what a part nothing needs adds to it (upstream suggestion 45).
 
 const levels: readonly ProtectionLevel[] = ['Public', 'Internal', 'Restricted', 'HighSecurity'];
 const scale: readonly ProtectionNeed[] = ['Normal', 'High', 'VeryHigh'];
@@ -81,10 +90,42 @@ export interface HostProtection {
     readonly through: readonly string[];
 }
 
+/**
+ * D-43: what one contract covers, from one of its coverage lists (SystemContracts, ApplicationContracts, …): each row names
+ * its vendor and one kind of item.
+ */
+export interface Coverage {
+    readonly vendor: string;
+    readonly state: ContractState;
+    readonly systems?: readonly string[];
+    readonly applications?: readonly string[];
+    readonly dataStores?: readonly string[];
+    readonly devices?: readonly string[];
+    readonly hosts?: readonly string[];
+    readonly spaces?: readonly string[];
+}
+
+/** D-43: what a vendor earns from what its contracts in force cover; never set by hand. */
+export interface VendorCriticality {
+    readonly id: string;
+    readonly name: string;
+    /** The vendor's kind. */
+    readonly kind: string;
+    /** The highest of each over the technical systems, components and hosts covered. */
+    readonly confidentiality?: ProtectionNeed | undefined;
+    readonly integrity?: ProtectionNeed | undefined;
+    readonly availability?: ProtectionNeed | undefined;
+    /** The highest protection level over the spaces covered. */
+    readonly protection?: ProtectionLevel | undefined;
+    /** What its contracts in force cover that earns something, by name. */
+    readonly through: readonly string[];
+}
+
 export interface ProtectionNeeds {
     readonly spaces: readonly SpaceProtection[];
     readonly systems: readonly SystemProtection[];
     readonly hosts: readonly HostProtection[];
+    readonly vendors: readonly VendorCriticality[];
     /**
      * Active spaces, and technical systems in use relevant to ISO 27001, that nothing needs: no protection need is decided for
      * them (D-42).
@@ -112,6 +153,11 @@ export interface ProtectionInput {
     readonly dataStores: readonly DataStoresRow[];
     /** D-41: what each host earns from the systems on it and the hosts on it, as the server keeps it. */
     readonly hostProtection: readonly HostProtectionRow[];
+    /** D-43: the vendors, what their contracts cover, what the server keeps of it, and the devices (on a system). */
+    readonly vendors: readonly VendorsRow[];
+    readonly coverage: readonly Coverage[];
+    readonly vendorProtection: readonly VendorProtectionRow[];
+    readonly devices: readonly DevicesRow[];
 }
 
 const higher = <T>(order: readonly T[], a: T | undefined, b: T | undefined): T | undefined =>
@@ -289,10 +335,91 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         }))
         .sort(byHostNeedsThenName);
 
+    // D-43: a vendor earns from what its contracts in force cover: the server's for systems, hosts and spaces, and here what
+    // a component's system earns and what a part nothing needs adds to a host (upstream suggestion 45)
+    const componentsInUse = new Map(
+        [
+            ...input.applications.filter((a) => a.state === 'InUse'),
+            ...input.dataStores.filter((d) => d.state === 'InUse'),
+            ...input.devices.filter((d) => d.state === 'InUse'),
+        ]
+            .filter((c) => inUseIds.has(c.system))
+            .map((c) => [c.id, c]),
+    );
+    const systemEarned = new Map(systems.map((a) => [a.id, a]));
+    const hostEarned = new Map(hosts.map((h) => [h.id, h]));
+    const spaceEarned = new Map(spaces.map((s) => [s.id, s]));
+    const vendorServer = new Map(input.vendorProtection.map((v) => [v.id, v]));
+    const serverCia = (v: VendorProtectionRow | undefined): Cia => {
+        if (v === undefined) return {};
+        const of = (c?: ProtectionNeed | null, i?: ProtectionNeed | null, a?: ProtectionNeed | null): Cia => ({
+            confidentiality: c ?? undefined,
+            integrity: i ?? undefined,
+            availability: a ?? undefined,
+        });
+        return [
+            of(v.systemConfidentiality, v.systemIntegrity, v.systemAvailability),
+            of(v.hostApplicationConfidentiality, v.hostApplicationIntegrity, v.hostApplicationAvailability),
+            of(v.hostStoreConfidentiality, v.hostStoreIntegrity, v.hostStoreAvailability),
+        ].reduce(max, {});
+    };
+    const vendors = input.vendors
+        .filter((v) => v.state === 'Active')
+        .map((v): VendorCriticality => {
+            const server = vendorServer.get(v.id);
+            let cia = serverCia(server);
+            const protection = higher(
+                levels,
+                server?.spaceProtection ?? undefined,
+                server?.spaceTypeProtection ?? undefined,
+            );
+            const through = new Set<string>();
+            for (const c of input.coverage.filter((x) => x.state === 'Active' && x.vendor === v.id)) {
+                for (const id of c.systems ?? []) {
+                    const s = systemEarned.get(id);
+                    if (s !== undefined && earnsAny(s)) through.add(s.name);
+                }
+                for (const id of [...(c.applications ?? []), ...(c.dataStores ?? []), ...(c.devices ?? [])]) {
+                    const component = componentsInUse.get(id);
+                    if (component === undefined) continue;
+                    const earned = covering(component.system);
+                    if (!earnsAny(earned)) continue;
+                    cia = max(cia, earned);
+                    through.add(component.name);
+                }
+                for (const id of c.hosts ?? []) {
+                    const h = hostEarned.get(id);
+                    if (h === undefined || !earnsAny(h)) continue;
+                    cia = max(cia, h);
+                    through.add(h.name);
+                }
+                for (const id of c.spaces ?? []) {
+                    const s = spaceEarned.get(id);
+                    if (s?.protection !== undefined) through.add(s.name);
+                }
+            }
+            return {
+                id: v.id,
+                name: v.name,
+                kind: v.kindName ?? '',
+                ...cia,
+                protection,
+                through: [...through].sort((x, y) => x.localeCompare(y)),
+            };
+        })
+        .sort(
+            (a, b) =>
+                weight(b) - weight(a) ||
+                levels.indexOf(b.protection ?? 'Public') - levels.indexOf(a.protection ?? 'Public') ||
+                (b.protection === undefined ? 0 : 1) - (a.protection === undefined ? 0 : 1) ||
+                a.name.localeCompare(b.name),
+        );
+
     return {
         spaces,
         systems,
         hosts,
+        vendors,
         unneeded: [
             ...spaces
                 .filter((s) => s.protection === undefined)

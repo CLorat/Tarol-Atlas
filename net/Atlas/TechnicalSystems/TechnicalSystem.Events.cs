@@ -3,13 +3,14 @@ namespace Atlas;
 
 public partial class TechnicalSystem
 {
-    [EventType("technical_system.added", 3)]
-    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Vendor> Vendor, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Units> Units, bool IsoRelevant) : Event;
+    [EventType("technical_system.added", 4)]
+    public sealed record Added(SystemName Name, Id<SystemType> Type, Option<Id<Vendor>> Vendor, Option<Manufacturer> VendorText, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Units> Units, bool IsoRelevant) : Event;
     private void On(Added e)
     {
         Name = e.Name;
         Type = e.Type;
         Vendor = e.Vendor;
+        VendorText = e.VendorText;
         Owner = e.Owner;
         Description = e.Description;
         Parent = e.Parent;
@@ -30,11 +31,13 @@ public partial class TechnicalSystem
     public sealed record Renamed(SystemName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Id<SystemType> Type, Option<Vendor> Vendor, Option<Description> Description) : Event;
+    [EventType("technical_system.changed", 2)]
+    public sealed record Changed(Id<SystemType> Type, Option<Id<Vendor>> Vendor, Option<Manufacturer> VendorText, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Type = e.Type;
         Vendor = e.Vendor;
+        VendorText = e.VendorText;
         Description = e.Description;
     }
 

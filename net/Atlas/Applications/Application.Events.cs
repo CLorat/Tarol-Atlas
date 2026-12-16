@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Application
 {
-    public sealed record Added(Id<TechnicalSystem> System, ComponentName Name, Option<Vendor> Vendor, Option<ApplicationVersion> Release, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("application.added", 2)]
+    public sealed record Added(Id<TechnicalSystem> System, ComponentName Name, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, Id<Team> Owner, Option<Description> Description) : Event;
     private void On(Added e)
     {
         System = e.System;
@@ -18,7 +19,8 @@ public partial class Application
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Option<Vendor> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : Event;
+    [EventType("application.changed", 2)]
+    public sealed record Changed(Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Vendor = e.Vendor;

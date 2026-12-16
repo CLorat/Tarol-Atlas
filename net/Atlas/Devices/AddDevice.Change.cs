@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/devices")]
-public sealed partial record AddDevice([Read] Id<TechnicalSystem> System, [Read] Id<Team> Owner, ComponentName Name, DeviceKind Kind, Option<Vendor> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : ICreation<Device>, IValidatable
+public sealed partial record AddDevice([Read] Id<TechnicalSystem> System, [Read] Id<Team> Owner, ComponentName Name, DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : ICreation<Device>, IValidatable
 {
     public Result<Device> Execute(ChangeContext context) => Device.AddDevice(System, Name, Kind, Vendor, Model, Space, Owner, Description, context.Read<TechnicalSystem>(), context.Read<Team>(), context.Now);
 }

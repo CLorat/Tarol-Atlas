@@ -7,7 +7,7 @@ namespace Atlas;
 /// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
 /// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
 /// </summary>
-[Projection("host-protection", Version = 1)]
+[Projection("host-protection", Version = 2)]
 public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid? RunsOn, HostState State)
 {
     public static HostProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", null, HostState.InUse);
@@ -15,6 +15,24 @@ public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid
     public HostProtectionRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostProtectionRow When(Host.Moved e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable() };
     public HostProtectionRow When(Host.Retired e) => this with { State = HostState.Retired };
+
+    /// <summary>Whether the row counts in VendorProtection.hostApplicationConfidentiality (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostApplicationConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.hostApplicationIntegrity (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostApplicationIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.hostApplicationAvailability (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostApplicationAvailabilityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.hostStoreConfidentiality (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostStoreConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.hostStoreIntegrity (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostStoreIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.hostStoreAvailability (a rollup over HostProtection): state == InUse.</summary>
+    public bool VendorProtectionHostStoreAvailabilityWhere => State == HostState.InUse;
 
     /// <summary>Whether the row is entered below another in HostProtection.applicationConfidentiality (a max or min within the hierarchy): state == InUse.</summary>
     public bool HostProtectionApplicationConfidentialityWithin => State == HostState.InUse;
@@ -46,6 +64,8 @@ public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid
     public ProtectionNeed? StoreIntegrity { get; init; }
     [Max<SystemHostsRow>(nameof(SystemHostsRow.StoreHosts), nameof(SystemHostsRow.Availability), Where = nameof(SystemHostsRow.HostProtectionStoreAvailabilityWhere), Within = nameof(RunsOn), WithinWhere = nameof(HostProtectionStoreAvailabilityWithin))]
     public ProtectionNeed? StoreAvailability { get; init; }
+    [Collect<HostContractsRow>(nameof(HostContractsRow.Hosts), nameof(HostContractsRow.Vendor), Where = nameof(HostContractsRow.HostProtectionVendorsWhere))]
+    public Guid[] Vendors { get; init; } = [];
 }
 
 public enum HostProtectionSort { Name }

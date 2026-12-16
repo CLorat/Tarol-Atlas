@@ -116,13 +116,13 @@ public static class AtlasSeed
         new SeedCommand<RetireOperatingSystem>("RetireOperatingSystem", "OperatingSystem", Json.GetTypeInfo<RetireOperatingSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["operatingSystem"], Required = ["operatingSystem"], References = [new("operatingSystem", "OperatingSystem")] },
         new SeedCommand<AddHost>("AddHost", "Host", Json.GetTypeInfo<AddHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "kind", "operatingSystem", "runsOn", "space", "provider", "region", "owner", "description"], Required = ["name", "kind", "owner"], References = [new("operatingSystem", "OperatingSystem"), new("runsOn", "Host"), new("space", "Space"), new("owner", "Team")], Title = "name" },
+            { Members = ["name", "kind", "operatingSystem", "runsOn", "space", "provider", "region", "owner", "description"], Required = ["name", "kind", "owner"], References = [new("operatingSystem", "OperatingSystem"), new("runsOn", "Host"), new("space", "Space"), new("provider", "Vendor"), new("owner", "Team")], Title = "name" },
         new SeedCommand<RenameHost>("RenameHost", "Host", Json.GetTypeInfo<RenameHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host", "name"], Required = ["host", "name"], References = [new("host", "Host")] },
         new SeedCommand<ChangeHost>("ChangeHost", "Host", Json.GetTypeInfo<ChangeHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host", "operatingSystem", "description"], Required = ["host"], References = [new("host", "Host"), new("operatingSystem", "OperatingSystem")] },
         new SeedCommand<MoveHost>("MoveHost", "Host", Json.GetTypeInfo<MoveHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["host", "runsOn", "space", "provider", "region"], Required = ["host"], References = [new("host", "Host"), new("runsOn", "Host"), new("space", "Space")] },
+            { Members = ["host", "runsOn", "space", "provider", "region"], Required = ["host"], References = [new("host", "Host"), new("runsOn", "Host"), new("space", "Space"), new("provider", "Vendor")] },
         new SeedCommand<ChangeHostOwner>("ChangeHostOwner", "Host", Json.GetTypeInfo<ChangeHostOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host", "owner"], Required = ["host", "owner"], References = [new("host", "Host"), new("owner", "Team")] },
         new SeedCommand<RetireHost>("RetireHost", "Host", Json.GetTypeInfo<RetireHost>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -302,13 +302,13 @@ public static class AtlasSeed
         new SeedCommand<RetireSystemType>("RetireSystemType", "SystemType", Json.GetTypeInfo<RetireSystemType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemType"], Required = ["systemType"], References = [new("systemType", "SystemType")] },
         new SeedCommand<AddTechnicalSystem>("AddTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<AddTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "type", "vendor", "owner", "description", "units"], Required = ["name", "type", "owner"], References = [new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+            { Members = ["name", "type", "vendor", "owner", "description", "units"], Required = ["name", "type", "owner"], References = [new("type", "SystemType"), new("vendor", "Vendor"), new("owner", "Team")], Title = "name" },
         new SeedCommand<AddSubsystem>("AddSubsystem", "TechnicalSystem", Json.GetTypeInfo<AddSubsystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["parent", "name", "type", "vendor", "owner", "description", "units"], Required = ["parent", "name", "type", "owner"], References = [new("parent", "TechnicalSystem"), new("type", "SystemType"), new("owner", "Team")], Title = "name" },
+            { Members = ["parent", "name", "type", "vendor", "owner", "description", "units"], Required = ["parent", "name", "type", "owner"], References = [new("parent", "TechnicalSystem"), new("type", "SystemType"), new("vendor", "Vendor"), new("owner", "Team")], Title = "name" },
         new SeedCommand<RenameTechnicalSystem>("RenameTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<RenameTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem", "name"], Required = ["technicalSystem", "name"], References = [new("technicalSystem", "TechnicalSystem")] },
         new SeedCommand<ChangeTechnicalSystem>("ChangeTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["technicalSystem", "type", "vendor", "description"], Required = ["technicalSystem", "type"], References = [new("technicalSystem", "TechnicalSystem"), new("type", "SystemType")] },
+            { Members = ["technicalSystem", "type", "vendor", "description"], Required = ["technicalSystem", "type"], References = [new("technicalSystem", "TechnicalSystem"), new("type", "SystemType"), new("vendor", "Vendor")] },
         new SeedCommand<ChangeTechnicalSystemOwner>("ChangeTechnicalSystemOwner", "TechnicalSystem", Json.GetTypeInfo<ChangeTechnicalSystemOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["technicalSystem", "owner"], Required = ["technicalSystem", "owner"], References = [new("technicalSystem", "TechnicalSystem"), new("owner", "Team")] },
         new SeedCommand<LocateTechnicalSystem>("LocateTechnicalSystem", "TechnicalSystem", Json.GetTypeInfo<LocateTechnicalSystem>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -325,6 +325,36 @@ public static class AtlasSeed
             { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance"], References = [new("systemNeed", "SystemNeed")] },
         new SeedCommand<DropSystemNeed>("DropSystemNeed", "SystemNeed", Json.GetTypeInfo<DropSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemNeed"], Required = ["systemNeed"], References = [new("systemNeed", "SystemNeed")] },
+        new SeedCommand<DefineVendorKind>("DefineVendorKind", "VendorKind", Json.GetTypeInfo<DefineVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameVendorKind>("RenameVendorKind", "VendorKind", Json.GetTypeInfo<RenameVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendorKind", "name"], Required = ["vendorKind", "name"], References = [new("vendorKind", "VendorKind")] },
+        new SeedCommand<DescribeVendorKind>("DescribeVendorKind", "VendorKind", Json.GetTypeInfo<DescribeVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendorKind", "description"], Required = ["vendorKind"], References = [new("vendorKind", "VendorKind")] },
+        new SeedCommand<RetireVendorKind>("RetireVendorKind", "VendorKind", Json.GetTypeInfo<RetireVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendorKind"], Required = ["vendorKind"], References = [new("vendorKind", "VendorKind")] },
+        new SeedCommand<AddVendor>("AddVendor", "Vendor", Json.GetTypeInfo<AddVendor>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "owner", "areas", "personalData", "description"], Required = ["name", "kind", "owner", "personalData"], Lists = ["areas"], References = [new("kind", "VendorKind"), new("owner", "Team"), new("areas", "BusinessArea")], Title = "name" },
+        new SeedCommand<RenameVendor>("RenameVendor", "Vendor", Json.GetTypeInfo<RenameVendor>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendor", "name"], Required = ["vendor", "name"], References = [new("vendor", "Vendor")] },
+        new SeedCommand<ChangeVendor>("ChangeVendor", "Vendor", Json.GetTypeInfo<ChangeVendor>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendor", "kind", "areas", "personalData", "description"], Required = ["vendor", "kind", "personalData"], Lists = ["areas"], References = [new("vendor", "Vendor"), new("kind", "VendorKind"), new("areas", "BusinessArea")] },
+        new SeedCommand<ChangeVendorOwner>("ChangeVendorOwner", "Vendor", Json.GetTypeInfo<ChangeVendorOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendor", "owner"], Required = ["vendor", "owner"], References = [new("vendor", "Vendor"), new("owner", "Team")] },
+        new SeedCommand<EndVendor>("EndVendor", "Vendor", Json.GetTypeInfo<EndVendor>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendor"], Required = ["vendor"], References = [new("vendor", "Vendor")] },
+        new SeedCommand<ConcludeContract>("ConcludeContract", "Contract", Json.GetTypeInfo<ConcludeContract>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vendor", "subject", "starts", "ends", "noticeDays", "autoRenews", "dpa", "systems", "applications", "dataStores", "devices", "hosts", "spaces", "requirements", "owner", "description"], Required = ["vendor", "subject", "starts", "autoRenews", "dpa", "owner"], Lists = ["systems", "applications", "dataStores", "devices", "hosts", "spaces", "requirements"], References = [new("vendor", "Vendor"), new("systems", "TechnicalSystem"), new("applications", "Application"), new("dataStores", "DataStore"), new("devices", "Device"), new("hosts", "Host"), new("spaces", "Space"), new("requirements", "Requirement"), new("owner", "Team")], Title = "subject" },
+        new SeedCommand<ChangeContract>("ChangeContract", "Contract", Json.GetTypeInfo<ChangeContract>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["contract", "subject", "ends", "noticeDays", "autoRenews", "dpa", "requirements", "description"], Required = ["contract", "subject", "autoRenews", "dpa"], Lists = ["requirements"], References = [new("contract", "Contract"), new("requirements", "Requirement")] },
+        new SeedCommand<SetContractCoverage>("SetContractCoverage", "Contract", Json.GetTypeInfo<SetContractCoverage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["contract", "systems", "applications", "dataStores", "devices", "hosts", "spaces"], Required = ["contract"], Lists = ["systems", "applications", "dataStores", "devices", "hosts", "spaces"], References = [new("contract", "Contract"), new("systems", "TechnicalSystem"), new("applications", "Application"), new("dataStores", "DataStore"), new("devices", "Device"), new("hosts", "Host"), new("spaces", "Space")] },
+        new SeedCommand<RenewContract>("RenewContract", "Contract", Json.GetTypeInfo<RenewContract>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["contract", "ends"], Required = ["contract"], References = [new("contract", "Contract")] },
+        new SeedCommand<ChangeContractOwner>("ChangeContractOwner", "Contract", Json.GetTypeInfo<ChangeContractOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["contract", "owner"], Required = ["contract", "owner"], References = [new("contract", "Contract"), new("owner", "Team")] },
+        new SeedCommand<EndContract>("EndContract", "Contract", Json.GetTypeInfo<EndContract>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["contract"], Required = ["contract"], References = [new("contract", "Contract")] },
     ]);
 
     /// <summary>

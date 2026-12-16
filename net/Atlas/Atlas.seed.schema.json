@@ -2369,7 +2369,7 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "maxLength": 100
+                    "description": "The name of a Vendor an earlier step created."
                   },
                   "region": {
                     "type": [
@@ -2534,7 +2534,7 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "maxLength": 100
+                    "description": "The name of a Vendor an earlier step created."
                   },
                   "region": {
                     "type": [
@@ -6876,7 +6876,7 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "maxLength": 150
+                    "description": "The name of a Vendor an earlier step created."
                   },
                   "owner": {
                     "type": "string",
@@ -6948,7 +6948,7 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "maxLength": 150
+                    "description": "The name of a Vendor an earlier step created."
                   },
                   "owner": {
                     "type": "string",
@@ -7031,7 +7031,7 @@
             "additionalProperties": false
           },
           {
-            "description": "Its type, who makes it, what it is for.",
+            "description": "Its type, its vendor, what it is for. The vendor as noted before stays a note (D-43).",
             "type": "object",
             "properties": {
               "ChangeTechnicalSystem": {
@@ -7053,7 +7053,7 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "maxLength": 150
+                    "description": "The name of a Vendor an earlier step created."
                   },
                   "description": {
                     "type": [
@@ -7443,6 +7443,779 @@
             },
             "required": [
               "DropSystemNeed"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "DefineVendorKind": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the VendorKind, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DefineVendorKind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameVendorKind": {
+                "type": "object",
+                "properties": {
+                  "vendorKind": {
+                    "description": "The name of a VendorKind an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendorKind",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the VendorKind, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameVendorKind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "DescribeVendorKind": {
+                "type": "object",
+                "properties": {
+                  "vendorKind": {
+                    "description": "The name of a VendorKind an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendorKind"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the VendorKind, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DescribeVendorKind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireVendorKind": {
+                "type": "object",
+                "properties": {
+                  "vendorKind": {
+                    "description": "The name of a VendorKind an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendorKind"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the VendorKind, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireVendorKind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "AddVendor": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a VendorKind an earlier step created."
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a BusinessArea an earlier step created."
+                    }
+                  },
+                  "personalData": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "owner",
+                  "personalData"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vendor, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AddVendor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameVendor": {
+                "type": "object",
+                "properties": {
+                  "vendor": {
+                    "description": "The name of a Vendor an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendor",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vendor, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameVendor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its kind, the areas it serves, whether it processes personal data for us, what it supplies.",
+            "type": "object",
+            "properties": {
+              "ChangeVendor": {
+                "type": "object",
+                "properties": {
+                  "vendor": {
+                    "description": "The name of a Vendor an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a VendorKind an earlier step created."
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a BusinessArea an earlier step created."
+                    }
+                  },
+                  "personalData": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendor",
+                  "kind",
+                  "personalData"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vendor, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeVendor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeVendorOwner": {
+                "type": "object",
+                "properties": {
+                  "vendor": {
+                    "description": "The name of a Vendor an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendor",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vendor, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeVendorOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "No longer a vendor, once no contract with it is in force.",
+            "type": "object",
+            "properties": {
+              "EndVendor": {
+                "type": "object",
+                "properties": {
+                  "vendor": {
+                    "description": "The name of a Vendor an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendor"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vendor, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndVendor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ConcludeContract": {
+                "type": "object",
+                "properties": {
+                  "vendor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "starts": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "ends": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "noticeDays": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 730
+                  },
+                  "autoRenews": {
+                    "type": "boolean"
+                  },
+                  "dpa": {
+                    "type": "boolean"
+                  },
+                  "systems": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a TechnicalSystem an earlier step created."
+                    }
+                  },
+                  "applications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "dataStores": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a DataStore an earlier step created."
+                    }
+                  },
+                  "devices": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Device an earlier step created."
+                    }
+                  },
+                  "hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Host an earlier step created."
+                    }
+                  },
+                  "spaces": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Space an earlier step created."
+                    }
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Requirement an earlier step created."
+                    }
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vendor",
+                  "subject",
+                  "starts",
+                  "autoRenews",
+                  "dpa",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ConcludeContract"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its subject, end, notice period and renewal, whether it includes a DPA, the requirements it answers.",
+            "type": "object",
+            "properties": {
+              "ChangeContract": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "description": "The name of a Contract an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "ends": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "noticeDays": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 730
+                  },
+                  "autoRenews": {
+                    "type": "boolean"
+                  },
+                  "dpa": {
+                    "type": "boolean"
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Requirement an earlier step created."
+                    }
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "contract",
+                  "subject",
+                  "autoRenews",
+                  "dpa"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeContract"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "What it covers: the technical systems, components, hosts and spaces.",
+            "type": "object",
+            "properties": {
+              "SetContractCoverage": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "description": "The name of a Contract an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "systems": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a TechnicalSystem an earlier step created."
+                    }
+                  },
+                  "applications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "dataStores": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a DataStore an earlier step created."
+                    }
+                  },
+                  "devices": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Device an earlier step created."
+                    }
+                  },
+                  "hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Host an earlier step created."
+                    }
+                  },
+                  "spaces": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Space an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "contract"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetContractCoverage"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Renewed until a later day, by itself or by a new agreement; or open-ended from now on.",
+            "type": "object",
+            "properties": {
+              "RenewContract": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "description": "The name of a Contract an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "ends": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "contract"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenewContract"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeContractOwner": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "description": "The name of a Contract an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "contract",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeContractOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Ended: given notice, run out or cancelled. What it covered stays; it is no longer the vendor's.",
+            "type": "object",
+            "properties": {
+              "EndContract": {
+                "type": "object",
+                "properties": {
+                  "contract": {
+                    "description": "The name of a Contract an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "contract"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Contract, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndContract"
             ],
             "additionalProperties": false
           }

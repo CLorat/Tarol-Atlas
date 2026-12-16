@@ -8,7 +8,7 @@ namespace Atlas.Tests;
 /// Events stored before D-14 still read: a scope set for a standard drops it, a policy or role linked to scopes gets no
 /// requirements; before D-17 a requirement asks for no regime; before D-19 a business area drops its kind and serves no
 /// domain yet; before D-20 a site drops its kind and is used as no category; before D-21 a process is internal with normal needs and a space drops its protection level; before D-24 a person named as approver, chair, attendee or team lead reads as none, an area drops its head, and the events of people, issues, team members and filled roles read as nothing (the generated upcasters,
-/// checked on payloads as the version before stored them). Before D-42 a space type and a space are fixed, a space and a system stand for one unit, a system type and a system are relevant to ISO 27001, and a system need keeps its ratings; a version upcasts only from the one before (Tarol-Language 32).
+/// checked on payloads as the version before stored them). Before D-42 a space type and a space are fixed, a space and a system stand for one unit, a system type and a system are relevant to ISO 27001, and a system need keeps its ratings; a version upcasts only from the one before (Tarol-Language 32). Before D-43 a technical system's vendor and a cloud host's provider were texts: they are kept as notes and no vendor is chosen yet; a device's and an application's vendor text reads as before.
 /// </summary>
 public sealed class UpcastTests
 {
@@ -68,14 +68,52 @@ public sealed class UpcastTests
     }
 
     [Fact]
-    public void ASystemAddedBeforeD42IsIsoRelevantAndCountsNoUnits()
+    public void ASystemAddedWithAVendorTextKeepsItAsANote()
     {
-        var payload = JsonNode.Parse("""{"name":"TMS","type":"0193f3c2-5a00-7000-8000-000000000001","vendor":null,"owner":"0193f3c2-5a00-7000-8000-000000000002","description":null,"parent":null}""")!.AsObject();
-        new TechnicalSystemAddedV2ToV3().Upcast(payload);
+        var payload = JsonNode.Parse("""{"name":"TMS","type":"0193f3c2-5a00-7000-8000-000000000001","vendor":"SAP","owner":"0193f3c2-5a00-7000-8000-000000000002","description":null,"parent":null,"units":null,"isoRelevant":true}""")!.AsObject();
+        new TechnicalSystemAddedV3ToV4().Upcast(payload);
         var added = payload.Deserialize<TechnicalSystem.Added>(Json)!;
         Assert.Equal("TMS", added.Name.Value);
-        Assert.True(added.IsoRelevant);
-        Assert.True(added.Units.IsNone);
+        Assert.True(added.Vendor.IsNone);
+        Assert.Equal("SAP", added.VendorText.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public void ASystemChangedWithAVendorTextKeepsItAsANote()
+    {
+        var payload = JsonNode.Parse("""{"type":"0193f3c2-5a00-7000-8000-000000000001","vendor":"Carrier Transicold","description":null}""")!.AsObject();
+        new TechnicalSystemChangedV1ToV2().Upcast(payload);
+        var changed = payload.Deserialize<TechnicalSystem.Changed>(Json)!;
+        Assert.True(changed.Vendor.IsNone);
+        Assert.Equal("Carrier Transicold", changed.VendorText.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public void ACloudHostAddedOrMovedWithAProviderTextKeepsItAsANote()
+    {
+        var added = JsonNode.Parse("""{"name":"telematics-portal","kind":"Cloud","operatingSystem":null,"runsOn":null,"space":null,"provider":"AWS","region":"eu-central-1","owner":"0193f3c2-5a00-7000-8000-000000000002","description":null}""")!.AsObject();
+        new HostAddedV1ToV2().Upcast(added);
+        var host = added.Deserialize<Host.Added>(Json)!;
+        Assert.True(host.Provider.IsNone);
+        Assert.Equal("AWS", host.ProviderText.GetValueOrThrow().Value);
+
+        var moved = JsonNode.Parse("""{"runsOn":null,"space":null,"provider":"Microsoft Azure","region":"West Europe"}""")!.AsObject();
+        new HostMovedV1ToV2().Upcast(moved);
+        var move = moved.Deserialize<Host.Moved>(Json)!;
+        Assert.True(move.Provider.IsNone);
+        Assert.Equal("Microsoft Azure", move.ProviderText.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public void ADeviceOrApplicationKeepsItsVendorText()
+    {
+        var device = JsonNode.Parse("""{"system":"0193f3c2-5a00-7000-8000-000000000001","name":"Scale 1","kind":"Scale","vendor":"Mettler Toledo","model":null,"space":null,"owner":"0193f3c2-5a00-7000-8000-000000000002","description":null}""")!.AsObject();
+        new DeviceAddedV1ToV2().Upcast(device);
+        Assert.Equal("Mettler Toledo", device.Deserialize<Device.Added>(Json)!.Vendor.GetValueOrThrow().Value);
+
+        var application = JsonNode.Parse("""{"vendor":"SAP","release":"2025","description":null}""")!.AsObject();
+        new ApplicationChangedV1ToV2().Upcast(application);
+        Assert.Equal("SAP", application.Deserialize<Application.Changed>(Json)!.Vendor.GetValueOrThrow().Value);
     }
 
     [Fact]

@@ -23,6 +23,8 @@ export type BusinessProcessId = Id<'BusinessProcess'>;
 export type ClauseId = Id<'Clause'>;
 /** The id of a Communication (a UUID string). */
 export type CommunicationId = Id<'Communication'>;
+/** The id of a Contract (a UUID string). */
+export type ContractId = Id<'Contract'>;
 /** The id of a DataCategory (a UUID string). */
 export type DataCategoryId = Id<'DataCategory'>;
 /** The id of a DataStore (a UUID string). */
@@ -73,6 +75,10 @@ export type SystemTypeId = Id<'SystemType'>;
 export type TeamId = Id<'Team'>;
 /** The id of a TechnicalSystem (a UUID string). */
 export type TechnicalSystemId = Id<'TechnicalSystem'>;
+/** The id of a Vendor (a UUID string). */
+export type VendorId = Id<'Vendor'>;
+/** The id of a VendorKind (a UUID string). */
+export type VendorKindId = Id<'VendorKind'>;
 
 const enc = encodeURIComponent;
 
@@ -84,7 +90,7 @@ export interface AddApplication {
   system: IdOfTechnicalSystem;
   owner: IdOfTeam;
   name: ComponentName;
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   release: ApplicationVersion | null;
   description: Description | null;
 }
@@ -113,7 +119,7 @@ export interface AddDevice {
   owner: IdOfTeam;
   name: ComponentName;
   kind: DeviceKind;
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   model: DeviceModel | null;
   space: IdOfSpace | null;
   description: Description | null;
@@ -123,10 +129,10 @@ export interface AddHost {
   runsOn: IdOfHost | null;
   operatingSystem: IdOfOperatingSystem | null;
   owner: IdOfTeam;
+  provider: IdOfVendor | null;
   name: HostName;
   kind: HostKind;
   space: IdOfSpace | null;
-  provider: CloudProvider | null;
   region: CloudRegion | null;
   description: Description | null;
 }
@@ -181,8 +187,8 @@ export interface AddSubsystem {
   parent: IdOfTechnicalSystem;
   owner: IdOfTeam;
   type: IdOfSystemType;
+  vendor: IdOfVendor | null;
   name: SystemName;
-  vendor: Vendor | null;
   description: Description | null;
   units: Units | null;
 }
@@ -190,10 +196,19 @@ export interface AddSubsystem {
 export interface AddTechnicalSystem {
   owner: IdOfTeam;
   type: IdOfSystemType;
+  vendor: IdOfVendor | null;
   name: SystemName;
-  vendor: Vendor | null;
   description: Description | null;
   units: Units | null;
+}
+
+export interface AddVendor {
+  kind: IdOfVendorKind;
+  owner: IdOfTeam;
+  name: VendorName;
+  areas: IdOfBusinessArea[];
+  personalData: boolean;
+  description: Description | null;
 }
 
 export type Address = string;
@@ -206,11 +221,21 @@ export interface AdoptRegime {
   description: Description | null;
 }
 
+export interface ApplicationContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  applications: string[];
+  state: ContractState;
+  vendorName?: string;
+}
+
 export interface ApplicationDetails {
   id: string;
   system: IdOfTechnicalSystem;
   name: ComponentName;
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   release: ApplicationVersion | null;
   hosts: IdOfHost[];
   owner: IdOfTeam;
@@ -359,7 +384,7 @@ export interface BusinessProcessesRow {
 export type CancelManagementReview = object;
 
 export interface ChangeApplication {
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   release: ApplicationVersion | null;
   description: Description | null;
 }
@@ -396,6 +421,20 @@ export interface ChangeCommunicationOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeContract {
+  subject: ContractSubject;
+  ends: string | null;
+  noticeDays: NoticeDays | null;
+  autoRenews: boolean;
+  dpa: boolean;
+  requirements: IdOfRequirement[];
+  description: Description | null;
+}
+
+export interface ChangeContractOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeDataStore {
   kind: StoreKind;
   technology: StoreTechnology | null;
@@ -408,7 +447,7 @@ export interface ChangeDataStoreOwner {
 
 export interface ChangeDevice {
   kind: DeviceKind;
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   model: DeviceModel | null;
   space: IdOfSpace | null;
   description: Description | null;
@@ -580,12 +619,23 @@ export interface ChangeTeam {
 }
 
 export interface ChangeTechnicalSystem {
+  vendor: IdOfVendor | null;
   type: IdOfSystemType;
-  vendor: Vendor | null;
   description: Description | null;
 }
 
 export interface ChangeTechnicalSystemOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeVendor {
+  kind: IdOfVendorKind;
+  areas: IdOfBusinessArea[];
+  personalData: boolean;
+  description: Description | null;
+}
+
+export interface ChangeVendorOwner {
   owner: IdOfTeam;
 }
 
@@ -667,6 +717,66 @@ export interface CommunicationsRow {
 
 export type ComponentName = string;
 
+export interface ConcludeContract {
+  vendor: IdOfVendor;
+  owner: IdOfTeam;
+  subject: ContractSubject;
+  starts: string;
+  ends: string | null;
+  noticeDays: NoticeDays | null;
+  autoRenews: boolean;
+  dpa: boolean;
+  systems: IdOfTechnicalSystem[];
+  applications: IdOfApplication[];
+  dataStores: IdOfDataStore[];
+  devices: IdOfDevice[];
+  hosts: IdOfHost[];
+  spaces: IdOfSpace[];
+  requirements: IdOfRequirement[];
+  description: Description | null;
+}
+
+export interface ContractDetails {
+  id: string;
+  vendor: IdOfVendor;
+  subject: ContractSubject;
+  starts: string;
+  ends: string | null;
+  noticeDays: NoticeDays | null;
+  autoRenews: boolean;
+  dpa: boolean;
+  systems: IdOfTechnicalSystem[];
+  applications: IdOfApplication[];
+  dataStores: IdOfDataStore[];
+  devices: IdOfDevice[];
+  hosts: IdOfHost[];
+  spaces: IdOfSpace[];
+  requirements: IdOfRequirement[];
+  owner: IdOfTeam;
+  description: Description | null;
+  state: ContractState;
+}
+
+export type ContractState = "Active" | "Ended";
+
+export type ContractSubject = string;
+
+export interface ContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  noticeDays: number | null;
+  autoRenews: boolean;
+  dpa: boolean;
+  owner: string;
+  state: ContractState;
+  vendorsContractsWhere: boolean;
+  vendorWithoutDpaFindingContractsCountWhere: boolean;
+  endVendorNoContractWhere: boolean;
+  vendorName?: string;
+}
+
 export interface CountFleet {
   units: Units | null;
 }
@@ -694,6 +804,16 @@ export interface DataCategoryDetails {
 export type DataCategoryName = string;
 
 export type DataCategoryState = "Active" | "Retired";
+
+export interface DataStoreContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  dataStores: string[];
+  state: ContractState;
+  vendorName?: string;
+}
 
 export interface DataStoreDetails {
   id: string;
@@ -776,6 +896,11 @@ export interface DefineSystemType {
   isoRelevant: boolean;
 }
 
+export interface DefineVendorKind {
+  name: VendorKindName;
+  description: Description | null;
+}
+
 export interface DescribeBusinessDomain {
   description: Description | null;
 }
@@ -811,14 +936,28 @@ export interface DescribeSystemType {
   description: Description | null;
 }
 
+export interface DescribeVendorKind {
+  description: Description | null;
+}
+
 export type Description = string;
+
+export interface DeviceContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  devices: string[];
+  state: ContractState;
+  vendorName?: string;
+}
 
 export interface DeviceDetails {
   id: string;
   system: IdOfTechnicalSystem;
   name: ComponentName;
   kind: DeviceKind;
-  vendor: Vendor | null;
+  vendor: Manufacturer | null;
   model: DeviceModel | null;
   space: IdOfSpace | null;
   owner: IdOfTeam;
@@ -866,6 +1005,10 @@ export type DropNeed = object;
 export type DropSpaceTypeNeed = object;
 
 export type DropSystemNeed = object;
+
+export type EndContract = object;
+
+export type EndVendor = object;
 
 export interface EstablishBusinessArea {
   owner: IdOfTeam;
@@ -922,6 +1065,17 @@ export interface HoldManagementReview {
   actions: Description | null;
 }
 
+export interface HostContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  hosts: string[];
+  state: ContractState;
+  hostProtectionVendorsWhere: boolean;
+  vendorName?: string;
+}
+
 export interface HostDetails {
   id: string;
   name: HostName;
@@ -929,7 +1083,8 @@ export interface HostDetails {
   operatingSystem: IdOfOperatingSystem | null;
   runsOn: IdOfHost | null;
   space: IdOfSpace | null;
-  provider: CloudProvider | null;
+  provider: IdOfVendor | null;
+  providerText: CloudProvider | null;
   region: CloudRegion | null;
   owner: IdOfTeam;
   description: Description | null;
@@ -945,6 +1100,12 @@ export interface HostProtectionRow {
   name: string;
   runsOn: string | null;
   state: HostState;
+  vendorProtectionHostApplicationConfidentialityWhere: boolean;
+  vendorProtectionHostApplicationIntegrityWhere: boolean;
+  vendorProtectionHostApplicationAvailabilityWhere: boolean;
+  vendorProtectionHostStoreConfidentialityWhere: boolean;
+  vendorProtectionHostStoreIntegrityWhere: boolean;
+  vendorProtectionHostStoreAvailabilityWhere: boolean;
   hostProtectionApplicationConfidentialityWithin: boolean;
   hostProtectionApplicationIntegrityWithin: boolean;
   hostProtectionApplicationAvailabilityWithin: boolean;
@@ -957,6 +1118,7 @@ export interface HostProtectionRow {
   storeConfidentiality?: ProtectionNeed | null;
   storeIntegrity?: ProtectionNeed | null;
   storeAvailability?: ProtectionNeed | null;
+  vendors?: string[];
 }
 
 export type HostState = "InUse" | "Retired";
@@ -975,6 +1137,7 @@ export interface HostsRow {
   operatingSystemsHostsWhere: boolean;
   operatingSystemName?: string;
   spaceName?: string;
+  providerName?: string;
   ownerName?: string;
 }
 
@@ -1017,6 +1180,10 @@ export type IdOfSystemType = SystemTypeId;
 export type IdOfTeam = TeamId;
 
 export type IdOfTechnicalSystem = TechnicalSystemId;
+
+export type IdOfVendor = VendorId;
+
+export type IdOfVendorKind = VendorKindId;
 
 export interface InterestedPartiesRow {
   id: string;
@@ -1157,6 +1324,8 @@ export interface ManagementRolesRow {
   state: ManagementRoleState;
 }
 
+export type Manufacturer = string;
+
 export interface MissObjective {
   outcome: Description | null;
 }
@@ -1165,8 +1334,8 @@ export type Mobility = "Fixed" | "Mobile";
 
 export interface MoveHost {
   runsOn: IdOfHost | null;
+  provider: IdOfVendor | null;
   space: IdOfSpace | null;
-  provider: CloudProvider | null;
   region: CloudRegion | null;
 }
 
@@ -1197,9 +1366,12 @@ export interface NeedsRow {
   state: NeedState;
   spacesNeedsWhere: boolean;
   spacesProtectionWhere: boolean;
+  spaceTypeProtectionOwnProtectionWhere: boolean;
   processName?: string;
   spaceName?: string;
 }
+
+export type NoticeDays = number;
 
 export interface ObjectiveDetails {
   id: string;
@@ -1518,10 +1690,32 @@ export interface RenameTechnicalSystem {
   name: SystemName;
 }
 
+export interface RenameVendor {
+  name: VendorName;
+}
+
+export interface RenameVendorKind {
+  name: VendorKindName;
+}
+
+export interface RenewContract {
+  ends: string | null;
+}
+
 export interface ReplanManagementReview {
   chair: IdOfManagementRole;
   plannedOn: string;
   regimes: IdOfRegime[];
+}
+
+export interface RequirementContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  requirements: string[];
+  state: ContractState;
+  vendorName?: string;
 }
 
 export interface RequirementDetails {
@@ -1616,6 +1810,8 @@ export type RetireSystemType = object;
 
 export type RetireTechnicalSystem = object;
 
+export type RetireVendorKind = object;
+
 export type ReviewDays = number;
 
 export interface ReviewPolicy {
@@ -1666,6 +1862,15 @@ export interface ScopesRow {
 
 export interface SetAreaDomains {
   domains: IdOfBusinessDomain[];
+}
+
+export interface SetContractCoverage {
+  systems: IdOfTechnicalSystem[];
+  applications: IdOfApplication[];
+  dataStores: IdOfDataStore[];
+  devices: IdOfDevice[];
+  hosts: IdOfHost[];
+  spaces: IdOfSpace[];
 }
 
 export interface SetObjective {
@@ -1761,6 +1966,17 @@ export interface SitesRow {
   spaces?: number;
 }
 
+export interface SpaceContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  spaces: string[];
+  state: ContractState;
+  spaceTypeProtectionVendorsWhere: boolean;
+  vendorName?: string;
+}
+
 export interface SpaceDetails {
   id: string;
   site: IdOfSite;
@@ -1820,8 +2036,13 @@ export interface SpaceTypeProtectionRow {
   site: string;
   parent: string | null;
   state: SpaceState;
+  vendorProtectionSpaceProtectionWhere: boolean;
+  vendorProtectionSpaceTypeProtectionWhere: boolean;
   spaceTypeProtectionProtectionWithin: boolean;
+  spaceTypeProtectionOwnProtectionWithin: boolean;
   protection?: ProtectionLevel | null;
+  ownProtection?: ProtectionLevel | null;
+  vendors?: string[];
 }
 
 export type SpaceTypeState = "Active" | "Retired";
@@ -1859,6 +2080,17 @@ export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
 
+export interface SystemContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  ends: string | null;
+  systems: string[];
+  state: ContractState;
+  systemHostsVendorsWhere: boolean;
+  vendorName?: string;
+}
+
 export interface SystemHostsRow {
   id: string;
   name: string;
@@ -1870,6 +2102,9 @@ export interface SystemHostsRow {
   hostProtectionStoreConfidentialityWhere: boolean;
   hostProtectionStoreIntegrityWhere: boolean;
   hostProtectionStoreAvailabilityWhere: boolean;
+  vendorProtectionSystemConfidentialityWhere: boolean;
+  vendorProtectionSystemIntegrityWhere: boolean;
+  vendorProtectionSystemAvailabilityWhere: boolean;
   systemHostsConfidentialityWithin: boolean;
   systemHostsIntegrityWithin: boolean;
   systemHostsAvailabilityWithin: boolean;
@@ -1878,6 +2113,7 @@ export interface SystemHostsRow {
   availability?: ProtectionNeed | null;
   applicationHosts?: string[];
   storeHosts?: string[];
+  vendors?: string[];
 }
 
 export type SystemName = string;
@@ -1938,6 +2174,19 @@ export interface SystemTypesRow {
   systems?: number;
 }
 
+export interface SystemVendorsRow {
+  id: string;
+  name: string;
+  type: string;
+  vendor: string | null;
+  vendorText: string | null;
+  owner: string;
+  state: TechnicalSystemState;
+  typeName?: string;
+  vendorName?: string;
+  ownerName?: string;
+}
+
 export interface TeamDetails {
   id: string;
   name: TeamName;
@@ -1973,7 +2222,8 @@ export interface TechnicalSystemDetails {
   id: string;
   name: SystemName;
   type: IdOfSystemType;
-  vendor: Vendor | null;
+  vendor: IdOfVendor | null;
+  vendorText: Manufacturer | null;
   owner: IdOfTeam;
   description: Description | null;
   parent: IdOfTechnicalSystem | null;
@@ -2009,7 +2259,69 @@ export type Units = number;
 
 export type Url = string;
 
-export type Vendor = string;
+export interface VendorDetails {
+  id: string;
+  name: VendorName;
+  kind: IdOfVendorKind;
+  owner: IdOfTeam;
+  areas: IdOfBusinessArea[];
+  personalData: boolean;
+  description: Description | null;
+  state: VendorState;
+}
+
+export interface VendorKindDetails {
+  id: string;
+  name: VendorKindName;
+  description: Description | null;
+  state: VendorKindState;
+}
+
+export type VendorKindName = string;
+
+export type VendorKindState = "Active" | "Retired";
+
+export interface VendorKindsRow {
+  id: string;
+  name: string;
+  state: VendorKindState;
+  vendors?: number;
+}
+
+export type VendorName = string;
+
+export interface VendorProtectionRow {
+  id: string;
+  name: string;
+  state: VendorState;
+  systemConfidentiality?: ProtectionNeed | null;
+  systemIntegrity?: ProtectionNeed | null;
+  systemAvailability?: ProtectionNeed | null;
+  hostApplicationConfidentiality?: ProtectionNeed | null;
+  hostApplicationIntegrity?: ProtectionNeed | null;
+  hostApplicationAvailability?: ProtectionNeed | null;
+  hostStoreConfidentiality?: ProtectionNeed | null;
+  hostStoreIntegrity?: ProtectionNeed | null;
+  hostStoreAvailability?: ProtectionNeed | null;
+  spaceProtection?: ProtectionLevel | null;
+  spaceTypeProtection?: ProtectionLevel | null;
+}
+
+export type VendorState = "Active" | "Ended";
+
+export interface VendorsRow {
+  id: string;
+  name: string;
+  kind: string;
+  owner: string;
+  areas: string[];
+  personalData: boolean;
+  state: VendorState;
+  vendorKindsVendorsWhere: boolean;
+  kindName?: string;
+  ownerName?: string;
+  contracts?: number;
+}
 
 export type WithdrawClause = object;
 
@@ -2048,7 +2360,7 @@ export type AddDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devic
 export type AddDeviceInput = AddDevice;
 
 /** The codes AddHost answers with, as the backend declares them (x-tarol-errors). */
-export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.CloudNeedsProvider" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of AddHost. */
 export type AddHostInput = AddHost;
@@ -2084,22 +2396,76 @@ export type AddSubSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 export type AddSubSpaceInput = AddSubSpace;
 
 /** The codes AddSubsystem answers with, as the backend declares them (x-tarol-errors). */
-export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.AlreadyExists" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.WholeRetired";
+export type AddSubsystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.AlreadyExists" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.WholeRetired" | "Vendor.NotFound";
 
 /** The input of AddSubsystem. */
 export type AddSubsystemInput = AddSubsystem;
 
 /** The codes AddTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
-export type AddTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemTypeRetiredChosen";
+export type AddTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemTypeRetiredChosen" | "Vendor.NotFound";
 
 /** The input of AddTechnicalSystem. */
 export type AddTechnicalSystemInput = AddTechnicalSystem;
+
+/** The codes AddVendor answers with, as the backend declares them (x-tarol-errors). */
+export type AddVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.VendorKindRetiredChosen" | "Vendor.VendorNameTaken" | "Vendor.VendorOwnerDisbanded" | "VendorKind.NotFound";
+
+/** The input of AddVendor. */
+export type AddVendorInput = AddVendor;
 
 /** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
 export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AdoptRegime. */
 export type AdoptRegimeInput = AdoptRegime;
+
+/** The codes ApplicationContracts answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ApplicationContracts. */
+export type ApplicationContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's applications; absent: any */
+  readonly applications?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "applications" | "state")[] | undefined;
+};
+
+/** The facet counts of ApplicationContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ApplicationContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of applications held by the rows of the filters, the most frequent first (an array column: per element) */
+  applications?: ({
+  /** A value of applications (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes ApplicationDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ApplicationDetailsCode = "Application.NotFound" | "Auth.Forbidden";
@@ -2407,6 +2773,18 @@ export type ChangeCommunicationOwnerCode = "Auth.Forbidden" | "Communication.Com
 /** The input of ChangeCommunicationOwner. */
 export type ChangeCommunicationOwnerInput = { readonly communication: CommunicationId } & ChangeCommunicationOwner;
 
+/** The codes ChangeContract answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.EndsBeforeStart" | "Contract.NotFound" | "Contract.NoticeWithoutEnd" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeContract. */
+export type ChangeContractInput = { readonly contract: ContractId } & ChangeContract;
+
+/** The codes ChangeContractOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeContractOwnerCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.ContractOwnerDisbanded" | "Contract.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeContractOwner. */
+export type ChangeContractOwnerInput = { readonly contract: ContractId } & ChangeContractOwner;
+
 /** The codes ChangeDataStore answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2594,7 +2972,7 @@ export type ChangeTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 export type ChangeTeamInput = { readonly team: TeamId } & ChangeTeam;
 
 /** The codes ChangeTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+export type ChangeTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired" | "Vendor.NotFound";
 
 /** The input of ChangeTechnicalSystem. */
 export type ChangeTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & ChangeTechnicalSystem;
@@ -2604,6 +2982,18 @@ export type ChangeTechnicalSystemOwnerCode = "Auth.Forbidden" | "Idempotency.Dup
 
 /** The input of ChangeTechnicalSystemOwner. */
 export type ChangeTechnicalSystemOwnerInput = { readonly technicalSystem: TechnicalSystemId } & ChangeTechnicalSystemOwner;
+
+/** The codes ChangeVendor answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound" | "Vendor.VendorEnded" | "Vendor.VendorKindRetiredChosen" | "Vendor.VendorNameTaken" | "VendorKind.NotFound";
+
+/** The input of ChangeVendor. */
+export type ChangeVendorInput = { readonly vendor: VendorId } & ChangeVendor;
+
+/** The codes ChangeVendorOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVendorOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound" | "Vendor.VendorEnded" | "Vendor.VendorNameTaken" | "Vendor.VendorOwnerDisbanded";
+
+/** The input of ChangeVendorOwner. */
+export type ChangeVendorOwnerInput = { readonly vendor: VendorId } & ChangeVendorOwner;
 
 /** The codes ClassifyProcess answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifyProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -2721,6 +3111,81 @@ export type CommunicationsFacets = {
 })[];
 };
 
+/** The codes ConcludeContract answers with, as the backend declares them (x-tarol-errors). */
+export type ConcludeContractCode = "Auth.Forbidden" | "Contract.ContractOwnerDisbanded" | "Contract.EndsBeforeStart" | "Contract.NoticeWithoutEnd" | "Contract.VendorNotActive" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+
+/** The input of ConcludeContract. */
+export type ConcludeContractInput = ConcludeContract;
+
+/** The codes ContractDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ContractDetailsCode = "Auth.Forbidden" | "Contract.NotFound";
+
+/** The codes Contracts answers with, as the backend declares them (x-tarol-errors). */
+export type ContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Contracts. */
+export type ContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** Equal to the row's dpa; absent: any */
+  readonly dpa?: boolean | undefined;
+  /** Equal to the row's auto_renews; absent: any */
+  readonly autoRenews?: boolean | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "dpa" | "autoRenews" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Contracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dpa held by the rows of the filters, the most frequent first (an array column: per element) */
+  dpa?: ({
+  /** A value of dpa (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of autoRenews held by the rows of the filters, the most frequent first (an array column: per element) */
+  autoRenews?: ({
+  /** A value of autoRenews (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes CountFleet answers with, as the backend declares them (x-tarol-errors). */
 export type CountFleetCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
 
@@ -2765,6 +3230,54 @@ export type DataCategoriesFacets = {
 
 /** The codes DataCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DataCategoryDetailsCode = "Auth.Forbidden" | "DataCategory.NotFound";
+
+/** The codes DataStoreContracts answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoreContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataStoreContracts. */
+export type DataStoreContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's data_stores; absent: any */
+  readonly dataStores?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "dataStores" | "state")[] | undefined;
+};
+
+/** The facet counts of DataStoreContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataStoreContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dataStores held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStores?: ({
+  /** A value of dataStores (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes DataStoreDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DataStoreDetailsCode = "Auth.Forbidden" | "DataStore.NotFound";
@@ -2883,6 +3396,12 @@ export type DefineSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of DefineSystemType. */
 export type DefineSystemTypeInput = DefineSystemType;
 
+/** The codes DefineVendorKind answers with, as the backend declares them (x-tarol-errors). */
+export type DefineVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "VendorKind.VendorKindNameTaken";
+
+/** The input of DefineVendorKind. */
+export type DefineVendorKindInput = DefineVendorKind;
+
 /** The codes DescribeBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -2924,6 +3443,60 @@ export type DescribeSystemTypeCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 
 /** The input of DescribeSystemType. */
 export type DescribeSystemTypeInput = { readonly systemType: SystemTypeId } & DescribeSystemType;
+
+/** The codes DescribeVendorKind answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "VendorKind.NotFound" | "VendorKind.VendorKindNameTaken" | "VendorKind.VendorKindRetired";
+
+/** The input of DescribeVendorKind. */
+export type DescribeVendorKindInput = { readonly vendorKind: VendorKindId } & DescribeVendorKind;
+
+/** The codes DeviceContracts answers with, as the backend declares them (x-tarol-errors). */
+export type DeviceContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DeviceContracts. */
+export type DeviceContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's devices; absent: any */
+  readonly devices?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "devices" | "state")[] | undefined;
+};
+
+/** The facet counts of DeviceContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DeviceContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of devices held by the rows of the filters, the most frequent first (an array column: per element) */
+  devices?: ({
+  /** A value of devices (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes DeviceDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DeviceDetailsCode = "Auth.Forbidden" | "Device.NotFound";
@@ -3024,6 +3597,18 @@ export type DropSystemNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 /** The input of DropSystemNeed. */
 export type DropSystemNeedInput = { readonly systemNeed: SystemNeedId } & DropSystemNeed;
 
+/** The codes EndContract answers with, as the backend declares them (x-tarol-errors). */
+export type EndContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "ContractState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of EndContract. */
+export type EndContractInput = { readonly contract: ContractId } & EndContract;
+
+/** The codes EndVendor answers with, as the backend declares them (x-tarol-errors). */
+export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Vendor.NotFound" | "Vendor.StillUnderContract" | "Vendor.VendorEnded" | "Vendor.VendorNameTaken" | "VendorState.NotAllowed";
+
+/** The input of EndVendor. */
+export type EndVendorInput = { readonly vendor: VendorId } & EndVendor;
+
 /** The codes EstablishBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type EstablishBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -3060,6 +3645,54 @@ export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of HoldManagementReview. */
 export type HoldManagementReviewInput = { readonly managementReview: ManagementReviewId } & HoldManagementReview;
 
+/** The codes HostContracts answers with, as the backend declares them (x-tarol-errors). */
+export type HostContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostContracts. */
+export type HostContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's hosts; absent: any */
+  readonly hosts?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "hosts" | "state")[] | undefined;
+};
+
+/** The facet counts of HostContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of hosts held by the rows of the filters, the most frequent first (an array column: per element) */
+  hosts?: ({
+  /** A value of hosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes HostDetails answers with, as the backend declares them (x-tarol-errors). */
 export type HostDetailsCode = "Auth.Forbidden" | "Host.NotFound";
 
@@ -3091,6 +3724,8 @@ export type HostsQuery = {
   readonly runsOn?: string | undefined;
   /** Equal to the row's space; absent: any */
   readonly space?: string | undefined;
+  /** Equal to the row's provider; absent: any */
+  readonly provider?: string | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -3104,7 +3739,7 @@ export type HostsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "operatingSystem" | "runsOn" | "space" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "operatingSystem" | "runsOn" | "space" | "provider" | "owner" | "state")[] | undefined;
 };
 
 /** The facet counts of Hosts (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -3133,6 +3768,13 @@ export type HostsFacets = {
   /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
   space?: ({
   /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of provider held by the rows of the filters, the most frequent first (an array column: per element) */
+  provider?: ({
+  /** A value of provider (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -3454,7 +4096,7 @@ export type MissObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 export type MissObjectiveInput = { readonly objective: ObjectiveId } & MissObjective;
 
 /** The codes MoveHost answers with, as the backend declares them (x-tarol-errors). */
-export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.CloudNeedsProvider" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of MoveHost. */
 export type MoveHostInput = { readonly host: HostId } & MoveHost;
@@ -3942,11 +4584,77 @@ export type RenameTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.Duplicat
 /** The input of RenameTechnicalSystem. */
 export type RenameTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & RenameTechnicalSystem;
 
+/** The codes RenameVendor answers with, as the backend declares them (x-tarol-errors). */
+export type RenameVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound" | "Vendor.VendorEnded" | "Vendor.VendorNameTaken";
+
+/** The input of RenameVendor. */
+export type RenameVendorInput = { readonly vendor: VendorId } & RenameVendor;
+
+/** The codes RenameVendorKind answers with, as the backend declares them (x-tarol-errors). */
+export type RenameVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "VendorKind.NotFound" | "VendorKind.VendorKindNameTaken" | "VendorKind.VendorKindRetired";
+
+/** The input of RenameVendorKind. */
+export type RenameVendorKindInput = { readonly vendorKind: VendorKindId } & RenameVendorKind;
+
+/** The codes RenewContract answers with, as the backend declares them (x-tarol-errors). */
+export type RenewContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "Contract.NoticeWithoutEnd" | "Contract.RenewalNotLater" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenewContract. */
+export type RenewContractInput = { readonly contract: ContractId } & RenewContract;
+
 /** The codes ReplanManagementReview answers with, as the backend declares them (x-tarol-errors). */
 export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairRetired" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
 
 /** The input of ReplanManagementReview. */
 export type ReplanManagementReviewInput = { readonly managementReview: ManagementReviewId } & ReplanManagementReview;
+
+/** The codes RequirementContracts answers with, as the backend declares them (x-tarol-errors). */
+export type RequirementContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of RequirementContracts. */
+export type RequirementContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's requirements; absent: any */
+  readonly requirements?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "requirements" | "state")[] | undefined;
+};
+
+/** The facet counts of RequirementContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RequirementContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of requirements held by the rows of the filters, the most frequent first (an array column: per element) */
+  requirements?: ({
+  /** A value of requirements (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes RequirementDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RequirementDetailsCode = "Auth.Forbidden" | "Requirement.NotFound";
@@ -4209,6 +4917,12 @@ export type RetireTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.Duplicat
 /** The input of RetireTechnicalSystem. */
 export type RetireTechnicalSystemInput = { readonly technicalSystem: TechnicalSystemId } & RetireTechnicalSystem;
 
+/** The codes RetireVendorKind answers with, as the backend declares them (x-tarol-errors). */
+export type RetireVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "VendorKind.NotFound" | "VendorKind.VendorKindNameTaken" | "VendorKind.VendorKindRetired" | "VendorKindState.NotAllowed";
+
+/** The input of RetireVendorKind. */
+export type RetireVendorKindInput = { readonly vendorKind: VendorKindId } & RetireVendorKind;
+
 /** The codes ReviewPolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.ApprovedInTheFuture" | "Policy.NotFound" | "Policy.NotInForce" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict";
 
@@ -4280,6 +4994,12 @@ export type SetAreaDomainsCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken"
 
 /** The input of SetAreaDomains. */
 export type SetAreaDomainsInput = { readonly businessArea: BusinessAreaId } & SetAreaDomains;
+
+/** The codes SetContractCoverage answers with, as the backend declares them (x-tarol-errors). */
+export type SetContractCoverageCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetContractCoverage. */
+export type SetContractCoverageInput = { readonly contract: ContractId } & SetContractCoverage;
 
 /** The codes SetObjective answers with, as the backend declares them (x-tarol-errors). */
 export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.ObjectiveOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -4414,6 +5134,54 @@ export type SitesFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Open" | "Closed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SpaceContracts answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceContracts. */
+export type SpaceContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's spaces; absent: any */
+  readonly spaces?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "spaces" | "state")[] | undefined;
+};
+
+/** The facet counts of SpaceContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpaceContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of spaces held by the rows of the filters, the most frequent first (an array column: per element) */
+  spaces?: ({
+  /** A value of spaces (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4641,6 +5409,54 @@ export type SpacesFacets = {
 })[];
 };
 
+/** The codes SystemContracts answers with, as the backend declares them (x-tarol-errors). */
+export type SystemContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SystemContracts. */
+export type SystemContractsQuery = {
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** A value (repeat the key for more) in the row's systems; absent: any */
+  readonly systems?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vendor" | "systems" | "state")[] | undefined;
+};
+
+/** The facet counts of SystemContracts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SystemContractsFacets = {
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of systems held by the rows of the filters, the most frequent first (an array column: per element) */
+  systems?: ({
+  /** A value of systems (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes SystemHosts answers with, as the backend declares them (x-tarol-errors). */
 export type SystemHostsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -4785,6 +5601,63 @@ export type SystemTypesFacets = {
 })[];
 };
 
+/** The codes SystemVendors answers with, as the backend declares them (x-tarol-errors). */
+export type SystemVendorsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SystemVendors. */
+export type SystemVendorsQuery = {
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("type" | "vendor" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of SystemVendors (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SystemVendorsFacets = {
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes TarolAudit answers with, as the backend declares them (x-tarol-errors). */
 export type TarolAuditCode = "Auth.Forbidden" | "Auth.Tenant";
 
@@ -4819,11 +5692,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead" | "units-counted-twice")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem")[] | undefined;
+  readonly aggregate?: readonly ("Contract" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -4837,11 +5710,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "team-without-lead" | "units-counted-twice";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem";
+  aggregate: "Contract" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -5012,6 +5885,123 @@ export type TechnicalSystemsFacets = {
 })[];
 };
 
+/** The codes VendorDetails answers with, as the backend declares them (x-tarol-errors). */
+export type VendorDetailsCode = "Auth.Forbidden" | "Vendor.NotFound";
+
+/** The codes VendorKindDetails answers with, as the backend declares them (x-tarol-errors). */
+export type VendorKindDetailsCode = "Auth.Forbidden" | "VendorKind.NotFound";
+
+/** The codes VendorKinds answers with, as the backend declares them (x-tarol-errors). */
+export type VendorKindsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of VendorKinds. */
+export type VendorKindsQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of VendorKinds (`facets: [...]`): per facet the values held, the most frequent first. */
+export type VendorKindsFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes VendorProtection answers with, as the backend declares them (x-tarol-errors). */
+export type VendorProtectionCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of VendorProtection. */
+export type VendorProtectionQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes Vendors answers with, as the backend declares them (x-tarol-errors). */
+export type VendorsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Vendors. */
+export type VendorsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's areas; absent: any */
+  readonly areas?: readonly string[] | undefined;
+  /** Equal to the row's personal_data; absent: any */
+  readonly personalData?: boolean | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "owner" | "areas" | "personalData" | "state")[] | undefined;
+};
+
+/** The facet counts of Vendors (`facets: [...]`): per facet the values held, the most frequent first. */
+export type VendorsFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of areas held by the rows of the filters, the most frequent first (an array column: per element) */
+  areas?: ({
+  /** A value of areas (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of personalData held by the rows of the filters, the most frequent first (an array column: per element) */
+  personalData?: ({
+  /** A value of personalData (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes WithdrawClause answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.NotFound" | "ClauseState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -5044,6 +6034,7 @@ export const shapes = {
     BusinessProcessState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
+    ContractState: ["Active", "Ended"],
     DataCategoryState: ["Active", "Retired"],
     DataStoreState: ["InUse", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
@@ -5081,6 +6072,8 @@ export const shapes = {
     SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
     TechnicalSystemState: ["InUse", "Retired"],
+    VendorKindState: ["Active", "Retired"],
+    VendorState: ["Active", "Ended"],
   },
   changes: {
     achieveObjective: {
@@ -5248,6 +6241,11 @@ export const shapes = {
           type: "id",
           id: "Team",
         },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
         name: {
           type: "text",
         },
@@ -5258,10 +6256,6 @@ export const shapes = {
         space: {
           type: "id",
           id: "Space",
-          nullable: true,
-        },
-        provider: {
-          type: "text",
           nullable: true,
         },
         region: {
@@ -5451,12 +6445,13 @@ export const shapes = {
           type: "id",
           id: "SystemType",
         },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
         name: {
           type: "text",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -5480,12 +6475,13 @@ export const shapes = {
           type: "id",
           id: "SystemType",
         },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
         name: {
           type: "text",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -5493,6 +6489,37 @@ export const shapes = {
         },
         units: {
           type: "integer",
+          nullable: true,
+        },
+      },
+    },
+    addVendor: {
+      kind: "creation",
+      params: {},
+      fields: {
+        kind: {
+          type: "id",
+          id: "VendorKind",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        personalData: {
+          type: "boolean",
+        },
+        description: {
+          type: "text",
           nullable: true,
         },
       },
@@ -5721,6 +6748,60 @@ export const shapes = {
         communication: {
           type: "id",
           id: "Communication",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeContract: {
+      kind: "change",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
+        },
+      },
+      fields: {
+        subject: {
+          type: "text",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        noticeDays: {
+          type: "integer",
+          nullable: true,
+        },
+        autoRenews: {
+          type: "boolean",
+        },
+        dpa: {
+          type: "boolean",
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeContractOwner: {
+      kind: "change",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
         },
       },
       fields: {
@@ -6475,13 +7556,14 @@ export const shapes = {
         },
       },
       fields: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
         type: {
           type: "id",
           id: "SystemType",
-        },
-        vendor: {
-          type: "text",
-          nullable: true,
         },
         description: {
           type: "text",
@@ -6495,6 +7577,50 @@ export const shapes = {
         technicalSystem: {
           type: "id",
           id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        kind: {
+          type: "id",
+          id: "VendorKind",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        personalData: {
+          type: "boolean",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeVendorOwner: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
         },
       },
       fields: {
@@ -6528,6 +7654,93 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    concludeContract: {
+      kind: "creation",
+      params: {},
+      fields: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        subject: {
+          type: "text",
+        },
+        starts: {
+          type: "date",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        noticeDays: {
+          type: "integer",
+          nullable: true,
+        },
+        autoRenews: {
+          type: "boolean",
+        },
+        dpa: {
+          type: "boolean",
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataStore",
+          },
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Device",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
     },
     countFleet: {
       kind: "change",
@@ -6723,6 +7936,19 @@ export const shapes = {
         },
       },
     },
+    defineVendorKind: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeBusinessDomain: {
       kind: "change",
       params: {
@@ -6850,6 +8076,21 @@ export const shapes = {
         },
       },
     },
+    describeVendorKind: {
+      kind: "change",
+      params: {
+        vendorKind: {
+          type: "id",
+          id: "VendorKind",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     disbandTeam: {
       kind: "change",
       params: {
@@ -6935,6 +8176,26 @@ export const shapes = {
         systemNeed: {
           type: "id",
           id: "SystemNeed",
+        },
+      },
+      fields: {},
+    },
+    endContract: {
+      kind: "change",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
+        },
+      },
+      fields: {},
+    },
+    endVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
         },
       },
       fields: {},
@@ -7138,13 +8399,14 @@ export const shapes = {
           id: "Host",
           nullable: true,
         },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
         space: {
           type: "id",
           id: "Space",
-          nullable: true,
-        },
-        provider: {
-          type: "text",
           nullable: true,
         },
         region: {
@@ -7721,6 +8983,49 @@ export const shapes = {
         },
       },
     },
+    renameVendor: {
+      kind: "change",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameVendorKind: {
+      kind: "change",
+      params: {
+        vendorKind: {
+          type: "id",
+          id: "VendorKind",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renewContract: {
+      kind: "change",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
+        },
+      },
+      fields: {
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+      },
+    },
     replanManagementReview: {
       kind: "change",
       params: {
@@ -7946,6 +9251,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireVendorKind: {
+      kind: "change",
+      params: {
+        vendorKind: {
+          type: "id",
+          id: "VendorKind",
+        },
+      },
+      fields: {},
+    },
     reviewPolicy: {
       kind: "change",
       params: {
@@ -7977,6 +9292,59 @@ export const shapes = {
           of: {
             type: "id",
             id: "BusinessDomain",
+          },
+        },
+      },
+    },
+    setContractCoverage: {
+      kind: "change",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
+        },
+      },
+      fields: {
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataStore",
+          },
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Device",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
           },
         },
       },
@@ -8201,6 +9569,59 @@ export const shapes = {
     },
   },
   reads: {
+    applicationContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "applications", "state"],
+    },
     applicationDetails: {
       kind: "view",
       params: {
@@ -8864,6 +10285,179 @@ export const shapes = {
       sort: ["Subject"],
       facets: ["owner", "regimes", "processes", "state"],
     },
+    contractDetails: {
+      kind: "view",
+      params: {
+        contract: {
+          type: "id",
+          id: "Contract",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+        subject: {
+          type: "text",
+        },
+        starts: {
+          type: "date",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        noticeDays: {
+          type: "integer",
+          nullable: true,
+        },
+        autoRenews: {
+          type: "boolean",
+        },
+        dpa: {
+          type: "boolean",
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataStore",
+          },
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Device",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+      },
+    },
+    contracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        noticeDays: {
+          type: "integer",
+          nullable: true,
+        },
+        autoRenews: {
+          type: "boolean",
+        },
+        dpa: {
+          type: "boolean",
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        vendorsContractsWhere: {
+          type: "boolean",
+        },
+        vendorWithoutDpaFindingContractsCountWhere: {
+          type: "boolean",
+        },
+        endVendorNoContractWhere: {
+          type: "boolean",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        dpa: {
+          type: "boolean",
+          optional: true,
+        },
+        autoRenews: {
+          type: "boolean",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "dpa", "autoRenews", "owner", "state"],
+    },
     dataCategories: {
       kind: "list",
       params: {},
@@ -8917,6 +10511,59 @@ export const shapes = {
           enum: "DataCategoryState",
         },
       },
+    },
+    dataStoreContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "dataStores", "state"],
     },
     dataStoreDetails: {
       kind: "view",
@@ -9041,6 +10688,59 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["system", "hosts", "kind", "owner", "state"],
+    },
+    deviceContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "devices", "state"],
     },
     deviceDetails: {
       kind: "view",
@@ -9168,6 +10868,62 @@ export const shapes = {
       sort: ["Name"],
       facets: ["system", "kind", "space", "owner", "state"],
     },
+    hostContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        hostProtectionVendorsWhere: {
+          type: "boolean",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "hosts", "state"],
+    },
     hostDetails: {
       kind: "view",
       params: {
@@ -9203,6 +10959,11 @@ export const shapes = {
           nullable: true,
         },
         provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        providerText: {
           type: "text",
           nullable: true,
         },
@@ -9241,6 +11002,24 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "HostState",
+        },
+        vendorProtectionHostApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionHostApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionHostApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionHostStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionHostStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionHostStoreAvailabilityWhere: {
+          type: "boolean",
         },
         hostProtectionApplicationConfidentialityWithin: {
           type: "boolean",
@@ -9296,6 +11075,13 @@ export const shapes = {
           nullable: true,
           optional: true,
         },
+        vendors: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       filters: {},
       sort: ["Name"],
@@ -9327,7 +11113,7 @@ export const shapes = {
           nullable: true,
         },
         provider: {
-          type: "text",
+          type: "uuid",
           nullable: true,
         },
         region: {
@@ -9349,6 +11135,10 @@ export const shapes = {
           optional: true,
         },
         spaceName: {
+          type: "text",
+          optional: true,
+        },
+        providerName: {
           type: "text",
           optional: true,
         },
@@ -9375,6 +11165,10 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
+        provider: {
+          type: "uuid",
+          optional: true,
+        },
         owner: {
           type: "uuid",
           optional: true,
@@ -9386,7 +11180,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["kind", "operatingSystem", "runsOn", "space", "owner", "state"],
+      facets: ["kind", "operatingSystem", "runsOn", "space", "provider", "owner", "state"],
     },
     interestedParties: {
       kind: "list",
@@ -9985,6 +11779,9 @@ export const shapes = {
         spacesProtectionWhere: {
           type: "boolean",
         },
+        spaceTypeProtectionOwnProtectionWhere: {
+          type: "boolean",
+        },
         processName: {
           type: "text",
           optional: true,
@@ -10513,6 +12310,59 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["kind", "owner", "state"],
+    },
+    requirementContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "requirements", "state"],
     },
     requirementDetails: {
       kind: "view",
@@ -11130,6 +12980,62 @@ export const shapes = {
       sort: ["Name"],
       facets: ["categories", "owner", "state"],
     },
+    spaceContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        spaceTypeProtectionVendorsWhere: {
+          type: "boolean",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "spaces", "state"],
+    },
     spaceDetails: {
       kind: "view",
       params: {
@@ -11350,13 +13256,35 @@ export const shapes = {
           type: "enum",
           enum: "SpaceState",
         },
+        vendorProtectionSpaceProtectionWhere: {
+          type: "boolean",
+        },
+        vendorProtectionSpaceTypeProtectionWhere: {
+          type: "boolean",
+        },
         spaceTypeProtectionProtectionWithin: {
+          type: "boolean",
+        },
+        spaceTypeProtectionOwnProtectionWithin: {
           type: "boolean",
         },
         protection: {
           type: "enum",
           enum: "ProtectionLevel",
           nullable: true,
+          optional: true,
+        },
+        ownProtection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          nullable: true,
+          optional: true,
+        },
+        vendors: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
       },
@@ -11507,6 +13435,62 @@ export const shapes = {
       sort: ["Name"],
       facets: ["site", "parent", "type", "mobility", "owner", "state", "protection"],
     },
+    systemContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+        systemHostsVendorsWhere: {
+          type: "boolean",
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["vendor", "systems", "state"],
+    },
     systemHosts: {
       kind: "list",
       params: {},
@@ -11541,6 +13525,15 @@ export const shapes = {
           type: "boolean",
         },
         hostProtectionStoreAvailabilityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionSystemConfidentialityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionSystemIntegrityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionSystemAvailabilityWhere: {
           type: "boolean",
         },
         systemHostsConfidentialityWithin: {
@@ -11578,6 +13571,13 @@ export const shapes = {
           optional: true,
         },
         storeHosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        vendors: {
           type: "list",
           of: {
             type: "uuid",
@@ -11812,6 +13812,69 @@ export const shapes = {
       sort: ["Name"],
       facets: ["isoRelevant", "state"],
     },
+    systemVendors: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "uuid",
+        },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        vendorText: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["type", "vendor", "owner", "state"],
+    },
     tarolAudit: {
       kind: "list",
       params: {},
@@ -11933,7 +13996,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead", "units-counted-twice"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -11941,7 +14004,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem"],
+          values: ["Contract", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -11955,7 +14018,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "team-without-lead", "units-counted-twice"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -11971,7 +14034,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem"],
+            values: ["Contract", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -12113,6 +14176,11 @@ export const shapes = {
           id: "SystemType",
         },
         vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        vendorText: {
           type: "text",
           nullable: true,
         },
@@ -12258,6 +14326,261 @@ export const shapes = {
       sort: ["Name"],
       facets: ["parent", "type", "owner", "isoRelevant", "state", "confidentiality", "integrity", "availability"],
     },
+    vendorDetails: {
+      kind: "view",
+      params: {
+        vendor: {
+          type: "id",
+          id: "Vendor",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "id",
+          id: "VendorKind",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        personalData: {
+          type: "boolean",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
+        },
+      },
+    },
+    vendorKindDetails: {
+      kind: "view",
+      params: {
+        vendorKind: {
+          type: "id",
+          id: "VendorKind",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "VendorKindState",
+        },
+      },
+    },
+    vendorKinds: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "VendorKindState",
+        },
+        vendors: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["state"],
+    },
+    vendorProtection: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
+        },
+        systemConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        systemIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        systemAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostApplicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostApplicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostApplicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        spaceProtection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          nullable: true,
+          optional: true,
+        },
+        spaceTypeProtection: {
+          type: "enum",
+          enum: "ProtectionLevel",
+          nullable: true,
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    vendors: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "uuid",
+        },
+        owner: {
+          type: "uuid",
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        personalData: {
+          type: "boolean",
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
+        },
+        vendorKindsVendorsWhere: {
+          type: "boolean",
+        },
+        kindName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        contracts: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        personalData: {
+          type: "boolean",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["kind", "owner", "areas", "personalData", "state"],
+    },
   },
 } as const;
 
@@ -12289,8 +14612,12 @@ export const requests = {
   addSubsystem: (body: AddSubsystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems/parts`, body }),
   /** POST /api/technical-systems */
   addTechnicalSystem: (body: AddTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems`, body }),
+  /** POST /api/vendors */
+  addVendor: (body: AddVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
+  /** GET /api/application-contracts */
+  applicationContracts: (query: ApplicationContractsQuery = {}): ReadRequest => ({ path: `/api/application-contracts`, query }),
   /** GET /api/applications/{application} */
   applicationDetails: ({ application }: { readonly application: ApplicationId }): ReadRequest => ({ path: `/api/applications/${enc(application)}`, subject: application, stream: "Application" }),
   /** GET /api/applications */
@@ -12329,6 +14656,10 @@ export const requests = {
   changeCommunication: ({ communication, ...body }: ChangeCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication`, body }),
   /** POST /api/communications/{communication}/change-communication-owner */
   changeCommunicationOwner: ({ communication, ...body }: ChangeCommunicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/change-communication-owner`, body }),
+  /** POST /api/contracts/{contract}/change-contract */
+  changeContract: ({ contract, ...body }: ChangeContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/change-contract`, body }),
+  /** POST /api/contracts/{contract}/change-contract-owner */
+  changeContractOwner: ({ contract, ...body }: ChangeContractOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/change-contract-owner`, body }),
   /** POST /api/data-stores/{dataStore}/change-data-store */
   changeDataStore: ({ dataStore, ...body }: ChangeDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/change-data-store`, body }),
   /** POST /api/data-stores/{dataStore}/change-data-store-owner */
@@ -12395,6 +14726,10 @@ export const requests = {
   changeTechnicalSystem: ({ technicalSystem, ...body }: ChangeTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/change-technical-system`, body }),
   /** POST /api/technical-systems/{technicalSystem}/change-technical-system-owner */
   changeTechnicalSystemOwner: ({ technicalSystem, ...body }: ChangeTechnicalSystemOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/change-technical-system-owner`, body }),
+  /** POST /api/vendors/{vendor}/change-vendor */
+  changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
+  /** POST /api/vendors/{vendor}/change-vendor-owner */
+  changeVendorOwner: ({ vendor, ...body }: ChangeVendorOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor-owner`, body }),
   /** POST /api/business-processes/{businessProcess}/classify-process */
   classifyProcess: ({ businessProcess, ...body }: ClassifyProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/classify-process`, body }),
   /** GET /api/clauses/{clause} */
@@ -12407,6 +14742,12 @@ export const requests = {
   communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
   /** GET /api/communications */
   communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
+  /** POST /api/contracts */
+  concludeContract: (body: ConcludeContractInput): ChangeRequest<Created<ContractId>> => ({ method: 'POST', path: `/api/contracts`, body }),
+  /** GET /api/contracts/{contract} */
+  contractDetails: ({ contract }: { readonly contract: ContractId }): ReadRequest => ({ path: `/api/contracts/${enc(contract)}`, subject: contract, stream: "Contract" }),
+  /** GET /api/contracts */
+  contracts: (query: ContractsQuery = {}): ReadRequest => ({ path: `/api/contracts`, query }),
   /** POST /api/spaces/{space}/count-fleet */
   countFleet: ({ space, ...body }: CountFleetInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/count-fleet`, body }),
   /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
@@ -12415,6 +14756,8 @@ export const requests = {
   dataCategories: (query: DataCategoriesQuery = {}): ReadRequest => ({ path: `/api/data-categories`, query }),
   /** GET /api/data-categories/{dataCategory} */
   dataCategoryDetails: ({ dataCategory }: { readonly dataCategory: DataCategoryId }): ReadRequest => ({ path: `/api/data-categories/${enc(dataCategory)}`, subject: dataCategory, stream: "DataCategory" }),
+  /** GET /api/data-store-contracts */
+  dataStoreContracts: (query: DataStoreContractsQuery = {}): ReadRequest => ({ path: `/api/data-store-contracts`, query }),
   /** GET /api/data-stores/{dataStore} */
   dataStoreDetails: ({ dataStore }: { readonly dataStore: DataStoreId }): ReadRequest => ({ path: `/api/data-stores/${enc(dataStore)}`, subject: dataStore, stream: "DataStore" }),
   /** GET /api/data-stores */
@@ -12435,6 +14778,8 @@ export const requests = {
   defineSubdomain: (body: DefineSubdomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains/subdomains`, body }),
   /** POST /api/system-types */
   defineSystemType: (body: DefineSystemTypeInput): ChangeRequest<Created<SystemTypeId>> => ({ method: 'POST', path: `/api/system-types`, body }),
+  /** POST /api/vendor-kinds */
+  defineVendorKind: (body: DefineVendorKindInput): ChangeRequest<Created<VendorKindId>> => ({ method: 'POST', path: `/api/vendor-kinds`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
   describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
   /** POST /api/data-categories/{dataCategory}/describe-data-category */
@@ -12449,6 +14794,10 @@ export const requests = {
   describeSpaceType: ({ spaceType, ...body }: DescribeSpaceTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/describe-space-type`, body }),
   /** POST /api/system-types/{systemType}/describe-system-type */
   describeSystemType: ({ systemType, ...body }: DescribeSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/describe-system-type`, body }),
+  /** POST /api/vendor-kinds/{vendorKind}/describe-vendor-kind */
+  describeVendorKind: ({ vendorKind, ...body }: DescribeVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/describe-vendor-kind`, body }),
+  /** GET /api/device-contracts */
+  deviceContracts: (query: DeviceContractsQuery = {}): ReadRequest => ({ path: `/api/device-contracts`, query }),
   /** GET /api/devices/{device} */
   deviceDetails: ({ device }: { readonly device: DeviceId }): ReadRequest => ({ path: `/api/devices/${enc(device)}`, subject: device, stream: "Device" }),
   /** GET /api/devices */
@@ -12463,6 +14812,10 @@ export const requests = {
   dropSpaceTypeNeed: ({ spaceTypeNeed, ...body }: DropSpaceTypeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/space-type-needs/${enc(spaceTypeNeed)}/drop-space-type-need`, body }),
   /** POST /api/system-needs/{systemNeed}/drop-system-need */
   dropSystemNeed: ({ systemNeed, ...body }: DropSystemNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/system-needs/${enc(systemNeed)}/drop-system-need`, body }),
+  /** POST /api/contracts/{contract}/end-contract */
+  endContract: ({ contract, ...body }: EndContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/end-contract`, body }),
+  /** POST /api/vendors/{vendor}/end-vendor */
+  endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
   /** POST /api/management-roles */
@@ -12475,6 +14828,8 @@ export const requests = {
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
+  /** GET /api/host-contracts */
+  hostContracts: (query: HostContractsQuery = {}): ReadRequest => ({ path: `/api/host-contracts`, query }),
   /** GET /api/hosts/{host} */
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/host-protection */
@@ -12587,8 +14942,16 @@ export const requests = {
   renameTeam: ({ team, ...body }: RenameTeamInput): ChangeRequest => ({ method: 'POST', path: `/api/teams/${enc(team)}/rename-team`, body }),
   /** POST /api/technical-systems/{technicalSystem}/rename-technical-system */
   renameTechnicalSystem: ({ technicalSystem, ...body }: RenameTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/rename-technical-system`, body }),
+  /** POST /api/vendors/{vendor}/rename-vendor */
+  renameVendor: ({ vendor, ...body }: RenameVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/rename-vendor`, body }),
+  /** POST /api/vendor-kinds/{vendorKind}/rename-vendor-kind */
+  renameVendorKind: ({ vendorKind, ...body }: RenameVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/rename-vendor-kind`, body }),
+  /** POST /api/contracts/{contract}/renew-contract */
+  renewContract: ({ contract, ...body }: RenewContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/renew-contract`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
   replanManagementReview: ({ managementReview, ...body }: ReplanManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/replan-management-review`, body }),
+  /** GET /api/requirement-contracts */
+  requirementContracts: (query: RequirementContractsQuery = {}): ReadRequest => ({ path: `/api/requirement-contracts`, query }),
   /** GET /api/requirements/{requirement} */
   requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
   /** GET /api/requirements */
@@ -12633,6 +14996,8 @@ export const requests = {
   retireSystemType: ({ systemType, ...body }: RetireSystemTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/retire-system-type`, body }),
   /** POST /api/technical-systems/{technicalSystem}/retire-technical-system */
   retireTechnicalSystem: ({ technicalSystem, ...body }: RetireTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/retire-technical-system`, body }),
+  /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
+  retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
   /** POST /api/policies/{policy}/review-policy */
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
   /** GET /api/scopes/{scope} */
@@ -12641,6 +15006,8 @@ export const requests = {
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
   /** POST /api/business-areas/{businessArea}/set-area-domains */
   setAreaDomains: ({ businessArea, ...body }: SetAreaDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/set-area-domains`, body }),
+  /** POST /api/contracts/{contract}/set-contract-coverage */
+  setContractCoverage: ({ contract, ...body }: SetContractCoverageInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/set-contract-coverage`, body }),
   /** POST /api/objectives */
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
@@ -12667,6 +15034,8 @@ export const requests = {
   siteDetails: ({ site }: { readonly site: SiteId }): ReadRequest => ({ path: `/api/sites/${enc(site)}`, subject: site, stream: "Site" }),
   /** GET /api/sites */
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
+  /** GET /api/space-contracts */
+  spaceContracts: (query: SpaceContractsQuery = {}): ReadRequest => ({ path: `/api/space-contracts`, query }),
   /** GET /api/spaces/{space} */
   spaceDetails: ({ space }: { readonly space: SpaceId }): ReadRequest => ({ path: `/api/spaces/${enc(space)}`, subject: space, stream: "Space" }),
   /** GET /api/space-types/{spaceType} */
@@ -12681,6 +15050,8 @@ export const requests = {
   spaceTypes: (query: SpaceTypesQuery = {}): ReadRequest => ({ path: `/api/space-types`, query }),
   /** GET /api/spaces */
   spaces: (query: SpacesQuery = {}): ReadRequest => ({ path: `/api/spaces`, query }),
+  /** GET /api/system-contracts */
+  systemContracts: (query: SystemContractsQuery = {}): ReadRequest => ({ path: `/api/system-contracts`, query }),
   /** GET /api/system-hosts */
   systemHosts: (query: SystemHostsQuery = {}): ReadRequest => ({ path: `/api/system-hosts`, query }),
   /** GET /api/system-needs/{systemNeed} */
@@ -12691,6 +15062,8 @@ export const requests = {
   systemTypeDetails: ({ systemType }: { readonly systemType: SystemTypeId }): ReadRequest => ({ path: `/api/system-types/${enc(systemType)}`, subject: systemType, stream: "SystemType" }),
   /** GET /api/system-types */
   systemTypes: (query: SystemTypesQuery = {}): ReadRequest => ({ path: `/api/system-types`, query }),
+  /** GET /api/system-vendors */
+  systemVendors: (query: SystemVendorsQuery = {}): ReadRequest => ({ path: `/api/system-vendors`, query }),
   /** Policy: history */
   tarolAudit: (query: TarolAuditQuery = {}): ReadRequest => ({ path: `/api/history`, query }),
   /** GET /api/due */
@@ -12707,6 +15080,16 @@ export const requests = {
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
   technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
+  /** GET /api/vendors/{vendor} */
+  vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
+  /** GET /api/vendor-kinds/{vendorKind} */
+  vendorKindDetails: ({ vendorKind }: { readonly vendorKind: VendorKindId }): ReadRequest => ({ path: `/api/vendor-kinds/${enc(vendorKind)}`, subject: vendorKind, stream: "VendorKind" }),
+  /** GET /api/vendor-kinds */
+  vendorKinds: (query: VendorKindsQuery = {}): ReadRequest => ({ path: `/api/vendor-kinds`, query }),
+  /** GET /api/vendor-protection */
+  vendorProtection: (query: VendorProtectionQuery = {}): ReadRequest => ({ path: `/api/vendor-protection`, query }),
+  /** GET /api/vendors */
+  vendors: (query: VendorsQuery = {}): ReadRequest => ({ path: `/api/vendors`, query }),
   /** POST /api/clauses/{clause}/withdraw-clause */
   withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
@@ -12758,7 +15141,6 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
     "kind": [{"rule":"Required","code":"Required"}],
-    "provider": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "region": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -12802,7 +15184,6 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "units": [{"rule":"Range","code":"Range","min":1}],
   },
@@ -12810,9 +15191,16 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
     "type": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "units": [{"rule":"Range","code":"Range","min":1}],
+  },
+  addVendor: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "personalData": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -12860,6 +15248,17 @@ export const rules = {
     "processes": [{"rule":"Required","code":"Required"}],
   },
   changeCommunicationOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeContract: {
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "noticeDays": [{"rule":"Range","code":"Range","min":1,"max":730}],
+    "autoRenews": [{"rule":"Required","code":"Required"}],
+    "dpa": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeContractOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeDataStore: {
@@ -13008,14 +15407,39 @@ export const rules = {
   },
   changeTechnicalSystem: {
     "type": [{"rule":"Required","code":"Required"}],
-    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeTechnicalSystemOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeVendor: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "personalData": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeVendorOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   classifyProcess: {
     "kind": [{"rule":"Required","code":"Required"}],
+  },
+  concludeContract: {
+    "vendor": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "starts": [{"rule":"Required","code":"Required"}],
+    "noticeDays": [{"rule":"Range","code":"Range","min":1,"max":730}],
+    "autoRenews": [{"rule":"Required","code":"Required"}],
+    "dpa": [{"rule":"Required","code":"Required"}],
+    "systems": [{"rule":"Required","code":"Required"}],
+    "applications": [{"rule":"Required","code":"Required"}],
+    "dataStores": [{"rule":"Required","code":"Required"}],
+    "devices": [{"rule":"Required","code":"Required"}],
+    "hosts": [{"rule":"Required","code":"Required"}],
+    "spaces": [{"rule":"Required","code":"Required"}],
+    "requirements": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   countFleet: {
     "units": [{"rule":"Range","code":"Range","min":1}],
@@ -13067,6 +15491,10 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "isoRelevant": [{"rule":"Required","code":"Required"}],
   },
+  defineVendorKind: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   describeBusinessDomain: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -13093,6 +15521,9 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeSystemType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeVendorKind: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   draftPolicy: {
@@ -13146,7 +15577,6 @@ export const rules = {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   moveHost: {
-    "provider": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "region": [{"rule":"Length","code":"Length","min":1,"max":100}],
   },
   moveProcess: {
@@ -13273,6 +15703,12 @@ export const rules = {
   renameTechnicalSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameVendor: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameVendorKind: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   replanManagementReview: {
     "chair": [{"rule":"Required","code":"Required"}],
     "plannedOn": [{"rule":"Required","code":"Required"}],
@@ -13284,6 +15720,14 @@ export const rules = {
   },
   setAreaDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
+  },
+  setContractCoverage: {
+    "systems": [{"rule":"Required","code":"Required"}],
+    "applications": [{"rule":"Required","code":"Required"}],
+    "dataStores": [{"rule":"Required","code":"Required"}],
+    "devices": [{"rule":"Required","code":"Required"}],
+    "hosts": [{"rule":"Required","code":"Required"}],
+    "spaces": [{"rule":"Required","code":"Required"}],
   },
   setObjective: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -13327,15 +15771,20 @@ export const rules = {
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
 export const limits = {
+  applicationContracts: { facets: { maxItems: 8 } },
   applications: { facets: { maxItems: 8 } },
   businessAreas: { facets: { maxItems: 8 } },
   businessDomains: { facets: { maxItems: 8 } },
   businessProcesses: { facets: { maxItems: 8 } },
   clauses: { facets: { maxItems: 8 } },
   communications: { facets: { maxItems: 8 } },
+  contracts: { facets: { maxItems: 8 } },
   dataCategories: { facets: { maxItems: 8 } },
+  dataStoreContracts: { facets: { maxItems: 8 } },
   dataStores: { facets: { maxItems: 8 } },
+  deviceContracts: { facets: { maxItems: 8 } },
   devices: { facets: { maxItems: 8 } },
+  hostContracts: { facets: { maxItems: 8 } },
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
   interfaces: { facets: { maxItems: 8 } },
@@ -13347,18 +15796,24 @@ export const limits = {
   operatingSystems: { facets: { maxItems: 8 } },
   policies: { facets: { maxItems: 8 } },
   regimes: { facets: { maxItems: 8 } },
+  requirementContracts: { facets: { maxItems: 8 } },
   requirements: { facets: { maxItems: 8 } },
   scopes: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
+  spaceContracts: { facets: { maxItems: 8 } },
   spaceTypeNeeds: { facets: { maxItems: 8 } },
   spaceTypes: { facets: { maxItems: 8 } },
   spaces: { facets: { maxItems: 8 } },
+  systemContracts: { facets: { maxItems: 8 } },
   systemNeeds: { facets: { maxItems: 8 } },
   systemTypes: { facets: { maxItems: 8 } },
+  systemVendors: { facets: { maxItems: 8 } },
   tarolAudit: { target: { maxItems: 100 }, limit: { minimum: 1, maximum: 200 } },
   teams: { facets: { maxItems: 8 } },
   technicalSystems: { facets: { maxItems: 8 } },
+  vendorKinds: { facets: { maxItems: 8 } },
+  vendors: { facets: { maxItems: 8 } },
 } as const;
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
@@ -13368,15 +15823,17 @@ export const errors = {
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
-  addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.CloudNeedsProvider", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.MobileInFixed", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
-  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired"],
-  addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen"],
+  addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired", "Vendor.NotFound"],
+  addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
+  addVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded", "VendorKind.NotFound"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  applicationContracts: ["Auth.Forbidden", "Projection.Building"],
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
   applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
@@ -13396,6 +15853,8 @@ export const errors = {
   changeClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeCommunicationOwner: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.EndsBeforeStart", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeContractOwner: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.ContractOwnerDisbanded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13427,18 +15886,24 @@ export const errors = {
   changeSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "Stream.VersionConflict"],
   changeSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists"],
   changeTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
-  changeTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
+  changeTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "Vendor.NotFound"],
   changeTechnicalSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemRetired"],
+  changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "VendorKind.NotFound"],
+  changeVendorOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded"],
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
+  concludeContract: ["Auth.Forbidden", "Contract.ContractOwnerDisbanded", "Contract.EndsBeforeStart", "Contract.NoticeWithoutEnd", "Contract.VendorNotActive", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  contractDetails: ["Auth.Forbidden", "Contract.NotFound"],
+  contracts: ["Auth.Forbidden", "Projection.Building"],
   countFleet: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   countTechnicalSystemUnits: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   dataCategories: ["Auth.Forbidden", "Projection.Building"],
   dataCategoryDetails: ["Auth.Forbidden", "DataCategory.NotFound"],
+  dataStoreContracts: ["Auth.Forbidden", "Projection.Building"],
   dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
   dataStores: ["Auth.Forbidden", "Projection.Building"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13449,6 +15914,7 @@ export const errors = {
   defineSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.SpaceTypeNameTaken", "Stream.VersionConflict"],
   defineSubdomain: ["Auth.Forbidden", "BusinessDomain.AlreadyExists", "BusinessDomain.DomainNameTaken", "BusinessDomain.NotFound", "BusinessDomain.ParentDomainRetired", "BusinessDomain.ParentIsSubdomain", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.SystemTypeNameTaken"],
+  defineVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.VendorKindNameTaken"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
@@ -13456,6 +15922,8 @@ export const errors = {
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   describeSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
+  describeVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
+  deviceContracts: ["Auth.Forbidden", "Projection.Building"],
   deviceDetails: ["Auth.Forbidden", "Device.NotFound"],
   devices: ["Auth.Forbidden", "Projection.Building"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
@@ -13463,12 +15931,15 @@ export const errors = {
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
   dropSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeedState.NotAllowed", "Stream.VersionConflict"],
   dropSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists", "SystemNeedState.NotAllowed"],
+  endContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "ContractState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.StillUnderContract", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "VendorState.NotAllowed"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hostProtection: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
@@ -13483,7 +15954,7 @@ export const errors = {
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
   missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
-  moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.CloudNeedsProvider", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   needDetails: ["Auth.Forbidden", "Need.NotFound"],
   needs: ["Auth.Forbidden", "Projection.Building"],
@@ -13525,7 +15996,11 @@ export const errors = {
   renameSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
   renameTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.TeamDisbanded"],
   renameTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
+  renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken"],
+  renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
+  renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  requirementContracts: ["Auth.Forbidden", "Projection.Building"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
   retireApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13548,10 +16023,12 @@ export const errors = {
   retireSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "SpaceTypeState.NotAllowed", "Stream.VersionConflict"],
   retireSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired", "SystemTypeState.NotAllowed"],
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
+  retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setContractCoverage: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -13565,6 +16042,7 @@ export const errors = {
   siteCategoryDetails: ["Auth.Forbidden", "SiteCategory.NotFound"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
+  spaceContracts: ["Auth.Forbidden", "Projection.Building"],
   spaceDetails: ["Auth.Forbidden", "Space.NotFound"],
   spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
   spaceTypeNeedDetails: ["Auth.Forbidden", "SpaceTypeNeed.NotFound"],
@@ -13572,11 +16050,13 @@ export const errors = {
   spaceTypeProtection: ["Auth.Forbidden", "Projection.Building"],
   spaceTypes: ["Auth.Forbidden", "Projection.Building"],
   spaces: ["Auth.Forbidden", "Projection.Building"],
+  systemContracts: ["Auth.Forbidden", "Projection.Building"],
   systemHosts: ["Auth.Forbidden", "Projection.Building"],
   systemNeedDetails: ["Auth.Forbidden", "SystemNeed.NotFound"],
   systemNeeds: ["Auth.Forbidden", "Projection.Building"],
   systemTypeDetails: ["Auth.Forbidden", "SystemType.NotFound"],
   systemTypes: ["Auth.Forbidden", "Projection.Building"],
+  systemVendors: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
   tarolMe: ["Auth.Tenant", "Auth.Required"],
@@ -13585,6 +16065,11 @@ export const errors = {
   teams: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
+  vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
+  vendorKindDetails: ["Auth.Forbidden", "VendorKind.NotFound"],
+  vendorKinds: ["Auth.Forbidden", "Projection.Building"],
+  vendorProtection: ["Auth.Forbidden", "Projection.Building"],
+  vendors: ["Auth.Forbidden", "Projection.Building"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
@@ -13633,6 +16118,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems */
       addTechnicalSystem: (input: AddTechnicalSystemInput, options?: ChangeOptions): Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>> =>
         client.change<Created<TechnicalSystemId>>(requests.addTechnicalSystem(input), options) as Promise<Result<Created<TechnicalSystemId>, AddTechnicalSystemCode>>,
+      /** POST /api/vendors */
+      addVendor: (input: AddVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, AddVendorCode>> =>
+        client.change<Created<VendorId>>(requests.addVendor(input), options) as Promise<Result<Created<VendorId>, AddVendorCode>>,
       /** POST /api/regimes */
       adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
         client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
@@ -13669,6 +16157,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/communications/{communication}/change-communication-owner */
       changeCommunicationOwner: (input: ChangeCommunicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeCommunicationOwnerCode>> =>
         client.change(requests.changeCommunicationOwner(input), options) as Promise<Result<undefined, ChangeCommunicationOwnerCode>>,
+      /** POST /api/contracts/{contract}/change-contract */
+      changeContract: (input: ChangeContractInput, options?: ChangeOptions): Promise<Result<undefined, ChangeContractCode>> =>
+        client.change(requests.changeContract(input), options) as Promise<Result<undefined, ChangeContractCode>>,
+      /** POST /api/contracts/{contract}/change-contract-owner */
+      changeContractOwner: (input: ChangeContractOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeContractOwnerCode>> =>
+        client.change(requests.changeContractOwner(input), options) as Promise<Result<undefined, ChangeContractOwnerCode>>,
       /** POST /api/data-stores/{dataStore}/change-data-store */
       changeDataStore: (input: ChangeDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataStoreCode>> =>
         client.change(requests.changeDataStore(input), options) as Promise<Result<undefined, ChangeDataStoreCode>>,
@@ -13768,12 +16262,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/change-technical-system-owner */
       changeTechnicalSystemOwner: (input: ChangeTechnicalSystemOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeTechnicalSystemOwnerCode>> =>
         client.change(requests.changeTechnicalSystemOwner(input), options) as Promise<Result<undefined, ChangeTechnicalSystemOwnerCode>>,
+      /** POST /api/vendors/{vendor}/change-vendor */
+      changeVendor: (input: ChangeVendorInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorCode>> =>
+        client.change(requests.changeVendor(input), options) as Promise<Result<undefined, ChangeVendorCode>>,
+      /** POST /api/vendors/{vendor}/change-vendor-owner */
+      changeVendorOwner: (input: ChangeVendorOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorOwnerCode>> =>
+        client.change(requests.changeVendorOwner(input), options) as Promise<Result<undefined, ChangeVendorOwnerCode>>,
       /** POST /api/business-processes/{businessProcess}/classify-process */
       classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
         client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
+      /** POST /api/contracts */
+      concludeContract: (input: ConcludeContractInput, options?: ChangeOptions): Promise<Result<Created<ContractId>, ConcludeContractCode>> =>
+        client.change<Created<ContractId>>(requests.concludeContract(input), options) as Promise<Result<Created<ContractId>, ConcludeContractCode>>,
       /** POST /api/spaces/{space}/count-fleet */
       countFleet: (input: CountFleetInput, options?: ChangeOptions): Promise<Result<undefined, CountFleetCode>> =>
         client.change(requests.countFleet(input), options) as Promise<Result<undefined, CountFleetCode>>,
@@ -13804,6 +16307,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/system-types */
       defineSystemType: (input: DefineSystemTypeInput, options?: ChangeOptions): Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>> =>
         client.change<Created<SystemTypeId>>(requests.defineSystemType(input), options) as Promise<Result<Created<SystemTypeId>, DefineSystemTypeCode>>,
+      /** POST /api/vendor-kinds */
+      defineVendorKind: (input: DefineVendorKindInput, options?: ChangeOptions): Promise<Result<Created<VendorKindId>, DefineVendorKindCode>> =>
+        client.change<Created<VendorKindId>>(requests.defineVendorKind(input), options) as Promise<Result<Created<VendorKindId>, DefineVendorKindCode>>,
       /** POST /api/business-domains/{businessDomain}/describe-business-domain */
       describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
         client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
@@ -13825,6 +16331,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/system-types/{systemType}/describe-system-type */
       describeSystemType: (input: DescribeSystemTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSystemTypeCode>> =>
         client.change(requests.describeSystemType(input), options) as Promise<Result<undefined, DescribeSystemTypeCode>>,
+      /** POST /api/vendor-kinds/{vendorKind}/describe-vendor-kind */
+      describeVendorKind: (input: DescribeVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, DescribeVendorKindCode>> =>
+        client.change(requests.describeVendorKind(input), options) as Promise<Result<undefined, DescribeVendorKindCode>>,
       /** POST /api/teams/{team}/disband-team */
       disbandTeam: (input: DisbandTeamInput, options?: ChangeOptions): Promise<Result<undefined, DisbandTeamCode>> =>
         client.change(requests.disbandTeam(input), options) as Promise<Result<undefined, DisbandTeamCode>>,
@@ -13840,6 +16349,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/system-needs/{systemNeed}/drop-system-need */
       dropSystemNeed: (input: DropSystemNeedInput, options?: ChangeOptions): Promise<Result<undefined, DropSystemNeedCode>> =>
         client.change(requests.dropSystemNeed(input), options) as Promise<Result<undefined, DropSystemNeedCode>>,
+      /** POST /api/contracts/{contract}/end-contract */
+      endContract: (input: EndContractInput, options?: ChangeOptions): Promise<Result<undefined, EndContractCode>> =>
+        client.change(requests.endContract(input), options) as Promise<Result<undefined, EndContractCode>>,
+      /** POST /api/vendors/{vendor}/end-vendor */
+      endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
+        client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
       /** POST /api/business-areas */
       establishBusinessArea: (input: EstablishBusinessAreaInput, options?: ChangeOptions): Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>> =>
         client.change<Created<BusinessAreaId>>(requests.establishBusinessArea(input), options) as Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>>,
@@ -13957,6 +16472,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/rename-technical-system */
       renameTechnicalSystem: (input: RenameTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameTechnicalSystemCode>> =>
         client.change(requests.renameTechnicalSystem(input), options) as Promise<Result<undefined, RenameTechnicalSystemCode>>,
+      /** POST /api/vendors/{vendor}/rename-vendor */
+      renameVendor: (input: RenameVendorInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorCode>> =>
+        client.change(requests.renameVendor(input), options) as Promise<Result<undefined, RenameVendorCode>>,
+      /** POST /api/vendor-kinds/{vendorKind}/rename-vendor-kind */
+      renameVendorKind: (input: RenameVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorKindCode>> =>
+        client.change(requests.renameVendorKind(input), options) as Promise<Result<undefined, RenameVendorKindCode>>,
+      /** POST /api/contracts/{contract}/renew-contract */
+      renewContract: (input: RenewContractInput, options?: ChangeOptions): Promise<Result<undefined, RenewContractCode>> =>
+        client.change(requests.renewContract(input), options) as Promise<Result<undefined, RenewContractCode>>,
       /** POST /api/management-reviews/{managementReview}/replan-management-review */
       replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
         client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
@@ -14020,12 +16544,18 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/retire-technical-system */
       retireTechnicalSystem: (input: RetireTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireTechnicalSystemCode>> =>
         client.change(requests.retireTechnicalSystem(input), options) as Promise<Result<undefined, RetireTechnicalSystemCode>>,
+      /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
+      retireVendorKind: (input: RetireVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RetireVendorKindCode>> =>
+        client.change(requests.retireVendorKind(input), options) as Promise<Result<undefined, RetireVendorKindCode>>,
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
       /** POST /api/business-areas/{businessArea}/set-area-domains */
       setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
         client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,
+      /** POST /api/contracts/{contract}/set-contract-coverage */
+      setContractCoverage: (input: SetContractCoverageInput, options?: ChangeOptions): Promise<Result<undefined, SetContractCoverageCode>> =>
+        client.change(requests.setContractCoverage(input), options) as Promise<Result<undefined, SetContractCoverageCode>>,
       /** POST /api/objectives */
       setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
         client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
@@ -14064,6 +16594,11 @@ export function tarol(client: TarolClient) {
         client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
     },
     queries: {
+      /** GET /api/application-contracts */
+      applicationContracts: (query?: ApplicationContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationContractsRow, ApplicationContractsFacets>, ApplicationContractsCode>> => {
+        const r = requests.applicationContracts(query);
+        return client.read<Page<ApplicationContractsRow, ApplicationContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationContractsRow, ApplicationContractsFacets>, ApplicationContractsCode>>;
+      },
       /** GET /api/applications/{application} */
       applicationDetails: (p: { readonly application: ApplicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationDetails, ApplicationDetailsCode>> => {
         const r = requests.applicationDetails(p);
@@ -14124,6 +16659,16 @@ export function tarol(client: TarolClient) {
         const r = requests.communications(query);
         return client.read<Page<CommunicationsRow, CommunicationsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CommunicationsRow, CommunicationsFacets>, CommunicationsCode>>;
       },
+      /** GET /api/contracts/{contract} */
+      contractDetails: (p: { readonly contract: ContractId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ContractDetails, ContractDetailsCode>> => {
+        const r = requests.contractDetails(p);
+        return client.read<ContractDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ContractDetails, ContractDetailsCode>>;
+      },
+      /** GET /api/contracts */
+      contracts: (query?: ContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ContractsRow, ContractsFacets>, ContractsCode>> => {
+        const r = requests.contracts(query);
+        return client.read<Page<ContractsRow, ContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ContractsRow, ContractsFacets>, ContractsCode>>;
+      },
       /** GET /api/data-categories */
       dataCategories: (query?: DataCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataCategoriesRow, DataCategoriesFacets>, DataCategoriesCode>> => {
         const r = requests.dataCategories(query);
@@ -14133,6 +16678,11 @@ export function tarol(client: TarolClient) {
       dataCategoryDetails: (p: { readonly dataCategory: DataCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>> => {
         const r = requests.dataCategoryDetails(p);
         return client.read<DataCategoryDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>>;
+      },
+      /** GET /api/data-store-contracts */
+      dataStoreContracts: (query?: DataStoreContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoreContractsRow, DataStoreContractsFacets>, DataStoreContractsCode>> => {
+        const r = requests.dataStoreContracts(query);
+        return client.read<Page<DataStoreContractsRow, DataStoreContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoreContractsRow, DataStoreContractsFacets>, DataStoreContractsCode>>;
       },
       /** GET /api/data-stores/{dataStore} */
       dataStoreDetails: (p: { readonly dataStore: DataStoreId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataStoreDetails, DataStoreDetailsCode>> => {
@@ -14144,6 +16694,11 @@ export function tarol(client: TarolClient) {
         const r = requests.dataStores(query);
         return client.read<Page<DataStoresRow, DataStoresFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoresRow, DataStoresFacets>, DataStoresCode>>;
       },
+      /** GET /api/device-contracts */
+      deviceContracts: (query?: DeviceContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DeviceContractsRow, DeviceContractsFacets>, DeviceContractsCode>> => {
+        const r = requests.deviceContracts(query);
+        return client.read<Page<DeviceContractsRow, DeviceContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DeviceContractsRow, DeviceContractsFacets>, DeviceContractsCode>>;
+      },
       /** GET /api/devices/{device} */
       deviceDetails: (p: { readonly device: DeviceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DeviceDetails, DeviceDetailsCode>> => {
         const r = requests.deviceDetails(p);
@@ -14153,6 +16708,11 @@ export function tarol(client: TarolClient) {
       devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>> => {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
+      },
+      /** GET /api/host-contracts */
+      hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {
+        const r = requests.hostContracts(query);
+        return client.read<Page<HostContractsRow, HostContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>>;
       },
       /** GET /api/hosts/{host} */
       hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {
@@ -14269,6 +16829,11 @@ export function tarol(client: TarolClient) {
         const r = requests.regimes(query);
         return client.read<Page<RegimesRow, RegimesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RegimesRow, RegimesFacets>, RegimesCode>>;
       },
+      /** GET /api/requirement-contracts */
+      requirementContracts: (query?: RequirementContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementContractsRow, RequirementContractsFacets>, RequirementContractsCode>> => {
+        const r = requests.requirementContracts(query);
+        return client.read<Page<RequirementContractsRow, RequirementContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementContractsRow, RequirementContractsFacets>, RequirementContractsCode>>;
+      },
       /** GET /api/requirements/{requirement} */
       requirementDetails: (p: { readonly requirement: RequirementId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RequirementDetails, RequirementDetailsCode>> => {
         const r = requests.requirementDetails(p);
@@ -14309,6 +16874,11 @@ export function tarol(client: TarolClient) {
         const r = requests.sites(query);
         return client.read<Page<SitesRow, SitesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow, SitesFacets>, SitesCode>>;
       },
+      /** GET /api/space-contracts */
+      spaceContracts: (query?: SpaceContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceContractsRow, SpaceContractsFacets>, SpaceContractsCode>> => {
+        const r = requests.spaceContracts(query);
+        return client.read<Page<SpaceContractsRow, SpaceContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceContractsRow, SpaceContractsFacets>, SpaceContractsCode>>;
+      },
       /** GET /api/spaces/{space} */
       spaceDetails: (p: { readonly space: SpaceId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceDetails, SpaceDetailsCode>> => {
         const r = requests.spaceDetails(p);
@@ -14344,6 +16914,11 @@ export function tarol(client: TarolClient) {
         const r = requests.spaces(query);
         return client.read<Page<SpacesRow, SpacesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpacesRow, SpacesFacets>, SpacesCode>>;
       },
+      /** GET /api/system-contracts */
+      systemContracts: (query?: SystemContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemContractsRow, SystemContractsFacets>, SystemContractsCode>> => {
+        const r = requests.systemContracts(query);
+        return client.read<Page<SystemContractsRow, SystemContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemContractsRow, SystemContractsFacets>, SystemContractsCode>>;
+      },
       /** GET /api/system-hosts */
       systemHosts: (query?: SystemHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemHostsRow>, SystemHostsCode>> => {
         const r = requests.systemHosts(query);
@@ -14368,6 +16943,11 @@ export function tarol(client: TarolClient) {
       systemTypes: (query?: SystemTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemTypesRow, SystemTypesFacets>, SystemTypesCode>> => {
         const r = requests.systemTypes(query);
         return client.read<Page<SystemTypesRow, SystemTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemTypesRow, SystemTypesFacets>, SystemTypesCode>>;
+      },
+      /** GET /api/system-vendors */
+      systemVendors: (query?: SystemVendorsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SystemVendorsRow, SystemVendorsFacets>, SystemVendorsCode>> => {
+        const r = requests.systemVendors(query);
+        return client.read<Page<SystemVendorsRow, SystemVendorsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SystemVendorsRow, SystemVendorsFacets>, SystemVendorsCode>>;
       },
       /** Policy: history */
       tarolAudit: (query?: TarolAuditQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TarolAuditRow>, TarolAuditCode>> => {
@@ -14516,6 +17096,31 @@ export function tarol(client: TarolClient) {
       technicalSystems: (query?: TechnicalSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>> => {
         const r = requests.technicalSystems(query);
         return client.read<Page<TechnicalSystemsRow, TechnicalSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>>;
+      },
+      /** GET /api/vendors/{vendor} */
+      vendorDetails: (p: { readonly vendor: VendorId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VendorDetails, VendorDetailsCode>> => {
+        const r = requests.vendorDetails(p);
+        return client.read<VendorDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<VendorDetails, VendorDetailsCode>>;
+      },
+      /** GET /api/vendor-kinds/{vendorKind} */
+      vendorKindDetails: (p: { readonly vendorKind: VendorKindId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VendorKindDetails, VendorKindDetailsCode>> => {
+        const r = requests.vendorKindDetails(p);
+        return client.read<VendorKindDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<VendorKindDetails, VendorKindDetailsCode>>;
+      },
+      /** GET /api/vendor-kinds */
+      vendorKinds: (query?: VendorKindsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VendorKindsRow, VendorKindsFacets>, VendorKindsCode>> => {
+        const r = requests.vendorKinds(query);
+        return client.read<Page<VendorKindsRow, VendorKindsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VendorKindsRow, VendorKindsFacets>, VendorKindsCode>>;
+      },
+      /** GET /api/vendor-protection */
+      vendorProtection: (query?: VendorProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VendorProtectionRow>, VendorProtectionCode>> => {
+        const r = requests.vendorProtection(query);
+        return client.read<Page<VendorProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VendorProtectionRow>, VendorProtectionCode>>;
+      },
+      /** GET /api/vendors */
+      vendors: (query?: VendorsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VendorsRow, VendorsFacets>, VendorsCode>> => {
+        const r = requests.vendors(query);
+        return client.read<Page<VendorsRow, VendorsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VendorsRow, VendorsFacets>, VendorsCode>>;
       },
     },
   };

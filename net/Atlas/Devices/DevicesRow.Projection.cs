@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every device with its system, kind, model, where it is and its owner.</summary>
-[Projection("devices", Version = 1)]
+[Projection("devices", Version = 2)]
 public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, string? Vendor, string? Model, Guid? Space, Guid Owner, DeviceState State)
 {
     public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, default, DeviceState.InUse);

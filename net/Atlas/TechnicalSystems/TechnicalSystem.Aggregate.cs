@@ -21,7 +21,8 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public SystemName Name { get; private set; }
     public Id<SystemType> Type { get; private set; }
-    public Option<Vendor> Vendor { get; private set; }
+    public Option<Id<Vendor>> Vendor { get; private set; }
+    public Option<Manufacturer> VendorText { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Id<TechnicalSystem>> Parent { get; private set; }
@@ -30,22 +31,22 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     public bool IsoRelevant { get; private set; }
     public TechnicalSystemState State { get; private set; }
 
-    public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
+    public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
     {
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
-        technicalSystem.Raise(new Added(name, type, vendor, owner, description, default, units, systemType.IsoRelevant));
+        technicalSystem.Raise(new Added(name, type, vendor, Option.None, owner, description, default, units, systemType.IsoRelevant));
         return technicalSystem;
     }
 
     /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
-    public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Vendor> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, TechnicalSystem technicalSystemAggregate, Team team, SystemType systemType, DateTimeOffset now)
+    public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, TechnicalSystem technicalSystemAggregate, Team team, SystemType systemType, DateTimeOffset now)
     {
         if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
-        technicalSystem.Raise(new Added(name, type, vendor, owner, description, parent, units, systemType.IsoRelevant));
+        technicalSystem.Raise(new Added(name, type, vendor, Option.None, owner, description, parent, units, systemType.IsoRelevant));
         return technicalSystem;
     }
 
@@ -56,11 +57,11 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its type, who makes it, what it is for.</summary>
-    public Result ChangeTechnicalSystem(Id<SystemType> type, Option<Vendor> vendor, Option<Description> description)
+    /// <summary>Its type, its vendor, what it is for. The vendor as noted before stays a note (D-43).</summary>
+    public Result ChangeTechnicalSystem(Id<SystemType> type, Option<Id<Vendor>> vendor, Option<Description> description)
     {
         if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        return Raise(new Changed(type, vendor, description));
+        return Raise(new Changed(type, vendor, VendorText, description));
     }
 
     public Result ChangeTechnicalSystemOwner(Id<Team> owner, Team team)

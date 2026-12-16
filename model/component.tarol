@@ -108,7 +108,7 @@ aggregate Device {
   system: TechnicalSystem en "Part of" de "Teil von"
   name: ComponentName
   kind: DeviceKind en "Kind" de "Art"
-  vendor: Vendor?
+  vendor: Manufacturer?
   model: DeviceModel?
   space: Space? en "Where" de "Wo"
   owner: Team
@@ -122,19 +122,28 @@ aggregate Device {
 
   unique name ignoring case raises DeviceNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     system: TechnicalSystem
     name: ComponentName
     kind: DeviceKind
-    vendor: Vendor?
+    vendor: Manufacturer?
     model: DeviceModel?
     space: Space?
     owner: Team
     description: Description?
+    // D-43: the vendor's text type is named Manufacturer now (the Vendor is an aggregate); the text is the same
+    upcast from 1 { }
     -> InUse
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
-  event Changed en "Changed" de "Geändert" { kind: DeviceKind  vendor: Vendor?  model: DeviceModel?  space: Space?  description: Description? }
+  event Changed version 2 en "Changed" de "Geändert" {
+    kind: DeviceKind
+    vendor: Manufacturer?
+    model: DeviceModel?
+    space: Space?
+    description: Description?
+    upcast from 1 { }
+  }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -150,7 +159,7 @@ command AddDevice creates Device {
   system: TechnicalSystem en "Part of" de "Teil von"
   name: ComponentName
   kind: DeviceKind
-  vendor: Vendor?
+  vendor: Manufacturer?
   model: DeviceModel?
   space: Space? en "Where" de "Wo"
   owner: Team
@@ -173,7 +182,7 @@ command RenameDevice on Device {
 command ChangeDevice on Device {
   label en "Change" de "Ändern"
   kind: DeviceKind
-  vendor: Vendor?
+  vendor: Manufacturer?
   model: DeviceModel?
   space: Space? en "Where" de "Wo"
   description: Description?
@@ -202,10 +211,11 @@ view DeviceDetails of Device {
   title name
   related Interfaces by fromDevice en "Sends through" de "Sendet über"
   related Interfaces by toDevice en "Receives through" de "Empfängt über"
+  related DeviceContracts by devices en "Contracts" de "Verträge"
 }
 
 /// Every device with its system, kind, model, where it is and its owner.
-list Devices of Device version 1 {
+list Devices of Device version 2 {
   columns name sort default, system, system.name, kind, vendor, model, space, space.name, owner, owner.name, state
   filter system, kind, space, owner, state
   picker
@@ -216,7 +226,7 @@ list Devices of Device version 1 {
 aggregate Application {
   system: TechnicalSystem en "Part of" de "Teil von"
   name: ComponentName
-  vendor: Vendor?
+  vendor: Manufacturer?
   release: ApplicationVersion?
   hosts: List<Host> en "Runs on" de "Läuft auf"
   owner: Team
@@ -230,17 +240,24 @@ aggregate Application {
 
   unique name ignoring case raises ApplicationNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     system: TechnicalSystem
     name: ComponentName
-    vendor: Vendor?
+    vendor: Manufacturer?
     release: ApplicationVersion?
     owner: Team
     description: Description?
+    // D-43: the vendor's text type is named Manufacturer now (the Vendor is an aggregate); the text is the same
+    upcast from 1 { }
     -> InUse
   }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
-  event Changed en "Changed" de "Geändert" { vendor: Vendor?  release: ApplicationVersion?  description: Description? }
+  event Changed version 2 en "Changed" de "Geändert" {
+    vendor: Manufacturer?
+    release: ApplicationVersion?
+    description: Description?
+    upcast from 1 { }
+  }
   event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
@@ -256,7 +273,7 @@ command AddApplication creates Application {
   label en "Add an application" de "Anwendung anlegen"
   system: TechnicalSystem en "Part of" de "Teil von"
   name: ComponentName
-  vendor: Vendor?
+  vendor: Manufacturer?
   release: ApplicationVersion?
   owner: Team
   description: Description?
@@ -277,7 +294,7 @@ command RenameApplication on Application {
 /// Who makes it, its release, what it does.
 command ChangeApplication on Application {
   label en "Change" de "Ändern"
-  vendor: Vendor?
+  vendor: Manufacturer?
   release: ApplicationVersion?
   description: Description?
   emits Changed from input
@@ -314,10 +331,11 @@ view ApplicationDetails of Application {
   title name
   related Interfaces by fromApplication en "Sends through" de "Sendet über"
   related Interfaces by toApplication en "Receives through" de "Empfängt über"
+  related ApplicationContracts by applications en "Contracts" de "Verträge"
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 3 {
+list Applications of Application version 4 {
   columns name sort default, system, system.name, vendor, release, hosts, owner, owner.name, state
   filter system, hosts, owner, state
   picker
@@ -425,6 +443,7 @@ view DataStoreDetails of DataStore {
   title name
   related Interfaces by fromDataStore en "Sends through" de "Sendet über"
   related Interfaces by toDataStore en "Receives through" de "Empfängt über"
+  related DataStoreContracts by dataStores en "Contracts" de "Verträge"
 }
 
 /// Every data store with its system, kind, technology and owner.

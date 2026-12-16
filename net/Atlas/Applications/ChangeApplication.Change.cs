@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>Who makes it, its release, what it does.</summary>
 [Endpoint("POST /api/applications/{application}/change-application")]
-public sealed partial record ChangeApplication(Id<Application> Application, Option<Vendor> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : IChange<Application>, IValidatable
+public sealed partial record ChangeApplication(Id<Application> Application, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : IChange<Application>, IValidatable
 {
     public Result Execute(Application application, ChangeContext context) => application.ChangeApplication(Vendor, Release, Description);
 }

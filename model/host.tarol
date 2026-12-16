@@ -8,7 +8,8 @@ context Atlas
 value HostName: String (length 1..253, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$") en "Host name" de "Hostname"
 /// An operating system with its version, as it is supported: `Windows Server 2022`, `Ubuntu 22.04 LTS`.
 value OperatingSystemName: String (length 1..100) en "Name" de "Name"
-/// A cloud provider: `AWS`, `Microsoft Azure`, `Hetzner Cloud`.
+/// A cloud provider as text: `AWS`, `Microsoft Azure`, `Hetzner Cloud`. A host names its provider as a vendor (D-43) and
+/// keeps the text it had before only as a note.
 value CloudProvider: String (length 1..100) en "Provider" de "Anbieter"
 /// A cloud region or location: `eu-central-1`, `West Europe`.
 value CloudRegion: String (length 1..100) en "Region" de "Region"
@@ -102,7 +103,8 @@ aggregate Host {
   operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
   runsOn: Host? en "Runs on" de "Läuft auf"
   space: Space? en "Where" de "Wo"
-  provider: CloudProvider?
+  provider: Vendor? en "Provider" de "Anbieter"
+  providerText: CloudProvider? en "Provider as noted before" de "Bisher notierter Anbieter"
   region: CloudRegion?
   owner: Team
   description: Description?
@@ -115,21 +117,31 @@ aggregate Host {
 
   unique name ignoring case raises HostNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     name: HostName
     kind: HostKind
     operatingSystem: OperatingSystem?
     runsOn: Host?
     space: Space?
-    provider: CloudProvider?
+    provider: Vendor?
+    providerText: CloudProvider?
     region: CloudRegion?
     owner: Team
     description: Description?
+    // D-43: the provider was a text; it is kept as a note until a vendor is chosen
+    upcast from 1 { rename provider to providerText  provider <- null }
     -> InUse
   }
   event Renamed en "Renamed" de "Umbenannt" { name: HostName }
   event Changed en "Changed" de "Geändert" { operatingSystem: OperatingSystem?  description: Description? }
-  event Moved en "Moved" de "Verschoben" { runsOn: Host?  space: Space?  provider: CloudProvider?  region: CloudRegion? }
+  event Moved version 2 en "Moved" de "Verschoben" {
+    runsOn: Host?
+    space: Space?
+    provider: Vendor?
+    providerText: CloudProvider?
+    region: CloudRegion?
+    upcast from 1 { rename provider to providerText  provider <- null }
+  }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -138,7 +150,6 @@ aggregate Host {
   error HostRetired conflict en "The host is no longer used; it can't be changed." de "Der Host wird nicht mehr verwendet und kann nicht mehr geändert werden."
   error PhysicalRunsOnNothing invalid en "A physical server runs on no other host." de "Ein physischer Server läuft auf keinem anderen Host."
   error VirtualNeedsHost invalid en "Name the host the virtual machine runs on." de "Nennen Sie den Host, auf dem die virtuelle Maschine läuft."
-  error CloudNeedsProvider invalid en "Name the cloud provider." de "Nennen Sie den Cloud-Anbieter."
   error CloudIsNotPlaced invalid en "A cloud instance runs on no host of ours and stands in no space." de "Eine Cloud-Instanz läuft auf keinem eigenen Host und steht in keinem Raum."
   error OnlyPhysicalStands invalid en "Only a physical server stands in a space; a virtual one runs on a host." de "Nur ein physischer Server steht in einem Raum; ein virtueller läuft auf einem Host."
   error HostOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
@@ -154,16 +165,16 @@ command AddHost creates Host {
   operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
   runsOn: Host? en "Runs on" de "Läuft auf"
   space: Space? en "Where" de "Wo"
-  provider: CloudProvider?
+  provider: Vendor? en "Provider" de "Anbieter"
   region: CloudRegion?
   owner: Team
   description: Description?
   reads Host at input.runsOn
   reads OperatingSystem at input.operatingSystem
   reads Team at input.owner
+  reads Vendor at input.provider
   guard physical: input.kind != Physical or input.runsOn == null raises PhysicalRunsOnNothing at runsOn
   guard virtual: input.kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
-  guard cloudProvider: input.kind != Cloud or input.provider != null raises CloudNeedsProvider at provider
   guard cloudNotPlaced: input.kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
   guard standsOnlyPhysical: input.space == null or input.kind == Physical raises OnlyPhysicalStands at space
   guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
@@ -193,15 +204,15 @@ command MoveHost on Host {
   label en "Move" de "Verschieben"
   runsOn: Host? en "Runs on" de "Läuft auf"
   space: Space? en "Where" de "Wo"
-  provider: CloudProvider?
+  provider: Vendor? en "Provider" de "Anbieter"
   region: CloudRegion?
   reads Host at input.runsOn
+  reads Vendor at input.provider
   guard physical: kind != Physical or input.runsOn == null raises PhysicalRunsOnNothing at runsOn
   guard virtual: kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
-  guard cloudProvider: kind != Cloud or input.provider != null raises CloudNeedsProvider at provider
   guard cloudNotPlaced: kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
   guard standsOnlyPhysical: input.space == null or kind == Physical raises OnlyPhysicalStands at space
-  emits Moved from input
+  emits Moved from input { providerText <- providerText }
 }
 
 command ChangeHostOwner on Host {
@@ -227,15 +238,16 @@ view HostDetails of Host {
   related Hosts by runsOn en "Runs" de "Betreibt"
   related Applications by hosts en "Applications" de "Anwendungen"
   related DataStores by hosts en "Data stores" de "Datenspeicher"
+  related HostContracts by hosts en "Contracts" de "Verträge"
 }
 
 /// Every host with its kind, operating system, where it runs and its owner.
-list Hosts of Host version 1 {
+list Hosts of Host version 2 {
   // runsOn.name is refused for a list of its own aggregate (Tarol-Language 35); the end of support is on the operating
   // system's page, since a copied column is labelled with its reference's label (Tarol-Language 44)
   columns name sort default, kind, operatingSystem, operatingSystem.name, runsOn,
-    space, space.name, provider, region, owner, owner.name, state
-  filter kind, operatingSystem, runsOn, space, owner, state
+    space, space.name, provider, provider.name, region, owner, owner.name, state
+  filter kind, operatingSystem, runsOn, space, provider, owner, state
   picker
 }
 
@@ -264,25 +276,37 @@ finding host-on-retired-host info about Host h
 /// availability over the active needs on them and on their parts in use (as the TechnicalSystems list keeps them), and the
 /// hosts their applications and data stores in use run on. Only the needs on systems relevant to ISO 27001 count (D-42). Not on a
 /// screen: HostProtection reads it.
-list SystemHosts of TechnicalSystem version 2 {
+list SystemHosts of TechnicalSystem version 3 {
   columns name sort default, parent, state,
     max SystemNeeds.confidentiality by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as confidentiality,
     max SystemNeeds.integrity by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as integrity,
     max SystemNeeds.availability by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as availability,
     collect Applications.hosts by system where state == InUse as applicationHosts,
-    collect DataStores.hosts by system where state == InUse as storeHosts
+    collect DataStores.hosts by system where state == InUse as storeHosts,
+    // D-43: the vendors of the contracts in force that cover it, for VendorProtection
+    collect SystemContracts.vendor by systems where state == Active as vendors
 }
 
 /// What a host earns (D-28, D-41): the highest confidentiality, integrity and availability of the technical systems in use whose
 /// applications and data stores in use run on it, and of the hosts in use that run on it, to any depth (a rollup over the
 /// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
 /// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
-list HostProtection of Host version 1 {
+list HostProtection of Host version 2 {
   columns name sort default, runsOn, state,
     max SystemHosts.confidentiality by applicationHosts where state == InUse within runsOn where state == InUse as applicationConfidentiality,
     max SystemHosts.integrity by applicationHosts where state == InUse within runsOn where state == InUse as applicationIntegrity,
     max SystemHosts.availability by applicationHosts where state == InUse within runsOn where state == InUse as applicationAvailability,
     max SystemHosts.confidentiality by storeHosts where state == InUse within runsOn where state == InUse as storeConfidentiality,
     max SystemHosts.integrity by storeHosts where state == InUse within runsOn where state == InUse as storeIntegrity,
-    max SystemHosts.availability by storeHosts where state == InUse within runsOn where state == InUse as storeAvailability
+    max SystemHosts.availability by storeHosts where state == InUse within runsOn where state == InUse as storeAvailability,
+    // D-43: the vendors of the contracts in force that cover it, for VendorProtection
+    collect HostContracts.vendor by hosts where state == Active as vendors
 }
+
+/// A cloud instance in use without a provider (D-43): added before its provider was chosen among the vendors, or before
+/// providers were vendors (its provider then noted as text). Choose the vendor. A to-do; it was a refusal before D-43.
+finding cloud-host-without-vendor info about Host h
+  when h.state == InUse and h.kind == Cloud and h.provider == null
+  names h.name
+  en "Choose the provider of {name} among the vendors."
+  de "Den Anbieter von {name} unter den Lieferanten wählen."

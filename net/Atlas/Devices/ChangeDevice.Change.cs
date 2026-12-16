@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>Its kind, who makes it, its model, where it is, what it is for.</summary>
 [Endpoint("POST /api/devices/{device}/change-device")]
-public sealed partial record ChangeDevice(Id<Device> Device, DeviceKind Kind, Option<Vendor> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : IChange<Device>, IValidatable
+public sealed partial record ChangeDevice(Id<Device> Device, DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : IChange<Device>, IValidatable
 {
     public Result Execute(Device device, ChangeContext context) => device.ChangeDevice(Kind, Vendor, Model, Space, Description);
 }

@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>Every host with its kind, operating system, where it runs and its owner.</summary>
-[Projection("hosts", Version = 1)]
-public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, Guid? RunsOn, Guid? Space, string? Provider, string? Region, Guid Owner, HostState State)
+[Projection("hosts", Version = 2)]
+public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? OperatingSystem, Guid? RunsOn, Guid? Space, Guid? Provider, string? Region, Guid Owner, HostState State)
 {
     public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, null, default, HostState.InUse);
     public HostsRow When(Host.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Region = e.Region.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = HostState.InUse };
@@ -20,6 +20,8 @@ public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind
     public string OperatingSystemName { get; init; } = "";
     [From<SpacesRow>(nameof(Space), nameof(SpacesRow.Name))]
     public string SpaceName { get; init; } = "";
+    [From<VendorsRow>(nameof(Provider), nameof(VendorsRow.Name))]
+    public string ProviderName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
 }
@@ -28,4 +30,4 @@ public enum HostsSort { Name }
 
 /// <summary>Every host with its kind, operating system, where it runs and its owner.</summary>
 [Endpoint("GET /api/hosts")]
-public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? RunsOn, Guid? Space, Guid? Owner, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;
+public sealed record Hosts(HostKind? Kind, Guid? OperatingSystem, Guid? RunsOn, Guid? Space, Guid? Provider, Guid? Owner, HostState? State, HostsSort Sort = HostsSort.Name) : IQuery<HostsRow>;

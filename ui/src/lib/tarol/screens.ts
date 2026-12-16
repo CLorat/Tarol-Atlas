@@ -1219,6 +1219,175 @@ export const screens = [
     icon: "space-type-need"
   },
   {
+    name: "VendorsScreen",
+    context: "Atlas",
+    route: "/vendors",
+    title: "screen.VendorsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Vendors",
+        request: "vendors",
+        aggregate: "Vendor",
+        route: "/vendors",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.VendorsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "VendorDetails",
+        request: "vendorDetails",
+        aggregate: "Vendor",
+        route: "/vendors/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddVendor",
+        request: "addVendor",
+        label: "command.AddVendor",
+        aggregate: "Vendor",
+        kind: "create"
+      },
+      {
+        operation: "RenameVendor",
+        request: "renameVendor",
+        label: "command.RenameVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVendor",
+        request: "changeVendor",
+        label: "command.ChangeVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVendorOwner",
+        request: "changeVendorOwner",
+        label: "command.ChangeVendorOwner",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "EndVendor",
+        request: "endVendor",
+        label: "command.EndVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Suppliers"
+    },
+    icon: "vendor"
+  },
+  {
+    name: "ContractsScreen",
+    context: "Atlas",
+    route: "/contracts",
+    title: "screen.ContractsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Contracts",
+        request: "contracts",
+        aggregate: "Contract",
+        route: "/contracts",
+        tabs: [
+          {
+            key: "in-force",
+            label: "tab.ContractsScreen.in-force",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "dpa",
+            label: "tab.ContractsScreen.dpa",
+            query: {
+              dpa: true,
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ContractDetails",
+        request: "contractDetails",
+        aggregate: "Contract",
+        route: "/contracts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "ConcludeContract",
+        request: "concludeContract",
+        label: "command.ConcludeContract",
+        aggregate: "Contract",
+        kind: "create"
+      },
+      {
+        operation: "ChangeContract",
+        request: "changeContract",
+        label: "command.ChangeContract",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "SetContractCoverage",
+        request: "setContractCoverage",
+        label: "command.SetContractCoverage",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "RenewContract",
+        request: "renewContract",
+        label: "command.RenewContract",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "ChangeContractOwner",
+        request: "changeContractOwner",
+        label: "command.ChangeContractOwner",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "EndContract",
+        request: "endContract",
+        label: "command.EndContract",
+        aggregate: "Contract",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Suppliers"
+    },
+    icon: "contract"
+  },
+  {
     name: "InterestedPartiesScreen",
     context: "Atlas",
     route: "/interested-parties",
@@ -2472,6 +2641,76 @@ export const screens = [
     icon: "system-type"
   },
   {
+    name: "VendorKindsScreen",
+    context: "Atlas",
+    route: "/vendor-kinds",
+    title: "screen.VendorKindsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "VendorKinds",
+        request: "vendorKinds",
+        aggregate: "VendorKind",
+        route: "/vendor-kinds",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.VendorKindsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "VendorKindDetails",
+        request: "vendorKindDetails",
+        aggregate: "VendorKind",
+        route: "/vendor-kinds/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineVendorKind",
+        request: "defineVendorKind",
+        label: "command.DefineVendorKind",
+        aggregate: "VendorKind",
+        kind: "create"
+      },
+      {
+        operation: "RenameVendorKind",
+        request: "renameVendorKind",
+        label: "command.RenameVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      },
+      {
+        operation: "DescribeVendorKind",
+        request: "describeVendorKind",
+        label: "command.DescribeVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      },
+      {
+        operation: "RetireVendorKind",
+        request: "retireVendorKind",
+        label: "command.RetireVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "vendor-kind"
+  },
+  {
     name: "OperatingSystemsScreen",
     context: "Atlas",
     route: "/operating-systems",
@@ -2632,6 +2871,25 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  applicationContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "applications",
+      "state"
+    ],
+    references: {
+      applications: "Application",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   applicationDetails: {
     kind: "view",
     aggregate: "Application",
@@ -2651,6 +2909,11 @@ export const reads = {
         request: "interfaces",
         column: "toApplication",
         label: "related.ApplicationDetails.Interfaces.toApplication"
+      },
+      {
+        request: "applicationContracts",
+        column: "applications",
+        label: "related.ApplicationDetails.ApplicationContracts"
       }
     ]
   },
@@ -2881,6 +3144,44 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  contractDetails: {
+    kind: "view",
+    aggregate: "Contract",
+    title: "subject",
+    references: {
+      applications: "Application",
+      dataStores: "DataStore",
+      devices: "Device",
+      hosts: "Host",
+      owner: "Team",
+      requirements: "Requirement",
+      spaces: "Space",
+      systems: "TechnicalSystem",
+      vendor: "Vendor"
+    }
+  },
+  contracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "noticeDays",
+      "autoRenews",
+      "dpa",
+      "owner",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   dataCategories: {
     kind: "list",
     aggregate: "DataCategory",
@@ -2902,6 +3203,25 @@ export const reads = {
       }
     ]
   },
+  dataStoreContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "dataStores",
+      "state"
+    ],
+    references: {
+      dataStores: "DataStore",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   dataStoreDetails: {
     kind: "view",
     aggregate: "DataStore",
@@ -2921,6 +3241,11 @@ export const reads = {
         request: "interfaces",
         column: "toDataStore",
         label: "related.DataStoreDetails.Interfaces.toDataStore"
+      },
+      {
+        request: "dataStoreContracts",
+        column: "dataStores",
+        label: "related.DataStoreDetails.DataStoreContracts"
       }
     ]
   },
@@ -2948,6 +3273,25 @@ export const reads = {
       systemName: "system"
     }
   },
+  deviceContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "devices",
+      "state"
+    ],
+    references: {
+      devices: "Device",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   deviceDetails: {
     kind: "view",
     aggregate: "Device",
@@ -2967,6 +3311,11 @@ export const reads = {
         request: "interfaces",
         column: "toDevice",
         label: "related.DeviceDetails.Interfaces.toDevice"
+      },
+      {
+        request: "deviceContracts",
+        column: "devices",
+        label: "related.DeviceDetails.DeviceContracts"
       }
     ]
   },
@@ -2997,6 +3346,25 @@ export const reads = {
       systemName: "system"
     }
   },
+  hostContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "hosts",
+      "state"
+    ],
+    references: {
+      hosts: "Host",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   hostDetails: {
     kind: "view",
     aggregate: "Host",
@@ -3004,6 +3372,7 @@ export const reads = {
     references: {
       operatingSystem: "OperatingSystem",
       owner: "Team",
+      provider: "Vendor",
       runsOn: "Host",
       space: "Space"
     },
@@ -3022,6 +3391,11 @@ export const reads = {
         request: "dataStores",
         column: "hosts",
         label: "related.HostDetails.DataStores"
+      },
+      {
+        request: "hostContracts",
+        column: "hosts",
+        label: "related.HostDetails.HostContracts"
       }
     ]
   },
@@ -3037,10 +3411,12 @@ export const reads = {
       "applicationAvailability",
       "storeConfidentiality",
       "storeIntegrity",
-      "storeAvailability"
+      "storeAvailability",
+      "vendors"
     ],
     references: {
-      runsOn: "Host"
+      runsOn: "Host",
+      vendors: "Vendor"
     }
   },
   hosts: {
@@ -3055,6 +3431,7 @@ export const reads = {
       "space",
       "spaceName",
       "provider",
+      "providerName",
       "region",
       "owner",
       "ownerName",
@@ -3063,12 +3440,14 @@ export const reads = {
     references: {
       operatingSystem: "OperatingSystem",
       owner: "Team",
+      provider: "Vendor",
       runsOn: "Host",
       space: "Space"
     },
     copies: {
       operatingSystemName: "operatingSystem",
       ownerName: "owner",
+      providerName: "provider",
       spaceName: "space"
     }
   },
@@ -3430,6 +3809,25 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  requirementContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "requirements",
+      "state"
+    ],
+    references: {
+      requirements: "Requirement",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   requirementDetails: {
     kind: "view",
     aggregate: "Requirement",
@@ -3455,6 +3853,11 @@ export const reads = {
         request: "managementRoles",
         column: "requirements",
         label: "related.RequirementDetails.ManagementRoles"
+      },
+      {
+        request: "requirementContracts",
+        column: "requirements",
+        label: "related.RequirementDetails.RequirementContracts"
       }
     ]
   },
@@ -3603,6 +4006,25 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  spaceContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "spaces",
+      "state"
+    ],
+    references: {
+      spaces: "Space",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   spaceDetails: {
     kind: "view",
     aggregate: "Space",
@@ -3633,6 +4055,11 @@ export const reads = {
         request: "requirements",
         column: "spaces",
         label: "related.SpaceDetails.Requirements"
+      },
+      {
+        request: "spaceContracts",
+        column: "spaces",
+        label: "related.SpaceDetails.SpaceContracts"
       }
     ]
   },
@@ -3728,12 +4155,15 @@ export const reads = {
       "site",
       "parent",
       "state",
-      "protection"
+      "protection",
+      "ownProtection",
+      "vendors"
     ],
     references: {
       parent: "Space",
       site: "Site",
-      type: "SpaceType"
+      type: "SpaceType",
+      vendors: "Vendor"
     }
   },
   spaceTypes: {
@@ -3746,6 +4176,25 @@ export const reads = {
       "spaces"
     ]
   },
+  systemContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "vendorName",
+      "ends",
+      "systems",
+      "state"
+    ],
+    references: {
+      systems: "TechnicalSystem",
+      vendor: "Vendor"
+    },
+    copies: {
+      vendorName: "vendor"
+    }
+  },
   systemHosts: {
     kind: "list",
     aggregate: "TechnicalSystem",
@@ -3757,12 +4206,14 @@ export const reads = {
       "integrity",
       "availability",
       "applicationHosts",
-      "storeHosts"
+      "storeHosts",
+      "vendors"
     ],
     references: {
       applicationHosts: "Host",
       parent: "TechnicalSystem",
-      storeHosts: "Host"
+      storeHosts: "Host",
+      vendors: "Vendor"
     }
   },
   systemNeedDetails: {
@@ -3825,6 +4276,31 @@ export const reads = {
       "systems"
     ]
   },
+  systemVendors: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "type",
+      "typeName",
+      "vendor",
+      "vendorName",
+      "vendorText",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      type: "SystemType",
+      vendor: "Vendor"
+    },
+    copies: {
+      ownerName: "owner",
+      typeName: "type",
+      vendorName: "vendor"
+    }
+  },
   teamDetails: {
     kind: "view",
     aggregate: "Team",
@@ -3857,6 +4333,16 @@ export const reads = {
         request: "requirements",
         column: "owner",
         label: "related.TeamDetails.Requirements"
+      },
+      {
+        request: "vendors",
+        column: "owner",
+        label: "related.TeamDetails.Vendors"
+      },
+      {
+        request: "contracts",
+        column: "owner",
+        label: "related.TeamDetails.Contracts"
       },
       {
         request: "scopes",
@@ -3900,7 +4386,8 @@ export const reads = {
       location: "Space",
       owner: "Team",
       parent: "TechnicalSystem",
-      type: "SystemType"
+      type: "SystemType",
+      vendor: "Vendor"
     },
     related: [
       {
@@ -3932,6 +4419,11 @@ export const reads = {
         request: "requirements",
         column: "systems",
         label: "related.TechnicalSystemDetails.Requirements"
+      },
+      {
+        request: "systemContracts",
+        column: "systems",
+        label: "related.TechnicalSystemDetails.SystemContracts"
       }
     ]
   },
@@ -3961,6 +4453,97 @@ export const reads = {
       ownerName: "owner",
       typeName: "type"
     }
+  },
+  vendorDetails: {
+    kind: "view",
+    aggregate: "Vendor",
+    title: "name",
+    references: {
+      areas: "BusinessArea",
+      kind: "VendorKind",
+      owner: "Team"
+    },
+    related: [
+      {
+        request: "contracts",
+        column: "vendor",
+        label: "related.VendorDetails.Contracts"
+      },
+      {
+        request: "systemVendors",
+        column: "vendor",
+        label: "related.VendorDetails.SystemVendors"
+      },
+      {
+        request: "hosts",
+        column: "provider",
+        label: "related.VendorDetails.Hosts"
+      }
+    ]
+  },
+  vendorKindDetails: {
+    kind: "view",
+    aggregate: "VendorKind",
+    title: "name",
+    related: [
+      {
+        request: "vendors",
+        column: "kind",
+        label: "related.VendorKindDetails.Vendors"
+      }
+    ]
+  },
+  vendorKinds: {
+    kind: "list",
+    aggregate: "VendorKind",
+    columns: [
+      "name",
+      "state",
+      "vendors"
+    ]
+  },
+  vendorProtection: {
+    kind: "list",
+    aggregate: "Vendor",
+    columns: [
+      "name",
+      "state",
+      "systemConfidentiality",
+      "systemIntegrity",
+      "systemAvailability",
+      "hostApplicationConfidentiality",
+      "hostApplicationIntegrity",
+      "hostApplicationAvailability",
+      "hostStoreConfidentiality",
+      "hostStoreIntegrity",
+      "hostStoreAvailability",
+      "spaceProtection",
+      "spaceTypeProtection"
+    ]
+  },
+  vendors: {
+    kind: "list",
+    aggregate: "Vendor",
+    columns: [
+      "name",
+      "kind",
+      "kindName",
+      "owner",
+      "ownerName",
+      "areas",
+      "personalData",
+      "state",
+      "contracts"
+    ],
+    references: {
+      areas: "BusinessArea",
+      kind: "VendorKind",
+      owner: "Team"
+    },
+    copies: {
+      kindName: "kind",
+      ownerName: "owner"
+    }
   }
 } as const;
 
@@ -3988,6 +4571,10 @@ export const pickers = {
   },
   Communication: {
     list: "communications",
+    label: "subject"
+  },
+  Contract: {
+    list: "contracts",
     label: "subject"
   },
   DataCategory: {
@@ -4085,6 +4672,14 @@ export const pickers = {
   TechnicalSystem: {
     list: "technicalSystems",
     label: "name"
+  },
+  Vendor: {
+    list: "vendors",
+    label: "name"
+  },
+  VendorKind: {
+    list: "vendorKinds",
+    label: "name"
   }
 } as const;
 
@@ -4126,6 +4721,9 @@ export const hints = {
   addTechnicalSystem: {
     description: "multiline"
   },
+  addVendor: {
+    description: "multiline"
+  },
   adoptRegime: {
     description: "multiline"
   },
@@ -4136,6 +4734,9 @@ export const hints = {
     description: "multiline"
   },
   changeClause: {
+    description: "multiline"
+  },
+  changeContract: {
     description: "multiline"
   },
   changeDataStore: {
@@ -4195,6 +4796,12 @@ export const hints = {
   changeTechnicalSystem: {
     description: "multiline"
   },
+  changeVendor: {
+    description: "multiline"
+  },
+  concludeContract: {
+    description: "multiline"
+  },
   defineBusinessDomain: {
     description: "multiline"
   },
@@ -4218,6 +4825,9 @@ export const hints = {
   defineSystemType: {
     description: "multiline"
   },
+  defineVendorKind: {
+    description: "multiline"
+  },
   describeBusinessDomain: {
     description: "multiline"
   },
@@ -4239,6 +4849,9 @@ export const hints = {
     description: "multiline"
   },
   describeSystemType: {
+    description: "multiline"
+  },
+  describeVendorKind: {
     description: "multiline"
   },
   draftPolicy: {
@@ -4316,6 +4929,9 @@ export const errorFields = {
   addTechnicalSystem: {
     "TechnicalSystem.SystemNameTaken": "name"
   },
+  addVendor: {
+    "Vendor.VendorNameTaken": "name"
+  },
   adoptRegime: {
     "Regime.RegimeNameTaken": "name"
   },
@@ -4348,6 +4964,9 @@ export const errorFields = {
   },
   defineSystemType: {
     "SystemType.SystemTypeNameTaken": "name"
+  },
+  defineVendorKind: {
+    "VendorKind.VendorKindNameTaken": "name"
   },
   draftPolicy: {
     "Policy.PolicyTitleTaken": "title"
@@ -4418,6 +5037,12 @@ export const errorFields = {
   renameTechnicalSystem: {
     "TechnicalSystem.SystemNameTaken": "name"
   },
+  renameVendor: {
+    "Vendor.VendorNameTaken": "name"
+  },
+  renameVendorKind: {
+    "VendorKind.VendorKindNameTaken": "name"
+  },
   setScope: {
     "Scope.ScopeNameTaken": "name"
   }
@@ -4434,6 +5059,7 @@ export const search: Readonly<Record<string, string>> = {
   business_process: "BusinessProcess",
   clause: "Clause",
   communication: "Communication",
+  contract: "Contract",
   data_category: "DataCategory",
   data_store: "DataStore",
   device: "Device",
@@ -4454,5 +5080,7 @@ export const search: Readonly<Record<string, string>> = {
   space_type: "SpaceType",
   system_type: "SystemType",
   team: "Team",
-  technical_system: "TechnicalSystem"
+  technical_system: "TechnicalSystem",
+  vendor: "Vendor",
+  vendor_kind: "VendorKind"
 };

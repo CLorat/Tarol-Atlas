@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Device
 {
-    public sealed record Added(Id<TechnicalSystem> System, ComponentName Name, DeviceKind Kind, Option<Vendor> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("device.added", 2)]
+    public sealed record Added(Id<TechnicalSystem> System, ComponentName Name, DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Id<Team> Owner, Option<Description> Description) : Event;
     private void On(Added e)
     {
         System = e.System;
@@ -20,7 +21,8 @@ public partial class Device
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(DeviceKind Kind, Option<Vendor> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : Event;
+    [EventType("device.changed", 2)]
+    public sealed record Changed(DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Option<Description> Description) : Event;
     private void On(Changed e)
     {
         Kind = e.Kind;

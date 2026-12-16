@@ -1,7 +1,7 @@
 {
   "events": {
     "Atlas/application.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "system",
@@ -15,7 +15,7 @@
         },
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -36,11 +36,11 @@
       ]
     },
     "Atlas/application.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -513,6 +513,190 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/contract.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "noticeDays",
+          "type": "NoticeDays?",
+          "pii": false
+        },
+        {
+          "name": "autoRenews",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/contract.concluded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "starts",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "noticeDays",
+          "type": "NoticeDays?",
+          "pii": false
+        },
+        {
+          "name": "autoRenews",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false
+        },
+        {
+          "name": "devices",
+          "type": "List<Device>",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/contract.coverage_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false
+        },
+        {
+          "name": "devices",
+          "type": "List<Device>",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/contract.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/contract.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/contract.renewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/data_category.defined": {
       "version": 1,
       "fields": [
@@ -642,7 +826,7 @@
       "fields": []
     },
     "Atlas/device.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "system",
@@ -661,7 +845,7 @@
         },
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -687,7 +871,7 @@
       ]
     },
     "Atlas/device.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "kind",
@@ -696,7 +880,7 @@
         },
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -741,7 +925,7 @@
       "fields": []
     },
     "Atlas/host.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -770,6 +954,11 @@
         },
         {
           "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "providerText",
           "type": "CloudProvider?",
           "pii": false
         },
@@ -806,7 +995,7 @@
       ]
     },
     "Atlas/host.moved": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "runsOn",
@@ -820,6 +1009,11 @@
         },
         {
           "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "providerText",
           "type": "CloudProvider?",
           "pii": false
         },
@@ -2520,7 +2714,7 @@
       ]
     },
     "Atlas/technical_system.added": {
-      "version": 3,
+      "version": 4,
       "fields": [
         {
           "name": "name",
@@ -2535,6 +2729,11 @@
         {
           "name": "vendor",
           "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "vendorText",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -2565,7 +2764,7 @@
       ]
     },
     "Atlas/technical_system.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "type",
@@ -2575,6 +2774,11 @@
         {
           "name": "vendor",
           "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "vendorText",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -2637,11 +2841,171 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/vendor_kind.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorKindName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor_kind.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor_kind.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorKindName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor_kind.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/vendor.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VendorKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "personalData",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "VendorKind",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "personalData",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/vendor.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vendor.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        }
+      ]
     }
   },
   "lists": {
+    "Atlas/ApplicationContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        }
+      ]
+    },
     "Atlas/Applications": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -2655,7 +3019,7 @@
         },
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -2954,6 +3318,75 @@
         }
       ]
     },
+    "Atlas/Contracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "noticeDays",
+          "type": "NoticeDays?",
+          "pii": false
+        },
+        {
+          "name": "autoRenews",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "vendorsContractsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "vendorWithoutDpaFindingContractsCountWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "(state == Active) and (dpa == true)"
+        },
+        {
+          "name": "endVendorNoContractWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Atlas/DataCategories": {
       "version": 1,
       "columns": [
@@ -2972,6 +3405,43 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Interfaces by data where state == Active"
+        }
+      ]
+    },
+    "Atlas/DataStoreContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
         }
       ]
     },
@@ -3034,8 +3504,45 @@
         }
       ]
     },
-    "Atlas/Devices": {
+    "Atlas/DeviceContracts": {
       "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "devices",
+          "type": "List<Device>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        }
+      ]
+    },
+    "Atlas/Devices": {
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -3054,7 +3561,7 @@
         },
         {
           "name": "vendor",
-          "type": "Vendor?",
+          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -3097,8 +3604,51 @@
         }
       ]
     },
-    "Atlas/HostProtection": {
+    "Atlas/HostContracts": {
       "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "hostProtectionVendorsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
+    "Atlas/HostProtection": {
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -3152,6 +3702,48 @@
           "rollup": "max SystemHosts.availability by storeHosts where state == InUse within runsOn where state == InUse"
         },
         {
+          "name": "vendors",
+          "type": "List<Vendor>",
+          "pii": false,
+          "rollup": "collect HostContracts.vendor by hosts where state == Active"
+        },
+        {
+          "name": "vendorProtectionHostApplicationConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionHostApplicationIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionHostApplicationAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionHostStoreConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionHostStoreIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionHostStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
           "name": "hostProtectionApplicationConfidentialityWithin",
           "type": "Bool",
           "pii": false,
@@ -3190,7 +3782,7 @@
       ]
     },
     "Atlas/Hosts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -3219,7 +3811,7 @@
         },
         {
           "name": "provider",
-          "type": "CloudProvider?",
+          "type": "Vendor?",
           "pii": false
         },
         {
@@ -3248,6 +3840,12 @@
           "type": "SpaceName",
           "pii": false,
           "copied": "space.name from Spaces"
+        },
+        {
+          "name": "providerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "provider.name from Vendors"
         },
         {
           "name": "ownerName",
@@ -3530,7 +4128,7 @@
       ]
     },
     "Atlas/Needs": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "process",
@@ -3577,6 +4175,12 @@
         },
         {
           "name": "spacesProtectionWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "spaceTypeProtectionOwnProtectionWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -3777,6 +4381,43 @@
           "type": "Int",
           "pii": false,
           "rollup": "count BusinessProcesses by regimes where state != Retired"
+        }
+      ]
+    },
+    "Atlas/RequirementContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
         }
       ]
     },
@@ -4035,6 +4676,49 @@
         }
       ]
     },
+    "Atlas/SpaceContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "spaceTypeProtectionVendorsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Atlas/Spaces": {
       "version": 5,
       "columns": [
@@ -4189,7 +4873,7 @@
       ]
     },
     "Atlas/SpaceTypeProtection": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4223,7 +4907,37 @@
           "rollup": "max SpaceTypeNeeds.protection by spaceType on type and sites on site where state == Active within parent where state == Active"
         },
         {
+          "name": "ownProtection",
+          "type": "ProtectionLevel?",
+          "pii": false,
+          "rollup": "max Needs.protection by space where state == Active within parent where state == Active"
+        },
+        {
+          "name": "vendors",
+          "type": "List<Vendor>",
+          "pii": false,
+          "rollup": "collect SpaceContracts.vendor by spaces where state == Active"
+        },
+        {
+          "name": "vendorProtectionSpaceProtectionWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "vendorProtectionSpaceTypeProtectionWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
           "name": "spaceTypeProtectionProtectionWithin",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        },
+        {
+          "name": "spaceTypeProtectionOwnProtectionWithin",
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
@@ -4256,8 +4970,51 @@
         }
       ]
     },
+    "Atlas/SystemContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "systemHostsVendorsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Atlas/SystemHosts": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -4305,6 +5062,12 @@
           "rollup": "collect DataStores.hosts by system where state == InUse"
         },
         {
+          "name": "vendors",
+          "type": "List<Vendor>",
+          "pii": false,
+          "rollup": "collect SystemContracts.vendor by systems where state == Active"
+        },
+        {
           "name": "hostProtectionApplicationConfidentialityWhere",
           "type": "Bool",
           "pii": false,
@@ -4336,6 +5099,24 @@
         },
         {
           "name": "hostProtectionStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionSystemConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionSystemIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionSystemAvailabilityWhere",
           "type": "Bool",
           "pii": false,
           "derived": "state == InUse"
@@ -4492,6 +5273,59 @@
         }
       ]
     },
+    "Atlas/SystemVendors": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "vendorText",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "typeName",
+          "type": "SystemTypeName",
+          "pii": false,
+          "copied": "type.name from SystemTypes"
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
     "Atlas/Teams": {
       "version": 2,
       "columns": [
@@ -4643,6 +5477,168 @@
           "derived": "state == InUse"
         }
       ]
+    },
+    "Atlas/VendorKinds": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VendorKindName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "VendorKindState",
+          "pii": false
+        },
+        {
+          "name": "vendors",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Vendors by kind where state == Active"
+        }
+      ]
+    },
+    "Atlas/VendorProtection": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "VendorState",
+          "pii": false
+        },
+        {
+          "name": "systemConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemHosts.confidentiality by vendors where state == InUse"
+        },
+        {
+          "name": "systemIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemHosts.integrity by vendors where state == InUse"
+        },
+        {
+          "name": "systemAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max SystemHosts.availability by vendors where state == InUse"
+        },
+        {
+          "name": "hostApplicationConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationConfidentiality by vendors where state == InUse"
+        },
+        {
+          "name": "hostApplicationIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationIntegrity by vendors where state == InUse"
+        },
+        {
+          "name": "hostApplicationAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationAvailability by vendors where state == InUse"
+        },
+        {
+          "name": "hostStoreConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeConfidentiality by vendors where state == InUse"
+        },
+        {
+          "name": "hostStoreIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeIntegrity by vendors where state == InUse"
+        },
+        {
+          "name": "hostStoreAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeAvailability by vendors where state == InUse"
+        },
+        {
+          "name": "spaceProtection",
+          "type": "ProtectionLevel?",
+          "pii": false,
+          "rollup": "max SpaceTypeProtection.ownProtection by vendors where state == Active"
+        },
+        {
+          "name": "spaceTypeProtection",
+          "type": "ProtectionLevel?",
+          "pii": false,
+          "rollup": "max SpaceTypeProtection.protection by vendors where state == Active"
+        }
+      ]
+    },
+    "Atlas/Vendors": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VendorKind",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "personalData",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "VendorState",
+          "pii": false
+        },
+        {
+          "name": "kindName",
+          "type": "VendorKindName",
+          "pii": false,
+          "copied": "kind.name from VendorKinds"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "contracts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Contracts by vendor where state == Active"
+        },
+        {
+          "name": "vendorKindsVendorsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
     }
   },
   "findings": {
@@ -4702,6 +5698,128 @@
           "type": "Bool",
           "pii": false,
           "derived": "n.state == SystemNeed.Active and n.technicalSystem.isoRelevant and ((n.confidentiality == null) or (n.integrity == null)) or (n.availability == null)"
+        }
+      ]
+    },
+    "Atlas/cloud-host-without-vendor": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.kind == HostKind.Cloud and h.provider == null"
+        }
+      ]
+    },
+    "Atlas/contract-notice-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "noticeDays",
+          "type": "NoticeDays?",
+          "pii": false
+        },
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "c.state == Contract.Active and c.ends != null and c.noticeDays != null"
+        },
+        {
+          "name": "contractNoticeDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "c.ends - days(c.noticeDays)"
+        },
+        {
+          "name": "contractNoticeDueDate2",
+          "type": "Date",
+          "pii": false,
+          "derived": "c.ends - days(c.noticeDays)"
+        }
+      ]
+    },
+    "Atlas/contract-ran-out": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "c.state == Contract.Active and c.ends != null"
         }
       ]
     },
@@ -5263,6 +6381,32 @@
         }
       ]
     },
+    "Atlas/system-without-vendor": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == TechnicalSystem.InUse and s.vendor == null"
+        }
+      ]
+    },
     "Atlas/team-without-lead": {
       "version": 1,
       "columns": [
@@ -5329,6 +6473,38 @@
           "type": "Bool",
           "pii": false,
           "derived": "s.state == TechnicalSystem.InUse and s.units != null and s.location != null and s.location.units != null"
+        }
+      ]
+    },
+    "Atlas/vendor-without-dpa": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VendorState",
+          "pii": false
+        },
+        {
+          "name": "personalData",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "contractsCount",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Contracts by vendor where (state == Active) and (dpa == true)"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vendor.Active and v.personalData"
         }
       ]
     }

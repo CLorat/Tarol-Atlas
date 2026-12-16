@@ -232,6 +232,10 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   TechnicalSystems list (version 4) the highest C/I/A over a system's parts in use, to any depth; four model tests (`then
   list … row`) fail without `Within` or without `WithinWhere` in the generated rows **[verified]**. The second reference (a
   space's type needs at the process's sites) and the hosts are open as 55.
+* **Met again in:** step 10² (D-43): a vendor earns what its contracts cover. `VendorProtection` keeps the systems, hosts and
+  spaces (rollups over rollups); an application, data store or device earns its system's, two references away (the contract's
+  list of components, then the component's system), and a host what a part nothing needs adds to it: the protection needs page
+  adds both; its unit test fails without them.
 
 ### 51. `tarol check` passes a finding code too long for its projection (done, Tarol 0.1.0-preview.27)
 
@@ -339,6 +343,27 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** `shows location.units as fleet en "Units of the fleet"`, `shows location.site`, read from the referenced
   aggregate's list like a copy.
 * **Meanwhile:** the system's page links the space it is located in, whose page shows its fleet and home site.
+
+### 60. A contract can't ask whether what it covers is still in use
+
+* **Met in:** step 10² (D-43, a contract that ran out while what it covers is in use).
+* **What happens:** a contract covers lists of references (`systems: List<TechnicalSystem>`, …). On its list,
+  `count TechnicalSystems by id on systems where state == InUse` is refused ("systems is no reference (it is
+  List<TechnicalSystem>); on names a reference of this row"), and a finding about the system can't ask the contracts back
+  (`any(Contracts where systems == s …)`: "a reverse question by one isn't offered yet") **[verified]**. Tarol-Language knows
+  the second (N-23 in the skill's `cannot-say.md`).
+* **Suggestion:** `by id on <list column>` for a rollup (the rows the row's list names), and a reverse question through a list
+  column (`any(Contracts where systems has s …)`).
+* **Meanwhile:** `contract-ran-out` is due for every contract in force past its end; the contract's page shows what it covers.
+
+### 61. `field <- null` on an optional value field in `emits` doesn't build
+
+* **Met in:** step 10² (D-43, a new system without the vendor noted as text).
+* **What happens:** `emits Added from input { vendorText <- null }` with `vendorText: Manufacturer?` passes `tarol check` and
+  generates `Manufacturer.Create(default)`, which fails with CS8625 **[verified]**; `parent <- null` on a reference generates
+  `default` and builds.
+* **Suggestion:** generate `Option.None` for `null` on any optional field.
+* **Meanwhile:** the field is left out of `emits`: an optional field left out is absent (`Option.None`) **[verified]**.
 
 ## Tarol-Svelte
 

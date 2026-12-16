@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/applications")]
-public sealed partial record AddApplication([Read] Id<TechnicalSystem> System, [Read] Id<Team> Owner, ComponentName Name, Option<Vendor> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : ICreation<Application>, IValidatable
+public sealed partial record AddApplication([Read] Id<TechnicalSystem> System, [Read] Id<Team> Owner, ComponentName Name, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, Option<Description> Description) : ICreation<Application>, IValidatable
 {
     public Result<Application> Execute(ChangeContext context) => Application.AddApplication(System, Name, Vendor, Release, Owner, Description, context.Read<TechnicalSystem>(), context.Read<Team>(), context.Now);
 }

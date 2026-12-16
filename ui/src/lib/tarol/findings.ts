@@ -111,6 +111,17 @@ export const findings = {
       "host"
     ]
   },
+  "cloud-host-without-vendor": {
+    context: "Atlas",
+    aggregate: "Host",
+    severities: [
+      "info"
+    ],
+    message: "finding.cloud-host-without-vendor",
+    values: [
+      "name"
+    ]
+  },
   "party-without-requirements": {
     context: "Atlas",
     aggregate: "InterestedParty",
@@ -214,6 +225,55 @@ export const findings = {
     values: [
       "name",
       "fleet"
+    ]
+  },
+  "system-without-vendor": {
+    context: "Atlas",
+    aggregate: "TechnicalSystem",
+    severities: [
+      "info"
+    ],
+    message: "finding.system-without-vendor",
+    values: [
+      "name"
+    ]
+  },
+  "contract-notice-due": {
+    context: "Atlas",
+    aggregate: "Contract",
+    severities: [
+      "warning"
+    ],
+    message: "finding.contract-notice-due",
+    values: [
+      "subject",
+      "vendor",
+      "ends",
+      "notice"
+    ]
+  },
+  "contract-ran-out": {
+    context: "Atlas",
+    aggregate: "Contract",
+    severities: [
+      "warning"
+    ],
+    message: "finding.contract-ran-out",
+    values: [
+      "subject",
+      "vendor",
+      "ends"
+    ]
+  },
+  "vendor-without-dpa": {
+    context: "Atlas",
+    aggregate: "Vendor",
+    severities: [
+      "info"
+    ],
+    message: "finding.vendor-without-dpa",
+    values: [
+      "name"
     ]
   }
 } as const;

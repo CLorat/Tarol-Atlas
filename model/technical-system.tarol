@@ -2,8 +2,9 @@ context Atlas
 
 /// A technical system's name as people know it: `TMS`, `WMS`, `E-mail and office`.
 value SystemName: String (length 1..150) en "Name" de "Name"
-/// Who makes or sells it: `SAP`, `Microsoft`, `in-house`.
-value Vendor: String (length 1..150) en "Vendor" de "Hersteller"
+/// Who makes or sells it, as text: `SAP`, `Microsoft`, `in-house`. A device's and an application's; a technical system names its
+/// vendor (D-43) and keeps the text it had before only as a note.
+value Manufacturer: String (length 1..150) en "Vendor" de "Hersteller"
 
 /// A system type's name: `IT system`, `Refrigeration`, `Temperature-controlled transport`.
 value SystemTypeName: String (length 1..100) en "Name" de "Name"
@@ -106,7 +107,8 @@ list SystemTypes of SystemType version 2 {
 aggregate TechnicalSystem {
   name: SystemName
   type: SystemType
-  vendor: Vendor?
+  vendor: Vendor? en "Vendor" de "Lieferant"
+  vendorText: Manufacturer? en "Vendor as noted before" de "Bisher notierter Hersteller"
   owner: Team
   description: Description?
   parent: TechnicalSystem? en "Part of" de "Teil von"
@@ -122,23 +124,31 @@ aggregate TechnicalSystem {
 
   unique name ignoring case raises SystemNameTaken released in Retired
 
-  event Added version 3 en "Added" de "Angelegt" {
+  event Added version 4 en "Added" de "Angelegt" {
     name: SystemName
     type: SystemType
     vendor: Vendor?
+    vendorText: Manufacturer?
     owner: Team
     description: Description?
     parent: TechnicalSystem?
     units: Units?
     isoRelevant: Bool
-    upcast from 2 { units <- null  isoRelevant <- true }
+    // D-43: the vendor was a text; it is kept as a note until a vendor is chosen
+    upcast from 3 { rename vendor to vendorText  vendor <- null }
     -> InUse
   }
   event Located en "Located" de "Aufgestellt" { location: Space? }
   event UnitsCounted en "Units counted" de "Einheiten gezählt" { units: Units? }
   event IsoRelevanceSet en "ISO 27001 relevance set" de "ISO-27001-Relevanz gesetzt" { isoRelevant: Bool }
   event Renamed en "Renamed" de "Umbenannt" { name: SystemName }
-  event Changed en "Changed" de "Geändert" { type: SystemType  vendor: Vendor?  description: Description? }
+  event Changed version 2 en "Changed" de "Geändert" {
+    type: SystemType
+    vendor: Vendor?
+    vendorText: Manufacturer?
+    description: Description?
+    upcast from 1 { rename vendor to vendorText  vendor <- null }
+  }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -155,12 +165,13 @@ command AddTechnicalSystem creates TechnicalSystem {
   label en "Add a technical system" de "Technische Anlage anlegen"
   name: SystemName
   type: SystemType
-  vendor: Vendor?
+  vendor: Vendor? en "Vendor" de "Lieferant"
   owner: Team
   description: Description?
   units: Units? en "Units in use" de "Einheiten im Einsatz"
   reads Team at input.owner
   reads SystemType at input.type
+  reads Vendor at input.vendor
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   guard activeType: SystemType.state == SystemType.Active raises SystemTypeRetiredChosen
   emits Added from input { parent <- null  isoRelevant <- SystemType.isoRelevant }
@@ -174,13 +185,14 @@ command AddSubsystem creates TechnicalSystem {
   parent: TechnicalSystem en "Part of" de "Teil von"
   name: SystemName
   type: SystemType
-  vendor: Vendor?
+  vendor: Vendor? en "Vendor" de "Lieferant"
   owner: Team
   description: Description?
   units: Units? en "Units in use" de "Einheiten im Einsatz"
   reads TechnicalSystem at input.parent
   reads Team at input.owner
   reads SystemType at input.type
+  reads Vendor at input.vendor
   guard wholeInUse: TechnicalSystem.state == TechnicalSystem.InUse raises WholeRetired
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   emits Added from input { isoRelevant <- SystemType.isoRelevant }
@@ -193,13 +205,14 @@ command RenameTechnicalSystem on TechnicalSystem {
   emits Renamed from input
 }
 
-/// Its type, who makes it, what it is for.
+/// Its type, its vendor, what it is for. The vendor as noted before stays a note (D-43).
 command ChangeTechnicalSystem on TechnicalSystem {
   label en "Change" de "Ändern"
   type: SystemType
-  vendor: Vendor?
+  vendor: Vendor? en "Vendor" de "Lieferant"
   description: Description?
-  emits Changed from input
+  reads Vendor at input.vendor
+  emits Changed from input { vendorText <- vendorText }
 }
 
 command ChangeTechnicalSystemOwner on TechnicalSystem {
@@ -252,9 +265,10 @@ view TechnicalSystemDetails of TechnicalSystem {
   related DataStores by system en "Data stores" de "Datenspeicher"
   related SystemNeeds by technicalSystem en "Needed by" de "Benötigt von"
   related Requirements by systems en "Requirements" de "Anforderungen"
+  related SystemContracts by systems en "Contracts" de "Verträge"
 }
 
-/// Every technical system with the system it is part of, its type, vendor, its owner and the number of processes that need it.
+/// Every technical system with the system it is part of, its type, its owner and the number of processes that need it.
 list TechnicalSystems of TechnicalSystem version 5 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). Confidentiality, integrity and availability
   // are the highest the active needs on it and on its parts in use require, to any depth (D-29, D-34: within parent,
@@ -395,3 +409,17 @@ finding units-counted-twice info about TechnicalSystem s
   names s.name, s.location.name as fleet
   en "Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet."
   de "Die Einheiten im Einsatz von {name} entfernen: die Anlage steht in {fleet}, eine je Einheit der Flotte."
+
+/// Every technical system with its vendor (D-43), and the vendor as noted before where none is chosen yet. On a vendor's page.
+list SystemVendors of TechnicalSystem version 1 {
+  columns name sort default, type, type.name, vendor, vendor.name, vendorText, owner, owner.name, state
+  filter type, vendor, owner, state
+}
+
+/// A technical system in use without a vendor (D-43): choose the vendor that makes or supplies it (an in-house system has the
+/// organisation itself as its vendor). A to-do.
+finding system-without-vendor info about TechnicalSystem s
+  when s.state == InUse and s.vendor == null
+  names s.name
+  en "Choose the vendor of {name}."
+  de "Den Lieferanten von {name} wählen."
