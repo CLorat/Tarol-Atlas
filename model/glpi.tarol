@@ -157,6 +157,16 @@ list GlpiDevices of Device version 1 {
   columns name sort default, kind, vendor, model, space, owner, description, state
 }
 
+/// What the sync reads of the applications (D-51): a Software each, its release a version installed on its hosts.
+list GlpiApplications of Application version 1 {
+  columns name sort default, vendor, release, hosts, owner, description, state
+}
+
+/// What the sync reads of the data stores (D-51): a database is a GLPI database instance on each host it runs on.
+list GlpiDataStores of DataStore version 1 {
+  columns name sort default, kind, technology, hosts, owner, description, state
+}
+
 list GlpiLinks of GlpiLink version 1 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
   filter glpiType, site, space, status

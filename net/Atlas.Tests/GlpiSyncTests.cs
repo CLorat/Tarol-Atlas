@@ -347,6 +347,95 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal((long)(await Group(atlas.Team))["id"]!, (long)Assert.Single(groups)!["id"]!);
     }
 
+    [Fact]
+    public async Task An_application_becomes_software_with_its_release_installed_on_its_hosts()
+    {
+        var atlas = await Organisation.Start();
+        var first = await atlas.Host("app1", HostKind.Physical);
+        var second = await atlas.Host("app2", HostKind.Physical);
+        var platform = await atlas.Host("k8s-app", HostKind.Container);
+        var wms = await atlas.Application("WMS", "SAP", "4.2", first, second, platform);
+        var tool = await atlas.Application("Label tool", null, null, first);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var software = await Item(GlpiMappings.Software, "Assets/Software", "Application", wms.Value);
+        Assert.Equal((atlas.Name(wms), "SAP"), ((string?)software["name"], (string?)software["manufacturer"]?["name"]));
+        var versionItem = Assert.Single(await glpi.Client.List($"Assets/Software/{(long)software["id"]!}/Version", Cancel))!;
+        Assert.Equal("4.2", (string?)versionItem["name"]);
+        var version = (long)versionItem["id"]!;
+        // a container platform is a Cluster, which GLPI installs nothing on: neither refused nor put on a Computer of its id
+        Assert.Equal(GlpiStatus.InSync, (await atlas.Links(atlas.Name(wms))).Single().Status);
+        var clusterId = (long)(await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", platform.Value))["id"]!;
+        if ((await glpi.Client.Search("Assets/Computer", $"id=={clusterId}", Cancel)).Count == 1)
+            Assert.DoesNotContain(await glpi.Client.List($"Assets/Computer/{clusterId}/SoftwareInstallation", Cancel),
+                i => (long?)i!["softwareversion"]?["id"] == version);
+        foreach (var host in new[] { first, second })
+        {
+            var computer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["id"]!;
+            Assert.Single(await glpi.Client.List($"Assets/Computer/{computer}/SoftwareInstallation", Cancel),
+                i => (long?)i!["softwareversion"]?["id"] == version);
+        }
+        var unknown = await Item(GlpiMappings.Software, "Assets/Software", "Application", tool.Value);
+        Assert.Equal(GlpiMappings.UnknownRelease,
+            (string?)Assert.Single(await glpi.Client.List($"Assets/Software/{(long)unknown["id"]!}/Version", Cancel))!["name"]);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Single(await glpi.Client.List($"Assets/Software/{(long)software["id"]!}/Version", Cancel));
+        var firstComputer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", first.Value))["id"]!;
+        Assert.Single(await glpi.Client.List($"Assets/Computer/{firstComputer}/SoftwareInstallation", Cancel),
+            i => (long?)i!["softwareversion"]?["id"] == version);
+    }
+
+    [Fact]
+    public async Task A_retired_application_stays_and_says_so()
+    {
+        var atlas = await Organisation.Start();
+        var app = await atlas.Application("Old portal", null, "1.0");
+        await atlas.Sync(glpi, dryRun: false);
+
+        await atlas.Retire(app);
+        await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(GlpiMappings.Ended, (string?)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["comment"]);
+    }
+
+    [Fact]
+    public async Task A_database_is_an_instance_on_each_host_and_a_file_share_stays_in_Atlas()
+    {
+        var atlas = await Organisation.Start();
+        var server = await atlas.Host("db1", HostKind.Physical);
+        var platform = await atlas.Host("k8s-db", HostKind.Container);
+        var database = await atlas.DataStore("Orders DB", StoreKind.Database, "PostgreSQL 16", server, platform);
+        var share = await atlas.DataStore("Scans share", StoreKind.FileShare, "SMB", server);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var onServer = await Instance(database, server);
+        Assert.Equal((atlas.Name(database), "PostgreSQL 16", GlpiMappings.Computer), ((string?)onServer["name"], (string?)onServer["version"], (string?)onServer["itemtype"]));
+        Assert.Equal((long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", server.Value))["id"]!, (long)onServer["items_id"]!);
+        var onPlatform = await Instance(database, platform);
+        Assert.Equal((GlpiMappings.Cluster, (long)(await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", platform.Value))["id"]!),
+            ((string?)onPlatform["itemtype"], (long)onPlatform["items_id"]!));
+        Assert.Equal(2, (await atlas.Links(atlas.Name(database))).Count);
+        Assert.Empty(await atlas.Links(atlas.Name(share)));
+
+        await atlas.Retire(database);
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.NotEqual(events, atlas.Events);
+        Assert.Equal(GlpiMappings.Retired, (string?)(await Instance(database, server))["state"]?["name"]);
+    }
+
+    private async Task<JsonObject> Instance(Id<DataStore> store, Id<Host> host)
+    {
+        var key = $"{GlpiMappings.Key("DataStore", store.Value)}/{GlpiMappings.Key("Host", host.Value)}";
+        var found = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.DatabaseInstance, GlpiMappings.AtlasId(key), Cancel));
+        return await glpi.Client.Get($"Management/DatabaseInstance/{found}", Cancel);
+    }
+
     private async Task<JsonObject> Item(string itemtype, string route, string kind, Guid id)
     {
         var found = Assert.Single(await glpi.Client.FindByAtlasId(itemtype, GlpiMappings.AtlasId(GlpiMappings.Key(kind, id)), Cancel));
@@ -386,6 +475,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         private ChangeTest test = null!;
         private Id<Team> team;
         private Id<SpaceType> type;
+        private Id<TechnicalSystem>? system;
 
         public int Events => test.Store.Recorded.Count;
 
@@ -408,10 +498,50 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        // the technical system parts belong to, one per organisation
+        private async Task<Id<TechnicalSystem>> System()
+        {
+            if (system is { } known)
+                return known;
+            var systemType = await Create(new DefineSystemType(SystemTypeName.Create($"Operations {suffix}").GetValueOrThrow(), Option.None, false));
+            system = await Create(new AddTechnicalSystem(team, systemType, Option.None, SystemName.Create($"Operations {suffix}").GetValueOrThrow(), Option.None, Option.None));
+            return system.Value;
+        }
+
+        public async Task<Id<Application>> Application(string name, string? vendor, string? release, params Id<Host>[] hosts)
+        {
+            var id = await Create(new AddApplication(await System(), team, ComponentName.Create($"{name} {suffix}").GetValueOrThrow(),
+                vendor is null ? Option.None : Manufacturer.Create(vendor).GetValueOrThrow(),
+                release is null ? Option.None : ApplicationVersion.Create(release).GetValueOrThrow(), Option.None));
+            if (hosts.Length > 0)
+                Succeed(await test.When(new AssignApplicationHosts(id, hosts), Actor.User("ada")));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task<Id<DataStore>> DataStore(string name, StoreKind kind, string? technology, params Id<Host>[] hosts)
+        {
+            var id = await Create(new AddDataStore(await System(), team, ComponentName.Create($"{name} {suffix}").GetValueOrThrow(), kind,
+                technology is null ? Option.None : StoreTechnology.Create(technology).GetValueOrThrow(), Option.None));
+            if (hosts.Length > 0)
+                Succeed(await test.When(new AssignDataStoreHosts(id, hosts), Actor.User("ada")));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task Retire(Id<Application> application) => Succeed(await test.When(new RetireApplication(application), Actor.User("ada")));
+
+        public async Task Retire(Id<DataStore> store) => Succeed(await test.When(new RetireDataStore(store), Actor.User("ada")));
+
+        public async Task<IReadOnlyList<GlpiLinksRow>> Links(string name) => [.. (await Links()).Where(l => l.Name == name)];
+
+        public string Name(Id<Application> application) => names[application.Value];
+
+        public string Name(Id<DataStore> store) => names[store.Value];
+
         public async Task<Id<Device>> Device(string name, DeviceKind kind, string? vendor = null, string? model = null, Id<Space>? space = null)
         {
-            var systemType = await Create(new DefineSystemType(SystemTypeName.Create($"Scanning {suffix}").GetValueOrThrow(), Option.None, false));
-            var system = await Create(new AddTechnicalSystem(team, systemType, Option.None, SystemName.Create($"Scanners {name} {suffix}").GetValueOrThrow(), Option.None, Option.None));
+            var system = await System();
             var id = await Create(new AddDevice(system, team, ComponentName.Create($"{name} {suffix}").GetValueOrThrow(), kind,
                 vendor is null ? Option.None : Manufacturer.Create(vendor).GetValueOrThrow(),
                 model is null ? Option.None : DeviceModel.Create(model).GetValueOrThrow(), space is { } where ? where : Option.None, Option.None));
@@ -506,8 +636,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var teams = await Rows<GlpiTeamsRow>();
             var hosts = await Rows<GlpiHostsRow>();
             var devices = await Rows<GlpiDevicesRow>();
+            var applications = await Rows<GlpiApplicationsRow>();
+            var dataStores = await Rows<GlpiDataStoresRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }
