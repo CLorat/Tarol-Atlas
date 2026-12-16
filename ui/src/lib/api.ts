@@ -1328,6 +1328,8 @@ export interface HoldManagementReview {
   actions: Description | null;
 }
 
+export type HolderCount = number;
+
 export interface HostContractsRow {
   id: string;
   subject: string;
@@ -1579,6 +1581,8 @@ export interface ManagementRoleDetails {
   owner: IdOfTeam | null;
   reviewedOn: string | null;
   reviewDays: ReviewDays | null;
+  holders: HolderCount | null;
+  holdersReadAt: string | null;
   state: ManagementRoleState;
 }
 
@@ -1592,6 +1596,7 @@ export interface ManagementRolesRow {
   requirements: string[];
   reviewedOn: string | null;
   reviewDays: number | null;
+  holders: number | null;
   state: ManagementRoleState;
 }
 
@@ -13433,6 +13438,14 @@ export const shapes = {
           type: "integer",
           nullable: true,
         },
+        holders: {
+          type: "integer",
+          nullable: true,
+        },
+        holdersReadAt: {
+          type: "datetime",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ManagementRoleState",
@@ -13469,6 +13482,10 @@ export const shapes = {
           nullable: true,
         },
         reviewDays: {
+          type: "integer",
+          nullable: true,
+        },
+        holders: {
           type: "integer",
           nullable: true,
         },

@@ -721,6 +721,27 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_role_shows_how_many_hold_it_in_GLPI_and_never_who()
+    {
+        var atlas = await Organisation.Start();
+        var dispatcher = await atlas.EstablishOperationalRole("Dispatcher", "Plans the tours.");
+
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(0, (await atlas.Role(dispatcher)).Holders);
+
+        // GLPI's people put a user into the role's Group (the Super-Admin glpi is user 2)
+        var group = (long)(await Group(dispatcher))["id"]!;
+        await glpi.Client.AddItem("Group_User", new JsonObject { ["groups_id"] = group, ["users_id"] = 2 }, Cancel);
+        await atlas.Sync(glpi, dryRun: true);
+
+        var row = await atlas.Role(dispatcher);
+        Assert.Equal(1, row.Holders);
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
     public void The_group_roles_comes_only_with_roles_and_before_them()
     {
         Assert.DoesNotContain(GlpiMappings.Items([], [], []), i => i.Key == GlpiMappings.RolesKey);
@@ -947,6 +968,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        public async Task<ManagementRolesRow> Role(Id<ManagementRole> role) => (await Rows<ManagementRolesRow>()).Single(r => r.Id == role.Value);
+
         public async Task Retire(Id<ManagementRole> role) => Succeed(await test.When(new RetireRole(role), Actor.User("ada")));
 
         public string Name(Id<ManagementRole> role) => names[role.Value];
@@ -1048,7 +1071,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
-                Cancel);
+                Cancel,
+                async (role, count, _) => Succeed(await test.When(
+                    new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), TimeProvider.System.GetUtcNow()), Actor.System("Glpi.Sync"))));
         }
 
         public async Task<IReadOnlyList<GlpiLinksRow>> Links() => await Rows<GlpiLinksRow>();

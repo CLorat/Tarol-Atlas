@@ -4803,6 +4803,49 @@
             "additionalProperties": false
           },
           {
+            "description": "The GLPI sync read how many users are in the role's Group (D-58 R-4, R-5: the older API, read-only); recorded only when the number changed.",
+            "type": "object",
+            "properties": {
+              "RecordRoleHolders": {
+                "type": "object",
+                "properties": {
+                  "managementRole": {
+                    "description": "The name of a ManagementRole an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "holders": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "holdersReadAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "managementRole",
+                  "holders",
+                  "holdersReadAt"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ManagementRole, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordRoleHolders"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "SetScope": {

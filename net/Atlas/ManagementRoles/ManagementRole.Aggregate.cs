@@ -26,6 +26,9 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     public Option<DateOnly> ReviewedOn { get; private set; }
     /// <summary>Days to the next access review, chosen at each review: 365, or 182 for a role that grants something of high protection.</summary>
     public Option<ReviewDays> ReviewDays { get; private set; }
+    /// <summary>How many users hold the role in GLPI, read back by the GLPI sync (D-58 R-4, R-5); Atlas never names them. None: not read.</summary>
+    public Option<HolderCount> Holders { get; private set; }
+    public Option<DateTimeOffset> HoldersReadAt { get; private set; }
     public ManagementRoleState State { get; private set; }
 
     public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, DateTimeOffset now)
@@ -78,5 +81,16 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
         if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
         if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", ManagementRoleErrors.ReviewedInTheFuture);
         return Raise(new AccessReviewed(reviewedOn, reviewDays));
+    }
+
+    /// <summary>
+    /// The GLPI sync read how many users are in the role's Group (D-58 R-4, R-5: the older API, read-only); recorded only when the
+    /// number changed.
+    /// </summary>
+    public Result RecordRoleHolders(HolderCount holders, DateTimeOffset holdersReadAt)
+    {
+        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (Holders.IsSome && Holders.GetValueOrThrow() == holders) return Result.Success();
+        return Raise(new HoldersRead(holders, holdersReadAt));
     }
 }

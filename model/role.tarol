@@ -161,3 +161,12 @@ finding role-review-due warning about ManagementRole r
   when r.state == Active and r.reviewedOn != null and r.reviewDays != null and r.reviewedOn + days(r.reviewDays) < today
   names r.name, r.reviewedOn as reviewed
   en "Review the access of {name}: last reviewed on {reviewed}, the review is due." de "Den Zugriff von {name} überprüfen: zuletzt überprüft am {reviewed}, die Überprüfung ist fällig."
+
+/// The GLPI sync read how many users are in the role's Group (D-58 R-4, R-5: the older API, read-only); recorded only when the
+/// number changed.
+command RecordRoleHolders on ManagementRole internal {
+  holders: HolderCount
+  holdersReadAt: DateTime
+  skip when holders != null and holders == input.holders
+  emits HoldersRead from input
+}

@@ -10,6 +10,8 @@ value ReviewDays: Int (range 30..1095) en "Review every (days)" de "Überprüfen
 value RoleName: String (length 1..150) en "Name" de "Name"
 /// What a role answers for, or may decide (ISO/IEC 27001 5.3).
 value RoleText: Text (length 1..4000) en "Text" de "Text"
+/// How many users hold a role in GLPI (D-58 R-4): a count, never names.
+value HolderCount: Int (range 0..1000000) en "Holders" de "Inhaber"
 
 /// A policy (D-13, ISO/IEC 27001 5.2 and 7.5): its facts, not its text (a link to the document, ADR-007 Q-23); drafted by its owner team, approved by a named person in a version on a day,
 /// reviewed every so many days, linked to the requirements it answers (D-14: a law, a standard such as ISO/IEC 27001 or ISO
@@ -190,6 +192,9 @@ aggregate ManagementRole {
   reviewedOn: Date? en "Access reviewed on" de "Zugriff überprüft am"
   /// Days to the next access review, chosen at each review: 365, or 182 for a role that grants something of high protection.
   reviewDays: ReviewDays? en "Review access every (days)" de "Zugriff überprüfen alle (Tage)"
+  /// How many users hold the role in GLPI, read back by the GLPI sync (D-58 R-4, R-5); Atlas never names them. None: not read.
+  holders: HolderCount? en "Hold it in GLPI" de "In GLPI inne"
+  holdersReadAt: DateTime? en "Holders read at" de "Inhaber gelesen am"
 
   searchable title name
 
@@ -230,6 +235,7 @@ aggregate ManagementRole {
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event AccessReviewed en "Access reviewed" de "Zugriff überprüft" { reviewedOn: Date  reviewDays: ReviewDays }
+  event HoldersRead en "Holders read from GLPI" de "Inhaber aus GLPI gelesen" { holders: HolderCount  holdersReadAt: DateTime }
 
   frozen in Retired raises RoleRetired
   error ReviewedInTheFuture invalid en "A review is recorded on or after the day it took place." de "Eine Überprüfung wird am Tag oder nach dem Tag festgehalten, an dem sie stattfand."
@@ -299,8 +305,8 @@ view ManagementRoleDetails of ManagementRole {
 }
 
 /// Every role with the requirements that ask for it.
-list ManagementRoles of ManagementRole version 5 {
-  columns name sort default, kind, owner, requirements, reviewedOn, reviewDays, state
+list ManagementRoles of ManagementRole version 6 {
+  columns name sort default, kind, owner, requirements, reviewedOn, reviewDays, holders, state
   filter kind, owner, requirements, state
   picker
 }

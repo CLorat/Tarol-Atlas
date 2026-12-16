@@ -1677,6 +1677,21 @@
       "version": 2,
       "fields": []
     },
+    "Atlas/management_role.holders_read": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "holders",
+          "type": "HolderCount",
+          "pii": false
+        },
+        {
+          "name": "holdersReadAt",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/management_role.owner_changed": {
       "version": 1,
       "fields": [
@@ -5073,7 +5088,7 @@
       ]
     },
     "Atlas/ManagementRoles": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -5104,6 +5119,11 @@
         {
           "name": "reviewDays",
           "type": "ReviewDays?",
+          "pii": false
+        },
+        {
+          "name": "holders",
+          "type": "HolderCount?",
           "pii": false
         },
         {
