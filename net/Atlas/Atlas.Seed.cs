@@ -297,6 +297,12 @@ public static class AtlasSeed
             { Members = ["communication"], Required = ["communication"], References = [new("communication", "Communication")] },
         new SeedCommand<FormTeam>("FormTeam", "Team", Json.GetTypeInfo<FormTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], Required = ["name"], References = [new("lead", "ManagementRole")], Title = "name" },
+        new SeedCommand<FormSubTeam>("FormSubTeam", "Team", Json.GetTypeInfo<FormSubTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["partOf", "name", "description", "lead", "mail", "chat", "phone", "onCall", "onCallSchedule"], Required = ["partOf", "name"], References = [new("partOf", "Team"), new("lead", "ManagementRole")], Title = "name" },
+        new SeedCommand<ReportTeamTo>("ReportTeamTo", "Team", Json.GetTypeInfo<ReportTeamTo>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["team", "reportsTo"], Required = ["team", "reportsTo"], References = [new("team", "Team"), new("reportsTo", "Team")] },
+        new SeedCommand<StopTeamReporting>("StopTeamReporting", "Team", Json.GetTypeInfo<StopTeamReporting>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["team"], Required = ["team"], References = [new("team", "Team")] },
         new SeedCommand<RenameTeam>("RenameTeam", "Team", Json.GetTypeInfo<RenameTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["team", "name"], Required = ["team", "name"], References = [new("team", "Team")] },
         new SeedCommand<ChangeTeam>("ChangeTeam", "Team", Json.GetTypeInfo<ChangeTeam>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

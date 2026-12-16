@@ -381,7 +381,7 @@ screen TeamsScreen {
   icon "team"
   shows Teams, TeamDetails
   tab "active" Teams where state = Active en "Active" de "Aktiv"
-  actions FormTeam, RenameTeam, ChangeTeam, DisbandTeam
+  actions FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
 }
 
 // The start page's figures (D-35): the backend counts every row of a list with fixed values, and per value of a filter

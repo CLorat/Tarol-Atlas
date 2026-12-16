@@ -2,11 +2,13 @@
 namespace Atlas;
 
 /// <summary>Every team, with its members and the number of open sites it owns.</summary>
-[Projection("teams", Version = 2)]
-public sealed partial record TeamsRow(Guid Id, [Sort] string Name, Guid? Lead, string? Mail, string? Chat, string? Phone, string? OnCall, string? OnCallSchedule, TeamState State)
+[Projection("teams", Version = 3)]
+public sealed partial record TeamsRow(Guid Id, [Sort] string Name, Guid? PartOf, Guid? ReportsTo, Guid? Lead, string? Mail, string? Chat, string? Phone, string? OnCall, string? OnCallSchedule, TeamState State)
 {
-    public static TeamsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, TeamState.Active);
+    public static TeamsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, null, null, TeamState.Active);
     public TeamsRow When(Team.Formed e) => this with { Name = e.Name.Value, Lead = e.Lead.Map(static v => v.Value).ToNullable(), Mail = e.Mail.Map(static v => v.Value).ToNullable(), Chat = e.Chat.Map(static v => v.Value).ToNullable(), Phone = e.Phone.Map(static v => v.Value).ToNullable(), OnCall = e.OnCall.Map(static v => v.Value).ToNullable(), OnCallSchedule = e.OnCallSchedule.Map(static v => v.Value).ToNullable(), State = TeamState.Active };
+    public TeamsRow When(Team.FormedInside e) => this with { Name = e.Name.Value, PartOf = e.PartOf.Value, Lead = e.Lead.Map(static v => v.Value).ToNullable(), Mail = e.Mail.Map(static v => v.Value).ToNullable(), Chat = e.Chat.Map(static v => v.Value).ToNullable(), Phone = e.Phone.Map(static v => v.Value).ToNullable(), OnCall = e.OnCall.Map(static v => v.Value).ToNullable(), OnCallSchedule = e.OnCallSchedule.Map(static v => v.Value).ToNullable(), State = TeamState.Active };
+    public TeamsRow When(Team.ReportingSet e) => this with { ReportsTo = e.ReportsTo.Map(static v => v.Value).ToNullable() };
     public TeamsRow When(Team.Renamed e) => this with { Name = e.Name.Value };
     public TeamsRow When(Team.Changed e) => this with { Lead = e.Lead.Map(static v => v.Value).ToNullable(), Mail = e.Mail.Map(static v => v.Value).ToNullable(), Chat = e.Chat.Map(static v => v.Value).ToNullable(), Phone = e.Phone.Map(static v => v.Value).ToNullable(), OnCall = e.OnCall.Map(static v => v.Value).ToNullable(), OnCallSchedule = e.OnCallSchedule.Map(static v => v.Value).ToNullable() };
     public TeamsRow When(Team.Disbanded e) => this with { State = TeamState.Disbanded };
@@ -22,4 +24,4 @@ public enum TeamsSort { Name }
 
 /// <summary>Every team, with its members and the number of open sites it owns.</summary>
 [Endpoint("GET /api/teams")]
-public sealed record Teams(Guid? Lead, TeamState? State, TeamsSort Sort = TeamsSort.Name) : IQuery<TeamsRow>;
+public sealed record Teams(Guid? PartOf, Guid? ReportsTo, Guid? Lead, TeamState? State, TeamsSort Sort = TeamsSort.Name) : IQuery<TeamsRow>;

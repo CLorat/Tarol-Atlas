@@ -2909,6 +2909,56 @@
         }
       ]
     },
+    "Atlas/team.formed_inside": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "lead",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "mail",
+          "type": "MailAddress?",
+          "pii": false
+        },
+        {
+          "name": "chat",
+          "type": "ChatChannel?",
+          "pii": false
+        },
+        {
+          "name": "phone",
+          "type": "PhoneNumber?",
+          "pii": false
+        },
+        {
+          "name": "onCall",
+          "type": "OnCallNote?",
+          "pii": false
+        },
+        {
+          "name": "onCallSchedule",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "partOf",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/team.members_set": {
       "version": 2,
       "fields": []
@@ -2919,6 +2969,16 @@
         {
           "name": "name",
           "type": "TeamName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/team.reporting_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reportsTo",
+          "type": "Team?",
           "pii": false
         }
       ]
@@ -4138,11 +4198,16 @@
       ]
     },
     "Atlas/GlpiTeams": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "partOf",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -5880,11 +5945,21 @@
       ]
     },
     "Atlas/Teams": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "TeamName",
+          "pii": false
+        },
+        {
+          "name": "partOf",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "reportsTo",
+          "type": "Team?",
           "pii": false
         },
         {

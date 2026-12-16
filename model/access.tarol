@@ -29,7 +29,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
   can execute AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
   can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
-  can execute FormTeam, RenameTeam, ChangeTeam, DisbandTeam
+  can execute FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
   can execute DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess

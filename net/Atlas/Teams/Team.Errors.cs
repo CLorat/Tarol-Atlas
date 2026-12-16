@@ -10,6 +10,12 @@ public static class TeamErrors
     /// <summary>The team is disbanded; it can't be changed.</summary>
     public const string TeamDisbanded = "Team.TeamDisbanded";
 
+    /// <summary>The team it would be part of is disbanded.</summary>
+    public const string ParentTeamDisbanded = "Team.ParentTeamDisbanded";
+
+    /// <summary>The team it would report to is disbanded.</summary>
+    public const string ReportsToDisbanded = "Team.ReportsToDisbanded";
+
     /// <summary>The team still owns open sites; give them another owner first.</summary>
     public const string OwnsSites = "Team.OwnsSites";
 }

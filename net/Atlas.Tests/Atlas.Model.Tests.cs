@@ -3914,4 +3914,127 @@ public sealed class AtlasModelTests
         Assert.Equal("AWS", added1.ProviderText.GetValueOrThrow().Value);
         Assert.True(added1.Provider.IsNone);
     }
+
+    [Fact]
+    public async Task ATeamIsFormedInsideAnActiveTeam()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new FormSubTeam(itTeam, new TeamName("System Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var team = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var formedInside2 = Assert.Single(outcome2.Events.OfType<Team.FormedInside>());
+        Assert.Equal("System Operations", formedInside2.Name.Value);
+        var teamsRows = ProjectionTest<TeamsRow>.Over(test.Store);
+        await teamsRows.CatchUp();
+        var page1 = (await teamsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TeamsRow.PartOf), itTeam.Value)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
+    public async Task ATeamCannotBeFormedInsideADisbandedOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Old IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var old = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(old), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new FormSubTeam(old, new TeamName("Helpdesk"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ParentTeamDisbanded");
+        Assert.Equal(TeamErrors.ParentTeamDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ATeamReportsToAnother()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Management"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var management = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var itTeam = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new ReportTeamTo(itTeam, management), Actor.User("ada"));
+        var reportingSet3 = Assert.Single(outcome3.Events.OfType<Team.ReportingSet>());
+        var teamsRows = ProjectionTest<TeamsRow>.Over(test.Store);
+        await teamsRows.CatchUp();
+        var page1 = (await teamsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TeamsRow.ReportsTo), management.Value)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
+    public async Task ReportingTheSameAgainRecordsNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Management"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var management = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var itTeam = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ReportTeamTo(itTeam, management), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given ReportTeamTo: {outcome3.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new ReportTeamTo(itTeam, management), Actor.User("ada"));
+        Assert.Empty(outcome4.Events);
+    }
+
+    [Fact]
+    public async Task ATeamCannotReportToADisbandedOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Board"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var board = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(board), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given FormTeam: {outcome3.Result}");
+        var itTeam = (Id<Team>)outcome3.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new ReportTeamTo(itTeam, board), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ReportsToDisbanded");
+        Assert.Equal(TeamErrors.ReportsToDisbanded, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ATeamStopsReporting()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Management"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var management = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var itTeam = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ReportTeamTo(itTeam, management), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given ReportTeamTo: {outcome3.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new StopTeamReporting(itTeam), Actor.User("ada"));
+        var reportingSet4 = Assert.Single(outcome4.Events.OfType<Team.ReportingSet>());
+        var teamsRows = ProjectionTest<TeamsRow>.Over(test.Store);
+        await teamsRows.CatchUp();
+        var page1 = (await teamsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TeamsRow.ReportsTo), management.Value)], Count = true })).GetValueOrThrow();
+        Assert.Equal(0L, page1.Total);
+    }
 }

@@ -6859,6 +6859,173 @@
             "additionalProperties": false
           },
           {
+            "description": "A new team inside an active one (D-52): `Infrastructure` in `System Operations`. Its place is set here only: a team formed later can't be anyone's parent, so the tree has no loop (a move would need a check a guard can't say yet, Tarol-Language 65).",
+            "type": "object",
+            "properties": {
+              "FormSubTeam": {
+                "type": "object",
+                "properties": {
+                  "partOf": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "lead": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "mail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 3,
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "chat": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 3,
+                    "maxLength": 40,
+                    "pattern": "^[+0-9][0-9 ()/-]*$"
+                  },
+                  "onCall": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "onCallSchedule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^https?://"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "partOf",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Team, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "FormSubTeam"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Whom the team reports to in the organigram (D-52). That it doesn't end up reporting to itself through others can't be checked yet (Tarol-Language 43, 65); the organigram shows such a loop once and stops.",
+            "type": "object",
+            "properties": {
+              "ReportTeamTo": {
+                "type": "object",
+                "properties": {
+                  "team": {
+                    "description": "The name of a Team an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reportsTo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "team",
+                  "reportsTo"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Team, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReportTeamTo"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The team reports to no one (D-52): the top of the organigram.",
+            "type": "object",
+            "properties": {
+              "StopTeamReporting": {
+                "type": "object",
+                "properties": {
+                  "team": {
+                    "description": "The name of a Team an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "team"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Team, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "StopTeamReporting"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RenameTeam": {
