@@ -16,8 +16,10 @@ namespace Atlas.Hosting.Glpi;
 public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
-    IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null)
+    IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
+    string? InfocomSupplierKey = null)
 {
+    // InfocomSupplierKey: the vendor whose Supplier is the item's supplier in its financial information (Infocom, D-55).
     // OlderUpdates: fields the newer API can't change on this type, changed through the older one (a Software's
     // group_tech, D-54); they go away once GLPI's newer API can.
     // OlderNames: a plain field under another name in the older API (a contract's date_begin is begin_date there).
@@ -80,6 +82,9 @@ public static class GlpiMappings
 
     /// <summary>GLPI's item types for hosts and devices (D-50).</summary>
     public const string Computer = "Computer", Cluster = "Cluster", Peripheral = "Peripheral";
+
+    /// <summary>GLPI's item type for technical systems (D-55, G-1: one Appliance per system, never its units).</summary>
+    public const string Appliance = "Appliance";
 
     /// <summary>GLPI's item types for vendors and contracts (D-53).</summary>
     public const string Supplier = "Supplier", ContractItemtype = "Contract";
@@ -317,6 +322,28 @@ public static class GlpiMappings
             SupplierKey: Key("Vendor", contract.Vendor));
     }
 
+    /// <summary>
+    /// A technical system: one Appliance (G-1: the kind, never its units), of the type its system type names, in its space's
+    /// Location, with its team's Group as technical group and its vendor's Supplier in its financial information (D-55). A
+    /// vendor noted only as text goes into the comment. ISO relevance, protection and units stay in Atlas for now; its parts,
+    /// its place in a parent system and what contracts cover it follow (D-56). Retired: the status Retired.
+    /// </summary>
+    public static GlpiItem TechnicalSystem(GlpiSystemsRow system, string type)
+    {
+        List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", system.Owner), "team", Many: true)];
+        if (system.Location is { } space)
+            references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
+        List<GlpiTerm> terms = [new("type", "appliancetypes_id", "Dropdowns/ApplianceType", type, "type")];
+        if (system.State == TechnicalSystemState.Retired)
+            terms.Add(RetiredStatus);
+        var comment = system.Vendor is null && system.VendorText is { Length: > 0 } maker
+            ? (string.IsNullOrEmpty(system.Description) ? $"Vendor: {maker}" : $"{system.Description}\n\nVendor: {maker}")
+            : system.Description ?? "";
+        return new GlpiItem(Key("TechnicalSystem", system.Id), system.Name, Option.None, Option.None, Appliance, "Assets/Appliance",
+            new JsonObject { ["name"] = system.Name, ["comment"] = comment }, references, terms,
+            InfocomSupplierKey: system.Vendor is { } vendor ? Key("Vendor", vendor) : null);
+    }
+
     // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
     private static int Months(DateOnly starts, DateOnly ends)
     {
@@ -358,7 +385,8 @@ public static class GlpiMappings
         IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null,
         IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null,
         IEnumerable<GlpiVendorsRow>? vendors = null, IReadOnlyDictionary<Guid, string>? vendorKinds = null,
-        IEnumerable<GlpiContractsRow>? contracts = null)
+        IEnumerable<GlpiContractsRow>? contracts = null,
+        IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null)
     {
         var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
@@ -368,6 +396,7 @@ public static class GlpiMappings
         items.AddRange((dataStores ?? []).SelectMany(DataStore));
         items.AddRange((vendors ?? []).Select(v => Vendor(v, vendorKinds?.GetValueOrDefault(v.Kind) ?? "Other")));
         items.AddRange((contracts ?? []).Select(Contract));
+        items.AddRange((systems ?? []).Select(s => TechnicalSystem(s, systemTypes?.GetValueOrDefault(s.Type) ?? "Other")));
         return items;
     }
 
@@ -440,7 +469,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}"
             + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}"))
             + (item.Install is { } install ? $"/install={install.Version}:{string.Join(",", install.HostKeys)}" : "")
-            + (item.SupplierKey is { } supplier ? $"/supplier={supplier}" : ""))))[..32];
+            + (item.SupplierKey is { } supplier ? $"/supplier={supplier}" : "")
+            + (item.InfocomSupplierKey is { } vendor ? $"/infocom={vendor}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -453,7 +483,37 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             missing.AddRange(await Installed(install, id.Value, dryRun, glpiIds, cancellationToken));
         if (item.SupplierKey is { } supplier && await Supplied(item.Type, id.Value, supplier, dryRun, glpiIds, cancellationToken) is { } unlinked)
             missing.Add(unlinked);
+        if (item.InfocomSupplierKey is { } vendor && await Financed(item.Route, id.Value, vendor, dryRun, glpiIds, cancellationToken) is { } unfinanced)
+            missing.Add(unfinanced);
         return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
+    }
+
+    // the item's supplier in its financial information (Infocom, one per item; GLPI answers 404 while there is none)
+    private async Task<string?> Financed(
+        string route, long id, string vendor, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(vendor, out var supplier))
+            return "Its vendor is not in GLPI yet.";
+        var infocom = $"{route}/{id}/Infocom";
+        JsonObject? current;
+        try
+        {
+            current = await glpi.Get(infocom, cancellationToken);
+        }
+        catch (GlpiException none) when (none.Status == System.Net.HttpStatusCode.NotFound)
+        {
+            current = null;
+        }
+        if ((long?)current?["supplier"]?["id"] == supplier)
+            return null;
+        if (dryRun)
+            return "Its vendor is not its supplier in GLPI yet.";
+        var body = new JsonObject { ["supplier"] = new JsonObject { ["id"] = supplier } };
+        if (current is null)
+            await glpi.Create(infocom, body, cancellationToken);
+        else
+            await glpi.Update(infocom, body, cancellationToken);
+        return null;
     }
 
     // the item's link to its vendor's Supplier (Contract_Supplier), added once through the older API: the newer one has no
