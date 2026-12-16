@@ -532,6 +532,69 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", whole.Value))["status"]?["name"]);
     }
 
+    [Fact]
+    public async Task A_systems_parts_and_the_computers_they_run_on_are_in_its_appliance_and_a_part_system_in_its_parents()
+    {
+        var atlas = await Organisation.Start();
+        var server = await atlas.Host("parts", HostKind.Physical);
+        var device = await atlas.Device("Handheld", DeviceKind.Scanner);
+        var app = await atlas.Application("Scanner app", null, "3.1", server);
+        // the database on a server of its own: it is in the Appliance because the database runs on it
+        var dbServer = await atlas.Host("parts-db", HostKind.Physical);
+        var store = await atlas.DataStore("Scans DB", StoreKind.Database, "PostgreSQL 16", dbServer);
+        var system = await atlas.Operations();
+        var part = await atlas.Subsystem(system, "Charging station");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var appliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["id"]!;
+        var members = await Members(appliance);
+        Assert.Contains((GlpiMappings.Peripheral, (long)(await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value))["id"]!), members);
+        Assert.Contains((GlpiMappings.Software, (long)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["id"]!), members);
+        Assert.Contains((GlpiMappings.DatabaseInstance, (long)(await Instance(store, dbServer))["id"]!), members);
+        Assert.Contains((GlpiMappings.Computer, (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", server.Value))["id"]!), members);
+        Assert.Contains((GlpiMappings.Computer, (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", dbServer.Value))["id"]!), members);
+        Assert.Contains((GlpiMappings.Appliance, (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", part.Value))["id"]!), members);
+        Assert.Equal(6, members.Count);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(6, (await Members(appliance)).Count);
+    }
+
+    [Fact]
+    public async Task A_contract_is_linked_to_what_it_covers()
+    {
+        var atlas = await Organisation.Start();
+        var vendor = await atlas.Vendor("Zebra", "Manufacturer");
+        var server = await atlas.Host("covered", HostKind.Physical);
+        var device = await atlas.Device("Printer", DeviceKind.Printer);
+        var app = await atlas.Application("Label app", null, "1.0", server);
+        var store = await atlas.DataStore("Labels DB", StoreKind.Database, "SQLite", server);
+        var system = await atlas.Operations();
+        var contract = await atlas.Covering(vendor, "Support", [system], [app], [store], [device], [server]);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var id = (long)(await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", contract.Value))["id"]!;
+        async Task Linked(string route, JsonObject item) =>
+            Assert.Single(await glpi.Client.List($"{route}/{(long)item["id"]!}/Contract", Cancel), l => (long?)l!["contract"]?["id"] == id);
+        await Linked("Assets/Appliance", await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value));
+        await Linked("Assets/Software", await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value));
+        await Linked("Management/DatabaseInstance", await Instance(store, server));
+        await Linked("Assets/Peripheral", await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value));
+        await Linked("Assets/Computer", await Item(GlpiMappings.Computer, "Assets/Computer", "Host", server.Value));
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        await Linked("Assets/Peripheral", await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value));
+    }
+
+    private async Task<List<(string, long)>> Members(long appliance) =>
+        [.. (await glpi.Client.ListItems($"Appliance/{appliance}/Appliance_Item", Cancel)).Select(i => ((string)i!["itemtype"]!, (long)i["items_id"]!))];
+
     private async Task<JsonObject> Instance(Id<DataStore> store, Id<Host> host)
     {
         var key = $"{GlpiMappings.Key("DataStore", store.Value)}/{GlpiMappings.Key("Host", host.Value)}";
@@ -633,6 +696,25 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
                 region is null ? Option.None : CloudRegion.Create(region).GetValueOrThrow(),
                 description is null ? Option.None : Description.Create(description).GetValueOrThrow()));
             names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public Task<Id<TechnicalSystem>> Operations() => System();
+
+        public async Task<Id<TechnicalSystem>> Subsystem(Id<TechnicalSystem> parent, string name)
+        {
+            var systemType = await Create(new DefineSystemType(SystemTypeName.Create($"Part {suffix}").GetValueOrThrow(), Option.None, false));
+            var id = await Create(new AddSubsystem(parent, team, systemType, Option.None, SystemName.Create($"{name} {suffix}").GetValueOrThrow(), Option.None, Option.None));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task<Id<Contract>> Covering(Id<Vendor> vendor, string subject, Id<TechnicalSystem>[] systems, Id<Application>[] applications,
+            Id<DataStore>[] stores, Id<Device>[] devices, Id<Host>[] hosts)
+        {
+            var id = await Create(new ConcludeContract(vendor, team, ContractSubject.Create($"{subject} {suffix}").GetValueOrThrow(), new DateOnly(2026, 1, 1), null,
+                Option.None, false, false, systems, applications, stores, devices, hosts, [], [], Option.None));
+            names[id.Value] = $"{subject} {suffix}";
             return id;
         }
 

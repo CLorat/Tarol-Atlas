@@ -2,11 +2,11 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the technical systems (D-55): an Appliance each, of the type its system type names.</summary>
-[Projection("glpi-systems", Version = 1)]
-public sealed partial record GlpiSystemsRow(Guid Id, [Sort] string Name, Guid Type, Guid? Vendor, string? VendorText, Guid Owner, Guid? Location, string? Description, TechnicalSystemState State)
+[Projection("glpi-systems", Version = 2)]
+public sealed partial record GlpiSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, Guid? Vendor, string? VendorText, Guid Owner, Guid? Location, string? Description, TechnicalSystemState State)
 {
-    public static GlpiSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, default, null, null, TechnicalSystemState.InUse);
-    public GlpiSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = TechnicalSystemState.InUse };
+    public static GlpiSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, null, null, default, null, null, TechnicalSystemState.InUse);
+    public GlpiSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = TechnicalSystemState.InUse };
     public GlpiSystemsRow When(TechnicalSystem.Located e) => this with { Location = e.Location.Map(static v => v.Value).ToNullable() };
     public GlpiSystemsRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public GlpiSystemsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };

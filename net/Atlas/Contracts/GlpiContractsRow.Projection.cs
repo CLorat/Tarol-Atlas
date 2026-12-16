@@ -2,12 +2,13 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the contracts (D-53): a Contract each, with its vendor's Supplier.</summary>
-[Projection("glpi-contracts", Version = 1)]
-public sealed partial record GlpiContractsRow(Guid Id, [Sort] string Subject, Guid Vendor, DateOnly Starts, DateOnly? Ends, int? NoticeDays, bool AutoRenews, bool Dpa, string? Description, ContractState State)
+[Projection("glpi-contracts", Version = 2)]
+public sealed partial record GlpiContractsRow(Guid Id, [Sort] string Subject, Guid Vendor, DateOnly Starts, DateOnly? Ends, int? NoticeDays, bool AutoRenews, bool Dpa, Guid[] Systems, Guid[] Applications, Guid[] DataStores, Guid[] Devices, Guid[] Hosts, string? Description, ContractState State)
 {
-    public static GlpiContractsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, default, null, null, default, default, null, ContractState.Active);
-    public GlpiContractsRow When(Contract.Concluded e) => this with { Subject = e.Subject.Value, Vendor = e.Vendor.Value, Starts = e.Starts, Ends = e.Ends.ToNullable(), NoticeDays = e.NoticeDays.Map(static v => v.Value).ToNullable(), AutoRenews = e.AutoRenews, Dpa = e.Dpa, Description = e.Description.Map(static v => v.Value).ToNullable(), State = ContractState.Active };
+    public static GlpiContractsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, default, null, null, default, default, [], [], [], [], [], null, ContractState.Active);
+    public GlpiContractsRow When(Contract.Concluded e) => this with { Subject = e.Subject.Value, Vendor = e.Vendor.Value, Starts = e.Starts, Ends = e.Ends.ToNullable(), NoticeDays = e.NoticeDays.Map(static v => v.Value).ToNullable(), AutoRenews = e.AutoRenews, Dpa = e.Dpa, Systems = [.. e.Systems.Select(static v => v.Value)], Applications = [.. e.Applications.Select(static v => v.Value)], DataStores = [.. e.DataStores.Select(static v => v.Value)], Devices = [.. e.Devices.Select(static v => v.Value)], Hosts = [.. e.Hosts.Select(static v => v.Value)], Description = e.Description.Map(static v => v.Value).ToNullable(), State = ContractState.Active };
     public GlpiContractsRow When(Contract.Changed e) => this with { Subject = e.Subject.Value, Ends = e.Ends.ToNullable(), NoticeDays = e.NoticeDays.Map(static v => v.Value).ToNullable(), AutoRenews = e.AutoRenews, Dpa = e.Dpa, Description = e.Description.Map(static v => v.Value).ToNullable() };
+    public GlpiContractsRow When(Contract.CoverageSet e) => this with { Systems = [.. e.Systems.Select(static v => v.Value)], Applications = [.. e.Applications.Select(static v => v.Value)], DataStores = [.. e.DataStores.Select(static v => v.Value)], Devices = [.. e.Devices.Select(static v => v.Value)], Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public GlpiContractsRow When(Contract.Renewed e) => this with { Ends = e.Ends.ToNullable() };
     public GlpiContractsRow When(Contract.Ended e) => this with { State = ContractState.Ended };
 }

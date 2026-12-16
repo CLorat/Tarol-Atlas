@@ -3468,6 +3468,7 @@ export const reads = {
     aggregate: "Application",
     columns: [
       "name",
+      "system",
       "vendor",
       "release",
       "hosts",
@@ -3477,7 +3478,8 @@ export const reads = {
     ],
     references: {
       hosts: "Host",
-      owner: "Team"
+      owner: "Team",
+      system: "TechnicalSystem"
     }
   },
   glpiContracts: {
@@ -3491,10 +3493,20 @@ export const reads = {
       "noticeDays",
       "autoRenews",
       "dpa",
+      "systems",
+      "applications",
+      "dataStores",
+      "devices",
+      "hosts",
       "description",
       "state"
     ],
     references: {
+      applications: "Application",
+      dataStores: "DataStore",
+      devices: "Device",
+      hosts: "Host",
+      systems: "TechnicalSystem",
       vendor: "Vendor"
     }
   },
@@ -3503,6 +3515,7 @@ export const reads = {
     aggregate: "DataStore",
     columns: [
       "name",
+      "system",
       "kind",
       "technology",
       "hosts",
@@ -3512,7 +3525,8 @@ export const reads = {
     ],
     references: {
       hosts: "Host",
-      owner: "Team"
+      owner: "Team",
+      system: "TechnicalSystem"
     }
   },
   glpiDevices: {
@@ -3520,6 +3534,7 @@ export const reads = {
     aggregate: "Device",
     columns: [
       "name",
+      "system",
       "kind",
       "vendor",
       "model",
@@ -3530,7 +3545,8 @@ export const reads = {
     ],
     references: {
       owner: "Team",
-      space: "Space"
+      space: "Space",
+      system: "TechnicalSystem"
     }
   },
   glpiHosts: {
@@ -3632,6 +3648,7 @@ export const reads = {
     aggregate: "TechnicalSystem",
     columns: [
       "name",
+      "parent",
       "type",
       "vendor",
       "vendorText",
@@ -3643,6 +3660,7 @@ export const reads = {
     references: {
       location: "Space",
       owner: "Team",
+      parent: "TechnicalSystem",
       type: "SystemType",
       vendor: "Vendor"
     }

@@ -64,6 +64,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | in review |
 | G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | in review |
 | G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | in review |
+| G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -577,6 +578,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2g, Appliance parts and contract coverage (D-56) [verified, except on the VM]
+
+* `GlpiItem.Appliances` (into a system's Appliance, older API `Appliance_Item`) and `Covers` (a contract's links, newer
+  API); the lists' new columns (a part's system, a system's parent, what a contract covers: version 2 each); the order of
+  the run: what an item names first.
+* `dotnet test`: 42 GLPI tests (2 new: an Appliance holding a device, an application, a database instance, the two
+  computers they run on and a part system's Appliance, a second run adding nothing; a contract linked to a system, an
+  application, a database instance, a device and a host, a second run adding nothing). Broken on purpose, one at a time,
+  each fails and passes restored **[verified]**: never into the Appliance, into it twice, hosts left out, databases' hosts
+  left out (passed until the database got a server of its own in the test), no parent Appliance, never covered, covered
+  twice, a data store's instances not covered.
+* On the VM **[unverified]** until deployed: a dry run lists the parts as "It is not in its system's Appliance yet" and the
+  contracts as "An item it covers is not linked to it yet", then a run.
 
 ### Step G3b2f, technical systems as Appliances (D-55) [verified, except on the VM]
 
