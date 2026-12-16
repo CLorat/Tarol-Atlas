@@ -27,6 +27,8 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     // what is due (a policy past its review day): the model's findings, shown by the app as due, never as findings (D-13)
     .AddFindings(f => f.Add(AtlasFindings.Rules))
     .AddSecurity(roles => { })
+    // the sync to GLPI: a requested run is carried out by an effect after its commit (AtlasGlpi, D-47)
+    .AddAtlasGlpi()
     .AddEndpoints();
 builder.Services.AddAtlasSignIn(builder.Environment, builder.Configuration);
 // the history: who may read the organisation may read how it came to be (the model's roles have no policy of their own yet)
