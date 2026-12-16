@@ -1,0 +1,294 @@
+context Atlas
+
+// The sync to GLPI (D-44 … D-47): Atlas leads and writes its items into GLPI. A sync run is requested on demand (later
+// every 15 minutes too); its effect in the host (net/Atlas.Host/Glpi) compares each Atlas item with GLPI, writes what
+// differs unless the run is a dry run, and records the outcome per item on a GlpiLink. A link that differs from GLPI or
+// that GLPI refused is a to-do. Atlas never deletes in GLPI; an ended item's GLPI item gets the status Retired.
+
+/// An Atlas item's key on its GlpiLink: its kind and its id, `Site:0193…` (one link per item, D-47).
+value AtlasItem: String (length 3..100) en "Atlas item" de "Atlas-Element"
+/// The item's name as the sync last saw it, so a to-do can say which item it means.
+value AtlasItemName: String (length 1..300) en "Item" de "Element"
+/// GLPI's item type the item is written as, e.g. `Location`.
+value GlpiItemType: String (length 1..60) en "GLPI type" de "GLPI-Typ"
+/// GLPI's id of the item.
+value GlpiId: Int (min 1) en "GLPI id" de "GLPI-ID"
+/// A hash of what Atlas wrote last: the next run writes again only when it changes or GLPI holds something else.
+value GlpiFingerprint: String (length 1..100) en "Fingerprint" de "Fingerabdruck"
+/// What differs from GLPI, or why GLPI refused.
+value GlpiNote: Text (length 1..2000) en "Note" de "Hinweis"
+/// How many items a run found in a state.
+value SyncCount: Int (min 0) en "Count" de "Anzahl"
+
+/// Where an item stands in GLPI after the last run. A field, not the lifecycle: a changed item is written again and stays
+/// in GLPI, a different difference stays a difference (a lifecycle refuses a step to the same state).
+enum GlpiStatus:
+  InSync en "In GLPI" de "In GLPI",
+  Differs en "Differs from GLPI" de "Weicht von GLPI ab",
+  Refused en "Refused by GLPI" de "Von GLPI abgelehnt"
+
+/// Where one Atlas item stands in GLPI (D-47), its status: written and the same (in GLPI), different from GLPI (not there
+/// yet, or changed on either side; a dry run only finds this), or refused by GLPI. Only the sync changes it.
+aggregate GlpiLink {
+  item: AtlasItem
+  name: AtlasItemName
+  site: Site? en "Site" de "Standort"
+  space: Space? en "Space" de "Raum"
+  glpiType: GlpiItemType
+  glpiId: GlpiId?
+  fingerprint: GlpiFingerprint?
+  checkedAt: DateTime en "Checked" de "Geprüft"
+  status: GlpiStatus? en "In GLPI" de "In GLPI"
+  note: GlpiNote?
+
+  key item
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv"
+
+  event Started en "Found" de "Gefunden" {
+    item: AtlasItem
+    name: AtlasItemName
+    site: Site?
+    space: Space?
+    glpiType: GlpiItemType
+    checkedAt: DateTime
+    -> Active
+  }
+  event Written en "Written to GLPI" de "In GLPI geschrieben" {
+    // also here: orStart begins a link from the required inputs only (upstream suggestion 62)
+    site: Site?
+    space: Space?
+    name: AtlasItemName
+    glpiId: GlpiId
+    fingerprint: GlpiFingerprint
+    checkedAt: DateTime
+    status: GlpiStatus
+    // left out of emits, so none: a written item has nothing left to note (`note <- null` does not build, upstream
+    // suggestion 61)
+    note: GlpiNote?
+  }
+  event Differed en "Differs from GLPI" de "Weicht von GLPI ab" {
+    // also here: orStart begins a link from the required inputs only (upstream suggestion 62)
+    site: Site?
+    space: Space?
+    name: AtlasItemName
+    glpiId: GlpiId?
+    note: GlpiNote
+    checkedAt: DateTime
+    status: GlpiStatus
+  }
+  event Refused en "Refused by GLPI" de "Von GLPI abgelehnt" {
+    // also here: orStart begins a link from the required inputs only (upstream suggestion 62)
+    site: Site?
+    space: Space?
+    name: AtlasItemName
+    note: GlpiNote
+    checkedAt: DateTime
+    status: GlpiStatus
+  }
+}
+
+/// The sync wrote the item to GLPI, or found it the same as Atlas's.
+command RecordGlpiWrite on GlpiLink key (input.item) orStart internal {
+  item: AtlasItem
+  name: AtlasItemName
+  site: Site?
+  space: Space?
+  glpiType: GlpiItemType
+  glpiId: GlpiId
+  fingerprint: GlpiFingerprint
+  checkedAt: DateTime
+  // the fingerprint covers what was written, the GLPI id included
+  skip when status != null and status == InSync and fingerprint != null and fingerprint == input.fingerprint and name == input.name
+  emits Written from input { status <- InSync }
+}
+
+/// The item differs from GLPI: not there yet, or changed on either side. A dry run records only this.
+command RecordGlpiDifference on GlpiLink key (input.item) orStart internal {
+  item: AtlasItem
+  name: AtlasItemName
+  site: Site?
+  space: Space?
+  glpiType: GlpiItemType
+  glpiId: GlpiId?
+  note: GlpiNote
+  checkedAt: DateTime
+  skip when status != null and status == Differs and note != null and note == input.note and name == input.name
+  emits Differed from input { status <- Differs }
+}
+
+/// GLPI refused the item; the note says why.
+command RecordGlpiRefusal on GlpiLink key (input.item) orStart internal {
+  item: AtlasItem
+  name: AtlasItemName
+  site: Site?
+  space: Space?
+  glpiType: GlpiItemType
+  note: GlpiNote
+  checkedAt: DateTime
+  skip when status != null and status == Refused and note != null and note == input.note and name == input.name
+  emits Refused from input { status <- Refused }
+}
+
+/// What the sync reads of the sites (D-47): each becomes a GLPI Location at the top level.
+list GlpiSites of Site version 1 {
+  columns name sort default, address, description, state
+}
+
+/// What the sync reads of the spaces: each becomes a GLPI Location under its parent space's, or its site's.
+list GlpiSpaces of Space version 1 {
+  columns name sort default, site, parent, type, type.name, description, state
+}
+
+list GlpiLinks of GlpiLink version 1 {
+  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
+  filter glpiType, site, space, status
+}
+
+view GlpiLinkDetails of GlpiLink { shows all  title name }
+
+/// One run of the sync: requested by a person (later by the schedule too), run by the host's effect, finished with what it
+/// found. A dry run compares and records the differences, and writes nothing to GLPI.
+aggregate GlpiSyncRun {
+  dryRun: Bool en "Dry run" de "Probelauf"
+  requestedAt: DateTime en "Requested" de "Angefordert"
+  finishedAt: DateTime? en "Finished" de "Beendet"
+  inSync: SyncCount? en "In GLPI" de "In GLPI"
+  differs: SyncCount? en "Differ" de "Abweichend"
+  refused: SyncCount? en "Refused" de "Abgelehnt"
+  note: GlpiNote?
+
+  states en "State" de "Status"
+    Requested initial en "Requested" de "Angefordert",
+    Finished en "Finished" de "Beendet",
+    Failed en "Failed" de "Fehlgeschlagen"
+
+  frozen in Finished, Failed raises GlpiSyncRunOver
+
+  event Requested en "Requested" de "Angefordert" { dryRun: Bool  requestedAt: DateTime  -> Requested }
+  event Finished en "Finished" de "Beendet" {
+    finishedAt: DateTime
+    inSync: SyncCount
+    differs: SyncCount
+    refused: SyncCount
+    -> Finished
+  }
+  event Failed en "Failed" de "Fehlgeschlagen" { finishedAt: DateTime  note: GlpiNote  -> Failed }
+
+  error GlpiSyncRunOver conflict en "The sync run is over." de "Der Abgleich ist beendet."
+}
+
+/// Compare Atlas with GLPI now, and write what differs (unless it is a dry run).
+command RequestGlpiSync creates GlpiSyncRun {
+  label en "Sync with GLPI" de "Mit GLPI abgleichen"
+  dryRun: Bool
+  emits Requested from input { requestedAt <- now }
+}
+
+/// The run went through every item; the counts are what it found.
+command FinishGlpiSync on GlpiSyncRun internal {
+  finishedAt: DateTime
+  inSync: SyncCount
+  differs: SyncCount
+  refused: SyncCount
+  transitions Requested -> Finished
+  emits Finished from input
+}
+
+/// The run could not go through (GLPI unreachable, or not configured); the note says why.
+command FailGlpiSync on GlpiSyncRun internal {
+  finishedAt: DateTime
+  note: GlpiNote
+  transitions Requested -> Failed
+  emits Failed from input
+}
+
+list GlpiSyncRuns of GlpiSyncRun version 1 {
+  columns requestedAt sort default, dryRun, finishedAt, inSync, differs, refused, note, state
+  filter dryRun, state
+}
+
+view GlpiSyncRunDetails of GlpiSyncRun { shows all  title requestedAt }
+
+/// An item that differs from GLPI after the last run: write it with a sync run, or see what changed in GLPI.
+finding glpi-differs warning about GlpiLink l
+  when l.status != null and l.status == Differs
+  names l.name, l.glpiType as type, l.note
+  en "{name} differs from GLPI ({type}): {note}"
+  de "{name} weicht von GLPI ab ({type}): {note}"
+
+/// An item GLPI refused at the last run.
+finding glpi-refused warning about GlpiLink l
+  when l.status != null and l.status == Refused
+  names l.name, l.glpiType as type, l.note
+  en "GLPI refused {name} ({type}): {note}"
+  de "GLPI hat {name} abgelehnt ({type}): {note}"
+
+// ---- tests (D-47) -------------------------------------------------------------------------------------------------------
+
+test AGlpiLinkStartsWithTheFirstRecord {
+  when RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00
+  then emits Differed { name <- "Hamburg Hub"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00  status <- Differs }
+}
+
+test ADifferenceIsAToDo {
+  given RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00 -> link
+  when RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:15
+  then finding glpi-differs on link at 2026-12-16T10:20
+}
+
+test AWrittenItemIsNoToDo {
+  given RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00 -> link
+  when RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-16T10:01 } by sync at 2026-12-16T10:01
+  then emits Written { name <- "Hamburg Hub"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-16T10:01  status <- InSync }
+  then no finding glpi-differs on link at 2026-12-16T10:05
+  then list GlpiLinks row link { glpiId <- 7  status <- InSync }
+  // the difference's note goes with it
+  then list GlpiLinks where note == null count 1
+}
+
+test AnUnchangedWriteRecordsNothing {
+  given RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00
+  when RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-16T10:15 } by sync at 2026-12-16T10:15
+  then emits nothing
+}
+
+test AChangedItemIsWrittenAgain {
+  given RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00
+  when RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f2"  checkedAt <- 2026-12-16T10:15 } by sync at 2026-12-16T10:15
+  then emits Written { name <- "Hamburg Hub"  glpiId <- 7  fingerprint <- "f2"  checkedAt <- 2026-12-16T10:15  status <- InSync }
+}
+
+test ASameDifferenceRecordsNothing {
+  given RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00
+  when RecordGlpiDifference { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "Not in GLPI yet."  checkedAt <- 2026-12-16T10:15 } by sync at 2026-12-16T10:15
+  then emits nothing
+}
+
+test ARefusedItemIsAToDo {
+  when RecordGlpiRefusal { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "403 Forbidden"  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00
+  then emits Refused { name <- "Hamburg Hub"  note <- "403 Forbidden"  checkedAt <- 2026-12-16T10:00  status <- Refused }
+}
+
+test ARefusalIsAToDo {
+  given RecordGlpiRefusal { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "403 Forbidden"  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:00 -> link
+  when RecordGlpiRefusal { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  note <- "403 Forbidden"  checkedAt <- 2026-12-16T10:00 } by sync at 2026-12-16T10:15
+  then finding glpi-refused on link at 2026-12-16T10:20
+}
+
+test ASyncRunFinishesOnce {
+  given RequestGlpiSync { dryRun <- true } by ada at 2026-12-16T10:00 -> run
+  given FinishGlpiSync { finishedAt <- 2026-12-16T10:01  inSync <- 3  differs <- 1  refused <- 0 } on run by sync
+  when FailGlpiSync { finishedAt <- 2026-12-16T10:02  note <- "late" } on run by sync
+  then error GlpiSyncRunOver
+}
+
+test ARequestedSyncRunIsListed {
+  when RequestGlpiSync { dryRun <- false } by ada at 2026-12-16T10:00
+  // the Bool is checked through the list: `then emits … { dryRun <- false }` generates Assert.Equal(false, …), which xUnit
+  // refuses (upstream suggestion 38)
+  then emits Requested { requestedAt <- 2026-12-16T10:00 }
+  then list GlpiSyncRuns where state == Requested and dryRun == false count 1
+}

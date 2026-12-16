@@ -31,6 +31,13 @@ public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, 
 [JsonConverter(typeof(JsonStringEnumConverter<StoreKind>))]
 public enum StoreKind { Database, FileShare, ObjectStorage, Other }
 
+/// <summary>
+/// Where an item stands in GLPI after the last run. A field, not the lifecycle: a changed item is written again and stays
+/// in GLPI, a different difference stays a difference (a lifecycle refuses a step to the same state).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<GlpiStatus>))]
+public enum GlpiStatus { InSync, Differs, Refused }
+
 /// <summary>The family an operating system belongs to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<OsFamily>))]
 public enum OsFamily { Windows, Linux, Other }

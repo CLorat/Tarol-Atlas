@@ -384,6 +384,30 @@ export const access = {
   formTeam: {
     editor: "always"
   },
+  glpiLinkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiLinks: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiSites: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiSpaces: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiSyncRunDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiSyncRuns: {
+    viewer: "always",
+    editor: "always"
+  },
   holdManagementReview: {
     editor: "always"
   },
@@ -592,6 +616,9 @@ export const access = {
     editor: "always"
   },
   replanManagementReview: {
+    editor: "always"
+  },
+  requestGlpiSync: {
     editor: "always"
   },
   requirementContracts: {

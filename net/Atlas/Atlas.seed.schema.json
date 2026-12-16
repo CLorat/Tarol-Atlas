@@ -2158,6 +2158,356 @@
             "additionalProperties": false
           },
           {
+            "description": "The sync wrote the item to GLPI, or found it the same as Atlas's.",
+            "type": "object",
+            "properties": {
+              "RecordGlpiWrite": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "glpiType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "glpiId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "fingerprint": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "checkedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "name",
+                  "glpiType",
+                  "glpiId",
+                  "fingerprint",
+                  "checkedAt"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiWrite"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The item differs from GLPI: not there yet, or changed on either side. A dry run records only this.",
+            "type": "object",
+            "properties": {
+              "RecordGlpiDifference": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "glpiType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "glpiId": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "checkedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "name",
+                  "glpiType",
+                  "note",
+                  "checkedAt"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiDifference"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "GLPI refused the item; the note says why.",
+            "type": "object",
+            "properties": {
+              "RecordGlpiRefusal": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "glpiType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "checkedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "name",
+                  "glpiType",
+                  "note",
+                  "checkedAt"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiRefusal"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Compare Atlas with GLPI now, and write what differs (unless it is a dry run).",
+            "type": "object",
+            "properties": {
+              "RequestGlpiSync": {
+                "type": "object",
+                "properties": {
+                  "dryRun": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dryRun"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiSyncRun, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RequestGlpiSync"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The run went through every item; the counts are what it found.",
+            "type": "object",
+            "properties": {
+              "FinishGlpiSync": {
+                "type": "object",
+                "properties": {
+                  "glpiSyncRun": {
+                    "description": "The name of a GlpiSyncRun an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "finishedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "inSync": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "differs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "refused": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "glpiSyncRun",
+                  "finishedAt",
+                  "inSync",
+                  "differs",
+                  "refused"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiSyncRun, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "FinishGlpiSync"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The run could not go through (GLPI unreachable, or not configured); the note says why.",
+            "type": "object",
+            "properties": {
+              "FailGlpiSync": {
+                "type": "object",
+                "properties": {
+                  "glpiSyncRun": {
+                    "description": "The name of a GlpiSyncRun an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "finishedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "glpiSyncRun",
+                  "finishedAt",
+                  "note"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiSyncRun, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "FailGlpiSync"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "DefineOperatingSystem": {

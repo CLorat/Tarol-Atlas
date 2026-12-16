@@ -31,6 +31,10 @@ export type DataCategoryId = Id<'DataCategory'>;
 export type DataStoreId = Id<'DataStore'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
+/** The id of a GlpiLink (a UUID string). */
+export type GlpiLinkId = Id<'GlpiLink'>;
+/** The id of a GlpiSyncRun (a UUID string). */
+export type GlpiSyncRunId = Id<'GlpiSyncRun'>;
 /** The id of a Host (a UUID string). */
 export type HostId = Id<'Host'>;
 /** The id of a InterestedParty (a UUID string). */
@@ -273,6 +277,10 @@ export interface AssignApplicationHosts {
 export interface AssignDataStoreHosts {
   hosts: IdOfHost[];
 }
+
+export type AtlasItem = string;
+
+export type AtlasItemName = string;
 
 export interface AuditActorView {
   kind: string;
@@ -1057,6 +1065,90 @@ export interface FormTeam {
   onCallSchedule: Url | null;
 }
 
+export type GlpiFingerprint = string;
+
+export type GlpiId = number;
+
+export type GlpiItemType = string;
+
+export interface GlpiLinkDetails {
+  id: string;
+  item: AtlasItem;
+  name: AtlasItemName;
+  site: IdOfSite | null;
+  space: IdOfSpace | null;
+  glpiType: GlpiItemType;
+  glpiId: GlpiId | null;
+  fingerprint: GlpiFingerprint | null;
+  checkedAt: string;
+  status: GlpiStatus | null;
+  note: GlpiNote | null;
+  state: GlpiLinkState;
+}
+
+export type GlpiLinkState = "Active";
+
+export interface GlpiLinksRow {
+  id: string;
+  name: string;
+  glpiType: string;
+  glpiId: number | null;
+  site: string | null;
+  space: string | null;
+  checkedAt: string;
+  note: string | null;
+  status: GlpiStatus | null;
+}
+
+export type GlpiNote = string;
+
+export interface GlpiSitesRow {
+  id: string;
+  name: string;
+  address: string | null;
+  description: string | null;
+  state: SiteState;
+}
+
+export interface GlpiSpacesRow {
+  id: string;
+  name: string;
+  site: string;
+  parent: string | null;
+  type: string;
+  description: string | null;
+  state: SpaceState;
+  typeName?: string;
+}
+
+export type GlpiStatus = "InSync" | "Differs" | "Refused";
+
+export interface GlpiSyncRunDetails {
+  id: string;
+  dryRun: boolean;
+  requestedAt: string;
+  finishedAt: string | null;
+  inSync: SyncCount | null;
+  differs: SyncCount | null;
+  refused: SyncCount | null;
+  note: GlpiNote | null;
+  state: GlpiSyncRunState;
+}
+
+export type GlpiSyncRunState = "Requested" | "Finished" | "Failed";
+
+export interface GlpiSyncRunsRow {
+  id: string;
+  requestedAt: string;
+  dryRun: boolean;
+  finishedAt: string | null;
+  inSync: number | null;
+  differs: number | null;
+  refused: number | null;
+  note: string | null;
+  state: GlpiSyncRunState;
+}
+
 export interface HoldManagementReview {
   heldOn: string;
   attendees: IdOfManagementRole[];
@@ -1708,6 +1800,10 @@ export interface ReplanManagementReview {
   regimes: IdOfRegime[];
 }
 
+export interface RequestGlpiSync {
+  dryRun: boolean;
+}
+
 export interface RequirementContractsRow {
   id: string;
   subject: string;
@@ -2079,6 +2175,8 @@ export interface SpacesRow {
 export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
+
+export type SyncCount = number;
 
 export interface SystemContractsRow {
   id: string;
@@ -3639,6 +3737,131 @@ export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 /** The input of FormTeam. */
 export type FormTeamInput = FormTeam;
 
+/** The codes GlpiLinkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiLinkDetailsCode = "Auth.Forbidden" | "GlpiLink.NotFound";
+
+/** The codes GlpiLinks answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiLinksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiLinks. */
+export type GlpiLinksQuery = {
+  /** Equal to the row's glpi_type; absent: any */
+  readonly glpiType?: string | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's status; absent: any */
+  readonly status?: "InSync" | "Differs" | "Refused" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("site" | "space" | "status")[] | undefined;
+};
+
+/** The facet counts of GlpiLinks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type GlpiLinksFacets = {
+  /** The values of site held by the rows of the filters, the most frequent first (an array column: per element) */
+  site?: ({
+  /** A value of site (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of status held by the rows of the filters, the most frequent first (an array column: per element) */
+  status?: ({
+  /** A value of status (null: the rows without one) */
+  value: "InSync" | "Differs" | "Refused" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes GlpiSites answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiSitesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiSites. */
+export type GlpiSitesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiSpaces answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiSpacesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiSpaces. */
+export type GlpiSpacesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiSyncRunDetails answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiSyncRunDetailsCode = "Auth.Forbidden" | "GlpiSyncRun.NotFound";
+
+/** The codes GlpiSyncRuns answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiSyncRunsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiSyncRuns. */
+export type GlpiSyncRunsQuery = {
+  /** Equal to the row's dry_run; absent: any */
+  readonly dryRun?: boolean | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Requested" | "Finished" | "Failed" | undefined;
+  /** The order (default RequestedAt); the id breaks ties */
+  readonly sort?: "RequestedAt" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("dryRun" | "state")[] | undefined;
+};
+
+/** The facet counts of GlpiSyncRuns (`facets: [...]`): per facet the values held, the most frequent first. */
+export type GlpiSyncRunsFacets = {
+  /** The values of dryRun held by the rows of the filters, the most frequent first (an array column: per element) */
+  dryRun?: ({
+  /** A value of dryRun (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Requested" | "Finished" | "Failed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes HoldManagementReview answers with, as the backend declares them (x-tarol-errors). */
 export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.HeldInTheFuture" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementReviewState.NotAllowed" | "Stream.VersionConflict";
 
@@ -4607,6 +4830,12 @@ export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplica
 
 /** The input of ReplanManagementReview. */
 export type ReplanManagementReviewInput = { readonly managementReview: ManagementReviewId } & ReplanManagementReview;
+
+/** The codes RequestGlpiSync answers with, as the backend declares them (x-tarol-errors). */
+export type RequestGlpiSyncCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RequestGlpiSync. */
+export type RequestGlpiSyncInput = RequestGlpiSync;
 
 /** The codes RequirementContracts answers with, as the backend declares them (x-tarol-errors). */
 export type RequirementContractsCode = "Auth.Forbidden" | "Projection.Building";
@@ -5692,11 +5921,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Contract" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -5710,11 +5939,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Contract" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -6039,6 +6268,9 @@ export const shapes = {
     DataStoreState: ["InUse", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Retired"],
+    GlpiLinkState: ["Active"],
+    GlpiStatus: ["InSync", "Differs", "Refused"],
+    GlpiSyncRunState: ["Requested", "Finished", "Failed"],
     HostKind: ["Physical", "Virtual", "Cloud", "Container"],
     HostState: ["InUse", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
@@ -9051,6 +9283,15 @@ export const shapes = {
         },
       },
     },
+    requestGlpiSync: {
+      kind: "creation",
+      params: {},
+      fields: {
+        dryRun: {
+          type: "boolean",
+        },
+      },
+    },
     retireApplication: {
       kind: "change",
       params: {
@@ -10867,6 +11108,281 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["system", "kind", "space", "owner", "state"],
+    },
+    glpiLinkDetails: {
+      kind: "view",
+      params: {
+        glpiLink: {
+          type: "id",
+          id: "GlpiLink",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        item: {
+          type: "text",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        glpiType: {
+          type: "text",
+        },
+        glpiId: {
+          type: "integer",
+          nullable: true,
+        },
+        fingerprint: {
+          type: "text",
+          nullable: true,
+        },
+        checkedAt: {
+          type: "datetime",
+        },
+        status: {
+          type: "enum",
+          enum: "GlpiStatus",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "GlpiLinkState",
+        },
+      },
+    },
+    glpiLinks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        glpiType: {
+          type: "text",
+        },
+        glpiId: {
+          type: "integer",
+          nullable: true,
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        checkedAt: {
+          type: "datetime",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        status: {
+          type: "enum",
+          enum: "GlpiStatus",
+          nullable: true,
+        },
+      },
+      filters: {
+        glpiType: {
+          type: "text",
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        status: {
+          type: "enum",
+          values: ["InSync", "Differs", "Refused"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["site", "space", "status"],
+    },
+    glpiSites: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        address: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SiteState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    glpiSpaces: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "uuid",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
+        },
+        type: {
+          type: "uuid",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceState",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    glpiSyncRunDetails: {
+      kind: "view",
+      params: {
+        glpiSyncRun: {
+          type: "id",
+          id: "GlpiSyncRun",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        dryRun: {
+          type: "boolean",
+        },
+        requestedAt: {
+          type: "datetime",
+        },
+        finishedAt: {
+          type: "datetime",
+          nullable: true,
+        },
+        inSync: {
+          type: "integer",
+          nullable: true,
+        },
+        differs: {
+          type: "integer",
+          nullable: true,
+        },
+        refused: {
+          type: "integer",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "GlpiSyncRunState",
+        },
+      },
+    },
+    glpiSyncRuns: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        requestedAt: {
+          type: "datetime",
+        },
+        dryRun: {
+          type: "boolean",
+        },
+        finishedAt: {
+          type: "datetime",
+          nullable: true,
+        },
+        inSync: {
+          type: "integer",
+          nullable: true,
+        },
+        differs: {
+          type: "integer",
+          nullable: true,
+        },
+        refused: {
+          type: "integer",
+          nullable: true,
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "GlpiSyncRunState",
+        },
+      },
+      filters: {
+        dryRun: {
+          type: "boolean",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Requested", "Finished", "Failed"],
+          optional: true,
+        },
+      },
+      sort: ["RequestedAt"],
+      facets: ["dryRun", "state"],
     },
     hostContracts: {
       kind: "list",
@@ -13996,7 +14512,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -14004,7 +14520,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Contract", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -14018,7 +14534,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -14034,7 +14550,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Contract", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -14826,6 +15342,18 @@ export const requests = {
   excludeSite: ({ scope, ...body }: ExcludeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-site`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
+  /** GET /api/glpi-links/{glpiLink} */
+  glpiLinkDetails: ({ glpiLink }: { readonly glpiLink: GlpiLinkId }): ReadRequest => ({ path: `/api/glpi-links/${enc(glpiLink)}`, subject: glpiLink, stream: "GlpiLink" }),
+  /** GET /api/glpi-links */
+  glpiLinks: (query: GlpiLinksQuery = {}): ReadRequest => ({ path: `/api/glpi-links`, query }),
+  /** GET /api/glpi-sites */
+  glpiSites: (query: GlpiSitesQuery = {}): ReadRequest => ({ path: `/api/glpi-sites`, query }),
+  /** GET /api/glpi-spaces */
+  glpiSpaces: (query: GlpiSpacesQuery = {}): ReadRequest => ({ path: `/api/glpi-spaces`, query }),
+  /** GET /api/glpi-sync-runs/{glpiSyncRun} */
+  glpiSyncRunDetails: ({ glpiSyncRun }: { readonly glpiSyncRun: GlpiSyncRunId }): ReadRequest => ({ path: `/api/glpi-sync-runs/${enc(glpiSyncRun)}`, subject: glpiSyncRun, stream: "GlpiSyncRun" }),
+  /** GET /api/glpi-sync-runs */
+  glpiSyncRuns: (query: GlpiSyncRunsQuery = {}): ReadRequest => ({ path: `/api/glpi-sync-runs`, query }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/host-contracts */
@@ -14950,6 +15478,8 @@ export const requests = {
   renewContract: ({ contract, ...body }: RenewContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/renew-contract`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
   replanManagementReview: ({ managementReview, ...body }: ReplanManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/replan-management-review`, body }),
+  /** POST /api/glpi-sync-runs */
+  requestGlpiSync: (body: RequestGlpiSyncInput): ChangeRequest<Created<GlpiSyncRunId>> => ({ method: 'POST', path: `/api/glpi-sync-runs`, body }),
   /** GET /api/requirement-contracts */
   requirementContracts: (query: RequirementContractsQuery = {}): ReadRequest => ({ path: `/api/requirement-contracts`, query }),
   /** GET /api/requirements/{requirement} */
@@ -15714,6 +16244,9 @@ export const rules = {
     "plannedOn": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
   },
+  requestGlpiSync: {
+    "dryRun": [{"rule":"Required","code":"Required"}],
+  },
   reviewPolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
@@ -15784,6 +16317,8 @@ export const limits = {
   dataStores: { facets: { maxItems: 8 } },
   deviceContracts: { facets: { maxItems: 8 } },
   devices: { facets: { maxItems: 8 } },
+  glpiLinks: { facets: { maxItems: 8 } },
+  glpiSyncRuns: { facets: { maxItems: 8 } },
   hostContracts: { facets: { maxItems: 8 } },
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
@@ -15938,6 +16473,12 @@ export const errors = {
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
+  glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
+  glpiLinks: ["Auth.Forbidden", "Projection.Building"],
+  glpiSites: ["Auth.Forbidden", "Projection.Building"],
+  glpiSpaces: ["Auth.Forbidden", "Projection.Building"],
+  glpiSyncRunDetails: ["Auth.Forbidden", "GlpiSyncRun.NotFound"],
+  glpiSyncRuns: ["Auth.Forbidden", "Projection.Building"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
@@ -16000,6 +16541,7 @@ export const errors = {
   renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
   renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  requestGlpiSync: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   requirementContracts: ["Auth.Forbidden", "Projection.Building"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
@@ -16484,6 +17026,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/replan-management-review */
       replanManagementReview: (input: ReplanManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, ReplanManagementReviewCode>> =>
         client.change(requests.replanManagementReview(input), options) as Promise<Result<undefined, ReplanManagementReviewCode>>,
+      /** POST /api/glpi-sync-runs */
+      requestGlpiSync: (input: RequestGlpiSyncInput, options?: ChangeOptions): Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>> =>
+        client.change<Created<GlpiSyncRunId>>(requests.requestGlpiSync(input), options) as Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>>,
       /** POST /api/applications/{application}/retire-application */
       retireApplication: (input: RetireApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireApplicationCode>> =>
         client.change(requests.retireApplication(input), options) as Promise<Result<undefined, RetireApplicationCode>>,
@@ -16708,6 +17253,36 @@ export function tarol(client: TarolClient) {
       devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>> => {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
+      },
+      /** GET /api/glpi-links/{glpiLink} */
+      glpiLinkDetails: (p: { readonly glpiLink: GlpiLinkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<GlpiLinkDetails, GlpiLinkDetailsCode>> => {
+        const r = requests.glpiLinkDetails(p);
+        return client.read<GlpiLinkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<GlpiLinkDetails, GlpiLinkDetailsCode>>;
+      },
+      /** GET /api/glpi-links */
+      glpiLinks: (query?: GlpiLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiLinksRow, GlpiLinksFacets>, GlpiLinksCode>> => {
+        const r = requests.glpiLinks(query);
+        return client.read<Page<GlpiLinksRow, GlpiLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiLinksRow, GlpiLinksFacets>, GlpiLinksCode>>;
+      },
+      /** GET /api/glpi-sites */
+      glpiSites: (query?: GlpiSitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSitesRow>, GlpiSitesCode>> => {
+        const r = requests.glpiSites(query);
+        return client.read<Page<GlpiSitesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiSitesRow>, GlpiSitesCode>>;
+      },
+      /** GET /api/glpi-spaces */
+      glpiSpaces: (query?: GlpiSpacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSpacesRow>, GlpiSpacesCode>> => {
+        const r = requests.glpiSpaces(query);
+        return client.read<Page<GlpiSpacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiSpacesRow>, GlpiSpacesCode>>;
+      },
+      /** GET /api/glpi-sync-runs/{glpiSyncRun} */
+      glpiSyncRunDetails: (p: { readonly glpiSyncRun: GlpiSyncRunId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<GlpiSyncRunDetails, GlpiSyncRunDetailsCode>> => {
+        const r = requests.glpiSyncRunDetails(p);
+        return client.read<GlpiSyncRunDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<GlpiSyncRunDetails, GlpiSyncRunDetailsCode>>;
+      },
+      /** GET /api/glpi-sync-runs */
+      glpiSyncRuns: (query?: GlpiSyncRunsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>, GlpiSyncRunsCode>> => {
+        const r = requests.glpiSyncRuns(query);
+        return client.read<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>, GlpiSyncRunsCode>>;
       },
       /** GET /api/host-contracts */
       hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {

@@ -19,6 +19,170 @@ public sealed class AtlasModelTests
     private static readonly System.Text.Json.JsonSerializerOptions Json = ValueObjectJson.Options(AtlasJson.Default);
 
     [Fact]
+    public async Task AGlpiLinkStartsWithTheFirstRecord()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var differed1 = Assert.Single(outcome1.Events.OfType<GlpiLink.Differed>());
+        Assert.Equal("Hamburg Hub", differed1.Name.Value);
+        Assert.Equal("Not in GLPI yet.", differed1.Note.Value);
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), differed1.CheckedAt);
+        Assert.Equal(GlpiStatus.Differs, differed1.Status);
+    }
+
+    [Fact]
+    public async Task ADifferenceIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiDifference: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var rows1 = ProjectionTest<GlpiDiffersFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(GlpiDiffersFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 10, 20, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "glpi-differs");
+    }
+
+    [Fact]
+    public async Task AWrittenItemIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiDifference: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var written2 = Assert.Single(outcome2.Events.OfType<GlpiLink.Written>());
+        Assert.Equal("Hamburg Hub", written2.Name.Value);
+        Assert.Equal(7, written2.GlpiId.Value);
+        Assert.Equal("f1", written2.Fingerprint.Value);
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero), written2.CheckedAt);
+        Assert.Equal(GlpiStatus.InSync, written2.Status);
+        var rows1 = ProjectionTest<GlpiDiffersFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(GlpiDiffersFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "glpi-differs");
+        var glpiLinksRows = ProjectionTest<GlpiLinksRow>.Over(test.Store);
+        await glpiLinksRows.CatchUp();
+        var row1 = glpiLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(7, row1.GlpiId);
+        Assert.Equal(GlpiStatus.InSync, row1.Status);
+        await glpiLinksRows.CatchUp();
+        var page2 = (await glpiLinksRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(GlpiLinksRow.Note), null)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page2.Total);
+    }
+
+    [Fact]
+    public async Task AnUnchangedWriteRecordsNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.Empty(outcome2.Events);
+    }
+
+    [Fact]
+    public async Task AChangedItemIsWrittenAgain()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f2"), new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var written2 = Assert.Single(outcome2.Events.OfType<GlpiLink.Written>());
+        Assert.Equal("Hamburg Hub", written2.Name.Value);
+        Assert.Equal(7, written2.GlpiId.Value);
+        Assert.Equal("f2", written2.Fingerprint.Value);
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero), written2.CheckedAt);
+        Assert.Equal(GlpiStatus.InSync, written2.Status);
+    }
+
+    [Fact]
+    public async Task ASameDifferenceRecordsNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiDifference: {outcome1.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiDifference(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), Option.None, new GlpiNote("Not in GLPI yet."), new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.Empty(outcome2.Events);
+    }
+
+    [Fact]
+    public async Task ARefusedItemIsAToDo()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiRefusal(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiNote("403 Forbidden"), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var refused1 = Assert.Single(outcome1.Events.OfType<GlpiLink.Refused>());
+        Assert.Equal("Hamburg Hub", refused1.Name.Value);
+        Assert.Equal("403 Forbidden", refused1.Note.Value);
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), refused1.CheckedAt);
+        Assert.Equal(GlpiStatus.Refused, refused1.Status);
+    }
+
+    [Fact]
+    public async Task ARefusalIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiRefusal(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiNote("403 Forbidden"), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiRefusal: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 15, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiRefusal(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiNote("403 Forbidden"), new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var rows1 = ProjectionTest<GlpiRefusedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(GlpiRefusedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 10, 20, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "glpi-refused");
+    }
+
+    [Fact]
+    public async Task ASyncRunFinishesOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RequestGlpiSync(true), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RequestGlpiSync: {outcome1.Result}");
+        var run = (Id<GlpiSyncRun>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FinishGlpiSync(run, new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero), new SyncCount(3), new SyncCount(1), new SyncCount(0)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FinishGlpiSync: {outcome2.Result}");
+        var outcome3 = await test.When(new FailGlpiSync(run, new DateTimeOffset(2026, 12, 16, 10, 2, 0, TimeSpan.Zero), new GlpiNote("late")), Actor.User("sync"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error GlpiSyncRunOver");
+        Assert.Equal(GlpiSyncRunErrors.GlpiSyncRunOver, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ARequestedSyncRunIsListed()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RequestGlpiSync(false), Actor.User("ada"));
+        var glpiSyncRun = (Id<GlpiSyncRun>)outcome1.Result.GetValueOrThrow().StreamId;
+        var requested1 = Assert.Single(outcome1.Events.OfType<GlpiSyncRun.Requested>());
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), requested1.RequestedAt);
+        var glpiSyncRunsRows = ProjectionTest<GlpiSyncRunsRow>.Over(test.Store);
+        await glpiSyncRunsRows.CatchUp();
+        var page1 = (await glpiSyncRunsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(GlpiSyncRunsRow.State), GlpiSyncRunState.Requested), new ColumnFilter(nameof(GlpiSyncRunsRow.DryRun), false)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
     public async Task DescribeTheOrganisation()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());

@@ -924,6 +924,216 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/glpi_link.differed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "glpiId",
+          "type": "GlpiId?",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote",
+          "pii": false
+        },
+        {
+          "name": "checkedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "GlpiStatus",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_link.refused": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote",
+          "pii": false
+        },
+        {
+          "name": "checkedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "GlpiStatus",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_link.started": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "item",
+          "type": "AtlasItem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "glpiType",
+          "type": "GlpiItemType",
+          "pii": false
+        },
+        {
+          "name": "checkedAt",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_link.written": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "glpiId",
+          "type": "GlpiId",
+          "pii": false
+        },
+        {
+          "name": "fingerprint",
+          "type": "GlpiFingerprint",
+          "pii": false
+        },
+        {
+          "name": "checkedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "GlpiStatus",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_sync_run.failed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "finishedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_sync_run.finished": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "finishedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "inSync",
+          "type": "SyncCount",
+          "pii": false
+        },
+        {
+          "name": "differs",
+          "type": "SyncCount",
+          "pii": false
+        },
+        {
+          "name": "refused",
+          "type": "SyncCount",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_sync_run.requested": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dryRun",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "requestedAt",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/host.added": {
       "version": 2,
       "fields": [
@@ -3604,6 +3814,162 @@
         }
       ]
     },
+    "Atlas/GlpiLinks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "glpiType",
+          "type": "GlpiItemType",
+          "pii": false
+        },
+        {
+          "name": "glpiId",
+          "type": "GlpiId?",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "checkedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote?",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "GlpiStatus?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiSites": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SiteName",
+          "pii": false
+        },
+        {
+          "name": "address",
+          "type": "Address?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SiteState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiSpaces": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SpaceName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SpaceType",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SpaceState",
+          "pii": false
+        },
+        {
+          "name": "typeName",
+          "type": "SpaceTypeName",
+          "pii": false,
+          "copied": "type.name from SpaceTypes"
+        }
+      ]
+    },
+    "Atlas/GlpiSyncRuns": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "requestedAt",
+          "type": "DateTime",
+          "pii": false
+        },
+        {
+          "name": "dryRun",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "finishedAt",
+          "type": "DateTime?",
+          "pii": false
+        },
+        {
+          "name": "inSync",
+          "type": "SyncCount?",
+          "pii": false
+        },
+        {
+          "name": "differs",
+          "type": "SyncCount?",
+          "pii": false
+        },
+        {
+          "name": "refused",
+          "type": "SyncCount?",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "GlpiSyncRunState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/HostContracts": {
       "version": 1,
       "columns": [
@@ -5820,6 +6186,68 @@
           "type": "Bool",
           "pii": false,
           "derived": "c.state == Contract.Active and c.ends != null"
+        }
+      ]
+    },
+    "Atlas/glpi-differs": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "status",
+          "type": "GlpiStatus?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "glpiType",
+          "type": "GlpiItemType",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote?",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.status != null and l.status == GlpiStatus.Differs"
+        }
+      ]
+    },
+    "Atlas/glpi-refused": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "status",
+          "type": "GlpiStatus?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "glpiType",
+          "type": "GlpiItemType",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "GlpiNote?",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.status != null and l.status == GlpiStatus.Refused"
         }
       ]
     },
