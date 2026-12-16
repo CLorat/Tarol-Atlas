@@ -1409,3 +1409,93 @@ test ATeamStopsReporting {
   then emits ReportingSet { }
   then list Teams where reportsTo == management count 0
 }
+
+// Roles as the backbone of access (D-58)
+
+test AnOperationalRoleIsEstablishedWithItsOwner {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-16T10:00 -> transport
+  when EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- transport } by ada at 2026-12-16T10:05
+  then emits EstablishedOperational { name <- "Dispatcher" }
+  then list ManagementRoles where kind == Operational count 1
+}
+
+test AnOperationalRoleApprovesNoPolicy {
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-16T10:00 -> compliance
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- compliance } by ada -> dispatcher
+  when DraftPolicy { owner <- compliance  approver <- dispatcher  title <- "Information security policy"  reviewDays <- 365  requirements <- []  areas <- []  sites <- [] } by ada at 2026-12-16T10:05
+  then error ApproverNotManagement
+}
+
+test AnOperationalRoleChairsNoReview {
+  given FormTeam { name <- "Compliance" } by ada at 2026-12-16T10:00 -> compliance
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- compliance } by ada -> dispatcher
+  when PlanManagementReview { title <- "Management review 2027"  plannedOn <- 2027-03-19  chair <- dispatcher  regimes <- [] } by ada at 2026-12-16T10:05
+  then error ChairNotManagement
+}
+
+test ARoleWithoutOwnerIsAToDo {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  then finding role-without-owner on director at 2026-12-16T11:00
+}
+
+test ANamedOwnerEndsTheToDo {
+  given FormTeam { name <- "Management" } by ada at 2026-12-16T10:00 -> management
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada -> director
+  when ChangeRoleOwner { owner <- management } on director by ada at 2026-12-16T10:05
+  then emits OwnerChanged { }
+  then no finding role-without-owner on director at 2026-12-16T11:00
+}
+
+test ARoleIsGrantedAnApplicationOnce {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-16T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- transport } by ada -> dispatcher
+  given GrantApplicationAccess { role <- dispatcher  application <- core  level <- Use } by ada
+  when GrantApplicationAccess { role <- dispatcher  application <- core  level <- Administer } by ada at 2026-12-16T10:05
+  then error ApplicationAccessExists
+}
+
+test AnApplicationAccessChangesItsLevel {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-16T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- transport } by ada -> dispatcher
+  given GrantApplicationAccess { role <- dispatcher  application <- core  level <- Use } by ada -> access
+  when ChangeApplicationAccess { level <- Use } on access by ada at 2026-12-16T10:05
+  then emits nothing
+}
+
+test ARetiredRoleIsGrantedNothing {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-16T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- transport } by ada -> dispatcher
+  given RetireRole on dispatcher by ada
+  when GrantApplicationAccess { role <- dispatcher  application <- core  level <- Use } by ada at 2026-12-16T10:05
+  then error AccessRoleRetired
+}
+
+test ARoleIsGrantedEntryToASpace {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-16T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store"  owner <- facility } by ada -> store
+  given EstablishOperationalRole { name <- "Warehouse operative"  responsibilities <- "Picks and stores."  requirements <- []  owner <- facility } by ada -> operative
+  when GrantSpaceAccess { role <- operative  space <- store  admission <- Alone } by ada at 2026-12-16T10:05
+  then list SpaceAccesses where role == operative and admission == Alone count 1
+}
+
+test AGivenUpSpaceIsEnteredByNoOne {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-16T10:00 -> facility
+  given OpenSite { owner <- facility  name <- "HAM-2"  categories <- [] } by ada -> ham
+  given DefineSpaceType { name <- "Cold room"  mobility <- Fixed } by ada -> cold
+  given AddSpace { site <- ham  type <- cold  name <- "Cold store"  owner <- facility } by ada -> store
+  given RetireSpace on store by ada
+  given EstablishOperationalRole { name <- "Warehouse operative"  responsibilities <- "Picks and stores."  requirements <- []  owner <- facility } by ada -> operative
+  when GrantSpaceAccess { role <- operative  space <- store  admission <- Escorted } by ada at 2026-12-16T10:05
+  then error EntrySpaceRetired
+}

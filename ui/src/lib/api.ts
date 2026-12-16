@@ -13,6 +13,8 @@ export interface ReadRequest {
 
 /** The id of a Application (a UUID string). */
 export type ApplicationId = Id<'Application'>;
+/** The id of a ApplicationAccess (a UUID string). */
+export type ApplicationAccessId = Id<'ApplicationAccess'>;
 /** The id of a BusinessArea (a UUID string). */
 export type BusinessAreaId = Id<'BusinessArea'>;
 /** The id of a BusinessDomain (a UUID string). */
@@ -67,6 +69,8 @@ export type SiteId = Id<'Site'>;
 export type SiteCategoryId = Id<'SiteCategory'>;
 /** The id of a Space (a UUID string). */
 export type SpaceId = Id<'Space'>;
+/** The id of a SpaceAccess (a UUID string). */
+export type SpaceAccessId = Id<'SpaceAccess'>;
 /** The id of a SpaceType (a UUID string). */
 export type SpaceTypeId = Id<'SpaceType'>;
 /** The id of a SpaceTypeNeed (a UUID string). */
@@ -85,6 +89,8 @@ export type VendorId = Id<'Vendor'>;
 export type VendorKindId = Id<'VendorKind'>;
 
 const enc = encodeURIComponent;
+
+export type AccessLevel = "Use" | "Administer";
 
 export interface AchieveObjective {
   outcome: Description | null;
@@ -223,6 +229,24 @@ export interface AdoptRegime {
   kind: RegimeKind;
   reference: RequirementReference | null;
   description: Description | null;
+}
+
+export interface ApplicationAccessDetails {
+  id: string;
+  role: IdOfManagementRole;
+  application: IdOfApplication;
+  level: AccessLevel;
+  state: ApplicationAccessState;
+}
+
+export type ApplicationAccessState = "Granted" | "Withdrawn";
+
+export interface ApplicationAccessesRow {
+  id: string;
+  role: string;
+  application: string;
+  level: AccessLevel;
+  state: ApplicationAccessState;
 }
 
 export interface ApplicationContractsRow {
@@ -395,6 +419,10 @@ export interface ChangeApplication {
   vendor: Manufacturer | null;
   release: ApplicationVersion | null;
   description: Description | null;
+}
+
+export interface ChangeApplicationAccess {
+  level: AccessLevel;
 }
 
 export interface ChangeApplicationOwner {
@@ -575,6 +603,10 @@ export interface ChangeRole {
   requirements: IdOfRequirement[];
 }
 
+export interface ChangeRoleOwner {
+  owner: IdOfTeam;
+}
+
 export interface ChangeScope {
   name: ScopeName;
   statement: Description | null;
@@ -596,6 +628,10 @@ export interface ChangeSiteOwner {
 export interface ChangeSpace {
   type: IdOfSpaceType;
   description: Description | null;
+}
+
+export interface ChangeSpaceAccess {
+  admission: SpaceEntry;
 }
 
 export interface ChangeSpaceOwner {
@@ -1025,6 +1061,14 @@ export interface EstablishBusinessArea {
   description: Description | null;
 }
 
+export interface EstablishOperationalRole {
+  owner: IdOfTeam;
+  name: RoleName;
+  responsibilities: RoleText;
+  authorities: RoleText | null;
+  requirements: IdOfRequirement[];
+}
+
 export interface EstablishRole {
   name: RoleName;
   responsibilities: RoleText;
@@ -1254,6 +1298,18 @@ export interface GlpiVendorsRow {
   kind: string;
   description: string | null;
   state: VendorState;
+}
+
+export interface GrantApplicationAccess {
+  role: IdOfManagementRole;
+  application: IdOfApplication;
+  level: AccessLevel;
+}
+
+export interface GrantSpaceAccess {
+  role: IdOfManagementRole;
+  space: IdOfSpace;
+  admission: SpaceEntry;
 }
 
 export interface HoldManagementReview {
@@ -1511,6 +1567,8 @@ export interface ManagementRoleDetails {
   responsibilities: RoleText;
   authorities: RoleText | null;
   requirements: IdOfRequirement[];
+  kind: RoleKind | null;
+  owner: IdOfTeam | null;
   state: ManagementRoleState;
 }
 
@@ -1519,6 +1577,8 @@ export type ManagementRoleState = "Active" | "Retired";
 export interface ManagementRolesRow {
   id: string;
   name: string;
+  kind: RoleKind | null;
+  owner: string | null;
   requirements: string[];
   state: ManagementRoleState;
 }
@@ -2028,6 +2088,8 @@ export interface ReviewPolicy {
 
 export type ReviewTitle = string;
 
+export type RoleKind = "Management" | "Operational";
+
 export type RoleName = string;
 
 export type RoleText = string;
@@ -2173,6 +2235,24 @@ export interface SitesRow {
   spaces?: number;
 }
 
+export interface SpaceAccessDetails {
+  id: string;
+  role: IdOfManagementRole;
+  space: IdOfSpace;
+  admission: SpaceEntry;
+  state: SpaceAccessState;
+}
+
+export type SpaceAccessState = "Granted" | "Withdrawn";
+
+export interface SpaceAccessesRow {
+  id: string;
+  role: string;
+  space: string;
+  admission: SpaceEntry;
+  state: SpaceAccessState;
+}
+
 export interface SpaceContractsRow {
   id: string;
   subject: string;
@@ -2196,6 +2276,8 @@ export interface SpaceDetails {
   units: Units | null;
   state: SpaceState;
 }
+
+export type SpaceEntry = "Alone" | "Escorted";
 
 export type SpaceName = string;
 
@@ -2538,11 +2620,15 @@ export interface VendorsRow {
   contracts?: number;
 }
 
+export type WithdrawApplicationAccess = object;
+
 export type WithdrawClause = object;
 
 export type WithdrawRequirement = object;
 
 export type WithdrawScope = object;
+
+export type WithdrawSpaceAccess = object;
 
 /** The codes AchieveObjective answers with, as the backend declares them (x-tarol-errors). */
 export type AchieveObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "ObjectiveState.NotAllowed" | "Stream.VersionConflict";
@@ -2633,6 +2719,66 @@ export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of AdoptRegime. */
 export type AdoptRegimeInput = AdoptRegime;
+
+/** The codes ApplicationAccessDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationAccessDetailsCode = "ApplicationAccess.NotFound" | "Auth.Forbidden";
+
+/** The codes ApplicationAccesses answers with, as the backend declares them (x-tarol-errors). */
+export type ApplicationAccessesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ApplicationAccesses. */
+export type ApplicationAccessesQuery = {
+  /** Equal to the row's role; absent: any */
+  readonly role?: string | undefined;
+  /** Equal to the row's application; absent: any */
+  readonly application?: string | undefined;
+  /** Equal to the row's level; absent: any */
+  readonly level?: "Use" | "Administer" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Granted" | "Withdrawn" | undefined;
+  /** The order (default Role); the id breaks ties */
+  readonly sort?: "Role" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("role" | "application" | "level" | "state")[] | undefined;
+};
+
+/** The facet counts of ApplicationAccesses (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ApplicationAccessesFacets = {
+  /** The values of role held by the rows of the filters, the most frequent first (an array column: per element) */
+  role?: ({
+  /** A value of role (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of application held by the rows of the filters, the most frequent first (an array column: per element) */
+  application?: ({
+  /** A value of application (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of level held by the rows of the filters, the most frequent first (an array column: per element) */
+  level?: ({
+  /** A value of level (null: the rows without one) */
+  value: "Use" | "Administer" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Granted" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes ApplicationContracts answers with, as the backend declares them (x-tarol-errors). */
 export type ApplicationContractsCode = "Auth.Forbidden" | "Projection.Building";
@@ -2952,6 +3098,12 @@ export type ChangeApplicationCode = "Application.ApplicationNameTaken" | "Applic
 /** The input of ChangeApplication. */
 export type ChangeApplicationInput = { readonly application: ApplicationId } & ChangeApplication;
 
+/** The codes ChangeApplicationAccess answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeApplicationAccessCode = "ApplicationAccess.ApplicationAccessExists" | "ApplicationAccess.ApplicationAccessWithdrawn" | "ApplicationAccess.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeApplicationAccess. */
+export type ChangeApplicationAccessInput = { readonly applicationAccess: ApplicationAccessId } & ChangeApplicationAccess;
+
 /** The codes ChangeApplicationOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeApplicationOwnerCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -3085,7 +3237,7 @@ export type ChangeOperatingSystemCode = "Auth.Forbidden" | "Idempotency.Duplicat
 export type ChangeOperatingSystemInput = { readonly operatingSystem: OperatingSystemId } & ChangeOperatingSystem;
 
 /** The codes ChangePolicy answers with, as the backend declares them (x-tarol-errors). */
-export type ChangePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Policy.ApproverRetired" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict";
+export type ChangePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Policy.ApproverNotManagement" | "Policy.ApproverRetired" | "Policy.NotFound" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict";
 
 /** The input of ChangePolicy. */
 export type ChangePolicyInput = { readonly policy: PolicyId } & ChangePolicy;
@@ -3132,6 +3284,12 @@ export type ChangeRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeRole. */
 export type ChangeRoleInput = { readonly managementRole: ManagementRoleId } & ChangeRole;
 
+/** The codes ChangeRoleOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRoleOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "ManagementRole.RoleNameTaken" | "ManagementRole.RoleOwnerDisbanded" | "ManagementRole.RoleRetired" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeRoleOwner. */
+export type ChangeRoleOwnerInput = { readonly managementRole: ManagementRoleId } & ChangeRoleOwner;
+
 /** The codes ChangeScope answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
 
@@ -3161,6 +3319,12 @@ export type ChangeSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of ChangeSpace. */
 export type ChangeSpaceInput = { readonly space: SpaceId } & ChangeSpace;
+
+/** The codes ChangeSpaceAccess answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSpaceAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceAccess.NotFound" | "SpaceAccess.SpaceAccessExists" | "SpaceAccess.SpaceAccessWithdrawn" | "Stream.VersionConflict";
+
+/** The input of ChangeSpaceAccess. */
+export type ChangeSpaceAccessInput = { readonly spaceAccess: SpaceAccessId } & ChangeSpaceAccess;
 
 /** The codes ChangeSpaceOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSpaceOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "Space.SpaceRetired" | "Stream.VersionConflict" | "Team.NotFound";
@@ -3789,7 +3953,7 @@ export type DisbandTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 export type DisbandTeamInput = { readonly team: TeamId } & DisbandTeam;
 
 /** The codes DraftPolicy answers with, as the backend declares them (x-tarol-errors). */
-export type DraftPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Policy.ApproverRetired" | "Policy.PolicyOwnerDisbanded" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict" | "Team.NotFound";
+export type DraftPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Policy.ApproverNotManagement" | "Policy.ApproverRetired" | "Policy.PolicyOwnerDisbanded" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of DraftPolicy. */
 export type DraftPolicyInput = DraftPolicy;
@@ -3829,6 +3993,12 @@ export type EstablishBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNam
 
 /** The input of EstablishBusinessArea. */
 export type EstablishBusinessAreaInput = EstablishBusinessArea;
+
+/** The codes EstablishOperationalRole answers with, as the backend declares them (x-tarol-errors). */
+export type EstablishOperationalRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.RoleNameTaken" | "ManagementRole.RoleOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of EstablishOperationalRole. */
+export type EstablishOperationalRoleInput = EstablishOperationalRole;
 
 /** The codes EstablishRole answers with, as the backend declares them (x-tarol-errors). */
 export type EstablishRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.RoleNameTaken" | "Stream.VersionConflict";
@@ -4104,6 +4274,18 @@ export type GlpiVendorsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
 };
+
+/** The codes GrantApplicationAccess answers with, as the backend declares them (x-tarol-errors). */
+export type GrantApplicationAccessCode = "Application.NotFound" | "ApplicationAccess.AccessApplicationRetired" | "ApplicationAccess.AccessRoleRetired" | "ApplicationAccess.ApplicationAccessExists" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Stream.VersionConflict";
+
+/** The input of GrantApplicationAccess. */
+export type GrantApplicationAccessInput = GrantApplicationAccess;
+
+/** The codes GrantSpaceAccess answers with, as the backend declares them (x-tarol-errors). */
+export type GrantSpaceAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Space.NotFound" | "SpaceAccess.EntryRoleRetired" | "SpaceAccess.EntrySpaceRetired" | "SpaceAccess.SpaceAccessExists" | "Stream.VersionConflict";
+
+/** The input of GrantSpaceAccess. */
+export type GrantSpaceAccessInput = GrantSpaceAccess;
 
 /** The codes HoldManagementReview answers with, as the backend declares them (x-tarol-errors). */
 export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.HeldInTheFuture" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementReviewState.NotAllowed" | "Stream.VersionConflict";
@@ -4521,6 +4703,10 @@ export type ManagementRolesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of ManagementRoles. */
 export type ManagementRolesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Management" | "Operational" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's requirements; absent: any */
   readonly requirements?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
@@ -4534,11 +4720,25 @@ export type ManagementRolesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("requirements" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "owner" | "requirements" | "state")[] | undefined;
 };
 
 /** The facet counts of ManagementRoles (`facets: [...]`): per facet the values held, the most frequent first. */
 export type ManagementRolesFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Management" | "Operational" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of requirements held by the rows of the filters, the most frequent first (an array column: per element) */
   requirements?: ({
   /** A value of requirements (null: the rows without one) */
@@ -4754,7 +4954,7 @@ export type OperatingSystemsFacets = {
 export type OrganisationDetailsCode = "Auth.Forbidden" | "Organisation.NotFound" | "Tenant.Required";
 
 /** The codes PlanManagementReview answers with, as the backend declares them (x-tarol-errors). */
-export type PlanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairRetired" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
+export type PlanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairNotManagement" | "ManagementReview.ChairRetired" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
 
 /** The input of PlanManagementReview. */
 export type PlanManagementReviewInput = PlanManagementReview;
@@ -5069,7 +5269,7 @@ export type RenewContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "C
 export type RenewContractInput = { readonly contract: ContractId } & RenewContract;
 
 /** The codes ReplanManagementReview answers with, as the backend declares them (x-tarol-errors). */
-export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairRetired" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
+export type ReplanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairNotManagement" | "ManagementReview.ChairRetired" | "ManagementReview.NotFound" | "ManagementReview.ReviewClosed" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
 
 /** The input of ReplanManagementReview. */
 export type ReplanManagementReviewInput = { readonly managementReview: ManagementReviewId } & ReplanManagementReview;
@@ -5612,6 +5812,66 @@ export type SitesFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Open" | "Closed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SpaceAccessDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceAccessDetailsCode = "Auth.Forbidden" | "SpaceAccess.NotFound";
+
+/** The codes SpaceAccesses answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceAccessesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceAccesses. */
+export type SpaceAccessesQuery = {
+  /** Equal to the row's role; absent: any */
+  readonly role?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's admission; absent: any */
+  readonly admission?: "Alone" | "Escorted" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Granted" | "Withdrawn" | undefined;
+  /** The order (default Role); the id breaks ties */
+  readonly sort?: "Role" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("role" | "space" | "admission" | "state")[] | undefined;
+};
+
+/** The facet counts of SpaceAccesses (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpaceAccessesFacets = {
+  /** The values of role held by the rows of the filters, the most frequent first (an array column: per element) */
+  role?: ({
+  /** A value of role (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of admission held by the rows of the filters, the most frequent first (an array column: per element) */
+  admission?: ({
+  /** A value of admission (null: the rows without one) */
+  value: "Alone" | "Escorted" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Granted" | "Withdrawn" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -6176,11 +6436,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -6194,11 +6454,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -6504,6 +6764,12 @@ export type VendorsFacets = {
 })[];
 };
 
+/** The codes WithdrawApplicationAccess answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawApplicationAccessCode = "ApplicationAccess.ApplicationAccessExists" | "ApplicationAccess.ApplicationAccessWithdrawn" | "ApplicationAccess.NotFound" | "ApplicationAccessState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of WithdrawApplicationAccess. */
+export type WithdrawApplicationAccessInput = { readonly applicationAccess: ApplicationAccessId } & WithdrawApplicationAccess;
+
 /** The codes WithdrawClause answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.NotFound" | "ClauseState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -6522,6 +6788,12 @@ export type WithdrawScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of WithdrawScope. */
 export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
 
+/** The codes WithdrawSpaceAccess answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawSpaceAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceAccess.NotFound" | "SpaceAccess.SpaceAccessExists" | "SpaceAccess.SpaceAccessWithdrawn" | "SpaceAccessState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of WithdrawSpaceAccess. */
+export type WithdrawSpaceAccessInput = { readonly spaceAccess: SpaceAccessId } & WithdrawSpaceAccess;
+
 /**
  * The shapes of the inputs and reads as data, for default screens and forms (`ScreenApp`, `CommandForm` of
  * `@clorat/tarol-components`): per change its path values and body fields, per view, row and list its fields, a list's
@@ -6529,6 +6801,8 @@ export type WithdrawScopeInput = { readonly scope: ScopeId } & WithdrawScope;
  */
 export const shapes = {
   enums: {
+    AccessLevel: ["Use", "Administer"],
+    ApplicationAccessState: ["Granted", "Withdrawn"],
     ApplicationState: ["InUse", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
@@ -6566,9 +6840,12 @@ export const shapes = {
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
+    RoleKind: ["Management", "Operational"],
     ScopeState: ["Active", "Withdrawn"],
     SiteCategoryState: ["Active", "Retired"],
     SiteState: ["Open", "Closed"],
+    SpaceAccessState: ["Granted", "Withdrawn"],
+    SpaceEntry: ["Alone", "Escorted"],
     SpaceState: ["Active", "Retired"],
     SpaceTypeNeedState: ["Active", "Dropped"],
     SpaceTypeState: ["Active", "Retired"],
@@ -7137,6 +7414,21 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    changeApplicationAccess: {
+      kind: "change",
+      params: {
+        applicationAccess: {
+          type: "id",
+          id: "ApplicationAccess",
+        },
+      },
+      fields: {
+        level: {
+          type: "enum",
+          enum: "AccessLevel",
         },
       },
     },
@@ -7854,6 +8146,21 @@ export const shapes = {
         },
       },
     },
+    changeRoleOwner: {
+      kind: "change",
+      params: {
+        managementRole: {
+          type: "id",
+          id: "ManagementRole",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     changeScope: {
       kind: "change",
       params: {
@@ -7937,6 +8244,21 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    changeSpaceAccess: {
+      kind: "change",
+      params: {
+        spaceAccess: {
+          type: "id",
+          id: "SpaceAccess",
+        },
+      },
+      fields: {
+        admission: {
+          type: "enum",
+          enum: "SpaceEntry",
         },
       },
     },
@@ -8729,6 +9051,33 @@ export const shapes = {
         },
       },
     },
+    establishOperationalRole: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        responsibilities: {
+          type: "text",
+        },
+        authorities: {
+          type: "text",
+          nullable: true,
+        },
+        requirements: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+      },
+    },
     establishRole: {
       kind: "creation",
       params: {},
@@ -8865,6 +9214,42 @@ export const shapes = {
         onCallSchedule: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    grantApplicationAccess: {
+      kind: "creation",
+      params: {},
+      fields: {
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        level: {
+          type: "enum",
+          enum: "AccessLevel",
+        },
+      },
+    },
+    grantSpaceAccess: {
+      kind: "creation",
+      params: {},
+      fields: {
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+        },
+        admission: {
+          type: "enum",
+          enum: "SpaceEntry",
         },
       },
     },
@@ -10118,6 +10503,16 @@ export const shapes = {
       },
       fields: {},
     },
+    withdrawApplicationAccess: {
+      kind: "change",
+      params: {
+        applicationAccess: {
+          type: "id",
+          id: "ApplicationAccess",
+        },
+      },
+      fields: {},
+    },
     withdrawClause: {
       kind: "change",
       params: {
@@ -10148,8 +10543,93 @@ export const shapes = {
       },
       fields: {},
     },
+    withdrawSpaceAccess: {
+      kind: "change",
+      params: {
+        spaceAccess: {
+          type: "id",
+          id: "SpaceAccess",
+        },
+      },
+      fields: {},
+    },
   },
   reads: {
+    applicationAccessDetails: {
+      kind: "view",
+      params: {
+        applicationAccess: {
+          type: "id",
+          id: "ApplicationAccess",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        level: {
+          type: "enum",
+          enum: "AccessLevel",
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationAccessState",
+        },
+      },
+    },
+    applicationAccesses: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "uuid",
+        },
+        application: {
+          type: "uuid",
+        },
+        level: {
+          type: "enum",
+          enum: "AccessLevel",
+        },
+        state: {
+          type: "enum",
+          enum: "ApplicationAccessState",
+        },
+      },
+      filters: {
+        role: {
+          type: "uuid",
+          optional: true,
+        },
+        application: {
+          type: "uuid",
+          optional: true,
+        },
+        level: {
+          type: "enum",
+          values: ["Use", "Administer"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Granted", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Role"],
+      facets: ["role", "application", "level", "state"],
+    },
     applicationContracts: {
       kind: "list",
       params: {},
@@ -12854,6 +13334,16 @@ export const shapes = {
             id: "Requirement",
           },
         },
+        kind: {
+          type: "enum",
+          enum: "RoleKind",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ManagementRoleState",
@@ -12870,6 +13360,15 @@ export const shapes = {
         name: {
           type: "text",
         },
+        kind: {
+          type: "enum",
+          enum: "RoleKind",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+          nullable: true,
+        },
         requirements: {
           type: "list",
           of: {
@@ -12882,6 +13381,15 @@ export const shapes = {
         },
       },
       filters: {
+        kind: {
+          type: "enum",
+          values: ["Management", "Operational"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
         requirements: {
           type: "list",
           of: {
@@ -12896,7 +13404,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["requirements", "state"],
+      facets: ["kind", "owner", "requirements", "state"],
     },
     needDetails: {
       kind: "view",
@@ -14168,6 +14676,81 @@ export const shapes = {
       sort: ["Name"],
       facets: ["categories", "owner", "state"],
     },
+    spaceAccessDetails: {
+      kind: "view",
+      params: {
+        spaceAccess: {
+          type: "id",
+          id: "SpaceAccess",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+        },
+        admission: {
+          type: "enum",
+          enum: "SpaceEntry",
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceAccessState",
+        },
+      },
+    },
+    spaceAccesses: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "uuid",
+        },
+        space: {
+          type: "uuid",
+        },
+        admission: {
+          type: "enum",
+          enum: "SpaceEntry",
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceAccessState",
+        },
+      },
+      filters: {
+        role: {
+          type: "uuid",
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        admission: {
+          type: "enum",
+          values: ["Alone", "Escorted"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Granted", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Role"],
+      facets: ["role", "space", "admission", "state"],
+    },
     spaceContracts: {
       kind: "list",
       params: {},
@@ -15184,7 +15767,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -15192,7 +15775,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -15206,7 +15789,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -15222,7 +15805,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -15830,6 +16413,10 @@ export const requests = {
   addVendor: (body: AddVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
+  /** GET /api/application-accesses/{applicationAccess} */
+  applicationAccessDetails: ({ applicationAccess }: { readonly applicationAccess: ApplicationAccessId }): ReadRequest => ({ path: `/api/application-accesses/${enc(applicationAccess)}`, subject: applicationAccess, stream: "ApplicationAccess" }),
+  /** GET /api/application-accesses */
+  applicationAccesses: (query: ApplicationAccessesQuery = {}): ReadRequest => ({ path: `/api/application-accesses`, query }),
   /** GET /api/application-contracts */
   applicationContracts: (query: ApplicationContractsQuery = {}): ReadRequest => ({ path: `/api/application-contracts`, query }),
   /** GET /api/applications/{application} */
@@ -15858,6 +16445,8 @@ export const requests = {
   cancelManagementReview: ({ managementReview, ...body }: CancelManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/cancel-management-review`, body }),
   /** POST /api/applications/{application}/change-application */
   changeApplication: ({ application, ...body }: ChangeApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application`, body }),
+  /** POST /api/application-accesses/{applicationAccess}/change-application-access */
+  changeApplicationAccess: ({ applicationAccess, ...body }: ChangeApplicationAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/application-accesses/${enc(applicationAccess)}/change-application-access`, body }),
   /** POST /api/applications/{application}/change-application-owner */
   changeApplicationOwner: ({ application, ...body }: ChangeApplicationOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application-owner`, body }),
   /** POST /api/business-areas/{businessArea}/change-business-area */
@@ -15918,6 +16507,8 @@ export const requests = {
   changeRequirementOwner: ({ requirement, ...body }: ChangeRequirementOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement-owner`, body }),
   /** POST /api/management-roles/{managementRole}/change-role */
   changeRole: ({ managementRole, ...body }: ChangeRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/change-role`, body }),
+  /** POST /api/management-roles/{managementRole}/change-role-owner */
+  changeRoleOwner: ({ managementRole, ...body }: ChangeRoleOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/change-role-owner`, body }),
   /** POST /api/scopes/{scope}/change-scope */
   changeScope: ({ scope, ...body }: ChangeScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/change-scope`, body }),
   /** POST /api/scopes/{scope}/change-scope-owner */
@@ -15928,6 +16519,8 @@ export const requests = {
   changeSiteOwner: ({ site, ...body }: ChangeSiteOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site-owner`, body }),
   /** POST /api/spaces/{space}/change-space */
   changeSpace: ({ space, ...body }: ChangeSpaceInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space`, body }),
+  /** POST /api/space-accesses/{spaceAccess}/change-space-access */
+  changeSpaceAccess: ({ spaceAccess, ...body }: ChangeSpaceAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/space-accesses/${enc(spaceAccess)}/change-space-access`, body }),
   /** POST /api/spaces/{space}/change-space-owner */
   changeSpaceOwner: ({ space, ...body }: ChangeSpaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/change-space-owner`, body }),
   /** POST /api/space-type-needs/{spaceTypeNeed}/change-space-type-need */
@@ -16032,6 +16625,8 @@ export const requests = {
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
+  /** POST /api/management-roles/operational */
+  establishOperationalRole: (body: EstablishOperationalRoleInput): ChangeRequest<Created<ManagementRoleId>> => ({ method: 'POST', path: `/api/management-roles/operational`, body }),
   /** POST /api/management-roles */
   establishRole: (body: EstablishRoleInput): ChangeRequest<Created<ManagementRoleId>> => ({ method: 'POST', path: `/api/management-roles`, body }),
   /** POST /api/scopes/{scope}/exclude-area */
@@ -16070,6 +16665,10 @@ export const requests = {
   glpiTeams: (query: GlpiTeamsQuery = {}): ReadRequest => ({ path: `/api/glpi-teams`, query }),
   /** GET /api/glpi-vendors */
   glpiVendors: (query: GlpiVendorsQuery = {}): ReadRequest => ({ path: `/api/glpi-vendors`, query }),
+  /** POST /api/application-accesses */
+  grantApplicationAccess: (body: GrantApplicationAccessInput): ChangeRequest<Created<ApplicationAccessId>> => ({ method: 'POST', path: `/api/application-accesses`, body }),
+  /** POST /api/space-accesses */
+  grantSpaceAccess: (body: GrantSpaceAccessInput): ChangeRequest<Created<SpaceAccessId>> => ({ method: 'POST', path: `/api/space-accesses`, body }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/host-contracts */
@@ -16282,6 +16881,10 @@ export const requests = {
   siteDetails: ({ site }: { readonly site: SiteId }): ReadRequest => ({ path: `/api/sites/${enc(site)}`, subject: site, stream: "Site" }),
   /** GET /api/sites */
   sites: (query: SitesQuery = {}): ReadRequest => ({ path: `/api/sites`, query }),
+  /** GET /api/space-accesses/{spaceAccess} */
+  spaceAccessDetails: ({ spaceAccess }: { readonly spaceAccess: SpaceAccessId }): ReadRequest => ({ path: `/api/space-accesses/${enc(spaceAccess)}`, subject: spaceAccess, stream: "SpaceAccess" }),
+  /** GET /api/space-accesses */
+  spaceAccesses: (query: SpaceAccessesQuery = {}): ReadRequest => ({ path: `/api/space-accesses`, query }),
   /** GET /api/space-contracts */
   spaceContracts: (query: SpaceContractsQuery = {}): ReadRequest => ({ path: `/api/space-contracts`, query }),
   /** GET /api/spaces/{space} */
@@ -16340,12 +16943,16 @@ export const requests = {
   vendorProtection: (query: VendorProtectionQuery = {}): ReadRequest => ({ path: `/api/vendor-protection`, query }),
   /** GET /api/vendors */
   vendors: (query: VendorsQuery = {}): ReadRequest => ({ path: `/api/vendors`, query }),
+  /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
+  withdrawApplicationAccess: ({ applicationAccess, ...body }: WithdrawApplicationAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/application-accesses/${enc(applicationAccess)}/withdraw-application-access`, body }),
   /** POST /api/clauses/{clause}/withdraw-clause */
   withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
   withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
   /** POST /api/scopes/{scope}/withdraw-scope */
   withdrawScope: ({ scope, ...body }: WithdrawScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/withdraw-scope`, body }),
+  /** POST /api/space-accesses/{spaceAccess}/withdraw-space-access */
+  withdrawSpaceAccess: ({ spaceAccess, ...body }: WithdrawSpaceAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/space-accesses/${enc(spaceAccess)}/withdraw-space-access`, body }),
 };
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
@@ -16473,6 +17080,9 @@ export const rules = {
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeApplicationAccess: {
+    "level": [{"rule":"Required","code":"Required"}],
   },
   changeApplicationOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -16617,6 +17227,9 @@ export const rules = {
     "authorities": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "requirements": [{"rule":"Required","code":"Required"}],
   },
+  changeRoleOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   changeScope: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "statement": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -16634,6 +17247,9 @@ export const rules = {
   changeSpace: {
     "type": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSpaceAccess: {
+    "admission": [{"rule":"Required","code":"Required"}],
   },
   changeSpaceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -16793,6 +17409,13 @@ export const rules = {
     "domains": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  establishOperationalRole: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "responsibilities": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
+    "authorities": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "requirements": [{"rule":"Required","code":"Required"}],
+  },
   establishRole: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "responsibilities": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -16825,6 +17448,16 @@ export const rules = {
     "phone": [{"rule":"Length","code":"Length","min":3,"max":40}, {"rule":"Pattern","code":"Pattern","pattern":"^[+0-9][0-9 ()/-]*$"}],
     "onCall": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "onCallSchedule": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+  },
+  grantApplicationAccess: {
+    "role": [{"rule":"Required","code":"Required"}],
+    "application": [{"rule":"Required","code":"Required"}],
+    "level": [{"rule":"Required","code":"Required"}],
+  },
+  grantSpaceAccess: {
+    "role": [{"rule":"Required","code":"Required"}],
+    "space": [{"rule":"Required","code":"Required"}],
+    "admission": [{"rule":"Required","code":"Required"}],
   },
   holdManagementReview: {
     "heldOn": [{"rule":"Required","code":"Required"}],
@@ -17037,6 +17670,7 @@ export const rules = {
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
 export const limits = {
+  applicationAccesses: { facets: { maxItems: 8 } },
   applicationContracts: { facets: { maxItems: 8 } },
   applications: { facets: { maxItems: 8 } },
   businessAreas: { facets: { maxItems: 8 } },
@@ -17069,6 +17703,7 @@ export const limits = {
   scopes: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
+  spaceAccesses: { facets: { maxItems: 8 } },
   spaceContracts: { facets: { maxItems: 8 } },
   spaceTypeNeeds: { facets: { maxItems: 8 } },
   spaceTypes: { facets: { maxItems: 8 } },
@@ -17101,6 +17736,8 @@ export const errors = {
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   addVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded", "VendorKind.NotFound"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  applicationAccessDetails: ["ApplicationAccess.NotFound", "Auth.Forbidden"],
+  applicationAccesses: ["Auth.Forbidden", "Projection.Building"],
   applicationContracts: ["Auth.Forbidden", "Projection.Building"],
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
   applications: ["Auth.Forbidden", "Projection.Building"],
@@ -17115,6 +17752,7 @@ export const errors = {
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   changeApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeApplicationOwner: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeBusinessAreaOwner: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -17137,7 +17775,7 @@ export const errors = {
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   changeOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
-  changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverRetired", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
+  changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverNotManagement", "Policy.ApproverRetired", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   changePolicyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyOwnerDisbanded", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
@@ -17145,11 +17783,13 @@ export const errors = {
   changeRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   changeRequirementOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementOwnerDisbanded", "Requirement.RequirementWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
+  changeRoleOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "ManagementRole.RoleRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   changeScopeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Scope.ScopeWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.MobilityDiffers", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceType.NotFound", "Stream.VersionConflict"],
+  changeSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceAccess.NotFound", "SpaceAccess.SpaceAccessExists", "SpaceAccess.SpaceAccessWithdrawn", "Stream.VersionConflict"],
   changeSpaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "Space.SpaceRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "Stream.VersionConflict"],
   changeSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists"],
@@ -17195,13 +17835,14 @@ export const errors = {
   deviceDetails: ["Auth.Forbidden", "Device.NotFound"],
   devices: ["Auth.Forbidden", "Projection.Building"],
   disbandTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.OwnsSites", "Team.TeamDisbanded", "TeamState.NotAllowed"],
-  draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverRetired", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
+  draftPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverNotManagement", "Policy.ApproverRetired", "Policy.PolicyOwnerDisbanded", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
   dropNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "NeedState.NotAllowed", "Stream.VersionConflict"],
   dropSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeedState.NotAllowed", "Stream.VersionConflict"],
   dropSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists", "SystemNeedState.NotAllowed"],
   endContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "ContractState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.StillUnderContract", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "VendorState.NotAllowed"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  establishOperationalRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -17221,6 +17862,8 @@ export const errors = {
   glpiSystems: ["Auth.Forbidden", "Projection.Building"],
   glpiTeams: ["Auth.Forbidden", "Projection.Building"],
   glpiVendors: ["Auth.Forbidden", "Projection.Building"],
+  grantApplicationAccess: ["Application.NotFound", "ApplicationAccess.AccessApplicationRetired", "ApplicationAccess.AccessRoleRetired", "ApplicationAccess.ApplicationAccessExists", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  grantSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Space.NotFound", "SpaceAccess.EntryRoleRetired", "SpaceAccess.EntrySpaceRetired", "SpaceAccess.SpaceAccessExists", "Stream.VersionConflict"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
@@ -17247,7 +17890,7 @@ export const errors = {
   operatingSystemDetails: ["Auth.Forbidden", "OperatingSystem.NotFound"],
   operatingSystems: ["Auth.Forbidden", "Projection.Building"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
-  planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
@@ -17282,7 +17925,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken"],
   renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
   renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   reportTeamTo: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.ReportsToDisbanded", "Team.TeamDisbanded"],
   requestGlpiSync: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   requirementContracts: ["Auth.Forbidden", "Projection.Building"],
@@ -17327,6 +17970,8 @@ export const errors = {
   siteCategoryDetails: ["Auth.Forbidden", "SiteCategory.NotFound"],
   siteDetails: ["Auth.Forbidden", "Site.NotFound"],
   sites: ["Auth.Forbidden", "Projection.Building"],
+  spaceAccessDetails: ["Auth.Forbidden", "SpaceAccess.NotFound"],
+  spaceAccesses: ["Auth.Forbidden", "Projection.Building"],
   spaceContracts: ["Auth.Forbidden", "Projection.Building"],
   spaceDetails: ["Auth.Forbidden", "Space.NotFound"],
   spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
@@ -17356,9 +18001,11 @@ export const errors = {
   vendorKinds: ["Auth.Forbidden", "Projection.Building"],
   vendorProtection: ["Auth.Forbidden", "Projection.Building"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
+  withdrawApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "ApplicationAccessState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
+  withdrawSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceAccess.NotFound", "SpaceAccess.SpaceAccessExists", "SpaceAccess.SpaceAccessWithdrawn", "SpaceAccessState.NotAllowed", "Stream.VersionConflict"],
 } as const;
 
 /** Typed calls over a client: `const api = tarol(client); await api.changes.createAuction({ reserve: 100 })`. */
@@ -17425,6 +18072,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/applications/{application}/change-application */
       changeApplication: (input: ChangeApplicationInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationCode>> =>
         client.change(requests.changeApplication(input), options) as Promise<Result<undefined, ChangeApplicationCode>>,
+      /** POST /api/application-accesses/{applicationAccess}/change-application-access */
+      changeApplicationAccess: (input: ChangeApplicationAccessInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationAccessCode>> =>
+        client.change(requests.changeApplicationAccess(input), options) as Promise<Result<undefined, ChangeApplicationAccessCode>>,
       /** POST /api/applications/{application}/change-application-owner */
       changeApplicationOwner: (input: ChangeApplicationOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationOwnerCode>> =>
         client.change(requests.changeApplicationOwner(input), options) as Promise<Result<undefined, ChangeApplicationOwnerCode>>,
@@ -17515,6 +18165,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/change-role */
       changeRole: (input: ChangeRoleInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRoleCode>> =>
         client.change(requests.changeRole(input), options) as Promise<Result<undefined, ChangeRoleCode>>,
+      /** POST /api/management-roles/{managementRole}/change-role-owner */
+      changeRoleOwner: (input: ChangeRoleOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRoleOwnerCode>> =>
+        client.change(requests.changeRoleOwner(input), options) as Promise<Result<undefined, ChangeRoleOwnerCode>>,
       /** POST /api/scopes/{scope}/change-scope */
       changeScope: (input: ChangeScopeInput, options?: ChangeOptions): Promise<Result<undefined, ChangeScopeCode>> =>
         client.change(requests.changeScope(input), options) as Promise<Result<undefined, ChangeScopeCode>>,
@@ -17530,6 +18183,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/spaces/{space}/change-space */
       changeSpace: (input: ChangeSpaceInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceCode>> =>
         client.change(requests.changeSpace(input), options) as Promise<Result<undefined, ChangeSpaceCode>>,
+      /** POST /api/space-accesses/{spaceAccess}/change-space-access */
+      changeSpaceAccess: (input: ChangeSpaceAccessInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceAccessCode>> =>
+        client.change(requests.changeSpaceAccess(input), options) as Promise<Result<undefined, ChangeSpaceAccessCode>>,
       /** POST /api/spaces/{space}/change-space-owner */
       changeSpaceOwner: (input: ChangeSpaceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSpaceOwnerCode>> =>
         client.change(requests.changeSpaceOwner(input), options) as Promise<Result<undefined, ChangeSpaceOwnerCode>>,
@@ -17644,6 +18300,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas */
       establishBusinessArea: (input: EstablishBusinessAreaInput, options?: ChangeOptions): Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>> =>
         client.change<Created<BusinessAreaId>>(requests.establishBusinessArea(input), options) as Promise<Result<Created<BusinessAreaId>, EstablishBusinessAreaCode>>,
+      /** POST /api/management-roles/operational */
+      establishOperationalRole: (input: EstablishOperationalRoleInput, options?: ChangeOptions): Promise<Result<Created<ManagementRoleId>, EstablishOperationalRoleCode>> =>
+        client.change<Created<ManagementRoleId>>(requests.establishOperationalRole(input), options) as Promise<Result<Created<ManagementRoleId>, EstablishOperationalRoleCode>>,
       /** POST /api/management-roles */
       establishRole: (input: EstablishRoleInput, options?: ChangeOptions): Promise<Result<Created<ManagementRoleId>, EstablishRoleCode>> =>
         client.change<Created<ManagementRoleId>>(requests.establishRole(input), options) as Promise<Result<Created<ManagementRoleId>, EstablishRoleCode>>,
@@ -17659,6 +18318,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams */
       formTeam: (input: FormTeamInput, options?: ChangeOptions): Promise<Result<Created<TeamId>, FormTeamCode>> =>
         client.change<Created<TeamId>>(requests.formTeam(input), options) as Promise<Result<Created<TeamId>, FormTeamCode>>,
+      /** POST /api/application-accesses */
+      grantApplicationAccess: (input: GrantApplicationAccessInput, options?: ChangeOptions): Promise<Result<Created<ApplicationAccessId>, GrantApplicationAccessCode>> =>
+        client.change<Created<ApplicationAccessId>>(requests.grantApplicationAccess(input), options) as Promise<Result<Created<ApplicationAccessId>, GrantApplicationAccessCode>>,
+      /** POST /api/space-accesses */
+      grantSpaceAccess: (input: GrantSpaceAccessInput, options?: ChangeOptions): Promise<Result<Created<SpaceAccessId>, GrantSpaceAccessCode>> =>
+        client.change<Created<SpaceAccessId>>(requests.grantSpaceAccess(input), options) as Promise<Result<Created<SpaceAccessId>, GrantSpaceAccessCode>>,
       /** POST /api/management-reviews/{managementReview}/hold-management-review */
       holdManagementReview: (input: HoldManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, HoldManagementReviewCode>> =>
         client.change(requests.holdManagementReview(input), options) as Promise<Result<undefined, HoldManagementReviewCode>>,
@@ -17881,6 +18546,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/stop-team-reporting */
       stopTeamReporting: (input: StopTeamReportingInput, options?: ChangeOptions): Promise<Result<undefined, StopTeamReportingCode>> =>
         client.change(requests.stopTeamReporting(input), options) as Promise<Result<undefined, StopTeamReportingCode>>,
+      /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
+      withdrawApplicationAccess: (input: WithdrawApplicationAccessInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawApplicationAccessCode>> =>
+        client.change(requests.withdrawApplicationAccess(input), options) as Promise<Result<undefined, WithdrawApplicationAccessCode>>,
       /** POST /api/clauses/{clause}/withdraw-clause */
       withdrawClause: (input: WithdrawClauseInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawClauseCode>> =>
         client.change(requests.withdrawClause(input), options) as Promise<Result<undefined, WithdrawClauseCode>>,
@@ -17890,8 +18558,21 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/withdraw-scope */
       withdrawScope: (input: WithdrawScopeInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawScopeCode>> =>
         client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
+      /** POST /api/space-accesses/{spaceAccess}/withdraw-space-access */
+      withdrawSpaceAccess: (input: WithdrawSpaceAccessInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawSpaceAccessCode>> =>
+        client.change(requests.withdrawSpaceAccess(input), options) as Promise<Result<undefined, WithdrawSpaceAccessCode>>,
     },
     queries: {
+      /** GET /api/application-accesses/{applicationAccess} */
+      applicationAccessDetails: (p: { readonly applicationAccess: ApplicationAccessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationAccessDetails, ApplicationAccessDetailsCode>> => {
+        const r = requests.applicationAccessDetails(p);
+        return client.read<ApplicationAccessDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ApplicationAccessDetails, ApplicationAccessDetailsCode>>;
+      },
+      /** GET /api/application-accesses */
+      applicationAccesses: (query?: ApplicationAccessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationAccessesRow, ApplicationAccessesFacets>, ApplicationAccessesCode>> => {
+        const r = requests.applicationAccesses(query);
+        return client.read<Page<ApplicationAccessesRow, ApplicationAccessesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ApplicationAccessesRow, ApplicationAccessesFacets>, ApplicationAccessesCode>>;
+      },
       /** GET /api/application-contracts */
       applicationContracts: (query?: ApplicationContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ApplicationContractsRow, ApplicationContractsFacets>, ApplicationContractsCode>> => {
         const r = requests.applicationContracts(query);
@@ -18241,6 +18922,16 @@ export function tarol(client: TarolClient) {
       sites: (query?: SitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SitesRow, SitesFacets>, SitesCode>> => {
         const r = requests.sites(query);
         return client.read<Page<SitesRow, SitesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SitesRow, SitesFacets>, SitesCode>>;
+      },
+      /** GET /api/space-accesses/{spaceAccess} */
+      spaceAccessDetails: (p: { readonly spaceAccess: SpaceAccessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SpaceAccessDetails, SpaceAccessDetailsCode>> => {
+        const r = requests.spaceAccessDetails(p);
+        return client.read<SpaceAccessDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SpaceAccessDetails, SpaceAccessDetailsCode>>;
+      },
+      /** GET /api/space-accesses */
+      spaceAccesses: (query?: SpaceAccessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceAccessesRow, SpaceAccessesFacets>, SpaceAccessesCode>> => {
+        const r = requests.spaceAccesses(query);
+        return client.read<Page<SpaceAccessesRow, SpaceAccessesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceAccessesRow, SpaceAccessesFacets>, SpaceAccessesCode>>;
       },
       /** GET /api/space-contracts */
       spaceContracts: (query?: SpaceContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceContractsRow, SpaceContractsFacets>, SpaceContractsCode>> => {

@@ -13,6 +13,9 @@ public static class ManagementReviewErrors
     /// <summary>That role is retired; choose an active role to chair.</summary>
     public const string ChairRetired = "ManagementReview.ChairRetired";
 
+    /// <summary>An operational role chairs nothing; choose a management role.</summary>
+    public const string ChairNotManagement = "ManagementReview.ChairNotManagement";
+
     /// <summary>A review is recorded as held today or earlier, not ahead.</summary>
     public const string HeldInTheFuture = "ManagementReview.HeldInTheFuture";
 }

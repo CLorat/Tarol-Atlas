@@ -3973,6 +3973,104 @@
             "additionalProperties": false
           },
           {
+            "description": "An operational role (D-58): what access is granted to, `Dispatcher` or `Warehouse operative`, with the team that answers for it. It leads, approves and chairs nothing; a management role does that.",
+            "type": "object",
+            "properties": {
+              "EstablishOperationalRole": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "responsibilities": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "authorities": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Requirement an earlier step created."
+                    }
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "responsibilities",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ManagementRole, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EstablishOperationalRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The team that answers for the role and its grants (D-58 R-6).",
+            "type": "object",
+            "properties": {
+              "ChangeRoleOwner": {
+                "type": "object",
+                "properties": {
+                  "managementRole": {
+                    "description": "The name of a ManagementRole an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "managementRole",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ManagementRole, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeRoleOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "ChangeRole": {
@@ -4432,6 +4530,232 @@
             },
             "required": [
               "WithdrawClause"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "GrantApplicationAccess": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "application": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "level": {
+                    "enum": [
+                      "Use",
+                      "Administer"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "application",
+                  "level"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ApplicationAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "GrantApplicationAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeApplicationAccess": {
+                "type": "object",
+                "properties": {
+                  "applicationAccess": {
+                    "description": "The name of a ApplicationAccess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "level": {
+                    "enum": [
+                      "Use",
+                      "Administer"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "applicationAccess",
+                  "level"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ApplicationAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeApplicationAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "WithdrawApplicationAccess": {
+                "type": "object",
+                "properties": {
+                  "applicationAccess": {
+                    "description": "The name of a ApplicationAccess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "applicationAccess"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ApplicationAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "WithdrawApplicationAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "GrantSpaceAccess": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "space": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "admission": {
+                    "enum": [
+                      "Alone",
+                      "Escorted"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "space",
+                  "admission"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the SpaceAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "GrantSpaceAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeSpaceAccess": {
+                "type": "object",
+                "properties": {
+                  "spaceAccess": {
+                    "description": "The name of a SpaceAccess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "admission": {
+                    "enum": [
+                      "Alone",
+                      "Escorted"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "spaceAccess",
+                  "admission"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the SpaceAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeSpaceAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "WithdrawSpaceAccess": {
+                "type": "object",
+                "properties": {
+                  "spaceAccess": {
+                    "description": "The name of a SpaceAccess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "spaceAccess"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the SpaceAccess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "WithdrawSpaceAccess"
             ],
             "additionalProperties": false
           },

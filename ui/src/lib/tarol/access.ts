@@ -46,6 +46,14 @@ export const access = {
   adoptRegime: {
     editor: "always"
   },
+  applicationAccessDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  applicationAccesses: {
+    viewer: "always",
+    editor: "always"
+  },
   applicationContracts: {
     viewer: "always",
     editor: "always"
@@ -95,6 +103,9 @@ export const access = {
     editor: "always"
   },
   changeApplication: {
+    editor: "always"
+  },
+  changeApplicationAccess: {
     editor: "always"
   },
   changeApplicationOwner: {
@@ -187,6 +198,9 @@ export const access = {
   changeRole: {
     editor: "always"
   },
+  changeRoleOwner: {
+    editor: "always"
+  },
   changeScope: {
     editor: "always"
   },
@@ -200,6 +214,9 @@ export const access = {
     editor: "always"
   },
   changeSpace: {
+    editor: "always"
+  },
+  changeSpaceAccess: {
     editor: "always"
   },
   changeSpaceOwner: {
@@ -372,6 +389,9 @@ export const access = {
   establishBusinessArea: {
     editor: "always"
   },
+  establishOperationalRole: {
+    editor: "always"
+  },
   establishRole: {
     editor: "always"
   },
@@ -441,6 +461,12 @@ export const access = {
   },
   glpiVendors: {
     viewer: "always",
+    editor: "always"
+  },
+  grantApplicationAccess: {
+    editor: "always"
+  },
+  grantSpaceAccess: {
     editor: "always"
   },
   holdManagementReview: {
@@ -794,6 +820,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  spaceAccessDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceAccesses: {
+    viewer: "always",
+    editor: "always"
+  },
   spaceContracts: {
     viewer: "always",
     editor: "always"
@@ -897,6 +931,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  withdrawApplicationAccess: {
+    editor: "always"
+  },
   withdrawClause: {
     editor: "always"
   },
@@ -904,6 +941,9 @@ export const access = {
     editor: "always"
   },
   withdrawScope: {
+    editor: "always"
+  },
+  withdrawSpaceAccess: {
     editor: "always"
   }
 } as const;

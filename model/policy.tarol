@@ -79,6 +79,7 @@ aggregate Policy {
   error PolicyRetired conflict en "The policy is retired; it can't be changed." de "Die Leitlinie ist außer Kraft und kann nicht mehr geändert werden."
   error PolicyOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
   error ApproverRetired conflict en "That role is retired; choose an active role to approve." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle zur Freigabe wählen."
+  error ApproverNotManagement conflict en "An operational role approves nothing; choose a management role." de "Eine operative Rolle gibt nichts frei; bitte eine Managementrolle wählen."
   error NotInForce conflict en "Only a policy in force is reviewed; approve the draft first." de "Nur eine Leitlinie in Kraft wird überprüft; bitte zuerst den Entwurf freigeben."
   error ApprovedInTheFuture conflict en "A policy is approved today or earlier, not ahead." de "Eine Leitlinie wird heute oder früher freigegeben, nicht im Voraus."
 }
@@ -98,6 +99,7 @@ command DraftPolicy creates Policy {
   reads ManagementRole at input.approver
   guard activeOwner: Team.state == Team.Active raises PolicyOwnerDisbanded
   guard activeApprover: ManagementRole.state == ManagementRole.Active raises ApproverRetired
+  guard managementApprover: ManagementRole.kind == null or ManagementRole.kind == RoleKind.Management raises ApproverNotManagement
   emits Drafted from input
 }
 
@@ -113,6 +115,7 @@ command ChangePolicy on Policy {
   sites: List<Site>
   reads ManagementRole at input.approver
   guard activeApprover: ManagementRole.state == ManagementRole.Active raises ApproverRetired
+  guard managementApprover: ManagementRole.kind == null or ManagementRole.kind == RoleKind.Management raises ApproverNotManagement
   emits Changed from input
 }
 
@@ -169,13 +172,20 @@ finding policy-review-due warning about Policy p
   names p.title, p.approvedOn as approved
   en "Review {title}: approved on {approved}, the review is due." de "{title} überprüfen: freigegeben am {approved}, die Überprüfung ist fällig."
 
-/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and the requirements that
-/// ask for it (D-14). It leads teams, approves policies and chairs management reviews (D-24); who holds it comes later.
+/// A role (D-13, D-58, ISO/IEC 27001 5.3, A.5.15): what it answers for and may decide, the requirements that ask for it
+/// (D-14), and what it grants (application and space access). A management role leads teams, approves policies and chairs
+/// management reviews (D-24); an operational role (`Dispatcher`) is what access is granted to. Who holds a role is kept in
+/// GLPI only (D-58 R-4). Still named ManagementRole in code: renaming it would rename its stored events (Tarol-Language 68).
 aggregate ManagementRole {
   name: RoleName
   responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
   authorities: RoleText? en "Authorities" de "Befugnisse"
   requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
+  /// None for every role established before D-58: a management role. An event of its own sets Operational, since a version 3
+  /// of Established would drop its upcast from 1 (Tarol-Language 32).
+  kind: RoleKind? en "Kind" de "Art"
+  /// The team that answers for the role and its grants (D-58 R-6); none for a role established before D-58, a to-do.
+  owner: Team? en "Owned by" de "Verantwortet von"
 
   searchable title name
 
@@ -205,8 +215,19 @@ aggregate ManagementRole {
     upcast from 1 { }
   }
   event Retired en "Retired" de "Aufgehoben" { -> Retired }
+  event EstablishedOperational en "Established" de "Eingerichtet" {
+    name: RoleName
+    responsibilities: RoleText
+    authorities: RoleText?
+    requirements: List<Requirement>
+    owner: Team
+    kind: RoleKind
+    -> Active
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
 
   frozen in Retired raises RoleRetired
+  error RoleOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
   error RoleNameTaken conflict en "Another role has this name." de "Eine andere Rolle hat diesen Namen."
   error RoleRetired conflict en "The role is retired; it can't be changed." de "Die Rolle ist aufgehoben und kann nicht mehr geändert werden."
 }
@@ -218,6 +239,32 @@ command EstablishRole creates ManagementRole {
   authorities: RoleText? en "Authorities" de "Befugnisse"
   requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
   emits Established from input
+}
+
+/// An operational role (D-58): what access is granted to, `Dispatcher` or `Warehouse operative`, with the team that answers
+/// for it. It leads, approves and chairs nothing; a management role does that.
+command EstablishOperationalRole creates ManagementRole {
+  label en "Establish an operational role" de "Operative Rolle einrichten"
+  // EstablishRole already maps POST /api/management-roles (Tarol-Language 34)
+  route POST "/api/management-roles/operational"
+  name: RoleName
+  responsibilities: RoleText en "Responsibilities" de "Verantwortlichkeiten"
+  authorities: RoleText? en "Authorities" de "Befugnisse"
+  requirements: List<Requirement> en "Answers the requirements" de "Erfüllt die Anforderungen"
+  owner: Team en "Owned by" de "Verantwortet von"
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises RoleOwnerDisbanded
+  emits EstablishedOperational from input { kind <- Operational }
+}
+
+/// The team that answers for the role and its grants (D-58 R-6).
+command ChangeRoleOwner on ManagementRole {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team en "Owned by" de "Verantwortet von"
+  reads Team at input.owner
+  skip when owner != null and owner == input.owner
+  guard activeOwner: Team.state == Team.Active raises RoleOwnerDisbanded
+  emits OwnerChanged from input
 }
 
 command ChangeRole on ManagementRole {
@@ -239,12 +286,14 @@ view ManagementRoleDetails of ManagementRole {
   shows all
   title name
   related Teams by lead en "Leads the teams" de "Leitet die Teams"
+  related ApplicationAccesses by role en "Grants the applications" de "Gewährt die Anwendungen"
+  related SpaceAccesses by role en "Grants entry to the spaces" de "Gewährt Zutritt zu den Räumen"
   related Policies by approver en "Approves the policies" de "Gibt die Leitlinien frei"
   related ManagementReviews by chair en "Chairs the management reviews" de "Leitet die Managementbewertungen"
 }
 
 /// Every role with the requirements that ask for it.
-list ManagementRoles of ManagementRole version 3 {
-  columns name sort default, requirements, state
-  filter requirements, state
+list ManagementRoles of ManagementRole version 4 {
+  columns name sort default, kind, owner, requirements, state
+  filter kind, owner, requirements, state
 }

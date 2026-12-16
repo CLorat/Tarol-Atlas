@@ -2,8 +2,10 @@
 namespace Atlas;
 
 /// <summary>
-/// A role of the management system (D-13, ISO/IEC 27001 5.3): what it answers for and may decide, and the requirements that
-/// ask for it (D-14). It leads teams, approves policies and chairs management reviews (D-24); who holds it comes later.
+/// A role (D-13, D-58, ISO/IEC 27001 5.3, A.5.15): what it answers for and may decide, the requirements that ask for it
+/// (D-14), and what it grants (application and space access). A management role leads teams, approves policies and chairs
+/// management reviews (D-24); an operational role (`Dispatcher`) is what access is granted to. Who holds a role is kept in
+/// GLPI only (D-58 R-4). Still named ManagementRole in code: renaming it would rename its stored events (Tarol-Language 68).
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = ManagementRoleErrors.RoleNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(ManagementRoleState.Retired)])]
@@ -13,6 +15,13 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     public RoleText Responsibilities { get; private set; }
     public Option<RoleText> Authorities { get; private set; }
     public IReadOnlyList<Id<Requirement>> Requirements { get; private set; } = [];
+    /// <summary>
+    /// None for every role established before D-58: a management role. An event of its own sets Operational, since a version 3
+    /// of Established would drop its upcast from 1 (Tarol-Language 32).
+    /// </summary>
+    public Option<RoleKind> Kind { get; private set; }
+    /// <summary>The team that answers for the role and its grants (D-58 R-6); none for a role established before D-58, a to-do.</summary>
+    public Option<Id<Team>> Owner { get; private set; }
     public ManagementRoleState State { get; private set; }
 
     public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, DateTimeOffset now)
@@ -20,6 +29,27 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
         var managementRole = new ManagementRole(Id<ManagementRole>.New(now));
         managementRole.Raise(new Established(name, responsibilities, authorities, requirements));
         return managementRole;
+    }
+
+    /// <summary>
+    /// An operational role (D-58): what access is granted to, `Dispatcher` or `Warehouse operative`, with the team that answers
+    /// for it. It leads, approves and chairs nothing; a management role does that.
+    /// </summary>
+    public static Result<ManagementRole> EstablishOperationalRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, Id<Team> owner, Team team, DateTimeOffset now)
+    {
+        if (team.State != TeamState.Active) return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
+        var managementRole = new ManagementRole(Id<ManagementRole>.New(now));
+        managementRole.Raise(new EstablishedOperational(name, responsibilities, authorities, requirements, owner, RoleKind.Operational));
+        return managementRole;
+    }
+
+    /// <summary>The team that answers for the role and its grants (D-58 R-6).</summary>
+    public Result ChangeRoleOwner(Id<Team> owner, Team team)
+    {
+        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (Owner.IsSome && Owner.GetValueOrThrow() == owner) return Result.Success();
+        if (team.State != TeamState.Active) return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
+        return Raise(new OwnerChanged(owner));
     }
 
     public Result ChangeRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements)

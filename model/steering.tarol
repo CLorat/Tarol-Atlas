@@ -195,6 +195,7 @@ aggregate ManagementReview {
   error ReviewClosed conflict en "The review is held or cancelled; it can't be changed." de "Die Bewertung ist durchgeführt oder abgesagt und kann nicht mehr geändert werden."
   error ReviewTitleTaken conflict en "Another management review has this title." de "Eine andere Managementbewertung hat diesen Titel."
   error ChairRetired conflict en "That role is retired; choose an active role to chair." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle für den Vorsitz wählen."
+  error ChairNotManagement conflict en "An operational role chairs nothing; choose a management role." de "Eine operative Rolle leitet nichts; bitte eine Managementrolle wählen."
   error HeldInTheFuture conflict en "A review is recorded as held today or earlier, not ahead." de "Eine Bewertung wird heute oder früher als durchgeführt festgehalten, nicht im Voraus."
 }
 
@@ -206,6 +207,7 @@ command PlanManagementReview creates ManagementReview {
   regimes: List<Regime>
   reads ManagementRole at input.chair
   guard activeChair: ManagementRole.state == ManagementRole.Active raises ChairRetired
+  guard managementChair: ManagementRole.kind == null or ManagementRole.kind == RoleKind.Management raises ChairNotManagement
   emits Planned from input
 }
 
@@ -217,6 +219,7 @@ command ReplanManagementReview on ManagementReview {
   regimes: List<Regime>
   reads ManagementRole at input.chair
   guard activeChair: ManagementRole.state == ManagementRole.Active raises ChairRetired
+  guard managementChair: ManagementRole.kind == null or ManagementRole.kind == RoleKind.Management raises ChairNotManagement
   emits Replanned from input
 }
 
