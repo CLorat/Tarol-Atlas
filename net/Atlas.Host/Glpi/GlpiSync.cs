@@ -16,8 +16,10 @@ namespace Atlas.Hosting.Glpi;
 public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
-    IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null)
+    IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null)
 {
+    // OlderUpdates: fields the newer API can't change on this type, changed through the older one (a Software's
+    // group_tech, D-54); they go away once GLPI's newer API can.
     // OlderNames: a plain field under another name in the older API (a contract's date_begin is begin_date there).
     // SupplierKey: the vendor whose Supplier the item (a contract) is linked to, through the older API (D-45).
 
@@ -217,7 +219,7 @@ public static class GlpiMappings
     /// <summary>
     /// An application: a Software with its maker, its release a version installed on the Computers of its hosts (D-51). A
     /// Software has no status (an ended one says so in its comment) and GLPI 12.0.3's newer API cannot set its technical
-    /// group, so the team stays in Atlas. Into its system's Appliance with the systems.
+    /// group: the older API sets it (D-54). Into its system's Appliance with the systems.
     /// </summary>
     public static GlpiItem Application(GlpiApplicationsRow application)
     {
@@ -230,9 +232,10 @@ public static class GlpiMappings
                 ["name"] = application.Name,
                 ["comment"] = Comment(application.Description, application.State == ApplicationState.Retired),
             },
-            [], terms,
+            [new("group_tech", "groups_id_tech", Key("Team", application.Owner), "team", Many: true)], terms,
             new GlpiInstall(application.Release is { Length: > 0 } release ? release : UnknownRelease,
-                [.. application.Hosts.Select(host => Key("Host", host))]));
+                [.. application.Hosts.Select(host => Key("Host", host))]),
+            OlderUpdates: ["group_tech"]);
     }
 
     /// <summary>
@@ -588,6 +591,15 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         // the Atlas id first: a run that stops after it finds the item by its id next time
         if (adopted)
             await glpi.UpdateItem(item.Type, id, new JsonObject { [GlpiClient.AtlasIdField] = atlasId }, cancellationToken);
+        if (item.OlderUpdates is { Count: > 0 } olderFields)
+        {
+            // GLPI 12.0.3's newer API leaves these unchanged on this type: the older API sets them (D-54)
+            var older = Older(item, new JsonObject(olderFields.Where(wanted.ContainsKey)
+                .Select(field => KeyValuePair.Create(field, wanted[field]?.DeepClone()))));
+            foreach (var field in olderFields)
+                wanted.Remove(field);
+            await glpi.UpdateItem(item.Type, id, older, cancellationToken);
+        }
         await glpi.Update($"{item.Route}/{id}", wanted, cancellationToken);
         return (id, null);
     }
