@@ -25,6 +25,7 @@ public partial class ManagementReview : AggregateRoot<ManagementReview>
     public static Result<ManagementReview> PlanManagementReview(ReviewTitle title, DateOnly plannedOn, Id<ManagementRole> chair, IReadOnlyList<Id<Regime>> regimes, ManagementRole managementRole, DateTimeOffset now)
     {
         if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
         var managementReview = new ManagementReview(Id<ManagementReview>.New(now));
         managementReview.Raise(new Planned(title, plannedOn, chair, regimes));
         return managementReview;
@@ -35,6 +36,7 @@ public partial class ManagementReview : AggregateRoot<ManagementReview>
     {
         if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
         if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
         return Raise(new Replanned(plannedOn, chair, regimes));
     }
 

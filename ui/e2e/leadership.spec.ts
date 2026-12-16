@@ -19,7 +19,7 @@ async function openPolicy(page: Page, title: string): Promise<void> {
 test('the overview counts policies and roles and lists what is due and to do', async ({ page }) => {
     await page.goto('/');
     await expectFigure(page, 'Policies in force', 5);
-    await expectFigure(page, 'Roles', 12);
+    await expectFigure(page, 'Roles', 17); // 12 management roles and 5 operational ones (D-58)
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toContainText('Review Information security policy: approved on 2025-11-20, the review is due');
     await expect(todo).toContainText('Have Supplier security policy approved (Top management)');
@@ -35,7 +35,7 @@ test('the due list names the policy to review and opens it', async ({ page }) =>
 
 test('a role leads teams, approves policies and chairs management reviews (D-24)', async ({ page }) => {
     await page.goto('/#/roles');
-    await expect(rows(page)).toHaveCount(12);
+    await expect(rows(page)).toHaveCount(17);
     await row(page, 'Top management').getByRole('link', { name: 'Top management', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Top management', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Leads the teams' })).toContainText('Management');
@@ -92,4 +92,14 @@ test('a recorded review ends what is due', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Due', level: 1 })).toBeVisible();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
     await expect(page.getByText(/Review Information security policy/)).toHaveCount(0);
+});
+
+test('an operational role grants applications and entry to spaces (D-58)', async ({ page }) => {
+    await page.goto('/#/roles');
+    await row(page, 'Warehouse operative').getByRole('link', { name: 'Warehouse operative', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Warehouse operative', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Grants the applications' })).toContainText('WMS core');
+    const spaces = page.getByRole('region', { name: 'Grants entry to the spaces' });
+    await expect(spaces).toContainText('Hall A');
+    await expect(spaces).toContainText('Escorted');
 });

@@ -117,7 +117,29 @@ screen RolesScreen {
   icon "role"
   shows ManagementRoles, ManagementRoleDetails
   tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
-  actions EstablishRole, ChangeRole, RetireRole
+  tab "operational" ManagementRoles where kind = Operational en "Operational" de "Operativ"
+  actions EstablishRole, EstablishOperationalRole, ChangeRole, ChangeRoleOwner, RetireRole
+}
+
+// D-58: what a role grants, application by application and space by space
+screen ApplicationAccessesScreen {
+  route "/application-access"
+  title en "Application access" de "Anwendungszugriffe"
+  navigation group "Leadership"
+  icon "role"
+  shows ApplicationAccesses, ApplicationAccessDetails
+  tab "granted" ApplicationAccesses where state = Granted en "Granted" de "Gewährt"
+  actions GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
+}
+
+screen SpaceAccessesScreen {
+  route "/space-access"
+  title en "Space access" de "Raumzutritte"
+  navigation group "Leadership"
+  icon "role"
+  shows SpaceAccesses, SpaceAccessDetails
+  tab "granted" SpaceAccesses where state = Granted en "Granted" de "Gewährt"
+  actions GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
 }
 
 // D-18, the DQS whitepaper's K2: objectives, the management review and the communication matrix beside policies and roles

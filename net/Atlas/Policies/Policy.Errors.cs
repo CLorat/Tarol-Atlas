@@ -16,6 +16,9 @@ public static class PolicyErrors
     /// <summary>That role is retired; choose an active role to approve.</summary>
     public const string ApproverRetired = "Policy.ApproverRetired";
 
+    /// <summary>An operational role approves nothing; choose a management role.</summary>
+    public const string ApproverNotManagement = "Policy.ApproverNotManagement";
+
     /// <summary>Only a policy in force is reviewed; approve the draft first.</summary>
     public const string NotInForce = "Policy.NotInForce";
 

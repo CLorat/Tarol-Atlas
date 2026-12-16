@@ -182,6 +182,17 @@ export const findings = {
       "approved"
     ]
   },
+  "role-without-owner": {
+    context: "Atlas",
+    aggregate: "ManagementRole",
+    severities: [
+      "info"
+    ],
+    message: "finding.role-without-owner",
+    values: [
+      "name"
+    ]
+  },
   "objective-due": {
     context: "Atlas",
     aggregate: "Objective",

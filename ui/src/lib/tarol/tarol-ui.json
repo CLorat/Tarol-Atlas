@@ -1966,6 +1966,13 @@
               "query": {
                 "state": "Active"
               }
+            },
+            {
+              "key": "operational",
+              "label": "tab.RolesScreen.operational",
+              "query": {
+                "kind": "Operational"
+              }
             }
           ]
         },
@@ -1986,9 +1993,23 @@
           "kind": "create"
         },
         {
+          "operation": "EstablishOperationalRole",
+          "request": "establishOperationalRole",
+          "label": "command.EstablishOperationalRole",
+          "aggregate": "ManagementRole",
+          "kind": "create"
+        },
+        {
           "operation": "ChangeRole",
           "request": "changeRole",
           "label": "command.ChangeRole",
+          "aggregate": "ManagementRole",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeRoleOwner",
+          "request": "changeRoleOwner",
+          "label": "command.ChangeRoleOwner",
           "aggregate": "ManagementRole",
           "kind": "change"
         },
@@ -1997,6 +2018,132 @@
           "request": "retireRole",
           "label": "command.RetireRole",
           "aggregate": "ManagementRole",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Leadership"
+      },
+      "icon": "role"
+    },
+    {
+      "name": "ApplicationAccessesScreen",
+      "context": "Atlas",
+      "route": "/application-access",
+      "title": "screen.ApplicationAccessesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "ApplicationAccesses",
+          "request": "applicationAccesses",
+          "aggregate": "ApplicationAccess",
+          "route": "/application-access",
+          "tabs": [
+            {
+              "key": "granted",
+              "label": "tab.ApplicationAccessesScreen.granted",
+              "query": {
+                "state": "Granted"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ApplicationAccessDetails",
+          "request": "applicationAccessDetails",
+          "aggregate": "ApplicationAccess",
+          "route": "/application-access/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "GrantApplicationAccess",
+          "request": "grantApplicationAccess",
+          "label": "command.GrantApplicationAccess",
+          "aggregate": "ApplicationAccess",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeApplicationAccess",
+          "request": "changeApplicationAccess",
+          "label": "command.ChangeApplicationAccess",
+          "aggregate": "ApplicationAccess",
+          "kind": "change"
+        },
+        {
+          "operation": "WithdrawApplicationAccess",
+          "request": "withdrawApplicationAccess",
+          "label": "command.WithdrawApplicationAccess",
+          "aggregate": "ApplicationAccess",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Leadership"
+      },
+      "icon": "role"
+    },
+    {
+      "name": "SpaceAccessesScreen",
+      "context": "Atlas",
+      "route": "/space-access",
+      "title": "screen.SpaceAccessesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "SpaceAccesses",
+          "request": "spaceAccesses",
+          "aggregate": "SpaceAccess",
+          "route": "/space-access",
+          "tabs": [
+            {
+              "key": "granted",
+              "label": "tab.SpaceAccessesScreen.granted",
+              "query": {
+                "state": "Granted"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "SpaceAccessDetails",
+          "request": "spaceAccessDetails",
+          "aggregate": "SpaceAccess",
+          "route": "/space-access/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "GrantSpaceAccess",
+          "request": "grantSpaceAccess",
+          "label": "command.GrantSpaceAccess",
+          "aggregate": "SpaceAccess",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeSpaceAccess",
+          "request": "changeSpaceAccess",
+          "label": "command.ChangeSpaceAccess",
+          "aggregate": "SpaceAccess",
+          "kind": "change"
+        },
+        {
+          "operation": "WithdrawSpaceAccess",
+          "request": "withdrawSpaceAccess",
+          "label": "command.WithdrawSpaceAccess",
+          "aggregate": "SpaceAccess",
           "kind": "change"
         }
       ],
@@ -2967,6 +3114,28 @@
     }
   ],
   "reads": {
+    "applicationAccessDetails": {
+      "kind": "view",
+      "aggregate": "ApplicationAccess",
+      "references": {
+        "application": "Application",
+        "role": "ManagementRole"
+      }
+    },
+    "applicationAccesses": {
+      "kind": "list",
+      "aggregate": "ApplicationAccess",
+      "columns": [
+        "role",
+        "application",
+        "level",
+        "state"
+      ],
+      "references": {
+        "application": "Application",
+        "role": "ManagementRole"
+      }
+    },
     "applicationContracts": {
       "kind": "list",
       "aggregate": "Contract",
@@ -3926,6 +4095,7 @@
       "aggregate": "ManagementRole",
       "title": "name",
       "references": {
+        "owner": "Team",
         "requirements": "Requirement"
       },
       "related": [
@@ -3933,6 +4103,16 @@
           "request": "teams",
           "column": "lead",
           "label": "related.ManagementRoleDetails.Teams"
+        },
+        {
+          "request": "applicationAccesses",
+          "column": "role",
+          "label": "related.ManagementRoleDetails.ApplicationAccesses"
+        },
+        {
+          "request": "spaceAccesses",
+          "column": "role",
+          "label": "related.ManagementRoleDetails.SpaceAccesses"
         },
         {
           "request": "policies",
@@ -3951,10 +4131,13 @@
       "aggregate": "ManagementRole",
       "columns": [
         "name",
+        "kind",
+        "owner",
         "requirements",
         "state"
       ],
       "references": {
+        "owner": "Team",
         "requirements": "Requirement"
       }
     },
@@ -4328,6 +4511,28 @@
       },
       "copies": {
         "ownerName": "owner"
+      }
+    },
+    "spaceAccessDetails": {
+      "kind": "view",
+      "aggregate": "SpaceAccess",
+      "references": {
+        "role": "ManagementRole",
+        "space": "Space"
+      }
+    },
+    "spaceAccesses": {
+      "kind": "list",
+      "aggregate": "SpaceAccess",
+      "columns": [
+        "role",
+        "space",
+        "admission",
+        "state"
+      ],
+      "references": {
+        "role": "ManagementRole",
+        "space": "Space"
       }
     },
     "spaceContracts": {
@@ -5204,6 +5409,10 @@
     "establishBusinessArea": {
       "description": "multiline"
     },
+    "establishOperationalRole": {
+      "responsibilities": "multiline",
+      "authorities": "multiline"
+    },
     "establishRole": {
       "responsibilities": "multiline",
       "authorities": "multiline"
@@ -5319,6 +5528,9 @@
     },
     "establishBusinessArea": {
       "BusinessArea.AreaNameTaken": "name"
+    },
+    "establishOperationalRole": {
+      "ManagementRole.RoleNameTaken": "name"
     },
     "establishRole": {
       "ManagementRole.RoleNameTaken": "name"
@@ -5442,6 +5654,14 @@
     "adoptRegime": {
       "editor": "always"
     },
+    "applicationAccessDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "applicationAccesses": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "applicationContracts": {
       "viewer": "always",
       "editor": "always"
@@ -5491,6 +5711,9 @@
       "editor": "always"
     },
     "changeApplication": {
+      "editor": "always"
+    },
+    "changeApplicationAccess": {
       "editor": "always"
     },
     "changeApplicationOwner": {
@@ -5583,6 +5806,9 @@
     "changeRole": {
       "editor": "always"
     },
+    "changeRoleOwner": {
+      "editor": "always"
+    },
     "changeScope": {
       "editor": "always"
     },
@@ -5596,6 +5822,9 @@
       "editor": "always"
     },
     "changeSpace": {
+      "editor": "always"
+    },
+    "changeSpaceAccess": {
       "editor": "always"
     },
     "changeSpaceOwner": {
@@ -5768,6 +5997,9 @@
     "establishBusinessArea": {
       "editor": "always"
     },
+    "establishOperationalRole": {
+      "editor": "always"
+    },
     "establishRole": {
       "editor": "always"
     },
@@ -5837,6 +6069,12 @@
     },
     "glpiVendors": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "grantApplicationAccess": {
+      "editor": "always"
+    },
+    "grantSpaceAccess": {
       "editor": "always"
     },
     "holdManagementReview": {
@@ -6190,6 +6428,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "spaceAccessDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "spaceAccesses": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "spaceContracts": {
       "viewer": "always",
       "editor": "always"
@@ -6293,6 +6539,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "withdrawApplicationAccess": {
+      "editor": "always"
+    },
     "withdrawClause": {
       "editor": "always"
     },
@@ -6300,6 +6549,9 @@
       "editor": "always"
     },
     "withdrawScope": {
+      "editor": "always"
+    },
+    "withdrawSpaceAccess": {
       "editor": "always"
     }
   },
@@ -6498,6 +6750,18 @@
       "values": [
         "title",
         "approved"
+      ]
+    },
+    {
+      "code": "role-without-owner",
+      "context": "Atlas",
+      "aggregate": "ManagementRole",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.role-without-owner",
+      "values": [
+        "name"
       ]
     },
     {

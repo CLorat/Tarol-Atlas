@@ -61,6 +61,18 @@ public enum RequirementSource { Law, Contract, Standard, Other }
 [JsonConverter(typeof(JsonStringEnumConverter<RegimeKind>))]
 public enum RegimeKind { Standard, Law, Guideline, Scheme }
 
+/// <summary>Management roles lead, approve and chair (D-24); operational roles are what access is granted to (D-58 R-1).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RoleKind>))]
+public enum RoleKind { Management, Operational }
+
+/// <summary>How far a role may use an application (D-58 R-3).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<AccessLevel>))]
+public enum AccessLevel { Use, Administer }
+
+/// <summary>How a role may enter a space (D-58 R-3): alone, or only escorted by someone who may enter alone.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<SpaceEntry>))]
+public enum SpaceEntry { Alone, Escorted }
+
 /// <summary>
 /// What crosses a scope's boundary (ISO/IEC 27001 4.3 c): an interface (information or goods are exchanged) or a dependency
 /// (the scope relies on it).

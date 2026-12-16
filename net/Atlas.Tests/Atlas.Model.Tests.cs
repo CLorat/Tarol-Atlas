@@ -4037,4 +4037,240 @@ public sealed class AtlasModelTests
         var page1 = (await teamsRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(TeamsRow.ReportsTo), management.Value)], Count = true })).GetValueOrThrow();
         Assert.Equal(0L, page1.Total);
     }
+
+    [Fact]
+    public async Task AnOperationalRoleIsEstablishedWithItsOwner()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new EstablishOperationalRole(transport, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        var managementRole = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        var establishedOperational2 = Assert.Single(outcome2.Events.OfType<ManagementRole.EstablishedOperational>());
+        Assert.Equal("Dispatcher", establishedOperational2.Name.Value);
+        var managementRolesRows = ProjectionTest<ManagementRolesRow>.Over(test.Store);
+        await managementRolesRows.CatchUp();
+        var page1 = (await managementRolesRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(ManagementRolesRow.Kind), RoleKind.Operational)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
+    public async Task AnOperationalRoleApprovesNoPolicy()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishOperationalRole(compliance, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishOperationalRole: {outcome2.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new DraftPolicy(compliance, dispatcher, new PolicyTitle("Information security policy"), Option.None, Option.None, new ReviewDays(365), new Id<Requirement>[] { }, new Id<BusinessArea>[] { }, new Id<Site>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ApproverNotManagement");
+        Assert.Equal(PolicyErrors.ApproverNotManagement, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task AnOperationalRoleChairsNoReview()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Compliance"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var compliance = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishOperationalRole(compliance, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishOperationalRole: {outcome2.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new PlanManagementReview(dispatcher, new ReviewTitle("Management review 2027"), new DateOnly(2027, 3, 19), new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ChairNotManagement");
+        Assert.Equal(ManagementReviewErrors.ChairNotManagement, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ARoleWithoutOwnerIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RoleWithoutOwnerFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RoleWithoutOwnerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "role-without-owner");
+    }
+
+    [Fact]
+    public async Task ANamedOwnerEndsTheToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Management"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var management = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishRole: {outcome2.Result}");
+        var director = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new ChangeRoleOwner(director, management), Actor.User("ada"));
+        var ownerChanged3 = Assert.Single(outcome3.Events.OfType<ManagementRole.OwnerChanged>());
+        var rows1 = ProjectionTest<RoleWithoutOwnerFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RoleWithoutOwnerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 16, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "role-without-owner");
+    }
+
+    [Fact]
+    public async Task ARoleIsGrantedAnApplicationOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishOperationalRole(transport, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishOperationalRole: {outcome5.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new GrantApplicationAccess(dispatcher, core, AccessLevel.Use), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given GrantApplicationAccess: {outcome6.Result}");
+        var applicationAccess = (Id<ApplicationAccess>)outcome6.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome7 = await test.When(new GrantApplicationAccess(dispatcher, core, AccessLevel.Administer), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error ApplicationAccessExists");
+        Assert.Equal(ApplicationAccessErrors.ApplicationAccessExists, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task AnApplicationAccessChangesItsLevel()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishOperationalRole(transport, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishOperationalRole: {outcome5.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new GrantApplicationAccess(dispatcher, core, AccessLevel.Use), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given GrantApplicationAccess: {outcome6.Result}");
+        var access = (Id<ApplicationAccess>)outcome6.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome7 = await test.When(new ChangeApplicationAccess(access, AccessLevel.Use), Actor.User("ada"));
+        Assert.Empty(outcome7.Events);
+    }
+
+    [Fact]
+    public async Task ARetiredRoleIsGrantedNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishOperationalRole(transport, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishOperationalRole: {outcome5.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RetireRole(dispatcher), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireRole: {outcome6.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome7 = await test.When(new GrantApplicationAccess(dispatcher, core, AccessLevel.Use), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error AccessRoleRetired");
+        Assert.Equal(ApplicationAccessErrors.AccessRoleRetired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ARoleIsGrantedEntryToASpace()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(ham, facility, cold, new SpaceName("Cold store"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var store = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new EstablishOperationalRole(facility, new RoleName("Warehouse operative"), new RoleText("Picks and stores."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given EstablishOperationalRole: {outcome5.Result}");
+        var operative = (Id<ManagementRole>)outcome5.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome6 = await test.When(new GrantSpaceAccess(operative, store, SpaceEntry.Alone), Actor.User("ada"));
+        var spaceAccess = (Id<SpaceAccess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var spaceAccessesRows = ProjectionTest<SpaceAccessesRow>.Over(test.Store);
+        await spaceAccessesRows.CatchUp();
+        var page1 = (await spaceAccessesRows.Search(new ListQuery(tenant.Value) { Filters = [new ColumnFilter(nameof(SpaceAccessesRow.Role), operative.Value), new ColumnFilter(nameof(SpaceAccessesRow.Admission), SpaceEntry.Alone)], Count = true })).GetValueOrThrow();
+        Assert.Equal(1L, page1.Total);
+    }
+
+    [Fact]
+    public async Task AGivenUpSpaceIsEnteredByNoOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SpacesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(facility, new SiteName("HAM-2"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Cold room"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var cold = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(ham, facility, cold, new SpaceName("Cold store"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var store = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome5 = await test.When(new RetireSpace(store), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireSpace: {outcome5.Result}");
+        var outcome6 = await test.When(new EstablishOperationalRole(facility, new RoleName("Warehouse operative"), new RoleText("Picks and stores."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given EstablishOperationalRole: {outcome6.Result}");
+        var operative = (Id<ManagementRole>)outcome6.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 5, 0, TimeSpan.Zero));
+        var outcome7 = await test.When(new GrantSpaceAccess(operative, store, SpaceEntry.Escorted), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error EntrySpaceRetired");
+        Assert.Equal(SpaceAccessErrors.EntrySpaceRetired, Assert.IsType<Error>(violation7).Code);
+    }
 }

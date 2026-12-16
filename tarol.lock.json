@@ -1,5 +1,39 @@
 {
   "events": {
+    "Atlas/application_access.granted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "level",
+          "type": "AccessLevel",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application_access.level_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "level",
+          "type": "AccessLevel",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application_access.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/application.added": {
       "version": 2,
       "fields": [
@@ -1589,9 +1623,54 @@
         }
       ]
     },
+    "Atlas/management_role.established_operational": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "authorities",
+          "type": "RoleText?",
+          "pii": false
+        },
+        {
+          "name": "requirements",
+          "type": "List<Requirement>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RoleKind",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/management_role.filled": {
       "version": 2,
       "fields": []
+    },
+    "Atlas/management_role.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
     },
     "Atlas/management_role.retired": {
       "version": 1,
@@ -2500,6 +2579,40 @@
         }
       ]
     },
+    "Atlas/space_access.entry_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "admission",
+          "type": "SpaceEntry",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_access.granted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space",
+          "pii": false
+        },
+        {
+          "name": "admission",
+          "type": "SpaceEntry",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/space_access.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/space_type_need.changed": {
       "version": 1,
       "fields": [
@@ -3237,6 +3350,31 @@
     }
   },
   "lists": {
+    "Atlas/ApplicationAccesses": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "level",
+          "type": "AccessLevel",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ApplicationAccessState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/ApplicationContracts": {
       "version": 1,
       "columns": [
@@ -4895,11 +5033,21 @@
       ]
     },
     "Atlas/ManagementRoles": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
           "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RoleKind?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
           "pii": false
         },
         {
@@ -5461,6 +5609,31 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Closed"
+        }
+      ]
+    },
+    "Atlas/SpaceAccesses": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space",
+          "pii": false
+        },
+        {
+          "name": "admission",
+          "type": "SpaceEntry",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SpaceAccessState",
+          "pii": false
         }
       ]
     },
@@ -7238,6 +7411,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0"
+        }
+      ]
+    },
+    "Atlas/role-without-owner": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == ManagementRole.Active and r.owner == null"
         }
       ]
     },

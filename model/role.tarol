@@ -1,0 +1,141 @@
+context Atlas
+
+// Roles as the backbone of access (D-58, docs/roles.md): what a role grants. Who holds a role is kept in GLPI only (R-4).
+
+/// Management roles lead, approve and chair (D-24); operational roles are what access is granted to (D-58 R-1).
+enum RoleKind:
+  Management en "Management" de "Management",
+  Operational en "Operational" de "Operativ"
+
+/// How far a role may use an application (D-58 R-3).
+enum AccessLevel:
+  Use en "Use" de "Nutzen",
+  Administer en "Administer" de "Administrieren"
+
+/// How a role may enter a space (D-58 R-3): alone, or only escorted by someone who may enter alone.
+enum SpaceEntry:
+  Alone en "Enter alone" de "Allein betreten",
+  Escorted en "Escorted" de "In Begleitung"
+
+/// A role's access to an application (D-58 R-3, ISO/IEC 27001 A.5.15): `Dispatcher` uses the TMS. Like a system need, an
+/// item of its own, so that a role names an application once.
+aggregate ApplicationAccess {
+  role: ManagementRole en "Role" de "Rolle"
+  application: Application en "Application" de "Anwendung"
+  level: AccessLevel en "Level" de "Stufe"
+
+  states en "State" de "Status"
+    Granted initial en "Granted" de "Gewährt",
+    Withdrawn en "Withdrawn" de "Entzogen"
+
+  unique (role, application) raises ApplicationAccessExists released in Withdrawn
+
+  event Granted en "Granted" de "Gewährt" { role: ManagementRole  application: Application  level: AccessLevel  -> Granted }
+  event LevelChanged en "Level changed" de "Stufe geändert" { level: AccessLevel }
+  event Withdrawn en "Withdrawn" de "Entzogen" { -> Withdrawn }
+
+  frozen in Withdrawn raises ApplicationAccessWithdrawn
+  error ApplicationAccessExists conflict en "The role has access to this application already; change its level." de "Die Rolle hat schon Zugriff auf diese Anwendung; bitte die Stufe ändern."
+  error ApplicationAccessWithdrawn conflict en "The access is withdrawn." de "Der Zugriff ist entzogen."
+  error AccessRoleRetired conflict en "That role is retired; choose an active role." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle wählen."
+  error AccessApplicationRetired conflict en "That application is no longer used." de "Diese Anwendung wird nicht mehr verwendet."
+}
+
+command GrantApplicationAccess creates ApplicationAccess {
+  label en "Grant application access" de "Anwendungszugriff gewähren"
+  role: ManagementRole en "Role" de "Rolle"
+  application: Application en "Application" de "Anwendung"
+  level: AccessLevel en "Level" de "Stufe"
+  reads ManagementRole at input.role
+  reads Application at input.application
+  guard activeRole: ManagementRole.state == ManagementRole.Active raises AccessRoleRetired
+  guard applicationInUse: Application.state == Application.InUse raises AccessApplicationRetired
+  emits Granted from input
+}
+
+command ChangeApplicationAccess on ApplicationAccess {
+  label en "Change the level" de "Stufe ändern"
+  level: AccessLevel en "Level" de "Stufe"
+  skip when level == input.level
+  emits LevelChanged from input
+}
+
+command WithdrawApplicationAccess on ApplicationAccess {
+  label en "Withdraw" de "Entziehen"
+  transitions Granted -> Withdrawn
+  emits Withdrawn { }
+}
+
+view ApplicationAccessDetails of ApplicationAccess {
+  shows all
+}
+
+/// Which role may use which application, and how far.
+list ApplicationAccesses of ApplicationAccess version 1 {
+  columns role sort default, application, level, state
+  filter role, application, level, state
+}
+
+/// A role's entry to a space (D-58 R-3, ISO/IEC 27001 A.7.2): `Warehouse operative` enters the cold store alone.
+aggregate SpaceAccess {
+  role: ManagementRole en "Role" de "Rolle"
+  space: Space en "Space" de "Raum"
+  admission: SpaceEntry en "Entry" de "Zutritt"
+
+  states en "State" de "Status"
+    Granted initial en "Granted" de "Gewährt",
+    Withdrawn en "Withdrawn" de "Entzogen"
+
+  unique (role, space) raises SpaceAccessExists released in Withdrawn
+
+  event Granted en "Granted" de "Gewährt" { role: ManagementRole  space: Space  admission: SpaceEntry  -> Granted }
+  event EntryChanged en "Entry changed" de "Zutritt geändert" { admission: SpaceEntry }
+  event Withdrawn en "Withdrawn" de "Entzogen" { -> Withdrawn }
+
+  frozen in Withdrawn raises SpaceAccessWithdrawn
+  error SpaceAccessExists conflict en "The role has entry to this space already; change how." de "Die Rolle hat schon Zutritt zu diesem Raum; bitte die Art ändern."
+  error SpaceAccessWithdrawn conflict en "The entry is withdrawn." de "Der Zutritt ist entzogen."
+  error EntryRoleRetired conflict en "That role is retired; choose an active role." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle wählen."
+  error EntrySpaceRetired conflict en "That space is given up." de "Dieser Raum ist aufgegeben."
+}
+
+command GrantSpaceAccess creates SpaceAccess {
+  label en "Grant entry to a space" de "Zutritt gewähren"
+  role: ManagementRole en "Role" de "Rolle"
+  space: Space en "Space" de "Raum"
+  admission: SpaceEntry en "Entry" de "Zutritt"
+  reads ManagementRole at input.role
+  reads Space at input.space
+  guard activeRole: ManagementRole.state == ManagementRole.Active raises EntryRoleRetired
+  guard activeSpace: Space.state == Space.Active raises EntrySpaceRetired
+  emits Granted from input
+}
+
+command ChangeSpaceAccess on SpaceAccess {
+  label en "Change the entry" de "Zutritt ändern"
+  admission: SpaceEntry en "Entry" de "Zutritt"
+  skip when admission == input.admission
+  emits EntryChanged from input
+}
+
+command WithdrawSpaceAccess on SpaceAccess {
+  label en "Withdraw" de "Entziehen"
+  transitions Granted -> Withdrawn
+  emits Withdrawn { }
+}
+
+view SpaceAccessDetails of SpaceAccess {
+  shows all
+}
+
+/// Which role may enter which space, and how.
+list SpaceAccesses of SpaceAccess version 1 {
+  columns role sort default, space, admission, state
+  filter role, space, admission, state
+}
+
+/// An active role that no team answers for (D-58 R-6): established before roles had owners. A to-do on the overview.
+finding role-without-owner info about ManagementRole r
+  when r.state == Active and r.owner == null
+  names r.name
+  en "Name the team that answers for {name}." de "Das Team eintragen, das für {name} verantwortlich ist."

@@ -34,4 +34,19 @@ public partial class ManagementRole
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = ManagementRoleState.Retired;
+
+    public sealed record EstablishedOperational(RoleName Name, RoleText Responsibilities, Option<RoleText> Authorities, IReadOnlyList<Id<Requirement>> Requirements, Id<Team> Owner, RoleKind Kind) : Event;
+    private void On(EstablishedOperational e)
+    {
+        Name = e.Name;
+        Responsibilities = e.Responsibilities;
+        Authorities = e.Authorities;
+        Requirements = e.Requirements;
+        Owner = e.Owner;
+        Kind = e.Kind;
+        State = ManagementRoleState.Active;
+    }
+
+    public sealed record OwnerChanged(Id<Team> Owner) : Event;
+    private void On(OwnerChanged e) => Owner = e.Owner;
 }

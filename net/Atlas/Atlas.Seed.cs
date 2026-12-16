@@ -173,6 +173,10 @@ public static class AtlasSeed
             { Members = ["policy"], Required = ["policy"], References = [new("policy", "Policy")] },
         new SeedCommand<EstablishRole>("EstablishRole", "ManagementRole", Json.GetTypeInfo<EstablishRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "responsibilities", "authorities", "requirements"], Required = ["name", "responsibilities"], Lists = ["requirements"], References = [new("requirements", "Requirement")], Title = "name" },
+        new SeedCommand<EstablishOperationalRole>("EstablishOperationalRole", "ManagementRole", Json.GetTypeInfo<EstablishOperationalRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "responsibilities", "authorities", "requirements", "owner"], Required = ["name", "responsibilities", "owner"], Lists = ["requirements"], References = [new("requirements", "Requirement"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<ChangeRoleOwner>("ChangeRoleOwner", "ManagementRole", Json.GetTypeInfo<ChangeRoleOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementRole", "owner"], Required = ["managementRole", "owner"], References = [new("managementRole", "ManagementRole"), new("owner", "Team")] },
         new SeedCommand<ChangeRole>("ChangeRole", "ManagementRole", Json.GetTypeInfo<ChangeRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["managementRole", "name", "responsibilities", "authorities", "requirements"], Required = ["managementRole", "name", "responsibilities"], Lists = ["requirements"], References = [new("managementRole", "ManagementRole"), new("requirements", "Requirement")] },
         new SeedCommand<RetireRole>("RetireRole", "ManagementRole", Json.GetTypeInfo<RetireRole>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -193,6 +197,18 @@ public static class AtlasSeed
             { Members = ["clause", "code", "title", "group", "description"], Required = ["clause", "code", "title"], References = [new("clause", "Clause")] },
         new SeedCommand<WithdrawClause>("WithdrawClause", "Clause", Json.GetTypeInfo<WithdrawClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause"], Required = ["clause"], References = [new("clause", "Clause")] },
+        new SeedCommand<GrantApplicationAccess>("GrantApplicationAccess", "ApplicationAccess", Json.GetTypeInfo<GrantApplicationAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["role", "application", "level"], Required = ["role", "application", "level"], References = [new("role", "ManagementRole"), new("application", "Application")] },
+        new SeedCommand<ChangeApplicationAccess>("ChangeApplicationAccess", "ApplicationAccess", Json.GetTypeInfo<ChangeApplicationAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["applicationAccess", "level"], Required = ["applicationAccess", "level"], References = [new("applicationAccess", "ApplicationAccess")] },
+        new SeedCommand<WithdrawApplicationAccess>("WithdrawApplicationAccess", "ApplicationAccess", Json.GetTypeInfo<WithdrawApplicationAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["applicationAccess"], Required = ["applicationAccess"], References = [new("applicationAccess", "ApplicationAccess")] },
+        new SeedCommand<GrantSpaceAccess>("GrantSpaceAccess", "SpaceAccess", Json.GetTypeInfo<GrantSpaceAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["role", "space", "admission"], Required = ["role", "space", "admission"], References = [new("role", "ManagementRole"), new("space", "Space")] },
+        new SeedCommand<ChangeSpaceAccess>("ChangeSpaceAccess", "SpaceAccess", Json.GetTypeInfo<ChangeSpaceAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceAccess", "admission"], Required = ["spaceAccess", "admission"], References = [new("spaceAccess", "SpaceAccess")] },
+        new SeedCommand<WithdrawSpaceAccess>("WithdrawSpaceAccess", "SpaceAccess", Json.GetTypeInfo<WithdrawSpaceAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceAccess"], Required = ["spaceAccess"], References = [new("spaceAccess", "SpaceAccess")] },
         new SeedCommand<SetScope>("SetScope", "Scope", Json.GetTypeInfo<SetScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["owner", "name", "statement"], Required = ["owner", "name"], References = [new("owner", "Team")], Title = "name" },
         new SeedCommand<ChangeScope>("ChangeScope", "Scope", Json.GetTypeInfo<ChangeScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

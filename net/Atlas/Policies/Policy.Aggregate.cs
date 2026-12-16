@@ -29,6 +29,7 @@ public partial class Policy : AggregateRoot<Policy>
     {
         if (team.State != TeamState.Active) return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
         if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(PolicyErrors.ApproverNotManagement);
         var policy = new Policy(Id<Policy>.New(now));
         policy.Raise(new Drafted(owner, approver, title, description, document, reviewDays, requirements, areas, sites));
         return policy;
@@ -38,6 +39,7 @@ public partial class Policy : AggregateRoot<Policy>
     {
         if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
         if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(PolicyErrors.ApproverNotManagement);
         return Raise(new Changed(approver, title, description, document, reviewDays, requirements, areas, sites));
     }
 

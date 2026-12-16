@@ -4537,6 +4537,196 @@
           "Picking and outbound"
         ]
       }
+    },
+    {
+      "$comment": "Roles as the backbone of access (D-58): the team that answers for each role, the operational roles, and what they grant",
+      "ChangeRoleOwner": {
+        "managementRole": "Information security officer",
+        "owner": "Compliance"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Top management",
+        "owner": "Management"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Responsible person (GDP)",
+        "owner": "Compliance"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "IT security contact",
+        "owner": "IT"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Data protection officer",
+        "owner": "Compliance"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of transport",
+        "owner": "Transport"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of warehousing",
+        "owner": "Warehousing"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of HR",
+        "owner": "HR"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of fleet garage",
+        "owner": "Fleet garage"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Facility manager",
+        "owner": "Facility"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of IT",
+        "owner": "IT"
+      }
+    },
+    {
+      "ChangeRoleOwner": {
+        "managementRole": "Head of purchasing",
+        "owner": "Purchasing"
+      }
+    },
+    {
+      "EstablishOperationalRole": {
+        "name": "Dispatcher",
+        "responsibilities": "Plans the tours and assigns trucks and drivers.",
+        "requirements": [],
+        "owner": "Transport"
+      }
+    },
+    {
+      "EstablishOperationalRole": {
+        "name": "Driver",
+        "responsibilities": "Drives the tours and records them in the driver app.",
+        "requirements": [],
+        "owner": "Transport"
+      }
+    },
+    {
+      "EstablishOperationalRole": {
+        "name": "Warehouse operative",
+        "responsibilities": "Receives, stores, picks and ships goods.",
+        "requirements": [],
+        "owner": "Warehousing"
+      }
+    },
+    {
+      "EstablishOperationalRole": {
+        "name": "Mechanic",
+        "responsibilities": "Inspects and repairs trucks, trailers and forklifts.",
+        "requirements": [],
+        "owner": "Fleet garage"
+      }
+    },
+    {
+      "EstablishOperationalRole": {
+        "name": "Service desk agent",
+        "responsibilities": "Takes every IT question and fault first.",
+        "requirements": [],
+        "owner": "Service Desk"
+      }
+    },
+    {
+      "GrantApplicationAccess": {
+        "role": "Dispatcher",
+        "application": "TMS core",
+        "level": "Use"
+      }
+    },
+    {
+      "GrantApplicationAccess": {
+        "role": "Driver",
+        "application": "Driver app backend",
+        "level": "Use"
+      }
+    },
+    {
+      "GrantApplicationAccess": {
+        "role": "Warehouse operative",
+        "application": "WMS core",
+        "level": "Use"
+      }
+    },
+    {
+      "GrantApplicationAccess": {
+        "role": "Service desk agent",
+        "application": "Monitoring server",
+        "level": "Use"
+      }
+    },
+    {
+      "GrantApplicationAccess": {
+        "role": "Head of IT",
+        "application": "Monitoring server",
+        "level": "Administer"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Warehouse operative",
+        "space": "Hall A",
+        "admission": "Alone"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Warehouse operative",
+        "space": "Hall B",
+        "admission": "Alone"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Warehouse operative",
+        "space": "Dangerous goods store",
+        "admission": "Escorted"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Mechanic",
+        "space": "Workshop",
+        "admission": "Alone"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Driver",
+        "space": "Truck yard",
+        "admission": "Alone"
+      }
+    },
+    {
+      "GrantSpaceAccess": {
+        "role": "Dispatcher",
+        "space": "Hub office",
+        "admission": "Alone"
+      }
     }
   ]
 }

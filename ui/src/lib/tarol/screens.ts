@@ -1968,6 +1968,13 @@ export const screens = [
             query: {
               state: "Active"
             }
+          },
+          {
+            key: "operational",
+            label: "tab.RolesScreen.operational",
+            query: {
+              kind: "Operational"
+            }
           }
         ]
       },
@@ -1988,9 +1995,23 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "EstablishOperationalRole",
+        request: "establishOperationalRole",
+        label: "command.EstablishOperationalRole",
+        aggregate: "ManagementRole",
+        kind: "create"
+      },
+      {
         operation: "ChangeRole",
         request: "changeRole",
         label: "command.ChangeRole",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRoleOwner",
+        request: "changeRoleOwner",
+        label: "command.ChangeRoleOwner",
         aggregate: "ManagementRole",
         kind: "change"
       },
@@ -1999,6 +2020,132 @@ export const screens = [
         request: "retireRole",
         label: "command.RetireRole",
         aggregate: "ManagementRole",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    },
+    icon: "role"
+  },
+  {
+    name: "ApplicationAccessesScreen",
+    context: "Atlas",
+    route: "/application-access",
+    title: "screen.ApplicationAccessesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ApplicationAccesses",
+        request: "applicationAccesses",
+        aggregate: "ApplicationAccess",
+        route: "/application-access",
+        tabs: [
+          {
+            key: "granted",
+            label: "tab.ApplicationAccessesScreen.granted",
+            query: {
+              state: "Granted"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ApplicationAccessDetails",
+        request: "applicationAccessDetails",
+        aggregate: "ApplicationAccess",
+        route: "/application-access/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "GrantApplicationAccess",
+        request: "grantApplicationAccess",
+        label: "command.GrantApplicationAccess",
+        aggregate: "ApplicationAccess",
+        kind: "create"
+      },
+      {
+        operation: "ChangeApplicationAccess",
+        request: "changeApplicationAccess",
+        label: "command.ChangeApplicationAccess",
+        aggregate: "ApplicationAccess",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawApplicationAccess",
+        request: "withdrawApplicationAccess",
+        label: "command.WithdrawApplicationAccess",
+        aggregate: "ApplicationAccess",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    },
+    icon: "role"
+  },
+  {
+    name: "SpaceAccessesScreen",
+    context: "Atlas",
+    route: "/space-access",
+    title: "screen.SpaceAccessesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SpaceAccesses",
+        request: "spaceAccesses",
+        aggregate: "SpaceAccess",
+        route: "/space-access",
+        tabs: [
+          {
+            key: "granted",
+            label: "tab.SpaceAccessesScreen.granted",
+            query: {
+              state: "Granted"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SpaceAccessDetails",
+        request: "spaceAccessDetails",
+        aggregate: "SpaceAccess",
+        route: "/space-access/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "GrantSpaceAccess",
+        request: "grantSpaceAccess",
+        label: "command.GrantSpaceAccess",
+        aggregate: "SpaceAccess",
+        kind: "create"
+      },
+      {
+        operation: "ChangeSpaceAccess",
+        request: "changeSpaceAccess",
+        label: "command.ChangeSpaceAccess",
+        aggregate: "SpaceAccess",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawSpaceAccess",
+        request: "withdrawSpaceAccess",
+        label: "command.WithdrawSpaceAccess",
+        aggregate: "SpaceAccess",
         kind: "change"
       }
     ],
@@ -2988,6 +3135,28 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  applicationAccessDetails: {
+    kind: "view",
+    aggregate: "ApplicationAccess",
+    references: {
+      application: "Application",
+      role: "ManagementRole"
+    }
+  },
+  applicationAccesses: {
+    kind: "list",
+    aggregate: "ApplicationAccess",
+    columns: [
+      "role",
+      "application",
+      "level",
+      "state"
+    ],
+    references: {
+      application: "Application",
+      role: "ManagementRole"
+    }
+  },
   applicationContracts: {
     kind: "list",
     aggregate: "Contract",
@@ -3947,6 +4116,7 @@ export const reads = {
     aggregate: "ManagementRole",
     title: "name",
     references: {
+      owner: "Team",
       requirements: "Requirement"
     },
     related: [
@@ -3954,6 +4124,16 @@ export const reads = {
         request: "teams",
         column: "lead",
         label: "related.ManagementRoleDetails.Teams"
+      },
+      {
+        request: "applicationAccesses",
+        column: "role",
+        label: "related.ManagementRoleDetails.ApplicationAccesses"
+      },
+      {
+        request: "spaceAccesses",
+        column: "role",
+        label: "related.ManagementRoleDetails.SpaceAccesses"
       },
       {
         request: "policies",
@@ -3972,10 +4152,13 @@ export const reads = {
     aggregate: "ManagementRole",
     columns: [
       "name",
+      "kind",
+      "owner",
       "requirements",
       "state"
     ],
     references: {
+      owner: "Team",
       requirements: "Requirement"
     }
   },
@@ -4349,6 +4532,28 @@ export const reads = {
     },
     copies: {
       ownerName: "owner"
+    }
+  },
+  spaceAccessDetails: {
+    kind: "view",
+    aggregate: "SpaceAccess",
+    references: {
+      role: "ManagementRole",
+      space: "Space"
+    }
+  },
+  spaceAccesses: {
+    kind: "list",
+    aggregate: "SpaceAccess",
+    columns: [
+      "role",
+      "space",
+      "admission",
+      "state"
+    ],
+    references: {
+      role: "ManagementRole",
+      space: "Space"
     }
   },
   spaceContracts: {
@@ -5229,6 +5434,10 @@ export const hints = {
   establishBusinessArea: {
     description: "multiline"
   },
+  establishOperationalRole: {
+    responsibilities: "multiline",
+    authorities: "multiline"
+  },
   establishRole: {
     responsibilities: "multiline",
     authorities: "multiline"
@@ -5346,6 +5555,9 @@ export const errorFields = {
   },
   establishBusinessArea: {
     "BusinessArea.AreaNameTaken": "name"
+  },
+  establishOperationalRole: {
+    "ManagementRole.RoleNameTaken": "name"
   },
   establishRole: {
     "ManagementRole.RoleNameTaken": "name"
