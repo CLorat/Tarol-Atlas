@@ -2,8 +2,8 @@
 
 Step 2 of the GLPI work (plan row G, D-44): which Atlas item becomes which GLPI item, what is synced and what stays in Atlas,
 where the Atlas id lives in GLPI, how a system that is a kind meets GLPI's units, which GLPI fields Atlas lacks, and the open
-questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47); the other item types follow in 3b2, new
-Atlas fields in step 4.
+questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47, D-48), teams as Groups (3b2, D-49); the other item types
+follow in 3b2, new Atlas fields in step 4.
 
 **Direction** (the owner, 2026-12-16: "Atlas leads, some read-back"): Atlas is the source of truth and writes to GLPI. Atlas
 reads a few facts back only to show them; nothing read back changes an Atlas item. GLPI's own data (what its inventory agent
@@ -64,7 +64,7 @@ Legend: **→** Atlas writes it; **←** Atlas reads it back for display only; *
 
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
-| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, *Atlas id* (Fields) ← key (D-48: a Group shows in dropdowns, like a Location). As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
+| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, *Atlas id* (Fields) ← key (D-49; a Group shows in dropdowns, like a Location: one of the same name made by hand is a to-do). A disbanded team gets `Ended in Atlas.` in the comment. As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
 | ManagementRole | — | Atlas only: GLPI's profiles are permissions, not management roles; no person holds a role in Atlas yet (D-24) | [verified by reading] |
 
 ### Suppliers
