@@ -15,8 +15,12 @@ namespace Atlas.Hosting.Glpi;
 /// </summary>
 public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
-    IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null)
+    IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
+    IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null)
 {
+    // OlderNames: a plain field under another name in the older API (a contract's date_begin is begin_date there).
+    // SupplierKey: the vendor whose Supplier the item (a contract) is linked to, through the older API (D-45).
+
     /// <summary>The fields that name an entry of a GLPI list (a type, a maker, a model, a status) by its name.</summary>
     public IReadOnlyList<GlpiTerm> Vocabulary => Terms ?? [];
 
@@ -74,6 +78,9 @@ public static class GlpiMappings
 
     /// <summary>GLPI's item types for hosts and devices (D-50).</summary>
     public const string Computer = "Computer", Cluster = "Cluster", Peripheral = "Peripheral";
+
+    /// <summary>GLPI's item types for vendors and contracts (D-53).</summary>
+    public const string Supplier = "Supplier", ContractItemtype = "Contract";
 
     /// <summary>GLPI's item types for applications and data stores (D-51).</summary>
     public const string Software = "Software", DatabaseInstance = "DatabaseInstance";
@@ -254,6 +261,68 @@ public static class GlpiMappings
                 [new("items_id", "items_id", Key("Host", host), "host", TypeField: "itemtype")], terms);
     }
 
+    /// <summary>
+    /// A vendor: a Supplier of the type its kind names (D-53). Managing team, areas served, personal data and criticality stay
+    /// in Atlas: API 3.0's Supplier has a name, a type and a comment. A Supplier has no status: an ended vendor says so in
+    /// its comment.
+    /// </summary>
+    public static GlpiItem Vendor(GlpiVendorsRow vendor, string kind) =>
+        new(Key("Vendor", vendor.Id), vendor.Name, Option.None, Option.None, Supplier, "Management/Supplier",
+            new JsonObject
+            {
+                ["name"] = vendor.Name,
+                ["comment"] = Comment(vendor.Description, vendor.State == VendorState.Ended),
+            },
+            [], [new("type", "suppliertypes_id", "Dropdowns/SupplierType", kind, "type")]);
+
+    /// <summary>
+    /// A contract: a Contract named by its subject, from its start for its term in whole months, its notice in whole months
+    /// rounded up, renewed tacitly or never, linked to its vendor's Supplier (D-53). GLPI counts months: a term that is not
+    /// whole months, and the notice in days, go into the comment with the DPA. Ended: the status Retired. What it covers
+    /// follows with the systems.
+    /// </summary>
+    public static GlpiItem Contract(GlpiContractsRow contract)
+    {
+        var duration = contract.Ends is { } ends ? Months(contract.Starts, ends) : 0;
+        var lines = new List<string>();
+        if (!string.IsNullOrEmpty(contract.Description))
+            lines.Add(contract.Description);
+        if (contract.Ends is { } end && contract.Starts.AddMonths(duration).AddDays(-1) != end)
+            lines.Add($"Ends on {end:yyyy-MM-dd}.");
+        if (contract.NoticeDays is { } days && days % 30 != 0)
+            lines.Add($"Notice: {days} days.");
+        lines.Add(contract.Dpa ? "Data processing agreement: yes." : "Data processing agreement: no.");
+        List<GlpiTerm> terms = contract.State == ContractState.Ended ? [RetiredStatus] : [];
+        return new GlpiItem(Key("Contract", contract.Id), contract.Subject, Option.None, Option.None, ContractItemtype, "Management/Contract",
+            new JsonObject
+            {
+                ["name"] = contract.Subject,
+                ["date_begin"] = contract.Starts.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                // longs: the comparison reads numbers as long, which a JsonValue made of an int doesn't give
+                ["duration"] = (long)duration,
+                ["notice_period"] = contract.NoticeDays is { } notice ? (long)((notice + 29) / 30) : 0L,
+                ["renewal_type"] = contract.AutoRenews ? 1L : 0L,
+                ["comment"] = string.Join("\n\n", lines),
+            },
+            [], terms,
+            OlderNames: new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["date_begin"] = "begin_date",
+                ["notice_period"] = "notice",
+                ["renewal_type"] = "renewal",
+            },
+            SupplierKey: Key("Vendor", contract.Vendor));
+    }
+
+    // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
+    private static int Months(DateOnly starts, DateOnly ends)
+    {
+        var months = Math.Max(0, ((ends.Year - starts.Year) * 12) + ends.Month - starts.Month - 1);
+        while (starts.AddMonths(months).AddDays(-1) < ends)
+            months++;
+        return months;
+    }
+
     // every parent before its children, so a parent is in GLPI when a child needs it
     private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending)
     {
@@ -284,7 +353,9 @@ public static class GlpiMappings
     public static IReadOnlyList<GlpiItem> Items(
         IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams,
         IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null,
-        IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null)
+        IEnumerable<GlpiApplicationsRow>? applications = null, IEnumerable<GlpiDataStoresRow>? dataStores = null,
+        IEnumerable<GlpiVendorsRow>? vendors = null, IReadOnlyDictionary<Guid, string>? vendorKinds = null,
+        IEnumerable<GlpiContractsRow>? contracts = null)
     {
         var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
@@ -292,6 +363,8 @@ public static class GlpiMappings
         items.AddRange((devices ?? []).Select(Device));
         items.AddRange((applications ?? []).Select(Application));
         items.AddRange((dataStores ?? []).SelectMany(DataStore));
+        items.AddRange((vendors ?? []).Select(v => Vendor(v, vendorKinds?.GetValueOrDefault(v.Kind) ?? "Other")));
+        items.AddRange((contracts ?? []).Select(Contract));
         return items;
     }
 
@@ -363,16 +436,41 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
             $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}"
             + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}"))
-            + (item.Install is { } install ? $"/install={install.Version}:{string.Join(",", install.HostKeys)}" : ""))))[..32];
+            + (item.Install is { } install ? $"/install={install.Version}:{string.Join(",", install.HostKeys)}" : "")
+            + (item.SupplierKey is { } supplier ? $"/supplier={supplier}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         var (id, difference) = await Item(item, dryRun, glpiIds, cancellationToken);
-        if (id is null || item.Install is not { } install)
+        if (id is null)
             return (id, difference);
-        var missing = await Installed(install, id.Value, dryRun, glpiIds, cancellationToken);
+        var missing = new List<string>();
+        if (item.Install is { } install)
+            missing.AddRange(await Installed(install, id.Value, dryRun, glpiIds, cancellationToken));
+        if (item.SupplierKey is { } supplier && await Supplied(item.Type, id.Value, supplier, dryRun, glpiIds, cancellationToken) is { } unlinked)
+            missing.Add(unlinked);
         return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
+    }
+
+    // the item's link to its vendor's Supplier (Contract_Supplier), added once through the older API: the newer one has no
+    // route for it (D-45); a link to another supplier stays, the sync never removes one
+    private async Task<string?> Supplied(
+        string itemtype, long id, string vendor, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(vendor, out var supplier))
+            return "Its vendor is not in GLPI yet.";
+        var links = await glpi.ListItems($"{itemtype}/{id}/{itemtype}_Supplier", cancellationToken);
+        if (links.Any(link => (long?)link?["suppliers_id"] == supplier))
+            return null;
+        if (dryRun)
+            return "Its vendor is not its supplier in GLPI yet.";
+        await glpi.AddItem($"{itemtype}_Supplier", new JsonObject
+        {
+            [$"{itemtype.ToLowerInvariant()}s_id"] = id,
+            ["suppliers_id"] = supplier,
+        }, cancellationToken);
+        return null;
     }
 
     // the software's version and its installation on each host's Computer; what is missing, for a dry run
@@ -505,7 +603,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             else if (item.Vocabulary.FirstOrDefault(t => t.Field == field) is { } term)
                 input[term.OlderField] = (long?)value?["id"] ?? 0;
             else
-                input[field] = value?.DeepClone();
+                input[item.OlderNames?.GetValueOrDefault(field) ?? field] = value?.DeepClone();
         }
         return input;
     }

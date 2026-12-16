@@ -429,6 +429,55 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal(GlpiMappings.Retired, (string?)(await Instance(database, server))["state"]?["name"]);
     }
 
+    [Fact]
+    public async Task A_vendor_becomes_a_supplier_of_its_kind_and_an_ended_one_says_so()
+    {
+        var atlas = await Organisation.Start();
+        var vendor = await atlas.Vendor("Transporeon", "Software vendor");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var supplier = await Item(GlpiMappings.Supplier, "Management/Supplier", "Vendor", vendor.Value);
+        Assert.Equal(atlas.Name(vendor), (string?)supplier["name"]);
+        Assert.StartsWith("Software vendor", (string?)supplier["type"]?["name"], StringComparison.Ordinal);
+
+        await atlas.End(vendor);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(GlpiMappings.Ended, (string?)(await Item(GlpiMappings.Supplier, "Management/Supplier", "Vendor", vendor.Value))["comment"]);
+    }
+
+    [Fact]
+    public async Task A_contract_becomes_a_contract_in_months_with_its_supplier()
+    {
+        var atlas = await Organisation.Start();
+        var vendor = await atlas.Vendor("Webfleet", "Telematics");
+        var whole = await atlas.Contract(vendor, "Telematics service", new DateOnly(2025, 4, 1), new DateOnly(2027, 3, 31), 90, true, true);
+        var odd = await atlas.Contract(vendor, "Trial", new DateOnly(2025, 4, 1), new DateOnly(2025, 6, 15), 45, false, false);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var contract = await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", whole.Value);
+        Assert.Equal((atlas.Name(whole), "2025-04-01", 24L, 3L, 1L), ((string?)contract["name"], (string?)contract["date_begin"],
+            (long)contract["duration"]!, (long)contract["notice_period"]!, (long)contract["renewal_type"]!));
+        Assert.Equal("Data processing agreement: yes.", (string?)contract["comment"]);
+        var supplier = (long)(await Item(GlpiMappings.Supplier, "Management/Supplier", "Vendor", vendor.Value))["id"]!;
+        Assert.Single(await glpi.Client.ListItems($"Contract/{(long)contract["id"]!}/Contract_Supplier", Cancel),
+            link => (long?)link!["suppliers_id"] == supplier);
+        var trial = await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", odd.Value);
+        Assert.Equal((3L, 2L, 0L), ((long)trial["duration"]!, (long)trial["notice_period"]!, (long)trial["renewal_type"]!));
+        Assert.Equal("Ends on 2025-06-15.\n\nNotice: 45 days.\n\nData processing agreement: no.",
+            ((string?)trial["comment"])?.Replace("\r\n", "\n", StringComparison.Ordinal));
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Single(await glpi.Client.ListItems($"Contract/{(long)contract["id"]!}/Contract_Supplier", Cancel));
+
+        await atlas.End(whole);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", whole.Value))["status"]?["name"]);
+    }
+
     private async Task<JsonObject> Instance(Id<DataStore> store, Id<Host> host)
     {
         var key = $"{GlpiMappings.Key("DataStore", store.Value)}/{GlpiMappings.Key("Host", host.Value)}";
@@ -564,6 +613,40 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        public async Task<Id<Vendor>> Vendor(string name, string kind)
+        {
+            var vendorKind = await Create(new DefineVendorKind(VendorKindName.Create($"{kind} {suffix}").GetValueOrThrow(), Option.None));
+            names[vendorKind.Value] = $"{kind} {suffix}";
+            var id = await Create(new AddVendor(vendorKind, team, VendorName.Create($"{name} {suffix}").GetValueOrThrow(), [], false, Option.None));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task<Id<Contract>> Contract(Id<Vendor> vendor, string subject, DateOnly starts, DateOnly? ends, int? noticeDays, bool autoRenews, bool dpa)
+        {
+            var id = await Create(new ConcludeContract(vendor, team, ContractSubject.Create($"{subject} {suffix}").GetValueOrThrow(), starts, ends,
+                noticeDays is null ? Option.None : NoticeDays.Create(noticeDays.Value).GetValueOrThrow(), autoRenews, dpa, [], [], [], [], [], [], [], Option.None));
+            names[id.Value] = $"{subject} {suffix}";
+            return id;
+        }
+
+        public async Task End(Id<Contract> contract) => Succeed(await test.When(new EndContract(contract), Actor.User("ada")));
+
+        // ending a vendor asks whether a contract with it is still in force: the contracts list answers it
+        public async Task End(Id<Vendor> vendor)
+        {
+            var contracts = ProjectionTest<ContractsRow>.Over(test.Store);
+            test.WithServices(contracts.Services);
+            await contracts.CatchUp();
+            Succeed(await test.When(new EndVendor(vendor), Actor.User("ada")));
+        }
+
+        public string Name(Id<Vendor> vendor) => names[vendor.Value];
+
+        public string Name(Id<Contract> contract) => names[contract.Value];
+
+        public string KindName(Guid kind) => names[kind];
+
         public async Task Retire(Id<Application> application) => Succeed(await test.When(new RetireApplication(application), Actor.User("ada")));
 
         public async Task Retire(Id<DataStore> store) => Succeed(await test.When(new RetireDataStore(store), Actor.User("ada")));
@@ -682,8 +765,11 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var devices = await Rows<GlpiDevicesRow>();
             var applications = await Rows<GlpiApplicationsRow>();
             var dataStores = await Rows<GlpiDataStoresRow>();
+            var vendors = await Rows<GlpiVendorsRow>();
+            var vendorKinds = (await Rows<VendorKindsRow>()).ToDictionary(k => k.Id, k => k.Name);
+            var contracts = await Rows<GlpiContractsRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }
