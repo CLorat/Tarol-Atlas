@@ -42,6 +42,11 @@ services:
       Atlas__TestUser__User: test
       Atlas__TestUser__Roles: viewer,editor
       ConnectionStrings__Atlas: Host=postgres;Username=atlas;Password=${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD};Database=atlas
+      # the GLPI sync (D-47) signs in as atlas-sync through the OAuth client provision.php made; the same two secrets
+      Atlas__Glpi__Url: http://glpi/
+      Atlas__Glpi__ClientId: tarol-atlas-staging
+      Atlas__Glpi__ClientSecret: ${ATLAS_API_CLIENT_SECRET:?set ATLAS_API_CLIENT_SECRET}
+      Atlas__Glpi__Password: ${ATLAS_API_PASSWORD:?set ATLAS_API_PASSWORD}
 
   # GLPI 12 (D-44), the same images as deploy/glpi/compose.yml (deploy.test.sh checks it). Atlas will reach it inside this
   # project at http://glpi/api.php; from outside, the lock's basic auth takes the Authorization header a token needs.
