@@ -10,8 +10,8 @@ namespace Atlas.Hosting.Glpi;
 
 /// <summary>
 /// Runs a requested sync (D-47): Tarol's effect for <see cref="GlpiSyncRun.Requested"/>, called by the reaction worker at
-/// least once after the request's commit. Reads the sites and spaces (the lists GlpiSites and GlpiSpaces), compares them
-/// with GLPI through <see cref="GlpiSync"/>, records each item's outcome as the system actor <c>Glpi.Sync</c>, and ends the
+/// least once after the request's commit. Reads the sites, spaces and teams (the lists GlpiSites, GlpiSpaces and GlpiTeams),
+/// compares them with GLPI through <see cref="GlpiSync"/>, records each item's outcome as the system actor <c>Glpi.Sync</c>, and ends the
 /// run with its counts, or as failed when GLPI is not configured or cannot be reached. A second call for the same run (after
 /// a crash) finds the run over and does nothing: the sync itself is idempotent by the Atlas key.
 /// </summary>
@@ -45,9 +45,10 @@ public sealed class GlpiSyncEffect(
             var tenantId = tenant.TryGetValue(out Id<ITenant> t) ? t.Value : Guid.Empty;
             var sites = await All<GlpiSitesRow>(tenantId, cancellationToken);
             var spaces = await All<GlpiSpacesRow>(tenantId, cancellationToken);
+            var teams = await All<GlpiTeamsRow>(tenantId, cancellationToken);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
-                GlpiMappings.Items(sites, spaces), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken);
+                GlpiMappings.Items(sites, spaces, teams), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken);
             await Record(new FinishGlpiSync(run, time.GetUtcNow(), SyncCount.Create(counts.InSync).GetValueOrThrow(), SyncCount.Create(counts.Differs).GetValueOrThrow(),
                 SyncCount.Create(counts.Refused).GetValueOrThrow()), cancellationToken);
             log.LogInformation("GLPI sync {Run}: {InSync} in GLPI, {Differs} differ, {Refused} refused (dry run {DryRun})",

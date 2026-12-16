@@ -8,13 +8,33 @@ using Tarol.StronglyTypedId;
 namespace Atlas.Hosting.Glpi;
 
 /// <summary>
-/// One Atlas item as GLPI should hold it (D-47): its key on the <see cref="GlpiLink"/>, the GLPI type and route, the parent
-/// it sits under (an Atlas key, resolved to a GLPI id during the run) and the fields Atlas writes. Atlas writes only these
-/// fields; whatever else GLPI holds on the item stays GLPI's.
+/// One Atlas item as GLPI should hold it (D-47): its key on the <see cref="GlpiLink"/>, the GLPI type and route, the fields
+/// Atlas writes and the fields that name other Atlas items (resolved to their GLPI ids during the run). Atlas writes only
+/// these fields; whatever else GLPI holds on the item stays GLPI's. A Location or a Group of the same name under the same
+/// parent is taken for the item's twin (a to-do, D-48, D-49), and the first runs keyed a Location by its code (D-48).
 /// </summary>
 public sealed record GlpiItem(
-    string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, string? ParentKey,
-    JsonObject Fields);
+    string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
+    IReadOnlyList<GlpiReference> References)
+{
+    /// <summary>The Atlas key of the item it sits under, if it names one.</summary>
+    public string? ParentKey => References.FirstOrDefault(r => r.Field == "parent")?.Key;
+
+    /// <summary>A Location: keyed by its code before D-48.</summary>
+    public bool IsLocation => Type == GlpiMappings.Location;
+
+    /// <summary>
+    /// Shown by name in GLPI's dropdowns, so one of the same name under the same parent is a twin: GLPI refuses a second
+    /// Location (with a 500), and a second Group would be two of a name to choose from.
+    /// </summary>
+    public bool IsNamedInDropdowns => Type is GlpiMappings.Location or GlpiMappings.Group;
+}
+
+/// <summary>
+/// A field of a GLPI item that names another Atlas item: in the newer API <c>{"id": …}</c> under <paramref name="Field"/>,
+/// in the older API the plain id under <paramref name="OlderField"/>; <paramref name="What"/> names it in a to-do.
+/// </summary>
+public sealed record GlpiReference(string Field, string OlderField, string Key, string What);
 
 /// <summary>What a run found: items now in GLPI (written or already the same), differing, refused.</summary>
 public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
@@ -29,10 +49,15 @@ public static class GlpiMappings
     /// <summary>GLPI's item type for sites and spaces.</summary>
     public const string Location = "Location";
 
+    /// <summary>GLPI's item type for teams (D-49).</summary>
+    public const string Group = "Group";
+
     /// <summary>The comment's last line on an item Atlas has ended.</summary>
     public const string Ended = "Ended in Atlas.";
 
     private const string LocationRoute = "Dropdowns/Location";
+
+    private const string GroupRoute = "Administration/Group";
 
     /// <summary>The key of an Atlas item on its link: <c>Site:&lt;id&gt;</c>.</summary>
     public static string Key(string kind, Guid id) => $"{kind}:{id}";
@@ -47,12 +72,12 @@ public static class GlpiMappings
     public static GlpiItem Site(GlpiSitesRow site)
     {
         var key = Key("Site", site.Id);
-        return new GlpiItem(key, site.Name, Id<Site>.From(site.Id), Option.None, Location, LocationRoute, null, new JsonObject
+        return new GlpiItem(key, site.Name, Id<Site>.From(site.Id), Option.None, Location, LocationRoute, new JsonObject
         {
             ["name"] = site.Name,
             ["address"] = site.Address ?? "",
             ["comment"] = Comment(site.Description, site.State == SiteState.Closed),
-        });
+        }, []);
     }
 
     /// <summary>A space: a Location under its parent space's, or under its site's.</summary>
@@ -60,15 +85,30 @@ public static class GlpiMappings
     {
         var key = Key("Space", space.Id);
         var parent = space.Parent is { } parentSpace ? Key("Space", parentSpace) : Key("Site", space.Site);
-        return new GlpiItem(key, space.Name, Option.None, Id<Space>.From(space.Id), Location, LocationRoute, parent, new JsonObject
+        return new GlpiItem(key, space.Name, Option.None, Id<Space>.From(space.Id), Location, LocationRoute, new JsonObject
         {
             ["name"] = space.Name,
             ["comment"] = Comment(space.Description, space.State == SpaceState.Retired),
-        });
+        }, [new GlpiReference("parent", "locations_id", parent, "parent")]);
     }
 
-    /// <summary>Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it.</summary>
-    public static IReadOnlyList<GlpiItem> Items(IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces)
+    /// <summary>A team: a Group, named in GLPI as the technical group of what the team owns (D-49). A Group has no status.</summary>
+    public static GlpiItem Team(GlpiTeamsRow team)
+    {
+        var key = Key("Team", team.Id);
+        return new GlpiItem(key, team.Name, Option.None, Option.None, Group, GroupRoute, new JsonObject
+        {
+            ["name"] = team.Name,
+            ["comment"] = Comment(team.Description, team.State == TeamState.Disbanded),
+        }, []);
+    }
+
+    /// <summary>
+    /// Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it; then the
+    /// teams, which the items after them name as their technical group.
+    /// </summary>
+    public static IReadOnlyList<GlpiItem> Items(
+        IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams)
     {
         var items = sites.Select(Site).ToList();
         var pending = spaces.Select(Space).ToList();
@@ -85,6 +125,7 @@ public static class GlpiMappings
                 pending.Remove(item);
             }
         }
+        items.AddRange(teams.Select(Team));
         return items;
     }
 
@@ -145,17 +186,18 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 
     /// <summary>The fingerprint of what Atlas wrote: the fields and the GLPI id, so a new GLPI item is a change too.</summary>
     public static string Fingerprint(GlpiItem item, long glpiId) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{item.Type}/{glpiId}/{item.ParentKey}/{item.Fields.ToJsonString()}")))[..32];
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+            $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}")))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         var wanted = item.Fields.DeepClone().AsObject();
-        if (item.ParentKey is not null)
+        foreach (var reference in item.References)
         {
-            if (!glpiIds.TryGetValue(item.ParentKey, out var parent))
-                return (null, "Its parent is not in GLPI yet.");
-            wanted["parent"] = new JsonObject { ["id"] = parent };
+            if (!glpiIds.TryGetValue(reference.Key, out var referenced))
+                return (null, $"Its {reference.What} is not in GLPI yet.");
+            wanted[reference.Field] = new JsonObject { ["id"] = referenced };
         }
         var atlasId = GlpiMappings.AtlasId(item.Key);
         var ids = await glpi.FindByAtlasId(item.Type, atlasId, cancellationToken);
@@ -165,7 +207,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         var adopted = false;
         if (ids.Count == 1)
             current = await glpi.Get($"{item.Route}/{ids[0]}", cancellationToken);
-        else
+        else if (item.IsLocation)
         {
             // before D-48 the Atlas id was the Location's code: the item is taken over, its id moved into the field
             var byCode = await glpi.Search(item.Route, $"code=={atlasId}", cancellationToken);
@@ -177,10 +219,10 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 adopted = true;
             }
         }
-        if (current is null)
+        if (current is null && item.IsNamedInDropdowns)
         {
-            // GLPI keeps one location per name under a parent and refuses a second with a 500, so one made by hand (or by
-            // another Atlas) is a to-do, not a failed run; Atlas takes it over once it carries the Atlas id
+            // one made by hand (or by another Atlas) of the same name under the same parent is a to-do, not a failed run or a
+            // second of the name; Atlas takes it over once it carries the Atlas id
             var parentId = (long?)wanted["parent"]?["id"];
             var sameName = (await glpi.Search(item.Route, NameFilter(item.Name), cancellationToken))
                 .FirstOrDefault(other => (long?)other?["parent"]?["id"] == parentId
@@ -188,11 +230,14 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             if (sameName is not null)
                 return (null, $"GLPI already holds '{item.Name}' here (id {(long)sameName["id"]!}) without this item's Atlas id; "
                     + $"enter {atlasId} as its Atlas id (tab Atlas) so Atlas takes it over, or rename it in GLPI.");
+        }
+        if (current is null)
+        {
             if (dryRun)
                 return (null, "Not in GLPI yet.");
             // one call with the Atlas id, so no Location is ever in GLPI without it (the older API, D-45: the newer one has
             // no route for a Fields field)
-            var input = Older(wanted);
+            var input = Older(item, wanted);
             input[GlpiClient.AtlasIdField] = atlasId;
             return (await glpi.AddItem(item.Type, input, cancellationToken), null);
         }
@@ -214,14 +259,14 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         return (id, null);
     }
 
-    // the newer API's fields under the older API's names: a parent is `locations_id` there
-    private static JsonObject Older(JsonObject wanted)
+    // the newer API's fields under the older API's names: a reference is a plain id there, e.g. a parent `locations_id`
+    private static JsonObject Older(GlpiItem item, JsonObject wanted)
     {
         var input = new JsonObject();
         foreach (var (field, value) in wanted)
         {
-            if (field == "parent")
-                input["locations_id"] = (long?)value?["id"] ?? 0;
+            if (item.References.FirstOrDefault(r => r.Field == field) is { } reference)
+                input[reference.OlderField] = (long?)value?["id"] ?? 0;
             else
                 input[field] = value?.DeepClone();
         }
