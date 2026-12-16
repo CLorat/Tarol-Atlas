@@ -62,6 +62,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2c | **Applications as GLPI Software installed on their hosts, databases as database instances on each host** (D-51); a Software's technical group not written (GLPI's newer API cannot; the owner decides) | done (#137) |
 | T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | in review |
 | G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | in review |
+| G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -575,6 +576,15 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2e, a Software's technical group (D-54) [verified, except on the VM]
+
+* `GlpiItem.OlderUpdates`: fields changed through the older API on an item type where the newer one can't; for Software,
+  `group_tech`. 1 new GLPI test (39): the team's group on create, a group set in GLPI reported and set back, a second run
+  recording nothing. Broken on purpose, each fails and passes restored **[verified]**: the change through the newer API only,
+  no group on Software.
+* On the VM **[unverified]**: a dry run lists each Software as "GLPI holds another group_tech (none instead of …)", a run sets
+  it.
 
 ### Step G3b2d, vendors and contracts (D-53) [verified, except on the VM]
 

@@ -390,6 +390,29 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_softwares_technical_group_is_its_team_and_set_back_when_changed_in_GLPI()
+    {
+        var atlas = await Organisation.Start();
+        var app = await atlas.Application("Yard app", null, "1.0");
+        await atlas.Sync(glpi, dryRun: false);
+        var team = (long)(await Group(atlas.Team))["id"]!;
+        var software = await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value);
+        Assert.Equal(team, (long)Assert.Single((software["group_tech"] as JsonArray)!)!["id"]!);
+
+        var other = await glpi.Client.Create("Administration/Group", new JsonObject { ["name"] = "Someone else " + Guid.NewGuid().ToString("N")[..6] }, Cancel);
+        await glpi.Client.UpdateItem(GlpiMappings.Software, (long)software["id"]!, new JsonObject { ["groups_id_tech"] = new JsonArray(other) }, Cancel);
+        await atlas.Sync(glpi, dryRun: true);
+        Assert.Contains("another group_tech", (await atlas.Links(atlas.Name(app))).Single().Note, StringComparison.Ordinal);
+
+        await atlas.Sync(glpi, dryRun: false);
+        var groups = ((await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["group_tech"] as JsonArray)!;
+        Assert.Equal(team, (long)Assert.Single(groups)!["id"]!);
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
     public async Task A_retired_application_stays_and_says_so()
     {
         var atlas = await Organisation.Start();
