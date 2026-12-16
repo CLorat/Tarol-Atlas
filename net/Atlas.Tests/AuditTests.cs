@@ -33,7 +33,7 @@ public sealed class AuditTests
         var audit = new AuditRegistry();
         AtlasAudit.Aggregates(audit);
 
-        Assert.Equal(31, audit.StreamTypes.Count);
+        Assert.Equal(34, audit.StreamTypes.Count);
         Assert.Equal(2, audit.Version);
         Assert.Equal(stored, audit.StreamTypes.Order(StringComparer.Ordinal));
     }

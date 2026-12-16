@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
 [Endpoint("POST /api/technical-systems/parts")]
-public sealed partial record AddSubsystem([Read] Id<TechnicalSystem> Parent, [Read] Id<Team> Owner, [Read] Id<SystemType> Type, SystemName Name, Option<Vendor> Vendor, Option<Description> Description, Option<Units> Units) : ICreation<TechnicalSystem>, IValidatable
+public sealed partial record AddSubsystem([Read] Id<TechnicalSystem> Parent, [Read] Id<Team> Owner, [Read] Id<SystemType> Type, [Read] Option<Id<Vendor>> Vendor, SystemName Name, Option<Description> Description, Option<Units> Units) : ICreation<TechnicalSystem>, IValidatable
 {
     public Result<TechnicalSystem> Execute(ChangeContext context) => TechnicalSystem.AddSubsystem(Parent, Name, Type, Vendor, Owner, Description, Units, context.Read<TechnicalSystem>(), context.Read<Team>(), context.Read<SystemType>(), context.Now);
 }

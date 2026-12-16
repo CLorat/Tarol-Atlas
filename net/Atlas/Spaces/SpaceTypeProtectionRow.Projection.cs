@@ -6,7 +6,7 @@ namespace Atlas;
 /// active process at its site, on it and on the active spaces inside it, to any depth (a rollup matched by the space's type and
 /// site, Tarol-Language D-64). Not on a screen: the protection needs page reads it beside the Spaces list's own level.
 /// </summary>
-[Projection("space-type-protection", Version = 1)]
+[Projection("space-type-protection", Version = 2)]
 public sealed partial record SpaceTypeProtectionRow(Guid Id, [Sort] string Name, Guid Type, Guid Site, Guid? Parent, SpaceState State)
 {
     public static SpaceTypeProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", default, default, null, SpaceState.Active);
@@ -15,11 +15,24 @@ public sealed partial record SpaceTypeProtectionRow(Guid Id, [Sort] string Name,
     public SpaceTypeProtectionRow When(Space.Changed e) => this with { Type = e.Type.Value };
     public SpaceTypeProtectionRow When(Space.Retired e) => this with { State = SpaceState.Retired };
 
+    /// <summary>Whether the row counts in VendorProtection.spaceProtection (a rollup over SpaceTypeProtection): state == Active.</summary>
+    public bool VendorProtectionSpaceProtectionWhere => State == SpaceState.Active;
+
+    /// <summary>Whether the row counts in VendorProtection.spaceTypeProtection (a rollup over SpaceTypeProtection): state == Active.</summary>
+    public bool VendorProtectionSpaceTypeProtectionWhere => State == SpaceState.Active;
+
     /// <summary>Whether the row is entered below another in SpaceTypeProtection.protection (a max or min within the hierarchy): state == Active.</summary>
     public bool SpaceTypeProtectionProtectionWithin => State == SpaceState.Active;
 
+    /// <summary>Whether the row is entered below another in SpaceTypeProtection.ownProtection (a max or min within the hierarchy): state == Active.</summary>
+    public bool SpaceTypeProtectionOwnProtectionWithin => State == SpaceState.Active;
+
     [Max<SpaceTypeNeedsRow>(nameof(SpaceTypeNeedsRow.SpaceType), nameof(SpaceTypeNeedsRow.Protection), Where = nameof(SpaceTypeNeedsRow.SpaceTypeProtectionProtectionWhere), On = nameof(Type), AndReference = nameof(SpaceTypeNeedsRow.Sites), AndOn = nameof(Site), Within = nameof(Parent), WithinWhere = nameof(SpaceTypeProtectionProtectionWithin))]
     public ProtectionLevel? Protection { get; init; }
+    [Max<NeedsRow>(nameof(NeedsRow.Space), nameof(NeedsRow.Protection), Where = nameof(NeedsRow.SpaceTypeProtectionOwnProtectionWhere), Within = nameof(Parent), WithinWhere = nameof(SpaceTypeProtectionOwnProtectionWithin))]
+    public ProtectionLevel? OwnProtection { get; init; }
+    [Collect<SpaceContractsRow>(nameof(SpaceContractsRow.Spaces), nameof(SpaceContractsRow.Vendor), Where = nameof(SpaceContractsRow.SpaceTypeProtectionVendorsWhere))]
+    public Guid[] Vendors { get; init; } = [];
 }
 
 public enum SpaceTypeProtectionSort { Name }

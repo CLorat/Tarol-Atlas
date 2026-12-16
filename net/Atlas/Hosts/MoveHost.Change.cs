@@ -7,7 +7,7 @@ namespace Atlas;
 /// Tarol-Language 43); the protection rollup stops at a loop.
 /// </summary>
 [Endpoint("POST /api/hosts/{host}/move-host")]
-public sealed partial record MoveHost(Id<Host> Host, [Read] Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<CloudProvider> Provider, Option<CloudRegion> Region) : IChange<Host>, IValidatable
+public sealed partial record MoveHost(Id<Host> Host, [Read] Option<Id<Host>> RunsOn, [Read] Option<Id<Vendor>> Provider, Option<Id<Space>> Space, Option<CloudRegion> Region) : IChange<Host>, IValidatable
 {
     public Result Execute(Host host, ChangeContext context) => host.MoveHost(RunsOn, Space, Provider, Region);
 }

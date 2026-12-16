@@ -14,7 +14,8 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<OperatingSystem>> OperatingSystem { get; private set; }
     public Option<Id<Host>> RunsOn { get; private set; }
     public Option<Id<Space>> Space { get; private set; }
-    public Option<CloudProvider> Provider { get; private set; }
+    public Option<Id<Vendor>> Provider { get; private set; }
+    public Option<CloudProvider> ProviderText { get; private set; }
     public Option<CloudRegion> Region { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
@@ -25,16 +26,15 @@ public partial class Host : AggregateRoot<Host>
     /// in use can't be checked (an optional reference's fields can't be read, Tarol-Language 42): a host in use on a retired
     /// host is a to-do on the overview.
     /// </summary>
-    public static Result<Host> AddHost(HostName name, HostKind kind, Option<Id<OperatingSystem>> operatingSystem, Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<CloudProvider> provider, Option<CloudRegion> region, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
+    public static Result<Host> AddHost(HostName name, HostKind kind, Option<Id<OperatingSystem>> operatingSystem, Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
     {
         if (!(kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
         if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
-        if (!(kind != HostKind.Cloud || provider.IsSome)) return Invalid.Field("provider", HostErrors.CloudNeedsProvider);
         if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
         if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
         if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
         var host = new Host(Id<Host>.New(now));
-        host.Raise(new Added(name, kind, operatingSystem, runsOn, space, provider, region, owner, description));
+        host.Raise(new Added(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
         return host;
     }
 
@@ -57,15 +57,14 @@ public partial class Host : AggregateRoot<Host>
     /// region. Its kind stays. That it doesn't run on itself can't be checked (a guard can't name the host itself,
     /// Tarol-Language 43); the protection rollup stops at a loop.
     /// </summary>
-    public Result MoveHost(Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<CloudProvider> provider, Option<CloudRegion> region)
+    public Result MoveHost(Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region)
     {
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (!(Kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
         if (!(Kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
-        if (!(Kind != HostKind.Cloud || provider.IsSome)) return Invalid.Field("provider", HostErrors.CloudNeedsProvider);
         if (!(Kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
         if (!(space.IsNone || Kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
-        return Raise(new Moved(runsOn, space, provider, region));
+        return Raise(new Moved(runsOn, space, provider, ProviderText, region));
     }
 
     public Result ChangeHostOwner(Id<Team> owner, Team team)

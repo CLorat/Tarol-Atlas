@@ -3,7 +3,7 @@ context Atlas
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
 // policies (ISO/IEC 27001 clauses 4 and 5); the assets the processes need (D-20); last the catalogues an organisation
 // configures. Each screen names its menu icon, a picture the web app draws (ui/src/lib/NavIcon.svelte).
-navigation order "Business", "Assets", "Context", "Leadership", "Organisation", "Configuration"
+navigation order "Business", "Assets", "Suppliers", "Context", "Leadership", "Organisation", "Configuration"
 
 screen BusinessDomainsScreen {
   route "/business-domains"
@@ -240,6 +240,27 @@ screen InterfacesScreen {
   actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
 }
 
+screen VendorsScreen {
+  route "/vendors"
+  title en "Vendors" de "Lieferanten"
+  navigation group "Suppliers" en "Suppliers" de "Lieferanten"
+  icon "vendor"
+  shows Vendors, VendorDetails
+  tab "active" Vendors where state = Active en "Active" de "Aktiv"
+  actions AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
+}
+
+screen ContractsScreen {
+  route "/contracts"
+  title en "Contracts" de "Verträge"
+  navigation group "Suppliers"
+  icon "contract"
+  shows Contracts, ContractDetails
+  tab "in-force" Contracts where state = Active en "In force" de "Gültig"
+  tab "dpa" Contracts where dpa = true and state = Active en "With a DPA" de "Mit AVV"
+  actions ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
+}
+
 screen SystemNeedsScreen {
   route "/system-needs"
   title en "System needs" de "Anlagenbedarfe"
@@ -300,6 +321,16 @@ screen SystemTypesScreen {
   shows SystemTypes, SystemTypeDetails
   tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
   actions DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
+}
+
+screen VendorKindsScreen {
+  route "/vendor-kinds"
+  title en "Vendor kinds" de "Lieferantenarten"
+  navigation group "Configuration"
+  icon "vendor-kind"
+  shows VendorKinds, VendorKindDetails
+  tab "active" VendorKinds where state = Active en "In use" de "In Verwendung"
+  actions DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
 }
 
 screen OperatingSystemsScreen {

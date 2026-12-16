@@ -678,16 +678,20 @@ test AVirtualMachineNamesItsHost {
   then error VirtualNeedsHost
 }
 
-test ACloudInstanceNamesItsProvider {
+test ACloudInstanceWithoutProviderIsAToDo {
   given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
-  when AddHost { name <- "telematics-portal"  kind <- Cloud  region <- "eu-central-1"  owner <- ops } by ada
-  then error CloudNeedsProvider
+  given AddHost { name <- "telematics-portal"  kind <- Cloud  region <- "eu-central-1"  owner <- ops } by ada -> portal
+  then finding cloud-host-without-vendor on portal at 2026-12-15
+  given DefineVendorKind { name <- "Cloud provider" } by ada -> cloud
+  given AddVendor { name <- "Amazon Web Services"  kind <- cloud  owner <- ops  areas <- []  personalData <- false } by ada -> aws
+  given MoveHost { provider <- aws  region <- "eu-central-1" } on portal by ada
+  then no finding cloud-host-without-vendor on portal at 2026-12-15
 }
 
 test ACloudInstanceRunsOnNoHostOfOurs {
   given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> ops
   given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
-  when AddHost { name <- "telematics-portal"  kind <- Cloud  provider <- "AWS"  runsOn <- esx  owner <- ops } by ada
+  when AddHost { name <- "telematics-portal"  kind <- Cloud  runsOn <- esx  owner <- ops } by ada
   then error CloudIsNotPlaced
 }
 
@@ -1176,4 +1180,183 @@ test ASystemCountedByItsFleetAlone {
   given LocateTechnicalSystem { location <- trailers } on box by ada
   given CountTechnicalSystemUnits { units <- null } on box by ada
   then no finding units-counted-twice on box at 2026-12-16
+}
+
+// D-43: vendors and contracts
+
+test AContractEndsAfterItStarts {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  when ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2027-01-01  ends <- 2026-12-31  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada
+  then error EndsBeforeStart
+}
+
+test ANoticePeriodNeedsAnEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  when ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2027-01-01  noticeDays <- 90  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada
+  then error NoticeWithoutEnd
+}
+
+test AContractNeedsAnActiveVendor {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given EndVendor on tmsSoft by ada
+  when ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2027-01-01  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada
+  then error VendorNotActive
+}
+
+test AVendorUnderContractStays {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2027-01-01  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  when EndVendor on tmsSoft by ada
+  then error StillUnderContract
+}
+
+test AVendorWhoseContractsEndedEnds {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2027-01-01  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  given EndContract on licence by ada
+  when EndVendor on tmsSoft by ada
+  then state Ended
+}
+
+test ARenewalMovesTheEndLater {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2026-01-01  ends <- 2027-03-31  noticeDays <- 30  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  when RenewContract { ends <- 2027-03-31 } on licence by ada
+  then error RenewalNotLater
+}
+
+test ANoticeIsDueWithinNinetyDaysOfItsDeadline {
+  given FormTeam { name <- "IT" } by ada at 2026-11-01T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2026-01-01  ends <- 2027-03-31  noticeDays <- 30  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  then no finding contract-notice-due on licence at 2026-11-30
+  then finding contract-notice-due on licence at 2026-12-02
+  then finding contract-notice-due on licence at 2027-03-01
+  then no finding contract-notice-due on licence at 2027-03-02
+}
+
+test ARenewalPutsTheNoticeOff {
+  given FormTeam { name <- "IT" } by ada at 2026-11-01T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2026-01-01  ends <- 2027-03-31  noticeDays <- 30  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  given RenewContract { ends <- 2028-03-31 } on licence by ada
+  then no finding contract-notice-due on licence at 2026-12-02
+}
+
+test AContractInForceRunsOut {
+  given FormTeam { name <- "IT" } by ada at 2026-11-01T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2026-01-01  ends <- 2027-03-31  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  then no finding contract-ran-out on licence at 2027-03-31T12:00
+  then finding contract-ran-out on licence at 2027-04-01T00:01
+}
+
+test AnEndedContractHasRunOut {
+  given FormTeam { name <- "IT" } by ada at 2026-11-01T10:00 -> itTeam
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS licence"  starts <- 2026-01-01  ends <- 2027-03-31  noticeDays <- 30  autoRenews <- false  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> licence
+  given EndContract on licence by ada
+  then no finding contract-ran-out on licence at 2027-04-02
+  then no finding contract-notice-due on licence at 2026-12-02
+}
+
+test AVendorProcessingPersonalDataNeedsADpa {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineVendorKind { name <- "Cloud provider" } by ada -> cloud
+  given AddVendor { name <- "Payroll Cloud"  kind <- cloud  owner <- itTeam  areas <- []  personalData <- true } by ada -> payroll
+  given AddVendor { name <- "Weather data"  kind <- cloud  owner <- itTeam  areas <- []  personalData <- false } by ada -> weather
+  then finding vendor-without-dpa on payroll at 2026-12-17
+  then no finding vendor-without-dpa on weather at 2026-12-17
+  given ConcludeContract { vendor <- payroll  subject <- "Payroll service"  starts <- 2027-01-01  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> service
+  then finding vendor-without-dpa on payroll at 2026-12-17
+  given ChangeContract { subject <- "Payroll service"  autoRenews <- true  dpa <- true  requirements <- [] } on service by ada
+  then no finding vendor-without-dpa on payroll at 2026-12-17
+}
+
+test ASystemWithoutAVendorIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-16T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  then finding system-without-vendor on tms at 2026-12-17
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ChangeTechnicalSystem { type <- itType  vendor <- tmsSoft } on tms by ada
+  then no finding system-without-vendor on tms at 2026-12-17
+  then list SystemVendors row tms { vendor <- tmsSoft }
+}
+
+test AVendorEarnsWhatItsContractsCover {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-16T10:00 -> transportDomain
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given EstablishBusinessArea { owner <- itTeam  name <- "Transport"  domains <- [transportDomain] } by ada -> area
+  given DefineProcess { area <- area  owner <- itTeam  name <- "Line haul"  kind <- ValueCreating  domains <- [transportDomain]  sites <- []  regimes <- [] } by ada -> lineHaul
+  given RecordSystemNeed { process <- lineHaul  technicalSystem <- tms  importance <- Needed  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS support"  starts <- 2026-01-01  autoRenews <- true  dpa <- false  systems <- [tms]  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> support
+  then list VendorProtection row tmsSoft { systemConfidentiality <- Normal  systemIntegrity <- High  systemAvailability <- VeryHigh }
+}
+
+test AVendorEarnsNothingOnceItsContractEnded {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-16T10:00 -> transportDomain
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given EstablishBusinessArea { owner <- itTeam  name <- "Transport"  domains <- [transportDomain] } by ada -> area
+  given DefineProcess { area <- area  owner <- itTeam  name <- "Line haul"  kind <- ValueCreating  domains <- [transportDomain]  sites <- []  regimes <- [] } by ada -> lineHaul
+  given RecordSystemNeed { process <- lineHaul  technicalSystem <- tms  importance <- Needed  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada
+  given DefineVendorKind { name <- "Software vendor" } by ada -> software
+  given AddVendor { name <- "TMS Soft"  kind <- software  owner <- itTeam  areas <- []  personalData <- false } by ada -> tmsSoft
+  given ConcludeContract { vendor <- tmsSoft  subject <- "TMS support"  starts <- 2026-01-01  autoRenews <- true  dpa <- false  systems <- [tms]  applications <- []  dataStores <- []  devices <- []  hosts <- []  spaces <- []  requirements <- []  owner <- itTeam } by ada -> support
+  given EndContract on support by ada
+  then list VendorProtection row tmsSoft { systemAvailability <- null }
+}
+
+test AVendorEarnsWhatTheHostsAndSpacesItCoversEarn {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-16T10:00 -> transportDomain
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> hamburg
+  given DefineSpaceType { name <- "Data centre"  mobility <- Fixed } by ada -> dc
+  given AddSpace { site <- hamburg  type <- dc  name <- "Colocation rack"  owner <- itTeam } by ada -> rack
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given AddHost { name <- "tms-app-01"  kind <- Cloud  owner <- itTeam } by ada -> host
+  given AddApplication { system <- tms  name <- "TMS server"  owner <- itTeam } by ada -> app
+  given AssignApplicationHosts { hosts <- [host] } on app by ada
+  given EstablishBusinessArea { owner <- itTeam  name <- "Transport"  domains <- [transportDomain] } by ada -> area
+  given DefineProcess { area <- area  owner <- itTeam  name <- "Line haul"  kind <- ValueCreating  domains <- [transportDomain]  sites <- [hamburg]  regimes <- [] } by ada -> lineHaul
+  given RecordSystemNeed { process <- lineHaul  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- High  availability <- High } by ada
+  given RecordNeed { process <- lineHaul  space <- rack  importance <- Needed  protection <- HighSecurity } by ada
+  given DefineVendorKind { name <- "Cloud provider" } by ada -> cloud
+  given AddVendor { name <- "Hoster"  kind <- cloud  owner <- itTeam  areas <- []  personalData <- false } by ada -> hoster
+  given ConcludeContract { vendor <- hoster  subject <- "Hosting"  starts <- 2026-01-01  autoRenews <- true  dpa <- true  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- [host]  spaces <- [rack]  requirements <- []  owner <- itTeam } by ada
+  then list VendorProtection row hoster { hostApplicationAvailability <- High  spaceProtection <- HighSecurity  systemAvailability <- null }
+}
+
+test ASystemsVendorTextBecomesANote {
+  when upcast TechnicalSystem.Added from 3 { name <- "TMS"  type <- "00000000-0000-0000-0000-000000000001"  vendor <- "SAP"  owner <- "00000000-0000-0000-0000-000000000002"  isoRelevant <- true }
+  then reads { vendorText <- "SAP"  vendor <- null }
+}
+
+test AHostsProviderTextBecomesANote {
+  when upcast Host.Added from 1 { name <- "telematics-portal"  kind <- "Cloud"  provider <- "AWS"  owner <- "00000000-0000-0000-0000-000000000002" }
+  then reads { providerText <- "AWS"  provider <- null }
 }

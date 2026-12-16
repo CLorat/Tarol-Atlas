@@ -1,0 +1,444 @@
+context Atlas
+
+// Vendors and contracts (D-43): who supplies the organisation, under which contracts, and how critical each vendor is. A
+// vendor's criticality is never set by hand: it is the highest protection of what its contracts in force cover.
+
+/// A vendor's name: `SAP`, `Schmitz Cargobull`, `Amazon Web Services`.
+value VendorName: String (length 1..150) en "Name" de "Name"
+/// A vendor kind's name: `Software vendor`, `Cloud provider`, `Vehicle manufacturer`.
+value VendorKindName: String (length 1..100) en "Name" de "Name"
+/// What a contract is about: `TMS licence and support`, `Reefer trailer full-service lease`.
+value ContractSubject: String (length 1..200) en "Subject" de "Gegenstand"
+/// How many days before its end a contract must be given notice.
+value NoticeDays: Int (range 1..730) en "Notice (days)" de "Kündigung (Tage)"
+
+/// A kind of vendor (D-43), configured as data like system types: `Software vendor`, `Cloud provider`, `Maintenance service`.
+aggregate VendorKind {
+  name: VendorKindName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises VendorKindNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: VendorKindName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: VendorKindName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises VendorKindRetired
+  error VendorKindNameTaken conflict en "Another vendor kind has this name." de "Eine andere Lieferantenart hat diesen Namen."
+  error VendorKindRetired conflict en "The vendor kind is no longer used; it can't be changed." de "Die Lieferantenart wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineVendorKind creates VendorKind {
+  label en "Add a vendor kind" de "Lieferantenart anlegen"
+  name: VendorKindName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameVendorKind on VendorKind {
+  label en "Rename" de "Umbenennen"
+  name: VendorKindName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeVendorKind on VendorKind {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireVendorKind on VendorKind {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view VendorKindDetails of VendorKind {
+  shows all
+  title name
+  related Vendors by kind en "Vendors" de "Lieferanten"
+}
+
+/// Every vendor kind with the number of active vendors of it.
+list VendorKinds of VendorKind version 1 {
+  columns name sort default, state,
+    count Vendors by kind where state == Active as vendors en "Vendors" de "Lieferanten"
+  filter state
+  picker
+}
+
+/// A vendor (D-43): a company that supplies the organisation with technical systems, components, hosting, spaces or services,
+/// under one or more contracts. A team manages it; it serves business areas. Whether it processes personal data for the
+/// organisation is said here; the data processing agreement (DPA) is a contract's. Its criticality is derived, never set:
+/// the highest protection of what its contracts in force cover (VendorProtection and the protection needs page).
+aggregate Vendor {
+  name: VendorName
+  kind: VendorKind en "Kind" de "Art"
+  owner: Team en "Managed by" de "Betreut von"
+  areas: List<BusinessArea> en "Areas served" de "Belieferte Bereiche"
+  personalData: Bool en "Personal data" de "Personenbezogene Daten"
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Ended en "No longer a vendor" de "Kein Lieferant mehr"
+
+  unique name ignoring case raises VendorNameTaken released in Ended
+
+  event Added en "Added" de "Angelegt" {
+    name: VendorName
+    kind: VendorKind
+    owner: Team
+    areas: List<BusinessArea>
+    personalData: Bool
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: VendorName }
+  event Changed en "Changed" de "Geändert" { kind: VendorKind  areas: List<BusinessArea>  personalData: Bool  description: Description? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Ended en "Ended" de "Beendet" { -> Ended }
+
+  frozen in Ended raises VendorEnded
+  error VendorNameTaken conflict en "Another vendor has this name." de "Ein anderer Lieferant hat diesen Namen."
+  error VendorEnded conflict en "This is no longer a vendor; it can't be changed." de "Dies ist kein Lieferant mehr und kann nicht mehr geändert werden."
+  error VendorKindRetiredChosen conflict en "That vendor kind is no longer used; choose one in use." de "Diese Lieferantenart wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error VendorOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error StillUnderContract conflict en "A contract with the vendor is still in force; end it first." de "Ein Vertrag mit dem Lieferanten gilt noch; bitte ihn zuerst beenden."
+}
+
+command AddVendor creates Vendor {
+  label en "Add a vendor" de "Lieferant anlegen"
+  name: VendorName
+  kind: VendorKind en "Kind" de "Art"
+  owner: Team en "Managed by" de "Betreut von"
+  areas: List<BusinessArea> en "Areas served" de "Belieferte Bereiche"
+  personalData: Bool en "Personal data" de "Personenbezogene Daten"
+  description: Description?
+  reads VendorKind at input.kind
+  reads Team at input.owner
+  guard activeKind: VendorKind.state == VendorKind.Active raises VendorKindRetiredChosen
+  guard activeOwner: Team.state == Team.Active raises VendorOwnerDisbanded
+  emits Added from input
+}
+
+command RenameVendor on Vendor {
+  label en "Rename" de "Umbenennen"
+  name: VendorName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, the areas it serves, whether it processes personal data for us, what it supplies.
+command ChangeVendor on Vendor {
+  label en "Change" de "Ändern"
+  kind: VendorKind en "Kind" de "Art"
+  areas: List<BusinessArea> en "Areas served" de "Belieferte Bereiche"
+  personalData: Bool en "Personal data" de "Personenbezogene Daten"
+  description: Description?
+  reads VendorKind at input.kind
+  guard activeKind: VendorKind.state == VendorKind.Active raises VendorKindRetiredChosen
+  emits Changed from input
+}
+
+command ChangeVendorOwner on Vendor {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team en "Managed by" de "Betreut von"
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises VendorOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// No longer a vendor, once no contract with it is in force.
+command EndVendor on Vendor {
+  label en "End" de "Beenden"
+  transitions Active -> Ended
+  guard noContract: not any(Contracts where vendor == this and state == Active) raises StillUnderContract
+  emits Ended { }
+}
+
+view VendorDetails of Vendor {
+  shows all
+  title name
+  related Contracts by vendor en "Contracts" de "Verträge"
+  related SystemVendors by vendor en "Technical systems it supplies" de "Technische Anlagen von ihm"
+  related Hosts by provider en "Cloud hosts" de "Cloud-Hosts"
+}
+
+/// Every vendor with its kind, who manages it and the number of contracts in force.
+list Vendors of Vendor version 1 {
+  columns name sort default, kind, kind.name, owner, owner.name, areas, personalData, state,
+    count Contracts by vendor where state == Active as contracts en "Contracts" de "Verträge"
+  filter kind, owner, areas, personalData, state
+  picker
+}
+
+/// A contract with one vendor (D-43): what it is about, from when to when, its notice period and whether it renews by itself;
+/// the technical systems, components, hosts and spaces it covers; whether it includes a data processing agreement (DPA); the
+/// requirements it answers (a TAPA clause passed on to the carrier, GDPR Art. 28 by its DPA). A team answers for it.
+aggregate Contract {
+  vendor: Vendor
+  subject: ContractSubject
+  starts: Date en "Starts" de "Beginnt"
+  ends: Date? en "Ends" de "Endet"
+  noticeDays: NoticeDays?
+  autoRenews: Bool en "Auto-renewal" de "Autom. Verlängerung"
+  dpa: Bool en "DPA" de "AVV"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  applications: List<Application> en "Applications" de "Anwendungen"
+  dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
+  devices: List<Device> en "Devices" de "Geräte"
+  hosts: List<Host> en "Hosts" de "Hosts"
+  spaces: List<Space> en "Spaces" de "Räume"
+  requirements: List<Requirement> en "Answers requirements" de "Erfüllt Anforderungen"
+  owner: Team
+  description: Description?
+
+  searchable title subject
+
+  states en "State" de "Status"
+    Active initial en "In force" de "Gültig",
+    Ended en "Ended" de "Beendet"
+
+  event Concluded en "Concluded" de "Abgeschlossen" {
+    vendor: Vendor
+    subject: ContractSubject
+    starts: Date
+    ends: Date?
+    noticeDays: NoticeDays?
+    autoRenews: Bool
+    dpa: Bool
+    systems: List<TechnicalSystem>
+    applications: List<Application>
+    dataStores: List<DataStore>
+    devices: List<Device>
+    hosts: List<Host>
+    spaces: List<Space>
+    requirements: List<Requirement>
+    owner: Team
+    description: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" {
+    subject: ContractSubject
+    ends: Date?
+    noticeDays: NoticeDays?
+    autoRenews: Bool
+    dpa: Bool
+    requirements: List<Requirement>
+    description: Description?
+  }
+  event CoverageSet en "Coverage set" de "Umfang festgelegt" {
+    systems: List<TechnicalSystem>
+    applications: List<Application>
+    dataStores: List<DataStore>
+    devices: List<Device>
+    hosts: List<Host>
+    spaces: List<Space>
+  }
+  event Renewed en "Renewed" de "Verlängert" { ends: Date? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Ended en "Ended" de "Beendet" { -> Ended }
+
+  frozen in Ended raises ContractEnded
+  error ContractEnded conflict en "The contract has ended; it can't be changed." de "Der Vertrag ist beendet und kann nicht mehr geändert werden."
+  error VendorNotActive conflict en "That is no longer a vendor; choose an active one." de "Das ist kein Lieferant mehr; bitte einen aktiven wählen."
+  error ContractOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error EndsBeforeStart invalid en "A contract ends after it starts." de "Ein Vertrag endet nach seinem Beginn."
+  error NoticeWithoutEnd invalid en "A notice period needs the day the contract ends." de "Eine Kündigungsfrist braucht das Vertragsende."
+  error RenewalNotLater invalid en "A renewal moves the end to a later day." de "Eine Verlängerung verschiebt das Ende auf einen späteren Tag."
+}
+
+command ConcludeContract creates Contract {
+  label en "Add a contract" de "Vertrag anlegen"
+  vendor: Vendor
+  subject: ContractSubject
+  starts: Date en "Starts" de "Beginnt"
+  ends: Date? en "Ends" de "Endet"
+  noticeDays: NoticeDays?
+  autoRenews: Bool en "Auto-renewal" de "Autom. Verlängerung"
+  dpa: Bool en "DPA" de "AVV"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  applications: List<Application> en "Applications" de "Anwendungen"
+  dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
+  devices: List<Device> en "Devices" de "Geräte"
+  hosts: List<Host> en "Hosts" de "Hosts"
+  spaces: List<Space> en "Spaces" de "Räume"
+  requirements: List<Requirement> en "Answers requirements" de "Erfüllt Anforderungen"
+  owner: Team
+  description: Description?
+  reads Vendor at input.vendor
+  reads Team at input.owner
+  guard activeVendor: Vendor.state == Vendor.Active raises VendorNotActive
+  guard activeOwner: Team.state == Team.Active raises ContractOwnerDisbanded
+  guard endsAfterStart: input.ends == null or input.ends > input.starts raises EndsBeforeStart at ends
+  guard noticeNeedsEnd: input.noticeDays == null or input.ends != null raises NoticeWithoutEnd at noticeDays
+  emits Concluded from input
+}
+
+/// Its subject, end, notice period and renewal, whether it includes a DPA, the requirements it answers.
+command ChangeContract on Contract {
+  label en "Change" de "Ändern"
+  subject: ContractSubject
+  ends: Date? en "Ends" de "Endet"
+  noticeDays: NoticeDays?
+  autoRenews: Bool en "Auto-renewal" de "Autom. Verlängerung"
+  dpa: Bool en "DPA" de "AVV"
+  requirements: List<Requirement> en "Answers requirements" de "Erfüllt Anforderungen"
+  description: Description?
+  guard endsAfterStart: input.ends == null or input.ends > starts raises EndsBeforeStart at ends
+  guard noticeNeedsEnd: input.noticeDays == null or input.ends != null raises NoticeWithoutEnd at noticeDays
+  emits Changed from input
+}
+
+/// What it covers: the technical systems, components, hosts and spaces.
+command SetContractCoverage on Contract {
+  label en "What it covers" de "Was er abdeckt"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  applications: List<Application> en "Applications" de "Anwendungen"
+  dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
+  devices: List<Device> en "Devices" de "Geräte"
+  hosts: List<Host> en "Hosts" de "Hosts"
+  spaces: List<Space> en "Spaces" de "Räume"
+  emits CoverageSet from input
+}
+
+/// Renewed until a later day, by itself or by a new agreement; or open-ended from now on.
+command RenewContract on Contract {
+  label en "Renew" de "Verlängern"
+  ends: Date? en "Ends" de "Endet"
+  guard later: ends == null or input.ends == null or input.ends > ends raises RenewalNotLater at ends
+  guard noticeNeedsEnd: noticeDays == null or input.ends != null raises NoticeWithoutEnd at ends
+  emits Renewed from input
+}
+
+command ChangeContractOwner on Contract {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises ContractOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// Ended: given notice, run out or cancelled. What it covered stays; it is no longer the vendor's.
+command EndContract on Contract {
+  label en "End" de "Beenden"
+  transitions Active -> Ended
+  emits Ended { }
+}
+
+view ContractDetails of Contract {
+  shows all
+  title subject
+}
+
+/// Every contract with its vendor, its end, notice period, renewal and whether it includes a data processing agreement (DPA).
+/// What it covers is on its page and on each item's (the coverage lists below), so the list fits at 1440 px.
+list Contracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, noticeDays, autoRenews, dpa, owner, state
+  filter vendor, dpa, autoRenews, owner, state
+  picker
+}
+
+// What a contract covers, one list per kind of item (D-43): each item's page lists the contracts that cover it, and the
+// protection rollups collect their vendors; one list of every kind would not fit on an item's page.
+
+/// The contracts that cover technical systems.
+list SystemContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, systems, state
+  filter vendor, systems, state
+}
+
+/// The contracts that cover applications.
+list ApplicationContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, applications, state
+  filter vendor, applications, state
+}
+
+/// The contracts that cover data stores.
+list DataStoreContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, dataStores, state
+  filter vendor, dataStores, state
+}
+
+/// The contracts that cover devices.
+list DeviceContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, devices, state
+  filter vendor, devices, state
+}
+
+/// The contracts that cover hosts.
+list HostContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, hosts, state
+  filter vendor, hosts, state
+}
+
+/// The contracts that cover spaces.
+list SpaceContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, spaces, state
+  filter vendor, spaces, state
+}
+
+/// The contracts that answer requirements.
+list RequirementContracts of Contract version 1 {
+  columns subject sort default, vendor, vendor.name, ends, requirements, state
+  filter vendor, requirements, state
+}
+
+/// What a vendor's contracts in force cover earns it (D-43): the highest confidentiality, integrity and availability of the
+/// technical systems in use they cover (as SystemHosts keeps them: on the system and its parts in use) and of the hosts in use
+/// they cover (as HostProtection keeps them), and the highest protection level of the active spaces they cover (on the space
+/// and the spaces inside it, and through its type). Components reach it through their system, a part nothing needs through
+/// its whole: the protection needs page adds those (upstream suggestion 45). Not on a screen.
+list VendorProtection of Vendor version 1 {
+  columns name sort default, state,
+    max SystemHosts.confidentiality by vendors where state == InUse as systemConfidentiality,
+    max SystemHosts.integrity by vendors where state == InUse as systemIntegrity,
+    max SystemHosts.availability by vendors where state == InUse as systemAvailability,
+    max HostProtection.applicationConfidentiality by vendors where state == InUse as hostApplicationConfidentiality,
+    max HostProtection.applicationIntegrity by vendors where state == InUse as hostApplicationIntegrity,
+    max HostProtection.applicationAvailability by vendors where state == InUse as hostApplicationAvailability,
+    max HostProtection.storeConfidentiality by vendors where state == InUse as hostStoreConfidentiality,
+    max HostProtection.storeIntegrity by vendors where state == InUse as hostStoreIntegrity,
+    max HostProtection.storeAvailability by vendors where state == InUse as hostStoreAvailability,
+    max SpaceTypeProtection.ownProtection by vendors where state == Active as spaceProtection,
+    max SpaceTypeProtection.protection by vendors where state == Active as spaceTypeProtection
+}
+
+/// A contract in force whose notice deadline (its end less the notice period) falls within the next 90 days (D-43): decide
+/// whether to give notice or let it run (or renew).
+finding contract-notice-due warning about Contract c
+  when c.state == Active and c.ends != null and c.noticeDays != null
+    and c.ends - days(c.noticeDays) >= today and c.ends - days(c.noticeDays) < today + 90 d
+  names c.subject, c.vendor.name as vendor, c.ends, c.noticeDays as notice
+  en "Decide on {subject} with {vendor}: notice is due {notice} days before it ends on {ends}."
+  de "Über {subject} mit {vendor} entscheiden: Die Kündigung ist {notice} Tage vor dem Ende am {ends} fällig."
+
+/// A contract still in force whose end has passed (D-43): it renewed, then record the new end; or it ran out, then end it
+/// and what it covered needs another contract. Whether what it covers is still in use can't be asked yet (upstream
+/// suggestion 60): a contract covers a list of items.
+finding contract-ran-out warning about Contract c
+  when c.state == Active and c.ends != null and c.ends < today
+  names c.subject, c.vendor.name as vendor, c.ends
+  en "{subject} with {vendor} ended on {ends}: record its renewal, or end it and cover what it covered otherwise."
+  de "{subject} mit {vendor} endete am {ends}: die Verlängerung erfassen, oder ihn beenden und das Abgedeckte anders absichern."
+
+/// A vendor that processes personal data for the organisation without a contract in force that includes a DPA (D-43, GDPR
+/// Art. 28). A to-do.
+finding vendor-without-dpa info about Vendor v
+  when v.state == Active and v.personalData and not any(Contracts where vendor == v and state == Active and dpa == true)
+  names v.name
+  en "Agree a data processing agreement with {name}: it processes personal data for us."
+  de "Mit {name} einen Auftragsverarbeitungsvertrag schließen: Der Lieferant verarbeitet personenbezogene Daten für uns."

@@ -7,7 +7,7 @@ namespace Atlas;
 /// hosts their applications and data stores in use run on. Only the needs on systems relevant to ISO 27001 count (D-42). Not on a
 /// screen: HostProtection reads it.
 /// </summary>
-[Projection("system-hosts", Version = 2)]
+[Projection("system-hosts", Version = 3)]
 public sealed partial record SystemHostsRow(Guid Id, [Sort] string Name, Guid? Parent, TechnicalSystemState State)
 {
     public static SystemHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, TechnicalSystemState.InUse);
@@ -33,6 +33,15 @@ public sealed partial record SystemHostsRow(Guid Id, [Sort] string Name, Guid? P
     /// <summary>Whether the row counts in HostProtection.storeAvailability (a rollup over SystemHosts): state == InUse.</summary>
     public bool HostProtectionStoreAvailabilityWhere => State == TechnicalSystemState.InUse;
 
+    /// <summary>Whether the row counts in VendorProtection.systemConfidentiality (a rollup over SystemHosts): state == InUse.</summary>
+    public bool VendorProtectionSystemConfidentialityWhere => State == TechnicalSystemState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.systemIntegrity (a rollup over SystemHosts): state == InUse.</summary>
+    public bool VendorProtectionSystemIntegrityWhere => State == TechnicalSystemState.InUse;
+
+    /// <summary>Whether the row counts in VendorProtection.systemAvailability (a rollup over SystemHosts): state == InUse.</summary>
+    public bool VendorProtectionSystemAvailabilityWhere => State == TechnicalSystemState.InUse;
+
     /// <summary>Whether the row is entered below another in SystemHosts.confidentiality (a max or min within the hierarchy): state == InUse.</summary>
     public bool SystemHostsConfidentialityWithin => State == TechnicalSystemState.InUse;
 
@@ -52,6 +61,8 @@ public sealed partial record SystemHostsRow(Guid Id, [Sort] string Name, Guid? P
     public Guid[] ApplicationHosts { get; init; } = [];
     [Collect<DataStoresRow>(nameof(DataStoresRow.System), nameof(DataStoresRow.Hosts), Where = nameof(DataStoresRow.SystemHostsStoreHostsWhere))]
     public Guid[] StoreHosts { get; init; } = [];
+    [Collect<SystemContractsRow>(nameof(SystemContractsRow.Systems), nameof(SystemContractsRow.Vendor), Where = nameof(SystemContractsRow.SystemHostsVendorsWhere))]
+    public Guid[] Vendors { get; init; } = [];
 }
 
 public enum SystemHostsSort { Name }

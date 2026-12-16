@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -22,6 +22,9 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AssignApplicationHosts, AssignDataStoreHosts
   can execute DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
   can execute AddHost, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
+  can execute DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
+  can execute AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
+  can execute ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
   can execute AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
   can execute AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
   can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
@@ -39,5 +42,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract
 }

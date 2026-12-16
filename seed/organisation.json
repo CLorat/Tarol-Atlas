@@ -1,6 +1,6 @@
 {
   "$schema": "../net/Atlas/Atlas.seed.schema.json",
-  "$comment": "A fictional logistics company, loaded by the generated seed loader AtlasSeed (Tarol-Language D-62; the steps' form is net/Atlas/Atlas.seed.schema.json): each step is one command with its input as the API takes it, run as System(\"Seed\") through the pipeline, so the values' rules, guards and unique keys refuse a step as they refuse the API. An item is referred to by its name (its title); a space by \"SITE/Name\", the name its step gives it with \"as\", since a space's name is unique at its site only. Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): a team is formed first and led by a management role once the roles exist (ChangeTeam). Figures are example data [unverified]; so are the F-gas and GDP references (D-22) and the operating systems' end of support (D-28). Mobile spaces, fleets and systems located in them (D-42): 40 reefer trailers at HAM-W with their technology. One objective is past its day, one host runs an operating system out of support and one is due for its upgrade.",
+  "$comment": "A fictional logistics company, loaded by the generated seed loader AtlasSeed (Tarol-Language D-62; the steps' form is net/Atlas/Atlas.seed.schema.json): each step is one command with its input as the API takes it, run as System(\"Seed\") through the pipeline, so the values' rules, guards and unique keys refuse a step as they refuse the API. An item is referred to by its name (its title); a space by \"SITE/Name\", the name its step gives it with \"as\", since a space's name is unique at its site only. Names, addresses, mail addresses (the reserved domain nordwind.example) and phone numbers are made up. There are no named people (D-24): a team is formed first and led by a management role once the roles exist (ChangeTeam). Figures are example data [unverified]; so are the F-gas and GDP references (D-22) and the operating systems' end of support (D-28). Mobile spaces, fleets and systems located in them (D-42): 40 reefer trailers at HAM-W with their technology. Vendors and contracts (D-43): one contract is due for notice and one has run out, one vendor processes personal data without a DPA, and one system has no vendor yet. One objective is past its day, one host runs an operating system out of support and one is due for its upgrade.",
   "steps": [
     {
       "DescribeOrganisation": {
@@ -2001,11 +2001,181 @@
       }
     },
     {
+      "$comment": "Vendors (D-43): who supplies the organisation, defined before the systems and hosts that name them",
+      "DefineVendorKind": {
+        "name": "Software vendor",
+        "description": "Makes or licenses software and runs it as a service."
+      }
+    },
+    {
+      "DefineVendorKind": {
+        "name": "Cloud provider",
+        "description": "Hosts servers, containers or platforms for us."
+      }
+    },
+    {
+      "DefineVendorKind": {
+        "name": "Vehicle and equipment manufacturer",
+        "description": "Builds, leases and services vehicles, trailers and their equipment."
+      }
+    },
+    {
+      "DefineVendorKind": {
+        "name": "Maintenance service",
+        "description": "Maintains and inspects technical installations on site."
+      }
+    },
+    {
+      "DefineVendorKind": {
+        "name": "In-house",
+        "description": "The organisation itself, for what it builds and runs on its own."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Transporeon",
+        "kind": "Software vendor",
+        "owner": "Transport",
+        "areas": [
+          "Transport"
+        ],
+        "personalData": true,
+        "description": "The TMS and the driver app, run as a service."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Webfleet",
+        "kind": "Software vendor",
+        "owner": "Fleet garage",
+        "areas": [
+          "Fleet garage",
+          "Transport"
+        ],
+        "personalData": true,
+        "description": "Fleet telematics: on-board units and the hosted portal."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Testo",
+        "kind": "Software vendor",
+        "owner": "Warehousing",
+        "areas": [
+          "Warehousing"
+        ],
+        "personalData": false,
+        "description": "Temperature loggers and the monitoring server."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Microsoft",
+        "kind": "Software vendor",
+        "owner": "IT",
+        "areas": [
+          "Management",
+          "Purchasing",
+          "HR",
+          "IT"
+        ],
+        "personalData": true,
+        "description": "E-mail, office and the ERP."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "HR Cloud GmbH",
+        "kind": "Software vendor",
+        "owner": "HR",
+        "areas": [
+          "HR"
+        ],
+        "personalData": true,
+        "description": "The HR system, run as a service."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Amazon Web Services",
+        "kind": "Cloud provider",
+        "owner": "IT",
+        "areas": [
+          "IT"
+        ],
+        "personalData": true,
+        "description": "Hosts the driver app backend."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Schmitz Cargobull",
+        "kind": "Vehicle and equipment manufacturer",
+        "owner": "Fleet garage",
+        "areas": [
+          "Fleet garage",
+          "Transport"
+        ],
+        "personalData": false,
+        "description": "Builds and leases the S.KO reefer trailers, with their telematics."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Carrier Transicold",
+        "kind": "Vehicle and equipment manufacturer",
+        "owner": "Fleet garage",
+        "areas": [
+          "Fleet garage"
+        ],
+        "personalData": false,
+        "description": "Builds the reefer units on the trailers."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Kältetechnik Hamburg",
+        "kind": "Maintenance service",
+        "owner": "Facility",
+        "areas": [
+          "Warehousing",
+          "Facility"
+        ],
+        "personalData": false,
+        "description": "Maintains and leak-checks the cold store refrigeration."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Sicherheitstechnik Nord",
+        "kind": "Maintenance service",
+        "owner": "Facility",
+        "areas": [
+          "Facility"
+        ],
+        "personalData": false,
+        "description": "Installs and maintains access control."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Nordwind Logistik (in-house)",
+        "kind": "In-house",
+        "owner": "IT",
+        "areas": [
+          "Warehousing"
+        ],
+        "personalData": false,
+        "description": "What the organisation builds and runs itself: the WMS."
+      }
+    },
+    {
       "AddTechnicalSystem": {
         "name": "TMS",
         "type": "IT system",
         "owner": "Transport",
-        "description": "Transport orders, tours, slots and proof of delivery; with the driver app on the drivers’ phones."
+        "description": "Transport orders, tours, slots and proof of delivery; with the driver app on the drivers’ phones.",
+        "vendor": "Transporeon"
       }
     },
     {
@@ -2013,7 +2183,8 @@
         "name": "WMS",
         "type": "IT system",
         "owner": "Warehousing",
-        "description": "Stock, bins, picking and the batch records of the cold chain; with the scanner app on the handhelds."
+        "description": "Stock, bins, picking and the batch records of the cold chain; with the scanner app on the handhelds.",
+        "vendor": "Nordwind Logistik (in-house)"
       }
     },
     {
@@ -2021,7 +2192,8 @@
         "name": "Telematics",
         "type": "IT system",
         "owner": "Fleet garage",
-        "description": "Positions, driving times and trailer temperatures from the on-board units in trucks and trailers."
+        "description": "Positions, driving times and trailer temperatures from the on-board units in trucks and trailers.",
+        "vendor": "Webfleet"
       }
     },
     {
@@ -2029,7 +2201,8 @@
         "name": "Temperature monitoring",
         "type": "Refrigeration",
         "owner": "Warehousing",
-        "description": "Sensors in the cold stores and a gateway; alarms to the on-call phone."
+        "description": "Sensors in the cold stores and a gateway; alarms to the on-call phone.",
+        "vendor": "Testo"
       }
     },
     {
@@ -2044,7 +2217,8 @@
         "name": "Access control",
         "type": "Security system",
         "owner": "Facility",
-        "description": "Badges, doors and the high-value cage’s log."
+        "description": "Badges, doors and the high-value cage’s log.",
+        "vendor": "Sicherheitstechnik Nord"
       }
     },
     {
@@ -2052,7 +2226,8 @@
         "name": "HR system",
         "type": "IT system",
         "owner": "HR",
-        "description": "Applicants, contracts and driver qualifications (code 95, ADR certificates)."
+        "description": "Applicants, contracts and driver qualifications (code 95, ADR certificates).",
+        "vendor": "HR Cloud GmbH"
       }
     },
     {
@@ -2060,7 +2235,8 @@
         "name": "E-mail and office",
         "type": "IT system",
         "owner": "IT",
-        "description": "Mail, calendars, documents and chat for every team."
+        "description": "Mail, calendars, documents and chat for every team.",
+        "vendor": "Microsoft"
       }
     },
     {
@@ -2068,7 +2244,8 @@
         "name": "ERP",
         "type": "IT system",
         "owner": "Purchasing",
-        "description": "Purchasing, carriers’ invoices and accounting."
+        "description": "Purchasing, carriers’ invoices and accounting.",
+        "vendor": "Microsoft"
       }
     },
     {
@@ -2076,7 +2253,8 @@
         "name": "Cold store refrigeration",
         "type": "Refrigeration",
         "owner": "Facility",
-        "description": "The refrigeration of the cold stores 1 and 2 at HAM-2: two compressor sets, evaporators and the controller."
+        "description": "The refrigeration of the cold stores 1 and 2 at HAM-2: two compressor sets, evaporators and the controller.",
+        "vendor": "Kältetechnik Hamburg"
       }
     },
     {
@@ -2112,7 +2290,8 @@
         "parent": "Cold store refrigeration",
         "type": "Refrigeration",
         "owner": "Facility",
-        "description": "The compressors and condenser for cold store 1."
+        "description": "The compressors and condenser for cold store 1.",
+        "vendor": "Kältetechnik Hamburg"
       }
     },
     {
@@ -2121,7 +2300,8 @@
         "parent": "Cold store refrigeration",
         "type": "Refrigeration",
         "owner": "Facility",
-        "description": "The compressors and condenser for cold store 2; takes over cold store 1 when set 1 fails."
+        "description": "The compressors and condenser for cold store 2; takes over cold store 1 when set 1 fails.",
+        "vendor": "Kältetechnik Hamburg"
       }
     },
     {
@@ -2130,7 +2310,8 @@
         "parent": "Cold store refrigeration",
         "type": "Refrigeration",
         "owner": "Facility",
-        "description": "Set points, defrost cycles and the alarm contact to temperature monitoring."
+        "description": "Set points, defrost cycles and the alarm contact to temperature monitoring.",
+        "vendor": "Kältetechnik Hamburg"
       }
     },
     {
@@ -2139,7 +2320,8 @@
         "parent": "TMS",
         "type": "IT system",
         "owner": "Transport",
-        "description": "Tours, scans and proof of delivery on the drivers’ phones."
+        "description": "Tours, scans and proof of delivery on the drivers’ phones.",
+        "vendor": "Transporeon"
       }
     },
     {
@@ -2148,7 +2330,8 @@
         "parent": "Telematics",
         "type": "IT system",
         "owner": "Fleet garage",
-        "description": "The units in trucks and trailers: positions, driving times, the ADR documents on board."
+        "description": "The units in trucks and trailers: positions, driving times, the ADR documents on board.",
+        "vendor": "Webfleet"
       }
     },
     {
@@ -2167,7 +2350,8 @@
         "parent": "S.KO reefer technology",
         "type": "IT system",
         "owner": "IT",
-        "description": "The telematics box on each trailer: position, door contacts and the recorder's temperatures, sent to Telematics."
+        "description": "The telematics box on each trailer: position, door contacts and the recorder's temperatures, sent to Telematics.",
+        "vendor": "Schmitz Cargobull"
       }
     },
     {
@@ -2725,7 +2909,7 @@
       "AddHost": {
         "name": "driver-app-k8s",
         "kind": "Container",
-        "provider": "AWS",
+        "provider": "Amazon Web Services",
         "region": "eu-central-1",
         "owner": "IT",
         "description": "Managed Kubernetes cluster running the driver app backend."
@@ -3475,6 +3659,200 @@
         "spaceTypes": [
           "Reefer trailer"
         ]
+      }
+    },
+    {
+      "$comment": "Contracts (D-43): with one vendor each, what they cover and the requirements they answer",
+      "ConcludeContract": {
+        "vendor": "Transporeon",
+        "subject": "TMS and driver app subscription",
+        "starts": "2023-04-01",
+        "ends": "2027-03-31",
+        "noticeDays": 60,
+        "autoRenews": true,
+        "dpa": true,
+        "systems": [
+          "TMS",
+          "Driver app"
+        ],
+        "applications": [
+          "TMS core",
+          "Driver app backend"
+        ],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [],
+        "requirements": [
+          "Delivery status in the customer portal within 15 minutes"
+        ],
+        "owner": "Purchasing",
+        "description": "Three-year term, renews by a year unless given notice."
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Webfleet",
+        "subject": "Fleet telematics service",
+        "starts": "2022-12-01",
+        "ends": "2026-11-30",
+        "noticeDays": 90,
+        "autoRenews": false,
+        "dpa": true,
+        "systems": [
+          "Telematics",
+          "On-board units"
+        ],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [
+          "webfleet-eu"
+        ],
+        "spaces": [],
+        "requirements": [],
+        "owner": "Fleet garage",
+        "description": "Ran out at the end of November; the renewal is being negotiated."
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Amazon Web Services",
+        "subject": "Cloud hosting for the driver app",
+        "starts": "2024-04-01",
+        "autoRenews": false,
+        "dpa": true,
+        "systems": [],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [
+          "driver-app-k8s"
+        ],
+        "spaces": [],
+        "requirements": [
+          "Multi-factor authentication for remote access and offline backups"
+        ],
+        "owner": "IT"
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Microsoft",
+        "subject": "Microsoft 365 and Dynamics",
+        "starts": "2021-07-01",
+        "ends": "2027-06-30",
+        "noticeDays": 30,
+        "autoRenews": true,
+        "dpa": true,
+        "systems": [
+          "E-mail and office",
+          "ERP"
+        ],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [],
+        "requirements": [],
+        "owner": "IT"
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "HR Cloud GmbH",
+        "subject": "HR software subscription",
+        "starts": "2025-01-01",
+        "ends": "2027-12-31",
+        "noticeDays": 90,
+        "autoRenews": true,
+        "dpa": false,
+        "systems": [
+          "HR system"
+        ],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [],
+        "requirements": [],
+        "owner": "HR",
+        "description": "The data processing agreement is still to be signed."
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Schmitz Cargobull",
+        "subject": "Reefer trailer full-service lease",
+        "starts": "2024-01-01",
+        "ends": "2030-12-31",
+        "noticeDays": 180,
+        "autoRenews": false,
+        "dpa": false,
+        "systems": [
+          "S.KO reefer technology",
+          "Trailer telematics unit"
+        ],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [
+          "HAM-W/S.KO reefer trailers"
+        ],
+        "requirements": [
+          "Qualified temperature-controlled vehicles with calibrated recorders"
+        ],
+        "owner": "Fleet garage",
+        "description": "40 trailers with maintenance, telematics and replacement vehicles."
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Kältetechnik Hamburg",
+        "subject": "Refrigeration maintenance",
+        "starts": "2025-01-01",
+        "ends": "2027-12-31",
+        "noticeDays": 90,
+        "autoRenews": true,
+        "dpa": false,
+        "systems": [
+          "Cold store refrigeration"
+        ],
+        "applications": [],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [],
+        "requirements": [
+          "Leak checks on refrigeration systems by certified staff"
+        ],
+        "owner": "Facility"
+      }
+    },
+    {
+      "ConcludeContract": {
+        "vendor": "Testo",
+        "subject": "Temperature monitoring support",
+        "starts": "2024-03-01",
+        "ends": "2027-02-28",
+        "noticeDays": 30,
+        "autoRenews": true,
+        "dpa": false,
+        "systems": [
+          "Temperature monitoring"
+        ],
+        "applications": [
+          "Monitoring server"
+        ],
+        "dataStores": [],
+        "devices": [],
+        "hosts": [],
+        "spaces": [],
+        "requirements": [
+          "Qualify and temperature-map storage areas and their equipment"
+        ],
+        "owner": "Warehousing"
       }
     },
     {

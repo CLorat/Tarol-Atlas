@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Host
 {
-    public sealed record Added(HostName Name, HostKind Kind, Option<Id<OperatingSystem>> OperatingSystem, Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<CloudProvider> Provider, Option<CloudRegion> Region, Id<Team> Owner, Option<Description> Description) : Event;
+    [EventType("host.added", 2)]
+    public sealed record Added(HostName Name, HostKind Kind, Option<Id<OperatingSystem>> OperatingSystem, Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<Id<Vendor>> Provider, Option<CloudProvider> ProviderText, Option<CloudRegion> Region, Id<Team> Owner, Option<Description> Description) : Event;
     private void On(Added e)
     {
         Name = e.Name;
@@ -12,6 +13,7 @@ public partial class Host
         RunsOn = e.RunsOn;
         Space = e.Space;
         Provider = e.Provider;
+        ProviderText = e.ProviderText;
         Region = e.Region;
         Owner = e.Owner;
         Description = e.Description;
@@ -28,12 +30,14 @@ public partial class Host
         Description = e.Description;
     }
 
-    public sealed record Moved(Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<CloudProvider> Provider, Option<CloudRegion> Region) : Event;
+    [EventType("host.moved", 2)]
+    public sealed record Moved(Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<Id<Vendor>> Provider, Option<CloudProvider> ProviderText, Option<CloudRegion> Region) : Event;
     private void On(Moved e)
     {
         RunsOn = e.RunsOn;
         Space = e.Space;
         Provider = e.Provider;
+        ProviderText = e.ProviderText;
         Region = e.Region;
     }
 

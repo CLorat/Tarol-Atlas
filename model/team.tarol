@@ -117,6 +117,8 @@ view TeamDetails of Team {
   related BusinessProcesses by owner en "Processes" de "Prozesse"
   related InterestedParties by owner en "Interested parties" de "Interessierte Parteien"
   related Requirements by owner en "Requirements" de "Anforderungen"
+  related Vendors by owner en "Vendors" de "Lieferanten"
+  related Contracts by owner en "Contracts" de "Verträge"
   related Scopes by owner en "Scopes" de "Geltungsbereiche"
   related Policies by owner en "Policies" de "Leitlinien"
 }

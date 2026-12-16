@@ -40,7 +40,14 @@ export const access = {
   addTechnicalSystem: {
     editor: "always"
   },
+  addVendor: {
+    editor: "always"
+  },
   adoptRegime: {
+    editor: "always"
+  },
+  applicationContracts: {
+    viewer: "always",
     editor: "always"
   },
   applicationDetails: {
@@ -106,6 +113,12 @@ export const access = {
     editor: "always"
   },
   changeCommunicationOwner: {
+    editor: "always"
+  },
+  changeContract: {
+    editor: "always"
+  },
+  changeContractOwner: {
     editor: "always"
   },
   changeDataStore: {
@@ -207,6 +220,12 @@ export const access = {
   changeTechnicalSystemOwner: {
     editor: "always"
   },
+  changeVendor: {
+    editor: "always"
+  },
+  changeVendorOwner: {
+    editor: "always"
+  },
   classifyProcess: {
     editor: "always"
   },
@@ -229,6 +248,17 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  concludeContract: {
+    editor: "always"
+  },
+  contractDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  contracts: {
+    viewer: "always",
+    editor: "always"
+  },
   countFleet: {
     editor: "always"
   },
@@ -240,6 +270,10 @@ export const access = {
     editor: "always"
   },
   dataCategoryDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStoreContracts: {
     viewer: "always",
     editor: "always"
   },
@@ -275,6 +309,9 @@ export const access = {
   defineSystemType: {
     editor: "always"
   },
+  defineVendorKind: {
+    editor: "always"
+  },
   describeBusinessDomain: {
     editor: "always"
   },
@@ -294,6 +331,13 @@ export const access = {
     editor: "always"
   },
   describeSystemType: {
+    editor: "always"
+  },
+  describeVendorKind: {
+    editor: "always"
+  },
+  deviceContracts: {
+    viewer: "always",
     editor: "always"
   },
   deviceDetails: {
@@ -319,6 +363,12 @@ export const access = {
   dropSystemNeed: {
     editor: "always"
   },
+  endContract: {
+    editor: "always"
+  },
+  endVendor: {
+    editor: "always"
+  },
   establishBusinessArea: {
     editor: "always"
   },
@@ -335,6 +385,10 @@ export const access = {
     editor: "always"
   },
   holdManagementReview: {
+    editor: "always"
+  },
+  hostContracts: {
+    viewer: "always",
     editor: "always"
   },
   hostDetails: {
@@ -528,7 +582,20 @@ export const access = {
   renameTechnicalSystem: {
     editor: "always"
   },
+  renameVendor: {
+    editor: "always"
+  },
+  renameVendorKind: {
+    editor: "always"
+  },
+  renewContract: {
+    editor: "always"
+  },
   replanManagementReview: {
+    editor: "always"
+  },
+  requirementContracts: {
+    viewer: "always",
     editor: "always"
   },
   requirementDetails: {
@@ -599,6 +666,9 @@ export const access = {
   retireTechnicalSystem: {
     editor: "always"
   },
+  retireVendorKind: {
+    editor: "always"
+  },
   reviewPolicy: {
     editor: "always"
   },
@@ -611,6 +681,9 @@ export const access = {
     editor: "always"
   },
   setAreaDomains: {
+    editor: "always"
+  },
+  setContractCoverage: {
     editor: "always"
   },
   setObjective: {
@@ -656,6 +729,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  spaceContracts: {
+    viewer: "always",
+    editor: "always"
+  },
   spaceDetails: {
     viewer: "always",
     editor: "always"
@@ -684,6 +761,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  systemContracts: {
+    viewer: "always",
+    editor: "always"
+  },
   systemHosts: {
     viewer: "always",
     editor: "always"
@@ -704,6 +785,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  systemVendors: {
+    viewer: "always",
+    editor: "always"
+  },
   tarolFindings: {
     viewer: "always",
     editor: "always"
@@ -721,6 +806,26 @@ export const access = {
     editor: "always"
   },
   technicalSystems: {
+    viewer: "always",
+    editor: "always"
+  },
+  vendorDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  vendorKindDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  vendorKinds: {
+    viewer: "always",
+    editor: "always"
+  },
+  vendorProtection: {
+    viewer: "always",
+    editor: "always"
+  },
+  vendors: {
     viewer: "always",
     editor: "always"
   },

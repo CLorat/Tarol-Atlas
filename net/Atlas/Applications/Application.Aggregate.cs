@@ -11,14 +11,14 @@ public partial class Application : AggregateRoot<Application>
 {
     public Id<TechnicalSystem> System { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public ComponentName Name { get; private set; }
-    public Option<Vendor> Vendor { get; private set; }
+    public Option<Manufacturer> Vendor { get; private set; }
     public Option<ApplicationVersion> Release { get; private set; }
     public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public ApplicationState State { get; private set; }
 
-    public static Result<Application> AddApplication(Id<TechnicalSystem> system, ComponentName name, Option<Vendor> vendor, Option<ApplicationVersion> release, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
+    public static Result<Application> AddApplication(Id<TechnicalSystem> system, ComponentName name, Option<Manufacturer> vendor, Option<ApplicationVersion> release, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
         if (technicalSystem.State != TechnicalSystemState.InUse) return Error.Conflict(ApplicationErrors.ApplicationSystemRetired);
         if (team.State != TeamState.Active) return Error.Conflict(ApplicationErrors.ApplicationOwnerDisbanded);
@@ -35,7 +35,7 @@ public partial class Application : AggregateRoot<Application>
     }
 
     /// <summary>Who makes it, its release, what it does.</summary>
-    public Result ChangeApplication(Option<Vendor> vendor, Option<ApplicationVersion> release, Option<Description> description)
+    public Result ChangeApplication(Option<Manufacturer> vendor, Option<ApplicationVersion> release, Option<Description> description)
     {
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         return Raise(new Changed(vendor, release, description));

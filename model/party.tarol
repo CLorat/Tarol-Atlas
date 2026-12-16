@@ -250,6 +250,7 @@ view RequirementDetails of Requirement {
   title title
   related Policies by requirements en "Policies" de "Leitlinien"
   related ManagementRoles by requirements en "Roles" de "Rollen"
+  related RequirementContracts by requirements en "Contracts" de "Verträge"
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.

@@ -16,9 +16,6 @@ public static class HostErrors
     /// <summary>Name the host the virtual machine runs on.</summary>
     public const string VirtualNeedsHost = "Host.VirtualNeedsHost";
 
-    /// <summary>Name the cloud provider.</summary>
-    public const string CloudNeedsProvider = "Host.CloudNeedsProvider";
-
     /// <summary>A cloud instance runs on no host of ours and stands in no space.</summary>
     public const string CloudIsNotPlaced = "Host.CloudIsNotPlaced";
 

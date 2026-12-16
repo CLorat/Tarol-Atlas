@@ -5,7 +5,7 @@ namespace Atlas;
 /// Every need: which process needs which space, how much, and the protection level it requires of it, which the space
 /// earns (D-23).
 /// </summary>
-[Projection("needs", Version = 4)]
+[Projection("needs", Version = 5)]
 public sealed partial record NeedsRow(Guid Id, [Sort] Guid Process, Guid Space, NeedImportance Importance, ProtectionLevel Protection, NeedState State)
 {
     public static NeedsRow Empty(RecordedEvent r) => new(r.StreamId, default, default, NeedImportance.Needed, ProtectionLevel.Public, NeedState.Active);
@@ -18,6 +18,9 @@ public sealed partial record NeedsRow(Guid Id, [Sort] Guid Process, Guid Space, 
 
     /// <summary>Whether the row counts in Spaces.protection (a rollup over Needs): state == Active.</summary>
     public bool SpacesProtectionWhere => State == NeedState.Active;
+
+    /// <summary>Whether the row counts in SpaceTypeProtection.ownProtection (a rollup over Needs): state == Active.</summary>
+    public bool SpaceTypeProtectionOwnProtectionWhere => State == NeedState.Active;
 
     [From<BusinessProcessesRow>(nameof(Process), nameof(BusinessProcessesRow.Name))]
     public string ProcessName { get; init; } = "";

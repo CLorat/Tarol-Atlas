@@ -9,14 +9,14 @@ public partial class Device : AggregateRoot<Device>
     public Id<TechnicalSystem> System { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public ComponentName Name { get; private set; }
     public DeviceKind Kind { get; private set; }
-    public Option<Vendor> Vendor { get; private set; }
+    public Option<Manufacturer> Vendor { get; private set; }
     public Option<DeviceModel> Model { get; private set; }
     public Option<Id<Space>> Space { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public DeviceState State { get; private set; }
 
-    public static Result<Device> AddDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Vendor> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
+    public static Result<Device> AddDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
         if (technicalSystem.State != TechnicalSystemState.InUse) return Error.Conflict(DeviceErrors.DeviceSystemRetired);
         if (team.State != TeamState.Active) return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
@@ -33,7 +33,7 @@ public partial class Device : AggregateRoot<Device>
     }
 
     /// <summary>Its kind, who makes it, its model, where it is, what it is for.</summary>
-    public Result ChangeDevice(DeviceKind kind, Option<Vendor> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Option<Description> description)
+    public Result ChangeDevice(DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Option<Description> description)
     {
         if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
         return Raise(new Changed(kind, vendor, model, space, description));
