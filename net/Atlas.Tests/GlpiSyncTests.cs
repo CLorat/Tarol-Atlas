@@ -38,7 +38,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         var counts = await atlas.Sync(glpi, dryRun: false);
 
-        Assert.Equal(new GlpiSyncCounts(3, 0, 0), counts);
+        Assert.Equal(new GlpiSyncCounts(3 + 1, 0, 0), counts); // and the organisation's team
         var location = await Location(site);
         Assert.Equal(atlas.Name(site), (string?)location["name"]);
         Assert.Equal("Am Hafen 1", (string?)location["address"]);
@@ -59,7 +59,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         var counts = await atlas.Sync(glpi, dryRun: true);
 
-        Assert.Equal(new GlpiSyncCounts(0, 2, 0), counts);
+        Assert.Equal(new GlpiSyncCounts(0, 2 + 1, 0), counts); // and the organisation's team
         Assert.Empty(await Locations(site));
         Assert.Equal(GlpiStatus.Differs, (await atlas.Link(site)).Status);
         Assert.Equal("Not in GLPI yet.", (await atlas.Link(site)).Note);
@@ -76,7 +76,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         var counts = await atlas.Sync(glpi, dryRun: false);
 
-        Assert.Equal(new GlpiSyncCounts(1, 0, 0), counts);
+        Assert.Equal(new GlpiSyncCounts(1 + 1, 0, 0), counts); // and the organisation's team
         Assert.Equal(events, atlas.Events);
         await Location(site);
     }
@@ -142,7 +142,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         var counts = await atlas.Sync(glpi, dryRun: false);
 
-        Assert.Equal(new GlpiSyncCounts(InSync: 1, Differs: 2, Refused: 0), counts);
+        Assert.Equal(new GlpiSyncCounts(InSync: 1 + 1, Differs: 2, Refused: 0), counts); // and the organisation's team
         Assert.Equal(GlpiStatus.Differs, (await atlas.Link(takenToo)).Status);
         var link = await atlas.Link(taken);
         Assert.Equal(GlpiStatus.Differs, link.Status);
@@ -176,7 +176,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         var counts = await atlas.Sync(glpi, dryRun: false);
 
-        Assert.Equal(new GlpiSyncCounts(2, 0, 0), counts);
+        Assert.Equal(new GlpiSyncCounts(2 + 1, 0, 0), counts); // and the organisation's team
         var location = await Location(site);
         Assert.Equal(siteId, (long)location["id"]!);
         Assert.True(string.IsNullOrEmpty((string?)location["code"]));
@@ -185,7 +185,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Single(await glpi.Client.Search("Dropdowns/Location", $"name==\"{atlas.Name(site)}\"", Cancel));
 
         var events = atlas.Events;
-        Assert.Equal(new GlpiSyncCounts(2, 0, 0), await atlas.Sync(glpi, dryRun: false));
+        Assert.Equal(new GlpiSyncCounts(2 + 1, 0, 0), await atlas.Sync(glpi, dryRun: false));
         Assert.Equal(events, atlas.Events);
     }
 
@@ -203,6 +203,59 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         Assert.Equal("WIS-01", (string?)(await Location(site))["code"]);
         Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
+    public async Task A_team_becomes_a_group_with_its_description_and_Atlas_id()
+    {
+        var atlas = await Organisation.Start();
+        var team = await atlas.FormTeam("Warehouse IT", "Runs the scanners.");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var group = await Group(team);
+        Assert.Equal(atlas.Name(team), (string?)group["name"]);
+        Assert.Equal("Runs the scanners.", (string?)group["comment"]);
+        var link = await atlas.Link(team);
+        Assert.Equal((GlpiStatus.InSync, GlpiMappings.Group, (int)(long)group["id"]!), (link.Status, link.GlpiType, link.GlpiId));
+        Assert.True(string.IsNullOrEmpty((string?)group["code"]));
+    }
+
+    [Fact]
+    public async Task A_renamed_team_keeps_its_group_and_a_disbanded_one_stays_and_says_so()
+    {
+        var atlas = await Organisation.Start();
+        var team = await atlas.FormTeam("Night shift");
+        await atlas.Sync(glpi, dryRun: false);
+        var id = (long)(await Group(team))["id"]!;
+
+        var renamed = await atlas.Rename(team, "Late shift");
+        await atlas.Disband(team);
+        await atlas.Sync(glpi, dryRun: false);
+
+        var group = await Group(team);
+        Assert.Equal((id, renamed, GlpiMappings.Ended), ((long)group["id"]!, (string?)group["name"], (string?)group["comment"]));
+    }
+
+    [Fact]
+    public async Task A_group_of_the_same_name_made_in_GLPI_is_a_to_do_not_a_second_group()
+    {
+        var atlas = await Organisation.Start();
+        var team = await atlas.FormTeam("Dispatch");
+        var byHand = await glpi.Client.Create("Administration/Group", new JsonObject { ["name"] = atlas.Name(team) }, Cancel);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var link = await atlas.Link(team);
+        Assert.Equal(GlpiStatus.Differs, link.Status);
+        Assert.Contains($"already holds '{atlas.Name(team)}' here (id {byHand})", link.Note, StringComparison.Ordinal);
+        Assert.Single(await glpi.Client.Search("Administration/Group", $"name==\"{atlas.Name(team)}\"", Cancel));
+    }
+
+    private async Task<JsonObject> Group(Id<Team> team)
+    {
+        var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.Key("Team", team.Value)), Cancel));
+        return await glpi.Client.Get($"Administration/Group/{id}", Cancel);
     }
 
     private async Task<JsonObject> Location(Id<Site> site) => Assert.Single(await Locations(site))!.AsObject();
@@ -239,13 +292,45 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         {
             var organisation = new Organisation();
             organisation.test = ChangeTest.At(TimeProvider.System.GetUtcNow(), Json).InTenant(organisation.tenant);
-            organisation.team = await organisation.Create(new FormTeam(
-                TeamName.Create("Facility").GetValueOrThrow(), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None));
+            organisation.team = await organisation.FormTeam("Facility");
             organisation.type = await organisation.Create(new DefineSpaceType(SpaceTypeName.Create("Store").GetValueOrThrow(), Option.None, Mobility.Fixed));
             return organisation;
         }
 
+        public Id<Team> Team => team;
+
         public string Name(Id<Site> site) => names[site.Value];
+
+        public string Name(Id<Team> team) => names[team.Value];
+
+        public async Task<Id<Team>> FormTeam(string name, string? description = null)
+        {
+            var unique = $"{name} {suffix}";
+            var id = await Create(new FormTeam(TeamName.Create(unique).GetValueOrThrow(),
+                description is null ? Option.None : Description.Create(description).GetValueOrThrow(),
+                Option.None, Option.None, Option.None, Option.None, Option.None, Option.None));
+            names[id.Value] = unique;
+            return id;
+        }
+
+        public async Task<string> Rename(Id<Team> team, string name)
+        {
+            var unique = $"{name} {suffix}";
+            Succeed(await test.When(new RenameTeam(team, TeamName.Create(unique).GetValueOrThrow()), Actor.User("ada")));
+            names[team.Value] = unique;
+            return unique;
+        }
+
+        // disbanding asks whether the team still owns an open site: the sites list answers it, as in the model's tests
+        public async Task Disband(Id<Team> team)
+        {
+            var sites = ProjectionTest<SitesRow>.Over(test.Store);
+            test.WithServices(sites.Services);
+            await sites.CatchUp();
+            Succeed(await test.When(new DisbandTeam(team), Actor.User("ada")));
+        }
+
+        public async Task<GlpiLinksRow> Link(Id<Team> team) => (await Links()).Single(l => l.Name == names[team.Value]);
 
         public string Name(Id<Space> space) => names[space.Value];
 
@@ -286,8 +371,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         {
             var sites = await Rows<GlpiSitesRow>();
             var spaces = await Rows<GlpiSpacesRow>();
+            var teams = await Rows<GlpiTeamsRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces), dryRun,
+                GlpiMappings.Items(sites, spaces, teams), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }
@@ -332,7 +418,7 @@ public sealed class GlpiSyncRefusalTests
         await using var client = new GlpiClient(http, Options);
         var items = GlpiMappings.Items(
             [new GlpiSitesRow(Guid.NewGuid(), "A", null, null, SiteState.Open), new GlpiSitesRow(Guid.NewGuid(), "B", null, null, SiteState.Open)],
-            []);
+            [], []);
 
         var counts = await new GlpiSync(client, TimeProvider.System).Run(items, false, (change, _) =>
         {
@@ -350,7 +436,7 @@ public sealed class GlpiSyncRefusalTests
     {
         using var http = new HttpClient(new FakeGlpi(token: HttpStatusCode.Unauthorized));
         await using var client = new GlpiClient(http, Options);
-        var items = GlpiMappings.Items([new GlpiSitesRow(Guid.NewGuid(), "A", null, null, SiteState.Open)], []);
+        var items = GlpiMappings.Items([new GlpiSitesRow(Guid.NewGuid(), "A", null, null, SiteState.Open)], [], []);
 
         var failure = await Assert.ThrowsAsync<GlpiException>(() =>
             new GlpiSync(client, TimeProvider.System).Run(items, false, (_, _) => ValueTask.CompletedTask, Cancel));
@@ -379,7 +465,7 @@ public sealed class GlpiSyncRefusalTests
         var child = new GlpiSpacesRow(Guid.NewGuid(), "Bay", site, parent, Guid.NewGuid(), null, SpaceState.Active);
         var store = new GlpiSpacesRow(parent, "Store", site, null, Guid.NewGuid(), null, SpaceState.Active);
 
-        var items = GlpiMappings.Items([new GlpiSitesRow(site, "HAM", null, null, SiteState.Open)], [child, store]);
+        var items = GlpiMappings.Items([new GlpiSitesRow(site, "HAM", null, null, SiteState.Open)], [child, store], []);
 
         Assert.Equal(["HAM", "Store", "Bay"], items.Select(i => i.Name));
         Assert.Equal(GlpiMappings.Key("Space", parent), items[2].ParentKey);
@@ -439,7 +525,7 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
         var run = await atlas.Run(new RequestGlpiSync(false));
 
         Assert.Equal(GlpiSyncRunState.Finished, run.State);
-        Assert.Equal(1, run.InSync);
+        Assert.Equal(1 + 1, run.InSync); // the site and the team that owns it
         Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Location, GlpiMappings.AtlasId(GlpiMappings.Key("Site", site.Value)), Cancel));
     }
 

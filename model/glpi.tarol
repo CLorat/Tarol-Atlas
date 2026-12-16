@@ -142,6 +142,11 @@ list GlpiSpaces of Space version 1 {
   columns name sort default, site, parent, type, type.name, description, state
 }
 
+/// What the sync reads of the teams (D-49): each becomes a GLPI Group, the technical group of what the team owns.
+list GlpiTeams of Team version 1 {
+  columns name sort default, description, state
+}
+
 list GlpiLinks of GlpiLink version 1 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
   filter glpiType, site, space, status

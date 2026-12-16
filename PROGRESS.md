@@ -56,7 +56,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; the Atlas id in GLPI through the Fields plugin, tried on 12.0.3 (D-46) | done (#130) |
 | G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | done (#131) |
 | G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | done (#132) |
-| G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | in review |
+| G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | done (#134) |
+| G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -570,6 +571,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2a, teams as GLPI Groups (D-49) [verified, except on the VM]
+
+* `GlpiMappings.Team` from the list `GlpiTeams`: a Group with name, description and the Atlas id; disbanded, "Ended in
+  Atlas." in its comment. `provision.php` adds Group to the block *Atlas* (as Location in D-48); replayed on the dev stack
+  over the deployed block, Fields' `check_database` clean **[verified]**.
+* The engine: `GlpiItem.References` (field, older API name, Atlas key) instead of a parent only; the same-name to-do for
+  Locations and Groups; the old-code fallback for Locations only. Fingerprints of sites and spaces stay the same, so the
+  test site's links record nothing new.
+* `dotnet test`: 26 GLPI tests (3 new; the counts of the others now include the organisation's team). Broken on purpose, one
+  at a time, each fails and passes restored **[verified]**: teams left out, a disbanded team not marked, the description
+  dropped, a reference created under the newer API's name, Group not provisioned, the same-name check for Locations only.
+* On the VM **[unverified]** until deployed: the provision line ends "… Location, Group"; a dry run lists the 9 teams as "Not
+  in GLPI yet" (or a same-name to-do where a Group was made by hand), the Locations unchanged.
 
 ### Step G3b1′, Locations keyed by the Atlas id field (D-48) [verified, except on the VM]
 

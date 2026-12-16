@@ -3519,6 +3519,15 @@ export const reads = {
       "state"
     ]
   },
+  glpiTeams: {
+    kind: "list",
+    aggregate: "Team",
+    columns: [
+      "name",
+      "description",
+      "state"
+    ]
+  },
   hostContracts: {
     kind: "list",
     aggregate: "Contract",

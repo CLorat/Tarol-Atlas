@@ -3498,6 +3498,15 @@
         "state"
       ]
     },
+    "glpiTeams": {
+      "kind": "list",
+      "aggregate": "Team",
+      "columns": [
+        "name",
+        "description",
+        "state"
+      ]
+    },
     "hostContracts": {
       "kind": "list",
       "aggregate": "Contract",
@@ -5606,6 +5615,10 @@
       "editor": "always"
     },
     "glpiSyncRuns": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "glpiTeams": {
       "viewer": "always",
       "editor": "always"
     },

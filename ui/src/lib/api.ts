@@ -1149,6 +1149,13 @@ export interface GlpiSyncRunsRow {
   state: GlpiSyncRunState;
 }
 
+export interface GlpiTeamsRow {
+  id: string;
+  name: string;
+  description: string | null;
+  state: TeamState;
+}
+
 export interface HoldManagementReview {
   heldOn: string;
   attendees: IdOfManagementRole[];
@@ -3860,6 +3867,21 @@ export type GlpiSyncRunsFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+};
+
+/** The codes GlpiTeams answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiTeamsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiTeams. */
+export type GlpiTeamsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
 };
 
 /** The codes HoldManagementReview answers with, as the backend declares them (x-tarol-errors). */
@@ -11384,6 +11406,28 @@ export const shapes = {
       sort: ["RequestedAt"],
       facets: ["dryRun", "state"],
     },
+    glpiTeams: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "TeamState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     hostContracts: {
       kind: "list",
       params: {},
@@ -15354,6 +15398,8 @@ export const requests = {
   glpiSyncRunDetails: ({ glpiSyncRun }: { readonly glpiSyncRun: GlpiSyncRunId }): ReadRequest => ({ path: `/api/glpi-sync-runs/${enc(glpiSyncRun)}`, subject: glpiSyncRun, stream: "GlpiSyncRun" }),
   /** GET /api/glpi-sync-runs */
   glpiSyncRuns: (query: GlpiSyncRunsQuery = {}): ReadRequest => ({ path: `/api/glpi-sync-runs`, query }),
+  /** GET /api/glpi-teams */
+  glpiTeams: (query: GlpiTeamsQuery = {}): ReadRequest => ({ path: `/api/glpi-teams`, query }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/host-contracts */
@@ -16479,6 +16525,7 @@ export const errors = {
   glpiSpaces: ["Auth.Forbidden", "Projection.Building"],
   glpiSyncRunDetails: ["Auth.Forbidden", "GlpiSyncRun.NotFound"],
   glpiSyncRuns: ["Auth.Forbidden", "Projection.Building"],
+  glpiTeams: ["Auth.Forbidden", "Projection.Building"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
@@ -17283,6 +17330,11 @@ export function tarol(client: TarolClient) {
       glpiSyncRuns: (query?: GlpiSyncRunsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>, GlpiSyncRunsCode>> => {
         const r = requests.glpiSyncRuns(query);
         return client.read<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiSyncRunsRow, GlpiSyncRunsFacets>, GlpiSyncRunsCode>>;
+      },
+      /** GET /api/glpi-teams */
+      glpiTeams: (query?: GlpiTeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiTeamsRow>, GlpiTeamsCode>> => {
+        const r = requests.glpiTeams(query);
+        return client.read<Page<GlpiTeamsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiTeamsRow>, GlpiTeamsCode>>;
       },
       /** GET /api/host-contracts */
       hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {
