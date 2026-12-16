@@ -20,11 +20,13 @@
  *   4. the OAuth client "Tarol Atlas" with the password grant and the scopes api, status and graphql (GraphQL reads what
  *      the newer API has no route for, D-45), whose id and secret are ATLAS_API_CLIENT_ID and ATLAS_API_CLIENT_SECRET (GLPI
  *      makes up its own on creation; Atlas's are written over them)
- *   5. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
+ *   5. the status "Retired" (a State) that an ended Atlas item gets in GLPI (G-4, D-50), shown in the status list of the
+ *      item types the sync writes
+ *   6. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
  *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location and Group included (D-48, D-49; a block
  *      from before gets the types it lacks); only "Atlas sync" may write it, every other profile may read it
  *
- * GLPI has no console command for steps 2 to 5 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
+ * GLPI has no console command for steps 2 to 6 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
  * classes. Prints one line per step and no secret.
  */
 
@@ -110,7 +112,7 @@ $DB->update('glpi_users', ['password' => Auth::getPasswordHash($adminPassword), 
 $DB->update('glpi_users', ['is_active' => 0], ['name' => ['tech', 'normal', 'post-only']]);
 echo "provision: glpi has its password; tech, normal and post-only are deactivated\n";
 
-// 3. the API user, with a profile of its own: Admin's rights, and alone in writing the Atlas id (step 5)
+// 3. the API user, with a profile of its own: Admin's rights, and alone in writing the Atlas id (step 6)
 $admin = new Profile();
 if (!$admin->getFromDBByCrit(['name' => 'Admin'])) {
     fwrite(STDERR, "provision: the profile Admin is missing\n");
@@ -169,7 +171,22 @@ $DB->update('glpi_oauthclients', [
 ], ['name' => $clientName]);
 echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (password grant; scopes api, status, graphql)\n";
 
-// 5. the Atlas id in the Fields plugin
+// 5. the status an ended Atlas item gets (G-4): GLPI shows a State only for the item types it is visible for
+$retiredVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance'];
+$visibility = [];
+foreach ($retiredVisibleFor as $itemtype) {
+    $visibility['is_visible_' . strtolower($itemtype)] = 1;
+}
+$retired = new State();
+if ($retired->getFromDBByCrit(['name' => 'Retired', 'states_id' => 0])) {
+    $retired->update(['id' => $retired->getID()] + $visibility);
+} elseif ($retired->add(['name' => 'Retired', 'entities_id' => 0, 'is_recursive' => 1] + $visibility) === false) {
+    fwrite(STDERR, "provision: the status Retired could not be created\n");
+    exit(4);
+}
+echo 'provision: the status "Retired" for ' . implode(', ', $retiredVisibleFor) . "\n";
+
+// 6. the Atlas id in the Fields plugin
 if (!Plugin::isPluginActive('fields')) {
     echo "provision: the Fields plugin is not active; no Atlas id field (run install-fields.sh first)\n";
     exit(0);
