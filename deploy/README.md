@@ -198,7 +198,8 @@ GLPI 12.0.3 and MariaDB 11.8.9, the images `deploy/glpi/compose.yml` pins (CI ch
 installs the database on the first deploy and updates it when a newer image comes; `glpi-provision.php` then turns the
 high-level API on (the legacy `apirest.php` off), gives `glpi` its password, deactivates `tech`, `normal` and `post-only`, and
 gives the API user `atlas-sync` and the OAuth client *Tarol Atlas* their secrets, on every deploy: a changed secret takes
-effect with the next deploy. The deploy log shows `provision: …` (four lines, no secret) and `glpi health: glpi OK,db OK`.
+effect with the next deploy. So the secrets are the passwords: **a password changed in GLPI's web interface** (for `glpi` or
+`atlas-sync`) **is overwritten by the next deploy**; change the secret instead. The deploy log shows `provision: …` (four lines, no secret) and `glpi health: glpi OK,db OK`.
 
 * **Atlas reaches GLPI inside the VM** at `http://glpi/api.php` (the project's network), with a token for `atlas-sync`
   (`deploy/glpi/README.md`). From outside, the lock's basic auth takes the `Authorization` header a token needs, so the API
@@ -217,7 +218,8 @@ effect with the next deploy. The deploy log shows `provision: …` (four lines, 
   docker compose exec -T glpi tar -C /var/glpi -xzf - < backups/glpi-config-<time>.tar.gz
   ```
 
-* **Changing `STAGING_GLPI_DB_PASSWORD`**: MariaDB keeps the password it was created with, so change it in the database
+* **Changing `STAGING_GLPI_DB_PASSWORD`**: don't, after the first deploy, unless the database changes with it. MariaDB keeps
+  the password from its first start; a new secret alone leaves GLPI unable to connect. Change it in the database
   first (`docker compose exec glpi-db sh -c 'mariadb -uglpi -p"$MARIADB_PASSWORD" -e "SET PASSWORD = PASSWORD(\"<new>\")"'`), then the secret, then deploy.
 * **Start GLPI again from nothing**: `docker compose stop glpi glpi-db && docker compose rm -f glpi glpi-db && docker volume
   rm atlas-staging_glpi-data atlas-staging_glpi-db`, then deploy. Atlas is not touched.
