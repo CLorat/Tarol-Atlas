@@ -50,7 +50,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | done (#124) |
 | 10² | **Vendors and contracts**: vendors (kind as data, managing team, areas served, personal data) and contracts with one vendor (term, notice, renewal, DPA, what they cover, the requirements they answer); a vendor's criticality is derived from what its contracts cover; systems and cloud hosts name their vendor; contracts due for notice or run out are due, a vendor with personal data but no DPA and a system or cloud host without a vendor are to do (D-43) | done (#125) |
 | G1a | **GLPI for development and tests**: GLPI 12.0.3 (the official image, pinned to its digest) with MariaDB 11.8.9 in `deploy/glpi`, set up without a browser by `provision.php` (the high-level API on, the passwords, Atlas's API user and OAuth client); a Testcontainers fixture signs in to the API and writes and reads a location; nothing in Atlas talks to GLPI yet (D-44) | done (#126) |
-| G1b | **GLPI on the test site**: GLPI and MariaDB in the test site's stack at glpi.lorat.eu behind Caddy's lock; its database and config backed up with Atlas's (10 kept), `provision.php` and a health line on every deploy, the health check through the proxy; four secrets `STAGING_GLPI_*` (D-44) | in review |
+| G1b | **GLPI on the test site**: GLPI and MariaDB in the test site's stack at glpi.lorat.eu behind Caddy's lock; its database and config backed up with Atlas's (10 kept), `provision.php` and a health line on every deploy, the health check through the proxy; four secrets `STAGING_GLPI_*` (D-44) | done (#127) |
+| G2 | **The GLPI mapping**: each Atlas item to its GLPI 12.0.3 item and fields, what is synced and what stays in Atlas, the key (Atlas's map, and `code`, `external_id` or `number` in GLPI), ends without deletes, systems as Appliances, the GLPI fields Atlas lacks, questions G-1 … G-9 ([docs/glpi-mapping.md](docs/glpi-mapping.md)) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -529,6 +530,17 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   a restart keeps the data; the dump restores; the README's password change (`SET PASSWORD`) works on MariaDB 11.8.9.
 * On the VM **[unverified]**: neither the build session nor the master can reach it; the deploy job's log is the proof
   (`backup: backups/glpi-…`, `provision: …`, `glpi health: glpi OK,db OK`, `glpi answers at https://glpi.lorat.eu`).
+
+### Step G2, the GLPI mapping (D-44) [verified]
+
+* [docs/glpi-mapping.md](docs/glpi-mapping.md), docs only. Checked against GLPI 12.0.3's API 3.0 on the dev stack: its OpenAPI
+  document read (332 schemas), and each row marked [verified] written as `atlas-sync` and read back with a probe script (a
+  Location tree, Group, Supplier and type, Contract, Appliance with Infocom supplier and business criticality and its links,
+  Computer, Peripheral, Software with a version installed, DatabaseInstance, OS installation, status, trash, rename, RSQL
+  filters on `code`, `external_id` and `otherserial`) **[verified]**. Found missing in API 3.0: the contract–supplier link, an
+  operating system entry, Software, database instances and clusters inside an appliance, a ticket's items (G-6).
+* `deploy/README.md`: a password changed in GLPI's web interface is overwritten by the next deploy;
+  `STAGING_GLPI_DB_PASSWORD` stays as it is after the first deploy unless the database changes with it.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
