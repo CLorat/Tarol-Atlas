@@ -198,13 +198,25 @@ GLPI 12.0.3 has no free key field on Computer, Peripheral, Supplier or Software.
 
 | Way | What it gives | Through which API | |
 |---|---|---|---|
-| **Fields plugin** (pluginsGLPI/fields 1.25.1, 2026-10-28, for GLPI 12.0.0 … 12.0.99) | custom fields on any item type, set up in GLPI's UI (*Setup → Additional fields*), shown on the item's form and searchable | **older API only**: its own `API.md` says "The use of the Fields plugin via the High Level API is not yet available"; a branch `feat_hlapi` (one commit, 2026-01-29) was never merged | [verified by reading] |
+| **Fields plugin** (pluginsGLPI/fields 1.25.1, 2026-10-28, for GLPI 12.0.0 … 12.0.99) | custom fields on any item type, set up in GLPI's UI (*Setup → Additional fields*), shown on the item's form and searchable | **older API only**: its own `API.md` says "The use of the Fields plugin via the High Level API is not yet available"; a branch `feat_hlapi` (one commit, 2026-01-29) was never merged | [verified] on GLPI 12.0.3 (below) |
 | **A small Atlas plugin** of our own | GLPI 12's newer API lets a plugin change its schemas (`Hooks::REDEFINE_API_SCHEMAS`) and add routes (`Hooks::API_CONTROLLERS`): an `atlas_id` on each schema, and routes for the three writes D-45 sends to the older API | newer API | [verified by reading] `src/Glpi/Api/HL/Controller/AbstractController.php`, `Router.php` |
 | **Custom asset types** (GLPI core, *Setup → Asset definitions*) | custom fields, but only on types defined there, not on Computer and the other built-in ones | newer API (`Assets/Custom/{type}`) | [verified by reading] |
 | **No extension** | Atlas's map, and `atlas:<id>` in the comment | either | [verified] |
 
-*Recommendation*: the Fields plugin for the id (an "Atlas" block with one field, `Atlas id`, on Computer, Peripheral,
-Supplier, Software and DatabaseInstance), since it is maintained by GLPI's makers, needs no code of ours and shows the id on
-the form. The sync already uses the older API for three writes (D-45), so the plugin adds no new kind of access. A plugin of
-our own would also remove the older API, but it is PHP code to keep working with every GLPI release; worth it only if the
-older API goes away. Not yet tried on GLPI 12.0.3 here.
+**Tried on GLPI 12.0.3** (dev stack, 2026-12-16) **[verified]**: Fields 1.25.1 (release archive SHA-256
+`c61777327192c651617dabf30dedffaf673f9c7ef1d5353b920d94d2f51380f5`) installs and activates from the console
+(`bin/console plugin:install fields`, `plugin:activate fields`). A container *Atlas* (type `dom`: shown in the item's main
+form) with one text field *Atlas id* on Computer, Peripheral and Supplier was created through the older API as `glpi`;
+`atlas-sync` (profile Admin) may not create containers, which is right for the sync's user. As `atlas-sync`, the older API
+then wrote `atlasidfield` on a Computer, a Supplier and a new Peripheral, and found each by it (search option *Atlas - Atlas
+id*, `contains`; `equals` found nothing on a text field). The newer API's Computer has no such property, as the plugin says.
+Two things to know: a field created through the API is read-only by default (`is_readonly`), and a read-only field also
+refuses the API's writes, so it has to be writable; and every profile gets write on a new container, so keeping people from
+editing the id means a profile of its own for `atlas-sync`.
+
+*Recommendation*: the Fields plugin, a container *Atlas* with the field *Atlas id* on the item types the sync writes
+(Computer, Peripheral, Supplier, Software, DatabaseInstance, Cluster); the field and the profile rights set up by
+`provision.php`, the plugin pinned to 1.25.1 and its checksum. It is maintained by GLPI's makers, needs no code of ours and
+shows the id on the form; the sync already uses the older API for three writes (D-45), so it adds no new kind of access. A
+plugin of our own would also remove the older API, but it is PHP code to keep working with every GLPI release; worth it only
+if the older API goes away.
