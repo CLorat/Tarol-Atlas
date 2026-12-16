@@ -44,3 +44,5 @@ approve policies and chair reviews. Issues come back before risk (step 14); who 
   (one organisation); the parent reports Q-1 … Q-4, Q-19 and Q-20 still open (#83).
 * Whether persistence (5b) and the test site (5c) come before step 6, as proposed here.
 * Whether the DQS structure (K1 … K4, P1 … P14) is to be used for the requirements catalogue (step 13), and in which form.
+
+Roles as the backbone of access (the owner, 2026-12-16): the proposal and its open questions are in [roles.md](roles.md).

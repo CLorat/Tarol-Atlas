@@ -65,7 +65,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | done (#140) |
 | G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | done (#141) |
 | G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | done (#142) |
-| G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | in review |
+| G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
+| R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | in review |
 
 ### Step 1, what it gives [verified]
 
