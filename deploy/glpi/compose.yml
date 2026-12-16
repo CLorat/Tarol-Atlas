@@ -1,0 +1,50 @@
+# GLPI 12 for development and tests (D-44): the official image, pinned to its release and digest, with MariaDB. The image's
+# entrypoint installs the database on the first start (GLPI_DB_*); provision.php then turns the high-level API on, sets the
+# passwords and creates Atlas's API user and OAuth client (README.md next to this file). The test site's GLPI is a separate
+# stack (deploy/staging). Secrets come from the environment (.env next to this file, not committed; .env.example lists them).
+#
+#   docker compose -f deploy/glpi/compose.yml up -d --wait
+name: atlas-glpi
+services:
+  glpi:
+    image: glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - '${GLPI_PORT:-8081}:80'
+    environment:
+      GLPI_DB_HOST: mariadb
+      GLPI_DB_PORT: '3306'
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD}
+    volumes:
+      - glpi-data:/var/glpi # config (with the encryption key), documents, logs
+      - ./provision.php:/opt/atlas/provision.php:ro
+    healthcheck:
+      # status/all needs no sign-in once the high-level API is on; before provision.php the start page answers
+      test: ['CMD-SHELL', 'curl -sf http://localhost/api.php/status/all || curl -sf -o /dev/null http://localhost/']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+  mariadb:
+    image: mariadb:11.8.9
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - glpi-db:/var/lib/mysql
+volumes:
+  glpi-data:
+  glpi-db:

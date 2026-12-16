@@ -13,6 +13,8 @@
     <PackageVersion Include="Tarol.Queries.Npgsql" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Search.Npgsql" Version="$(TarolVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <!-- test only: GLPI's MariaDB for GlpiTests (D-44); Testcontainers' own module at the same release as PostgreSql's -->
+    <PackageVersion Include="Testcontainers.MariaDb" Version="4.17.0" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
   </ItemGroup>

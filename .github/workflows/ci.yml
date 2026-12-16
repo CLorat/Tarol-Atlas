@@ -3,7 +3,7 @@ name: CI
 # The model, the .NET backend and the web app on every push and pull request: the generated code is what the model gives,
 # the backend builds with warnings as errors and its tests pass, the web app passes format, lint, typecheck, unit tests and
 # the build (with the 500 kB chunk budget), and the end-to-end and accessibility tests pass on the seeded host. The backend
-# tests include PostgreSQL in a container (StorageTests); the container image is built and run with PostgreSQL (D-15). On a
+# tests include PostgreSQL in a container (StorageTests) and GLPI 12 with MariaDB (GlpiTests, D-44); the container image is built and run with PostgreSQL (D-15). On a
 # push to main, once every job passed, the tested image is published to GHCR as tarol-atlas:sha-<commit> and :main and
 # deployed to the test site (deploy.yml, D-16).
 # Actions are pinned to full SHAs, as on legacy/v1.

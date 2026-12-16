@@ -8,6 +8,7 @@
 |---|---|
 | `atlas/` | running the image with PostgreSQL on your own machine (D-15) |
 | `staging/` | **the test site**: Atlas after every merge to `main` (below) |
+| `glpi/` | GLPI 12 with MariaDB for development and the tests, set up without a browser (D-44; [glpi/README.md](glpi/README.md)) |
 | `docker-compose.yml`, `atlas.service`, `atlas.env.example`, `install-windows-service.ps1` | the first cycle's Atlas server on your own host ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/operating.md) on `legacy/v1`) |
 
 ## The test site
