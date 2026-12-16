@@ -1080,6 +1080,7 @@ export interface FormTeam {
 export interface GlpiApplicationsRow {
   id: string;
   name: string;
+  system: string;
   vendor: string | null;
   release: string | null;
   hosts: string[];
@@ -1097,6 +1098,11 @@ export interface GlpiContractsRow {
   noticeDays: number | null;
   autoRenews: boolean;
   dpa: boolean;
+  systems: string[];
+  applications: string[];
+  dataStores: string[];
+  devices: string[];
+  hosts: string[];
   description: string | null;
   state: ContractState;
 }
@@ -1104,6 +1110,7 @@ export interface GlpiContractsRow {
 export interface GlpiDataStoresRow {
   id: string;
   name: string;
+  system: string;
   kind: StoreKind;
   technology: string | null;
   hosts: string[];
@@ -1115,6 +1122,7 @@ export interface GlpiDataStoresRow {
 export interface GlpiDevicesRow {
   id: string;
   name: string;
+  system: string;
   kind: DeviceKind;
   vendor: string | null;
   model: string | null;
@@ -1222,6 +1230,7 @@ export interface GlpiSyncRunsRow {
 export interface GlpiSystemsRow {
   id: string;
   name: string;
+  parent: string | null;
   type: string;
   vendor: string | null;
   vendorText: string | null;
@@ -11450,6 +11459,9 @@ export const shapes = {
         name: {
           type: "text",
         },
+        system: {
+          type: "uuid",
+        },
         vendor: {
           type: "text",
           nullable: true,
@@ -11509,6 +11521,36 @@ export const shapes = {
         dpa: {
           type: "boolean",
         },
+        systems: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        devices: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         description: {
           type: "text",
           nullable: true,
@@ -11530,6 +11572,9 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        system: {
+          type: "uuid",
         },
         kind: {
           type: "enum",
@@ -11569,6 +11614,9 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        system: {
+          type: "uuid",
         },
         kind: {
           type: "enum",
@@ -11922,6 +11970,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        parent: {
+          type: "uuid",
+          nullable: true,
         },
         type: {
           type: "uuid",

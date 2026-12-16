@@ -3875,11 +3875,16 @@
       ]
     },
     "Atlas/GlpiApplications": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
           "pii": false
         },
         {
@@ -3916,7 +3921,7 @@
       ]
     },
     "Atlas/GlpiContracts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "subject",
@@ -3954,6 +3959,36 @@
           "pii": false
         },
         {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "devices",
+          "type": "List<Device>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
           "name": "description",
           "type": "Description?",
           "pii": false
@@ -3966,11 +4001,16 @@
       ]
     },
     "Atlas/GlpiDataStores": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
           "pii": false
         },
         {
@@ -4007,11 +4047,16 @@
       ]
     },
     "Atlas/GlpiDevices": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
           "pii": false
         },
         {
@@ -4248,11 +4293,16 @@
       ]
     },
     "Atlas/GlpiSystems": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "TechnicalSystem?",
           "pii": false
         },
         {

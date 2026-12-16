@@ -70782,6 +70782,7 @@
         "required": [
           "id",
           "name",
+          "system",
           "vendor",
           "release",
           "hosts",
@@ -70797,6 +70798,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "system": {
+            "type": "string",
+            "format": "uuid"
           },
           "vendor": {
             "type": [
@@ -70842,6 +70847,11 @@
           "noticeDays",
           "autoRenews",
           "dpa",
+          "systems",
+          "applications",
+          "dataStores",
+          "devices",
+          "hosts",
           "description",
           "state"
         ],
@@ -70882,6 +70892,41 @@
           "dpa": {
             "type": "boolean"
           },
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "applications": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "dataStores": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "description": {
             "type": [
               "null",
@@ -70897,6 +70942,7 @@
         "required": [
           "id",
           "name",
+          "system",
           "kind",
           "technology",
           "hosts",
@@ -70912,6 +70958,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "system": {
+            "type": "string",
+            "format": "uuid"
           },
           "kind": {
             "$ref": "#/components/schemas/StoreKind"
@@ -70948,6 +70998,7 @@
         "required": [
           "id",
           "name",
+          "system",
           "kind",
           "vendor",
           "model",
@@ -70964,6 +71015,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "system": {
+            "type": "string",
+            "format": "uuid"
           },
           "kind": {
             "$ref": "#/components/schemas/DeviceKind"
@@ -71519,6 +71574,7 @@
         "required": [
           "id",
           "name",
+          "parent",
           "type",
           "vendor",
           "vendorText",
@@ -71535,6 +71591,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "parent": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "type": {
             "type": "string",
