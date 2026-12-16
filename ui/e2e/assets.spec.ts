@@ -266,6 +266,10 @@ test('hosts run applications and data stores, earn their protection and are due 
 for (const [path, last] of [
     ['technical-systems', 'Availability'],
     ['spaces', 'Needed by'],
+    // D-43: what a contract covers is on its page and on each item's, so the contracts list fits
+    ['contracts', 'State'],
+    ['vendors', 'Contracts'],
+    ['hosts', 'State'],
 ] as const)
     test(`the ${path.replace('-', ' ')} list shows every column at 1440 px without scrolling sideways`, async ({
         page,

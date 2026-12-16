@@ -102,6 +102,11 @@
             applications: applications.value?.items ?? [],
             dataStores: dataStores.value?.items ?? [],
             spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
+            // nor what vendors earn (D-43)
+            vendors: [],
+            coverage: [],
+            vendorProtection: [],
+            devices: [],
             // only spaces and systems can be unneeded: what hosts earn is not asked here
             hostProtection: [],
         }).unneeded,

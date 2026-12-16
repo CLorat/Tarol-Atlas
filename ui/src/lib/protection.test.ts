@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type {
     ApplicationsRow,
     BusinessProcessesRow,
+    ContractState,
     DataStoresRow,
+    DevicesRow,
     HostProtectionRow,
     HostsRow,
     NeedsRow,
@@ -13,8 +15,10 @@ import type {
     SpacesRow,
     SystemNeedsRow,
     TechnicalSystemsRow,
+    VendorProtectionRow,
+    VendorsRow,
 } from './api';
-import { protectionNeeds, type ProtectionInput } from './protection';
+import { protectionNeeds, type Coverage, type ProtectionInput } from './protection';
 
 const space = (
     name: string,
@@ -52,6 +56,7 @@ const need = (
     state,
     spacesNeedsWhere: state === 'Active',
     spacesProtectionWhere: state === 'Active',
+    spaceTypeProtectionOwnProtectionWhere: state === 'Active',
     processName: process,
     spaceName: target,
 });
@@ -150,8 +155,41 @@ const input = (over: Partial<ProtectionInput>): ProtectionInput => ({
     dataStores: [],
     spaceTypeProtection: [],
     hostProtection: [],
+    vendors: [],
+    coverage: [],
+    vendorProtection: [],
+    devices: [],
     ...over,
 });
+// D-43: a vendor, a contract with it in force covering items, and what the server keeps of what they cover
+const vendor = (name: string, state: VendorsRow['state'] = 'Active'): VendorsRow => ({
+    id: name,
+    name,
+    kind: 'k',
+    owner: 'IT',
+    areas: [],
+    personalData: false,
+    state,
+    vendorKindsVendorsWhere: true,
+    kindName: 'Software vendor',
+});
+const contract = (
+    vendorId: string,
+    cover: Omit<Coverage, 'vendor' | 'state'>,
+    state: ContractState = 'Active',
+): Coverage => ({
+    vendor: vendorId,
+    state,
+    ...cover,
+});
+const vendorEarning = (name: string, values: Partial<VendorProtectionRow>): VendorProtectionRow => ({
+    id: name,
+    name,
+    state: 'Active',
+    ...values,
+});
+const device = (name: string, system: string): DevicesRow =>
+    ({ id: name, name, system, kind: 'Sensor', state: 'InUse' }) as DevicesRow;
 // what the server's lists keep (D-41): a space's level through its type, a host's C/I/A through what runs on it
 const throughType = (row: SpacesRow, protection: ProtectionLevel): SpaceTypeProtectionRow =>
     ({
@@ -533,5 +571,55 @@ describe('protection needs', () => {
             availability: 'Normal',
             runs: [],
         });
+    });
+
+    it('takes what a vendor earns from the server, also from what the page’s lists do not show (D-43)', () => {
+        const { vendors } = protectionNeeds(
+            input({
+                vendors: [vendor('TMS Soft'), vendor('Gone', 'Ended')],
+                vendorProtection: [
+                    vendorEarning('TMS Soft', {
+                        systemConfidentiality: 'Normal',
+                        hostApplicationAvailability: 'VeryHigh',
+                        spaceProtection: 'Internal',
+                        spaceTypeProtection: 'Restricted',
+                    }),
+                ],
+            }),
+        );
+        expect(vendors).toEqual([
+            {
+                id: 'TMS Soft',
+                name: 'TMS Soft',
+                kind: 'Software vendor',
+                confidentiality: 'Normal',
+                integrity: undefined,
+                availability: 'VeryHigh',
+                protection: 'Restricted',
+                through: [],
+            },
+        ]);
+    });
+
+    it('gives a vendor what the systems of the components its contracts cover earn, and names them (D-43)', () => {
+        const tms = requiring(system('TMS'), ['High', 'VeryHigh', 'Normal']);
+        const { vendors } = protectionNeeds(
+            input({
+                systems: [tms, system('Driver app', 'TMS')],
+                vendors: [vendor('TMS Soft'), vendor('Sensors Inc')],
+                applications: [application('TMS core', 'TMS', [])],
+                devices: [device('Scanner 1', 'Driver app')],
+                coverage: [
+                    contract('TMS Soft', { systems: ['TMS'], applications: ['TMS core'] }),
+                    // a part nothing needs earns its whole's (D-26)
+                    contract('Sensors Inc', { devices: ['Scanner 1'] }),
+                    contract('Sensors Inc', { systems: ['TMS'] }, 'Ended'),
+                ],
+            }),
+        );
+        expect(vendors.map((v) => [v.name, v.confidentiality, v.integrity, v.availability, v.through])).toEqual([
+            ['Sensors Inc', 'High', 'VeryHigh', 'Normal', ['Scanner 1']],
+            ['TMS Soft', 'High', 'VeryHigh', 'Normal', ['TMS', 'TMS core']],
+        ]);
     });
 });

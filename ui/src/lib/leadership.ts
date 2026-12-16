@@ -16,12 +16,17 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'management-review-due': 'due',
     'host-out-of-support': 'due',
     'host-support-ending': 'due',
+    'contract-notice-due': 'due',
+    'contract-ran-out': 'due',
     'team-without-lead': 'todo',
     'party-without-requirements': 'todo',
     'requirement-applies-nowhere': 'todo',
     'part-of-retired-system': 'todo',
     'cia-missing': 'todo',
     'units-counted-twice': 'todo',
+    'system-without-vendor': 'todo',
+    'cloud-host-without-vendor': 'todo',
+    'vendor-without-dpa': 'todo',
     'host-on-retired-host': 'todo',
     'interface-from-retired-device': 'todo',
     'interface-from-retired-application': 'todo',
@@ -56,6 +61,8 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     TechnicalSystem: '/technical-systems',
     SystemNeed: '/system-needs',
     Interface: '/interfaces',
+    Contract: '/contracts',
+    Vendor: '/vendors',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

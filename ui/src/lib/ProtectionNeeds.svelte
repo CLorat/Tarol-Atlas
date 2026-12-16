@@ -3,7 +3,8 @@
   Protection needs (D-21, D-23): every active space with the protection level it earns, and every technical system in use
   with the confidentiality, integrity and availability it earns, each with the needs it earns them from (a need of a kind of
   space names that kind; a space also earns from the spaces inside it), and every host in use with what it earns from the
-  applications and data stores on it and the hosts on it (D-28). A process sets them on its needs; this page only shows.
+  applications and data stores on it and the hosts on it (D-28), and every active vendor with what its contracts in force cover
+  earns it, its criticality (D-43). A process sets them on its needs; this page only shows.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -13,7 +14,14 @@
         requests,
         type ApplicationsRow,
         type BusinessProcessesRow,
+        type ApplicationContractsRow,
+        type DataStoreContractsRow,
+        type DeviceContractsRow,
+        type HostContractsRow,
+        type SpaceContractsRow,
+        type SystemContractsRow,
         type DataStoresRow,
+        type DevicesRow,
         type HostProtectionRow,
         type HostsRow,
         type NeedsRow,
@@ -22,6 +30,8 @@
         type SpacesRow,
         type SystemNeedsRow,
         type TechnicalSystemsRow,
+        type VendorProtectionRow,
+        type VendorsRow,
     } from './api';
     import { protectionNeeds, type Source } from './protection';
     import { en as texts } from './tarol/messages';
@@ -39,6 +49,18 @@
     // D-41: what spaces earn through their type and hosts from what runs on them, kept by the server
     const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
     const hostProtection = query<Page<HostProtectionRow>>(() => requests.hostProtection({ limit: 200 }));
+    // D-43: the vendors, their contracts, what the server keeps of what they cover, and the devices a contract may cover
+    const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
+    const systemContracts = query<Page<SystemContractsRow>>(() => requests.systemContracts({ limit: 200 }));
+    const applicationContracts = query<Page<ApplicationContractsRow>>(() =>
+        requests.applicationContracts({ limit: 200 }),
+    );
+    const dataStoreContracts = query<Page<DataStoreContractsRow>>(() => requests.dataStoreContracts({ limit: 200 }));
+    const deviceContracts = query<Page<DeviceContractsRow>>(() => requests.deviceContracts({ limit: 200 }));
+    const hostContracts = query<Page<HostContractsRow>>(() => requests.hostContracts({ limit: 200 }));
+    const spaceContracts = query<Page<SpaceContractsRow>>(() => requests.spaceContracts({ limit: 200 }));
+    const vendorProtection = query<Page<VendorProtectionRow>>(() => requests.vendorProtection({ limit: 200 }));
+    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
     const lists = [
         spaces,
         spaceNeeds,
@@ -51,6 +73,15 @@
         dataStores,
         spaceTypeProtection,
         hostProtection,
+        vendors,
+        systemContracts,
+        applicationContracts,
+        dataStoreContracts,
+        deviceContracts,
+        hostContracts,
+        spaceContracts,
+        vendorProtection,
+        devices,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -67,6 +98,17 @@
             dataStores: dataStores.value?.items ?? [],
             spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
             hostProtection: hostProtection.value?.items ?? [],
+            vendors: vendors.value?.items ?? [],
+            coverage: [
+                ...(systemContracts.value?.items ?? []),
+                ...(applicationContracts.value?.items ?? []),
+                ...(dataStoreContracts.value?.items ?? []),
+                ...(deviceContracts.value?.items ?? []),
+                ...(hostContracts.value?.items ?? []),
+                ...(spaceContracts.value?.items ?? []),
+            ],
+            vendorProtection: vendorProtection.value?.items ?? [],
+            devices: devices.value?.items ?? [],
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -187,6 +229,46 @@
                                         })),
                                         r.through,
                                     )}
+                                </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
+        </section>
+        <section aria-labelledby="protection-vendors">
+            <h2 id="protection-vendors">{t('protection.vendors')}</h2>
+            <p>{t('protection.vendors.lead')}</p>
+            {#if p.vendors.length === 0}
+                <p>{t('protection.empty')}</p>
+            {:else}
+                <table aria-labelledby="protection-vendors">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('protection.name')}</th>
+                            <th scope="col">{t('protection.where.vendors')}</th>
+                            <th scope="col">{t('protection.confidentiality')}</th>
+                            <th scope="col">{t('protection.integrity')}</th>
+                            <th scope="col">{t('protection.availability')}</th>
+                            <th scope="col">{t('protection.level')}</th>
+                            <th scope="col">{t('protection.covers')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each p.vendors as r (r.id)}
+                            <tr>
+                                <td><a href="#/vendors/{r.id}">{r.name}</a></td>
+                                <td>{r.kind}</td>
+                                <td>{need(r.confidentiality)}</td>
+                                <td>{need(r.integrity)}</td>
+                                <td>{need(r.availability)}</td>
+                                <td>{level(r.protection)}</td>
+                                <td>
+                                    {#if r.through.length === 0}
+                                        <span class="muted">{t('protection.coversNothing')}</span>
+                                    {:else}
+                                        {r.through.join(', ')}
+                                    {/if}
                                 </td>
                             </tr>
                         {/each}

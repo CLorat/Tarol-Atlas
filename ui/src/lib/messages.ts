@@ -40,7 +40,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'protection.title': 'Protection needs',
     'protection.lead':
         'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs and of its parts’ needs; a host the highest of each of the systems whose applications and data stores run on it and of the hosts that run on it.',
-    'protection.loading': 'Loading the spaces, technical systems and hosts…',
+    'protection.loading': 'Loading the spaces, technical systems, hosts and vendors…',
     'protection.spaces': 'Spaces',
     'protection.systems': 'Technical systems',
     'protection.empty': 'None yet.',
@@ -49,6 +49,13 @@ export const appEn: Readonly<Record<string, string>> = {
     'protection.where.systems': 'Type',
     'protection.hosts': 'Hosts',
     'protection.where.hosts': 'Kind',
+    // D-43: a vendor's criticality, from what its contracts in force cover
+    'protection.vendors': 'Vendors',
+    'protection.vendors.lead':
+        'A vendor’s criticality is never set by hand: it is the highest of what its contracts in force cover earns, the technical systems, their applications, data stores and devices, the hosts and the spaces.',
+    'protection.where.vendors': 'Kind',
+    'protection.covers': 'Through what it covers',
+    'protection.coversNothing': 'Nothing it covers is needed',
     'protection.runs': '{item} ({system})',
     'protection.level': 'Protection level',
     'protection.confidentiality': 'Confidentiality',
@@ -110,6 +117,11 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.management-review-due': 'Hold {title}: it was planned for {planned}',
     'due.host-out-of-support': 'Upgrade {name}: support for {os} ended on {ended}',
     'due.host-support-ending': 'Plan the upgrade of {name}: support for {os} ends on {ends}',
+    // D-43: a contract's notice deadline and its end
+    'due.contract-notice-due':
+        'Decide on {subject} with {vendor}: notice is due {notice} days before it ends on {ends}',
+    'due.contract-ran-out':
+        '{subject} with {vendor} ended on {ends}: record its renewal, or end it and cover what it covered otherwise',
     // D-31: the server's to-dos, shown on the overview
     'todo.team-without-lead': 'Name the role that leads {name}',
     'todo.party-without-requirements': 'Record the requirements of {name}',
@@ -121,6 +133,9 @@ export const appEn: Readonly<Record<string, string>> = {
         'Set confidentiality, integrity and availability on the need of {process} for {system}: it is relevant to ISO 27001',
     'todo.units-counted-twice':
         'Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet',
+    'todo.system-without-vendor': 'Choose the vendor of {name}',
+    'todo.cloud-host-without-vendor': 'Choose the provider of {name} among the vendors',
+    'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
     'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-from-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',
