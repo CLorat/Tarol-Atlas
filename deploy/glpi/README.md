@@ -103,7 +103,7 @@ curl -s -X POST http://127.0.0.1:5080/api/glpi-sync-runs -H 'Content-Type: appli
 
 A dry run only records what differs; `"dryRun": false` writes. *GLPI sync runs* shows each run's counts, *GLPI* each item
 with its GLPI id and note, and the overview's to-dos what differs or what GLPI refused. A reseeded Atlas has new ids: its
-sites then meet the Locations of the last seed by name, and each is a to-do until its code is set or the old Location is
+sites then meet the Locations of the last seed by name, and each is a to-do until its Atlas id is entered (tab *Atlas*) or the old Location is
 renamed (or `docker compose down -v` starts GLPI afresh).
 
 ## In the tests

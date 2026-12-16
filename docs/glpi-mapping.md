@@ -56,15 +56,15 @@ Legend: **→** Atlas writes it; **←** Atlas reads it back for display only; *
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
 | Organisation | Entity *Root entity* (`Administration/Entity`) | not synced: one organisation, one root entity; name and address stay as entered in GLPI (G-7) | [verified by reading] |
-| Site | Location (`Dropdowns/Location`), top level | → `name`, `address`, `comment` ← description, `code` ← key. Categories, owner team and state: Atlas only (Location has no type, group or status); a closed site gets `Closed in Atlas` in its comment | [verified] |
-| Space | Location under its site's, or under its parent space's | → `name`, `parent`, `comment`, `code`; GLPI builds `completename` (`Hamburg Hub > Cold store`). A mobile space (a trailer fleet) is a Location under its home site. Type, protection level, fleet size: Atlas only | [verified] |
+| Site | Location (`Dropdowns/Location`), top level | → `name`, `address`, `comment` ← description, *Atlas id* (Fields) ← key; `code` stays GLPI's (D-48). Categories, owner team and state: Atlas only (Location has no type, group or status); a closed site gets `Closed in Atlas` in its comment | [verified] |
+| Space | Location under its site's, or under its parent space's | → `name`, `parent`, `comment`, *Atlas id* (Fields); GLPI builds `completename` (`Hamburg Hub > Cold store`). A mobile space (a trailer fleet) is a Location under its home site. Type, protection level, fleet size: Atlas only | [verified] |
 | SiteCategory, SpaceType | — | Atlas only: GLPI's Location has no type; the type's name can go into the comment | [verified by reading] |
 
 ### People and organisation
 
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
-| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, `code` ← key. As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
+| Team | Group (`Administration/Group`) | → `name`, `comment` ← description, *Atlas id* (Fields) ← key (D-48: a Group shows in dropdowns, like a Location). As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
 | ManagementRole | — | Atlas only: GLPI's profiles are permissions, not management roles; no person holds a role in Atlas yet (D-24) | [verified by reading] |
 
 ### Suppliers
