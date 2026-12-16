@@ -564,6 +564,10 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   older API 403 from outside with the password, the newer 200; from a container on the stack's network the older API gives a
   session with the app token and refuses a wrong one **[verified]**. On the VM **[unverified]** until the deploy's log.
 * No new staging secret: the OAuth secret is also the older API's app token.
+* The first deploy (1d888b6) stopped at `install-fields.sh`: `deploy.sh`'s `umask 077` left the archive readable by the
+  deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
+  release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
+  **[verified]**, as did the same error on the dev stack's container **[verified]**.
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.

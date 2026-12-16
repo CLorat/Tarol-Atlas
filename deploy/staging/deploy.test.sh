@@ -106,6 +106,23 @@ expect glpi-unwell "says why" grep -q 'glpi is not OK' "$work/glpi-unwell/out"
 GLPI_UP=false run glpi-first 0 true false
 expect glpi-first "has nothing to back up on the first deploy" bash -c "! grep -q mariadb-dump '$work/glpi-first/log'"
 
+# fetch-fields.sh runs under deploy.sh's umask 077, but GLPI's container reads the archive as its own user: a downloaded
+# archive, and one kept from an earlier deploy, must be readable by others (the deploy of 1d888b6 stopped on it)
+fields="$work/fields"
+mkdir -p "$fields/bin" "$fields/kept"
+cp "$here/../glpi/fetch-fields.sh" "$fields/"
+printf 'fields archive\n' > "$fields/archive"
+printf 'FIELDS_VERSION=0.0.0\nFIELDS_URL=https://example.invalid/fields.tar.bz2\nFIELDS_SHA256=%s\n' \
+  "$(sha256sum "$fields/archive" | cut -d' ' -f1)" > "$fields/fields.version"
+printf '#!/usr/bin/env bash\nwhile [[ $1 != -o ]]; do shift; done\ncp "%s" "$2"\n' "$fields/archive" > "$fields/bin/curl"
+chmod +x "$fields/bin/curl"
+readable() { [[ "$(stat -c %A "$1")" == ???????r?? ]]; }
+(umask 077 && PATH="$fields/bin:$PATH" "$fields/fetch-fields.sh" "$fields/fields.tar.bz2") > "$fields/out" 2>&1
+expect fields "a downloaded archive is readable by GLPI's user" readable "$fields/fields.tar.bz2"
+(umask 077 && cp "$fields/archive" "$fields/kept/fields.tar.bz2" && chmod 600 "$fields/kept/fields.tar.bz2" \
+  && PATH="$fields/bin:$PATH" "$fields/fetch-fields.sh" "$fields/kept/fields.tar.bz2") > "$fields/out" 2>&1
+expect fields "a kept archive is readable by GLPI's user" readable "$fields/kept/fields.tar.bz2"
+
 # the test site runs the GLPI and MariaDB the tests run (deploy/glpi/compose.yml)
 images() { grep -oE 'image: (glpi/glpi|mariadb):\S+' "$1" | sort; }
 expect workflow "the test site's GLPI images are deploy/glpi's" \
