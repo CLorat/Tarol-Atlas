@@ -70,7 +70,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | in review (#146) |
 | R3a | **A role's access review**: recorded on the role with the days to the next (365, or 182 for high protection), due on the Due list; a role never reviewed is due (D-61) | in review (#147) |
-| R3b | **How many hold a role in GLPI**: read back by the sync through the older API (count only, never names) and shown on the role's page (D-62). Left of D-58: filling a role Group from a directory group (R-8) waits until a directory exists; segregation of duties (R-9) later | in review |
+| R3b | **How many hold a role in GLPI**: read back by the sync through the older API (count only, never names) and shown on the role's page (D-62). Left of D-58: filling a role Group from a directory group (R-8) waits until a directory exists; segregation of duties (R-9) later | in review (#148) |
 
 ### Step 1, what it gives [verified]
 
