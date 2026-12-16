@@ -21,8 +21,10 @@ One Hetzner VM runs both cycles:
   deploy, `deploy/README.md` there).
 * <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to
   <https://legacy.atlas.lorat.eu> with the path and query.
+* <https://glpi.lorat.eu>: **GLPI 12** (D-44), the asset and service management Atlas will push to; deployed with
+  Atlas, its data in MariaDB on the VM. Sign in as `glpi` with `STAGING_GLPI_ADMIN_PASSWORD` (below).
 
-Both apps ask for one shared user name and password first (basic auth at the proxy).
+All of them ask for one shared user name and password first (basic auth at the proxy).
 
 > **Atlas keeps its data** in PostgreSQL on the VM (D-15): a deploy, a restart or a reboot keeps what was entered. The
 > organisation file (`seed/organisation.json`) is loaded only into an empty database, so a changed seed reaches the test
@@ -34,23 +36,27 @@ Both apps ask for one shared user name and password first (basic auth at the pro
 merge to main ─▶ CI: repository, model and backend, web app, container image (with PostgreSQL)  (any failure: nothing is published)
                   └▶ publish: the tested image → ghcr.io/clorat/tarol-atlas:sha-<commit> and :main
                       └▶ deploy (deploy.yml, environment "staging"):
-                           scp compose.yml, Caddyfile, deploy.sh → /opt/atlas;  .env from the secrets
+                           scp compose.yml, Caddyfile, deploy.sh, glpi/provision.php → /opt/atlas;  .env from the secrets
                            ssh deploy.sh: the database password (made on the first deploy) → docker login with the job's
-                                token → pg_dump to backups/ → compose pull → up --remove-orphans → recreate caddy if the
-                                Caddyfile changed → wait until atlas is healthy → as many events as before or more → logout
+                                token → pg_dump to backups/, GLPI's MariaDB and config too → compose pull → up
+                                --remove-orphans → recreate caddy if the Caddyfile changed → wait until atlas is healthy →
+                                as many events as before or more → wait until glpi is healthy → glpi-provision.php →
+                                "glpi health: glpi OK,db OK" → logout
                            check.sh: https://atlas.lorat.eu/api/me and https://legacy.atlas.lorat.eu/api/me with the
                            password = 200, without = 401; catalogue.atlas.lorat.eu = 308 to legacy.atlas.lorat.eu;
-                           otherwise the job fails
+                           https://glpi.lorat.eu/api.php/status/all 200 and 401 (skipped with a warning while
+                           the name doesn't resolve); otherwise the job fails
 ```
 
 On the VM:
 
 | Where | What |
 |---|---|
-| `/opt/atlas` | compose project `atlas-staging` (`staging/compose.yml`): `caddy` (ports 80 and 443, Let's Encrypt certificates in the volume `caddy-data`, basic auth), `atlas` and `postgres` (17, data in the volume `atlas-staging_atlas-db`); no other published ports |
-| `/opt/atlas/.env` | written by every deploy: image tag, domain, basic auth user and hash, and the database password |
+| `/opt/atlas` | compose project `atlas-staging` (`staging/compose.yml`): `caddy` (ports 80 and 443, Let's Encrypt certificates in the volume `caddy-data`, basic auth), `atlas` and `postgres` (17, data in the volume `atlas-staging_atlas-db`), `glpi` (12.0.3, files and its encryption key in `atlas-staging_glpi-data`) and `glpi-db` (MariaDB 11.8.9, data in `atlas-staging_glpi-db`); no other published ports |
+| `/opt/atlas/.env` | written by every deploy: image tag, domain, basic auth user and hash, the GLPI secrets, and the database password |
+| `/opt/atlas/glpi-provision.php` | `deploy/glpi/provision.php`, run in the `glpi` container after every start (the API, the passwords, Atlas's API user and client) |
 | `/opt/atlas/.db-password` | the database password (0600), made on the first deploy; **keep a copy**: without it the next deploy stops (below) |
-| `/opt/atlas/backups/` | `atlas-<UTC time>.dump`, one per deploy (`pg_dump -Fc`, taken before the upgrade), the last 10 kept |
+| `/opt/atlas/backups/` | `atlas-<UTC time>.dump`, one per deploy (`pg_dump -Fc`, taken before the upgrade), the last 10 kept; beside them `glpi-<UTC time>.sql.gz` (`mariadb-dump`) and `glpi-config-<UTC time>.tar.gz` (GLPI's config with its encryption key, without which the stored secrets can't be read), the last 10 of each |
 | `/opt/atlas/legacy` | compose project `atlas-legacy`: the first cycle's catalogue, deployed from `legacy/v1` |
 | network `edge` | shared by both projects: Caddy reaches the catalogue there as `legacy-catalogue:8080` |
 
@@ -98,8 +104,9 @@ the GitHub repository.
    that to install Docker; `ssh root@<ipv4> cloud-init status --wait` waits for it. The state (`terraform.tfstate`) stays
    in that folder, ignored by git; keep it, `tofu destroy` needs it.
 
-4. **DNS** for `lorat.eu`: three A records to that address (AAAA to `ipv6` if you like): `atlas.lorat.eu`,
-   `legacy.atlas.lorat.eu` and `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`).
+4. **DNS** for `lorat.eu`: four A records to that address (AAAA to `ipv6` if you like): `atlas.lorat.eu`,
+   `legacy.atlas.lorat.eu`, `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`) and
+   `glpi.lorat.eu`.
    Caddy gets the certificates on the first deploy once the names resolve.
 
 5. **The password**: choose a user name and a password, then hash it:
@@ -119,8 +126,16 @@ the GitHub repository.
    | `STAGING_BASIC_AUTH_USER` | the user name of step 5 |
    | `STAGING_BASIC_AUTH_PASSWORD` | the password of step 5 (the health check logs in with it) |
    | `STAGING_BASIC_AUTH_HASH` | the hash of step 5 (`$2a$14$…`) |
+   | `STAGING_GLPI_DB_PASSWORD` | GLPI's MariaDB password; fixed when the database is first made (changing it: below) |
+   | `STAGING_GLPI_ADMIN_PASSWORD` | the password of GLPI's `glpi` account (Super-Admin), to sign in at glpi.lorat.eu |
+   | `STAGING_GLPI_API_PASSWORD` | the password of GLPI's API user `atlas-sync` |
+   | `STAGING_GLPI_API_CLIENT_SECRET` | the secret of GLPI's OAuth client *Tarol Atlas* (id `tarol-atlas-staging`) |
 
-   Optional **environment variable** `STAGING_DOMAIN` (default `atlas.lorat.eu`).
+   Make each GLPI value with `openssl rand -hex 24` (12 characters at least; no quote: the job writes them in single
+   quotes). The deploy stops while one of them is missing.
+
+   Optional **environment variables** `STAGING_DOMAIN` (default `atlas.lorat.eu`) and `STAGING_GLPI_DOMAIN` (GLPI's
+   name, default `glpi.lorat.eu`).
 
    No personal access token is needed: CI pushes to GHCR and reads the `@clorat` and Tarol packages with the workflow's own
    `GITHUB_TOKEN` (`packages: write` only in the `publish` job), and the VM pulls with the deploy job's token, which expires
@@ -177,6 +192,36 @@ database container still has it: `docker exec atlas-staging-postgres-1 printenv 
 600 .db-password` (PostgreSQL keeps the password it was created with, whatever the environment says later). Otherwise reset
 the database as above and restore a dump. The backups are on the same VM: copy one off it when it matters (`scp root@<ipv4>:/opt/atlas/backups/…`).
 
+### GLPI
+
+GLPI 12.0.3 and MariaDB 11.8.9, the images `deploy/glpi/compose.yml` pins (CI checks they are the same; D-44). The image
+installs the database on the first deploy and updates it when a newer image comes; `glpi-provision.php` then turns the
+high-level API on (the legacy `apirest.php` off), gives `glpi` its password, deactivates `tech`, `normal` and `post-only`, and
+gives the API user `atlas-sync` and the OAuth client *Tarol Atlas* their secrets, on every deploy: a changed secret takes
+effect with the next deploy. The deploy log shows `provision: …` (four lines, no secret) and `glpi health: glpi OK,db OK`.
+
+* **Atlas reaches GLPI inside the VM** at `http://glpi/api.php` (the project's network), with a token for `atlas-sync`
+  (`deploy/glpi/README.md`). From outside, the lock's basic auth takes the `Authorization` header a token needs, so the API
+  is for Atlas only; the web interface works behind the lock.
+* **Restore** a GLPI backup (GLPI stopped, so nothing writes meanwhile), and its config if the volume `glpi-data` was lost:
+
+  ```bash
+  cd /opt/atlas && docker compose stop glpi
+  ```
+
+  ```bash
+  gunzip -c backups/glpi-<time>.sql.gz | docker compose exec -T glpi-db sh -c 'mariadb -uglpi -p"$MARIADB_PASSWORD" glpi' && docker compose start glpi
+  ```
+
+  ```bash
+  docker compose exec -T glpi tar -C /var/glpi -xzf - < backups/glpi-config-<time>.tar.gz
+  ```
+
+* **Changing `STAGING_GLPI_DB_PASSWORD`**: MariaDB keeps the password it was created with, so change it in the database
+  first (`docker compose exec glpi-db sh -c 'mariadb -uglpi -p"$MARIADB_PASSWORD" -e "SET PASSWORD = PASSWORD(\"<new>\")"'`), then the secret, then deploy.
+* **Start GLPI again from nothing**: `docker compose stop glpi glpi-db && docker compose rm -f glpi glpi-db && docker volume
+  rm atlas-staging_glpi-data atlas-staging_glpi-db`, then deploy. Atlas is not touched.
+
 ### Changing the password
 
 Update `STAGING_BASIC_AUTH_PASSWORD` and `STAGING_BASIC_AUTH_HASH`, then run *Deploy* with the current tag: the job rewrites
@@ -188,7 +233,7 @@ Update `STAGING_BASIC_AUTH_PASSWORD` and `STAGING_BASIC_AUTH_HASH`, then run *De
 cd deploy/staging/tofu && tofu destroy
 ```
 
-That deletes the database with the VM. Then delete the DNS records, the GitHub environment `staging`, and, if you like, the
+That deletes the databases (Atlas's and GLPI's) with the VM. Then delete the DNS records, the GitHub environment `staging`, and, if you like, the
 packages `tarol-atlas` and `tarol-atlas-catalogue` (the catalogue's images before legacy/v1's ADR-005 M7) under the
 organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming back.
 

@@ -36,7 +36,7 @@ approve policies and chair reviews. Issues come back before risk (step 14); who 
 | 13 | **Regimes and requirements**: regimes with their clauses as data and processes under regimes are done (D-17); next, policies, roles and later assets meeting clauses (Q-19), ISO/IEC 27001 Annex A grouped after the DQS whitepaper's ISMS processes P1 … P14 (D-6), TAPA's sections from the owner's copy | by codes and our own short titles: the whitepaper's text is DQS's and is not copied |
 | 14 | **Risk** (6.1): risks of the value-creating processes and the assets they need, impact measured on the process (the whitepaper's approach), treatment with due days | ADR-007 Q-22 put it after the issues; the processes and needs of steps 6 … 10 are what it needs |
 | 15 | My area, reviews per owner team; reports and the activity feed | Q-15 |
-| G | **GLPI** (D-44), Atlas leads with some read-back: 1a GLPI 12 for development and tests (`deploy/glpi`, `GlpiFixture`); 1b GLPI on the test VM at glpi.atlas.lorat.eu; 2 the mapping of Atlas's items to GLPI's (`docs/glpi-mapping.md`); 3 the sync, idempotent by the Atlas id, with a dry run and a to-do view of the differences; 4 the fields GLPI needs that the owner wants in Atlas | steps 2 … 4 only on the owner's go |
+| G | **GLPI** (D-44), Atlas leads with some read-back: 1a GLPI 12 for development and tests (`deploy/glpi`, `GlpiFixture`); 1b GLPI on the test VM at glpi.lorat.eu; 2 the mapping of Atlas's items to GLPI's (`docs/glpi-mapping.md`); 3 the sync, idempotent by the Atlas id, with a dry run and a to-do view of the differences; 4 the fields GLPI needs that the owner wants in Atlas | steps 2 … 4 only on the owner's go |
 
 ## Questions for the owner that these steps need first
 

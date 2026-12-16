@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs deploy.sh against a fake docker and checks the reset: only with --reset is the database volume removed, only after a
-# dump, never when the dump fails or the database isn't running; .db-password is kept. CI runs it (repository job).
+# dump, never when the dump fails or the database isn't running; .db-password is kept. And GLPI (D-44): its database is
+# dumped and its config archived before the upgrade, the last 10 of each kept, glpi-provision.php runs, and a GLPI whose
+# status isn't OK fails the deploy; the test site runs the images deploy/glpi pins. CI runs it (repository job).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
@@ -14,6 +16,12 @@ case "$*" in
   *pg_dump*) [[ "$DUMP_FAILS" == true ]] && exit 1; echo dump ;;
   *psql*) echo 107 ;;
   "compose ps -q atlas") echo atlas ;;
+  "compose ps -q --status running glpi-db"|"compose ps -q --status running glpi") [[ "$GLPI_UP" == true ]] && echo glpi ;;
+  *mariadb-dump*) echo glpi-dump ;;
+  *"tar -C /var/glpi"*) echo glpi-config ;;
+  "compose ps -q glpi") echo glpi ;;
+  *provision.php*) echo "provision: high-level API on" ;;
+  *status/all*) printf '{"glpi":{"status":"%s"},"db":{"status":"OK","main":{"status":"OK"}}}' "$GLPI_STATUS" ;;
   inspect*) echo healthy ;;
   "volume inspect"*) exit 1 ;;
 esac
@@ -28,10 +36,16 @@ run() { # name, expected exit, PG_UP, DUMP_FAILS, args…
   cp "$here/deploy.sh" "$here/Caddyfile" "$dir/"
   printf 'ATLAS_IMAGE_TAG=sha-x\n' > "$dir/.env"
   printf 'secret\n' > "$dir/.db-password"
+  if [[ -n "${OLD_BACKUPS:-}" ]]; then # older GLPI backups than the ones this run takes
+    mkdir -p "$dir/backups"
+    for i in $(seq -w "$OLD_BACKUPS"); do
+      touch -d "2026-01-$i" "$dir/backups/glpi-202601${i}T000000Z.sql.gz" "$dir/backups/glpi-config-202601${i}T000000Z.tar.gz"
+    done
+  fi
   : > "$dir/log"
   set +e
-  printf 'user\ntoken\n' | PATH="$work/bin:$PATH" LOG="$dir/log" PG_UP=$3 DUMP_FAILS=$4 "$dir/deploy.sh" "${@:5}" \
-    > "$dir/out" 2>&1
+  printf 'user\ntoken\n' | PATH="$work/bin:$PATH" LOG="$dir/log" PG_UP=$3 DUMP_FAILS=$4 GLPI_UP="${GLPI_UP:-true}" \
+    GLPI_STATUS="${GLPI_STATUS:-OK}" "$dir/deploy.sh" "${@:5}" > "$dir/out" 2>&1
   local status=$?
   set -e
   [[ $status == "$expected" ]] || { echo "FAIL $name: exit $status, expected $expected"; cat "$dir/out"; failures=$((failures + 1)); }
@@ -62,6 +76,28 @@ expect no-database "says why" grep -q 'reset refused' "$work/no-database/out"
 
 run unknown-argument 2 true false --wipe
 expect unknown-argument "keeps the volume" bash -c "! grep -q 'volume rm' '$work/unknown-argument/log'"
+
+# GLPI: backed up before the upgrade, set up again after it, and its health in the log
+OLD_BACKUPS=12 run glpi 0 true false
+expect glpi "dumps GLPI's database" grep -qE '^backup: backups/glpi-[0-9TZ]+\.sql\.gz' "$work/glpi/out"
+expect glpi "archives GLPI's config" grep -qE '^backup: backups/glpi-config-[0-9TZ]+\.tar\.gz' "$work/glpi/out"
+expect glpi "backs up before it pulls" bash -c "d=\$(grep -n mariadb-dump '$work/glpi/log' | head -1 | cut -d: -f1); \
+  p=\$(grep -n 'compose pull' '$work/glpi/log' | head -1 | cut -d: -f1); [[ -n \$d && -n \$p && \$d -lt \$p ]]"
+expect glpi "keeps the last 10 dumps" test "$(ls "$work/glpi/backups"/glpi-*.sql.gz | wc -l)" = 10
+expect glpi "keeps the last 10 configs" test "$(ls "$work/glpi/backups"/glpi-config-*.tar.gz | wc -l)" = 10
+expect glpi "runs glpi-provision.php" grep -q 'exec -T glpi php /opt/atlas/provision.php' "$work/glpi/log"
+expect glpi "logs GLPI's health" grep -qx 'glpi health: glpi OK,db OK' "$work/glpi/out"
+
+GLPI_STATUS=PROBLEM run glpi-unwell 1 true false
+expect glpi-unwell "says why" grep -q 'glpi is not OK' "$work/glpi-unwell/out"
+
+GLPI_UP=false run glpi-first 0 true false
+expect glpi-first "has nothing to back up on the first deploy" bash -c "! grep -q mariadb-dump '$work/glpi-first/log'"
+
+# the test site runs the GLPI and MariaDB the tests run (deploy/glpi/compose.yml)
+images() { grep -oE 'image: (glpi/glpi|mariadb):\S+' "$1" | sort; }
+expect workflow "the test site's GLPI images are deploy/glpi's" \
+  test "$(images "$here/compose.yml")" = "$(images "$here/../glpi/compose.yml")"
 
 # a push deploy is called from ci.yml with the tag only, and deploy.yml resets only on workflow_dispatch
 expect workflow "ci.yml passes the tag only" bash -c "sed -n '/uses: .\/.github\/workflows\/deploy.yml/,/secrets:/p' \

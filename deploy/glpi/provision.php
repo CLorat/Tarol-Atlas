@@ -8,7 +8,8 @@
  *     glpi php /opt/atlas/provision.php
  *
  * It is idempotent: every run sets the same state again, so a changed secret is taken over by running it once more.
- *   1. the high-level API (/api.php, OAuth2) on, the legacy REST API (apirest.php) off: Atlas uses only the former
+ *   1. the high-level API (/api.php, OAuth2) on, the legacy REST API (apirest.php) off: Atlas uses only the former; with
+ *      GLPI_URL_BASE (the test site: https://glpi.lorat.eu) GLPI's own links point there
  *   2. the default account `glpi` gets GLPI_ADMIN_PASSWORD; the other default accounts (tech, normal, post-only) are
  *      deactivated, since their passwords are the documented defaults
  *   3. the API user ATLAS_API_USER (default atlas-sync) with the profile Admin on the root entity, recursive, and the
@@ -45,6 +46,7 @@ $clientId = required('ATLAS_API_CLIENT_ID');
 $clientSecret = required('ATLAS_API_CLIENT_SECRET');
 $apiUser = getenv('ATLAS_API_USER') ?: 'atlas-sync';
 $clientName = 'Tarol Atlas';
+$urlBase = getenv('GLPI_URL_BASE') ?: null;
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -54,9 +56,13 @@ $kernel->boot();
 global $DB;
 
 // 1. the APIs
-Config::setConfigurationValues('core', ['enable_hlapi' => 1, 'enable_api' => 0]);
+$core = ['enable_hlapi' => 1, 'enable_api' => 0];
+if ($urlBase !== null) {
+    $core += ['url_base' => rtrim($urlBase, '/'), 'url_base_api' => rtrim($urlBase, '/') . '/apirest.php'];
+}
+Config::setConfigurationValues('core', $core);
 Server::generateKeys();
-echo "provision: high-level API on, legacy REST API off\n";
+echo 'provision: high-level API on, legacy REST API off' . ($urlBase !== null ? ", links to $urlBase" : '') . "\n";
 
 // 2. the default accounts
 $now = date('Y-m-d H:i:s');
