@@ -1065,7 +1065,30 @@ export interface FormTeam {
   onCallSchedule: Url | null;
 }
 
+export interface GlpiDevicesRow {
+  id: string;
+  name: string;
+  kind: DeviceKind;
+  vendor: string | null;
+  model: string | null;
+  space: string | null;
+  owner: string;
+  description: string | null;
+  state: DeviceState;
+}
+
 export type GlpiFingerprint = string;
+
+export interface GlpiHostsRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  space: string | null;
+  owner: string;
+  region: string | null;
+  description: string | null;
+  state: HostState;
+}
 
 export type GlpiId = number;
 
@@ -3743,6 +3766,36 @@ export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 
 /** The input of FormTeam. */
 export type FormTeamInput = FormTeam;
+
+/** The codes GlpiDevices answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiDevicesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiDevices. */
+export type GlpiDevicesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiHosts answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiHostsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiHosts. */
+export type GlpiHostsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
 
 /** The codes GlpiLinkDetails answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiLinkDetailsCode = "Auth.Forbidden" | "GlpiLink.NotFound";
@@ -11131,6 +11184,84 @@ export const shapes = {
       sort: ["Name"],
       facets: ["system", "kind", "space", "owner", "state"],
     },
+    glpiDevices: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    glpiHosts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        region: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     glpiLinkDetails: {
       kind: "view",
       params: {
@@ -15386,6 +15517,10 @@ export const requests = {
   excludeSite: ({ scope, ...body }: ExcludeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-site`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
+  /** GET /api/glpi-devices */
+  glpiDevices: (query: GlpiDevicesQuery = {}): ReadRequest => ({ path: `/api/glpi-devices`, query }),
+  /** GET /api/glpi-hosts */
+  glpiHosts: (query: GlpiHostsQuery = {}): ReadRequest => ({ path: `/api/glpi-hosts`, query }),
   /** GET /api/glpi-links/{glpiLink} */
   glpiLinkDetails: ({ glpiLink }: { readonly glpiLink: GlpiLinkId }): ReadRequest => ({ path: `/api/glpi-links/${enc(glpiLink)}`, subject: glpiLink, stream: "GlpiLink" }),
   /** GET /api/glpi-links */
@@ -16519,6 +16654,8 @@ export const errors = {
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
+  glpiDevices: ["Auth.Forbidden", "Projection.Building"],
+  glpiHosts: ["Auth.Forbidden", "Projection.Building"],
   glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
   glpiLinks: ["Auth.Forbidden", "Projection.Building"],
   glpiSites: ["Auth.Forbidden", "Projection.Building"],
@@ -17300,6 +17437,16 @@ export function tarol(client: TarolClient) {
       devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>> => {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
+      },
+      /** GET /api/glpi-devices */
+      glpiDevices: (query?: GlpiDevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiDevicesRow>, GlpiDevicesCode>> => {
+        const r = requests.glpiDevices(query);
+        return client.read<Page<GlpiDevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiDevicesRow>, GlpiDevicesCode>>;
+      },
+      /** GET /api/glpi-hosts */
+      glpiHosts: (query?: GlpiHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiHostsRow>, GlpiHostsCode>> => {
+        const r = requests.glpiHosts(query);
+        return client.read<Page<GlpiHostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiHostsRow>, GlpiHostsCode>>;
       },
       /** GET /api/glpi-links/{glpiLink} */
       glpiLinkDetails: (p: { readonly glpiLink: GlpiLinkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<GlpiLinkDetails, GlpiLinkDetailsCode>> => {

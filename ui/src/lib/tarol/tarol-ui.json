@@ -3421,6 +3421,41 @@
         "systemName": "system"
       }
     },
+    "glpiDevices": {
+      "kind": "list",
+      "aggregate": "Device",
+      "columns": [
+        "name",
+        "kind",
+        "vendor",
+        "model",
+        "space",
+        "owner",
+        "description",
+        "state"
+      ],
+      "references": {
+        "owner": "Team",
+        "space": "Space"
+      }
+    },
+    "glpiHosts": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "kind",
+        "space",
+        "owner",
+        "region",
+        "description",
+        "state"
+      ],
+      "references": {
+        "owner": "Team",
+        "space": "Space"
+      }
+    },
     "glpiLinkDetails": {
       "kind": "view",
       "aggregate": "GlpiLink",
@@ -5592,6 +5627,14 @@
       "editor": "always"
     },
     "formTeam": {
+      "editor": "always"
+    },
+    "glpiDevices": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "glpiHosts": {
+      "viewer": "always",
       "editor": "always"
     },
     "glpiLinkDetails": {
