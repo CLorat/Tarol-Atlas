@@ -8,16 +8,23 @@
  *     glpi php /opt/atlas/provision.php
  *
  * It is idempotent: every run sets the same state again, so a changed secret is taken over by running it once more.
- *   1. the high-level API (/api.php, OAuth2) on, the legacy REST API (apirest.php) off: Atlas uses only the former; with
- *      GLPI_URL_BASE (the test site: https://glpi.lorat.eu) GLPI's own links point there
+ *   1. the high-level API (/api.php, OAuth2) on; with GLPI_URL_BASE (the test site: https://glpi.lorat.eu) GLPI's own links
+ *      point there. The older REST API (apirest.php, /api.php/v1) on too, for what the newer one has no route for (D-45),
+ *      signing in with a password, for the API client "Tarol Atlas" only: callers from ATLAS_API_NETWORK (an IPv4 range
+ *      "start-end", default the private 172.16.0.0/12 Docker uses) with ATLAS_API_CLIENT_SECRET as app token; GLPI's own
+ *      "full access from localhost" client is switched off
  *   2. the default account `glpi` gets GLPI_ADMIN_PASSWORD; the other default accounts (tech, normal, post-only) are
  *      deactivated, since their passwords are the documented defaults
- *   3. the API user ATLAS_API_USER (default atlas-sync) with the profile Admin on the root entity, recursive, and the
- *      password ATLAS_API_PASSWORD
- *   4. the OAuth client "Tarol Atlas" with the password grant and the scopes api and status, whose id and secret are
- *      ATLAS_API_CLIENT_ID and ATLAS_API_CLIENT_SECRET (GLPI makes up its own on creation; Atlas's are written over them)
+ *   3. the API user ATLAS_API_USER (default atlas-sync) with the profile "Atlas sync" (Admin's rights, copied on every
+ *      run) on the root entity, recursive, and the password ATLAS_API_PASSWORD
+ *   4. the OAuth client "Tarol Atlas" with the password grant and the scopes api, status and graphql (GraphQL reads what
+ *      the newer API has no route for, D-45), whose id and secret are ATLAS_API_CLIENT_ID and ATLAS_API_CLIENT_SECRET (GLPI
+ *      makes up its own on creation; Atlas's are written over them)
+ *   5. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
+ *      "Atlas id" (atlasidfield) on the item types the sync keys by it; only "Atlas sync" may write it, every other profile
+ *      may read it
  *
- * GLPI has no console command for steps 2 to 4 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
+ * GLPI has no console command for steps 2 to 5 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
  * classes. Prints one line per step and no secret.
  */
 
@@ -47,6 +54,10 @@ $clientSecret = required('ATLAS_API_CLIENT_SECRET');
 $apiUser = getenv('ATLAS_API_USER') ?: 'atlas-sync';
 $clientName = 'Tarol Atlas';
 $urlBase = getenv('GLPI_URL_BASE') ?: null;
+$apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
+$syncProfileName = 'Atlas sync';
+// the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
+$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -56,13 +67,42 @@ $kernel->boot();
 global $DB;
 
 // 1. the APIs
-$core = ['enable_hlapi' => 1, 'enable_api' => 0];
+$core = [
+    'enable_hlapi' => 1,
+    'enable_api' => 1,
+    'enable_api_login_credentials' => 1,
+    'enable_api_login_external_token' => 0,
+];
 if ($urlBase !== null) {
     $core += ['url_base' => rtrim($urlBase, '/'), 'url_base_api' => rtrim($urlBase, '/') . '/apirest.php'];
 }
 Config::setConfigurationValues('core', $core);
 Server::generateKeys();
-echo 'provision: high-level API on, legacy REST API off' . ($urlBase !== null ? ", links to $urlBase" : '') . "\n";
+[$networkStart, $networkEnd] = array_map('trim', explode('-', $apiNetwork, 2)) + [1 => ''];
+if (ip2long($networkStart) === false || ip2long($networkEnd) === false) {
+    fwrite(STDERR, "provision: ATLAS_API_NETWORK must be an IPv4 range start-end\n");
+    exit(2);
+}
+$DB->update('glpi_apiclients', ['is_active' => 0], ['name' => 'full access from localhost']);
+$apiClient = [
+    'name' => $clientName,
+    'entities_id' => 0,
+    'is_recursive' => 1,
+    'is_active' => 1,
+    'ipv4_range_start' => ip2long($networkStart),
+    'ipv4_range_end' => ip2long($networkEnd),
+    'ipv6' => null,
+    'app_token' => (new GLPIKey())->encrypt($clientSecret),
+    'app_token_date' => date('Y-m-d H:i:s'),
+    'comment' => 'Tarol Atlas: what the newer API has no route for (D-45).',
+];
+if (countElementsInTable('glpi_apiclients', ['name' => $clientName]) === 0) {
+    $DB->insert('glpi_apiclients', $apiClient);
+} else {
+    $DB->update('glpi_apiclients', $apiClient, ['name' => $clientName]);
+}
+echo 'provision: newer API on; older API on for the client "' . $clientName . '" from ' . $apiNetwork
+    . ($urlBase !== null ? "; links to $urlBase" : '') . "\n";
 
 // 2. the default accounts
 $now = date('Y-m-d H:i:s');
@@ -70,12 +110,24 @@ $DB->update('glpi_users', ['password' => Auth::getPasswordHash($adminPassword), 
 $DB->update('glpi_users', ['is_active' => 0], ['name' => ['tech', 'normal', 'post-only']]);
 echo "provision: glpi has its password; tech, normal and post-only are deactivated\n";
 
-// 3. the API user
-$profile = new Profile();
-if (!$profile->getFromDBByCrit(['name' => 'Admin'])) {
+// 3. the API user, with a profile of its own: Admin's rights, and alone in writing the Atlas id (step 5)
+$admin = new Profile();
+if (!$admin->getFromDBByCrit(['name' => 'Admin'])) {
     fwrite(STDERR, "provision: the profile Admin is missing\n");
     exit(3);
 }
+$profile = new Profile();
+if (!$profile->getFromDBByCrit(['name' => $syncProfileName])) {
+    $DB->insert('glpi_profiles', [
+        'name' => $syncProfileName,
+        'interface' => 'central',
+        'is_default' => 0,
+        'comment' => 'Tarol Atlas\'s API user (D-46): Admin\'s rights, and the only profile that writes the Atlas id.',
+        'date_creation' => $now,
+    ]);
+    $profile->getFromDBByCrit(['name' => $syncProfileName]);
+}
+ProfileRight::updateProfileRights($profile->getID(), ProfileRight::getProfileRights($admin->getID()));
 $user = new User();
 if (!$user->getFromDBByCrit(['name' => $apiUser])) {
     $DB->insert('glpi_users', [
@@ -95,11 +147,12 @@ $DB->update('glpi_users', [
     'is_active' => 1,
     'profiles_id' => $profile->getID(),
 ], ['id' => $user->getID()]);
+$DB->delete('glpi_profiles_users', ['users_id' => $user->getID(), 'NOT' => ['profiles_id' => $profile->getID()]]);
 $rights = ['users_id' => $user->getID(), 'profiles_id' => $profile->getID(), 'entities_id' => 0];
 if (countElementsInTable('glpi_profiles_users', $rights) === 0) {
     $DB->insert('glpi_profiles_users', $rights + ['is_recursive' => 1, 'is_dynamic' => 0, 'is_default_profile' => 1]);
 }
-echo "provision: $apiUser is active with the profile Admin on the root entity\n";
+echo "provision: $apiUser is active with the profile \"$syncProfileName\" (Admin's rights) on the root entity\n";
 
 // 4. the OAuth client
 $client = new OAuthClient();
@@ -110,8 +163,62 @@ $DB->update('glpi_oauthclients', [
     'identifier' => $clientId,
     'secret' => (new GLPIKey())->encrypt($clientSecret),
     'grants' => json_encode(['password']),
-    'scopes' => json_encode(['api', 'status']),
+    'scopes' => json_encode(['api', 'status', 'graphql']),
     'is_active' => 1,
     'is_confidential' => 1,
 ], ['name' => $clientName]);
-echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (password grant; scopes api, status)\n";
+echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (password grant; scopes api, status, graphql)\n";
+
+// 5. the Atlas id in the Fields plugin
+if (!Plugin::isPluginActive('fields')) {
+    echo "provision: the Fields plugin is not active; no Atlas id field (run install-fields.sh first)\n";
+    exit(0);
+}
+$container = new PluginFieldsContainer();
+if (!$container->getFromDBByCrit(['label' => 'Atlas'])) {
+    $id = $container->add([
+        'label' => 'Atlas',
+        'type' => 'dom',
+        'itemtypes' => $keyedItemtypes,
+        'is_active' => 1,
+        'entities_id' => 0,
+        'is_recursive' => 1,
+    ]);
+    if ($id === false) {
+        fwrite(STDERR, "provision: the Fields block Atlas could not be created\n");
+        exit(4);
+    }
+    $container->getFromDB($id);
+}
+$missing = array_diff($keyedItemtypes, json_decode($container->fields['itemtypes'], true) ?? []);
+if ($missing !== []) {
+    fwrite(STDERR, 'provision: the Fields block Atlas lacks ' . implode(', ', $missing) . "; add them in GLPI (Setup > Additional fields)\n");
+    exit(4);
+}
+$field = new PluginFieldsField();
+if (!$field->getFromDBByCrit(['plugin_fields_containers_id' => $container->getID(), 'name' => 'atlasidfield'])) {
+    $id = $field->add([
+        'label' => 'Atlas id',
+        'type' => 'text',
+        'plugin_fields_containers_id' => $container->getID(),
+        'is_active' => 1,
+        'ranking' => 1,
+    ]);
+    if ($id === false) {
+        fwrite(STDERR, "provision: the Fields field Atlas id could not be created\n");
+        exit(4);
+    }
+    $field->getFromDB($id);
+}
+// a read-only field refuses the API's writes too, so it stays writable; the profiles decide who writes it
+$DB->update('glpi_plugin_fields_fields', ['is_readonly' => 0, 'is_active' => 1, 'mandatory' => 0], ['id' => $field->getID()]);
+foreach ($DB->request(['SELECT' => 'id', 'FROM' => 'glpi_profiles']) as $row) {
+    $right = (int) $row['id'] === $profile->getID() ? CREATE : READ;
+    $where = ['profiles_id' => $row['id'], 'plugin_fields_containers_id' => $container->getID()];
+    if (countElementsInTable('glpi_plugin_fields_profiles', $where) === 0) {
+        $DB->insert('glpi_plugin_fields_profiles', $where + ['right' => $right]);
+    } else {
+        $DB->update('glpi_plugin_fields_profiles', ['right' => $right], $where);
+    }
+}
+echo 'provision: the Fields block "Atlas" with "Atlas id" on ' . implode(', ', $keyedItemtypes) . "; only \"$syncProfileName\" writes it\n";
