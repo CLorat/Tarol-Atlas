@@ -50,6 +50,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | 10¹ | **Mobile spaces and the ISO 27001 flag**: a space type is fixed or mobile; a mobile space (a trailer fleet) has a home site, may stand for a fleet of alike units and contain spaces; technical systems stand for a kind, never a unit, are located in a space and count units; only systems relevant to ISO 27001 carry C/I/A (D-42) | done (#124) |
 | 10² | **Vendors and contracts**: vendors (kind as data, managing team, areas served, personal data) and contracts with one vendor (term, notice, renewal, DPA, what they cover, the requirements they answer); a vendor's criticality is derived from what its contracts cover; systems and cloud hosts name their vendor; contracts due for notice or run out are due, a vendor with personal data but no DPA and a system or cloud host without a vendor are to do (D-43) | done (#125) |
 | G1a | **GLPI for development and tests**: GLPI 12.0.3 (the official image, pinned to its digest) with MariaDB 11.8.9 in `deploy/glpi`, set up without a browser by `provision.php` (the high-level API on, the passwords, Atlas's API user and OAuth client); a Testcontainers fixture signs in to the API and writes and reads a location; nothing in Atlas talks to GLPI yet (D-44) | in review |
+| G1b | **GLPI on the test site**: GLPI and MariaDB in the test site's stack at glpi.atlas.lorat.eu behind Caddy's lock; its database and config backed up with Atlas's (10 kept), `provision.php` and a health line on every deploy, the health check through the proxy; four secrets `STAGING_GLPI_*` (D-44) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -505,6 +506,29 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   fixture is refused its token, both tests fail).
 * No package in Atlas or its host; the tests take `Testcontainers.MariaDb` (4.17.0, as `Testcontainers.PostgreSql`).
 * The admin password `glpi` gets is set by the script and not tried with a sign-in **[verified by reading]**.
+
+### Step G1b, GLPI on the test site (D-44) [verified, except on the VM]
+
+* `deploy/staging`: services `glpi` and `glpi-db` (the images `deploy/glpi` pins) with volumes `glpi-data` and `glpi-db`;
+  Caddy serves `glpi.<domain>` with the same lock; `deploy.yml` copies `provision.php` and writes the four secrets
+  `STAGING_GLPI_*` into `.env`, and stops while one is missing.
+* `deploy.sh`: before the upgrade `mariadb-dump` to `backups/glpi-<time>.sql.gz` and GLPI's config (with its encryption
+  key) to `backups/glpi-config-<time>.tar.gz`, the last 10 of each; after Atlas, it waits for GLPI, runs `provision.php` and
+  logs `glpi health: glpi OK,db OK` from GLPI's `/api.php/status/all`, or fails. `check.sh` asks
+  `https://glpi.<domain>/api.php/status/all` for 200 with the password and 401 without, and warns instead while the name
+  doesn't resolve.
+* `deploy.test.sh` (CI's repository job, fake docker): the dump and config are taken and before the pull, 12 old ones pruned
+  to 10 each, the script runs, the health line is logged, a GLPI whose status isn't OK fails the deploy, the first deploy has
+  nothing to back up, and the test site's images are `deploy/glpi`'s. Broken on purpose, one at a time, each fails and passes
+  restored **[verified]**: no GLPI backup, dumps or configs pruned to 12, no provisioning, the health not enforced, another
+  MariaDB in the test site's stack.
+* The stack's GLPI part run locally (`ATLAS_DOMAIN=atlas.localhost`, Caddy's local CA) **[verified]**: the dump (447 tables)
+  and the config archive (`glpicrypt.key`, the OAuth keys, `config_db.php`) with deploy.sh's commands, `provision.php` with
+  the URL base, the health line; through Caddy `status/all` 200 with the password and 401 without or with a wrong one; in a
+  browser, signing in as `glpi` with the provisioned password reaches the dashboard and the default `glpi`/`glpi` is refused;
+  a restart keeps the data; the dump restores; the README's password change (`SET PASSWORD`) works on MariaDB 11.8.9.
+* On the VM **[unverified]**: neither the build session nor the master can reach it; the deploy job's log is the proof
+  (`backup: backups/glpi-…`, `provision: …`, `glpi health: glpi OK,db OK`, `glpi answers at https://glpi.atlas.lorat.eu`).
 
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
