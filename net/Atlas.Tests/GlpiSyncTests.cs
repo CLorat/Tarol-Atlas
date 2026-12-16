@@ -46,6 +46,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal($"{atlas.Name(site)} > {atlas.Name(store)} > {atlas.Name(bay)}", (string?)bayLocation["completename"]);
         Assert.All(await atlas.Links(), link => Assert.Equal(GlpiStatus.InSync, link.Status));
         Assert.Equal((int)(long)location["id"]!, (await atlas.Link(site)).GlpiId);
+        // the code stays free for GLPI's own use: it shows in every location dropdown (D-48)
+        Assert.True(string.IsNullOrEmpty((string?)location["code"]));
     }
 
     [Fact]
@@ -149,6 +151,60 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal(GlpiStatus.InSync, (await atlas.Link(other)).Status);
     }
 
+    [Fact]
+    public async Task A_location_keyed_by_its_old_code_is_taken_over_without_a_duplicate()
+    {
+        // what the test site holds since the first runs (before D-48): the Atlas id in the code
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Lübeck Store");
+        var room = await atlas.Space(site, "Back room");
+        var siteId = await glpi.Client.Create("Dropdowns/Location", new JsonObject
+        {
+            ["name"] = atlas.Name(site),
+            ["code"] = GlpiMappings.AtlasId(GlpiMappings.Key("Site", site.Value)),
+        }, Cancel);
+        var roomId = await glpi.Client.Create("Dropdowns/Location", new JsonObject
+        {
+            ["name"] = atlas.Name(room),
+            ["code"] = GlpiMappings.AtlasId(GlpiMappings.Key("Space", room.Value)),
+            ["parent"] = new JsonObject { ["id"] = siteId },
+        }, Cancel);
+
+        await atlas.Sync(glpi, dryRun: true);
+        Assert.StartsWith("GLPI holds Atlas's id in the code instead of the field Atlas id", (await atlas.Link(site)).Note, StringComparison.Ordinal);
+        Assert.Empty(await Locations(site));
+
+        var counts = await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(new GlpiSyncCounts(2, 0, 0), counts);
+        var location = await Location(site);
+        Assert.Equal(siteId, (long)location["id"]!);
+        Assert.True(string.IsNullOrEmpty((string?)location["code"]));
+        Assert.Equal(roomId, (long)(await Location(room))["id"]!);
+        Assert.Empty(await glpi.Client.Search("Dropdowns/Location", $"code=={GlpiMappings.AtlasId(GlpiMappings.Key("Site", site.Value))}", Cancel));
+        Assert.Single(await glpi.Client.Search("Dropdowns/Location", $"name==\"{atlas.Name(site)}\"", Cancel));
+
+        var events = atlas.Events;
+        Assert.Equal(new GlpiSyncCounts(2, 0, 0), await atlas.Sync(glpi, dryRun: false));
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
+    public async Task A_code_given_in_GLPI_stays()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Wismar Yard");
+        await atlas.Sync(glpi, dryRun: false);
+        var id = (long)(await Location(site))["id"]!;
+        await glpi.Client.Update($"Dropdowns/Location/{id}", new JsonObject { ["code"] = "WIS-01" }, Cancel);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal("WIS-01", (string?)(await Location(site))["code"]);
+        Assert.Equal(events, atlas.Events);
+    }
+
     private async Task<JsonObject> Location(Id<Site> site) => Assert.Single(await Locations(site))!.AsObject();
 
     private async Task<JsonObject> Location(Id<Space> space) => Assert.Single(await Locations(space))!.AsObject();
@@ -157,7 +213,14 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
     private Task<JsonArray> Locations(Id<Space> space) => Locations(GlpiMappings.Key("Space", space.Value));
 
-    private Task<JsonArray> Locations(string key) => glpi.Client.Search("Dropdowns/Location", $"code=={GlpiMappings.Code(key)}", Cancel);
+    // by the Atlas id in the Fields plugin's field (D-48), as the sync finds them
+    private async Task<JsonArray> Locations(string key)
+    {
+        var found = new JsonArray();
+        foreach (var id in await glpi.Client.FindByAtlasId(GlpiMappings.Location, GlpiMappings.AtlasId(key), Cancel))
+            found.Add(await glpi.Client.Get($"Dropdowns/Location/{id}", Cancel));
+        return found;
+    }
 
     /// <summary>An organisation in Atlas's real change pipeline on an in-memory store, with its own names for this run.</summary>
     internal sealed class Organisation
@@ -327,7 +390,7 @@ public sealed class GlpiSyncRefusalTests
     private static IConfiguration Configuration(Dictionary<string, string?> values) =>
         new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
-    /// <summary>A GLPI that gives a token, finds nothing, and answers a create with <paramref name="create"/>.</summary>
+    /// <summary>A GLPI that gives a token and a session, finds nothing, and answers a create with <paramref name="create"/>.</summary>
     private sealed class FakeGlpi(HttpStatusCode token = HttpStatusCode.OK, HttpStatusCode create = HttpStatusCode.Created) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -337,6 +400,10 @@ public sealed class GlpiSyncRefusalTests
             {
                 _ when path.EndsWith("/token", StringComparison.Ordinal) =>
                     (token, token == HttpStatusCode.OK ? """{"access_token":"t","expires_in":3600}""" : """{"error":"invalid_grant"}"""),
+                _ when path.EndsWith("/initSession", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"session_token":"s"}"""),
+                _ when path.Contains("/listSearchOptions/", StringComparison.Ordinal) =>
+                    (HttpStatusCode.OK, """{"76666":{"name":"Atlas - Atlas id"}}"""),
+                _ when path.Contains("/apirest.php/search/", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"totalcount":0}"""),
                 _ when request.Method == HttpMethod.Get => (HttpStatusCode.OK, "[]"),
                 _ => (create, create == HttpStatusCode.Created ? """{"id":1}""" : """{"status":"ERROR","title":"refused"}"""),
             };
@@ -373,8 +440,7 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
 
         Assert.Equal(GlpiSyncRunState.Finished, run.State);
         Assert.Equal(1, run.InSync);
-        var found = await glpi.Client.Search("Dropdowns/Location", $"code=={GlpiMappings.Code(GlpiMappings.Key("Site", site.Value))}", Cancel);
-        Assert.Single(found);
+        Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Location, GlpiMappings.AtlasId(GlpiMappings.Key("Site", site.Value)), Cancel));
     }
 
     [Fact]
