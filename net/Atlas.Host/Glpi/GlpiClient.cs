@@ -112,12 +112,13 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
     public async Task<IReadOnlyList<long>> FindByAtlasId(string itemtype, string atlasId, CancellationToken cancellationToken)
     {
         var option = await AtlasIdOption(itemtype, cancellationToken);
+        // withindexes keys the rows by the item's id: the search option 2 is the id on most item types, not on an Appliance
         var query = $"search/{itemtype}?criteria[0][field]={option}&criteria[0][searchtype]=contains"
-            + $"&criteria[0][value]={Uri.EscapeDataString("^" + atlasId + "$")}&forcedisplay[0]=2&forcedisplay[1]={option}";
+            + $"&criteria[0][value]={Uri.EscapeDataString("^" + atlasId + "$")}&forcedisplay[0]={option}&withindexes=true";
         var answer = await SendOlder(HttpMethod.Get, query, null, cancellationToken);
-        if (answer?["data"] is not JsonArray rows)
+        if (answer?["data"] is not JsonObject rows)
             return [];
-        return [.. rows.Select(row => row?["2"]?.GetValue<long>() ?? 0).Where(id => id > 0)];
+        return [.. rows.Select(row => long.TryParse(row.Key, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0).Where(id => id > 0)];
     }
 
     public async ValueTask DisposeAsync()
