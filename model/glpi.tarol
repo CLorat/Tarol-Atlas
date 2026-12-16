@@ -147,6 +147,16 @@ list GlpiTeams of Team version 1 {
   columns name sort default, description, state
 }
 
+/// What the sync reads of the hosts (D-50): a Computer each, or a Cluster for a container platform.
+list GlpiHosts of Host version 1 {
+  columns name sort default, kind, space, owner, region, description, state
+}
+
+/// What the sync reads of the devices (D-50): a Peripheral each.
+list GlpiDevices of Device version 1 {
+  columns name sort default, kind, vendor, model, space, owner, description, state
+}
+
 list GlpiLinks of GlpiLink version 1 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
   filter glpiType, site, space, status

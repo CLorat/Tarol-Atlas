@@ -58,6 +58,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | done (#132) |
 | G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | done (#134) |
 | G3b2a | **Teams as GLPI Groups**, and the sync's engine for references between items (a parent, later a location or a technical group): the Atlas id field on Group, a same-name Group a to-do, a disbanded team marked (D-49) | in review |
+| G3b2b | **Hosts as GLPI Computers or Clusters, devices as Peripherals**: type, maker and model from GLPI's lists, location, the team as technical group, the status *Retired* (set up by `provision.php`) for an ended one (D-50) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -571,6 +572,21 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2b, hosts and devices (D-50) [verified, except on the VM]
+
+* `GlpiMappings.Host` and `Device` from the lists `GlpiHosts` and `GlpiDevices`; the engine's list references (`group_tech`)
+  and GLPI list entries by name (`GlpiTerm`: types, makers, models, and the status *Retired*, which only `provision.php`
+  adds). `provision.php` step 5 (now six lines): the status *Retired*, visible for the item types the sync writes; run twice
+  on the dev stack, the second run the same **[verified]**.
+* `dotnet test`: 31 GLPI tests (5 new: a host of each kind with location, group and comment, and a second run that records
+  nothing and adds no second list entry; a container platform as a Cluster; a device with type, maker, model and place;
+  retired ones; a group changed in GLPI reported and set back). Broken on purpose, one at a time, each fails and passes
+  restored **[verified]**: a VM typed as physical server, the group written as an object, no location for a host or a device,
+  no region, a container platform as a Computer, no Retired for a host or a device, no maker, no model, groups not compared,
+  list entries never found by name, the status not provisioned.
+* On the VM **[unverified]** until deployed: six provision lines; a dry run lists the hosts and devices as "Not in GLPI yet"
+  (a type, maker or model GLPI lacks as "Its type '…' is not in GLPI yet."), then a run.
 
 ### Step G3b2a, teams as GLPI Groups (D-49) [verified, except on the VM]
 

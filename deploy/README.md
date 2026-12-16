@@ -204,7 +204,7 @@ client only (D-45), gives `glpi` its password, deactivates `tech`, `normal` and 
 up the Fields block *Atlas* with the field *Atlas id*, which only *Atlas sync* writes. A changed secret takes effect with
 the next deploy. So the secrets are the passwords: **a password changed in GLPI's web interface** (for `glpi` or
 `atlas-sync`) **is overwritten by the next deploy**; change the secret instead. The deploy log shows `fields 1.25.1: …`,
-`install-fields: fields 1.25.1 is enabled`, `provision: …` (five lines, no secret) and `glpi health: glpi OK,db OK`.
+`install-fields: fields 1.25.1 is enabled`, `provision: …` (six lines, no secret) and `glpi health: glpi OK,db OK`.
 `STAGING_GLPI_API_CLIENT_SECRET` is also the older API's app token; no other secret is needed for it.
 
 * **Atlas reaches GLPI inside the VM** at `http://glpi/api.php` (the project's network), with a token for `atlas-sync`

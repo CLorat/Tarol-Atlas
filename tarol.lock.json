@@ -3814,6 +3814,91 @@
         }
       ]
     },
+    "Atlas/GlpiDevices": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiHosts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "region",
+          "type": "CloudRegion?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiLinks": {
       "version": 1,
       "columns": [

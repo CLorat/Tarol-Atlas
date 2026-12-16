@@ -3442,6 +3442,41 @@ export const reads = {
       systemName: "system"
     }
   },
+  glpiDevices: {
+    kind: "list",
+    aggregate: "Device",
+    columns: [
+      "name",
+      "kind",
+      "vendor",
+      "model",
+      "space",
+      "owner",
+      "description",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      space: "Space"
+    }
+  },
+  glpiHosts: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "space",
+      "owner",
+      "region",
+      "description",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      space: "Space"
+    }
+  },
   glpiLinkDetails: {
     kind: "view",
     aggregate: "GlpiLink",
