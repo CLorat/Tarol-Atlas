@@ -15,8 +15,11 @@ namespace Atlas.Hosting.Glpi;
 /// </summary>
 public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
-    IReadOnlyList<GlpiReference> References)
+    IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null)
 {
+    /// <summary>The fields that name an entry of a GLPI list (a type, a maker, a model, a status) by its name.</summary>
+    public IReadOnlyList<GlpiTerm> Vocabulary => Terms ?? [];
+
     /// <summary>The Atlas key of the item it sits under, if it names one.</summary>
     public string? ParentKey => References.FirstOrDefault(r => r.Field == "parent")?.Key;
 
@@ -34,7 +37,14 @@ public sealed record GlpiItem(
 /// A field of a GLPI item that names another Atlas item: in the newer API <c>{"id": …}</c> under <paramref name="Field"/>,
 /// in the older API the plain id under <paramref name="OlderField"/>; <paramref name="What"/> names it in a to-do.
 /// </summary>
-public sealed record GlpiReference(string Field, string OlderField, string Key, string What);
+public sealed record GlpiReference(string Field, string OlderField, string Key, string What, bool Many = false);
+
+/// <summary>
+/// A field of a GLPI item that names an entry of one of GLPI's lists (<paramref name="Route"/>, e.g. a computer type) by
+/// its name; the sync finds the entry by name and adds it when GLPI lacks it, unless it is one <c>provision.php</c> sets up
+/// (<paramref name="Adds"/> false: the status Retired, visible on the right item types only when set up there).
+/// </summary>
+public sealed record GlpiTerm(string Field, string OlderField, string Route, string Name, string What, bool Adds = true);
 
 /// <summary>What a run found: items now in GLPI (written or already the same), differing, refused.</summary>
 public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
@@ -51,6 +61,12 @@ public static class GlpiMappings
 
     /// <summary>GLPI's item type for teams (D-49).</summary>
     public const string Group = "Group";
+
+    /// <summary>GLPI's item types for hosts and devices (D-50).</summary>
+    public const string Computer = "Computer", Cluster = "Cluster", Peripheral = "Peripheral";
+
+    /// <summary>The status an ended item gets where GLPI has one (G-4); <c>provision.php</c> sets it up.</summary>
+    public const string Retired = "Retired";
 
     /// <summary>The comment's last line on an item Atlas has ended.</summary>
     public const string Ended = "Ended in Atlas.";
@@ -104,11 +120,83 @@ public static class GlpiMappings
     }
 
     /// <summary>
+    /// A host: a Computer of the type its kind names, in its space's Location, with its team as technical group; a container
+    /// platform a Cluster (GLPI has no location on a Cluster). A cloud host's region goes into the comment; its provider and
+    /// operating system, and a VM's hypervisor, follow with vendors and operating systems (D-50). Retired: GLPI's status
+    /// Retired.
+    /// </summary>
+    public static GlpiItem Host(GlpiHostsRow host)
+    {
+        var key = Key("Host", host.Id);
+        var comment = host.Region is { Length: > 0 } region
+            ? (string.IsNullOrEmpty(host.Description) ? $"Region: {region}" : $"{host.Description}\n\nRegion: {region}")
+            : host.Description ?? "";
+        var fields = new JsonObject { ["name"] = host.Name, ["comment"] = comment };
+        List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", host.Owner), "team", Many: true)];
+        List<GlpiTerm> terms = [];
+        if (host.Kind == HostKind.Container)
+            terms.Add(new("type", "clustertypes_id", "Dropdowns/ClusterType", "Container platform", "type"));
+        else
+        {
+            if (host.Space is { } space)
+                references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
+            terms.Add(new("type", "computertypes_id", "Dropdowns/ComputerType", host.Kind switch
+            {
+                HostKind.Physical => "Physical server",
+                HostKind.Virtual => "Virtual machine",
+                _ => "Cloud instance",
+            }, "type"));
+        }
+        if (host.State == HostState.Retired)
+            terms.Add(RetiredStatus);
+        return host.Kind == HostKind.Container
+            ? new GlpiItem(key, host.Name, Option.None, Option.None, Cluster, "Management/Cluster", fields, references, terms)
+            : new GlpiItem(key, host.Name, Option.None, Option.None, Computer, "Assets/Computer", fields, references, terms);
+    }
+
+    /// <summary>
+    /// A device: a Peripheral of the type its kind names, with its maker and model as GLPI's lists hold them, in its space's
+    /// Location, with its team as technical group (D-50). Into its system's Appliance with the systems. Retired: GLPI's
+    /// status Retired.
+    /// </summary>
+    public static GlpiItem Device(GlpiDevicesRow device)
+    {
+        var key = Key("Device", device.Id);
+        List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", device.Owner), "team", Many: true)];
+        if (device.Space is { } space)
+            references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
+        List<GlpiTerm> terms =
+        [
+            new("type", "peripheraltypes_id", "Dropdowns/PeripheralType", device.Kind switch
+            {
+                DeviceKind.Sensor => "Sensor",
+                DeviceKind.Printer => "Printer",
+                DeviceKind.Scale => "Scale",
+                DeviceKind.Scanner => "Scanner",
+                DeviceKind.Controller => "Controller",
+                DeviceKind.Terminal => "Terminal",
+                _ => "Other",
+            }, "type"),
+        ];
+        if (device.Vendor is { Length: > 0 } vendor)
+            terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
+        if (device.Model is { Length: > 0 } model)
+            terms.Add(new("model", "peripheralmodels_id", "Dropdowns/PeripheralModel", model, "model"));
+        if (device.State == DeviceState.Retired)
+            terms.Add(RetiredStatus);
+        return new GlpiItem(key, device.Name, Option.None, Option.None, Peripheral, "Assets/Peripheral",
+            new JsonObject { ["name"] = device.Name, ["comment"] = device.Description ?? "" }, references, terms);
+    }
+
+    private static GlpiTerm RetiredStatus => new("status", "states_id", "Dropdowns/State", Retired, "status", Adds: false);
+
+    /// <summary>
     /// Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it; then the
-    /// teams, which the items after them name as their technical group.
+    /// teams, which the items after them name as their technical group; then hosts and devices.
     /// </summary>
     public static IReadOnlyList<GlpiItem> Items(
-        IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams)
+        IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams,
+        IEnumerable<GlpiHostsRow>? hosts = null, IEnumerable<GlpiDevicesRow>? devices = null)
     {
         var items = sites.Select(Site).ToList();
         var pending = spaces.Select(Space).ToList();
@@ -126,6 +214,8 @@ public static class GlpiMappings
             }
         }
         items.AddRange(teams.Select(Team));
+        items.AddRange((hosts ?? []).Select(Host));
+        items.AddRange((devices ?? []).Select(Device));
         return items;
     }
 
@@ -140,6 +230,8 @@ public static class GlpiMappings
 /// </summary>
 public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 {
+    private readonly Dictionary<(string Route, string Name), long> terms = [];
+
     public async Task<GlpiSyncCounts> Run(
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
         CancellationToken cancellationToken)
@@ -187,7 +279,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     /// <summary>The fingerprint of what Atlas wrote: the fields and the GLPI id, so a new GLPI item is a change too.</summary>
     public static string Fingerprint(GlpiItem item, long glpiId) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}")))[..32];
+            $"{item.Type}/{glpiId}/{string.Join(",", item.References.Select(r => r.Key))}/{item.Fields.ToJsonString()}"
+            + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}")))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -197,7 +290,15 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         {
             if (!glpiIds.TryGetValue(reference.Key, out var referenced))
                 return (null, $"Its {reference.What} is not in GLPI yet.");
-            wanted[reference.Field] = new JsonObject { ["id"] = referenced };
+            // GLPI 12.0.3's newer API writes a list of groups as plain ids only, and ignores the objects it reads back
+            wanted[reference.Field] = reference.Many ? new JsonArray(referenced) : new JsonObject { ["id"] = referenced };
+        }
+        foreach (var term in item.Vocabulary)
+        {
+            if (await Term(term, dryRun, cancellationToken) is not { } entry)
+                return (null, term.Adds ? $"Its {term.What} '{term.Name}' is not in GLPI yet."
+                    : $"GLPI has no {term.What} '{term.Name}' (provision.php sets it up).");
+            wanted[term.Field] = new JsonObject { ["id"] = entry };
         }
         var atlasId = GlpiMappings.AtlasId(item.Key);
         var ids = await glpi.FindByAtlasId(item.Type, atlasId, cancellationToken);
@@ -266,7 +367,9 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         foreach (var (field, value) in wanted)
         {
             if (item.References.FirstOrDefault(r => r.Field == field) is { } reference)
-                input[reference.OlderField] = (long?)value?["id"] ?? 0;
+                input[reference.OlderField] = reference.Many ? value?.DeepClone() : (long?)value?["id"] ?? 0;
+            else if (item.Vocabulary.FirstOrDefault(t => t.Field == field) is { } term)
+                input[term.OlderField] = (long?)value?["id"] ?? 0;
             else
                 input[field] = value?.DeepClone();
         }
@@ -279,12 +382,20 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         var differences = new List<string>();
         foreach (var (field, value) in wanted)
         {
-            if (field == "parent")
+            if (value is JsonObject one)
             {
-                var want = (long?)value?["id"];
-                var have = (long?)current["parent"]?["id"];
+                var want = (long?)one["id"];
+                var have = (long?)current[field]?["id"];
                 if (want != have)
-                    differences.Add($"another parent ({have?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"} instead of {want})");
+                    differences.Add($"another {field} ({Ids(have is null ? [] : [have.Value])} instead of {want})");
+                continue;
+            }
+            if (value is JsonArray many)
+            {
+                var want = many.Select(id => (long)id!).Order().ToList();
+                var have = (current[field] as JsonArray ?? []).Select(entry => (long?)entry?["id"] ?? 0).Order().ToList();
+                if (!want.SequenceEqual(have))
+                    differences.Add($"another {field} ({Ids(have)} instead of {Ids(want)})");
                 continue;
             }
             var wantText = (string?)value ?? "";
@@ -293,6 +404,24 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 differences.Add($"{field} '{Shorten(haveText, 60)}' instead of '{Shorten(wantText, 60)}'");
         }
         return differences;
+    }
+
+    private static string Ids(IEnumerable<long> ids) =>
+        ids.Any() ? string.Join(", ", ids.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture))) : "none";
+
+    // an entry of one of GLPI's lists by its name, added when it is missing (not in a dry run); one lookup per run
+    private async Task<long?> Term(GlpiTerm term, bool dryRun, CancellationToken cancellationToken)
+    {
+        if (terms.TryGetValue((term.Route, term.Name), out var known))
+            return known;
+        var found = (await glpi.Search(term.Route, NameFilter(term.Name), cancellationToken))
+            .FirstOrDefault(entry => string.Equals((string?)entry?["name"], term.Name, StringComparison.OrdinalIgnoreCase));
+        long? id = found is not null ? (long)found["id"]! : null;
+        if (id is null && term.Adds && !dryRun)
+            id = await glpi.Create(term.Route, new JsonObject { ["name"] = term.Name }, cancellationToken);
+        if (id is { } entry)
+            terms[(term.Route, term.Name)] = entry;
+        return id;
     }
 
     // GLPI's RSQL knows no escapes: a value goes in the quotes it does not hold; one with both kinds is searched by its

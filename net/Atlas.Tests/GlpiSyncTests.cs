@@ -252,6 +252,107 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Single(await glpi.Client.Search("Administration/Group", $"name==\"{atlas.Name(team)}\"", Cancel));
     }
 
+    [Fact]
+    public async Task A_host_becomes_a_computer_of_its_kind_in_its_space_with_its_team_as_technical_group()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Kassel Depot");
+        var room = await atlas.Space(site, "Server room");
+        var server = await atlas.Host("srv", HostKind.Physical, space: room, description: "The depot's file server.");
+        var vm = await atlas.Host("vm", HostKind.Virtual, runsOn: server);
+        var cloud = await atlas.Host("tms", HostKind.Cloud, region: "eu-central-1");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var computer = await Item(GlpiMappings.Computer, "Assets/Computer", "Host", server.Value);
+        Assert.Equal(atlas.Name(server), (string?)computer["name"]);
+        Assert.Equal("Physical server", (string?)computer["type"]?["name"]);
+        Assert.Equal((long)(await Location(room))["id"]!, (long?)computer["location"]?["id"]);
+        Assert.Equal([(long)(await Group(atlas.Team))["id"]!], (computer["group_tech"] as JsonArray)!.Select(g => (long)g!["id"]!));
+        Assert.Equal("The depot's file server.", (string?)computer["comment"]);
+        Assert.Null(computer["status"]?["name"]);
+        Assert.Equal("Virtual machine", (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", vm.Value))["type"]?["name"]);
+        var instance = await Item(GlpiMappings.Computer, "Assets/Computer", "Host", cloud.Value);
+        Assert.Equal(("Cloud instance", "Region: eu-central-1"), ((string?)instance["type"]?["name"], (string?)instance["comment"]));
+        Assert.Equal((GlpiStatus.InSync, GlpiMappings.Computer), ((await atlas.Link(server)).Status, (await atlas.Link(server)).GlpiType));
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        // a list entry is found again by its name, never added twice
+        Assert.Single(await glpi.Client.Search("Dropdowns/ComputerType", "name==\"Physical server\"", Cancel));
+    }
+
+    [Fact]
+    public async Task A_container_platform_becomes_a_cluster()
+    {
+        var atlas = await Organisation.Start();
+        var platform = await atlas.Host("k8s", HostKind.Container);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var cluster = await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", platform.Value);
+        Assert.Equal((atlas.Name(platform), "Container platform"), ((string?)cluster["name"], (string?)cluster["type"]?["name"]));
+        Assert.Single((cluster["group_tech"] as JsonArray)!);
+    }
+
+    [Fact]
+    public async Task A_device_becomes_a_peripheral_with_its_type_maker_model_and_place()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Fulda Hub");
+        var dock = await atlas.Space(site, "Dock 2");
+        var scanner = await atlas.Device("Gate scanner", DeviceKind.Scanner, "Zebra", "MC9300", dock);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var peripheral = await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", scanner.Value);
+        Assert.Equal((atlas.Name(scanner), "Scanner", "Zebra", "MC9300"), ((string?)peripheral["name"], (string?)peripheral["type"]?["name"],
+            (string?)peripheral["manufacturer"]?["name"], (string?)peripheral["model"]?["name"]));
+        Assert.Equal((long)(await Location(dock))["id"]!, (long?)peripheral["location"]?["id"]);
+        Assert.Single((peripheral["group_tech"] as JsonArray)!);
+    }
+
+    [Fact]
+    public async Task A_retired_host_or_device_gets_the_status_Retired_and_stays()
+    {
+        var atlas = await Organisation.Start();
+        var host = await atlas.Host("old", HostKind.Physical);
+        var device = await atlas.Device("Old printer", DeviceKind.Printer);
+        await atlas.Sync(glpi, dryRun: false);
+
+        await atlas.Retire(host);
+        await atlas.Retire(device);
+        await atlas.Sync(glpi, dryRun: false);
+
+        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value))["status"]?["name"]);
+    }
+
+    [Fact]
+    public async Task A_technical_group_changed_in_GLPI_is_reported_by_a_dry_run_and_set_back_by_a_run()
+    {
+        var atlas = await Organisation.Start();
+        var host = await atlas.Host("grp", HostKind.Physical);
+        await atlas.Sync(glpi, dryRun: false);
+        var computer = await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value);
+        var other = await glpi.Client.Create("Administration/Group", new JsonObject { ["name"] = "Someone else " + Guid.NewGuid().ToString("N")[..6] }, Cancel);
+        await glpi.Client.Update($"Assets/Computer/{(long)computer["id"]!}", new JsonObject { ["group_tech"] = new JsonArray(other) }, Cancel);
+
+        await atlas.Sync(glpi, dryRun: true);
+        Assert.Contains("another group_tech", (await atlas.Link(host)).Note, StringComparison.Ordinal);
+
+        await atlas.Sync(glpi, dryRun: false);
+        var groups = ((await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["group_tech"] as JsonArray)!;
+        Assert.Equal((long)(await Group(atlas.Team))["id"]!, (long)Assert.Single(groups)!["id"]!);
+    }
+
+    private async Task<JsonObject> Item(string itemtype, string route, string kind, Guid id)
+    {
+        var found = Assert.Single(await glpi.Client.FindByAtlasId(itemtype, GlpiMappings.AtlasId(GlpiMappings.Key(kind, id)), Cancel));
+        return await glpi.Client.Get($"{route}/{found}", Cancel);
+    }
+
     private async Task<JsonObject> Group(Id<Team> team)
     {
         var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Group, GlpiMappings.AtlasId(GlpiMappings.Key("Team", team.Value)), Cancel));
@@ -296,6 +397,37 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             organisation.type = await organisation.Create(new DefineSpaceType(SpaceTypeName.Create("Store").GetValueOrThrow(), Option.None, Mobility.Fixed));
             return organisation;
         }
+
+        public async Task<Id<Host>> Host(string name, HostKind kind, Id<Space>? space = null, Id<Host>? runsOn = null, string? region = null, string? description = null)
+        {
+            var id = await Create(new AddHost(runsOn is { } host ? host : Option.None, Option.None, team, Option.None,
+                HostName.Create($"{name}-{suffix}").GetValueOrThrow(), kind, space is { } where ? where : Option.None,
+                region is null ? Option.None : CloudRegion.Create(region).GetValueOrThrow(),
+                description is null ? Option.None : Description.Create(description).GetValueOrThrow()));
+            names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public async Task<Id<Device>> Device(string name, DeviceKind kind, string? vendor = null, string? model = null, Id<Space>? space = null)
+        {
+            var systemType = await Create(new DefineSystemType(SystemTypeName.Create($"Scanning {suffix}").GetValueOrThrow(), Option.None, false));
+            var system = await Create(new AddTechnicalSystem(team, systemType, Option.None, SystemName.Create($"Scanners {name} {suffix}").GetValueOrThrow(), Option.None, Option.None));
+            var id = await Create(new AddDevice(system, team, ComponentName.Create($"{name} {suffix}").GetValueOrThrow(), kind,
+                vendor is null ? Option.None : Manufacturer.Create(vendor).GetValueOrThrow(),
+                model is null ? Option.None : DeviceModel.Create(model).GetValueOrThrow(), space is { } where ? where : Option.None, Option.None));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task Retire(Id<Host> host) => Succeed(await test.When(new RetireHost(host), Actor.User("ada")));
+
+        public async Task Retire(Id<Device> device) => Succeed(await test.When(new RetireDevice(device), Actor.User("ada")));
+
+        public string Name(Id<Host> host) => names[host.Value];
+
+        public string Name(Id<Device> device) => names[device.Value];
+
+        public async Task<GlpiLinksRow> Link(Id<Host> host) => (await Links()).Single(l => l.Name == names[host.Value]);
 
         public Id<Team> Team => team;
 
@@ -372,8 +504,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var sites = await Rows<GlpiSitesRow>();
             var spaces = await Rows<GlpiSpacesRow>();
             var teams = await Rows<GlpiTeamsRow>();
+            var hosts = await Rows<GlpiHostsRow>();
+            var devices = await Rows<GlpiDevicesRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }
