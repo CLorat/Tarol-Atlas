@@ -391,6 +391,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiContracts: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiDataStores: {
     viewer: "always",
     editor: "always"
@@ -428,6 +432,10 @@ export const access = {
     editor: "always"
   },
   glpiTeams: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiVendors: {
     viewer: "always",
     editor: "always"
   },

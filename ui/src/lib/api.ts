@@ -1088,6 +1088,19 @@ export interface GlpiApplicationsRow {
   state: ApplicationState;
 }
 
+export interface GlpiContractsRow {
+  id: string;
+  subject: string;
+  vendor: string;
+  starts: string;
+  ends: string | null;
+  noticeDays: number | null;
+  autoRenews: boolean;
+  dpa: boolean;
+  description: string | null;
+  state: ContractState;
+}
+
 export interface GlpiDataStoresRow {
   id: string;
   name: string;
@@ -1212,6 +1225,14 @@ export interface GlpiTeamsRow {
   partOf: string | null;
   description: string | null;
   state: TeamState;
+}
+
+export interface GlpiVendorsRow {
+  id: string;
+  name: string;
+  kind: string;
+  description: string | null;
+  state: VendorState;
 }
 
 export interface HoldManagementReview {
@@ -3833,6 +3854,21 @@ export type GlpiApplicationsQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes GlpiContracts answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiContractsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiContracts. */
+export type GlpiContractsQuery = {
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes GlpiDataStores answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiDataStoresCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -4008,6 +4044,21 @@ export type GlpiTeamsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of GlpiTeams. */
 export type GlpiTeamsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiVendors answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiVendorsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiVendors. */
+export type GlpiVendorsQuery = {
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -11401,6 +11452,48 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    glpiContracts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        vendor: {
+          type: "uuid",
+        },
+        starts: {
+          type: "date",
+        },
+        ends: {
+          type: "date",
+          nullable: true,
+        },
+        noticeDays: {
+          type: "integer",
+          nullable: true,
+        },
+        autoRenews: {
+          type: "boolean",
+        },
+        dpa: {
+          type: "boolean",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ContractState",
+        },
+      },
+      filters: {},
+      sort: ["Subject"],
+    },
     glpiDataStores: {
       kind: "list",
       params: {},
@@ -11814,6 +11907,31 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "TeamState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    glpiVendors: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "uuid",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "VendorState",
         },
       },
       filters: {},
@@ -15807,6 +15925,8 @@ export const requests = {
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
   /** GET /api/glpi-applications */
   glpiApplications: (query: GlpiApplicationsQuery = {}): ReadRequest => ({ path: `/api/glpi-applications`, query }),
+  /** GET /api/glpi-contracts */
+  glpiContracts: (query: GlpiContractsQuery = {}): ReadRequest => ({ path: `/api/glpi-contracts`, query }),
   /** GET /api/glpi-data-stores */
   glpiDataStores: (query: GlpiDataStoresQuery = {}): ReadRequest => ({ path: `/api/glpi-data-stores`, query }),
   /** GET /api/glpi-devices */
@@ -15827,6 +15947,8 @@ export const requests = {
   glpiSyncRuns: (query: GlpiSyncRunsQuery = {}): ReadRequest => ({ path: `/api/glpi-sync-runs`, query }),
   /** GET /api/glpi-teams */
   glpiTeams: (query: GlpiTeamsQuery = {}): ReadRequest => ({ path: `/api/glpi-teams`, query }),
+  /** GET /api/glpi-vendors */
+  glpiVendors: (query: GlpiVendorsQuery = {}): ReadRequest => ({ path: `/api/glpi-vendors`, query }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/host-contracts */
@@ -16965,6 +17087,7 @@ export const errors = {
   formSubTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.AlreadyExists", "Team.NameTaken", "Team.NotFound", "Team.ParentTeamDisbanded"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   glpiApplications: ["Auth.Forbidden", "Projection.Building"],
+  glpiContracts: ["Auth.Forbidden", "Projection.Building"],
   glpiDataStores: ["Auth.Forbidden", "Projection.Building"],
   glpiDevices: ["Auth.Forbidden", "Projection.Building"],
   glpiHosts: ["Auth.Forbidden", "Projection.Building"],
@@ -16975,6 +17098,7 @@ export const errors = {
   glpiSyncRunDetails: ["Auth.Forbidden", "GlpiSyncRun.NotFound"],
   glpiSyncRuns: ["Auth.Forbidden", "Projection.Building"],
   glpiTeams: ["Auth.Forbidden", "Projection.Building"],
+  glpiVendors: ["Auth.Forbidden", "Projection.Building"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
@@ -17766,6 +17890,11 @@ export function tarol(client: TarolClient) {
         const r = requests.glpiApplications(query);
         return client.read<Page<GlpiApplicationsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiApplicationsRow>, GlpiApplicationsCode>>;
       },
+      /** GET /api/glpi-contracts */
+      glpiContracts: (query?: GlpiContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiContractsRow>, GlpiContractsCode>> => {
+        const r = requests.glpiContracts(query);
+        return client.read<Page<GlpiContractsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiContractsRow>, GlpiContractsCode>>;
+      },
       /** GET /api/glpi-data-stores */
       glpiDataStores: (query?: GlpiDataStoresQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiDataStoresRow>, GlpiDataStoresCode>> => {
         const r = requests.glpiDataStores(query);
@@ -17815,6 +17944,11 @@ export function tarol(client: TarolClient) {
       glpiTeams: (query?: GlpiTeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiTeamsRow>, GlpiTeamsCode>> => {
         const r = requests.glpiTeams(query);
         return client.read<Page<GlpiTeamsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiTeamsRow>, GlpiTeamsCode>>;
+      },
+      /** GET /api/glpi-vendors */
+      glpiVendors: (query?: GlpiVendorsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiVendorsRow>, GlpiVendorsCode>> => {
+        const r = requests.glpiVendors(query);
+        return client.read<Page<GlpiVendorsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiVendorsRow>, GlpiVendorsCode>>;
       },
       /** GET /api/host-contracts */
       hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {

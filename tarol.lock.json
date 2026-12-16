@@ -3915,6 +3915,56 @@
         }
       ]
     },
+    "Atlas/GlpiContracts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "ContractSubject",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "starts",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "ends",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "noticeDays",
+          "type": "NoticeDays?",
+          "pii": false
+        },
+        {
+          "name": "autoRenews",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "dpa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ContractState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiDataStores": {
       "version": 1,
       "columns": [
@@ -4218,6 +4268,31 @@
         {
           "name": "state",
           "type": "TeamState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiVendors": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VendorName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VendorKind",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "VendorState",
           "pii": false
         }
       ]

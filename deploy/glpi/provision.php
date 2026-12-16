@@ -23,7 +23,7 @@
  *   5. the status "Retired" (a State) that an ended Atlas item gets in GLPI (G-4, D-50), shown in the status list of the
  *      item types the sync writes
  *   6. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
- *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location and Group included (D-48, D-49; a block
+ *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location, Group and Contract included (D-48, D-49, D-53; a block
  *      from before gets the types it lacks); only "Atlas sync" may write it, every other profile may read it
  *
  * GLPI has no console command for steps 2 to 6 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
@@ -59,7 +59,7 @@ $urlBase = getenv('GLPI_URL_BASE') ?: null;
 $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
-$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group'];
+$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();

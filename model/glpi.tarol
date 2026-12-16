@@ -167,6 +167,16 @@ list GlpiDataStores of DataStore version 1 {
   columns name sort default, kind, technology, hosts, owner, description, state
 }
 
+/// What the sync reads of the vendors (D-53): a Supplier each, of the type its kind names.
+list GlpiVendors of Vendor version 1 {
+  columns name sort default, kind, description, state
+}
+
+/// What the sync reads of the contracts (D-53): a Contract each, with its vendor's Supplier.
+list GlpiContracts of Contract version 1 {
+  columns subject sort default, vendor, starts, ends, noticeDays, autoRenews, dpa, description, state
+}
+
 list GlpiLinks of GlpiLink version 1 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
   filter glpiType, site, space, status
