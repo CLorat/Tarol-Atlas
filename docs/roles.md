@@ -1,6 +1,8 @@
 # Roles: who may use what, and where they hold it
 
-A proposal for the owner, with open questions **R-1 … R-9**. No model code is written before the answers.
+A proposal for the owner, with questions **R-1 … R-9**. **Decided** (the owner, 2026-12-16: "as recommended"): every
+recommendation below holds (D-58). For R-8, nobody has said yet whether a directory exists, so the option is built and
+nothing is set until it matters.
 
 **The owner, 2026-12-16:** "also i need roles in GLPI so that roles can be assigned also to "users" there. Roles will be the
 backbone, who has access to what application and so on and security access to spaces. DOes this make sense?"
@@ -31,7 +33,7 @@ users into it. Atlas shows how many hold it (read back) and never names them.
 
 ## Open questions
 
-| # | Question | Recommendation |
+| # | Question | Recommendation (decided, D-58) |
 |---|---|---|
 | R-1 | **One kind of role, or two?** Management roles (D-24) lead and approve. The new roles grant access (*Dispatcher*, *Warehouse operative*). | **One `Role` with a kind**, *management* or *operational*. The existing management roles become roles of kind *management*; their stored events are upcast, never rewritten. A role leads teams, approves policies or chairs reviews only when it is a management role. A dispatcher who also approves something is two roles. |
 | R-2 | **What is a role in GLPI?** | **A Group under a Group *Roles*** (`Roles > Dispatcher`), keyed by the Atlas id (Fields, like Locations and teams, D-48 and D-49), with `may_contain_items` off. **Not a Profile**: profiles stay GLPI's rights to GLPI and are set there. Management roles go to GLPI too, under *Roles*, so a head of department can be found there as well. |
