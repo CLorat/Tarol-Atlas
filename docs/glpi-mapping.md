@@ -15,7 +15,8 @@ Appliance with type, location, technical group, Infocom supplier and business cr
 Computer, a Peripheral, a Software with a version installed on the computer, a DatabaseInstance on the computer, an
 operating system installation, a status, the trash, a rename, filters on the key fields). **[verified by reading]** rows rest
 on the OpenAPI document or GLPI 12.0.3's source (`src/autoload/CFG_GLPI.php` for which items an appliance or a contract can
-hold) without a write.
+hold) without a write. Rows that name the **older API** were checked through `apirest.php` / `/api.php/v1` on the same
+stack (created and read back), and **GraphQL** reads through `/api.php/GraphQL` (see *Which API for what*).
 
 ## The key: how an Atlas item finds its GLPI item again
 
@@ -71,7 +72,7 @@ Legend: **→** Atlas writes it; **←** Atlas reads it back for display only; *
 |---|---|---|---|
 | VendorKind | Supplier type (`Dropdowns/SupplierType`) | → `name` | [verified] |
 | Vendor | Supplier (`Management/Supplier`) | → `name`, `type` ← kind, `comment` ← description and key. Managing team, areas served, personal data, derived criticality: Atlas only (version 3.0's Supplier has name, type and comment only) | [verified] |
-| Contract | Contract (`Management/Contract`) | → `name` ← subject, `number` ← key, `date_begin` ← starts, `duration` (months) ← starts to ends, `notice_period` (**months**) ← notice days rounded up to months, `renewal_type` ← auto-renewal (1 tacit, 0 never; `Contract::RENEWAL_*`), `comment` ← description and DPA yes/no. What it covers → contract links on the covered items (`/Assets/{type}/{id}/Contract`, **[verified]** on an Appliance). **Its vendor cannot be linked**: version 3.0 has no endpoint for GLPI's contract–supplier link (G-6). Requirements answered, owner team: Atlas only | [verified] |
+| Contract | Contract (`Management/Contract`) | → `name` ← subject, `number` ← key, `date_begin` ← starts, `duration` (months) ← starts to ends, `notice_period` (**months**) ← notice days rounded up to months, `renewal_type` ← auto-renewal (1 tacit, 0 never; `Contract::RENEWAL_*`), `comment` ← description and DPA yes/no. What it covers → contract links on the covered items (`/Assets/{type}/{id}/Contract`, **[verified]** on an Appliance). Its vendor → the contract's supplier (`Contract_Supplier`) through the **older API**: the newer one has no endpoint for it (G-6) **[verified]**. Requirements answered, owner team: Atlas only | [verified] |
 
 Days and months: GLPI counts a contract's duration and notice in whole months; Atlas keeps days and dates. The sync rounds
 notice up (90 days → 3 months, safe side) and writes the exact end date into the comment when the term is not whole months.
@@ -84,11 +85,11 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 | TechnicalSystem | **Appliance** (`Assets/Appliance`) | → `name`, `external_id` ← key, `type` ← system type, `location` ← located in, `group_tech` ← owner team, `comment` ← description; vendor → Infocom `supplier` (`/Assets/Appliance/{id}/Infocom`); the protection Atlas derives → Infocom `business_criticity` (a dropdown named for Atlas's levels); a parent system → the part is an item of the parent's Appliance (`/Assets/Appliance/{id}/Appliance`). ISO 27001 relevance, C/I/A, units: Atlas only (G-1, G-2) | [verified]; parent link [verified by reading] |
 | Host, kinds physical and virtual | Computer (`Assets/Computer`), type *Physical server* / *Virtual machine* | → `name`, `type` ← kind, `location` ← space, `group_tech` ← owner, `comment`; key in `otherserial` if G-3 says so; item of each system's Appliance whose applications run on it (`/Assets/Computer/{id}/Appliance`). A VM's host → GLPI's virtualization list on the hypervisor (`/Assets/Computer/{id}/VirtualMachine`) | [verified]; VM link [verified by reading] |
 | Host, kind cloud | Computer, type *Cloud instance*, provider → Infocom `supplier`, region → comment | as above | [verified] (Infocom on Appliance; same endpoint on Computer [verified by reading]) |
-| Host, kind container platform | Cluster (`Management/Cluster`) | → `name`, `group_tech`, `comment`. GLPI 12.0.3 allows a cluster in an appliance, but version 3.0 has no endpoint for that link (G-6) | [verified by reading] |
-| OperatingSystem | Operating system (dropdown) and an OS installation on the Computer | the installation is written **[verified]**, but **version 3.0 has no endpoint to create an operating system entry**, so the installation stays without a name unless the entry exists (G-6). End of support: Atlas only (GLPI has no such date) | [verified] |
+| Host, kind container platform | Cluster (`Management/Cluster`) | → `name`, `group_tech`, `comment`. Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified by reading]; the link type [verified] with a database and a software |
+| OperatingSystem | Operating system (dropdown) and an OS installation on the Computer | the entry (`OperatingSystem`, *Dropdowns → Operating systems* in the UI) is created through the **older API**, which the newer one cannot (G-6) **[verified]**; the installation on the Computer through the newer one (`/Assets/Computer/{id}/OSInstallation`) **[verified]**. End of support: Atlas only (GLPI has no such date) | [verified] |
 | Device | **Peripheral** (`Assets/Peripheral`) | → `name`, `type` ← kind (`PeripheralType`), `manufacturer` ← vendor text, `model` ← model (`PeripheralModel`), `location` ← where, `group_tech` ← owner; item of its system's Appliance. Not GLPI's *Sensor* or *Generic device*: in version 3.0 those are hardware components inside a computer, not items of their own **[verified by reading]** | [verified] |
-| Application | Software (`Assets/Software`) with a version (`/Assets/Software/{id}/Version`) ← release | → `name`, `manufacturer` ← vendor text, `comment`; runs on hosts → a software installation on each Computer (`/Assets/Computer/{id}/SoftwareInstallation`). Version 3.0 has no endpoint to put Software into an Appliance (G-6) | [verified] |
-| DataStore, kind database | Database instance (`Management/DatabaseInstance`) on its host's Computer (`itemtype`, `items_id`) | → `name`, `version` ← technology, `comment`; one instance per host it runs on. No endpoint to put it into an Appliance (G-6) | [verified] |
+| Application | Software (`Assets/Software`) with a version (`/Assets/Software/{id}/Version`) ← release | → `name`, `manufacturer` ← vendor text, `comment`; runs on hosts → a software installation on each Computer (`/Assets/Computer/{id}/SoftwareInstallation`). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
+| DataStore, kind database | Database instance (`Management/DatabaseInstance`) on its host's Computer (`itemtype`, `items_id`) | → `name`, `version` ← technology, `comment`; one instance per host it runs on. Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified] |
 | DataStore, kinds file share and object storage | — | Atlas only, or its system's comment: GLPI has no item for a share or a bucket | [verified by reading] |
 | Interface, DataCategory | — | Atlas only: GLPI has no interface between applications; data categories have no counterpart | [verified by reading] |
 
@@ -105,8 +106,31 @@ assets and service; it has no place for why an asset matters. What GLPI gets fro
 |---|---|---|---|
 | Units found | the Computers, Peripherals and others that are items of a system's Appliance, counted, and how many the agent found (`is_dynamic`) | next to the system's "units in use" (G-1) | [verified] that the links are readable one by one; a count per appliance needs a filter or the item list (step 3) |
 | Open tickets per site | Tickets filtered by `location` and status | on the site's page | [verified by reading]: Ticket has `location` and `status` in 3.0 |
-| Open tickets per item | — | not possible in version 3.0: Ticket has no item field and the ticket–item link has no endpoint | [verified by reading] |
+| Open tickets per item | the ticket's items (`Ticket_Item`, with the ticket's status) through **GraphQL**: API 3.0 has no route for them (G-6) | on the item's page | [verified]: a ticket linked to a computer read back with its status |
 | Last inventory | `last_inventory_update` on Computers | on the host's page | [verified] (field present, read-only) |
+
+## Which API for what
+
+GLPI 12.0.3 has the **newer API** (`/api.php`, versions 3.0 and 2.3, OAuth 2), its read-only **GraphQL** (`/api.php/GraphQL`,
+the same OAuth token with the scope `graphql`; a write answers "Schema is not configured for mutations" **[verified]**), and
+the **older API** (`apirest.php`, also served as `/api.php/v1`: GLPI hands `/v1/…` to the same code, **[verified by
+reading]** `ApiController`). The older API takes no OAuth token, only a session from a user's password or token, and needs
+the older API switched on and an API client entry for the caller's address **[verified]**. The newer API's generic
+`/{itemtype}` routes take only fixed lists of types (`AssetController::getAssetTypes` and the like) **[verified by reading]**,
+so they don't reach the link types below.
+
+The owner's decision (2026-12-16): the newer API for everything, the older API only where the newer one can't.
+
+| What | Way | Known to GLPI |
+|---|---|---|
+| everything in the tables above not named here | newer API 3.0 | — |
+| a ticket's items (read) | GraphQL `Ticket_Item` | issue #26145 (open); PR #25901 adds routes and a GraphQL `associated_items` (open) |
+| a contract's supplier (write) | older API `Contract_Supplier` | issue #26282 (open: Supplier lacks fields and its contract and contact links) |
+| an operating system entry (write) | older API `OperatingSystem` | none found |
+| Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
+
+Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers
+it.
 
 ## A system is a kind, never a unit; GLPI counts units
 
@@ -158,10 +182,12 @@ Each with a recommendation; the sync (step 3) follows the recommendation unless 
   where there is no status), never the trash or a delete by the sync; GLPI's people move it to the trash when they want.
 * **G-5 Items only in GLPI.** What happens to items in GLPI that Atlas does not know (found by the agent)? *Recommendation*:
   nothing automatic; the to-do view lists them, and someone adds them to Atlas or links them as units (G-1).
-* **G-6 Gaps in GLPI 12.0.3's API 3.0.** It has no endpoint for: a contract's supplier, an operating system entry, Software,
-  database instances and clusters inside an appliance, and the items of a ticket. *Recommendation*: leave them out of the
-  first sync (a person sets them in GLPI, the to-do view says which), do not use the legacy REST API for them, and record each
-  as a suggestion to GLPI; take them up when a GLPI release adds them.
+* **G-6 Gaps in GLPI 12.0.3's newer API** (all four work in GLPI's UI and through the older API). *Decided* (the owner,
+  2026-12-16: "we go with the newer api and older for the things not working"): the newer API for everything, GraphQL to
+  read a ticket's items, the older API only for a contract's supplier, an operating system entry and items into an appliance
+  (*Which API for what*). On the test site that means the older API switched on, an API client entry for the Atlas
+  container, the `graphql` scope on Atlas's OAuth client, and a second sign-in for the sync. Two of the gaps are not reported
+  to GLPI yet (the OS entry, items into an appliance).
 * **G-7 Entities.** One organisation, one GLPI root entity? *Recommendation*: yes, everything in the root entity; Atlas's
   sites are locations, not entities.
 * **G-8 Fields for step 4.** Which of the GLPI fields above should Atlas get? *Recommendation*: environment (production /
