@@ -17,8 +17,10 @@ public sealed record GlpiItem(
     string Key, string Name, Option<Id<Site>> Site, Option<Id<Space>> Space, string Type, string Route, JsonObject Fields,
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
-    string? InfocomSupplierKey = null)
+    string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null)
 {
+    // Appliances: the systems whose Appliance holds the item (Appliance_Item, through the older API, D-45, D-56).
+    // Covers: the Atlas items a contract covers, each linked to it through the newer API (D-56).
     // InfocomSupplierKey: the vendor whose Supplier is the item's supplier in its financial information (Infocom, D-55).
     // OlderUpdates: fields the newer API can't change on this type, changed through the older one (a Software's
     // group_tech, D-54); they go away once GLPI's newer API can.
@@ -94,6 +96,14 @@ public static class GlpiMappings
 
     /// <summary>The version an application without a release is installed as.</summary>
     public const string UnknownRelease = "unknown";
+
+    /// <summary>The newer API's route to the item types a contract can cover (D-56), or none.</summary>
+    public static string? ContractRoute(string itemtype) => itemtype switch
+    {
+        Appliance or Computer or Peripheral or Software => $"Assets/{itemtype}",
+        Cluster or DatabaseInstance => $"Management/{itemtype}",
+        _ => null,
+    };
 
     /// <summary>The status an ended item gets where GLPI has one (G-4); <c>provision.php</c> sets it up.</summary>
     public const string Retired = "Retired";
@@ -354,13 +364,15 @@ public static class GlpiMappings
     }
 
     // every parent before its children, so a parent is in GLPI when a child needs it
-    private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending)
+    private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending) => ParentsFirst(pending, item => item.ParentKey);
+
+    private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending, Func<GlpiItem, string?> parentOf)
     {
         var items = new List<GlpiItem>();
         var placed = new HashSet<string>(StringComparer.Ordinal);
         while (pending.Count > 0)
         {
-            var ready = pending.Where(s => s.ParentKey is null || placed.Contains(s.ParentKey) || !pending.Any(p => p.Key == s.ParentKey)).ToList();
+            var ready = pending.Where(s => parentOf(s) is not { } parent || placed.Contains(parent) || !pending.Any(p => p.Key == parent)).ToList();
             if (ready.Count == 0)
                 ready = [.. pending]; // a loop of parents cannot be placed in order; each then reports its missing parent
             foreach (var item in ready)
@@ -376,9 +388,10 @@ public static class GlpiMappings
     private static GlpiTerm RetiredStatus => new("status", "states_id", "Dropdowns/State", Retired, "status", Adds: false);
 
     /// <summary>
-    /// Sites first, then spaces with every parent before its children, so a parent is in GLPI when a child needs it; then the
-    /// teams, which the items after them name as their technical group; then hosts and devices; then applications and data
-    /// stores, which name the hosts they run on.
+    /// What the items name comes before them (D-56): sites, then spaces with every parent before its children; teams (the
+    /// technical group of what follows); vendors (suppliers); technical systems, a parent before its parts (an Appliance holds
+    /// its parts); hosts, devices, applications and databases, each into its system's Appliance; contracts last, with what
+    /// they cover.
     /// </summary>
     public static IReadOnlyList<GlpiItem> Items(
         IEnumerable<GlpiSitesRow> sites, IEnumerable<GlpiSpacesRow> spaces, IEnumerable<GlpiTeamsRow> teams,
@@ -388,15 +401,33 @@ public static class GlpiMappings
         IEnumerable<GlpiContractsRow>? contracts = null,
         IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null)
     {
+        List<GlpiApplicationsRow> apps = [.. applications ?? []];
+        List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
         var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
-        items.AddRange((hosts ?? []).Select(Host));
-        items.AddRange((devices ?? []).Select(Device));
-        items.AddRange((applications ?? []).Select(Application));
-        items.AddRange((dataStores ?? []).SelectMany(DataStore));
         items.AddRange((vendors ?? []).Select(v => Vendor(v, vendorKinds?.GetValueOrDefault(v.Kind) ?? "Other")));
-        items.AddRange((contracts ?? []).Select(Contract));
-        items.AddRange((systems ?? []).Select(s => TechnicalSystem(s, systemTypes?.GetValueOrDefault(s.Type) ?? "Other")));
+        // a part system's Appliance sits in its parent's, so the parent comes first
+        items.AddRange(ParentsFirst(
+            [.. (systems ?? []).Select(s => TechnicalSystem(s, systemTypes?.GetValueOrDefault(s.Type) ?? "Other")
+                with { Appliances = s.Parent is { } parent ? [Key("TechnicalSystem", parent)] : null })],
+            item => item.Appliances?.FirstOrDefault()));
+        // a host is in the Appliance of each system whose applications or databases run on it
+        var hostSystems = apps.SelectMany(a => a.Hosts.Select(h => (Host: h, a.System)))
+            .Concat(stores.Where(d => d.Kind == StoreKind.Database).SelectMany(d => d.Hosts.Select(h => (Host: h, d.System))))
+            .GroupBy(p => p.Host, p => Key("TechnicalSystem", p.System))
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
+        items.AddRange((hosts ?? []).Select(h => Host(h) with { Appliances = hostSystems.GetValueOrDefault(h.Id) }));
+        items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)] }));
+        items.AddRange(apps.Select(a => Application(a) with { Appliances = [Key("TechnicalSystem", a.System)] }));
+        items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)] })));
+        // a contract covers the GLPI items of what it names: a data store's instances on each host; spaces have none
+        var instances = stores.ToDictionary(d => d.Id, d => d.Hosts.Select(h => $"{Key("DataStore", d.Id)}/{Key("Host", h)}"));
+        items.AddRange((contracts ?? []).Select(c => Contract(c) with
+        {
+            Covers = [.. c.Systems.Select(x => Key("TechnicalSystem", x)), .. c.Applications.Select(x => Key("Application", x)),
+                .. c.Devices.Select(x => Key("Device", x)), .. c.Hosts.Select(x => Key("Host", x)),
+                .. c.DataStores.SelectMany(x => instances.GetValueOrDefault(x) ?? [])],
+        }));
         return items;
     }
 
@@ -470,7 +501,9 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + string.Concat(item.Vocabulary.Select(t => $"/{t.Field}={t.Name}"))
             + (item.Install is { } install ? $"/install={install.Version}:{string.Join(",", install.HostKeys)}" : "")
             + (item.SupplierKey is { } supplier ? $"/supplier={supplier}" : "")
-            + (item.InfocomSupplierKey is { } vendor ? $"/infocom={vendor}" : ""))))[..32];
+            + (item.InfocomSupplierKey is { } vendor ? $"/infocom={vendor}" : "")
+            + (item.Appliances is { Count: > 0 } systems ? $"/in={string.Join(",", systems)}" : "")
+            + (item.Covers is { Count: > 0 } covers ? $"/covers={string.Join(",", covers)}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -485,7 +518,45 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             missing.Add(unlinked);
         if (item.InfocomSupplierKey is { } vendor && await Financed(item.Route, id.Value, vendor, dryRun, glpiIds, cancellationToken) is { } unfinanced)
             missing.Add(unfinanced);
+        foreach (var system in item.Appliances ?? [])
+            if (await InAppliance(item.Type, id.Value, system, dryRun, glpiIds, cancellationToken) is { } outside)
+                missing.Add(outside);
+        foreach (var covered in item.Covers ?? [])
+            if (await Covered(id.Value, covered, dryRun, glpiIds, cancellationToken) is { } uncovered)
+                missing.Add(uncovered);
         return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
+    }
+
+    // the item in its system's Appliance (Appliance_Item): the older API, as the newer one has no route for it (D-45); added
+    // once, never removed
+    private async Task<string?> InAppliance(
+        string itemtype, long id, string system, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(system, out var appliance))
+            return "Its system is not in GLPI yet.";
+        var items = await glpi.ListItems($"{GlpiMappings.Appliance}/{appliance}/Appliance_Item", cancellationToken);
+        if (items.Any(i => (string?)i?["itemtype"] == itemtype && (long?)i?["items_id"] == id))
+            return null;
+        if (dryRun)
+            return "It is not in its system's Appliance yet.";
+        await glpi.AddItem("Appliance_Item", new JsonObject { ["appliances_id"] = appliance, ["itemtype"] = itemtype, ["items_id"] = id },
+            cancellationToken);
+        return null;
+    }
+
+    // an item a contract covers, linked to it (the newer API's /{item}/{id}/Contract); added once, never removed. An item the
+    // sync doesn't write (a space, a file share) has no GLPI item to link.
+    private async Task<string?> Covered(long contract, string covered, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(covered, out var id) || GlpiMappings.ContractRoute(glpiTypes[covered]) is not { } route)
+            return null;
+        var links = $"{route}/{id}/Contract";
+        if ((await glpi.List(links, cancellationToken)).Any(link => (long?)link?["contract"]?["id"] == contract))
+            return null;
+        if (dryRun)
+            return "An item it covers is not linked to it yet.";
+        await glpi.Create(links, new JsonObject { ["contract"] = new JsonObject { ["id"] = contract } }, cancellationToken);
+        return null;
     }
 
     // the item's supplier in its financial information (Infocom, one per item; GLPI answers 404 while there is none)
