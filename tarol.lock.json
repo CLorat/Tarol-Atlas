@@ -4247,6 +4247,51 @@
         }
       ]
     },
+    "Atlas/GlpiSystems": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "vendorText",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "location",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiTeams": {
       "version": 2,
       "columns": [

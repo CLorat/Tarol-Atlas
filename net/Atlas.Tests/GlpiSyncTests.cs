@@ -367,7 +367,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         // a container platform is a Cluster, which GLPI installs nothing on: neither refused nor put on a Computer of its id
         Assert.Equal(GlpiStatus.InSync, (await atlas.Links(atlas.Name(wms))).Single().Status);
         var clusterId = (long)(await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", platform.Value))["id"]!;
-        if ((await glpi.Client.Search("Assets/Computer", $"id=={clusterId}", Cancel)).Count == 1)
+        var hostComputers = new List<long>();
+        foreach (var host in new[] { first, second })
+            hostComputers.Add((long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["id"]!);
+        if (!hostComputers.Contains(clusterId) && (await glpi.Client.Search("Assets/Computer", $"id=={clusterId}", Cancel)).Count == 1)
             Assert.DoesNotContain(await glpi.Client.List($"Assets/Computer/{clusterId}/SoftwareInstallation", Cancel),
                 i => (long?)i!["softwareversion"]?["id"] == version);
         foreach (var host in new[] { first, second })
@@ -467,6 +470,34 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         await atlas.End(vendor);
         await atlas.Sync(glpi, dryRun: false);
         Assert.Equal(GlpiMappings.Ended, (string?)(await Item(GlpiMappings.Supplier, "Management/Supplier", "Vendor", vendor.Value))["comment"]);
+    }
+
+    [Fact]
+    public async Task A_technical_system_becomes_one_appliance_with_its_type_place_team_and_supplier()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Erfurt Hub");
+        var room = await atlas.Space(site, "IT room");
+        var vendor = await atlas.Vendor("Siemens", "Manufacturer");
+        var system = await atlas.TechnicalSystem("Conveyor control", "Conveyor", vendor, room, "Controls the conveyors.");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var appliance = await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value);
+        Assert.Equal((atlas.Name(system), "Controls the conveyors."), ((string?)appliance["name"], (string?)appliance["comment"]));
+        Assert.StartsWith("Conveyor", (string?)appliance["type"]?["name"], StringComparison.Ordinal);
+        Assert.Equal((long)(await Location(room))["id"]!, (long?)appliance["location"]?["id"]);
+        Assert.Equal((long)(await Group(atlas.Team))["id"]!, (long)Assert.Single((appliance["group_tech"] as JsonArray)!)!["id"]!);
+        var supplier = (long)(await Item(GlpiMappings.Supplier, "Management/Supplier", "Vendor", vendor.Value))["id"]!;
+        Assert.Equal(supplier, (long?)(await glpi.Client.Get($"Assets/Appliance/{(long)appliance["id"]!}/Infocom", Cancel))["supplier"]?["id"]);
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+
+        await atlas.Retire(system);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["status"]?["name"]);
     }
 
     [Fact]
@@ -636,6 +667,29 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        public async Task<Id<TechnicalSystem>> TechnicalSystem(string name, string type, Id<Vendor>? vendor = null, Id<Space>? location = null, string? description = null)
+        {
+            var systemType = await Create(new DefineSystemType(SystemTypeName.Create($"{type} {suffix}").GetValueOrThrow(), Option.None, true));
+            names[systemType.Value] = $"{type} {suffix}";
+            var id = await Create(new AddTechnicalSystem(team, systemType, vendor is { } v ? v : Option.None,
+                SystemName.Create($"{name} {suffix}").GetValueOrThrow(), description is null ? Option.None : Description.Create(description).GetValueOrThrow(), Option.None));
+            if (location is { } space)
+                Succeed(await test.When(new LocateTechnicalSystem(id, space), Actor.User("ada")));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        // retiring a system asks whether a process still needs it: the system needs list answers it
+        public async Task Retire(Id<TechnicalSystem> system)
+        {
+            var needs = ProjectionTest<SystemNeedsRow>.Over(test.Store);
+            test.WithServices(needs.Services);
+            await needs.CatchUp();
+            Succeed(await test.When(new RetireTechnicalSystem(system), Actor.User("ada")));
+        }
+
+        public string Name(Id<TechnicalSystem> system) => names[system.Value];
+
         public async Task<Id<Vendor>> Vendor(string name, string kind)
         {
             var vendorKind = await Create(new DefineVendorKind(VendorKindName.Create($"{kind} {suffix}").GetValueOrThrow(), Option.None));
@@ -791,8 +845,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var vendors = await Rows<GlpiVendorsRow>();
             var vendorKinds = (await Rows<VendorKindsRow>()).ToDictionary(k => k.Id, k => k.Name);
             var contracts = await Rows<GlpiContractsRow>();
+            var systems = await Rows<GlpiSystemsRow>();
+            var systemTypes = (await Rows<SystemTypesRow>()).ToDictionary(t => t.Id, t => t.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel);
         }

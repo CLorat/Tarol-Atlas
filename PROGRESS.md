@@ -63,6 +63,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | T1 | **Teams inside teams and the organigram** (the owner): a team part of another (GLPI's group tree), whom it reports to (Atlas only), IT's structure in the seed; the test site gets it through the app, not a reset (D-52) | in review |
 | G3b2d | **Vendors as GLPI Suppliers, contracts as GLPI Contracts** with term and notice in months, renewal, the DPA and the exact end in the comment, linked to their supplier through the older API (D-53) | in review |
 | G3b2e | **A Software's technical group through the older API** (the owner: "Go with older API"), the fourth older-API write, until GLPI's newer API can (D-54) | in review |
+| G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -576,6 +577,18 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b2f, technical systems as Appliances (D-55) [verified, except on the VM]
+
+* `GlpiMappings.TechnicalSystem` from the list `GlpiSystems` (the type's name through `SystemTypes`); the engine's Infocom
+  supplier; Appliance in the block *Atlas*. `GlpiClient.FindByAtlasId` reads the item ids from the search's keys
+  (`withindexes`): option 2 is not the id on an Appliance, so the first version found none.
+* `dotnet test`: 40 GLPI tests (1 new: an Appliance with type, location, group, comment and Infocom supplier, a second run
+  recording nothing, retired). Broken on purpose, one at a time, each fails and passes restored **[verified]**: no type, no
+  location, no group, no Infocom, the Infocom never written, a retired system unmarked, the search without `withindexes`. Not
+  covered by a test: the comment's `Vendor: …` line, for systems only stored before vendors were items (no command makes one).
+* On the VM **[unverified]** until deployed: the provision line names Appliance; a dry run lists the systems as "Not in GLPI
+  yet", then a run.
 
 ### Step G3b2e, a Software's technical group (D-54) [verified, except on the VM]
 

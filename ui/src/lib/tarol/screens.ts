@@ -3627,6 +3627,26 @@ export const reads = {
       "state"
     ]
   },
+  glpiSystems: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "type",
+      "vendor",
+      "vendorText",
+      "owner",
+      "location",
+      "description",
+      "state"
+    ],
+    references: {
+      location: "Space",
+      owner: "Team",
+      type: "SystemType",
+      vendor: "Vendor"
+    }
+  },
   glpiTeams: {
     kind: "list",
     aggregate: "Team",
