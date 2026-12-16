@@ -55,7 +55,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G2′ | **Which GLPI API for what**: the newer API, GraphQL to read a ticket's items, the older API only for a contract's supplier, an OS entry and items into an appliance; G-6 decided (D-45) | done (#129) |
 | G2″ | **The owner's answers to G-1 … G-9**: one Appliance per system, all systems, ends set `Retired`, nothing for items only in GLPI, sites are Locations, no new Atlas fields yet, on demand and every 15 minutes; the Atlas id in GLPI through the Fields plugin, tried on 12.0.3 (D-46) | done (#130) |
 | G3a | **The GLPI client and what it needs**: Atlas's `GlpiClient` (newer API, GraphQL, the older API for what the newer can't); the Fields plugin fetched, checked and installed, the Atlas id field, the profile *Atlas sync*, the older API for Atlas's client only (Caddy refuses it from outside), the `graphql` scope; in the tests, the dev stack and the test site (D-45, D-46) | done (#131) |
-| G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | in review |
+| G3b1 | **The GLPI sync, sites and spaces**: `GlpiLink` and `GlpiSyncRun` in the model, *Sync with GLPI* (dry run or not) carried out by the host after the commit, sites and spaces as Locations in their tree, differences and refusals as to-dos, the pages *GLPI* and *GLPI sync runs*; the test site's Atlas reaches its GLPI (D-47) | done (#132) |
+| G3b1′ | **The Atlas id of a Location in the Fields plugin, not in its code** (the owner: the code shows in every location dropdown): the block *Atlas* on Location too, the sync keyed by the field, the test site's Locations taken over by their old code once (D-48) | in review |
 
 ### Step 1, what it gives [verified]
 
@@ -569,6 +570,22 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3b1′, Locations keyed by the Atlas id field (D-48) [verified, except on the VM]
+
+* `deploy/glpi/provision.php`: Location in the block *Atlas*; an existing block gets a missing item type, its table and the
+  *Atlas id* column. Replayed on the dev stack as on the VM: `main`'s provisioning, then the new one twice; Location has the
+  column, the block all seven types, the second run changes nothing, and Fields' `check_database` reports nothing, also on a
+  fresh install **[verified]** (a first try that reinstalled every table left `is_recursive` columns the check reports; only
+  the new type's table is installed now).
+* `GlpiSync`: by the Atlas id (the older API's search on the field), created with it in one call, `code` left to GLPI. A
+  Location keyed by its old `atlas:` code is taken over: same GLPI id, the Atlas id written first, the code emptied, its
+  spaces under it as before, a second run records nothing **[verified]** (test).
+* `dotnet test`: 23 GLPI tests (2 new). Broken on purpose, one at a time, each fails and passes restored **[verified]**: no
+  fallback to the old code, the old code kept, any code emptied, no Atlas id on a new Location, none on an adopted one,
+  provisioning without Location.
+* On the VM **[unverified]** until deployed: the deploy log's provision line names Location; then a dry run lists the 30
+  Locations as "GLPI holds Atlas's id in the code instead of the field Atlas id", and a run takes them over.
 
 ### Step G3b1, the GLPI sync for sites and spaces (D-47) [verified, except on the VM]
 

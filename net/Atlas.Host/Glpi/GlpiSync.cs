@@ -20,9 +20,9 @@ public sealed record GlpiItem(
 public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
 
 /// <summary>
-/// How Atlas's items become GLPI's (docs/glpi-mapping.md, D-46, D-47). Each item carries its key as <c>atlas:&lt;kind&gt;:&lt;id&gt;</c>
-/// in GLPI's <c>code</c>, where the sync finds it again; an ended item gets "Ended in Atlas." in its comment, since a GLPI
-/// Location has no status (G-4).
+/// How Atlas's items become GLPI's (docs/glpi-mapping.md, D-46 … D-48). Each item carries its key as
+/// <c>atlas:&lt;kind&gt;:&lt;id&gt;</c> in the Fields plugin's field Atlas id, where the sync finds it again; an ended item gets
+/// "Ended in Atlas." in its comment, since a GLPI Location has no status (G-4).
 /// </summary>
 public static class GlpiMappings
 {
@@ -37,8 +37,11 @@ public static class GlpiMappings
     /// <summary>The key of an Atlas item on its link: <c>Site:&lt;id&gt;</c>.</summary>
     public static string Key(string kind, Guid id) => $"{kind}:{id}";
 
-    /// <summary>The value of GLPI's <c>code</c> that names an Atlas item.</summary>
-    public static string Code(string key) => "atlas:" + key;
+    /// <summary>
+    /// The Atlas id that names an Atlas item in GLPI, in the Fields plugin's field <em>Atlas id</em> (D-46, D-48); until D-48
+    /// a Location carried it in its <c>code</c>, where the sync still finds it once and moves it.
+    /// </summary>
+    public static string AtlasId(string key) => "atlas:" + key;
 
     /// <summary>A site: a Location at the top level, with the site's name, address and description.</summary>
     public static GlpiItem Site(GlpiSitesRow site)
@@ -49,7 +52,6 @@ public static class GlpiMappings
             ["name"] = site.Name,
             ["address"] = site.Address ?? "",
             ["comment"] = Comment(site.Description, site.State == SiteState.Closed),
-            ["code"] = Code(key),
         });
     }
 
@@ -62,7 +64,6 @@ public static class GlpiMappings
         {
             ["name"] = space.Name,
             ["comment"] = Comment(space.Description, space.State == SpaceState.Retired),
-            ["code"] = Code(key),
         });
     }
 
@@ -156,34 +157,75 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 return (null, "Its parent is not in GLPI yet.");
             wanted["parent"] = new JsonObject { ["id"] = parent };
         }
-        var code = (string)item.Fields["code"]!;
-        var found = await glpi.Search(item.Route, $"code=={code}", cancellationToken);
-        if (found.Count > 1)
-            return (null, $"GLPI holds {found.Count} items with the code {code}; remove all but one.");
-        if (found.Count == 0)
+        var atlasId = GlpiMappings.AtlasId(item.Key);
+        var ids = await glpi.FindByAtlasId(item.Type, atlasId, cancellationToken);
+        if (ids.Count > 1)
+            return (null, $"GLPI holds {ids.Count} items with the Atlas id {atlasId}; remove all but one.");
+        JsonObject? current = null;
+        var adopted = false;
+        if (ids.Count == 1)
+            current = await glpi.Get($"{item.Route}/{ids[0]}", cancellationToken);
+        else
+        {
+            // before D-48 the Atlas id was the Location's code: the item is taken over, its id moved into the field
+            var byCode = await glpi.Search(item.Route, $"code=={atlasId}", cancellationToken);
+            if (byCode.Count > 1)
+                return (null, $"GLPI holds {byCode.Count} items with the code {atlasId}; remove all but one.");
+            if (byCode.Count == 1)
+            {
+                current = byCode[0]!.AsObject();
+                adopted = true;
+            }
+        }
+        if (current is null)
         {
             // GLPI keeps one location per name under a parent and refuses a second with a 500, so one made by hand (or by
-            // another Atlas) is a to-do, not a failed run; Atlas takes it over once it carries the code
+            // another Atlas) is a to-do, not a failed run; Atlas takes it over once it carries the Atlas id
             var parentId = (long?)wanted["parent"]?["id"];
             var sameName = (await glpi.Search(item.Route, NameFilter(item.Name), cancellationToken))
                 .FirstOrDefault(other => (long?)other?["parent"]?["id"] == parentId
                     && string.Equals((string?)other?["name"], item.Name, StringComparison.OrdinalIgnoreCase));
             if (sameName is not null)
-                return (null, $"GLPI already holds '{item.Name}' here (id {(long)sameName["id"]!}) without this item's code; "
-                    + $"set its code to {code} so Atlas takes it over, or rename it in GLPI.");
+                return (null, $"GLPI already holds '{item.Name}' here (id {(long)sameName["id"]!}) without this item's Atlas id; "
+                    + $"enter {atlasId} as its Atlas id (tab Atlas) so Atlas takes it over, or rename it in GLPI.");
             if (dryRun)
                 return (null, "Not in GLPI yet.");
-            return (await glpi.Create(item.Route, wanted, cancellationToken), null);
+            // one call with the Atlas id, so no Location is ever in GLPI without it (the older API, D-45: the newer one has
+            // no route for a Fields field)
+            var input = Older(wanted);
+            input[GlpiClient.AtlasIdField] = atlasId;
+            return (await glpi.AddItem(item.Type, input, cancellationToken), null);
         }
-        var current = found[0]!.AsObject();
         var id = (long)current["id"]!;
+        // an Atlas id left in the code (before D-48) goes; a code someone else gave the item stays theirs
+        if (((string?)current["code"])?.StartsWith("atlas:", StringComparison.Ordinal) == true)
+            wanted["code"] = "";
         var changed = Differences(wanted, current);
+        if (adopted)
+            changed.Insert(0, "Atlas's id in the code instead of the field Atlas id");
         if (changed.Count == 0)
             return (id, null);
         if (dryRun)
             return (id, "GLPI holds " + string.Join("; ", changed) + ".");
+        // the Atlas id first: a run that stops after it finds the item by its id next time
+        if (adopted)
+            await glpi.UpdateItem(item.Type, id, new JsonObject { [GlpiClient.AtlasIdField] = atlasId }, cancellationToken);
         await glpi.Update($"{item.Route}/{id}", wanted, cancellationToken);
         return (id, null);
+    }
+
+    // the newer API's fields under the older API's names: a parent is `locations_id` there
+    private static JsonObject Older(JsonObject wanted)
+    {
+        var input = new JsonObject();
+        foreach (var (field, value) in wanted)
+        {
+            if (field == "parent")
+                input["locations_id"] = (long?)value?["id"] ?? 0;
+            else
+                input[field] = value?.DeepClone();
+        }
+        return input;
     }
 
     /// <summary>The fields Atlas writes that GLPI holds otherwise, as "name 'X' instead of 'Y'".</summary>
