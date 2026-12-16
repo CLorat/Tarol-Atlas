@@ -68,7 +68,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
-| R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | in review |
+| R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | in review (#146) |
 
 ### Step 1, what it gives [verified]
 
