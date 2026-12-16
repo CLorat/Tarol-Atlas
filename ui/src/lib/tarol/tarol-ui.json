@@ -3459,6 +3459,24 @@
         "owner": "Team"
       }
     },
+    "glpiContracts": {
+      "kind": "list",
+      "aggregate": "Contract",
+      "columns": [
+        "subject",
+        "vendor",
+        "starts",
+        "ends",
+        "noticeDays",
+        "autoRenews",
+        "dpa",
+        "description",
+        "state"
+      ],
+      "references": {
+        "vendor": "Vendor"
+      }
+    },
     "glpiDataStores": {
       "kind": "list",
       "aggregate": "DataStore",
@@ -3599,6 +3617,19 @@
       ],
       "references": {
         "partOf": "Team"
+      }
+    },
+    "glpiVendors": {
+      "kind": "list",
+      "aggregate": "Vendor",
+      "columns": [
+        "name",
+        "kind",
+        "description",
+        "state"
+      ],
+      "references": {
+        "kind": "VendorKind"
       }
     },
     "hostContracts": {
@@ -5718,6 +5749,10 @@
       "viewer": "always",
       "editor": "always"
     },
+    "glpiContracts": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "glpiDataStores": {
       "viewer": "always",
       "editor": "always"
@@ -5755,6 +5790,10 @@
       "editor": "always"
     },
     "glpiTeams": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "glpiVendors": {
       "viewer": "always",
       "editor": "always"
     },

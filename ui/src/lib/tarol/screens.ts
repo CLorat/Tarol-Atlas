@@ -3480,6 +3480,24 @@ export const reads = {
       owner: "Team"
     }
   },
+  glpiContracts: {
+    kind: "list",
+    aggregate: "Contract",
+    columns: [
+      "subject",
+      "vendor",
+      "starts",
+      "ends",
+      "noticeDays",
+      "autoRenews",
+      "dpa",
+      "description",
+      "state"
+    ],
+    references: {
+      vendor: "Vendor"
+    }
+  },
   glpiDataStores: {
     kind: "list",
     aggregate: "DataStore",
@@ -3620,6 +3638,19 @@ export const reads = {
     ],
     references: {
       partOf: "Team"
+    }
+  },
+  glpiVendors: {
+    kind: "list",
+    aggregate: "Vendor",
+    columns: [
+      "name",
+      "kind",
+      "description",
+      "state"
+    ],
+    references: {
+      kind: "VendorKind"
     }
   },
   hostContracts: {

@@ -50,9 +50,12 @@ public sealed class GlpiSyncEffect(
             var devices = await All<GlpiDevicesRow>(tenantId, cancellationToken);
             var applications = await All<GlpiApplicationsRow>(tenantId, cancellationToken);
             var dataStores = await All<GlpiDataStoresRow>(tenantId, cancellationToken);
+            var vendors = await All<GlpiVendorsRow>(tenantId, cancellationToken);
+            var vendorKinds = (await All<VendorKindsRow>(tenantId, cancellationToken)).ToDictionary(k => k.Id, k => k.Name);
+            var contracts = await All<GlpiContractsRow>(tenantId, cancellationToken);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken);
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken);
             await Record(new FinishGlpiSync(run, time.GetUtcNow(), SyncCount.Create(counts.InSync).GetValueOrThrow(), SyncCount.Create(counts.Differs).GetValueOrThrow(),
                 SyncCount.Create(counts.Refused).GetValueOrThrow()), cancellationToken);
             log.LogInformation("GLPI sync {Run}: {InSync} in GLPI, {Differs} differ, {Refused} refused (dry run {DryRun})",
