@@ -28,7 +28,7 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     .AddFindings(f => f.Add(AtlasFindings.Rules))
     .AddSecurity(roles => { })
     // the sync to GLPI: a requested run is carried out by an effect after its commit (AtlasGlpi, D-47)
-    .AddAtlasGlpi()
+    .AddAtlasGlpi(builder.Configuration)
     .AddEndpoints();
 builder.Services.AddAtlasSignIn(builder.Environment, builder.Configuration);
 // the history: who may read the organisation may read how it came to be (the model's roles have no policy of their own yet)

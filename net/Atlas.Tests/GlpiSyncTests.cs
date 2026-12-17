@@ -1249,13 +1249,14 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
         {
             var host = new Host();
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-            collection.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+            collection.AddSingleton<IConfiguration>(configuration);
             collection.AddLogging();
             AtlasGlpi.AddAtlasGlpi(
                 collection.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
                     .UseAtlasStore(null)
                     .AddProjections(p => p.AddModules())
-                    .AddSecurity(roles => { }));
+                    .AddSecurity(roles => { }), configuration);
             host.services = collection.BuildServiceProvider();
             host.hosted = [.. host.services.GetServices<Microsoft.Extensions.Hosting.IHostedService>()];
             foreach (var service in host.hosted)
