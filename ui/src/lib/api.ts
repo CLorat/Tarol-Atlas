@@ -1205,6 +1205,7 @@ export interface GlpiLinkDetails {
   checkedAt: string;
   status: GlpiStatus | null;
   note: GlpiNote | null;
+  openTickets: TicketCount | null;
   state: GlpiLinkState;
 }
 
@@ -1220,6 +1221,7 @@ export interface GlpiLinksRow {
   checkedAt: string;
   note: string | null;
   status: GlpiStatus | null;
+  openTickets: number | null;
 }
 
 export type GlpiNote = string;
@@ -2573,6 +2575,8 @@ export interface TechnicalSystemsRow {
   integrity?: ProtectionNeed | null;
   availability?: ProtectionNeed | null;
 }
+
+export type TicketCount = number;
 
 export type Units = number;
 
@@ -12277,6 +12281,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        openTickets: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "GlpiLinkState",
@@ -12318,6 +12326,10 @@ export const shapes = {
         status: {
           type: "enum",
           enum: "GlpiStatus",
+          nullable: true,
+        },
+        openTickets: {
+          type: "integer",
           nullable: true,
         },
       },

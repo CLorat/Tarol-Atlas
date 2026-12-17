@@ -61,7 +61,8 @@ public sealed class GlpiSyncEffect(
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
-                (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct));
+                (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct),
+                (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct));
             await Record(new FinishGlpiSync(run, time.GetUtcNow(), SyncCount.Create(counts.InSync).GetValueOrThrow(), SyncCount.Create(counts.Differs).GetValueOrThrow(),
                 SyncCount.Create(counts.Refused).GetValueOrThrow()), cancellationToken);
             log.LogInformation("GLPI sync {Run}: {InSync} in GLPI, {Differs} differ, {Refused} refused (dry run {DryRun})",

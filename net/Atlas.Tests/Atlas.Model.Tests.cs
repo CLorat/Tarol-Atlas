@@ -183,6 +183,44 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task OpenTicketsAreRecordedWhenTheyChange()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiTickets: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 16, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.Empty(outcome3.Events);
+        var glpiLinksRows = ProjectionTest<GlpiLinksRow>.Over(test.Store);
+        await glpiLinksRows.CatchUp();
+        var row1 = glpiLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(2, row1.OpenTickets);
+    }
+
+    [Fact]
+    public async Task AChangedCountOfOpenTicketsIsRecorded()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiTickets: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 16, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(0)), Actor.User("sync"));
+        var ticketsCounted3 = Assert.Single(outcome3.Events.OfType<GlpiLink.TicketsCounted>());
+        Assert.Equal(0, ticketsCounted3.OpenTickets.Value);
+    }
+
+    [Fact]
     public async Task DescribeTheOrganisation()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
