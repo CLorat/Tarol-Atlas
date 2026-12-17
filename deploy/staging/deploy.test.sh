@@ -66,7 +66,8 @@ run() { # name, expected exit, PG_UP, DUMP_FAILS, args…
 removed() { grep -q 'volume rm atlas-staging_atlas-db' "$work/$1/log"; }
 expect() { # name, description, command…
   local name=$1 what=$2; shift 2
-  "$@" || { echo "FAIL $name: $what"; cat "$work/$name/out" 2>/dev/null; failures=$((failures + 1)); }
+  # a check of the files (workflow) has no run output: the missing file must not end the script under set -e
+  "$@" || { echo "FAIL $name: $what"; cat "$work/$name/out" 2>/dev/null || true; failures=$((failures + 1)); }
 }
 
 run plain 0 true false
@@ -148,6 +149,15 @@ expect fields "a kept archive is readable by GLPI's user" readable "$fields/kept
 images() { grep -oE 'image: \S*(glpi/glpi|mariadb):\S+' "$1" | sort; }
 expect workflow "the test site's GLPI images are deploy/glpi's" \
   test "$(images "$here/compose.yml")" = "$(images "$here/../glpi/compose.yml")"
+
+# D-71: Atlas's pool stays well below PostgreSQL's max_connections, so the deploy's psql and pg_dump get in (the deploy of
+# 3c37a8f could not count: Atlas's pool, 100 by Npgsql's default, filled PostgreSQL's 100)
+for file in "$here/compose.yml" "$here/../atlas/compose.yml"; do
+  pool=$(grep -oE 'Maximum Pool Size=[0-9]+' "$file" | grep -oE '[0-9]+$' || echo 100)
+  max=$(grep -oE 'max_connections=[0-9]+' "$file" | grep -oE '[0-9]+$' || echo 100)
+  expect workflow "$(basename "$(dirname "$file")")'s Atlas pool ($pool) leaves 50 of PostgreSQL's $max connections free" \
+    test $((max - pool)) -ge 50
+done
 
 # a push deploy is called from ci.yml with the tag only, and deploy.yml resets only on workflow_dispatch
 expect workflow "ci.yml passes the tag only" bash -c "sed -n '/uses: .\/.github\/workflows\/deploy.yml/,/secrets:/p' \

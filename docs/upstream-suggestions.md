@@ -47,6 +47,20 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** an id derived from the seed file and the step (a name-based UUID), or an `id` a step may set.
 * **Meanwhile:** the test site is not reset for new seed content; the owner adds it with the app's commands (D-52).
 
+### 74. How many PostgreSQL connections a host takes is nobody's setting
+
+* **Met in:** D-71 (the deploy of 3c37a8f could not count the events).
+* **What happens:** Tarol's Npgsql packages open connections from one pool for the store, the projection runners (96 in
+  Atlas, each with `pg_try_advisory_lock` as single runner), the checkpoint `LISTEN`, the outbox and the jobs. Nothing caps it but
+  Npgsql's default `Maximum Pool Size` of 100, which is also PostgreSQL's default `max_connections`: Atlas held 97 to 99 of them
+  at rest and while starting **[verified]**, so another client (the deploy's psql) was refused. Capped at 50, and even at 20, every
+  projection still built from an empty store and 40 to 60 parallel requests answered **[verified]**: the runners don't keep a
+  connection each. Tarol doesn't say how many it needs, nor take a number of its own.
+* **Suggestion:** a Tarol-Net setting for the pool (e.g. `Tarol:Npgsql:MaxConnections`, default well below 100) applied to the
+  data source it builds, the runners sharing it as now or, for many projections, one connection holding the runner locks;
+  a log line at start with the number; and in the docs what a host needs (a floor) and what to leave PostgreSQL.
+* **Meanwhile:** `Maximum Pool Size=50` in Atlas's connection string and `max_connections=150` for PostgreSQL (D-71).
+
 ## Tarol-Language
 
 ### 27. Generated code passes the recommended analysis
