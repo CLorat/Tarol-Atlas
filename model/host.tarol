@@ -25,7 +25,8 @@ enum HostKind:
   Physical en "Physical server" de "Physischer Server",
   Virtual en "Virtual machine" de "Virtuelle Maschine",
   Cloud en "Cloud instance" de "Cloud-Instanz",
-  Container en "Container platform" de "Container-Plattform"
+  Container en "Container platform" de "Container-Plattform",
+  Cluster en "Virtualization cluster" de "Virtualisierungs-Cluster"
 
 /// An operating system in one version, configured as data (D-28): its family and the day its vendor's support ends. A host
 /// on it is due once that day is near or past.
@@ -97,6 +98,8 @@ list OperatingSystems of OperatingSystem version 1 {
 
 /// A machine applications and data stores run on (D-28). Its kind is set when it is added: a physical server stands in a
 /// space, a virtual machine runs on another host, a container platform may run on one, a cloud instance is at a provider.
+/// A virtualization cluster (D-70) is a logical host: it stands in no space and runs on nothing; virtual machines run on it,
+/// and the physical servers that are its members (ESX servers) name it. Which member a machine runs on now is never recorded.
 aggregate Host {
   name: HostName
   kind: HostKind en "Kind" de "Art"
@@ -108,6 +111,7 @@ aggregate Host {
   region: CloudRegion?
   owner: Team
   description: Description?
+  memberOf: Host? en "Member of cluster" de "Mitglied im Cluster"
 
   searchable title name
 
@@ -159,6 +163,9 @@ aggregate Host {
     upcast from 1 { rename provider to providerText  provider <- null }
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  /// A physical server became a member of a virtualization cluster, or left it (D-70).
+  event JoinedCluster en "Joined a cluster" de "Einem Cluster beigetreten" { memberOf: Host? }
+  event LeftCluster en "Left its cluster" de "Cluster verlassen" { memberOf: Host? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises HostRetired
@@ -168,6 +175,10 @@ aggregate Host {
   error VirtualNeedsHost invalid en "Name the host the virtual machine runs on." de "Nennen Sie den Host, auf dem die virtuelle Maschine läuft."
   error CloudIsNotPlaced invalid en "A cloud instance runs on no host of ours and stands in no space." de "Eine Cloud-Instanz läuft auf keinem eigenen Host und steht in keinem Raum."
   error OnlyPhysicalStands invalid en "Only a physical server stands in a space; a virtual one runs on a host." de "Nur ein physischer Server steht in einem Raum; ein virtueller läuft auf einem Host."
+  error ClusterIsNotPlaced invalid en "A virtualization cluster runs on no host; its members are the servers it runs on." de "Ein Virtualisierungs-Cluster läuft auf keinem Host; seine Mitglieder sind die Server, auf denen er läuft."
+  error MemberNotPhysical conflict en "Only a physical server is a member of a virtualization cluster." de "Nur ein physischer Server ist Mitglied eines Virtualisierungs-Clusters."
+  error MemberOfNoCluster invalid en "Choose a virtualization cluster." de "Bitte einen Virtualisierungs-Cluster wählen."
+  error ClusterRetired conflict en "The cluster is no longer used; choose one in use." de "Der Cluster wird nicht mehr verwendet; bitte einen verwendeten wählen."
   error HostOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 
@@ -193,6 +204,7 @@ command AddHost creates Host {
   guard virtual: input.kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
   guard cloudNotPlaced: input.kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
   guard standsOnlyPhysical: input.space == null or input.kind == Physical raises OnlyPhysicalStands at space
+  guard clusterRunsOnNothing: input.kind != Cluster or input.runsOn == null raises ClusterIsNotPlaced at runsOn
   guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
   emits Added from input
 }
@@ -218,6 +230,7 @@ command PlanHost creates Host {
   guard virtual: input.kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
   guard cloudNotPlaced: input.kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
   guard standsOnlyPhysical: input.space == null or input.kind == Physical raises OnlyPhysicalStands at space
+  guard clusterRunsOnNothing: input.kind != Cluster or input.runsOn == null raises ClusterIsNotPlaced at runsOn
   guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
   emits Planned from input
 }
@@ -253,6 +266,7 @@ command MoveHost on Host {
   guard virtual: kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
   guard cloudNotPlaced: kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
   guard standsOnlyPhysical: input.space == null or kind == Physical raises OnlyPhysicalStands at space
+  guard clusterRunsOnNothing: kind != Cluster or input.runsOn == null raises ClusterIsNotPlaced at runsOn
   emits Moved from input { providerText <- providerText }
 }
 
@@ -273,6 +287,25 @@ command RetireHost on Host {
   emits Retired { }
 }
 
+/// A physical server becomes a member of a virtualization cluster (D-70): any member may run any machine on the cluster, so
+/// it earns what the cluster earns. A member of another cluster moves to this one.
+command JoinCluster on Host {
+  label en "Join a cluster" de "Einem Cluster zuordnen"
+  cluster: Host en "Cluster" de "Cluster"
+  reads Host at input.cluster
+  guard physical: kind == Physical raises MemberNotPhysical
+  guard isCluster: Host.kind == Cluster raises MemberOfNoCluster at cluster
+  guard clusterInUse: Host.state != Host.Retired raises ClusterRetired
+  emits JoinedCluster { memberOf <- input.cluster }
+}
+
+/// A server leaves its cluster (D-70), e.g. before it is retired or moved to another task.
+command LeaveCluster on Host {
+  label en "Leave its cluster" de "Cluster verlassen"
+  skip when memberOf == null
+  emits LeftCluster { memberOf <- null }
+}
+
 /// A planned host is now in use (D-68).
 command PutHostIntoUse on Host {
   label en "Put into use" de "In Betrieb nehmen"
@@ -283,7 +316,10 @@ command PutHostIntoUse on Host {
 view HostDetails of Host {
   shows all
   title name
-  related Hosts by runsOn en "Runs" de "Betreibt"
+  related Hosts by runsOn en "Runs (a cluster: its virtual machines)" de "Betreibt (ein Cluster: seine virtuellen Maschinen)"
+  // D-70: the note belongs on a cluster's page alone; a view can't show a text by a condition (upstream suggestion 73)
+  related ClusterMembers by memberOf en "Members (GLPI's impact analysis knows no HA or vMotion: there, each affects every machine on the cluster)"
+    de "Mitglieder (GLPIs Auswirkungsanalyse kennt weder HA noch vMotion: dort wirkt jedes auf jede Maschine im Cluster)"
   related Applications by hosts en "Applications" de "Anwendungen"
   related DataStores by hosts en "Data stores" de "Datenspeicher"
   related HostContracts by hosts en "Contracts" de "Verträge"
@@ -339,7 +375,7 @@ list SystemHosts of TechnicalSystem version 3 {
 /// applications and data stores in use run on it, and of the hosts in use that run on it, to any depth (a rollup over the
 /// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
 /// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
-list HostProtection of Host version 2 {
+list HostProtection of Host version 3 {
   columns name sort default, runsOn, state,
     max SystemHosts.confidentiality by applicationHosts where state == InUse within runsOn where state == InUse as applicationConfidentiality,
     max SystemHosts.integrity by applicationHosts where state == InUse within runsOn where state == InUse as applicationIntegrity,
@@ -350,6 +386,30 @@ list HostProtection of Host version 2 {
     // D-43: the vendors of the contracts in force that cover it, for VendorProtection
     collect HostContracts.vendor by hosts where state == Active as vendors
 }
+
+/// The members of the virtualization clusters and what each earns through its cluster (D-70): any member may run any machine
+/// on its cluster (HA, vMotion), so it earns the highest confidentiality, integrity and availability its cluster earns (as
+/// HostProtection keeps it: from the machines on the cluster, to any depth). Shown on a cluster's page; the protection needs
+/// page adds it to what the member earns itself. A host in no cluster earns nothing here.
+list ClusterMembers of Host version 1 {
+  columns name sort default, kind, memberOf, state,
+    max HostProtection.applicationConfidentiality by id on memberOf where state == InUse as applicationConfidentiality,
+    max HostProtection.applicationIntegrity by id on memberOf where state == InUse as applicationIntegrity,
+    max HostProtection.applicationAvailability by id on memberOf where state == InUse as applicationAvailability,
+    max HostProtection.storeConfidentiality by id on memberOf where state == InUse as storeConfidentiality,
+    max HostProtection.storeIntegrity by id on memberOf where state == InUse as storeIntegrity,
+    max HostProtection.storeAvailability by id on memberOf where state == InUse as storeAvailability,
+    // the vendors of the contracts in force that cover it, for VendorProtection (as HostProtection's)
+    collect HostContracts.vendor by hosts where state == Active as vendors
+  filter memberOf, state
+}
+
+/// A server in use that is a member of a cluster no longer used (D-70): let it leave the cluster or join another. A to-do.
+finding host-in-retired-cluster info about Host h
+  when h.state == InUse and h.memberOf != null and h.memberOf.state == Retired
+  names h.name, h.memberOf.name as cluster
+  en "Let {name} leave {cluster} or join another cluster: {cluster} is no longer used."
+  de "{name} aus {cluster} lösen oder einem anderen Cluster zuordnen: {cluster} wird nicht mehr verwendet."
 
 /// A cloud instance in use without a provider (D-43): added before its provider was chosen among the vendors, or before
 /// providers were vendors (its provider then noted as text). Choose the vendor. A to-do; it was a refusal before D-43.

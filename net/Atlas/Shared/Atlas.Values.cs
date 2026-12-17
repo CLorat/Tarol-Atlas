@@ -44,7 +44,7 @@ public enum OsFamily { Windows, Linux, Other }
 
 /// <summary>What a host is (D-28).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
-public enum HostKind { Physical, Virtual, Cloud, Container }
+public enum HostKind { Physical, Virtual, Cloud, Container, Cluster }
 
 /// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]

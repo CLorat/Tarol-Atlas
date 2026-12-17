@@ -19,8 +19,10 @@ public sealed record GlpiItem(
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
     string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
     string? Criticality = null, Guid? HoldersOf = null, IReadOnlyList<string>? Impacts = null, IReadOnlyList<string>? ImpactedBy = null,
-    bool? Planned = null)
+    bool? Planned = null, string? ClusterKey = null)
 {
+    // ClusterKey: the virtualization cluster whose GLPI Cluster holds this server's Computer as an item (Item_Cluster, through
+    // the older API: the newer one has no route for a Cluster's items), D-70.
     // Planned: true for a planned host, device, application or system, which gets a Change in GLPI for IT to put it into use;
     // false for one of those kinds no longer planned; none for the other kinds (D-69).
     // Impacts: the items this one affects when it fails, ImpactedBy: those that affect it; GLPI's impact analysis
@@ -234,7 +236,7 @@ public static class GlpiMappings
 
     /// <summary>
     /// A host: a Computer of the type its kind names, in its space's Location, with its team as technical group; a container
-    /// platform a Cluster (GLPI has no location on a Cluster). A cloud host's region goes into the comment; its provider and
+    /// platform or a virtualization cluster (D-70) a Cluster of that type (GLPI has no location on a Cluster). A cloud host's region goes into the comment; its provider and
     /// operating system, and a VM's hypervisor, follow with vendors and operating systems (D-50). Its status: Planned,
     /// Operational or Decommissioned (D-68).
     /// </summary>
@@ -247,8 +249,10 @@ public static class GlpiMappings
         var fields = new JsonObject { ["name"] = host.Name, ["comment"] = comment };
         List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", host.Owner), "team", Many: true)];
         List<GlpiTerm> terms = [];
-        if (host.Kind == HostKind.Container)
-            terms.Add(new("type", "clustertypes_id", "Dropdowns/ClusterType", "Container platform", "type"));
+        var cluster = host.Kind is HostKind.Container or HostKind.Cluster;
+        if (cluster)
+            terms.Add(new("type", "clustertypes_id", "Dropdowns/ClusterType",
+                host.Kind == HostKind.Cluster ? "Virtualization cluster" : "Container platform", "type"));
         else
         {
             if (host.Space is { } space)
@@ -262,7 +266,7 @@ public static class GlpiMappings
         }
         terms.Add(Status(host.State switch { HostState.Planned => Planned, HostState.Retired => Decommissioned, _ => Operational }));
         var planned = host.State switch { HostState.Planned => true, HostState.InUse => false, _ => (bool?)null };
-        return host.Kind == HostKind.Container
+        return cluster
             ? new GlpiItem(key, host.Name, Option.None, Option.None, Cluster, "Management/Cluster", fields, references, terms, Planned: planned)
             : new GlpiItem(key, host.Name, Option.None, Option.None, Computer, "Assets/Computer", fields, references, terms, Planned: planned);
     }
@@ -525,8 +529,23 @@ public static class GlpiMappings
             .Concat(stores.Where(d => d.Kind == StoreKind.Database).SelectMany(d => d.Hosts.Select(h => (Host: h, d.System))))
             .GroupBy(p => p.Host, p => Key("TechnicalSystem", p.System))
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
-        // what is in a system's Appliance affects the system: its being an item there is no impact in GLPI
-        items.AddRange((hosts ?? []).Select(h => Host(h) with { Appliances = hostSystems.GetValueOrDefault(h.Id), Impacts = hostSystems.GetValueOrDefault(h.Id) }));
+        // what is in a system's Appliance affects the system: its being an item there is no impact in GLPI. D-70: the
+        // virtualization clusters come first; a member server is an item of its cluster's Cluster and affects it, and the
+        // cluster affects each virtual machine on it (GLPI's impact graph knows no HA or vMotion: every member affects all)
+        List<GlpiHostsRow> hostRows = [.. hosts ?? []];
+        var clusters = hostRows.Where(h => h.Kind == HostKind.Cluster).Select(h => h.Id).ToHashSet();
+        items.AddRange(hostRows.OrderBy(h => h.Kind == HostKind.Cluster ? 0 : 1).Select(h =>
+        {
+            var systemsOn = hostSystems.GetValueOrDefault(h.Id);
+            var memberOf = h.Kind == HostKind.Physical && h.MemberOf is { } c && clusters.Contains(c) ? Key("Host", c) : null;
+            return Host(h) with
+            {
+                Appliances = systemsOn,
+                Impacts = memberOf is null ? systemsOn : [memberOf, .. systemsOn ?? []],
+                ImpactedBy = h.Kind == HostKind.Virtual && h.RunsOn is { } on && clusters.Contains(on) ? [Key("Host", on)] : null,
+                ClusterKey = memberOf,
+            };
+        }));
         items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
         items.AddRange(apps.Select(a => Application(a) with { Appliances = [Key("TechnicalSystem", a.System)], Impacts = [Key("TechnicalSystem", a.System)] }));
         items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
@@ -709,7 +728,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + (item.Covers is { Count: > 0 } covers ? $"/covers={string.Join(",", covers)}" : "")
             + (item.Criticality is { } criticality ? $"/criticality={criticality}" : "")
             + (item.Impacts is { Count: > 0 } impacts ? $"/impacts={string.Join(",", impacts)}" : "")
-            + (item.ImpactedBy is { Count: > 0 } sources ? $"/impactedby={string.Join(",", sources)}" : ""))))[..32];
+            + (item.ImpactedBy is { Count: > 0 } sources ? $"/impactedby={string.Join(",", sources)}" : "")
+            + (item.ClusterKey is { } cluster ? $"/cluster={cluster}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -728,6 +748,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         foreach (var system in item.Appliances ?? [])
             if (await InAppliance(item.Type, id.Value, system, dryRun, glpiIds, cancellationToken) is { } outside)
                 missing.Add(outside);
+        if (item.ClusterKey is { } cluster && await InCluster(item.Type, id.Value, cluster, dryRun, glpiIds, cancellationToken) is { } outsideCluster)
+            missing.Add(outsideCluster);
         foreach (var covered in item.Covers ?? [])
             if (await Covered(id.Value, covered, dryRun, glpiIds, cancellationToken) is { } uncovered)
                 missing.Add(uncovered);
@@ -749,7 +771,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         (string Type, long Id) item, string other, bool itemIsSource, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         if (!glpiIds.TryGetValue(other, out var otherId))
-            return itemIsSource ? "What it affects is not in GLPI yet." : "A system it needs is not in GLPI yet.";
+            return itemIsSource ? "What it affects is not in GLPI yet."
+                : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster is not in GLPI yet." : "A system it needs is not in GLPI yet.";
         (string Type, long Id) that = (glpiTypes[other], otherId);
         var (source, impacted) = itemIsSource ? (item, that) : (that, item);
         if (impacts is null)
@@ -764,6 +787,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             return null;
         if (dryRun)
             return itemIsSource ? "It does not affect what it is part of in GLPI's impact analysis yet."
+                : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster does not affect it in GLPI's impact analysis yet."
                 : "A system it needs does not affect it in GLPI's impact analysis yet.";
         await glpi.AddItem("ImpactRelation", new JsonObject
         {
@@ -777,6 +801,23 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     }
 
     private const int MaxRelations = 1_000_000;
+
+    // a server in its cluster's Cluster (Item_Cluster, D-70): the older API, as the newer one has no route for a Cluster's
+    // items; added once, never removed (a server that left its cluster stays an item there until GLPI's people remove it)
+    private async Task<string?> InCluster(
+        string itemtype, long id, string cluster, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(cluster, out var clusterId))
+            return "Its cluster is not in GLPI yet.";
+        var items = await glpi.ListItems($"{GlpiMappings.Cluster}/{clusterId}/Item_Cluster", cancellationToken);
+        if (items.Any(i => (string?)i?["itemtype"] == itemtype && (long?)i?["items_id"] == id))
+            return null;
+        if (dryRun)
+            return "It is not an item of its cluster in GLPI yet.";
+        await glpi.AddItem("Item_Cluster", new JsonObject { ["clusters_id"] = clusterId, ["itemtype"] = itemtype, ["items_id"] = id },
+            cancellationToken);
+        return null;
+    }
 
     // the item in its system's Appliance (Appliance_Item): the older API, as the newer one has no route for it (D-45); added
     // once, never removed

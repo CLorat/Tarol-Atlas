@@ -149,6 +149,18 @@ export const findings = {
       "host"
     ]
   },
+  "host-in-retired-cluster": {
+    context: "Atlas",
+    aggregate: "Host",
+    severities: [
+      "info"
+    ],
+    message: "finding.host-in-retired-cluster",
+    values: [
+      "name",
+      "cluster"
+    ]
+  },
   "cloud-host-without-vendor": {
     context: "Atlas",
     aggregate: "Host",

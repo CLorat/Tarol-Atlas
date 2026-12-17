@@ -1615,3 +1615,136 @@ test APlannedSystemTakesPartsAndNeeds {
   when PutDeviceIntoUse on sensor by ada
   then state InUse
 }
+
+// D-70: a virtualization cluster is a logical host; its members are physical servers, and virtual machines run on it.
+test AClusterRunsOnNothing {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when AddHost { name <- "ham-vsan-prod"  kind <- Cluster  runsOn <- esx  owner <- ops } by ada
+  then error ClusterIsNotPlaced
+}
+
+// D-70: a cluster stands in no space: only a physical server does (D-28)
+test AClusterStandsInNoSpace {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given OpenSite { owner <- ops  name <- "HAM"  categories <- [] } by ada -> hamburg
+  given DefineSpaceType { name <- "Server room"  mobility <- Fixed } by ada -> serverRoom
+  given AddSpace { site <- hamburg  type <- serverRoom  name <- "Server room"  owner <- ops } by ada -> room
+  when PlanHost { name <- "ham-vsan-prod"  kind <- Cluster  space <- room  owner <- ops } by ada
+  then error OnlyPhysicalStands
+}
+
+test AClusterIsNotMovedOntoAHost {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  when MoveHost { runsOn <- esx } on cluster by ada
+  then error ClusterIsNotPlaced
+}
+
+test AVirtualMachineRunsOnACluster {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  when AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- cluster  owner <- ops } by ada
+  then emits Added { runsOn <- cluster }
+}
+
+test APhysicalServerJoinsAndLeavesACluster {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given JoinCluster { cluster <- cluster } on esx by ada
+  then list ClusterMembers row esx { memberOf <- cluster }
+  when LeaveCluster on esx by ada
+  then emits LeftCluster { memberOf <- null }
+}
+
+test OnlyAPhysicalServerJoinsACluster {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- cluster  owner <- ops } by ada -> vm
+  when JoinCluster { cluster <- cluster } on vm by ada
+  then error MemberNotPhysical
+}
+
+test AServerJoinsOnlyACluster {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx1
+  given AddHost { name <- "ham-esx-02"  kind <- Physical  owner <- ops } by ada -> esx2
+  when JoinCluster { cluster <- esx2 } on esx1 by ada
+  then error MemberOfNoCluster
+}
+
+test AServerJoinsNoRetiredCluster {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-vsan-old"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given RetireHost on cluster by ada
+  when JoinCluster { cluster <- cluster } on esx by ada
+  then error ClusterRetired
+}
+
+test AServerInARetiredClusterIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given JoinCluster { cluster <- cluster } on esx by ada
+  then no finding host-in-retired-cluster on esx at 2026-12-17T11:00
+  given RetireHost on cluster by ada
+  then finding host-in-retired-cluster on esx at 2026-12-17T11:00
+  given LeaveCluster on esx by ada
+  then no finding host-in-retired-cluster on esx at 2026-12-17T11:00
+}
+
+// D-70: what runs on a cluster reaches the cluster (runsOn, D-41), and every member earns its cluster's, since any member may
+// run any machine on it; a member that leaves, or a machine retired, passes nothing on.
+test EveryMemberEarnsWhatItsClusterEarns {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-17T09:00 -> transport
+  given FormTeam { name <- "Operations" } by ada -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx1
+  given AddHost { name <- "ham-esx-02"  kind <- Physical  owner <- ops } by ada -> esx2
+  given AddHost { name <- "ham-esx-03"  kind <- Physical  owner <- ops } by ada -> spare
+  given JoinCluster { cluster <- cluster } on esx1 by ada
+  given JoinCluster { cluster <- cluster } on esx2 by ada
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- cluster  owner <- ops } by ada -> vm
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- ops } by ada -> app
+  given AssignApplicationHosts { hosts <- [vm] } on app by ada
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- ops } by ada -> db
+  given AssignDataStoreHosts { hosts <- [vm] } on db by ada
+  given EstablishBusinessArea { owner <- ops  name <- "Line haul"  domains <- [transport] } by ada -> area
+  given DefineProcess { area <- area  owner <- ops  name <- "Tour planning"  kind <- ValueCreating  domains <- [transport]  sites <- []  regimes <- [] } by ada -> touring
+  when RecordSystemNeed { process <- touring  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- VeryHigh  availability <- Normal } by ada
+  then list HostProtection row cluster { applicationConfidentiality <- High  applicationIntegrity <- VeryHigh  storeAvailability <- Normal }
+  then list ClusterMembers row esx1 { applicationConfidentiality <- High  applicationIntegrity <- VeryHigh  applicationAvailability <- Normal }
+  then list ClusterMembers row esx2 { storeConfidentiality <- High  storeIntegrity <- VeryHigh  storeAvailability <- Normal }
+  then list ClusterMembers row spare { applicationConfidentiality <- null }
+  then list HostProtection row esx1 { applicationConfidentiality <- null }
+  given LeaveCluster on esx2 by ada
+  then list ClusterMembers row esx2 { applicationConfidentiality <- null }
+  given RetireHost on vm by ada
+  then list ClusterMembers row esx1 { applicationConfidentiality <- null  storeIntegrity <- null }
+}
+
+// D-70: a contract that covers a cluster member (hardware maintenance of an ESX server) earns its vendor the cluster's.
+test AVendorEarnsWhatTheClusterOfAMemberItCoversEarns {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-17T09:00 -> transport
+  given FormTeam { name <- "IT" } by ada -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- itTeam } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  given JoinCluster { cluster <- cluster } on esx by ada
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- cluster  owner <- itTeam } by ada -> vm
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- itTeam } by ada -> app
+  given AssignApplicationHosts { hosts <- [vm] } on app by ada
+  given EstablishBusinessArea { owner <- itTeam  name <- "Line haul"  domains <- [transport] } by ada -> area
+  given DefineProcess { area <- area  owner <- itTeam  name <- "Tour planning"  kind <- ValueCreating  domains <- [transport]  sites <- []  regimes <- [] } by ada -> touring
+  given RecordSystemNeed { process <- touring  technicalSystem <- tms  importance <- Needed  confidentiality <- Normal  integrity <- High  availability <- VeryHigh } by ada
+  given DefineVendorKind { name <- "Hardware vendor" } by ada -> hardware
+  given AddVendor { name <- "Server Maker"  kind <- hardware  owner <- itTeam  areas <- []  personalData <- false } by ada -> maker
+  when ConcludeContract { vendor <- maker  subject <- "Server maintenance"  starts <- 2026-01-01  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- [esx]  spaces <- []  requirements <- []  owner <- itTeam } by ada
+  then list VendorProtection row maker { memberApplicationAvailability <- VeryHigh  memberApplicationIntegrity <- High  hostApplicationAvailability <- null }
+}

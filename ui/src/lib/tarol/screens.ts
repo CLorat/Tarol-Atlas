@@ -1017,6 +1017,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "JoinCluster",
+        request: "joinCluster",
+        label: "command.JoinCluster",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "LeaveCluster",
+        request: "leaveCluster",
+        label: "command.LeaveCluster",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
         operation: "ChangeHostOwner",
         request: "changeHostOwner",
         label: "command.ChangeHostOwner",
@@ -3565,6 +3579,27 @@ export const reads = {
       regimeName: "regime"
     }
   },
+  clusterMembers: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "memberOf",
+      "state",
+      "applicationConfidentiality",
+      "applicationIntegrity",
+      "applicationAvailability",
+      "storeConfidentiality",
+      "storeIntegrity",
+      "storeAvailability",
+      "vendors"
+    ],
+    references: {
+      memberOf: "Host",
+      vendors: "Vendor"
+    }
+  },
   communicationDetails: {
     kind: "view",
     aggregate: "Communication",
@@ -3893,13 +3928,17 @@ export const reads = {
       "name",
       "kind",
       "space",
+      "runsOn",
+      "memberOf",
       "owner",
       "region",
       "description",
       "state"
     ],
     references: {
+      memberOf: "Host",
       owner: "Team",
+      runsOn: "Host",
       space: "Space"
     }
   },
@@ -4085,6 +4124,7 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
+      memberOf: "Host",
       operatingSystem: "OperatingSystem",
       owner: "Team",
       provider: "Vendor",
@@ -4096,6 +4136,11 @@ export const reads = {
         request: "hosts",
         column: "runsOn",
         label: "related.HostDetails.Hosts"
+      },
+      {
+        request: "clusterMembers",
+        column: "memberOf",
+        label: "related.HostDetails.ClusterMembers"
       },
       {
         request: "applications",
@@ -5329,6 +5374,12 @@ export const reads = {
       "hostStoreConfidentiality",
       "hostStoreIntegrity",
       "hostStoreAvailability",
+      "memberApplicationConfidentiality",
+      "memberApplicationIntegrity",
+      "memberApplicationAvailability",
+      "memberStoreConfidentiality",
+      "memberStoreIntegrity",
+      "memberStoreAvailability",
       "spaceProtection",
       "spaceTypeProtection"
     ]

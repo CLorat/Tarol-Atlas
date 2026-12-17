@@ -4650,4 +4650,357 @@ public sealed class AtlasModelTests
         var outcome12 = await test.When(new PutDeviceIntoUse(sensor), Actor.User("ada"));
         Assert.Equal(DeviceState.InUse, test.Load(sensor).State);
     }
+
+    [Fact]
+    public async Task AClusterRunsOnNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(esx, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error ClusterIsNotPlaced");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == HostErrors.ClusterIsNotPlaced);
+    }
+
+    [Fact]
+    public async Task AClusterStandsInNoSpace()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(ops, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var hamburg = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Server room"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var serverRoom = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSpace(hamburg, ops, serverRoom, new SpaceName("Server room"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSpace: {outcome4.Result}");
+        var room = (Id<Space>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new PlanHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, room, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OnlyPhysicalStands");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == HostErrors.OnlyPhysicalStands);
+    }
+
+    [Fact]
+    public async Task AClusterIsNotMovedOntoAHost()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var cluster = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new MoveHost(cluster, esx, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ClusterIsNotPlaced");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == HostErrors.ClusterIsNotPlaced);
+    }
+
+    [Fact]
+    public async Task AVirtualMachineRunsOnACluster()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(cluster, Option.None, ops, Option.None, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var host = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var added3 = Assert.Single(outcome3.Events.OfType<Host.Added>());
+        Assert.Equal(cluster, added3.RunsOn);
+    }
+
+    [Fact]
+    public async Task APhysicalServerJoinsAndLeavesACluster()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinCluster(esx, cluster), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given JoinCluster: {outcome4.Result}");
+        var clusterMembersRows = ProjectionTest<ClusterMembersRow>.Over(test.Store);
+        await clusterMembersRows.CatchUp();
+        var row1 = clusterMembersRows.Row(esx.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(cluster.Value, row1.MemberOf);
+        var outcome5 = await test.When(new LeaveCluster(esx), Actor.User("ada"));
+        var leftCluster5 = Assert.Single(outcome5.Events.OfType<Host.LeftCluster>());
+        Assert.True(leftCluster5.MemberOf.IsNone);
+    }
+
+    [Fact]
+    public async Task OnlyAPhysicalServerJoinsACluster()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(cluster, Option.None, ops, Option.None, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var vm = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinCluster(vm, cluster), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error MemberNotPhysical");
+        Assert.Equal(HostErrors.MemberNotPhysical, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task AServerJoinsOnlyACluster()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var esx1 = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-02"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx2 = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinCluster(esx1, esx2), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error MemberOfNoCluster");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == HostErrors.MemberOfNoCluster);
+    }
+
+    [Fact]
+    public async Task AServerJoinsNoRetiredCluster()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-old"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RetireHost(cluster), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireHost: {outcome4.Result}");
+        var outcome5 = await test.When(new JoinCluster(esx, cluster), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error ClusterRetired");
+        Assert.Equal(HostErrors.ClusterRetired, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AServerInARetiredClusterIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new JoinCluster(esx, cluster), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given JoinCluster: {outcome4.Result}");
+        var rows1 = ProjectionTest<HostInRetiredClusterFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostInRetiredClusterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = esx.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-in-retired-cluster");
+        var outcome5 = await test.When(new RetireHost(cluster), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireHost: {outcome5.Result}");
+        var rows2 = ProjectionTest<HostInRetiredClusterFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(HostInRetiredClusterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = esx.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "host-in-retired-cluster");
+        var outcome6 = await test.When(new LeaveCluster(esx), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given LeaveCluster: {outcome6.Result}");
+        var rows3 = ProjectionTest<HostInRetiredClusterFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(HostInRetiredClusterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = esx.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "host-in-retired-cluster");
+    }
+
+    [Fact]
+    public async Task EveryMemberEarnsWhatItsClusterEarns()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var transport = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var ops = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var cluster = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddHost: {outcome6.Result}");
+        var esx1 = (Id<Host>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-02"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddHost: {outcome7.Result}");
+        var esx2 = (Id<Host>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-03"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddHost: {outcome8.Result}");
+        var spare = (Id<Host>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new JoinCluster(esx1, cluster), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given JoinCluster: {outcome9.Result}");
+        var outcome10 = await test.When(new JoinCluster(esx2, cluster), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given JoinCluster: {outcome10.Result}");
+        var outcome11 = await test.When(new AddHost(cluster, Option.None, ops, Option.None, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome11.Result.IsSuccess, $"given AddHost: {outcome11.Result}");
+        var vm = (Id<Host>)outcome11.Result.GetValueOrThrow().StreamId;
+        var outcome12 = await test.When(new AddApplication(tms, ops, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome12.Result.IsSuccess, $"given AddApplication: {outcome12.Result}");
+        var app = (Id<Application>)outcome12.Result.GetValueOrThrow().StreamId;
+        var outcome13 = await test.When(new AssignApplicationHosts(app, new Id<Host>[] { vm }), Actor.User("ada"));
+        Assert.True(outcome13.Result.IsSuccess, $"given AssignApplicationHosts: {outcome13.Result}");
+        var outcome14 = await test.When(new AddDataStore(tms, ops, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome14.Result.IsSuccess, $"given AddDataStore: {outcome14.Result}");
+        var db = (Id<DataStore>)outcome14.Result.GetValueOrThrow().StreamId;
+        var outcome15 = await test.When(new AssignDataStoreHosts(db, new Id<Host>[] { vm }), Actor.User("ada"));
+        Assert.True(outcome15.Result.IsSuccess, $"given AssignDataStoreHosts: {outcome15.Result}");
+        var outcome16 = await test.When(new EstablishBusinessArea(ops, new BusinessAreaName("Line haul"), new Id<BusinessDomain>[] { transport }, Option.None), Actor.User("ada"));
+        Assert.True(outcome16.Result.IsSuccess, $"given EstablishBusinessArea: {outcome16.Result}");
+        var area = (Id<BusinessArea>)outcome16.Result.GetValueOrThrow().StreamId;
+        var outcome17 = await test.When(new DefineProcess(area, ops, new ProcessName("Tour planning"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { transport }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome17.Result.IsSuccess, $"given DefineProcess: {outcome17.Result}");
+        var touring = (Id<BusinessProcess>)outcome17.Result.GetValueOrThrow().StreamId;
+        var outcome18 = await test.When(new RecordSystemNeed(touring, tms, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, Option.None), Actor.User("ada"));
+        var systemNeed = (Id<SystemNeed>)outcome18.Result.GetValueOrThrow().StreamId;
+        var hostProtectionRows = ProjectionTest<HostProtectionRow>.Over(test.Store);
+        await hostProtectionRows.CatchUp();
+        var row1 = hostProtectionRows.Row(cluster.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.High, row1.ApplicationConfidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row1.ApplicationIntegrity);
+        Assert.Equal(ProtectionNeed.Normal, row1.StoreAvailability);
+        var clusterMembersRows = ProjectionTest<ClusterMembersRow>.Over(test.Store);
+        await clusterMembersRows.CatchUp();
+        var row2 = clusterMembersRows.Row(esx1.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionNeed.High, row2.ApplicationConfidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.ApplicationIntegrity);
+        Assert.Equal(ProtectionNeed.Normal, row2.ApplicationAvailability);
+        await clusterMembersRows.CatchUp();
+        var row3 = clusterMembersRows.Row(esx2.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Equal(ProtectionNeed.High, row3.StoreConfidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row3.StoreIntegrity);
+        Assert.Equal(ProtectionNeed.Normal, row3.StoreAvailability);
+        await clusterMembersRows.CatchUp();
+        var row4 = clusterMembersRows.Row(spare.Value, tenant);
+        Assert.NotNull(row4);
+        Assert.Null(row4.ApplicationConfidentiality);
+        await hostProtectionRows.CatchUp();
+        var row5 = hostProtectionRows.Row(esx1.Value, tenant);
+        Assert.NotNull(row5);
+        Assert.Null(row5.ApplicationConfidentiality);
+        var outcome19 = await test.When(new LeaveCluster(esx2), Actor.User("ada"));
+        Assert.True(outcome19.Result.IsSuccess, $"given LeaveCluster: {outcome19.Result}");
+        await clusterMembersRows.CatchUp();
+        var row6 = clusterMembersRows.Row(esx2.Value, tenant);
+        Assert.NotNull(row6);
+        Assert.Null(row6.ApplicationConfidentiality);
+        var outcome20 = await test.When(new RetireHost(vm), Actor.User("ada"));
+        Assert.True(outcome20.Result.IsSuccess, $"given RetireHost: {outcome20.Result}");
+        await clusterMembersRows.CatchUp();
+        var row7 = clusterMembersRows.Row(esx1.Value, tenant);
+        Assert.NotNull(row7);
+        Assert.Null(row7.ApplicationConfidentiality);
+        Assert.Null(row7.StoreIntegrity);
+    }
+
+    [Fact]
+    public async Task AVendorEarnsWhatTheClusterOfAMemberItCoversEarns()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var transport = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var itTeam = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var cluster = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddHost: {outcome6.Result}");
+        var esx = (Id<Host>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new JoinCluster(esx, cluster), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given JoinCluster: {outcome7.Result}");
+        var outcome8 = await test.When(new AddHost(cluster, Option.None, itTeam, Option.None, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddHost: {outcome8.Result}");
+        var vm = (Id<Host>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new AddApplication(tms, itTeam, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AddApplication: {outcome9.Result}");
+        var app = (Id<Application>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new AssignApplicationHosts(app, new Id<Host>[] { vm }), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given AssignApplicationHosts: {outcome10.Result}");
+        var outcome11 = await test.When(new EstablishBusinessArea(itTeam, new BusinessAreaName("Line haul"), new Id<BusinessDomain>[] { transport }, Option.None), Actor.User("ada"));
+        Assert.True(outcome11.Result.IsSuccess, $"given EstablishBusinessArea: {outcome11.Result}");
+        var area = (Id<BusinessArea>)outcome11.Result.GetValueOrThrow().StreamId;
+        var outcome12 = await test.When(new DefineProcess(area, itTeam, new ProcessName("Tour planning"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { transport }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome12.Result.IsSuccess, $"given DefineProcess: {outcome12.Result}");
+        var touring = (Id<BusinessProcess>)outcome12.Result.GetValueOrThrow().StreamId;
+        var outcome13 = await test.When(new RecordSystemNeed(touring, tms, NeedImportance.Needed, ProtectionNeed.Normal, ProtectionNeed.High, ProtectionNeed.VeryHigh, Option.None), Actor.User("ada"));
+        Assert.True(outcome13.Result.IsSuccess, $"given RecordSystemNeed: {outcome13.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome13.Result.GetValueOrThrow().StreamId;
+        var outcome14 = await test.When(new DefineVendorKind(new VendorKindName("Hardware vendor"), Option.None), Actor.User("ada"));
+        Assert.True(outcome14.Result.IsSuccess, $"given DefineVendorKind: {outcome14.Result}");
+        var hardware = (Id<VendorKind>)outcome14.Result.GetValueOrThrow().StreamId;
+        var outcome15 = await test.When(new AddVendor(hardware, itTeam, new VendorName("Server Maker"), new Id<BusinessArea>[] { }, false, Option.None), Actor.User("ada"));
+        Assert.True(outcome15.Result.IsSuccess, $"given AddVendor: {outcome15.Result}");
+        var maker = (Id<Vendor>)outcome15.Result.GetValueOrThrow().StreamId;
+        var outcome16 = await test.When(new ConcludeContract(maker, itTeam, new ContractSubject("Server maintenance"), new DateOnly(2026, 1, 1), null, Option.None, true, false, new Id<TechnicalSystem>[] { }, new Id<Application>[] { }, new Id<DataStore>[] { }, new Id<Device>[] { }, new Id<Host>[] { esx }, new Id<Space>[] { }, new Id<Requirement>[] { }, Option.None), Actor.User("ada"));
+        var contract = (Id<Contract>)outcome16.Result.GetValueOrThrow().StreamId;
+        var vendorProtectionRows = ProjectionTest<VendorProtectionRow>.Over(test.Store);
+        await vendorProtectionRows.CatchUp();
+        var row1 = vendorProtectionRows.Row(maker.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.VeryHigh, row1.MemberApplicationAvailability);
+        Assert.Equal(ProtectionNeed.High, row1.MemberApplicationIntegrity);
+        Assert.Null(row1.HostApplicationAvailability);
+    }
 }

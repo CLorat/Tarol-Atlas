@@ -1405,6 +1405,26 @@
         }
       ]
     },
+    "Atlas/host.joined_cluster": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "memberOf",
+          "type": "Host?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.left_cluster": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "memberOf",
+          "type": "Host?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/host.moved": {
       "version": 2,
       "fields": [
@@ -4007,6 +4027,109 @@
         }
       ]
     },
+    "Atlas/ClusterMembers": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "memberOf",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "applicationConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationConfidentiality by id on memberOf where state == InUse"
+        },
+        {
+          "name": "applicationIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationIntegrity by id on memberOf where state == InUse"
+        },
+        {
+          "name": "applicationAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationAvailability by id on memberOf where state == InUse"
+        },
+        {
+          "name": "storeConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeConfidentiality by id on memberOf where state == InUse"
+        },
+        {
+          "name": "storeIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeIntegrity by id on memberOf where state == InUse"
+        },
+        {
+          "name": "storeAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeAvailability by id on memberOf where state == InUse"
+        },
+        {
+          "name": "vendors",
+          "type": "List<Vendor>",
+          "pii": false,
+          "rollup": "collect HostContracts.vendor by hosts where state == Active"
+        },
+        {
+          "name": "vendorProtectionMemberApplicationConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionMemberApplicationIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionMemberApplicationAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionMemberStoreConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionMemberStoreIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "vendorProtectionMemberStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        }
+      ]
+    },
     "Atlas/Communications": {
       "version": 1,
       "columns": [
@@ -4569,7 +4692,7 @@
       ]
     },
     "Atlas/GlpiHosts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4584,6 +4707,16 @@
         {
           "name": "space",
           "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "memberOf",
+          "type": "Host?",
           "pii": false
         },
         {
@@ -4946,7 +5079,7 @@
       ]
     },
     "Atlas/HostContracts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "subject",
@@ -4985,11 +5118,17 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
+        },
+        {
+          "name": "clusterMembersVendorsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
     "Atlas/HostProtection": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -5047,6 +5186,42 @@
           "type": "List<Vendor>",
           "pii": false,
           "rollup": "collect HostContracts.vendor by hosts where state == Active"
+        },
+        {
+          "name": "clusterMembersApplicationConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "clusterMembersApplicationIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "clusterMembersApplicationAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "clusterMembersStoreConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "clusterMembersStoreIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "clusterMembersStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         },
         {
           "name": "vendorProtectionHostApplicationConfidentialityWhere",
@@ -6926,7 +7101,7 @@
       ]
     },
     "Atlas/VendorProtection": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -6991,6 +7166,42 @@
           "type": "ProtectionNeed?",
           "pii": false,
           "rollup": "max HostProtection.storeAvailability by vendors where state == InUse"
+        },
+        {
+          "name": "memberApplicationConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationConfidentiality by vendors where state == InUse"
+        },
+        {
+          "name": "memberApplicationIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationIntegrity by vendors where state == InUse"
+        },
+        {
+          "name": "memberApplicationAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationAvailability by vendors where state == InUse"
+        },
+        {
+          "name": "memberStoreConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeConfidentiality by vendors where state == InUse"
+        },
+        {
+          "name": "memberStoreIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeIntegrity by vendors where state == InUse"
+        },
+        {
+          "name": "memberStoreAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeAvailability by vendors where state == InUse"
         },
         {
           "name": "spaceProtection",
@@ -7334,6 +7545,44 @@
           "type": "Bool",
           "pii": false,
           "derived": "l.status != null and l.status == GlpiStatus.Refused"
+        }
+      ]
+    },
+    "Atlas/host-in-retired-cluster": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "memberOf",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "memberOfState",
+          "type": "HostState",
+          "pii": false,
+          "copied": "memberOf.state from Hosts"
+        },
+        {
+          "name": "memberOfName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "memberOf.name from Hosts"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.memberOf != null and h.memberOf.state == Host.Retired"
         }
       ]
     },

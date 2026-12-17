@@ -257,6 +257,10 @@ export const access = {
   closeSite: {
     editor: "always"
   },
+  clusterMembers: {
+    viewer: "always",
+    editor: "always"
+  },
   communicationDetails: {
     viewer: "always",
     editor: "always"
@@ -513,6 +517,12 @@ export const access = {
   },
   interfaces: {
     viewer: "always",
+    editor: "always"
+  },
+  joinCluster: {
+    editor: "always"
+  },
+  leaveCluster: {
     editor: "always"
   },
   locatedSystems: {

@@ -39,7 +39,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',
     'protection.title': 'Protection needs',
     'protection.lead':
-        'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs and of its parts’ needs; a host the highest of each of the systems whose applications and data stores run on it and of the hosts that run on it.',
+        'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs and of its parts’ needs; a host the highest of each of the systems whose applications and data stores run on it and of the hosts that run on it, and a member of a virtualization cluster what its cluster earns.',
     'protection.loading': 'Loading the spaces, technical systems, hosts and vendors…',
     'protection.spaces': 'Spaces',
     'protection.systems': 'Technical systems',
@@ -139,6 +139,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.cloud-host-without-vendor': 'Choose the provider of {name} among the vendors',
     'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
+    'todo.host-in-retired-cluster': 'Let {name} leave {cluster} or join another cluster: {cluster} is no longer used',
     'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-from-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-from-retired-data-store': 'Retire {name}: it still connects {component}, which is no longer used',

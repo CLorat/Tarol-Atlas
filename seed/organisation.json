@@ -2857,7 +2857,7 @@
         "operatingSystem": "VMware ESXi 8",
         "space": "HAM/Server room",
         "owner": "IT",
-        "description": "Virtualisation host 1 of 2 in the Hamburg server room."
+        "description": "Virtualisation host 1 of 2 in the Hamburg server room, a member of ham-vsan-01."
       }
     },
     {
@@ -2867,14 +2867,34 @@
         "operatingSystem": "VMware ESXi 8",
         "space": "HAM/Server room",
         "owner": "IT",
-        "description": "Virtualisation host 2 of 2 in the Hamburg server room."
+        "description": "Virtualisation host 2 of 2 in the Hamburg server room, a member of ham-vsan-01."
+      }
+    },
+    {
+      "AddHost": {
+        "name": "ham-vsan-01",
+        "kind": "Cluster",
+        "owner": "IT",
+        "description": "The vSphere cluster of the Hamburg server room: its virtual machines run on either ESX server (HA, vMotion)."
+      }
+    },
+    {
+      "JoinCluster": {
+        "host": "ham-esx-01",
+        "cluster": "ham-vsan-01"
+      }
+    },
+    {
+      "JoinCluster": {
+        "host": "ham-esx-02",
+        "cluster": "ham-vsan-01"
       }
     },
     {
       "AddHost": {
         "name": "tms-app-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-01",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Ubuntu 24.04 LTS",
         "owner": "IT",
         "description": "TMS application node 1."
@@ -2884,7 +2904,7 @@
       "AddHost": {
         "name": "tms-app-02",
         "kind": "Virtual",
-        "runsOn": "ham-esx-02",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Ubuntu 24.04 LTS",
         "owner": "IT",
         "description": "TMS application node 2."
@@ -2894,7 +2914,7 @@
       "AddHost": {
         "name": "tms-db-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-01",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Red Hat Enterprise Linux 9",
         "owner": "IT",
         "description": "PostgreSQL server of the TMS."
@@ -2904,7 +2924,7 @@
       "AddHost": {
         "name": "wms-app-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-02",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Windows Server 2022",
         "owner": "IT",
         "description": "WMS application server."
@@ -2914,7 +2934,7 @@
       "AddHost": {
         "name": "wms-db-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-02",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Windows Server 2016",
         "owner": "IT",
         "description": "SQL Server of the WMS; the upgrade is planned with the WMS release."
@@ -2924,7 +2944,7 @@
       "AddHost": {
         "name": "mon-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-01",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Windows Server 2012 R2",
         "owner": "IT",
         "description": "Temperature monitoring server with its history database, out of support."
@@ -2934,7 +2954,7 @@
       "AddHost": {
         "name": "ham-fs-01",
         "kind": "Virtual",
-        "runsOn": "ham-esx-01",
+        "runsOn": "ham-vsan-01",
         "operatingSystem": "Windows Server 2022",
         "owner": "IT",
         "description": "File server with the GDP reports share."

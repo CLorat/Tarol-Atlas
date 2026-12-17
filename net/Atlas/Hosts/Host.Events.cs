@@ -64,6 +64,13 @@ public partial class Host
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 
+    /// <summary>A physical server became a member of a virtualization cluster, or left it (D-70).</summary>
+    public sealed record JoinedCluster(Option<Id<Host>> MemberOf) : Event;
+    private void On(JoinedCluster e) => MemberOf = e.MemberOf;
+
+    public sealed record LeftCluster(Option<Id<Host>> MemberOf) : Event;
+    private void On(LeftCluster e) => MemberOf = e.MemberOf;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = HostState.Retired;
 }

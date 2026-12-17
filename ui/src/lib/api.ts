@@ -726,6 +726,27 @@ export type CloudProvider = string;
 
 export type CloudRegion = string;
 
+export interface ClusterMembersRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  memberOf: string | null;
+  state: HostState;
+  vendorProtectionMemberApplicationConfidentialityWhere: boolean;
+  vendorProtectionMemberApplicationIntegrityWhere: boolean;
+  vendorProtectionMemberApplicationAvailabilityWhere: boolean;
+  vendorProtectionMemberStoreConfidentialityWhere: boolean;
+  vendorProtectionMemberStoreIntegrityWhere: boolean;
+  vendorProtectionMemberStoreAvailabilityWhere: boolean;
+  applicationConfidentiality?: ProtectionNeed | null;
+  applicationIntegrity?: ProtectionNeed | null;
+  applicationAvailability?: ProtectionNeed | null;
+  storeConfidentiality?: ProtectionNeed | null;
+  storeIntegrity?: ProtectionNeed | null;
+  storeAvailability?: ProtectionNeed | null;
+  vendors?: string[];
+}
+
 export type CommunicationAudience = string;
 
 export type CommunicationChannel = string;
@@ -1193,6 +1214,8 @@ export interface GlpiHostsRow {
   name: string;
   kind: HostKind;
   space: string | null;
+  runsOn: string | null;
+  memberOf: string | null;
   owner: string;
   region: string | null;
   description: string | null;
@@ -1366,6 +1389,7 @@ export interface HostContractsRow {
   hosts: string[];
   state: ContractState;
   hostProtectionVendorsWhere: boolean;
+  clusterMembersVendorsWhere: boolean;
   vendorName?: string;
 }
 
@@ -1381,10 +1405,11 @@ export interface HostDetails {
   region: CloudRegion | null;
   owner: IdOfTeam;
   description: Description | null;
+  memberOf: IdOfHost | null;
   state: HostState;
 }
 
-export type HostKind = "Physical" | "Virtual" | "Cloud" | "Container";
+export type HostKind = "Physical" | "Virtual" | "Cloud" | "Container" | "Cluster";
 
 export type HostName = string;
 
@@ -1393,6 +1418,12 @@ export interface HostProtectionRow {
   name: string;
   runsOn: string | null;
   state: HostState;
+  clusterMembersApplicationConfidentialityWhere: boolean;
+  clusterMembersApplicationIntegrityWhere: boolean;
+  clusterMembersApplicationAvailabilityWhere: boolean;
+  clusterMembersStoreConfidentialityWhere: boolean;
+  clusterMembersStoreIntegrityWhere: boolean;
+  clusterMembersStoreAvailabilityWhere: boolean;
   vendorProtectionHostApplicationConfidentialityWhere: boolean;
   vendorProtectionHostApplicationIntegrityWhere: boolean;
   vendorProtectionHostApplicationAvailabilityWhere: boolean;
@@ -1548,8 +1579,14 @@ export interface InterfacesRow {
   ownerName?: string;
 }
 
+export interface JoinCluster {
+  cluster: IdOfHost;
+}
+
 /** Any JSON value */
 export type JsonNode = string | number | boolean | object | JsonNode[];
+
+export type LeaveCluster = object;
 
 export type LegalName = string;
 
@@ -2730,6 +2767,12 @@ export interface VendorProtectionRow {
   hostStoreConfidentiality?: ProtectionNeed | null;
   hostStoreIntegrity?: ProtectionNeed | null;
   hostStoreAvailability?: ProtectionNeed | null;
+  memberApplicationConfidentiality?: ProtectionNeed | null;
+  memberApplicationIntegrity?: ProtectionNeed | null;
+  memberApplicationAvailability?: ProtectionNeed | null;
+  memberStoreConfidentiality?: ProtectionNeed | null;
+  memberStoreIntegrity?: ProtectionNeed | null;
+  memberStoreAvailability?: ProtectionNeed | null;
   spaceProtection?: ProtectionLevel | null;
   spaceTypeProtection?: ProtectionLevel | null;
 }
@@ -2793,7 +2836,7 @@ export type AddDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devic
 export type AddDeviceInput = AddDevice;
 
 /** The codes AddHost answers with, as the backend declares them (x-tarol-errors). */
-export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of AddHost. */
 export type AddHostInput = AddHost;
@@ -3561,6 +3604,45 @@ export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 
 /** The input of CloseSite. */
 export type CloseSiteInput = { readonly site: SiteId } & CloseSite;
+
+/** The codes ClusterMembers answers with, as the backend declares them (x-tarol-errors). */
+export type ClusterMembersCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ClusterMembers. */
+export type ClusterMembersQuery = {
+  /** Equal to the row's member_of; absent: any */
+  readonly memberOf?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("memberOf" | "state")[] | undefined;
+};
+
+/** The facet counts of ClusterMembers (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ClusterMembersFacets = {
+  /** The values of memberOf held by the rows of the filters, the most frequent first (an array column: per element) */
+  memberOf?: ({
+  /** A value of memberOf (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes CommunicationDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CommunicationDetailsCode = "Auth.Forbidden" | "Communication.NotFound";
@@ -4533,7 +4615,7 @@ export type HostsCode = "Auth.Forbidden" | "Projection.Building";
 /** The query-string parameters of Hosts. */
 export type HostsQuery = {
   /** Equal to the row's kind; absent: any */
-  readonly kind?: "Physical" | "Virtual" | "Cloud" | "Container" | undefined;
+  readonly kind?: "Physical" | "Virtual" | "Cloud" | "Container" | "Cluster" | undefined;
   /** Equal to the row's operating_system; absent: any */
   readonly operatingSystem?: string | undefined;
   /** Equal to the row's runs_on; absent: any */
@@ -4563,7 +4645,7 @@ export type HostsFacets = {
   /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
   kind?: ({
   /** A value of kind (null: the rows without one) */
-  value: "Physical" | "Virtual" | "Cloud" | "Container" | null;
+  value: "Physical" | "Virtual" | "Cloud" | "Container" | "Cluster" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4767,6 +4849,18 @@ export type InterfacesFacets = {
 })[];
 };
 
+/** The codes JoinCluster answers with, as the backend declares them (x-tarol-errors). */
+export type JoinClusterCode = "Auth.Forbidden" | "Host.ClusterRetired" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.MemberNotPhysical" | "Host.MemberOfNoCluster" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of JoinCluster. */
+export type JoinClusterInput = { readonly host: HostId } & JoinCluster;
+
+/** The codes LeaveCluster answers with, as the backend declares them (x-tarol-errors). */
+export type LeaveClusterCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of LeaveCluster. */
+export type LeaveClusterInput = { readonly host: HostId } & LeaveCluster;
+
 /** The codes LocateTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
 export type LocateTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
 
@@ -4930,7 +5024,7 @@ export type MissObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 export type MissObjectiveInput = { readonly objective: ObjectiveId } & MissObjective;
 
 /** The codes MoveHost answers with, as the backend declares them (x-tarol-errors). */
-export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
+export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
 
 /** The input of MoveHost. */
 export type MoveHostInput = { readonly host: HostId } & MoveHost;
@@ -5140,7 +5234,7 @@ export type PlanDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devi
 export type PlanDeviceInput = PlanDevice;
 
 /** The codes PlanHost answers with, as the backend declares them (x-tarol-errors). */
-export type PlanHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+export type PlanHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
 /** The input of PlanHost. */
 export type PlanHostInput = PlanHost;
@@ -6721,7 +6815,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -6739,7 +6833,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -7109,7 +7203,7 @@ export const shapes = {
     GlpiLinkState: ["Active"],
     GlpiStatus: ["InSync", "Differs", "Refused"],
     GlpiSyncRunState: ["Requested", "Finished", "Failed"],
-    HostKind: ["Physical", "Virtual", "Cloud", "Container"],
+    HostKind: ["Physical", "Virtual", "Cloud", "Container", "Cluster"],
     HostState: ["InUse", "Planned", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
@@ -9595,6 +9689,31 @@ export const shapes = {
         },
       },
     },
+    joinCluster: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        cluster: {
+          type: "id",
+          id: "Host",
+        },
+      },
+    },
+    leaveCluster: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {},
+    },
     locateTechnicalSystem: {
       kind: "change",
       params: {
@@ -11784,6 +11903,104 @@ export const shapes = {
       sort: ["Code"],
       facets: ["regime", "state"],
     },
+    clusterMembers: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        memberOf: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+        vendorProtectionMemberApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionMemberApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionMemberApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionMemberStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionMemberStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        vendorProtectionMemberStoreAvailabilityWhere: {
+          type: "boolean",
+        },
+        applicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        applicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        applicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        storeAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        vendors: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+      },
+      filters: {
+        memberOf: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["memberOf", "state"],
+    },
     communicationDetails: {
       kind: "view",
       params: {
@@ -12704,6 +12921,14 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        runsOn: {
+          type: "uuid",
+          nullable: true,
+        },
+        memberOf: {
+          type: "uuid",
+          nullable: true,
+        },
         owner: {
           type: "uuid",
         },
@@ -13211,6 +13436,9 @@ export const shapes = {
         hostProtectionVendorsWhere: {
           type: "boolean",
         },
+        clusterMembersVendorsWhere: {
+          type: "boolean",
+        },
         vendorName: {
           type: "text",
           optional: true,
@@ -13292,6 +13520,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        memberOf: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -13315,6 +13548,24 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "HostState",
+        },
+        clusterMembersApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        clusterMembersApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        clusterMembersApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        clusterMembersStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        clusterMembersStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        clusterMembersStoreAvailabilityWhere: {
+          type: "boolean",
         },
         vendorProtectionHostApplicationConfidentialityWhere: {
           type: "boolean",
@@ -13463,7 +13714,7 @@ export const shapes = {
       filters: {
         kind: {
           type: "enum",
-          values: ["Physical", "Virtual", "Cloud", "Container"],
+          values: ["Physical", "Virtual", "Cloud", "Container", "Cluster"],
           optional: true,
         },
         operatingSystem: {
@@ -16508,7 +16759,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -16530,7 +16781,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -17029,6 +17280,42 @@ export const shapes = {
           nullable: true,
           optional: true,
         },
+        memberApplicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberApplicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberApplicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
         spaceProtection: {
           type: "enum",
           enum: "ProtectionLevel",
@@ -17286,6 +17573,8 @@ export const requests = {
   clauses: (query: ClausesQuery = {}): ReadRequest => ({ path: `/api/clauses`, query }),
   /** POST /api/sites/{site}/close-site */
   closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
+  /** GET /api/cluster-members */
+  clusterMembers: (query: ClusterMembersQuery = {}): ReadRequest => ({ path: `/api/cluster-members`, query }),
   /** GET /api/communications/{communication} */
   communicationDetails: ({ communication }: { readonly communication: CommunicationId }): ReadRequest => ({ path: `/api/communications/${enc(communication)}`, subject: communication, stream: "Communication" }),
   /** GET /api/communications */
@@ -17434,6 +17723,10 @@ export const requests = {
   interfaceDetails: ({ interface: interface_ }: { readonly interface: InterfaceId }): ReadRequest => ({ path: `/api/interfaces/${enc(interface_)}`, subject: interface_, stream: "Interface" }),
   /** GET /api/interfaces */
   interfaces: (query: InterfacesQuery = {}): ReadRequest => ({ path: `/api/interfaces`, query }),
+  /** POST /api/hosts/{host}/join-cluster */
+  joinCluster: ({ host, ...body }: JoinClusterInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/join-cluster`, body }),
+  /** POST /api/hosts/{host}/leave-cluster */
+  leaveCluster: ({ host, ...body }: LeaveClusterInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/leave-cluster`, body }),
   /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
   locateTechnicalSystem: ({ technicalSystem, ...body }: LocateTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/locate-technical-system`, body }),
   /** GET /api/located-systems */
@@ -18246,6 +18539,9 @@ export const rules = {
     "decisions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "actions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  joinCluster: {
+    "cluster": [{"rule":"Required","code":"Required"}],
+  },
   missObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -18500,6 +18796,7 @@ export const limits = {
   businessDomains: { facets: { maxItems: 8 } },
   businessProcesses: { facets: { maxItems: 8 } },
   clauses: { facets: { maxItems: 8 } },
+  clusterMembers: { facets: { maxItems: 8 } },
   communications: { facets: { maxItems: 8 } },
   contracts: { facets: { maxItems: 8 } },
   dataCategories: { facets: { maxItems: 8 } },
@@ -18550,7 +18847,7 @@ export const errors = {
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
-  addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -18626,6 +18923,7 @@ export const errors = {
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
+  clusterMembers: ["Auth.Forbidden", "Projection.Building"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
   concludeContract: ["Auth.Forbidden", "Contract.ContractOwnerDisbanded", "Contract.EndsBeforeStart", "Contract.NoticeWithoutEnd", "Contract.VendorNotActive", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
@@ -18700,6 +18998,8 @@ export const errors = {
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
   interfaces: ["Auth.Forbidden", "Projection.Building"],
+  joinCluster: ["Auth.Forbidden", "Host.ClusterRetired", "Host.HostNameTaken", "Host.HostRetired", "Host.MemberNotPhysical", "Host.MemberOfNoCluster", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  leaveCluster: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   locateTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   locatedSystems: ["Auth.Forbidden", "Projection.Building"],
   managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
@@ -18707,7 +19007,7 @@ export const errors = {
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
   missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
-  moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
+  moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   needDetails: ["Auth.Forbidden", "Need.NotFound"],
   needs: ["Auth.Forbidden", "Projection.Building"],
@@ -18720,7 +19020,7 @@ export const errors = {
   planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
-  planHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  planHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   planTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   policies: ["Auth.Forbidden", "Projection.Building"],
@@ -19171,6 +19471,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/hold-management-review */
       holdManagementReview: (input: HoldManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, HoldManagementReviewCode>> =>
         client.change(requests.holdManagementReview(input), options) as Promise<Result<undefined, HoldManagementReviewCode>>,
+      /** POST /api/hosts/{host}/join-cluster */
+      joinCluster: (input: JoinClusterInput, options?: ChangeOptions): Promise<Result<undefined, JoinClusterCode>> =>
+        client.change(requests.joinCluster(input), options) as Promise<Result<undefined, JoinClusterCode>>,
+      /** POST /api/hosts/{host}/leave-cluster */
+      leaveCluster: (input: LeaveClusterInput, options?: ChangeOptions): Promise<Result<undefined, LeaveClusterCode>> =>
+        client.change(requests.leaveCluster(input), options) as Promise<Result<undefined, LeaveClusterCode>>,
       /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
       locateTechnicalSystem: (input: LocateTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, LocateTechnicalSystemCode>> =>
         client.change(requests.locateTechnicalSystem(input), options) as Promise<Result<undefined, LocateTechnicalSystemCode>>,
@@ -19507,6 +19813,11 @@ export function tarol(client: TarolClient) {
       clauses: (query?: ClausesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClausesRow, ClausesFacets>, ClausesCode>> => {
         const r = requests.clauses(query);
         return client.read<Page<ClausesRow, ClausesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClausesRow, ClausesFacets>, ClausesCode>>;
+      },
+      /** GET /api/cluster-members */
+      clusterMembers: (query?: ClusterMembersQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ClusterMembersRow, ClusterMembersFacets>, ClusterMembersCode>> => {
+        const r = requests.clusterMembers(query);
+        return client.read<Page<ClusterMembersRow, ClusterMembersFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ClusterMembersRow, ClusterMembersFacets>, ClusterMembersCode>>;
       },
       /** GET /api/communications/{communication} */
       communicationDetails: (p: { readonly communication: CommunicationId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<CommunicationDetails, CommunicationDetailsCode>> => {

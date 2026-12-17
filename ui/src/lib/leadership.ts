@@ -32,6 +32,7 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'cloud-host-without-vendor': 'todo',
     'vendor-without-dpa': 'todo',
     'host-on-retired-host': 'todo',
+    'host-in-retired-cluster': 'todo',
     'interface-from-retired-device': 'todo',
     'interface-from-retired-application': 'todo',
     'interface-from-retired-data-store': 'todo',

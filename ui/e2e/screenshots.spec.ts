@@ -33,6 +33,18 @@ test('protection needs', async ({ page }) => {
     await page.screenshot({ path: join(out, 'protection-needs.png'), fullPage: true });
 });
 
+// D-70: a virtualization cluster with its virtual machines and its members, and a member naming its cluster
+test('virtualization cluster', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'ham-vsan-01', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: /^Members/ })).toContainText('ham-esx-02');
+    await page.screenshot({ path: join(out, 'cluster.png'), fullPage: true });
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'ham-esx-01', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'ham-esx-01', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'cluster-member.png'), fullPage: true });
+});
+
 test('system type with its requirements', async ({ page }) => {
     await page.goto('/#/system-types');
     await page.getByRole('link', { name: 'Refrigeration', exact: true }).click();

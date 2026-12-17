@@ -796,6 +796,83 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Empty(items.Single(i => i.Key == GlpiMappings.Key("BusinessProcess", dropped.Id)).ImpactedBy!);
     }
 
+    [Fact]
+    public async Task A_virtualization_cluster_holds_its_servers_and_reaches_the_processes_of_its_machines_in_impact_analysis()
+    {
+        var atlas = await Organisation.Start();
+        var vsan = await atlas.Host("vsan", HostKind.Cluster);
+        var esx1 = await atlas.Host("esx1", HostKind.Physical);
+        var esx2 = await atlas.Host("esx2", HostKind.Physical);
+        await atlas.Join(esx1, vsan);
+        await atlas.Join(esx2, vsan);
+        var vm = await atlas.Host("tms", HostKind.Virtual, runsOn: vsan);
+        var app = await atlas.Application("Dispatch app", null, "1.0", vm);
+        var system = await atlas.Operations();
+        var haul = await atlas.Process("Cluster haul", "Transport");
+        await atlas.Need(haul, system);
+
+        // a dry run writes neither the Cluster's items nor an impact, and says so
+        await atlas.Sync(glpi, dryRun: true);
+        Assert.Contains(await atlas.Links(atlas.Name(esx1)), l => l.Status == GlpiStatus.Differs);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var cluster = await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", vsan.Value);
+        Assert.Equal((atlas.Name(vsan), "Virtualization cluster"), ((string?)cluster["name"], (string?)cluster["type"]?["name"]));
+        var clusterId = (long)cluster["id"]!;
+        var computer1 = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", esx1.Value))["id"]!;
+        var computer2 = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", esx2.Value))["id"]!;
+        var vmComputer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", vm.Value))["id"]!;
+        var members = (await glpi.Client.ListItems($"Cluster/{clusterId}/Item_Cluster", Cancel))
+            .Select(i => ((string)i!["itemtype"]!, (long)i["items_id"]!)).Order().ToList();
+        Assert.Equal([(GlpiMappings.Computer, computer1), (GlpiMappings.Computer, computer2)], members);
+
+        // the owner's question: if this ESX server fails, which machines and processes are affected (HA and vMotion aside)
+        var process = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", haul.Value))["id"]!;
+        var relations = await Impacts();
+        Assert.Contains((GlpiMappings.Computer, computer1, GlpiMappings.Cluster, clusterId), relations);
+        Assert.Contains((GlpiMappings.Cluster, clusterId, GlpiMappings.Computer, vmComputer), relations);
+        Assert.Contains((GlpiMappings.Computer, vmComputer), Affected(relations, (GlpiMappings.Computer, computer2)));
+        Assert.Contains((GlpiMappings.Process, process), Affected(relations, (GlpiMappings.Computer, computer1)));
+        Assert.Contains((GlpiMappings.Process, process), Affected(relations, (GlpiMappings.Computer, computer2)));
+        // the per-server virtualization list is not used for a machine on a cluster
+        Assert.Empty(await glpi.Client.List($"Assets/Computer/{computer1}/VirtualMachine", Cancel));
+
+        // a second run adds nothing, and a server that leaves stays an item and a source in GLPI (added once, never removed)
+        var events = atlas.Events;
+        var count = relations.Count;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(count, (await Impacts()).Count);
+        Assert.Equal(2, (await glpi.Client.ListItems($"Cluster/{clusterId}/Item_Cluster", Cancel)).Count);
+    }
+
+    [Fact]
+    public void Clusters_come_first_a_member_is_their_item_and_a_machine_on_one_is_affected_by_it()
+    {
+        var team = Guid.NewGuid();
+        GlpiHostsRow Row(string name, HostKind kind, Guid? runsOn = null, Guid? memberOf = null) =>
+            new(Guid.NewGuid(), name, kind, null, runsOn, memberOf, team, null, null, HostState.InUse);
+        var esx = Row("esx-01", HostKind.Physical);
+        var cluster = Row("vsan", HostKind.Cluster);
+        esx = esx with { MemberOf = cluster.Id };
+        var vm = Row("vm-01", HostKind.Virtual, runsOn: cluster.Id);
+        var onServer = Row("vm-02", HostKind.Virtual, runsOn: esx.Id);
+        var notACluster = Row("esx-02", HostKind.Physical, memberOf: esx.Id);
+
+        var items = GlpiMappings.Items([], [], [], hosts: [esx, vm, cluster, onServer, notACluster]);
+
+        var key = GlpiMappings.Key("Host", cluster.Id);
+        Assert.Equal(key, items[0].Key);
+        Assert.Equal((GlpiMappings.Cluster, "Virtualization cluster"), (items[0].Type, Assert.Single(items[0].Vocabulary, t => t.Field == "type").Name));
+        var member = items.Single(i => i.Key == GlpiMappings.Key("Host", esx.Id));
+        Assert.Equal(key, member.ClusterKey);
+        Assert.Equal([key], member.Impacts);
+        Assert.Equal([key], items.Single(i => i.Key == GlpiMappings.Key("Host", vm.Id)).ImpactedBy);
+        Assert.Null(items.Single(i => i.Key == GlpiMappings.Key("Host", onServer.Id)).ImpactedBy);
+        Assert.Null(items.Single(i => i.Key == GlpiMappings.Key("Host", notACluster.Id)).ClusterKey);
+    }
+
     // every impact relation in GLPI, through the older API (the newer one has none)
     private async Task<List<(string, long, string, long)>> Impacts() =>
         [.. (await glpi.Client.ListItems("ImpactRelation?range=0-999999", Cancel)).Select(r => ((string)r!["itemtype_source"]!, (long)r["items_id_source"]!,
@@ -1009,6 +1086,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             names[id.Value] = $"{name}-{suffix}";
             return id;
         }
+
+        public async Task Join(Id<Host> server, Id<Host> cluster) =>
+            Succeed(await test.When(new JoinCluster(server, cluster), Actor.User("ada")));
 
         public Task<Id<TechnicalSystem>> Operations() => System();
 

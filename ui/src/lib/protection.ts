@@ -5,6 +5,7 @@ import type {
     DataStoresRow,
     DevicesRow,
     HostProtectionRow,
+    ClusterMembersRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
@@ -86,7 +87,7 @@ export interface HostProtection {
     readonly availability?: ProtectionNeed | undefined;
     /** The applications and data stores in use on it that earn a need, by name, with their system. */
     readonly runs: readonly { readonly name: string; readonly system: string }[];
-    /** The hosts in use on it that earn a need, by name. */
+    /** The hosts in use on it that earn a need, and the cluster it is a member of if that earns one (D-70), by name. */
     readonly through: readonly string[];
 }
 
@@ -153,6 +154,8 @@ export interface ProtectionInput {
     readonly dataStores: readonly DataStoresRow[];
     /** D-41: what each host earns from the systems on it and the hosts on it, as the server keeps it. */
     readonly hostProtection: readonly HostProtectionRow[];
+    /** D-70: what each member of a virtualization cluster earns through its cluster, as the server keeps it. */
+    readonly clusterMembers?: readonly ClusterMembersRow[];
     /** D-43: the vendors, what their contracts cover, what the server keeps of it, and the devices (on a system). */
     readonly vendors: readonly VendorsRow[];
     readonly coverage: readonly Coverage[];
@@ -302,8 +305,34 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
             ),
         ]),
     );
-    // added here: a part nothing needs is covered by its whole (D-26), on the host and on the hosts in use on it, depth
-    // first; a host may name itself or a loop as the host it runs on (Tarol-Language 43), so one on the path is not entered
+    // D-70: a member of a virtualization cluster earns what its cluster earns, since any member may run any machine on it;
+    // the server keeps it (ClusterMembers, a rollup over HostProtection)
+    const clusterOf = new Map<string, string>();
+    for (const m of input.clusterMembers ?? []) {
+        if (m.state !== 'InUse' || m.memberOf === null || !hostIds.has(m.memberOf)) continue;
+        clusterOf.set(m.id, m.memberOf);
+        server.set(
+            m.id,
+            max(
+                server.get(m.id) ?? {},
+                max(
+                    {
+                        confidentiality: m.applicationConfidentiality ?? undefined,
+                        integrity: m.applicationIntegrity ?? undefined,
+                        availability: m.applicationAvailability ?? undefined,
+                    },
+                    {
+                        confidentiality: m.storeConfidentiality ?? undefined,
+                        integrity: m.storeIntegrity ?? undefined,
+                        availability: m.storeAvailability ?? undefined,
+                    },
+                ),
+            ),
+        );
+    }
+    // added here: a part nothing needs is covered by its whole (D-26), on the host, on the hosts in use on it and on a
+    // member's cluster, depth first; a host may name itself or a loop as the host it runs on (Tarol-Language 43), so one on
+    // the path is not entered
     const coveredOnly = new Map<string, Cia>();
     const covered = (id: string, path: ReadonlySet<string>): Cia => {
         const known = coveredOnly.get(id);
@@ -312,6 +341,8 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         for (const component of runsOn(id))
             if (!earnsAny(earnCia(component.system))) c = max(c, covering(component.system));
         for (const h of onHost.get(id) ?? []) if (!path.has(h.id)) c = max(c, covered(h.id, new Set([...path, h.id])));
+        const cluster = clusterOf.get(id);
+        if (cluster !== undefined && !path.has(cluster)) c = max(c, covered(cluster, new Set([...path, cluster])));
         coveredOnly.set(id, c);
         return c;
     };
@@ -328,8 +359,14 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
                 .filter((c) => earnsAny(covering(c.system)))
                 .map((c) => ({ name: c.name, system: nameOf.get(c.system) ?? '' }))
                 .sort((x, y) => x.name.localeCompare(y.name)),
-            through: (onHost.get(h.id) ?? [])
-                .filter((x) => x.id !== h.id && earnsAny(earnHost(x.id, new Set([h.id, x.id]))))
+            through: [
+                ...(onHost.get(h.id) ?? []).filter(
+                    (x) => x.id !== h.id && earnsAny(earnHost(x.id, new Set([h.id, x.id]))),
+                ),
+                ...hostsInUse.filter(
+                    (x) => x.id === clusterOf.get(h.id) && earnsAny(earnHost(x.id, new Set([h.id, x.id]))),
+                ),
+            ]
                 .map((x) => x.name)
                 .sort((x, y) => x.localeCompare(y)),
         }))
@@ -361,6 +398,8 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
             of(v.systemConfidentiality, v.systemIntegrity, v.systemAvailability),
             of(v.hostApplicationConfidentiality, v.hostApplicationIntegrity, v.hostApplicationAvailability),
             of(v.hostStoreConfidentiality, v.hostStoreIntegrity, v.hostStoreAvailability),
+            of(v.memberApplicationConfidentiality, v.memberApplicationIntegrity, v.memberApplicationAvailability),
+            of(v.memberStoreConfidentiality, v.memberStoreIntegrity, v.memberStoreAvailability),
         ].reduce(max, {});
     };
     const vendors = input.vendors

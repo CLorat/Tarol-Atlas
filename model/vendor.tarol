@@ -380,7 +380,7 @@ list DeviceContracts of Contract version 1 {
 }
 
 /// The contracts that cover hosts.
-list HostContracts of Contract version 1 {
+list HostContracts of Contract version 2 {
   columns subject sort default, vendor, vendor.name, ends, hosts, state
   filter vendor, hosts, state
 }
@@ -399,10 +399,10 @@ list RequirementContracts of Contract version 1 {
 
 /// What a vendor's contracts in force cover earns it (D-43): the highest confidentiality, integrity and availability of the
 /// technical systems in use they cover (as SystemHosts keeps them: on the system and its parts in use) and of the hosts in use
-/// they cover (as HostProtection keeps them), and the highest protection level of the active spaces they cover (on the space
+/// they cover (as HostProtection keeps them, and a cluster member's cluster's as ClusterMembers keeps it, D-70), and the highest protection level of the active spaces they cover (on the space
 /// and the spaces inside it, and through its type). Components reach it through their system, a part nothing needs through
 /// its whole: the protection needs page adds those (upstream suggestion 45). Not on a screen.
-list VendorProtection of Vendor version 1 {
+list VendorProtection of Vendor version 2 {
   columns name sort default, state,
     max SystemHosts.confidentiality by vendors where state == InUse as systemConfidentiality,
     max SystemHosts.integrity by vendors where state == InUse as systemIntegrity,
@@ -413,6 +413,13 @@ list VendorProtection of Vendor version 1 {
     max HostProtection.storeConfidentiality by vendors where state == InUse as hostStoreConfidentiality,
     max HostProtection.storeIntegrity by vendors where state == InUse as hostStoreIntegrity,
     max HostProtection.storeAvailability by vendors where state == InUse as hostStoreAvailability,
+    // D-70: a cluster member covered earns its cluster's
+    max ClusterMembers.applicationConfidentiality by vendors where state == InUse as memberApplicationConfidentiality,
+    max ClusterMembers.applicationIntegrity by vendors where state == InUse as memberApplicationIntegrity,
+    max ClusterMembers.applicationAvailability by vendors where state == InUse as memberApplicationAvailability,
+    max ClusterMembers.storeConfidentiality by vendors where state == InUse as memberStoreConfidentiality,
+    max ClusterMembers.storeIntegrity by vendors where state == InUse as memberStoreIntegrity,
+    max ClusterMembers.storeAvailability by vendors where state == InUse as memberStoreAvailability,
     max SpaceTypeProtection.ownProtection by vendors where state == Active as spaceProtection,
     max SpaceTypeProtection.protection by vendors where state == Active as spaceTypeProtection
 }
