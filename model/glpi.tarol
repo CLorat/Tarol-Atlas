@@ -33,6 +33,10 @@ enum GlpiStatus:
 
 /// Where one Atlas item stands in GLPI (D-47), its status: written and the same (in GLPI), different from GLPI (not there
 /// yet, or changed on either side; a dry run only finds this), or refused by GLPI. Only the sync changes it.
+/// An impact relation the sync wrote in GLPI (D-77): whether the item affects (`out`) or is affected by (`in`) the other Atlas
+/// item, that item's key and the relation's GLPI id, `out|Host:…|42`. GLPI's ImpactRelation has no field for an Atlas id.
+value GlpiImpactRef: String (length 1..200) en "Impact relation" de "Auswirkungsbeziehung"
+
 aggregate GlpiLink {
   item: AtlasItem
   name: AtlasItemName
@@ -51,6 +55,8 @@ aggregate GlpiLink {
   changeStatus: GlpiChangeStatus? en "Change status" de "Status der Änderung"
   /// The Change is solved or closed while the item is still planned in Atlas: someone puts it into use (a to-do).
   changeDone: Bool = false en "Change done, item still planned" de "Änderung erledigt, Element noch geplant"
+  /// The impact relations the sync wrote for this item (D-77); only these it removes once Atlas no longer has their reason.
+  impacts: List<GlpiImpactRef> en "Impact relations written" de "Geschriebene Auswirkungsbeziehungen"
 
   key item
   searchable title name
@@ -59,6 +65,7 @@ aggregate GlpiLink {
     Active initial en "Active" de "Aktiv"
 
   event TicketsCounted en "Tickets counted" de "Tickets gezählt" { openTickets: TicketCount }
+  event ImpactsRecorded en "Impact relations recorded" de "Auswirkungsbeziehungen vermerkt" { impacts: List<GlpiImpactRef> }
   event ChangeChecked en "Change checked" de "Änderung geprüft" { change: GlpiId  changeStatus: GlpiChangeStatus  changeDone: Bool }
   event ChangeWaitEnded en "Item put into use" de "Element in Betrieb" { changeDone: Bool }
   event Started en "Found" de "Gefunden" {
@@ -121,6 +128,14 @@ command RecordGlpiChange on GlpiLink key (input.item) internal {
   changeDone: Bool
   skip when change != null and change == input.change and changeStatus != null and changeStatus == input.changeStatus and changeDone == input.changeDone
   emits ChangeChecked from input
+}
+
+/// The impact relations the sync wrote for the item and still has a reason for (D-77).
+command RecordGlpiImpacts on GlpiLink key (input.item) internal {
+  item: AtlasItem
+  impacts: List<GlpiImpactRef>
+  skip when impacts == input.impacts
+  emits ImpactsRecorded from input
 }
 
 /// The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.
@@ -243,8 +258,9 @@ list GlpiProcesses of BusinessProcess version 1 {
   columns name sort default, area, area.name, owner, description, state
 }
 
-list GlpiLinks of GlpiLink version 3 {
-  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status, openTickets, change, changeStatus, changeDone
+list GlpiLinks of GlpiLink version 5 {
+  // D-77: the impact relations the sync wrote, which it may remove
+  columns name sort default, item, glpiType, glpiId, site, space, checkedAt, note, status, openTickets, change, changeStatus, changeDone, impacts
   filter glpiType, site, space, status
 }
 

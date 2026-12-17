@@ -6,6 +6,9 @@ public partial class GlpiLink
     public sealed record TicketsCounted(TicketCount OpenTickets) : Event;
     private void On(TicketsCounted e) => OpenTickets = e.OpenTickets;
 
+    public sealed record ImpactsRecorded(IReadOnlyList<GlpiImpactRef> Impacts) : Event;
+    private void On(ImpactsRecorded e) => Impacts = e.Impacts;
+
     public sealed record ChangeChecked(GlpiId Change, GlpiChangeStatus ChangeStatus, bool ChangeDone) : Event;
     private void On(ChangeChecked e)
     {

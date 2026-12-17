@@ -106,12 +106,19 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
 | BusinessProcess | an item of the custom asset type **Process** (`Assets/Custom/Process`, class `Glpi\CustomAsset\ProcessAsset`), which `provision.php` defines with the capacities *Impact analysis* and *History* | → `name`, `comment` ← description ("Ended in Atlas." once retired: a custom type has no status *Retired*), `type` ← its business area's name (`Assets/Custom/ProcessType`), `group_tech` ← owner, *Atlas id* (Fields) `atlas:BusinessProcess:<id>` ([glpi-processes.md](glpi-processes.md)) | [verified] |
-| SystemNeed (active) | an impact relation from the system's Appliance to the Process (`ImpactRelation`, **older API**) | every active need, whatever its importance; a retired process gets none | [verified] |
+| SystemNeed (active, importance *Needed*) | an impact relation from the system's Appliance to the Process (`ImpactRelation`, **older API**) | only what a process can't do without (D-77, P-3): a *Helpful* need is none; a retired process gets none | [verified] |
 | part of a system (host, device, application, database) and part system | an impact relation from the part to the system's Appliance (a part system's Appliance to its parent's) | next to the `Appliance_Item` of D-56, which GLPI's impact analysis does not follow | [verified] |
 
-So the *Impact analysis* tab of a Computer shows the software and systems on it and the processes that need them. Impact
-relations are added once and never removed, like an Appliance's items: a need dropped in Atlas leaves its relation in GLPI,
-where a person removes it (open question P-6 in [glpi-processes.md](glpi-processes.md)).
+So the *Impact analysis* tab of a Computer shows the software and systems on it and the processes that need them.
+
+**Which impact relations the sync removes (D-77, P-6).** The sync records each impact relation it adds (processes, systems'
+parts, clusters, vCenters, equipment) on the item's link (*Impact relations written*: the direction, the other Atlas item
+and GLPI's relation id, as GLPI's ImpactRelation has no field for an Atlas id). Once Atlas no longer has the reason (a need
+dropped or no longer *Needed*, a server left its cluster, a dependency removed, an item retired), the next run removes that
+relation through the older API (`DELETE ImpactRelation/{id}`) and a dry run reports it. A relation it didn't add is never on
+the record, so never removed: one made by hand in GLPI, and those written before D-77 (on the test site, the existing ones
+stay until a person removes them). A recorded relation a person removed in GLPI is forgotten. **[verified]** on 12.0.3.
+The other links (an Appliance's items, a Cluster's items, a contract's items) are still added once and never removed.
 
 ### Virtualization clusters (D-70)
 
@@ -136,7 +143,7 @@ failure. Read it as "what this server may carry", not "what stops when it stops"
 | Equipment, kind PDU | **PDU** (`Assets/PDU`) | as above, without a type (API 3.0 has no route for a PDU type), the status in `state` | [verified] |
 | Equipment, kinds UPS, SAN storage, other | an item of the asset type **Equipment** (`Assets/Custom/Equipment`, class `Glpi\CustomAsset\EquipmentAsset`, defined by `provision.php`), type ← kind (`Assets/Custom/EquipmentType`) | as a network device | [verified] |
 | *Redundant with* (a pair of equipment, D-75) | the line *Redundant with: <partner>* at the end of both partners' comments | GLPI's impact analysis can't say that one of two is enough (as for HA in a cluster, D-70): a UPS pair shows each UPS as affecting everything behind it | [verified by reading]; the line by a unit test |
-| *Depends on* (a host's or equipment's) | an impact relation from the equipment to what depends on it (`ImpactRelation`, **older API**), added once, never removed | equipment is written before what depends on it, what it depends on first | [verified] |
+| *Depends on* (a host's or equipment's) | an impact relation from the equipment to what depends on it (`ImpactRelation`, **older API**), removed once the dependency is (D-77) | equipment is written before what depends on it, what it depends on first | [verified] |
 
 | A space of a type that is a rack (D-76) | a **Rack** (`Assets/Rack`, API 3.0) in its parent space's Location, `state` *Operational* or *Decommissioned*, *Atlas id* | nothing is placed in it: GLPI's `Item_Rack` refuses an item without a position in units ("A position is required" **[verified]**), which Atlas doesn't record. A host, device or piece of equipment standing in a rack gets the rack's room as its Location and *Rack: <name>* at the end of its comment; GLPI's people place it in GLPI's rack view | [verified] |
 
@@ -194,7 +201,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
 | a Change's items (write: a planned item into its Change) | older API `Change_Item` (D-69): API 3.0 has routes for a Change and its timeline, none for its items | not reported yet |
 | a Cluster's items (write: an ESX server into its cluster) | older API `Item_Cluster` (D-70): API 3.0 has the Cluster, no route for its items | not reported yet |
-| impact relations (read, write) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
+| impact relations (read, write, and remove those the sync wrote, D-77) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
 | the asset type Process (create) | `provision.php`, GLPI's own classes: only a Super-Admin may create an asset definition, and the newer API has no route for one | — |
 
 Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers

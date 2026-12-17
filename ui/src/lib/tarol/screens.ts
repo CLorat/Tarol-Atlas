@@ -4329,6 +4329,7 @@ export const reads = {
     aggregate: "GlpiLink",
     columns: [
       "name",
+      "item",
       "glpiType",
       "glpiId",
       "site",
@@ -4339,7 +4340,8 @@ export const reads = {
       "openTickets",
       "change",
       "changeStatus",
-      "changeDone"
+      "changeDone",
+      "impacts"
     ],
     references: {
       site: "Site",

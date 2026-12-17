@@ -1382,6 +1382,16 @@
         }
       ]
     },
+    "Atlas/glpi_link.impacts_recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "impacts",
+          "type": "List<GlpiImpactRef>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/glpi_link.refused": {
       "version": 1,
       "fields": [
@@ -5334,11 +5344,16 @@
       ]
     },
     "Atlas/GlpiLinks": {
-      "version": 3,
+      "version": 5,
       "columns": [
         {
           "name": "name",
           "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "item",
+          "type": "AtlasItem",
           "pii": false
         },
         {
@@ -5395,6 +5410,12 @@
           "name": "changeDone",
           "type": "Bool",
           "pii": false
+        },
+        {
+          "name": "impacts",
+          "type": "List<GlpiImpactRef>",
+          "pii": false,
+          "column": "text[]"
         }
       ]
     },
