@@ -215,6 +215,10 @@ public static class AtlasSeed
             { Members = ["managementRole", "reviewedOn", "reviewDays"], Required = ["managementRole", "reviewedOn", "reviewDays"], References = [new("managementRole", "ManagementRole")] },
         new SeedCommand<RecordRoleHolders>("RecordRoleHolders", "ManagementRole", Json.GetTypeInfo<RecordRoleHolders>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["managementRole", "holders", "holdersReadAt"], Required = ["managementRole", "holders", "holdersReadAt"], References = [new("managementRole", "ManagementRole")] },
+        new SeedCommand<DeclareRoleConflict>("DeclareRoleConflict", "RoleConflict", Json.GetTypeInfo<DeclareRoleConflict>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["role", "other", "reason"], Required = ["role", "other", "reason"], References = [new("role", "ManagementRole"), new("other", "ManagementRole")] },
+        new SeedCommand<WithdrawRoleConflict>("WithdrawRoleConflict", "RoleConflict", Json.GetTypeInfo<WithdrawRoleConflict>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["roleConflict"], Required = ["roleConflict"], References = [new("roleConflict", "RoleConflict")] },
         new SeedCommand<SetScope>("SetScope", "Scope", Json.GetTypeInfo<SetScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["owner", "name", "statement"], Required = ["owner", "name"], References = [new("owner", "Team")], Title = "name" },
         new SeedCommand<ChangeScope>("ChangeScope", "Scope", Json.GetTypeInfo<ChangeScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

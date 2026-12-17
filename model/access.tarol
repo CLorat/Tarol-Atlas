@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -19,6 +19,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
   can execute EstablishOperationalRole, ChangeRoleOwner, ReviewRoleAccess
   can execute GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
+  can execute DeclareRoleConflict, WithdrawRoleConflict
   can execute GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
   can execute DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
   can execute AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
@@ -46,5 +47,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
 }

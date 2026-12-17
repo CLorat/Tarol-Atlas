@@ -300,6 +300,8 @@ view ManagementRoleDetails of ManagementRole {
   related Teams by lead en "Leads the teams" de "Leitet die Teams"
   related ApplicationAccesses by role en "Grants the applications" de "Gewährt die Anwendungen"
   related SpaceAccesses by role en "Grants entry to the spaces" de "Gewährt Zutritt zu den Räumen"
+  related RoleConflicts by role en "Not to be held with" de "Nicht zusammen mit"
+  related RoleConflicts by other en "Kept apart from" de "Getrennt von"
   related Policies by approver en "Approves the policies" de "Gibt die Leitlinien frei"
   related ManagementReviews by chair en "Chairs the management reviews" de "Leitet die Managementbewertungen"
 }

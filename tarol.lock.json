@@ -2357,6 +2357,30 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/role_conflict.declared": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "other",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "RoleText",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/role_conflict.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/scope.area_excluded": {
       "version": 1,
       "fields": [
@@ -5562,6 +5586,31 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/RoleConflicts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "other",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "RoleConflictState",
+          "pii": false
         }
       ]
     },

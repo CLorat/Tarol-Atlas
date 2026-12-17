@@ -1543,3 +1543,33 @@ test ANewHolderCountIsRecorded {
   when RecordRoleHolders { holders <- 4  holdersReadAt <- 2026-12-16T11:01 } on director by sync at 2026-12-16T11:01
   then emits HoldersRead { holders <- 4 }
 }
+
+test TwoRolesAreKeptApartWithTheReason {
+  given EstablishRole { name <- "Buyer"  responsibilities <- "Orders goods."  requirements <- [] } by ada at 2026-12-17T10:00 -> buyer
+  given EstablishRole { name <- "Accounts payable"  responsibilities <- "Approves payments."  requirements <- [] } by ada -> payer
+  when DeclareRoleConflict { role <- buyer  other <- payer  reason <- "Who orders must not approve the payment." } by ada at 2026-12-17T10:05
+  then emits Declared { }
+  then state Declared
+}
+
+test ARoleIsNotKeptApartFromItself {
+  given EstablishRole { name <- "Buyer"  responsibilities <- "Orders goods."  requirements <- [] } by ada at 2026-12-17T10:00 -> buyer
+  when DeclareRoleConflict { role <- buyer  other <- buyer  reason <- "No." } by ada at 2026-12-17T10:05
+  then error RoleConflictWithItself
+}
+
+test APairIsKeptApartOnce {
+  given EstablishRole { name <- "Buyer"  responsibilities <- "Orders goods."  requirements <- [] } by ada at 2026-12-17T10:00 -> buyer
+  given EstablishRole { name <- "Accounts payable"  responsibilities <- "Approves payments."  requirements <- [] } by ada -> payer
+  given DeclareRoleConflict { role <- buyer  other <- payer  reason <- "Who orders must not approve the payment." } by ada
+  when DeclareRoleConflict { role <- buyer  other <- payer  reason <- "Again." } by ada at 2026-12-17T10:05
+  then error RoleConflictExists
+}
+
+test ARetiredRoleIsKeptApartFromNothing {
+  given EstablishRole { name <- "Buyer"  responsibilities <- "Orders goods."  requirements <- [] } by ada at 2026-12-17T10:00 -> buyer
+  given EstablishRole { name <- "Accounts payable"  responsibilities <- "Approves payments."  requirements <- [] } by ada -> payer
+  given RetireRole on buyer by ada
+  when DeclareRoleConflict { role <- buyer  other <- payer  reason <- "Who orders must not approve the payment." } by ada at 2026-12-17T10:05
+  then error ConflictRoleRetired
+}

@@ -170,3 +170,54 @@ command RecordRoleHolders on ManagementRole internal {
   skip when holders != null and holders == input.holders
   emits HoldersRead from input
 }
+
+/// Two roles one person must not hold together (D-58 R-9, D-66, ISO/IEC 27001 A.5.3 segregation of duties): `Orders goods`
+/// and `Approves payments`. Declared once for the pair, with the reason. Who holds both stays in GLPI (R-4): Atlas names the
+/// rule, GLPI's people keep it when they put users into the role Groups.
+aggregate RoleConflict {
+  role: ManagementRole en "Role" de "Rolle"
+  other: ManagementRole en "Not together with" de "Nicht zusammen mit"
+  reason: RoleText en "Why" de "Warum"
+
+  states en "State" de "Status"
+    Declared initial en "Declared" de "Festgelegt",
+    Withdrawn en "Withdrawn" de "Aufgehoben"
+
+  unique (role, other) raises RoleConflictExists released in Withdrawn
+
+  event Declared en "Declared" de "Festgelegt" { role: ManagementRole  other: ManagementRole  reason: RoleText  -> Declared }
+  event Withdrawn en "Withdrawn" de "Aufgehoben" { -> Withdrawn }
+
+  frozen in Withdrawn raises RoleConflictWithdrawn
+  error RoleConflictExists conflict en "These two roles are kept apart already." de "Diese beiden Rollen sind schon getrennt."
+  error RoleConflictWithItself invalid en "A role can't be kept apart from itself; choose another role." de "Eine Rolle kann nicht von sich selbst getrennt werden; bitte eine andere Rolle wählen."
+  error RoleConflictWithdrawn conflict en "The rule is withdrawn." de "Die Regel ist aufgehoben."
+  error ConflictRoleRetired conflict en "That role is retired; choose an active role." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle wählen."
+}
+
+command DeclareRoleConflict creates RoleConflict {
+  label en "Keep two roles apart" de "Zwei Rollen trennen"
+  role: ManagementRole en "Role" de "Rolle"
+  other: ManagementRole en "Not together with" de "Nicht zusammen mit"
+  reason: RoleText en "Why" de "Warum"
+  reads ManagementRole at input.role
+  guard notItself: input.role != input.other raises RoleConflictWithItself at other
+  guard activeRole: ManagementRole.state == ManagementRole.Active raises ConflictRoleRetired
+  emits Declared from input
+}
+
+command WithdrawRoleConflict on RoleConflict {
+  label en "Withdraw" de "Aufheben"
+  transitions Declared -> Withdrawn
+  emits Withdrawn { }
+}
+
+view RoleConflictDetails of RoleConflict {
+  shows all
+}
+
+/// Which roles one person must not hold together, and why.
+list RoleConflicts of RoleConflict version 1 {
+  columns role sort default, other, reason, state
+  filter role, other, state
+}
