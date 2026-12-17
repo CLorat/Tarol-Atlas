@@ -107,7 +107,7 @@ assets and service; it has no place for why an asset matters. What GLPI gets fro
 | What | From GLPI | Shown in Atlas | |
 |---|---|---|---|
 | Units found | the Computers, Peripherals and others that are items of a system's Appliance, counted, and how many the agent found (`is_dynamic`) | next to the system's "units in use" (G-1) | [verified] that the links are readable one by one; a count per appliance needs a filter or the item list (step 3) |
-| Open tickets per site | Tickets filtered by `location` and status | on the site's page | [verified by reading]: Ticket has `location` and `status` in 3.0 |
+| Open tickets per site and space | Tickets at the item's Location not solved or closed (`location.id==X;status.id=lt=5`), counted by `Content-Range` (D-65) | on the site's and the space's page, *Open tickets in GLPI* | [verified] (built) |
 | Open tickets per item | the ticket's items (`Ticket_Item`, with the ticket's status) through **GraphQL**: API 3.0 has no route for them (G-6) | on the item's page | [verified]: a ticket linked to a computer read back with its status |
 | Role holders | how many users are in a role's Group (`Group_User`, **older API**, read-only, D-62); never their names | on the role's page, *Hold it in GLPI* | [verified] |
 | Last inventory | `last_inventory_update` on Computers | on the host's page | [verified] (field present, read-only) |
