@@ -825,7 +825,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var vmComputer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", vm.Value))["id"]!;
         var members = (await glpi.Client.ListItems($"Cluster/{clusterId}/Item_Cluster", Cancel))
             .Select(i => ((string)i!["itemtype"]!, (long)i["items_id"]!)).Order().ToList();
-        Assert.Equal([(GlpiMappings.Computer, computer1), (GlpiMappings.Computer, computer2)], members);
+        // GLPI's ids follow the order the hosts are written in, which is no order of the test's
+        Assert.Equal(new[] { (GlpiMappings.Computer, computer1), (GlpiMappings.Computer, computer2) }.Order(), members);
 
         // the owner's question: if this ESX server fails, which machines and processes are affected (HA and vMotion aside)
         var process = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", haul.Value))["id"]!;
