@@ -1068,6 +1068,16 @@
         }
       ]
     },
+    "Atlas/glpi_link.tickets_counted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "openTickets",
+          "type": "TicketCount",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/glpi_link.written": {
       "version": 1,
       "fields": [
@@ -2344,6 +2354,30 @@
       ]
     },
     "Atlas/requirement.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/role_conflict.declared": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "other",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "RoleText",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/role_conflict.withdrawn": {
       "version": 1,
       "fields": []
     },
@@ -4305,7 +4339,7 @@
       ]
     },
     "Atlas/GlpiLinks": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4345,6 +4379,11 @@
         {
           "name": "status",
           "type": "GlpiStatus?",
+          "pii": false
+        },
+        {
+          "name": "openTickets",
+          "type": "TicketCount?",
           "pii": false
         }
       ]
@@ -5583,6 +5622,31 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/RoleConflicts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "role",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "other",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "reason",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "RoleConflictState",
+          "pii": false
         }
       ]
     },

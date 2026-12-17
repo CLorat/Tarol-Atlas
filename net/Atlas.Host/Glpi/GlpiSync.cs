@@ -542,7 +542,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 
     public async Task<GlpiSyncCounts> Run(
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
-        CancellationToken cancellationToken, Func<Guid, int, CancellationToken, ValueTask>? holders = null)
+        CancellationToken cancellationToken, Func<Guid, int, CancellationToken, ValueTask>? holders = null,
+        Func<string, int, CancellationToken, ValueTask>? tickets = null)
     {
         var glpiIds = new Dictionary<string, long>(StringComparer.Ordinal);
         int inSync = 0, differs = 0, refused = 0;
@@ -575,6 +576,10 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                         GlpiId.Create((int)outcome.GlpiId!.Value).GetValueOrThrow(), GlpiFingerprint.Create(Fingerprint(item, outcome.GlpiId.Value)).GetValueOrThrow(), now),
                         cancellationToken);
                 }
+                // after its link is recorded: the count goes on the link; a count GLPI refuses leaves the last one standing
+                if (outcome.GlpiId is { } location && item.IsLocation && tickets is not null
+                    && await OpenTickets(location, cancellationToken) is { } open)
+                    await tickets(item.Key, open, cancellationToken);
             }
             // GLPI refused this item (a 4xx); a refused sign-in (401), GLPI's own failure (5xx) or no answer ends the run
             catch (GlpiException refusal) when (refusal.Status is { } status && (int)status is >= 400 and < 500
@@ -599,6 +604,23 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             .Select(member => (long?)member?["users_id"]).OfType<long>().Distinct().Count();
 
     private const int MaxHolders = 100_000;
+
+    /// <summary>
+    /// The tickets at a Location that are not solved or closed (D-65): GLPI's statuses new, in progress, planned and pending are
+    /// 1 … 4, solved and closed 5 and 6. Read through the newer API as a count only.
+    /// </summary>
+    private async Task<int?> OpenTickets(long location, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await glpi.Count("Assistance/Ticket", $"location.id=={location};status.id=lt=5", cancellationToken);
+        }
+        catch (GlpiException refused) when (refused.Status is { } status && (int)status is >= 400 and < 500
+            && status != System.Net.HttpStatusCode.Unauthorized)
+        {
+            return null;
+        }
+    }
 
     /// <summary>The fingerprint of what Atlas wrote: the fields and the GLPI id, so a new GLPI item is a change too.</summary>
     public static string Fingerprint(GlpiItem item, long glpiId) =>

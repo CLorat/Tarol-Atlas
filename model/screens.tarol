@@ -122,6 +122,16 @@ screen RolesScreen {
 }
 
 // D-58: what a role grants, application by application and space by space
+screen RoleConflictsScreen {
+  route "/role-conflicts"
+  title en "Roles kept apart" de "Getrennte Rollen"
+  navigation group "Leadership"
+  icon "role"
+  shows RoleConflicts, RoleConflictDetails
+  tab "declared" RoleConflicts where state = Declared en "Declared" de "Festgelegt"
+  actions DeclareRoleConflict, WithdrawRoleConflict
+}
+
 screen ApplicationAccessesScreen {
   route "/application-access"
   title en "Application access" de "Anwendungszugriffe"

@@ -102,6 +102,7 @@ view SiteDetails of Site {
   shows all
   title name
   related Spaces by site en "Spaces" de "Räume"
+  related GlpiLinks by site en "In GLPI" de "In GLPI"
   related BusinessProcesses by sites en "Processes" de "Prozesse"
   related Requirements by sites en "Requirements" de "Anforderungen"
   related Scopes by sites en "In the scopes" de "In den Geltungsbereichen"

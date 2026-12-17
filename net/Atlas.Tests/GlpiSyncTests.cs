@@ -851,6 +851,28 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_site_shows_its_open_tickets_in_GLPI_and_not_the_closed_ones()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Ticket hub");
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(0, (await atlas.Link(site)).OpenTickets);
+
+        var location = (long)(await Location(site))["id"]!;
+        Task<long> Ticket(string name) => glpi.Client.Create("Assistance/Ticket",
+            new JsonObject { ["name"] = name, ["content"] = "From GLPI's service desk.", ["location"] = new JsonObject { ["id"] = location } }, Cancel);
+        await Ticket("The gate is stuck");
+        var closed = await Ticket("The light is out");
+        await glpi.Client.Update($"Assistance/Ticket/{closed}", new JsonObject { ["status"] = 6 }, Cancel);
+        await atlas.Sync(glpi, dryRun: true);
+
+        Assert.Equal(1, (await atlas.Link(site)).OpenTickets);
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
     public void The_group_roles_comes_only_with_roles_and_before_them()
     {
         Assert.DoesNotContain(GlpiMappings.Items([], [], []), i => i.Key == GlpiMappings.RolesKey);
@@ -1210,7 +1232,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(
-                    new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), TimeProvider.System.GetUtcNow()), Actor.System("Glpi.Sync"))));
+                    new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), TimeProvider.System.GetUtcNow()), Actor.System("Glpi.Sync"))),
+                async (key, count, _) => Succeed(await test.When(
+                    new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), Actor.System("Glpi.Sync"))));
         }
 
         public async Task<IReadOnlyList<GlpiLinksRow>> Links() => await Rows<GlpiLinksRow>();

@@ -2041,6 +2041,62 @@ export const screens = [
     icon: "role"
   },
   {
+    name: "RoleConflictsScreen",
+    context: "Atlas",
+    route: "/role-conflicts",
+    title: "screen.RoleConflictsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "RoleConflicts",
+        request: "roleConflicts",
+        aggregate: "RoleConflict",
+        route: "/role-conflicts",
+        tabs: [
+          {
+            key: "declared",
+            label: "tab.RoleConflictsScreen.declared",
+            query: {
+              state: "Declared"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "RoleConflictDetails",
+        request: "roleConflictDetails",
+        aggregate: "RoleConflict",
+        route: "/role-conflicts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DeclareRoleConflict",
+        request: "declareRoleConflict",
+        label: "command.DeclareRoleConflict",
+        aggregate: "RoleConflict",
+        kind: "create"
+      },
+      {
+        operation: "WithdrawRoleConflict",
+        request: "withdrawRoleConflict",
+        label: "command.WithdrawRoleConflict",
+        aggregate: "RoleConflict",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Leadership"
+    },
+    icon: "role"
+  },
+  {
     name: "ApplicationAccessesScreen",
     context: "Atlas",
     route: "/application-access",
@@ -3762,7 +3818,8 @@ export const reads = {
       "space",
       "checkedAt",
       "note",
-      "status"
+      "status",
+      "openTickets"
     ],
     references: {
       site: "Site",
@@ -4172,6 +4229,16 @@ export const reads = {
         label: "related.ManagementRoleDetails.SpaceAccesses"
       },
       {
+        request: "roleConflicts",
+        column: "role",
+        label: "related.ManagementRoleDetails.RoleConflicts.role"
+      },
+      {
+        request: "roleConflicts",
+        column: "other",
+        label: "related.ManagementRoleDetails.RoleConflicts.other"
+      },
+      {
         request: "policies",
         column: "approver",
         label: "related.ManagementRoleDetails.Policies"
@@ -4469,6 +4536,28 @@ export const reads = {
       regimeName: "regime"
     }
   },
+  roleConflictDetails: {
+    kind: "view",
+    aggregate: "RoleConflict",
+    references: {
+      other: "ManagementRole",
+      role: "ManagementRole"
+    }
+  },
+  roleConflicts: {
+    kind: "list",
+    aggregate: "RoleConflict",
+    columns: [
+      "role",
+      "other",
+      "reason",
+      "state"
+    ],
+    references: {
+      other: "ManagementRole",
+      role: "ManagementRole"
+    }
+  },
   scopeDetails: {
     kind: "view",
     aggregate: "Scope",
@@ -4535,6 +4624,11 @@ export const reads = {
         request: "spaces",
         column: "site",
         label: "related.SiteDetails.Spaces"
+      },
+      {
+        request: "glpiLinks",
+        column: "site",
+        label: "related.SiteDetails.GlpiLinks"
       },
       {
         request: "businessProcesses",
@@ -4629,6 +4723,11 @@ export const reads = {
         request: "spaces",
         column: "parent",
         label: "related.SpaceDetails.Spaces"
+      },
+      {
+        request: "glpiLinks",
+        column: "space",
+        label: "related.SpaceDetails.GlpiLinks"
       },
       {
         request: "locatedSystems",
@@ -5246,6 +5345,10 @@ export const pickers = {
     list: "requirements",
     label: "title"
   },
+  RoleConflict: {
+    list: "roleConflicts",
+    label: "reason"
+  },
   Scope: {
     list: "scopes",
     label: "name"
@@ -5414,6 +5517,9 @@ export const hints = {
   },
   concludeContract: {
     description: "multiline"
+  },
+  declareRoleConflict: {
+    reason: "multiline"
   },
   defineBusinessDomain: {
     description: "multiline"

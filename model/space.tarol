@@ -298,6 +298,7 @@ view SpaceDetails of Space {
   shows all
   title name
   related Spaces by parent en "Divided into" de "Unterteilt in"
+  related GlpiLinks by space en "In GLPI" de "In GLPI"
   related LocatedSystems by location en "Contains systems" de "Enthält Anlagen"
   related Needs by space en "Needed by" de "Benötigt von"
   related Requirements by spaces en "Requirements" de "Anforderungen"

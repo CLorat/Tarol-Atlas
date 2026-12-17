@@ -183,6 +183,44 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task OpenTicketsAreRecordedWhenTheyChange()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiTickets: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 16, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.Empty(outcome3.Events);
+        var glpiLinksRows = ProjectionTest<GlpiLinksRow>.Over(test.Store);
+        await glpiLinksRows.CatchUp();
+        var row1 = glpiLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(2, row1.OpenTickets);
+    }
+
+    [Fact]
+    public async Task AChangedCountOfOpenTicketsIsRecorded()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Site:1"), new AtlasItemName("Hamburg Hub"), Option.None, Option.None, new GlpiItemType("Location"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(2)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiTickets: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 16, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiTickets(new AtlasItem("Site:1"), new TicketCount(0)), Actor.User("sync"));
+        var ticketsCounted3 = Assert.Single(outcome3.Events.OfType<GlpiLink.TicketsCounted>());
+        Assert.Equal(0, ticketsCounted3.OpenTickets.Value);
+    }
+
+    [Fact]
     public async Task DescribeTheOrganisation()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
@@ -4394,5 +4432,76 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new RecordRoleHolders(director, new HolderCount(4), new DateTimeOffset(2026, 12, 16, 11, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
         var holdersRead3 = Assert.Single(outcome3.Events.OfType<ManagementRole.HoldersRead>());
         Assert.Equal(4, holdersRead3.Holders.Value);
+    }
+
+    [Fact]
+    public async Task TwoRolesAreKeptApartWithTheReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Buyer"), new RoleText("Orders goods."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var buyer = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishRole(new RoleName("Accounts payable"), new RoleText("Approves payments."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishRole: {outcome2.Result}");
+        var payer = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 5, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new DeclareRoleConflict(buyer, payer, new RoleText("Who orders must not approve the payment.")), Actor.User("ada"));
+        var roleConflict = (Id<RoleConflict>)outcome3.Result.GetValueOrThrow().StreamId;
+        var declared3 = Assert.Single(outcome3.Events.OfType<RoleConflict.Declared>());
+        Assert.Equal(RoleConflictState.Declared, test.Load(roleConflict).State);
+    }
+
+    [Fact]
+    public async Task ARoleIsNotKeptApartFromItself()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Buyer"), new RoleText("Orders goods."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var buyer = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 5, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new DeclareRoleConflict(buyer, buyer, new RoleText("No.")), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error RoleConflictWithItself");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == RoleConflictErrors.RoleConflictWithItself);
+    }
+
+    [Fact]
+    public async Task APairIsKeptApartOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Buyer"), new RoleText("Orders goods."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var buyer = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishRole(new RoleName("Accounts payable"), new RoleText("Approves payments."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishRole: {outcome2.Result}");
+        var payer = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DeclareRoleConflict(buyer, payer, new RoleText("Who orders must not approve the payment.")), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DeclareRoleConflict: {outcome3.Result}");
+        var roleConflict = (Id<RoleConflict>)outcome3.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 5, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new DeclareRoleConflict(buyer, payer, new RoleText("Again.")), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RoleConflictExists");
+        Assert.Equal(RoleConflictErrors.RoleConflictExists, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ARetiredRoleIsKeptApartFromNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Buyer"), new RoleText("Orders goods."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var buyer = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new EstablishRole(new RoleName("Accounts payable"), new RoleText("Approves payments."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given EstablishRole: {outcome2.Result}");
+        var payer = (Id<ManagementRole>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireRole(buyer), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireRole: {outcome3.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 5, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new DeclareRoleConflict(buyer, payer, new RoleText("Who orders must not approve the payment.")), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ConflictRoleRetired");
+        Assert.Equal(RoleConflictErrors.ConflictRoleRetired, Assert.IsType<Error>(violation4).Code);
     }
 }

@@ -61,6 +61,8 @@ export type PolicyId = Id<'Policy'>;
 export type RegimeId = Id<'Regime'>;
 /** The id of a Requirement (a UUID string). */
 export type RequirementId = Id<'Requirement'>;
+/** The id of a RoleConflict (a UUID string). */
+export type RoleConflictId = Id<'RoleConflict'>;
 /** The id of a Scope (a UUID string). */
 export type ScopeId = Id<'Scope'>;
 /** The id of a Site (a UUID string). */
@@ -887,6 +889,12 @@ export interface DataStoresRow {
   ownerName?: string;
 }
 
+export interface DeclareRoleConflict {
+  role: IdOfManagementRole;
+  other: IdOfManagementRole;
+  reason: RoleText;
+}
+
 export interface DefineBusinessDomain {
   name: BusinessDomainName;
   description: Description | null;
@@ -1205,6 +1213,7 @@ export interface GlpiLinkDetails {
   checkedAt: string;
   status: GlpiStatus | null;
   note: GlpiNote | null;
+  openTickets: TicketCount | null;
   state: GlpiLinkState;
 }
 
@@ -1220,6 +1229,7 @@ export interface GlpiLinksRow {
   checkedAt: string;
   note: string | null;
   status: GlpiStatus | null;
+  openTickets: number | null;
 }
 
 export type GlpiNote = string;
@@ -2120,6 +2130,24 @@ export interface ReviewRoleAccess {
 
 export type ReviewTitle = string;
 
+export interface RoleConflictDetails {
+  id: string;
+  role: IdOfManagementRole;
+  other: IdOfManagementRole;
+  reason: RoleText;
+  state: RoleConflictState;
+}
+
+export type RoleConflictState = "Declared" | "Withdrawn";
+
+export interface RoleConflictsRow {
+  id: string;
+  role: string;
+  other: string;
+  reason: string;
+  state: RoleConflictState;
+}
+
 export type RoleKind = "Management" | "Operational";
 
 export type RoleName = string;
@@ -2584,6 +2612,8 @@ export interface TechnicalSystemsRow {
   availability?: ProtectionNeed | null;
 }
 
+export type TicketCount = number;
+
 export type Units = number;
 
 export type Url = string;
@@ -2657,6 +2687,8 @@ export type WithdrawApplicationAccess = object;
 export type WithdrawClause = object;
 
 export type WithdrawRequirement = object;
+
+export type WithdrawRoleConflict = object;
 
 export type WithdrawScope = object;
 
@@ -3758,6 +3790,12 @@ export type DataStoresFacets = {
   count: number;
 })[];
 };
+
+/** The codes DeclareRoleConflict answers with, as the backend declares them (x-tarol-errors). */
+export type DeclareRoleConflictCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "RoleConflict.ConflictRoleRetired" | "RoleConflict.RoleConflictExists" | "RoleConflict.RoleConflictWithItself" | "Stream.VersionConflict";
+
+/** The input of DeclareRoleConflict. */
+export type DeclareRoleConflictInput = DeclareRoleConflict;
 
 /** The codes DefineBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DefineBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -5675,6 +5713,57 @@ export type ReviewRoleAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of ReviewRoleAccess. */
 export type ReviewRoleAccessInput = { readonly managementRole: ManagementRoleId } & ReviewRoleAccess;
 
+/** The codes RoleConflictDetails answers with, as the backend declares them (x-tarol-errors). */
+export type RoleConflictDetailsCode = "Auth.Forbidden" | "RoleConflict.NotFound";
+
+/** The codes RoleConflicts answers with, as the backend declares them (x-tarol-errors). */
+export type RoleConflictsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of RoleConflicts. */
+export type RoleConflictsQuery = {
+  /** Equal to the row's role; absent: any */
+  readonly role?: string | undefined;
+  /** Equal to the row's other; absent: any */
+  readonly other?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Declared" | "Withdrawn" | undefined;
+  /** The order (default Role); the id breaks ties */
+  readonly sort?: "Role" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("role" | "other" | "state")[] | undefined;
+};
+
+/** The facet counts of RoleConflicts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RoleConflictsFacets = {
+  /** The values of role held by the rows of the filters, the most frequent first (an array column: per element) */
+  role?: ({
+  /** A value of role (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of other held by the rows of the filters, the most frequent first (an array column: per element) */
+  other?: ({
+  /** A value of other (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Declared" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes ScopeDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ScopeDetailsCode = "Auth.Forbidden" | "Scope.NotFound";
 
@@ -6850,6 +6939,12 @@ export type WithdrawRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of WithdrawRequirement. */
 export type WithdrawRequirementInput = { readonly requirement: RequirementId } & WithdrawRequirement;
 
+/** The codes WithdrawRoleConflict answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawRoleConflictCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "RoleConflict.NotFound" | "RoleConflict.RoleConflictExists" | "RoleConflict.RoleConflictWithdrawn" | "RoleConflictState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of WithdrawRoleConflict. */
+export type WithdrawRoleConflictInput = { readonly roleConflict: RoleConflictId } & WithdrawRoleConflict;
+
 /** The codes WithdrawScope answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "ScopeState.NotAllowed" | "Stream.VersionConflict";
 
@@ -6908,6 +7003,7 @@ export const shapes = {
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
+    RoleConflictState: ["Declared", "Withdrawn"],
     RoleKind: ["Management", "Operational"],
     ScopeState: ["Active", "Withdrawn"],
     SiteCategoryState: ["Active", "Retired"],
@@ -8664,6 +8760,23 @@ export const shapes = {
         units: {
           type: "integer",
           nullable: true,
+        },
+      },
+    },
+    declareRoleConflict: {
+      kind: "creation",
+      params: {},
+      fields: {
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        other: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        reason: {
+          type: "text",
         },
       },
     },
@@ -10618,6 +10731,16 @@ export const shapes = {
       },
       fields: {},
     },
+    withdrawRoleConflict: {
+      kind: "change",
+      params: {
+        roleConflict: {
+          type: "id",
+          id: "RoleConflict",
+        },
+      },
+      fields: {},
+    },
     withdrawScope: {
       kind: "change",
       params: {
@@ -12302,6 +12425,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        openTickets: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "GlpiLinkState",
@@ -12343,6 +12470,10 @@ export const shapes = {
         status: {
           type: "enum",
           enum: "GlpiStatus",
+          nullable: true,
+        },
+        openTickets: {
+          type: "integer",
           nullable: true,
         },
       },
@@ -14497,6 +14628,74 @@ export const shapes = {
       },
       sort: ["Title"],
       facets: ["party", "partyKind", "source", "addressed", "regime", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "state"],
+    },
+    roleConflictDetails: {
+      kind: "view",
+      params: {
+        roleConflict: {
+          type: "id",
+          id: "RoleConflict",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        other: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        reason: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "RoleConflictState",
+        },
+      },
+    },
+    roleConflicts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        role: {
+          type: "uuid",
+        },
+        other: {
+          type: "uuid",
+        },
+        reason: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "RoleConflictState",
+        },
+      },
+      filters: {
+        role: {
+          type: "uuid",
+          optional: true,
+        },
+        other: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Declared", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Role"],
+      facets: ["role", "other", "state"],
     },
     scopeDetails: {
       kind: "view",
@@ -16740,6 +16939,8 @@ export const requests = {
   dataStoreDetails: ({ dataStore }: { readonly dataStore: DataStoreId }): ReadRequest => ({ path: `/api/data-stores/${enc(dataStore)}`, subject: dataStore, stream: "DataStore" }),
   /** GET /api/data-stores */
   dataStores: (query: DataStoresQuery = {}): ReadRequest => ({ path: `/api/data-stores`, query }),
+  /** POST /api/role-conflicts */
+  declareRoleConflict: (body: DeclareRoleConflictInput): ChangeRequest<Created<RoleConflictId>> => ({ method: 'POST', path: `/api/role-conflicts`, body }),
   /** POST /api/business-domains */
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
   /** POST /api/data-categories */
@@ -17024,6 +17225,10 @@ export const requests = {
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
   /** POST /api/management-roles/{managementRole}/review-role-access */
   reviewRoleAccess: ({ managementRole, ...body }: ReviewRoleAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/review-role-access`, body }),
+  /** GET /api/role-conflicts/{roleConflict} */
+  roleConflictDetails: ({ roleConflict }: { readonly roleConflict: RoleConflictId }): ReadRequest => ({ path: `/api/role-conflicts/${enc(roleConflict)}`, subject: roleConflict, stream: "RoleConflict" }),
+  /** GET /api/role-conflicts */
+  roleConflicts: (query: RoleConflictsQuery = {}): ReadRequest => ({ path: `/api/role-conflicts`, query }),
   /** GET /api/scopes/{scope} */
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
@@ -17126,6 +17331,8 @@ export const requests = {
   withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
   withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
+  /** POST /api/role-conflicts/{roleConflict}/withdraw-role-conflict */
+  withdrawRoleConflict: ({ roleConflict, ...body }: WithdrawRoleConflictInput): ChangeRequest => ({ method: 'POST', path: `/api/role-conflicts/${enc(roleConflict)}/withdraw-role-conflict`, body }),
   /** POST /api/scopes/{scope}/withdraw-scope */
   withdrawScope: ({ scope, ...body }: WithdrawScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/withdraw-scope`, body }),
   /** POST /api/space-accesses/{spaceAccess}/withdraw-space-access */
@@ -17489,6 +17696,11 @@ export const rules = {
   },
   countTechnicalSystemUnits: {
     "units": [{"rule":"Range","code":"Range","min":1}],
+  },
+  declareRoleConflict: {
+    "role": [{"rule":"Required","code":"Required"}],
+    "other": [{"rule":"Required","code":"Required"}],
+    "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   defineBusinessDomain: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -17881,6 +18093,7 @@ export const limits = {
   regimes: { facets: { maxItems: 8 } },
   requirementContracts: { facets: { maxItems: 8 } },
   requirements: { facets: { maxItems: 8 } },
+  roleConflicts: { facets: { maxItems: 8 } },
   scopes: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
@@ -17995,6 +18208,7 @@ export const errors = {
   dataStoreContracts: ["Auth.Forbidden", "Projection.Building"],
   dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
   dataStores: ["Auth.Forbidden", "Projection.Building"],
+  declareRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "RoleConflict.ConflictRoleRetired", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithItself", "Stream.VersionConflict"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
@@ -18137,6 +18351,8 @@ export const errors = {
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
+  roleConflictDetails: ["Auth.Forbidden", "RoleConflict.NotFound"],
+  roleConflicts: ["Auth.Forbidden", "Projection.Building"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -18188,6 +18404,7 @@ export const errors = {
   withdrawApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "ApplicationAccessState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
+  withdrawRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "RoleConflict.NotFound", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithdrawn", "RoleConflictState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
   withdrawSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceAccess.NotFound", "SpaceAccess.SpaceAccessExists", "SpaceAccess.SpaceAccessWithdrawn", "SpaceAccessState.NotAllowed", "Stream.VersionConflict"],
 } as const;
@@ -18409,6 +18626,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
       countTechnicalSystemUnits: (input: CountTechnicalSystemUnitsInput, options?: ChangeOptions): Promise<Result<undefined, CountTechnicalSystemUnitsCode>> =>
         client.change(requests.countTechnicalSystemUnits(input), options) as Promise<Result<undefined, CountTechnicalSystemUnitsCode>>,
+      /** POST /api/role-conflicts */
+      declareRoleConflict: (input: DeclareRoleConflictInput, options?: ChangeOptions): Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>> =>
+        client.change<Created<RoleConflictId>>(requests.declareRoleConflict(input), options) as Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>>,
       /** POST /api/business-domains */
       defineBusinessDomain: (input: DefineBusinessDomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>> =>
         client.change<Created<BusinessDomainId>>(requests.defineBusinessDomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>>,
@@ -18742,6 +18962,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/requirements/{requirement}/withdraw-requirement */
       withdrawRequirement: (input: WithdrawRequirementInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRequirementCode>> =>
         client.change(requests.withdrawRequirement(input), options) as Promise<Result<undefined, WithdrawRequirementCode>>,
+      /** POST /api/role-conflicts/{roleConflict}/withdraw-role-conflict */
+      withdrawRoleConflict: (input: WithdrawRoleConflictInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRoleConflictCode>> =>
+        client.change(requests.withdrawRoleConflict(input), options) as Promise<Result<undefined, WithdrawRoleConflictCode>>,
       /** POST /api/scopes/{scope}/withdraw-scope */
       withdrawScope: (input: WithdrawScopeInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawScopeCode>> =>
         client.change(requests.withdrawScope(input), options) as Promise<Result<undefined, WithdrawScopeCode>>,
@@ -19089,6 +19312,16 @@ export function tarol(client: TarolClient) {
       requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>> => {
         const r = requests.requirements(query);
         return client.read<Page<RequirementsRow, RequirementsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>>;
+      },
+      /** GET /api/role-conflicts/{roleConflict} */
+      roleConflictDetails: (p: { readonly roleConflict: RoleConflictId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RoleConflictDetails, RoleConflictDetailsCode>> => {
+        const r = requests.roleConflictDetails(p);
+        return client.read<RoleConflictDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RoleConflictDetails, RoleConflictDetailsCode>>;
+      },
+      /** GET /api/role-conflicts */
+      roleConflicts: (query?: RoleConflictsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RoleConflictsRow, RoleConflictsFacets>, RoleConflictsCode>> => {
+        const r = requests.roleConflicts(query);
+        return client.read<Page<RoleConflictsRow, RoleConflictsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RoleConflictsRow, RoleConflictsFacets>, RoleConflictsCode>>;
       },
       /** GET /api/scopes/{scope} */
       scopeDetails: (p: { readonly scope: ScopeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ScopeDetails, ScopeDetailsCode>> => {

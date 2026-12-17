@@ -4,7 +4,7 @@ The owner asked (2026-12-17): "Check if we can add a new asset type *Process* to
 then see: if we restart this host, IT impacts this process."
 
 **Built** (2026-12-17): the owner, on this investigation: "follow recommendation and implement". Option A is in the sync
-(`provision.php`, `GlpiMappings.BusinessProcess`, the impact relations in `GlpiSync`, the list `GlpiProcesses`; the row in
+(D-67: `provision.php`, `GlpiMappings.BusinessProcess`, the impact relations in `GlpiSync`, the list `GlpiProcesses`; the row in
 [glpi-mapping.md](glpi-mapping.md)). The open questions below were answered with the defaults this doc suggests, and
 are still open for the owner to change: P-1 processes in GLPI (A), Atlas's own view (D) not built; P-2 every process; P-3
 every active need, whatever its importance; P-4 a part system affects its whole; P-5 the older API for impact relations,
