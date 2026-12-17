@@ -20,6 +20,26 @@ public partial class Host
         State = HostState.InUse;
     }
 
+    /// <summary>Added before it is in use: ordered, being set up (D-68).</summary>
+    public sealed record Planned(HostName Name, HostKind Kind, Option<Id<OperatingSystem>> OperatingSystem, Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<Id<Vendor>> Provider, Option<CloudProvider> ProviderText, Option<CloudRegion> Region, Id<Team> Owner, Option<Description> Description) : Event;
+    private void On(Planned e)
+    {
+        Name = e.Name;
+        Kind = e.Kind;
+        OperatingSystem = e.OperatingSystem;
+        RunsOn = e.RunsOn;
+        Space = e.Space;
+        Provider = e.Provider;
+        ProviderText = e.ProviderText;
+        Region = e.Region;
+        Owner = e.Owner;
+        Description = e.Description;
+        State = HostState.Planned;
+    }
+
+    public sealed record PutIntoUse : Event;
+    private void On(PutIntoUse e) => State = HostState.InUse;
+
     public sealed record Renamed(HostName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

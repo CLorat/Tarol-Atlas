@@ -19,6 +19,25 @@ public partial class TechnicalSystem
         State = TechnicalSystemState.InUse;
     }
 
+    /// <summary>Added before it is in use (D-68).</summary>
+    public sealed record Planned(SystemName Name, Id<SystemType> Type, Option<Id<Vendor>> Vendor, Option<Manufacturer> VendorText, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Units> Units, bool IsoRelevant) : Event;
+    private void On(Planned e)
+    {
+        Name = e.Name;
+        Type = e.Type;
+        Vendor = e.Vendor;
+        VendorText = e.VendorText;
+        Owner = e.Owner;
+        Description = e.Description;
+        Parent = e.Parent;
+        Units = e.Units;
+        IsoRelevant = e.IsoRelevant;
+        State = TechnicalSystemState.Planned;
+    }
+
+    public sealed record PutIntoUse : Event;
+    private void On(PutIntoUse e) => State = TechnicalSystemState.InUse;
+
     public sealed record Located(Option<Id<Space>> Location) : Event;
     private void On(Located e) => Location = e.Location;
 

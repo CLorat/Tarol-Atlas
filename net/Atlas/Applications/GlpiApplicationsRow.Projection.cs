@@ -7,6 +7,8 @@ public sealed partial record GlpiApplicationsRow(Guid Id, [Sort] string Name, Gu
 {
     public static GlpiApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], default, null, ApplicationState.InUse);
     public GlpiApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = ApplicationState.InUse };
+    public GlpiApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = ApplicationState.Planned };
+    public GlpiApplicationsRow When(Application.PutIntoUse e) => this with { State = ApplicationState.InUse };
     public GlpiApplicationsRow When(Application.Renamed e) => this with { Name = e.Name.Value };
     public GlpiApplicationsRow When(Application.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };

@@ -7,6 +7,8 @@ public sealed partial record SystemWithoutVendorFindingRow(Guid Id, TechnicalSys
 {
     public static SystemWithoutVendorFindingRow Empty(RecordedEvent r) => new(r.StreamId, TechnicalSystemState.InUse, null, "");
     public SystemWithoutVendorFindingRow When(TechnicalSystem.Added e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.InUse };
+    public SystemWithoutVendorFindingRow When(TechnicalSystem.Planned e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.Planned };
+    public SystemWithoutVendorFindingRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public SystemWithoutVendorFindingRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemWithoutVendorFindingRow When(TechnicalSystem.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable() };
     public SystemWithoutVendorFindingRow When(TechnicalSystem.Retired e) => this with { State = TechnicalSystemState.Retired };

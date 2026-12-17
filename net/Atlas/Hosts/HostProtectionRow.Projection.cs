@@ -12,6 +12,8 @@ public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid
 {
     public static HostProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", null, HostState.InUse);
     public HostProtectionRow When(Host.Added e) => this with { Name = e.Name.Value, RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), State = HostState.InUse };
+    public HostProtectionRow When(Host.Planned e) => this with { Name = e.Name.Value, RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), State = HostState.Planned };
+    public HostProtectionRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public HostProtectionRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostProtectionRow When(Host.Moved e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable() };
     public HostProtectionRow When(Host.Retired e) => this with { State = HostState.Retired };

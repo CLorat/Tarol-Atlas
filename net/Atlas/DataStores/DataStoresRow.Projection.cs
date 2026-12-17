@@ -7,6 +7,8 @@ public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid Sys
 {
     public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", default, StoreKind.Database, null, [], default, DataStoreState.InUse);
     public DataStoresRow When(DataStore.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DataStoreState.InUse };
+    public DataStoresRow When(DataStore.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DataStoreState.Planned };
+    public DataStoresRow When(DataStore.PutIntoUse e) => this with { State = DataStoreState.InUse };
     public DataStoresRow When(DataStore.Renamed e) => this with { Name = e.Name.Value };
     public DataStoresRow When(DataStore.Changed e) => this with { Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable() };
     public DataStoresRow When(DataStore.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };

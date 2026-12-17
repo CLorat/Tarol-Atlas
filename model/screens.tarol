@@ -220,7 +220,8 @@ screen TechnicalSystemsScreen {
   icon "technical-system"
   shows TechnicalSystems, TechnicalSystemDetails
   tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
-  actions AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  tab "planned" TechnicalSystems where state = Planned en "Planned" de "Geplant"
+  actions AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
 }
 
 screen DevicesScreen {
@@ -230,7 +231,8 @@ screen DevicesScreen {
   icon "device"
   shows Devices, DeviceDetails
   tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
-  actions AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
+  tab "planned" Devices where state = Planned en "Planned" de "Geplant"
+  actions AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
 }
 
 screen ApplicationsScreen {
@@ -240,7 +242,8 @@ screen ApplicationsScreen {
   icon "application"
   shows Applications, ApplicationDetails
   tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
-  actions AddApplication, RenameApplication, ChangeApplication, AssignApplicationHosts, ChangeApplicationOwner, RetireApplication
+  tab "planned" Applications where state = Planned en "Planned" de "Geplant"
+  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, AssignApplicationHosts, ChangeApplicationOwner, RetireApplication
 }
 
 screen DataStoresScreen {
@@ -250,7 +253,8 @@ screen DataStoresScreen {
   icon "data-store"
   shows DataStores, DataStoreDetails
   tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
-  actions AddDataStore, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore
+  tab "planned" DataStores where state = Planned en "Planned" de "Geplant"
+  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore
 }
 
 screen HostsScreen {
@@ -260,7 +264,8 @@ screen HostsScreen {
   icon "host"
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
-  actions AddHost, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
+  tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
 }
 screen InterfacesScreen {
   route "/interfaces"

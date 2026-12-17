@@ -7,6 +7,8 @@ public sealed partial record GlpiDataStoresRow(Guid Id, [Sort] string Name, Guid
 {
     public static GlpiDataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", default, StoreKind.Database, null, [], default, null, DataStoreState.InUse);
     public GlpiDataStoresRow When(DataStore.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = DataStoreState.InUse };
+    public GlpiDataStoresRow When(DataStore.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = DataStoreState.Planned };
+    public GlpiDataStoresRow When(DataStore.PutIntoUse e) => this with { State = DataStoreState.InUse };
     public GlpiDataStoresRow When(DataStore.Renamed e) => this with { Name = e.Name.Value };
     public GlpiDataStoresRow When(DataStore.Changed e) => this with { Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiDataStoresRow When(DataStore.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };

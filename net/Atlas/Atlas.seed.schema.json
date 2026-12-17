@@ -1157,6 +1157,94 @@
             "additionalProperties": false
           },
           {
+            "description": "Not yet in use, checked as AddDevice checks (D-68); PutDeviceIntoUse once it is.",
+            "type": "object",
+            "properties": {
+              "PlanDevice": {
+                "type": "object",
+                "properties": {
+                  "system": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a TechnicalSystem an earlier step created."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "kind": {
+                    "enum": [
+                      "Sensor",
+                      "Printer",
+                      "Scale",
+                      "Scanner",
+                      "Controller",
+                      "Terminal",
+                      "Other"
+                    ]
+                  },
+                  "vendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "system",
+                  "name",
+                  "kind",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Device, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PlanDevice"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RenameDevice": {
@@ -1339,6 +1427,38 @@
             "additionalProperties": false
           },
           {
+            "description": "Planned, now in use (D-68).",
+            "type": "object",
+            "properties": {
+              "PutDeviceIntoUse": {
+                "type": "object",
+                "properties": {
+                  "device": {
+                    "description": "The name of a Device an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "device"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Device, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PutDeviceIntoUse"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "AddApplication": {
@@ -1402,6 +1522,74 @@
             },
             "required": [
               "AddApplication"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Not yet in use, checked as AddApplication checks (D-68); PutApplicationIntoUse once it is.",
+            "type": "object",
+            "properties": {
+              "PlanApplication": {
+                "type": "object",
+                "properties": {
+                  "system": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a TechnicalSystem an earlier step created."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "vendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "release": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "system",
+                  "name",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Application, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PlanApplication"
             ],
             "additionalProperties": false
           },
@@ -1608,6 +1796,38 @@
             "additionalProperties": false
           },
           {
+            "description": "Planned, now in use (D-68).",
+            "type": "object",
+            "properties": {
+              "PutApplicationIntoUse": {
+                "type": "object",
+                "properties": {
+                  "application": {
+                    "description": "The name of a Application an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "application"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Application, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PutApplicationIntoUse"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "AddDataStore": {
@@ -1672,6 +1892,75 @@
             },
             "required": [
               "AddDataStore"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Not yet in use, checked as AddDataStore checks (D-68); PutDataStoreIntoUse once it is.",
+            "type": "object",
+            "properties": {
+              "PlanDataStore": {
+                "type": "object",
+                "properties": {
+                  "system": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a TechnicalSystem an earlier step created."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "kind": {
+                    "enum": [
+                      "Database",
+                      "FileShare",
+                      "ObjectStorage",
+                      "Other"
+                    ]
+                  },
+                  "technology": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "system",
+                  "name",
+                  "kind",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStore, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PlanDataStore"
             ],
             "additionalProperties": false
           },
@@ -1875,6 +2164,38 @@
             },
             "required": [
               "RetireDataStore"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Planned, now in use (D-68).",
+            "type": "object",
+            "properties": {
+              "PutDataStoreIntoUse": {
+                "type": "object",
+                "properties": {
+                  "dataStore": {
+                    "description": "The name of a DataStore an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataStore"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStore, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PutDataStoreIntoUse"
             ],
             "additionalProperties": false
           },
@@ -2803,6 +3124,102 @@
             "additionalProperties": false
           },
           {
+            "description": "A host not yet in use, as AddHost places it (D-68); PutHostIntoUse once it runs.",
+            "type": "object",
+            "properties": {
+              "PlanHost": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "Physical",
+                      "Virtual",
+                      "Cloud",
+                      "Container"
+                    ]
+                  },
+                  "operatingSystem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a OperatingSystem an earlier step created."
+                  },
+                  "runsOn": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Host an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "provider": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "region": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PlanHost"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RenameHost": {
@@ -3018,6 +3435,38 @@
             },
             "required": [
               "RetireHost"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A planned host is now in use (D-68).",
+            "type": "object",
+            "properties": {
+              "PutHostIntoUse": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PutHostIntoUse"
             ],
             "additionalProperties": false
           },
@@ -7960,6 +8409,73 @@
             "additionalProperties": false
           },
           {
+            "description": "Not yet in use, checked as AddTechnicalSystem checks (D-68); PutTechnicalSystemIntoUse once it is.",
+            "type": "object",
+            "properties": {
+              "PlanTechnicalSystem": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a SystemType an earlier step created."
+                  },
+                  "vendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "units": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "type",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the TechnicalSystem, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PlanTechnicalSystem"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.",
             "type": "object",
             "properties": {
@@ -8304,6 +8820,38 @@
             },
             "required": [
               "RetireTechnicalSystem"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Planned, now in use (D-68).",
+            "type": "object",
+            "properties": {
+              "PutTechnicalSystemIntoUse": {
+                "type": "object",
+                "properties": {
+                  "technicalSystem": {
+                    "description": "The name of a TechnicalSystem an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "technicalSystem"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the TechnicalSystem, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PutTechnicalSystemIntoUse"
             ],
             "additionalProperties": false
           },

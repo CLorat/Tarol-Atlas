@@ -7,6 +7,8 @@ public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System
 {
     public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, default, DeviceState.InUse);
     public DevicesRow When(Device.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.InUse };
+    public DevicesRow When(Device.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.Planned };
+    public DevicesRow When(Device.PutIntoUse e) => this with { State = DeviceState.InUse };
     public DevicesRow When(Device.Renamed e) => this with { Name = e.Name.Value };
     public DevicesRow When(Device.Changed e) => this with { Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.OwnerChanged e) => this with { Owner = e.Owner.Value };

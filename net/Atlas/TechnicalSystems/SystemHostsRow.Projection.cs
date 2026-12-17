@@ -12,6 +12,8 @@ public sealed partial record SystemHostsRow(Guid Id, [Sort] string Name, Guid? P
 {
     public static SystemHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, TechnicalSystemState.InUse);
     public SystemHostsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), State = TechnicalSystemState.InUse };
+    public SystemHostsRow When(TechnicalSystem.Planned e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), State = TechnicalSystemState.Planned };
+    public SystemHostsRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public SystemHostsRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemHostsRow When(TechnicalSystem.Retired e) => this with { State = TechnicalSystemState.Retired };
 

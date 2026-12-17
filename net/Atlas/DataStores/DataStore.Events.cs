@@ -15,6 +15,22 @@ public partial class DataStore
         State = DataStoreState.InUse;
     }
 
+    /// <summary>Added before it is in use (D-68).</summary>
+    public sealed record Planned(Id<TechnicalSystem> System, ComponentName Name, StoreKind Kind, Option<StoreTechnology> Technology, Id<Team> Owner, Option<Description> Description) : Event;
+    private void On(Planned e)
+    {
+        System = e.System;
+        Name = e.Name;
+        Kind = e.Kind;
+        Technology = e.Technology;
+        Owner = e.Owner;
+        Description = e.Description;
+        State = DataStoreState.Planned;
+    }
+
+    public sealed record PutIntoUse : Event;
+    private void On(PutIntoUse e) => State = DataStoreState.InUse;
+
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

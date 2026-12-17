@@ -7,6 +7,8 @@ public sealed partial record UnitsCountedTwiceFindingRow(Guid Id, TechnicalSyste
 {
     public static UnitsCountedTwiceFindingRow Empty(RecordedEvent r) => new(r.StreamId, TechnicalSystemState.InUse, null, null, "");
     public UnitsCountedTwiceFindingRow When(TechnicalSystem.Added e) => this with { Units = e.Units.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.InUse };
+    public UnitsCountedTwiceFindingRow When(TechnicalSystem.Planned e) => this with { Units = e.Units.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.Planned };
+    public UnitsCountedTwiceFindingRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public UnitsCountedTwiceFindingRow When(TechnicalSystem.Located e) => this with { Location = e.Location.Map(static v => v.Value).ToNullable() };
     public UnitsCountedTwiceFindingRow When(TechnicalSystem.UnitsCounted e) => this with { Units = e.Units.Map(static v => v.Value).ToNullable() };
     public UnitsCountedTwiceFindingRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };

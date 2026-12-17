@@ -578,7 +578,22 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  planApplication: {
+    editor: "always"
+  },
+  planDataStore: {
+    editor: "always"
+  },
+  planDevice: {
+    editor: "always"
+  },
+  planHost: {
+    editor: "always"
+  },
   planManagementReview: {
+    editor: "always"
+  },
+  planTechnicalSystem: {
     editor: "always"
   },
   policies: {
@@ -587,6 +602,21 @@ export const access = {
   },
   policyDetails: {
     viewer: "always",
+    editor: "always"
+  },
+  putApplicationIntoUse: {
+    editor: "always"
+  },
+  putDataStoreIntoUse: {
+    editor: "always"
+  },
+  putDeviceIntoUse: {
+    editor: "always"
+  },
+  putHostIntoUse: {
+    editor: "always"
+  },
+  putTechnicalSystemIntoUse: {
     editor: "always"
   },
   recordClause: {

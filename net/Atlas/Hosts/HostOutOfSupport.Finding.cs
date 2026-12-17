@@ -7,6 +7,8 @@ public sealed partial record HostOutOfSupportFindingRow(Guid Id, HostState State
 {
     public static HostOutOfSupportFindingRow Empty(RecordedEvent r) => new(r.StreamId, HostState.InUse, null, "");
     public HostOutOfSupportFindingRow When(Host.Added e) => this with { OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.InUse };
+    public HostOutOfSupportFindingRow When(Host.Planned e) => this with { OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.Planned };
+    public HostOutOfSupportFindingRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public HostOutOfSupportFindingRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostOutOfSupportFindingRow When(Host.Changed e) => this with { OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable() };
     public HostOutOfSupportFindingRow When(Host.Retired e) => this with { State = HostState.Retired };

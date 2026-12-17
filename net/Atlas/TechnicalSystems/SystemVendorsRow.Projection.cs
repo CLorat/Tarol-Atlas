@@ -7,6 +7,8 @@ public sealed partial record SystemVendorsRow(Guid Id, [Sort] string Name, Guid 
 {
     public static SystemVendorsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, default, TechnicalSystemState.InUse);
     public SystemVendorsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = TechnicalSystemState.InUse };
+    public SystemVendorsRow When(TechnicalSystem.Planned e) => this with { Name = e.Name.Value, Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = TechnicalSystemState.Planned };
+    public SystemVendorsRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public SystemVendorsRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public SystemVendorsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), VendorText = e.VendorText.Map(static v => v.Value).ToNullable() };
     public SystemVendorsRow When(TechnicalSystem.OwnerChanged e) => this with { Owner = e.Owner.Value };

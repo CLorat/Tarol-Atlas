@@ -16,6 +16,22 @@ public partial class Application
         State = ApplicationState.InUse;
     }
 
+    /// <summary>Added before it is in use (D-68).</summary>
+    public sealed record Planned(Id<TechnicalSystem> System, ComponentName Name, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, Id<Team> Owner, Option<Description> Description) : Event;
+    private void On(Planned e)
+    {
+        System = e.System;
+        Name = e.Name;
+        Vendor = e.Vendor;
+        Release = e.Release;
+        Owner = e.Owner;
+        Description = e.Description;
+        State = ApplicationState.Planned;
+    }
+
+    public sealed record PutIntoUse : Event;
+    private void On(PutIntoUse e) => State = ApplicationState.InUse;
+
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

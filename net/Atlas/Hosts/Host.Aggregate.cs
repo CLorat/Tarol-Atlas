@@ -38,6 +38,19 @@ public partial class Host : AggregateRoot<Host>
         return host;
     }
 
+    /// <summary>A host not yet in use, as AddHost places it (D-68); PutHostIntoUse once it runs.</summary>
+    public static Result<Host> PlanHost(HostName name, HostKind kind, Option<Id<OperatingSystem>> operatingSystem, Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
+    {
+        if (!(kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
+        if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
+        if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
+        if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
+        var host = new Host(Id<Host>.New(now));
+        host.Raise(new Planned(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
+        return host;
+    }
+
     public Result RenameHost(HostName name)
     {
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
@@ -84,5 +97,13 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (State.RequireTransitionTo(HostState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>A planned host is now in use (D-68).</summary>
+    public Result PutHostIntoUse()
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (State.RequireTransitionTo(HostState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        return Raise(new PutIntoUse());
     }
 }

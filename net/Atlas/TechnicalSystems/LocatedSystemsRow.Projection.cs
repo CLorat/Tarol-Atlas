@@ -12,6 +12,8 @@ public sealed partial record LocatedSystemsRow(Guid Id, [Sort] string Name, Guid
 {
     public static LocatedSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, default, null, null, default, TechnicalSystemState.InUse);
     public LocatedSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Type = e.Type.Value, Owner = e.Owner.Value, Units = e.Units.Map(static v => v.Value).ToNullable(), IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.InUse };
+    public LocatedSystemsRow When(TechnicalSystem.Planned e) => this with { Name = e.Name.Value, Type = e.Type.Value, Owner = e.Owner.Value, Units = e.Units.Map(static v => v.Value).ToNullable(), IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.Planned };
+    public LocatedSystemsRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public LocatedSystemsRow When(TechnicalSystem.Located e) => this with { Location = e.Location.Map(static v => v.Value).ToNullable() };
     public LocatedSystemsRow When(TechnicalSystem.UnitsCounted e) => this with { Units = e.Units.Map(static v => v.Value).ToNullable() };
     public LocatedSystemsRow When(TechnicalSystem.IsoRelevanceSet e) => this with { IsoRelevant = e.IsoRelevant };

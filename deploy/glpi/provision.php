@@ -20,8 +20,8 @@
  *   4. the OAuth client "Tarol Atlas" with the password grant and the scopes api, status and graphql (GraphQL reads what
  *      the newer API has no route for, D-45), whose id and secret are ATLAS_API_CLIENT_ID and ATLAS_API_CLIENT_SECRET (GLPI
  *      makes up its own on creation; Atlas's are written over them)
- *   5. the status "Retired" (a State) that an ended Atlas item gets in GLPI (G-4, D-50), shown in the status list of the
- *      item types the sync writes
+ *   5. the statuses (States) an Atlas item gets in GLPI (G-4, D-50, D-68): "Planned", "Operational" and "Decommissioned"
+ *      ("Retired" before D-68, renamed in place), shown in the status list of the item types the sync writes
  *   6. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
  *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location, Group, Contract and Appliance included (D-48 … D-55; a block
  *      from before gets the types it lacks), and the asset type Process (step 5b); only "Atlas sync" may write it, every other
@@ -176,20 +176,29 @@ $DB->update('glpi_oauthclients', [
 ], ['name' => $clientName]);
 echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (password grant; scopes api, status, graphql)\n";
 
-// 5. the status an ended Atlas item gets (G-4): GLPI shows a State only for the item types it is visible for
-$retiredVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance'];
+// 5. the statuses an Atlas item gets (G-4, D-68): Planned, Operational, Decommissioned. GLPI shows a State only for the item
+// types it is visible for. "Retired" (before D-68) is renamed to Decommissioned in place, so the items that carry it keep it
+$statusVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance'];
 $visibility = [];
-foreach ($retiredVisibleFor as $itemtype) {
+foreach ($statusVisibleFor as $itemtype) {
     $visibility['is_visible_' . strtolower($itemtype)] = 1;
 }
-$retired = new State();
-if ($retired->getFromDBByCrit(['name' => 'Retired', 'states_id' => 0])) {
-    $retired->update(['id' => $retired->getID()] + $visibility);
-} elseif ($retired->add(['name' => 'Retired', 'entities_id' => 0, 'is_recursive' => 1] + $visibility) === false) {
-    fwrite(STDERR, "provision: the status Retired could not be created\n");
-    exit(4);
+$old = new State();
+$decommissioned = new State();
+if (!$decommissioned->getFromDBByCrit(['name' => 'Decommissioned', 'states_id' => 0])
+    && $old->getFromDBByCrit(['name' => 'Retired', 'states_id' => 0])) {
+    $old->update(['id' => $old->getID(), 'name' => 'Decommissioned']);
 }
-echo 'provision: the status "Retired" for ' . implode(', ', $retiredVisibleFor) . "\n";
+foreach (['Planned', 'Operational', 'Decommissioned'] as $name) {
+    $status = new State();
+    if ($status->getFromDBByCrit(['name' => $name, 'states_id' => 0])) {
+        $status->update(['id' => $status->getID()] + $visibility);
+    } elseif ($status->add(['name' => $name, 'entities_id' => 0, 'is_recursive' => 1] + $visibility) === false) {
+        fwrite(STDERR, "provision: the status $name could not be created\n");
+        exit(4);
+    }
+}
+echo 'provision: the statuses "Planned", "Operational" and "Decommissioned" for ' . implode(', ', $statusVisibleFor) . "\n";
 
 // 5b. the asset type Process: its class (Glpi\CustomAsset\ProcessAsset) exists once the definition is added, in this run too
 $processRights = [];
