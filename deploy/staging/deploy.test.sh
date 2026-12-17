@@ -16,7 +16,13 @@ echo "docker $*" >> "$LOG"
 case "$*" in
   "compose ps -q --status running postgres") [[ "$PG_UP" == true ]] && echo pg ;;
   *pg_dump*) [[ "$DUMP_FAILS" == true ]] && exit 1; echo dump ;;
-  *psql*) echo 107 ;;
+  *to_regclass*) [[ "${PSQL_TABLE:-t}" == t ]] && echo t || echo f ;;
+  *psql*) # PSQL_FAILS: how many counts fail first (-1: all); PSQL_FAILS_FROM: the counts from this one on fail
+    n=$(cat "$LOG.psql" 2>/dev/null || echo 0); echo $((n + 1)) > "$LOG.psql"
+    if [[ "${PSQL_FAILS:-0}" == -1 || $n -lt ${PSQL_FAILS:-0} || $n -ge ${PSQL_FAILS_FROM:-999} ]]; then
+      echo 'psql: error: FATAL:  sorry, too many clients already' >&2; exit 2
+    fi
+    echo 107 ;;
   "compose ps -q atlas") echo atlas ;;
   "compose ps -q --status running glpi-db"|"compose ps -q --status running glpi") [[ "$GLPI_UP" == true ]] && echo glpi ;;
   *mariadb-dump*) echo glpi-dump ;;
@@ -51,7 +57,7 @@ run() { # name, expected exit, PG_UP, DUMP_FAILS, args…
   : > "$dir/log"
   set +e
   printf 'user\ntoken\n' | PATH="$work/bin:$PATH" LOG="$dir/log" PG_UP=$3 DUMP_FAILS=$4 GLPI_UP="${GLPI_UP:-true}" \
-    GLPI_STATUS="${GLPI_STATUS:-OK}" "$dir/deploy.sh" "${@:5}" > "$dir/out" 2>&1
+    GLPI_STATUS="${GLPI_STATUS:-OK}" EVENTS_RETRY_SECONDS=0 "$dir/deploy.sh" "${@:5}" > "$dir/out" 2>&1
   local status=$?
   set -e
   [[ $status == "$expected" ]] || { echo "FAIL $name: exit $status, expected $expected"; cat "$dir/out"; failures=$((failures + 1)); }
@@ -82,6 +88,21 @@ expect no-database "says why" grep -q 'reset refused' "$work/no-database/out"
 
 run unknown-argument 2 true false --wipe
 expect unknown-argument "keeps the volume" bash -c "! grep -q 'volume rm' '$work/unknown-argument/log'"
+
+# a count psql can't give is never 0 events (the deploy of 3c37a8f read "1028 before, 0 after"): its error is shown, it is
+# tried again, and a count that keeps failing fails the deploy as such, not as a loss
+PSQL_FAILS=2 run count-retried 0 true false
+expect count-retried "shows psql's error" grep -q 'counting failed (try 1 of 5): psql: error: FATAL:  sorry, too many clients' "$work/count-retried/out"
+expect count-retried "counts once psql answers" grep -q '107 before, 107 after' "$work/count-retried/out"
+PSQL_FAILS=-1 run count-fails 1 true false
+expect count-fails "says the count failed" grep -q 'the events could not be counted before the upgrade' "$work/count-fails/out"
+expect count-fails "reports no loss" bash -c "! grep -q 'lost events' '$work/count-fails/out'"
+expect count-fails "changes nothing" bash -c "! grep -q 'compose up' '$work/count-fails/log'"
+PSQL_FAILS_FROM=1 run count-fails-after 1 true false
+expect count-fails-after "says the count failed, not a loss" grep -q 'could not be counted after the start (107 before): a failed count, not a loss' "$work/count-fails-after/out"
+expect count-fails-after "reports no loss" bash -c "! grep -q 'lost events' '$work/count-fails-after/out'"
+PSQL_TABLE=f run no-table-yet 0 true false
+expect no-table-yet "counts 0 before Atlas made its table" grep -q 'events in the store: 0 before' "$work/no-table-yet/out"
 
 # GLPI: backed up before the upgrade, set up again after it, and its health in the log
 OLD_BACKUPS=12 run glpi 0 true false

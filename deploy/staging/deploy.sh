@@ -45,8 +45,26 @@ printf 'ATLAS_DB_PASSWORD=%s\n' "$(cat .db-password)" >> .env
 # the network Caddy reaches legacy/v1's catalogue on; whichever stack deploys first creates it
 docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
 
+# The number of events in the store, 0 before Atlas first created its table. A count psql can't give is never 0: the deploy
+# of 3c37a8f read "1028 before, 0 after" from a failed psql whose error was thrown away. psql's error goes to stderr, the
+# count is tried a few times (Atlas holds nearly all of PostgreSQL's connections while it starts), then it fails.
 events() {
-  docker compose exec -T postgres psql -U atlas -d atlas -tAc 'SELECT count(*) FROM tarol.events' 2>/dev/null || echo 0
+  local try out
+  for try in 1 2 3 4 5; do
+    if out=$(docker compose exec -T postgres psql -U atlas -d atlas -tA -v ON_ERROR_STOP=1 \
+        -c "SELECT to_regclass('tarol.events') IS NOT NULL" 2>&1) && [[ "$out" == f ]]; then
+      echo 0
+      return 0
+    fi
+    if [[ "$out" == t ]] && out=$(docker compose exec -T postgres psql -U atlas -d atlas -tA -v ON_ERROR_STOP=1 \
+        -c 'SELECT count(*) FROM tarol.events' 2>&1) && [[ "$out" =~ ^[0-9]+$ ]]; then
+      echo "$out"
+      return 0
+    fi
+    echo "events: counting failed (try $try of 5): ${out:-no answer}" >&2
+    sleep "${EVENTS_RETRY_SECONDS:-3}"
+  done
+  return 1
 }
 before=0
 if [[ -n "$(docker compose ps -q --status running postgres 2>/dev/null)" ]]; then
@@ -55,7 +73,7 @@ if [[ -n "$(docker compose ps -q --status running postgres 2>/dev/null)" ]]; the
   docker compose exec -T postgres pg_dump -U atlas -d atlas -Fc > "$dump"
   echo "backup: $dump ($(du -h "$dump" | cut -f1))"
   ls -1t backups/*.dump | tail -n +11 | xargs -r rm --
-  before=$(events)
+  before=$(events) || { echo "the events could not be counted before the upgrade; nothing was changed" >&2; exit 1; }
 fi
 if [[ -n "$(docker compose ps -q --status running glpi-db 2>/dev/null)" ]]; then
   mkdir -p backups
@@ -103,7 +121,7 @@ for _ in $(seq 90); do
 done
 docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
 [[ "$status" == healthy ]] || { echo "atlas is $status after three minutes" >&2; docker compose logs --tail 80 atlas >&2; exit 1; }
-after=$(events)
+after=$(events) || { echo "the events could not be counted after the start ($before before): a failed count, not a loss" >&2; exit 1; }
 echo "events in the store: $before before, $after after"
 (( after >= before )) || { echo "the store lost events: $before before, $after after" >&2; exit 1; }
 
