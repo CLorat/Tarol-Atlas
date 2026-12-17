@@ -112,6 +112,9 @@ aggregate Host {
   owner: Team
   description: Description?
   memberOf: Host? en "Member of cluster" de "Mitglied im Cluster"
+  /// The application that manages a virtualization cluster (D-72): its vCenter Server, an application of a technical system
+  /// (the virtualization platform) on its own host.
+  managedBy: Application? en "Managed by" de "Verwaltet von"
 
   searchable title name
 
@@ -166,6 +169,9 @@ aggregate Host {
   /// A physical server became a member of a virtualization cluster, or left it (D-70).
   event JoinedCluster en "Joined a cluster" de "Einem Cluster beigetreten" { memberOf: Host? }
   event LeftCluster en "Left its cluster" de "Cluster verlassen" { memberOf: Host? }
+  /// A virtualization cluster's manager (its vCenter) named, or dropped (D-72).
+  event ManagerNamed en "Manager named" de "Verwaltung benannt" { managedBy: Application? }
+  event ManagerDropped en "Manager dropped" de "Verwaltung entfernt" { managedBy: Application? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises HostRetired
@@ -178,6 +184,8 @@ aggregate Host {
   error ClusterIsNotPlaced invalid en "A virtualization cluster runs on no host; its members are the servers it runs on." de "Ein Virtualisierungs-Cluster läuft auf keinem Host; seine Mitglieder sind die Server, auf denen er läuft."
   error MemberNotPhysical conflict en "Only a physical server is a member of a virtualization cluster." de "Nur ein physischer Server ist Mitglied eines Virtualisierungs-Clusters."
   error MemberOfNoCluster invalid en "Choose a virtualization cluster." de "Bitte einen Virtualisierungs-Cluster wählen."
+  error ManagedOnlyCluster conflict en "Only a virtualization cluster is managed by an application here; a server is managed with its cluster." de "Nur ein Virtualisierungs-Cluster wird hier von einer Anwendung verwaltet; ein Server mit seinem Cluster."
+  error ManagerRetired conflict en "That application is no longer used; choose one in use." de "Diese Anwendung wird nicht mehr verwendet; bitte eine verwendete wählen."
   error ClusterRetired conflict en "The cluster is no longer used; choose one in use." de "Der Cluster wird nicht mehr verwendet; bitte einen verwendeten wählen."
   error HostOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
@@ -306,6 +314,24 @@ command LeaveCluster on Host {
   emits LeftCluster { memberOf <- null }
 }
 
+/// The application that manages a virtualization cluster (D-72), its vCenter Server. An application, not its host: it is what
+/// manages, and through its system it has its owner, vendor, contracts and needs; the host it runs on is on its page.
+command NameClusterManager on Host {
+  label en "Name its manager" de "Verwaltung benennen"
+  manager: Application en "Managed by" de "Verwaltet von"
+  reads Application at input.manager
+  guard cluster: kind == Cluster raises ManagedOnlyCluster
+  guard managerInUse: Application.state != Application.Retired raises ManagerRetired
+  emits ManagerNamed { managedBy <- input.manager }
+}
+
+/// The cluster's manager is no longer recorded (D-72).
+command DropClusterManager on Host {
+  label en "Drop its manager" de "Verwaltung entfernen"
+  skip when managedBy == null
+  emits ManagerDropped { managedBy <- null }
+}
+
 /// A planned host is now in use (D-68).
 command PutHostIntoUse on Host {
   label en "Put into use" de "In Betrieb nehmen"
@@ -403,6 +429,19 @@ list ClusterMembers of Host version 1 {
     collect HostContracts.vendor by hosts where state == Active as vendors
   filter memberOf, state
 }
+
+/// The virtualization clusters and the application that manages each (D-72): shown on the application's page.
+list ManagedClusters of Host version 1 {
+  columns name sort default, kind, managedBy, state
+  filter managedBy, state
+}
+
+/// A cluster in use whose manager is no longer used (D-72): name the vCenter that manages it now. A to-do.
+finding cluster-manager-retired info about Host h
+  when h.state == InUse and h.managedBy != null and h.managedBy.state == Retired
+  names h.name, h.managedBy.name as manager
+  en "Name the manager of {name}: {manager} is no longer used."
+  de "Die Verwaltung von {name} benennen: {manager} wird nicht mehr verwendet."
 
 /// A server in use that is a member of a cluster no longer used (D-70): let it leave the cluster or join another. A to-do.
 finding host-in-retired-cluster info about Host h

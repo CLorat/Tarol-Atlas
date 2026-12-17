@@ -1029,6 +1029,20 @@
           "kind": "change"
         },
         {
+          "operation": "NameClusterManager",
+          "request": "nameClusterManager",
+          "label": "command.NameClusterManager",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "DropClusterManager",
+          "request": "dropClusterManager",
+          "label": "command.DropClusterManager",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeHostOwner",
           "request": "changeHostOwner",
           "label": "command.ChangeHostOwner",
@@ -3361,6 +3375,11 @@
           "request": "applicationContracts",
           "column": "applications",
           "label": "related.ApplicationDetails.ApplicationContracts"
+        },
+        {
+          "request": "managedClusters",
+          "column": "managedBy",
+          "label": "related.ApplicationDetails.ManagedClusters"
         }
       ]
     },
@@ -3909,12 +3928,14 @@
         "space",
         "runsOn",
         "memberOf",
+        "managedBy",
         "owner",
         "region",
         "description",
         "state"
       ],
       "references": {
+        "managedBy": "Application",
         "memberOf": "Host",
         "owner": "Team",
         "runsOn": "Host",
@@ -4103,6 +4124,7 @@
       "aggregate": "Host",
       "title": "name",
       "references": {
+        "managedBy": "Application",
         "memberOf": "Host",
         "operatingSystem": "OperatingSystem",
         "owner": "Team",
@@ -4304,6 +4326,19 @@
       "copies": {
         "ownerName": "owner",
         "typeName": "type"
+      }
+    },
+    "managedClusters": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "kind",
+        "managedBy",
+        "state"
+      ],
+      "references": {
+        "managedBy": "Application"
       }
     },
     "managementReviewDetails": {
@@ -6320,6 +6355,9 @@
     "draftPolicy": {
       "editor": "always"
     },
+    "dropClusterManager": {
+      "editor": "always"
+    },
     "dropNeed": {
       "editor": "always"
     },
@@ -6474,6 +6512,10 @@
     "locateTechnicalSystem": {
       "editor": "always"
     },
+    "managedClusters": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "managementReviewDetails": {
       "viewer": "always",
       "editor": "always"
@@ -6497,6 +6539,9 @@
       "editor": "always"
     },
     "moveProcess": {
+      "editor": "always"
+    },
+    "nameClusterManager": {
       "editor": "always"
     },
     "needDetails": {
@@ -7113,6 +7158,19 @@
       "values": [
         "name",
         "host"
+      ]
+    },
+    {
+      "code": "cluster-manager-retired",
+      "context": "Atlas",
+      "aggregate": "Host",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.cluster-manager-retired",
+      "values": [
+        "name",
+        "manager"
       ]
     },
     {

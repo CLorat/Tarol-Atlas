@@ -22,6 +22,11 @@ public partial class Host : AggregateRoot<Host>
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public Option<Id<Host>> MemberOf { get; private set; }
+    /// <summary>
+    /// The application that manages a virtualization cluster (D-72): its vCenter Server, an application of a technical system
+    /// (the virtualization platform) on its own host.
+    /// </summary>
+    public Option<Id<Application>> ManagedBy { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -124,6 +129,26 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (MemberOf.IsNone) return Result.Success();
         return Raise(new LeftCluster(default));
+    }
+
+    /// <summary>
+    /// The application that manages a virtualization cluster (D-72), its vCenter Server. An application, not its host: it is what
+    /// manages, and through its system it has its owner, vendor, contracts and needs; the host it runs on is on its page.
+    /// </summary>
+    public Result NameClusterManager(Id<Application> manager, Application application)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (Kind != HostKind.Cluster) return Error.Conflict(HostErrors.ManagedOnlyCluster);
+        if (application.State == ApplicationState.Retired) return Error.Conflict(HostErrors.ManagerRetired);
+        return Raise(new ManagerNamed(manager));
+    }
+
+    /// <summary>The cluster's manager is no longer recorded (D-72).</summary>
+    public Result DropClusterManager()
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (ManagedBy.IsNone) return Result.Success();
+        return Raise(new ManagerDropped(default));
     }
 
     /// <summary>A planned host is now in use (D-68).</summary>

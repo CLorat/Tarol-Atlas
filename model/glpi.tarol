@@ -193,9 +193,10 @@ list GlpiRoles of ManagementRole version 1 {
 }
 
 /// What the sync reads of the hosts (D-50): a Computer each, or a Cluster for a container platform or a virtualization cluster (D-70).
-list GlpiHosts of Host version 2 {
-  // D-70: the host a virtual machine runs on and the cluster a server is a member of, for GLPI's Cluster and impact analysis
-  columns name sort default, kind, space, runsOn, memberOf, owner, region, description, state
+list GlpiHosts of Host version 3 {
+  // D-70: the host a virtual machine runs on and the cluster a server is a member of, for GLPI's Cluster and impact analysis;
+  // D-72: the application that manages a cluster
+  columns name sort default, kind, space, runsOn, memberOf, managedBy, owner, region, description, state
 }
 
 /// What the sync reads of the devices (D-50): a Peripheral each.

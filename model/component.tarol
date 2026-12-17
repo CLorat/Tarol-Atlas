@@ -408,6 +408,7 @@ view ApplicationDetails of Application {
   related Interfaces by fromApplication en "Sends through" de "Sendet über"
   related Interfaces by toApplication en "Receives through" de "Empfängt über"
   related ApplicationContracts by applications en "Contracts" de "Verträge"
+  related ManagedClusters by managedBy en "Manages clusters" de "Verwaltet Cluster"
 }
 
 /// Every application with its system, vendor, release and owner.

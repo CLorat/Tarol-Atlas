@@ -3590,6 +3590,76 @@
             "additionalProperties": false
           },
           {
+            "description": "The application that manages a virtualization cluster (D-72), its vCenter Server. An application, not its host: it is what manages, and through its system it has its owner, vendor, contracts and needs; the host it runs on is on its page.",
+            "type": "object",
+            "properties": {
+              "NameClusterManager": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "manager": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host",
+                  "manager"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "NameClusterManager"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The cluster's manager is no longer recorded (D-72).",
+            "type": "object",
+            "properties": {
+              "DropClusterManager": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DropClusterManager"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "A planned host is now in use (D-68).",
             "type": "object",
             "properties": {

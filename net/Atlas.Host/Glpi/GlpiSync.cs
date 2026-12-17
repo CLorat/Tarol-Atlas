@@ -240,12 +240,15 @@ public static class GlpiMappings
     /// operating system, and a VM's hypervisor, follow with vendors and operating systems (D-50). Its status: Planned,
     /// Operational or Decommissioned (D-68).
     /// </summary>
-    public static GlpiItem Host(GlpiHostsRow host)
+    /// <remarks>D-72: a virtualization cluster's comment names the application that manages it (<paramref name="manager"/>).</remarks>
+    public static GlpiItem Host(GlpiHostsRow host, string? manager = null)
     {
         var key = Key("Host", host.Id);
         var comment = host.Region is { Length: > 0 } region
             ? (string.IsNullOrEmpty(host.Description) ? $"Region: {region}" : $"{host.Description}\n\nRegion: {region}")
             : host.Description ?? "";
+        if (manager is not null)
+            comment = string.IsNullOrEmpty(comment) ? $"Managed by: {manager}" : $"{comment}\n\nManaged by: {manager}";
         var fields = new JsonObject { ["name"] = host.Name, ["comment"] = comment };
         List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", host.Owner), "team", Many: true)];
         List<GlpiTerm> terms = [];
@@ -538,7 +541,8 @@ public static class GlpiMappings
         {
             var systemsOn = hostSystems.GetValueOrDefault(h.Id);
             var memberOf = h.Kind == HostKind.Physical && h.MemberOf is { } c && clusters.Contains(c) ? Key("Host", c) : null;
-            return Host(h) with
+            var manager = h.Kind == HostKind.Cluster && h.ManagedBy is { } m ? apps.FirstOrDefault(a => a.Id == m)?.Name : null;
+            return Host(h, manager) with
             {
                 Appliances = systemsOn,
                 Impacts = memberOf is null ? systemsOn : [memberOf, .. systemsOn ?? []],
@@ -547,7 +551,15 @@ public static class GlpiMappings
             };
         }));
         items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
-        items.AddRange(apps.Select(a => Application(a) with { Appliances = [Key("TechnicalSystem", a.System)], Impacts = [Key("TechnicalSystem", a.System)] }));
+        // D-72: a vCenter affects the clusters it manages (they run on without it, but can't be managed); hosts come before
+        var manages = hostRows.Where(h => h.Kind == HostKind.Cluster && h.ManagedBy is not null)
+            .GroupBy(h => h.ManagedBy!.Value, h => Key("Host", h.Id))
+            .ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
+        items.AddRange(apps.Select(a => Application(a) with
+        {
+            Appliances = [Key("TechnicalSystem", a.System)],
+            Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],
+        }));
         items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
         // a contract covers the GLPI items of what it names: a data store's instances on each host; spaces have none
         var instances = stores.ToDictionary(d => d.Id, d => d.Hosts.Select(h => $"{Key("DataStore", d.Id)}/{Key("Host", h)}"));

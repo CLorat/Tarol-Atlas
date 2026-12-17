@@ -139,6 +139,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.cloud-host-without-vendor': 'Choose the provider of {name} among the vendors',
     'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
+    'todo.cluster-manager-retired': 'Name the manager of {name}: {manager} is no longer used',
     'todo.host-in-retired-cluster': 'Let {name} leave {cluster} or join another cluster: {cluster} is no longer used',
     'todo.interface-from-retired-device': 'Retire {name}: it still connects {component}, which is no longer used',
     'todo.interface-from-retired-application': 'Retire {name}: it still connects {component}, which is no longer used',

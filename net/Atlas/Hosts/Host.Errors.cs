@@ -31,6 +31,12 @@ public static class HostErrors
     /// <summary>Choose a virtualization cluster.</summary>
     public const string MemberOfNoCluster = "Host.MemberOfNoCluster";
 
+    /// <summary>Only a virtualization cluster is managed by an application here; a server is managed with its cluster.</summary>
+    public const string ManagedOnlyCluster = "Host.ManagedOnlyCluster";
+
+    /// <summary>That application is no longer used; choose one in use.</summary>
+    public const string ManagerRetired = "Host.ManagerRetired";
+
     /// <summary>The cluster is no longer used; choose one in use.</summary>
     public const string ClusterRetired = "Host.ClusterRetired";
 

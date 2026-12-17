@@ -1031,6 +1031,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "NameClusterManager",
+        request: "nameClusterManager",
+        label: "command.NameClusterManager",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "DropClusterManager",
+        request: "dropClusterManager",
+        label: "command.DropClusterManager",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
         operation: "ChangeHostOwner",
         request: "changeHostOwner",
         label: "command.ChangeHostOwner",
@@ -3382,6 +3396,11 @@ export const reads = {
         request: "applicationContracts",
         column: "applications",
         label: "related.ApplicationDetails.ApplicationContracts"
+      },
+      {
+        request: "managedClusters",
+        column: "managedBy",
+        label: "related.ApplicationDetails.ManagedClusters"
       }
     ]
   },
@@ -3930,12 +3949,14 @@ export const reads = {
       "space",
       "runsOn",
       "memberOf",
+      "managedBy",
       "owner",
       "region",
       "description",
       "state"
     ],
     references: {
+      managedBy: "Application",
       memberOf: "Host",
       owner: "Team",
       runsOn: "Host",
@@ -4124,6 +4145,7 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
+      managedBy: "Application",
       memberOf: "Host",
       operatingSystem: "OperatingSystem",
       owner: "Team",
@@ -4325,6 +4347,19 @@ export const reads = {
     copies: {
       ownerName: "owner",
       typeName: "type"
+    }
+  },
+  managedClusters: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "managedBy",
+      "state"
+    ],
+    references: {
+      managedBy: "Application"
     }
   },
   managementReviewDetails: {

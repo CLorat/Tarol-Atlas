@@ -1425,6 +1425,26 @@
         }
       ]
     },
+    "Atlas/host.manager_dropped": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "managedBy",
+          "type": "Application?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.manager_named": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "managedBy",
+          "type": "Application?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/host.moved": {
       "version": 2,
       "fields": [
@@ -4692,7 +4712,7 @@
       ]
     },
     "Atlas/GlpiHosts": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -4717,6 +4737,11 @@
         {
           "name": "memberOf",
           "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "managedBy",
+          "type": "Application?",
           "pii": false
         },
         {
@@ -5577,6 +5602,31 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/ManagedClusters": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "managedBy",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
         }
       ]
     },
@@ -7366,6 +7416,44 @@
           "type": "Bool",
           "pii": false,
           "derived": "h.state == Host.InUse and h.kind == HostKind.Cloud and h.provider == null"
+        }
+      ]
+    },
+    "Atlas/cluster-manager-retired": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "managedBy",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "managedByState",
+          "type": "ApplicationState",
+          "pii": false,
+          "copied": "managedBy.state from Applications"
+        },
+        {
+          "name": "managedByName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "managedBy.name from Applications"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "h.state == Host.InUse and h.managedBy != null and h.managedBy.state == Application.Retired"
         }
       ]
     },

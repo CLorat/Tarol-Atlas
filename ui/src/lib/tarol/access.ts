@@ -378,6 +378,9 @@ export const access = {
   draftPolicy: {
     editor: "always"
   },
+  dropClusterManager: {
+    editor: "always"
+  },
   dropNeed: {
     editor: "always"
   },
@@ -532,6 +535,10 @@ export const access = {
   locateTechnicalSystem: {
     editor: "always"
   },
+  managedClusters: {
+    viewer: "always",
+    editor: "always"
+  },
   managementReviewDetails: {
     viewer: "always",
     editor: "always"
@@ -555,6 +562,9 @@ export const access = {
     editor: "always"
   },
   moveProcess: {
+    editor: "always"
+  },
+  nameClusterManager: {
     editor: "always"
   },
   needDetails: {

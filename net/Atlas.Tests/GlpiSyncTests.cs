@@ -849,11 +849,28 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_clusters_vCenter_is_named_on_its_Cluster_and_affects_it_in_impact_analysis()
+    {
+        var atlas = await Organisation.Start();
+        var vsan = await atlas.Host("vsan-managed", HostKind.Cluster);
+        var vcsa = await atlas.Host("vcsa", HostKind.Virtual, runsOn: vsan);
+        var vcenter = await atlas.Application("vCenter Server", "VMware", "8.0", vcsa);
+        await atlas.Manage(vsan, vcenter);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var cluster = await Item(GlpiMappings.Cluster, "Management/Cluster", "Host", vsan.Value);
+        Assert.EndsWith($"Managed by: {atlas.Name(vcenter)}", (string?)cluster["comment"], StringComparison.Ordinal);
+        var software = (long)(await Item(GlpiMappings.Software, "Assets/Software", "Application", vcenter.Value))["id"]!;
+        Assert.Contains((GlpiMappings.Software, software, GlpiMappings.Cluster, (long)cluster["id"]!), await Impacts());
+    }
+
+    [Fact]
     public void Clusters_come_first_a_member_is_their_item_and_a_machine_on_one_is_affected_by_it()
     {
         var team = Guid.NewGuid();
         GlpiHostsRow Row(string name, HostKind kind, Guid? runsOn = null, Guid? memberOf = null) =>
-            new(Guid.NewGuid(), name, kind, null, runsOn, memberOf, team, null, null, HostState.InUse);
+            new(Guid.NewGuid(), name, kind, null, runsOn, memberOf, null, team, null, null, HostState.InUse);
         var esx = Row("esx-01", HostKind.Physical);
         var cluster = Row("vsan", HostKind.Cluster);
         esx = esx with { MemberOf = cluster.Id };
@@ -872,6 +889,23 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal([key], items.Single(i => i.Key == GlpiMappings.Key("Host", vm.Id)).ImpactedBy);
         Assert.Null(items.Single(i => i.Key == GlpiMappings.Key("Host", onServer.Id)).ImpactedBy);
         Assert.Null(items.Single(i => i.Key == GlpiMappings.Key("Host", notACluster.Id)).ClusterKey);
+    }
+
+    [Fact]
+    public void A_clusters_manager_is_in_its_comment_and_affects_it_and_a_server_names_none()
+    {
+        var team = Guid.NewGuid();
+        var system = Guid.NewGuid();
+        var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, [], team, null, ApplicationState.InUse);
+        var cluster = new GlpiHostsRow(Guid.NewGuid(), "vsan", HostKind.Cluster, null, null, null, vcenter.Id, team, null, "Hamburg.", HostState.InUse);
+        var server = new GlpiHostsRow(Guid.NewGuid(), "esx-01", HostKind.Physical, null, null, null, vcenter.Id, team, null, null, HostState.InUse);
+
+        var items = GlpiMappings.Items([], [], [], hosts: [cluster, server], applications: [vcenter]);
+
+        Assert.Equal("Hamburg.\n\nManaged by: vCenter Server", (string?)items.Single(i => i.Key == GlpiMappings.Key("Host", cluster.Id)).Fields["comment"]);
+        Assert.Equal("", (string?)items.Single(i => i.Key == GlpiMappings.Key("Host", server.Id)).Fields["comment"]);
+        Assert.Equal([GlpiMappings.Key("TechnicalSystem", system), GlpiMappings.Key("Host", cluster.Id)],
+            items.Single(i => i.Key == GlpiMappings.Key("Application", vcenter.Id)).Impacts);
     }
 
     // every impact relation in GLPI, through the older API (the newer one has none)
@@ -1090,6 +1124,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public async Task Join(Id<Host> server, Id<Host> cluster) =>
             Succeed(await test.When(new JoinCluster(server, cluster), Actor.User("ada")));
+
+        public async Task Manage(Id<Host> cluster, Id<Application> manager) =>
+            Succeed(await test.When(new NameClusterManager(cluster, manager), Actor.User("ada")));
 
         public Task<Id<TechnicalSystem>> Operations() => System();
 
