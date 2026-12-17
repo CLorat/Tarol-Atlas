@@ -2,12 +2,13 @@
 namespace Atlas;
 
 /// <summary>Every space type with the number of active spaces of it.</summary>
-[Projection("space-types", Version = 2)]
-public sealed partial record SpaceTypesRow(Guid Id, [Sort] string Name, Mobility Mobility, SpaceTypeState State)
+[Projection("space-types", Version = 3)]
+public sealed partial record SpaceTypesRow(Guid Id, [Sort] string Name, Mobility Mobility, bool Rack, SpaceTypeState State)
 {
-    public static SpaceTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", Mobility.Fixed, SpaceTypeState.Active);
+    public static SpaceTypesRow Empty(RecordedEvent r) => new(r.StreamId, "", Mobility.Fixed, default, SpaceTypeState.Active);
     public SpaceTypesRow When(SpaceType.Defined e) => this with { Name = e.Name.Value, Mobility = e.Mobility, State = SpaceTypeState.Active };
     public SpaceTypesRow When(SpaceType.Renamed e) => this with { Name = e.Name.Value };
+    public SpaceTypesRow When(SpaceType.RackSet e) => this with { Rack = e.Rack };
     public SpaceTypesRow When(SpaceType.Retired e) => this with { State = SpaceTypeState.Retired };
 
     [Count<SpacesRow>(nameof(SpacesRow.Type), Where = nameof(SpacesRow.SpaceTypesSpacesWhere))]

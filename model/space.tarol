@@ -89,6 +89,8 @@ aggregate SpaceType {
   name: SpaceTypeName
   description: Description?
   mobility: Mobility en "Fixed or mobile" de "Ortsfest oder mobil"
+  /// Its spaces are racks (D-76): they stand inside another space (a server room) and hold equipment and servers.
+  rack: Bool en "A rack" de "Ein Rack"
 
   searchable title name
 
@@ -107,6 +109,7 @@ aggregate SpaceType {
   }
   event Renamed en "Renamed" de "Umbenannt" { name: SpaceTypeName }
   event Described en "Described" de "Beschrieben" { description: Description? }
+  event RackSet en "Rack set" de "Rack festgelegt" { rack: Bool }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises SpaceTypeRetired
@@ -121,6 +124,14 @@ command DefineSpaceType creates SpaceType {
   description: Description?
   mobility: Mobility en "Fixed or mobile" de "Ortsfest oder mobil"
   emits Defined from input
+}
+
+/// Whether its spaces are racks (D-76): a rack stands inside a room, and GLPI holds it as a Rack.
+command SetSpaceTypeRack on SpaceType {
+  label en "A rack or not" de "Rack oder nicht"
+  rack: Bool en "A rack" de "Ein Rack"
+  skip when rack == input.rack
+  emits RackSet from input
 }
 
 command RenameSpaceType on SpaceType {
@@ -151,8 +162,9 @@ view SpaceTypeDetails of SpaceType {
 }
 
 /// Every space type with the number of active spaces of it.
-list SpaceTypes of SpaceType version 2 {
-  columns name sort default, mobility, state,
+list SpaceTypes of SpaceType version 3 {
+  // D-76: whether its spaces are racks, copied by GlpiSpaces
+  columns name sort default, mobility, rack, state,
     count Spaces by type where state != Retired as spaces en "Spaces" de "Räume"
   filter mobility, state
   picker
@@ -212,6 +224,7 @@ aggregate Space {
   error SpaceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
   error MobileInFixed conflict en "A mobile space can't stand inside a fixed one; add it at its home site, or inside a mobile space." de "Ein mobiler Raum kann nicht in einem ortsfesten stehen; bitte am Heimatstandort oder in einem mobilen Raum anlegen."
   error MobilityDiffers conflict en "That space type is fixed where this space is mobile, or mobile where it is fixed; choose one like it." de "Dieser Raumtyp ist ortsfest, wo dieser Raum mobil ist, oder umgekehrt; bitte einen gleichartigen wählen."
+  error RackOutsideSpace invalid en "A rack stands inside a space, such as a server room: add it inside one." de "Ein Rack steht in einem Raum, etwa einem Serverraum: bitte darin anlegen."
   error HasActiveSubSpaces conflict en "The space is still divided into active spaces; retire them first." de "Der Raum ist noch in aktive Räume unterteilt; bitte diese zuerst aufgeben."
 }
 
@@ -230,6 +243,7 @@ command AddSpace creates Space {
   reads SpaceType at input.type
   guard openSite: Site.state == Site.Open raises SiteNotOpen
   guard activeOwner: Team.state == Team.Active raises SpaceOwnerDisbanded
+  guard rackInside: not SpaceType.rack raises RackOutsideSpace at type
   emits Added from input { parent <- null  mobility <- SpaceType.mobility }
 }
 

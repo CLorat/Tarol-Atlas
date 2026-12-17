@@ -178,8 +178,9 @@ list GlpiSites of Site version 1 {
 }
 
 /// What the sync reads of the spaces: each becomes a GLPI Location under its parent space's, or its site's.
-list GlpiSpaces of Space version 1 {
-  columns name sort default, site, parent, type, type.name, description, state
+list GlpiSpaces of Space version 2 {
+  // D-76: a rack becomes a GLPI Rack in its parent's Location
+  columns name sort default, site, parent, type, type.name, type.rack, description, state
 }
 
 /// What the sync reads of the teams (D-49, D-52): each becomes a GLPI Group under the Group of the team it is part of.

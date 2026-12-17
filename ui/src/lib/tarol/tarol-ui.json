@@ -3041,6 +3041,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetSpaceTypeRack",
+          "request": "setSpaceTypeRack",
+          "label": "command.SetSpaceTypeRack",
+          "aggregate": "SpaceType",
+          "kind": "change"
+        },
+        {
           "operation": "DescribeSpaceType",
           "request": "describeSpaceType",
           "label": "command.DescribeSpaceType",
@@ -4366,6 +4373,7 @@
         "parent",
         "type",
         "typeName",
+        "typeRack",
         "description",
         "state"
       ],
@@ -4375,7 +4383,8 @@
         "type": "SpaceType"
       },
       "copies": {
-        "typeName": "type"
+        "typeName": "type",
+        "typeRack": "type"
       }
     },
     "glpiSyncRunDetails": {
@@ -5388,6 +5397,7 @@
       "columns": [
         "name",
         "mobility",
+        "rack",
         "state",
         "spaces"
       ]
@@ -7314,6 +7324,9 @@
       "editor": "always"
     },
     "setSiteCategories": {
+      "editor": "always"
+    },
+    "setSpaceTypeRack": {
       "editor": "always"
     },
     "setSystemTypeIsoDefault": {

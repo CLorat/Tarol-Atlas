@@ -5457,4 +5457,70 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error PartnerRetired");
         Assert.Equal(EquipmentErrors.PartnerRetired, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task ARackStandsInsideASpace()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(ops, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var hamburg = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Rack"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var rackType = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetSpaceTypeRack(rackType, true), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given SetSpaceTypeRack: {outcome4.Result}");
+        var outcome5 = await test.When(new AddSpace(hamburg, ops, rackType, new SpaceName("Rack A01"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error RackOutsideSpace");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == SpaceErrors.RackOutsideSpace);
+    }
+
+    [Fact]
+    public async Task ARackInAServerRoomHoldsServersAndEquipment()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(ops, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var hamburg = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSpaceType(new SpaceTypeName("Server room"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSpaceType: {outcome3.Result}");
+        var roomType = (Id<SpaceType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineSpaceType(new SpaceTypeName("Rack"), Option.None, Mobility.Fixed), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineSpaceType: {outcome4.Result}");
+        var rackType = (Id<SpaceType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetSpaceTypeRack(rackType, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given SetSpaceTypeRack: {outcome5.Result}");
+        var outcome6 = await test.When(new AddSpace(hamburg, ops, roomType, new SpaceName("Server room"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSpace: {outcome6.Result}");
+        var room = (Id<Space>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddSubSpace(room, ops, rackType, new SpaceName("Rack A01"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddSubSpace: {outcome7.Result}");
+        var rack = (Id<Space>)outcome7.Result.GetValueOrThrow().StreamId;
+        var spaceTypesRows = ProjectionTest<SpaceTypesRow>.Over(test.Store);
+        await spaceTypesRows.CatchUp();
+        var row1 = spaceTypesRows.Row(rackType.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.True(row1.Rack);
+        var outcome8 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, rack, Option.None, Option.None), Actor.User("ada"));
+        var host = (Id<Host>)outcome8.Result.GetValueOrThrow().StreamId;
+        var added8 = Assert.Single(outcome8.Events.OfType<Host.Added>());
+        Assert.Equal(rack, added8.Space);
+        var outcome9 = await test.When(new AddEquipment(ops, rack, new EquipmentName("ham-pdu-a"), EquipmentKind.Pdu, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AddEquipment: {outcome9.Result}");
+        var pdu = (Id<Equipment>)outcome9.Result.GetValueOrThrow().StreamId;
+        var equipmentListRows = ProjectionTest<EquipmentListRow>.Over(test.Store);
+        await equipmentListRows.CatchUp();
+        var row2 = equipmentListRows.Row(pdu.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(rack.Value, row2.Space);
+    }
 }

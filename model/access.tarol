@@ -10,7 +10,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DescribeOrganisation
   can execute OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
   can execute DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
-  can execute DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
+  can execute DefineSpaceType, RenameSpaceType, SetSpaceTypeRack, DescribeSpaceType, RetireSpaceType
   can execute AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace
   can execute RecordNeed, ChangeNeed, DropNeed
   can execute RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed

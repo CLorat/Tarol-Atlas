@@ -7288,6 +7288,42 @@
             "additionalProperties": false
           },
           {
+            "description": "Whether its spaces are racks (D-76): a rack stands inside a room, and GLPI holds it as a Rack.",
+            "type": "object",
+            "properties": {
+              "SetSpaceTypeRack": {
+                "type": "object",
+                "properties": {
+                  "spaceType": {
+                    "description": "The name of a SpaceType an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rack": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "spaceType",
+                  "rack"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the SpaceType, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetSpaceTypeRack"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RenameSpaceType": {

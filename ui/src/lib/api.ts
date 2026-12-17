@@ -1455,6 +1455,7 @@ export interface GlpiSpacesRow {
   description: string | null;
   state: SpaceState;
   typeName?: string;
+  typeRack?: boolean;
 }
 
 export type GlpiStatus = "InSync" | "Differs" | "Refused";
@@ -2566,6 +2567,10 @@ export interface SetSiteCategories {
   categories: IdOfSiteCategory[];
 }
 
+export interface SetSpaceTypeRack {
+  rack: boolean;
+}
+
 export interface SetSystemTypeIsoDefault {
   isoRelevant: boolean;
 }
@@ -2673,6 +2678,7 @@ export interface SpaceTypeDetails {
   name: SpaceTypeName;
   description: Description | null;
   mobility: Mobility;
+  rack: boolean;
   state: SpaceTypeState;
 }
 
@@ -2725,6 +2731,7 @@ export interface SpaceTypesRow {
   id: string;
   name: string;
   mobility: Mobility;
+  rack: boolean;
   state: SpaceTypeState;
   spaces?: number;
 }
@@ -3090,7 +3097,7 @@ export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
 
 /** The codes AddSpace answers with, as the backend declares them (x-tarol-errors). */
-export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "SpaceType.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.RackOutsideSpace" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "SpaceType.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddSpace. */
 export type AddSpaceInput = AddSpace;
@@ -6677,6 +6684,12 @@ export type SetSiteCategoriesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of SetSiteCategories. */
 export type SetSiteCategoriesInput = { readonly site: SiteId } & SetSiteCategories;
+
+/** The codes SetSpaceTypeRack answers with, as the backend declares them (x-tarol-errors). */
+export type SetSpaceTypeRackCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SpaceType.NotFound" | "SpaceType.SpaceTypeNameTaken" | "SpaceType.SpaceTypeRetired" | "Stream.VersionConflict";
+
+/** The input of SetSpaceTypeRack. */
+export type SetSpaceTypeRackInput = { readonly spaceType: SpaceTypeId } & SetSpaceTypeRack;
 
 /** The codes SetSystemTypeIsoDefault answers with, as the backend declares them (x-tarol-errors). */
 export type SetSystemTypeIsoDefaultCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "SystemType.SystemTypeNameTaken" | "SystemType.SystemTypeRetired";
@@ -12030,6 +12043,20 @@ export const shapes = {
         },
       },
     },
+    setSpaceTypeRack: {
+      kind: "change",
+      params: {
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+        },
+      },
+      fields: {
+        rack: {
+          type: "boolean",
+        },
+      },
+    },
     setSystemTypeIsoDefault: {
       kind: "change",
       params: {
@@ -14556,6 +14583,10 @@ export const shapes = {
         },
         typeName: {
           type: "text",
+          optional: true,
+        },
+        typeRack: {
+          type: "boolean",
           optional: true,
         },
       },
@@ -17334,6 +17365,9 @@ export const shapes = {
           type: "enum",
           enum: "Mobility",
         },
+        rack: {
+          type: "boolean",
+        },
         state: {
           type: "enum",
           enum: "SpaceTypeState",
@@ -17529,6 +17563,9 @@ export const shapes = {
         mobility: {
           type: "enum",
           enum: "Mobility",
+        },
+        rack: {
+          type: "boolean",
         },
         state: {
           type: "enum",
@@ -19449,6 +19486,8 @@ export const requests = {
   setScopeBoundary: ({ scope, ...body }: SetScopeBoundaryInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/set-scope-boundary`, body }),
   /** POST /api/sites/{site}/set-site-categories */
   setSiteCategories: ({ site, ...body }: SetSiteCategoriesInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/set-site-categories`, body }),
+  /** POST /api/space-types/{spaceType}/set-space-type-rack */
+  setSpaceTypeRack: ({ spaceType, ...body }: SetSpaceTypeRackInput): ChangeRequest => ({ method: 'POST', path: `/api/space-types/${enc(spaceType)}/set-space-type-rack`, body }),
   /** POST /api/system-types/{systemType}/set-system-type-iso-default */
   setSystemTypeIsoDefault: ({ systemType, ...body }: SetSystemTypeIsoDefaultInput): ChangeRequest => ({ method: 'POST', path: `/api/system-types/${enc(systemType)}/set-system-type-iso-default`, body }),
   /** POST /api/technical-systems/{technicalSystem}/set-technical-system-iso-relevance */
@@ -20347,6 +20386,9 @@ export const rules = {
   setSiteCategories: {
     "categories": [{"rule":"Required","code":"Required"}],
   },
+  setSpaceTypeRack: {
+    "rack": [{"rule":"Required","code":"Required"}],
+  },
   setSystemTypeIsoDefault: {
     "isoRelevant": [{"rule":"Required","code":"Required"}],
   },
@@ -20424,7 +20466,7 @@ export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
-  addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.RackOutsideSpace", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.MobileInFixed", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired", "Vendor.NotFound"],
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
@@ -20702,6 +20744,7 @@ export const errors = {
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   setSiteCategories: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
+  setSpaceTypeRack: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   setSystemTypeIsoDefault: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
   setTechnicalSystemIsoRelevance: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   siteCategories: ["Auth.Forbidden", "Projection.Building"],
@@ -21373,6 +21416,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites/{site}/set-site-categories */
       setSiteCategories: (input: SetSiteCategoriesInput, options?: ChangeOptions): Promise<Result<undefined, SetSiteCategoriesCode>> =>
         client.change(requests.setSiteCategories(input), options) as Promise<Result<undefined, SetSiteCategoriesCode>>,
+      /** POST /api/space-types/{spaceType}/set-space-type-rack */
+      setSpaceTypeRack: (input: SetSpaceTypeRackInput, options?: ChangeOptions): Promise<Result<undefined, SetSpaceTypeRackCode>> =>
+        client.change(requests.setSpaceTypeRack(input), options) as Promise<Result<undefined, SetSpaceTypeRackCode>>,
       /** POST /api/system-types/{systemType}/set-system-type-iso-default */
       setSystemTypeIsoDefault: (input: SetSystemTypeIsoDefaultInput, options?: ChangeOptions): Promise<Result<undefined, SetSystemTypeIsoDefaultCode>> =>
         client.change(requests.setSystemTypeIsoDefault(input), options) as Promise<Result<undefined, SetSystemTypeIsoDefaultCode>>,

@@ -948,6 +948,35 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_rack_becomes_a_GLPI_Rack_at_its_rooms_Location_and_what_stands_in_it_names_it()
+    {
+        var atlas = await Organisation.Start();
+        var site = await atlas.Site("Rack site");
+        var room = await atlas.Space(site, $"Server room {Guid.NewGuid():N}"[..20]);
+        var rack = await atlas.Rack(room, $"Rack A01 {Guid.NewGuid():N}"[..17]);
+        var esx = await atlas.Host("esx-rack", HostKind.Physical, space: rack);
+        var pdu = await atlas.EquipmentIn(rack, "pdu-rack", EquipmentKind.Pdu);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var roomLocation = (long)(await Item(GlpiMappings.Location, "Dropdowns/Location", "Space", room.Value))["id"]!;
+        var glpiRack = await Item(GlpiMappings.Rack, "Assets/Rack", "Space", rack.Value);
+        Assert.Equal((atlas.Name(rack), roomLocation, "Operational"),
+            ((string?)glpiRack["name"], (long?)glpiRack["location"]?["id"], (string?)glpiRack["state"]?["name"]));
+        var computer = await Item(GlpiMappings.Computer, "Assets/Computer", "Host", esx.Value);
+        Assert.Equal(roomLocation, (long?)computer["location"]?["id"]);
+        Assert.EndsWith($"Rack: {atlas.Name(rack)}", (string?)computer["comment"], StringComparison.Ordinal);
+        var pduItem = await Item(GlpiMappings.Pdu, "Assets/PDU", "Equipment", pdu.Value);
+        Assert.Equal(roomLocation, (long?)pduItem["location"]?["id"]);
+        // nothing is placed in the rack: GLPI's Item_Rack needs a position in units, which Atlas doesn't record
+        Assert.Empty(await glpi.Client.ListItems($"Rack/{(long)glpiRack["id"]!}/Item_Rack", Cancel));
+
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
     public void Equipment_comes_before_what_depends_on_it_and_affects_it()
     {
         var team = Guid.NewGuid();
@@ -1524,6 +1553,22 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         {
             var id = await Create(new AddSpace(site, team, type, SpaceName.Create(name).GetValueOrThrow(), Option.None, Option.None));
             names[id.Value] = name;
+            return id;
+        }
+
+        public async Task<Id<Space>> Rack(Id<Space> room, string name)
+        {
+            var rackType = await Create(new DefineSpaceType(SpaceTypeName.Create($"Rack {suffix}").GetValueOrThrow(), Option.None, Mobility.Fixed));
+            Succeed(await test.When(new SetSpaceTypeRack(rackType, true), Actor.User("ada")));
+            var id = await Create(new AddSubSpace(room, team, rackType, SpaceName.Create(name).GetValueOrThrow(), Option.None, Option.None));
+            names[id.Value] = name;
+            return id;
+        }
+
+        public async Task<Id<Equipment>> EquipmentIn(Id<Space> space, string name, EquipmentKind kind)
+        {
+            var id = await Create(new AddEquipment(team, space, EquipmentName.Create($"{name}-{suffix}").GetValueOrThrow(), kind, Option.None, Option.None, Option.None));
+            names[id.Value] = $"{name}-{suffix}";
             return id;
         }
 

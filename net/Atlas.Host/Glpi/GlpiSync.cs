@@ -104,6 +104,9 @@ public static class GlpiMappings
     /// </summary>
     public const string NetworkEquipment = "NetworkEquipment", Pdu = "PDU", EquipmentAsset = @"Glpi\CustomAsset\EquipmentAsset";
 
+    /// <summary>GLPI's item type for a space whose type is a rack (D-76).</summary>
+    public const string Rack = "Rack";
+
     /// <summary>GLPI's item type for technical systems (D-55, G-1: one Appliance per system, never its units).</summary>
     public const string Appliance = "Appliance";
 
@@ -180,6 +183,16 @@ public static class GlpiMappings
             ["comment"] = Comment(site.Description, site.State == SiteState.Closed),
         }, []);
     }
+
+    /// <summary>
+    /// A rack (D-76): a GLPI Rack in its parent space's Location, its status Operational or Decommissioned. Atlas places nothing in
+    /// it: GLPI's <c>Item_Rack</c> needs a position in units, which Atlas doesn't record; the items in it name it in their comment.
+    /// </summary>
+    public static GlpiItem RackOf(GlpiSpacesRow space) =>
+        new(Key("Space", space.Id), space.Name, Option.None, Id<Space>.From(space.Id), Rack, "Assets/Rack",
+            new JsonObject { ["name"] = space.Name, ["comment"] = space.Description ?? "" },
+            space.Parent is { } parent ? [new GlpiReference("location", "locations_id", Key("Space", parent), "location")] : [],
+            [Status(space.State == SpaceState.Retired ? Decommissioned : Operational, "state")]);
 
     /// <summary>A space: a Location under its parent space's, or under its site's.</summary>
     public static GlpiItem Space(GlpiSpacesRow space)
@@ -594,7 +607,11 @@ public static class GlpiMappings
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
-        var items = ParentsFirst([.. sites.Select(Site), .. spaces.Select(Space)]);
+        // D-76: a rack is a GLPI Rack, after the Locations it stands in; what stands in it is at its room's Location
+        List<GlpiSpacesRow> spaceRows = [.. spaces];
+        var racks = spaceRows.Where(s => s.TypeRack == true).ToDictionary(s => Key("Space", s.Id));
+        var items = ParentsFirst([.. sites.Select(Site), .. spaceRows.Where(s => s.TypeRack != true).Select(Space)]);
+        items.AddRange(racks.Values.Select(RackOf));
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
         List<GlpiRolesRow> roleRows = [.. roles ?? []];
         if (roleRows.Count > 0)
@@ -671,7 +688,22 @@ public static class GlpiMappings
             .GroupBy(n => n.Process)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(n => Key("TechnicalSystem", n.TechnicalSystem)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
         items.AddRange((processes ?? []).Select(p => BusinessProcess(p, areas?.GetValueOrDefault(p.Area) ?? "Other", needed.GetValueOrDefault(p.Id) ?? [])));
-        return items;
+        return racks.Count == 0 ? items : [.. items.Select(i => InRack(i, racks))];
+    }
+
+    // an item whose location is a rack: at the rack's room instead, the rack named in its comment for GLPI's people to place it
+    private static GlpiItem InRack(GlpiItem item, Dictionary<string, GlpiSpacesRow> racks)
+    {
+        if (item.Type == Rack || item.References.FirstOrDefault(r => r.Field == "location") is not { } location
+            || !racks.TryGetValue(location.Key, out var rack))
+            return item;
+        var fields = (JsonObject)item.Fields.DeepClone();
+        var comment = (string?)fields["comment"];
+        fields["comment"] = string.IsNullOrEmpty(comment) ? $"Rack: {rack.Name}" : $"{comment}\n\nRack: {rack.Name}";
+        List<GlpiReference> references = [.. item.References.Where(r => r != location)];
+        if (rack.Parent is { } room)
+            references.Insert(0, location with { Key = Key("Space", room) });
+        return item with { Fields = fields, References = references };
     }
 
     private static string Comment(string? description, bool ended) =>

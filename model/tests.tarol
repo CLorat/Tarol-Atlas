@@ -1911,3 +1911,28 @@ test ARedundantPartnerIsInUse {
   when PairEquipment { partner <- two } on one by ada
   then error PartnerRetired
 }
+
+// D-76: a rack is a space of a rack type, inside a room; equipment and physical servers stand in it.
+test ARackStandsInsideASpace {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given OpenSite { owner <- ops  name <- "HAM"  categories <- [] } by ada -> hamburg
+  given DefineSpaceType { name <- "Rack"  mobility <- Fixed } by ada -> rackType
+  given SetSpaceTypeRack { rack <- true } on rackType by ada
+  when AddSpace { site <- hamburg  type <- rackType  name <- "Rack A01"  owner <- ops } by ada
+  then error RackOutsideSpace
+}
+
+test ARackInAServerRoomHoldsServersAndEquipment {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given OpenSite { owner <- ops  name <- "HAM"  categories <- [] } by ada -> hamburg
+  given DefineSpaceType { name <- "Server room"  mobility <- Fixed } by ada -> roomType
+  given DefineSpaceType { name <- "Rack"  mobility <- Fixed } by ada -> rackType
+  given SetSpaceTypeRack { rack <- true } on rackType by ada
+  given AddSpace { site <- hamburg  type <- roomType  name <- "Server room"  owner <- ops } by ada -> room
+  given AddSubSpace { parent <- room  type <- rackType  name <- "Rack A01"  owner <- ops } by ada -> rack
+  then list SpaceTypes row rackType { rack <- true }
+  when AddHost { name <- "ham-esx-01"  kind <- Physical  space <- rack  owner <- ops } by ada
+  then emits Added { space <- rack }
+  given AddEquipment { name <- "ham-pdu-a"  kind <- Pdu  space <- rack  owner <- ops } by ada -> pdu
+  then list EquipmentList row pdu { space <- rack }
+}
