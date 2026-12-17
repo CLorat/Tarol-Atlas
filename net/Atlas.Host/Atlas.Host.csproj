@@ -15,6 +15,7 @@
     <PackageReference Include="Tarol.Search.Npgsql" />
     <!-- the GLPI sync: an effect run by the reaction worker (AtlasGlpi, D-47) -->
     <PackageReference Include="Tarol.Messaging" />
+    <PackageReference Include="Tarol.Jobs" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <ProjectReference Include="../Atlas/Atlas.csproj" />
   </ItemGroup>

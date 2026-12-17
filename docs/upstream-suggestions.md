@@ -445,6 +445,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   where role == r, a => a.application.system.confidentiality)`.
 * **Meanwhile:** the owner team chooses the days to the next review at each review: 365, or 182 for such a role.
 
+### 71. The code a `schedule` generates names a type that isn't there
+
+* **Met in:** D-64 (the GLPI sync every 15 minutes).
+* **What happens:** `command X creates A { schedule "*/15 * * * *" perTenant … }` passes `tarol check`, but the generated
+  `[Scheduled]` factory takes `Tarol.Jobs.JobOccurrence`. That type is `Tarol.Changes.JobOccurrence`, so the build fails
+  with CS0234 and TCHG009 **[verified]** (Tarol 0.1.0-preview.29).
+* **Suggestion:** generate `Tarol.Changes.JobOccurrence`, and build one scheduled command in the generator's own tests.
+* **Meanwhile:** the host's own `IJob` class on the same schedule (`GlpiSyncJob`), which Tarol.Jobs supports by design.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

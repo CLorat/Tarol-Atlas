@@ -66,6 +66,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2f | **Technical systems as GLPI Appliances** (one per system, G-1): type, location, technical group, the vendor as the Appliance's supplier (Infocom), Retired; the Atlas id search keyed by item id (D-55) | done (#141) |
 | G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | done (#142) |
 | G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
+| G3c1 | **The GLPI sync every 15 minutes** (G-9), where GLPI is configured: a job of the host requests a real run; the model's `schedule` doesn't build yet (Tarol-Language 71) (D-64) | in review (#150) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
