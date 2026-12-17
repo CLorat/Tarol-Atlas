@@ -186,6 +186,10 @@ aggregate ManagementRole {
   kind: RoleKind? en "Kind" de "Art"
   /// The team that answers for the role and its grants (D-58 R-6); none for a role established before D-58, a to-do.
   owner: Team? en "Owned by" de "Verantwortet von"
+  /// The day its access was last reviewed (D-58 R-7, ISO/IEC 27001 A.5.18): who holds it and what it grants. None: never.
+  reviewedOn: Date? en "Access reviewed on" de "Zugriff überprüft am"
+  /// Days to the next access review, chosen at each review: 365, or 182 for a role that grants something of high protection.
+  reviewDays: ReviewDays? en "Review access every (days)" de "Zugriff überprüfen alle (Tage)"
 
   searchable title name
 
@@ -225,8 +229,10 @@ aggregate ManagementRole {
     -> Active
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event AccessReviewed en "Access reviewed" de "Zugriff überprüft" { reviewedOn: Date  reviewDays: ReviewDays }
 
   frozen in Retired raises RoleRetired
+  error ReviewedInTheFuture invalid en "A review is recorded on or after the day it took place." de "Eine Überprüfung wird am Tag oder nach dem Tag festgehalten, an dem sie stattfand."
   error RoleOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
   error RoleNameTaken conflict en "Another role has this name." de "Eine andere Rolle hat diesen Namen."
   error RoleRetired conflict en "The role is retired; it can't be changed." de "Die Rolle ist aufgehoben und kann nicht mehr geändert werden."
@@ -293,8 +299,8 @@ view ManagementRoleDetails of ManagementRole {
 }
 
 /// Every role with the requirements that ask for it.
-list ManagementRoles of ManagementRole version 4 {
-  columns name sort default, kind, owner, requirements, state
+list ManagementRoles of ManagementRole version 5 {
+  columns name sort default, kind, owner, requirements, reviewedOn, reviewDays, state
   filter kind, owner, requirements, state
   picker
 }

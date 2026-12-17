@@ -4760,6 +4760,49 @@
             "additionalProperties": false
           },
           {
+            "description": "The access of a role was reviewed (D-58 R-7, ISO/IEC 27001 A.5.18): its owner team checked who holds it in GLPI and what it grants. The next review is due after the days chosen.",
+            "type": "object",
+            "properties": {
+              "ReviewRoleAccess": {
+                "type": "object",
+                "properties": {
+                  "managementRole": {
+                    "description": "The name of a ManagementRole an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "reviewDays": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 1095
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "managementRole",
+                  "reviewedOn",
+                  "reviewDays"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ManagementRole, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReviewRoleAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "SetScope": {

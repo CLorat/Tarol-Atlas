@@ -69,6 +69,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | in review (#146) |
+| R3a | **A role's access review**: recorded on the role with the days to the next (365, or 182 for high protection), due on the Due list; a role never reviewed is due (D-61) | in review (#147) |
 
 ### Step 1, what it gives [verified]
 

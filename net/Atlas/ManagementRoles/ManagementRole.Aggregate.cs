@@ -22,6 +22,10 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     public Option<RoleKind> Kind { get; private set; }
     /// <summary>The team that answers for the role and its grants (D-58 R-6); none for a role established before D-58, a to-do.</summary>
     public Option<Id<Team>> Owner { get; private set; }
+    /// <summary>The day its access was last reviewed (D-58 R-7, ISO/IEC 27001 A.5.18): who holds it and what it grants. None: never.</summary>
+    public Option<DateOnly> ReviewedOn { get; private set; }
+    /// <summary>Days to the next access review, chosen at each review: 365, or 182 for a role that grants something of high protection.</summary>
+    public Option<ReviewDays> ReviewDays { get; private set; }
     public ManagementRoleState State { get; private set; }
 
     public static Result<ManagementRole> EstablishRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, DateTimeOffset now)
@@ -63,5 +67,16 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
         if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
         if (State.RequireTransitionTo(ManagementRoleState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>
+    /// The access of a role was reviewed (D-58 R-7, ISO/IEC 27001 A.5.18): its owner team checked who holds it in GLPI and what it
+    /// grants. The next review is due after the days chosen.
+    /// </summary>
+    public Result ReviewRoleAccess(DateOnly reviewedOn, ReviewDays reviewDays, DateTimeOffset now)
+    {
+        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", ManagementRoleErrors.ReviewedInTheFuture);
+        return Raise(new AccessReviewed(reviewedOn, reviewDays));
     }
 }

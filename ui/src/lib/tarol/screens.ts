@@ -2016,6 +2016,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "ReviewRoleAccess",
+        request: "reviewRoleAccess",
+        label: "command.ReviewRoleAccess",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
         operation: "RetireRole",
         request: "retireRole",
         label: "command.RetireRole",
@@ -4165,6 +4172,8 @@ export const reads = {
       "kind",
       "owner",
       "requirements",
+      "reviewedOn",
+      "reviewDays",
       "state"
     ],
     references: {

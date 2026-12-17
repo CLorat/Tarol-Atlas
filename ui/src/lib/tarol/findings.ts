@@ -193,6 +193,29 @@ export const findings = {
       "name"
     ]
   },
+  "role-never-reviewed": {
+    context: "Atlas",
+    aggregate: "ManagementRole",
+    severities: [
+      "warning"
+    ],
+    message: "finding.role-never-reviewed",
+    values: [
+      "name"
+    ]
+  },
+  "role-review-due": {
+    context: "Atlas",
+    aggregate: "ManagementRole",
+    severities: [
+      "warning"
+    ],
+    message: "finding.role-review-due",
+    values: [
+      "name",
+      "reviewed"
+    ]
+  },
   "objective-due": {
     context: "Atlas",
     aggregate: "Objective",

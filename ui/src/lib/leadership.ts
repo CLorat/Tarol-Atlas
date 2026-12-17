@@ -18,6 +18,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'host-support-ending': 'due',
     'contract-notice-due': 'due',
     'contract-ran-out': 'due',
+    // D-58 R-7: a role's access review
+    'role-never-reviewed': 'due',
+    'role-review-due': 'due',
     'team-without-lead': 'todo',
     'role-without-owner': 'todo',
     'party-without-requirements': 'todo',

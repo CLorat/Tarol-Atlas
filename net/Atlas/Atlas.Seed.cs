@@ -209,6 +209,8 @@ public static class AtlasSeed
             { Members = ["spaceAccess", "admission"], Required = ["spaceAccess", "admission"], References = [new("spaceAccess", "SpaceAccess")] },
         new SeedCommand<WithdrawSpaceAccess>("WithdrawSpaceAccess", "SpaceAccess", Json.GetTypeInfo<WithdrawSpaceAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["spaceAccess"], Required = ["spaceAccess"], References = [new("spaceAccess", "SpaceAccess")] },
+        new SeedCommand<ReviewRoleAccess>("ReviewRoleAccess", "ManagementRole", Json.GetTypeInfo<ReviewRoleAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["managementRole", "reviewedOn", "reviewDays"], Required = ["managementRole", "reviewedOn", "reviewDays"], References = [new("managementRole", "ManagementRole")] },
         new SeedCommand<SetScope>("SetScope", "Scope", Json.GetTypeInfo<SetScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["owner", "name", "statement"], Required = ["owner", "name"], References = [new("owner", "Team")], Title = "name" },
         new SeedCommand<ChangeScope>("ChangeScope", "Scope", Json.GetTypeInfo<ChangeScope>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

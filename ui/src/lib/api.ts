@@ -1577,6 +1577,8 @@ export interface ManagementRoleDetails {
   requirements: IdOfRequirement[];
   kind: RoleKind | null;
   owner: IdOfTeam | null;
+  reviewedOn: string | null;
+  reviewDays: ReviewDays | null;
   state: ManagementRoleState;
 }
 
@@ -1588,6 +1590,8 @@ export interface ManagementRolesRow {
   kind: RoleKind | null;
   owner: string | null;
   requirements: string[];
+  reviewedOn: string | null;
+  reviewDays: number | null;
   state: ManagementRoleState;
 }
 
@@ -2092,6 +2096,11 @@ export type ReviewDays = number;
 export interface ReviewPolicy {
   approvedVersion: PolicyVersion;
   approvedOn: string;
+}
+
+export interface ReviewRoleAccess {
+  reviewedOn: string;
+  reviewDays: ReviewDays;
 }
 
 export type ReviewTitle = string;
@@ -5630,6 +5639,12 @@ export type ReviewPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of ReviewPolicy. */
 export type ReviewPolicyInput = { readonly policy: PolicyId } & ReviewPolicy;
 
+/** The codes ReviewRoleAccess answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewRoleAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "ManagementRole.ReviewedInTheFuture" | "ManagementRole.RoleNameTaken" | "ManagementRole.RoleRetired" | "Stream.VersionConflict";
+
+/** The input of ReviewRoleAccess. */
+export type ReviewRoleAccessInput = { readonly managementRole: ManagementRoleId } & ReviewRoleAccess;
+
 /** The codes ScopeDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ScopeDetailsCode = "Auth.Forbidden" | "Scope.NotFound";
 
@@ -6459,7 +6474,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -6477,7 +6492,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -10257,6 +10272,23 @@ export const shapes = {
         },
       },
     },
+    reviewRoleAccess: {
+      kind: "change",
+      params: {
+        managementRole: {
+          type: "id",
+          id: "ManagementRole",
+        },
+      },
+      fields: {
+        reviewedOn: {
+          type: "date",
+        },
+        reviewDays: {
+          type: "integer",
+        },
+      },
+    },
     setAreaDomains: {
       kind: "change",
       params: {
@@ -13393,6 +13425,14 @@ export const shapes = {
           id: "Team",
           nullable: true,
         },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ManagementRoleState",
@@ -13423,6 +13463,14 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+          nullable: true,
         },
         state: {
           type: "enum",
@@ -15816,7 +15864,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -15838,7 +15886,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -16898,6 +16946,8 @@ export const requests = {
   retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
   /** POST /api/policies/{policy}/review-policy */
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
+  /** POST /api/management-roles/{managementRole}/review-role-access */
+  reviewRoleAccess: ({ managementRole, ...body }: ReviewRoleAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/review-role-access`, body }),
   /** GET /api/scopes/{scope} */
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
@@ -17668,6 +17718,10 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  reviewRoleAccess: {
+    "reviewedOn": [{"rule":"Required","code":"Required"}],
+    "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
+  },
   setAreaDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
@@ -18005,6 +18059,7 @@ export const errors = {
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
+  reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -18562,6 +18617,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
+      /** POST /api/management-roles/{managementRole}/review-role-access */
+      reviewRoleAccess: (input: ReviewRoleAccessInput, options?: ChangeOptions): Promise<Result<undefined, ReviewRoleAccessCode>> =>
+        client.change(requests.reviewRoleAccess(input), options) as Promise<Result<undefined, ReviewRoleAccessCode>>,
       /** POST /api/business-areas/{businessArea}/set-area-domains */
       setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
         client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,

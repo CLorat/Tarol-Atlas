@@ -1499,3 +1499,32 @@ test AGivenUpSpaceIsEnteredByNoOne {
   when GrantSpaceAccess { role <- operative  space <- store  admission <- Escorted } by ada at 2026-12-16T10:05
   then error EntrySpaceRetired
 }
+
+test ANewRoleIsDueForItsFirstAccessReview {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  then finding role-never-reviewed on director at 2026-12-16T11:00
+  then no finding role-review-due on director at 2026-12-16T11:00
+}
+
+test AReviewedRoleIsDueAfterTheDaysChosen {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  when ReviewRoleAccess { reviewedOn <- 2026-12-16  reviewDays <- 182 } on director by ada at 2026-12-16T10:05
+  then emits AccessReviewed { reviewDays <- 182 }
+  then no finding role-never-reviewed on director at 2026-12-16T11:00
+  then no finding role-review-due on director at 2027-06-16
+  then finding role-review-due on director at 2027-06-17
+}
+
+test AReviewIsNotRecordedAhead {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  when ReviewRoleAccess { reviewedOn <- 2026-12-17  reviewDays <- 365 } on director by ada at 2026-12-16T10:05
+  then error ReviewedInTheFuture
+}
+
+test ARetiredRoleIsNeverDue {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  given ReviewRoleAccess { reviewedOn <- 2026-12-16  reviewDays <- 365 } on director by ada
+  given RetireRole on director by ada
+  then no finding role-review-due on director at 2028-01-01
+  then no finding role-never-reviewed on director at 2028-01-01
+}
