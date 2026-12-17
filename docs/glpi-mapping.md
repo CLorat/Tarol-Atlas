@@ -138,6 +138,8 @@ failure. Read it as "what this server may carry", not "what stops when it stops"
 | *Redundant with* (a pair of equipment, D-75) | the line *Redundant with: <partner>* at the end of both partners' comments | GLPI's impact analysis can't say that one of two is enough (as for HA in a cluster, D-70): a UPS pair shows each UPS as affecting everything behind it | [verified by reading]; the line by a unit test |
 | *Depends on* (a host's or equipment's) | an impact relation from the equipment to what depends on it (`ImpactRelation`, **older API**), added once, never removed | equipment is written before what depends on it, what it depends on first | [verified] |
 
+| A space of a type that is a rack (D-76) | a **Rack** (`Assets/Rack`, API 3.0) in its parent space's Location, `state` *Operational* or *Decommissioned*, *Atlas id* | nothing is placed in it: GLPI's `Item_Rack` refuses an item without a position in units ("A position is required" **[verified]**), which Atlas doesn't record. A host, device or piece of equipment standing in a rack gets the rack's room as its Location and *Rack: <name>* at the end of its comment; GLPI's people place it in GLPI's rack view | [verified] |
+
 So a UPS's *Impact analysis* tab shows UPS → PDU → switch → ESX server → cluster → machines → … → processes
 ([screenshot](screenshots/glpi-equipment-impact.png), GLPI 12.0.3). The model stays in the comment: each GLPI type has a
 model list of its own.

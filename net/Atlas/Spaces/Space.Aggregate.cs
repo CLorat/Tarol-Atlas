@@ -31,6 +31,7 @@ public partial class Space : AggregateRoot<Space>
     {
         if (siteAggregate.State != SiteState.Open) return Error.Conflict(SpaceErrors.SiteNotOpen);
         if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
+        if (spaceType.Rack) return Invalid.Field("type", SpaceErrors.RackOutsideSpace);
         var space = new Space(Id<Space>.New(now));
         space.Raise(new Added(site, default, type, name, owner, description, spaceType.Mobility, units));
         return space;

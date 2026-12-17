@@ -98,7 +98,7 @@ test('the site categories and space types are configured as data', async ({ page
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Battery charging room', level: 1 })).toBeVisible();
     await page.goto('/#/space-types');
-    await expect(rows(page)).toHaveCount(17);
+    await expect(rows(page)).toHaveCount(18);
     await expect(row(page, 'Reefer trailer')).toContainText('Mobile');
 });
 
@@ -314,6 +314,17 @@ test('redundant pairs show on both partners and leave no single point of failure
     const todo = page.getByRole('region', { name: 'To do' });
     await expect(todo).toBeVisible();
     await expect(todo).not.toContainText('ham-esx-01 redundant');
+});
+
+// D-76: a rack is a space of a rack type inside the server room; servers and equipment stand in it
+test('servers and equipment stand in racks inside the server room', async ({ page }) => {
+    await page.goto('/#/space-types');
+    // the list shows the Bool as the generated list does
+    await expect(row(page, 'Rack')).toContainText('true');
+    await page.goto('/#/equipment');
+    await expect(row(page, 'ham-pdu-a')).toContainText('Rack A01');
+    await page.goto('/#/hosts');
+    await expect(row(page, 'ham-esx-02')).toContainText('Rack A02');
 });
 
 // D-73: applications are built on frameworks in a version; a framework in use is due at its end of support

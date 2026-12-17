@@ -177,6 +177,19 @@
     },
     {
       "DefineSpaceType": {
+        "name": "Rack",
+        "mobility": "Fixed",
+        "description": "A 19-inch rack in a server room: servers and equipment stand in it (D-76)."
+      }
+    },
+    {
+      "SetSpaceTypeRack": {
+        "spaceType": "Rack",
+        "rack": true
+      }
+    },
+    {
+      "DefineSpaceType": {
         "name": "Archive",
         "description": "Paper records.",
         "mobility": "Fixed"
@@ -1628,6 +1641,26 @@
     },
     {
       "AddSubSpace": {
+        "parent": "HAM/Server room",
+        "name": "Rack A01",
+        "type": "Rack",
+        "owner": "IT",
+        "description": "Feed A side: ham-esx-01, PDU A, core switch 1, the UPS."
+      },
+      "as": "HAM/Rack A01"
+    },
+    {
+      "AddSubSpace": {
+        "parent": "HAM/Server room",
+        "name": "Rack A02",
+        "type": "Rack",
+        "owner": "IT",
+        "description": "Feed B side: ham-esx-02, PDU B, core switch 2, the firewall and the SAN."
+      },
+      "as": "HAM/Rack A02"
+    },
+    {
+      "AddSubSpace": {
         "parent": "HAM/Office building",
         "name": "Archive",
         "type": "Archive",
@@ -2892,7 +2925,7 @@
         "name": "ham-esx-01",
         "kind": "Physical",
         "operatingSystem": "VMware ESXi 8",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A01",
         "owner": "IT",
         "description": "Virtualisation host 1 of 2 in the Hamburg server room, a member of ham-vsan-01."
       }
@@ -2902,7 +2935,7 @@
         "name": "ham-esx-02",
         "kind": "Physical",
         "operatingSystem": "VMware ESXi 8",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "Virtualisation host 2 of 2 in the Hamburg server room, a member of ham-vsan-01."
       }
@@ -2934,7 +2967,7 @@
         "kind": "Ups",
         "vendor": "APC",
         "model": "Smart-UPS SRT 10000",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A01",
         "owner": "IT",
         "description": "The server room's UPS."
       }
@@ -2945,7 +2978,7 @@
         "kind": "Pdu",
         "vendor": "APC",
         "model": "AP8959",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A01",
         "owner": "IT",
         "description": "Power feed A of the rack."
       }
@@ -2956,7 +2989,7 @@
         "kind": "Pdu",
         "vendor": "APC",
         "model": "AP8959",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "Power feed B of the rack."
       }
@@ -2967,7 +3000,7 @@
         "kind": "Switch",
         "vendor": "Cisco",
         "model": "Catalyst 9300",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A01",
         "owner": "IT",
         "description": "Core switch 1."
       }
@@ -2978,7 +3011,7 @@
         "kind": "Switch",
         "vendor": "Cisco",
         "model": "Catalyst 9300",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "Core switch 2."
       }
@@ -2989,7 +3022,7 @@
         "kind": "Firewall",
         "vendor": "Fortinet",
         "model": "FortiGate 100F",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "The site's firewall to the WAN and the internet."
       }
@@ -3000,7 +3033,7 @@
         "kind": "SanSwitch",
         "vendor": "Brocade",
         "model": "G620",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "The Fibre Channel switch between the ESX servers and the SAN."
       }
@@ -3011,7 +3044,7 @@
         "kind": "SanStorage",
         "vendor": "NetApp",
         "model": "AFF A250",
-        "space": "HAM/Server room",
+        "space": "HAM/Rack A02",
         "owner": "IT",
         "description": "The SAN the cluster's datastores are on."
       }

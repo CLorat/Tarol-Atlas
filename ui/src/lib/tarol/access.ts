@@ -946,6 +946,9 @@ export const access = {
   setSiteCategories: {
     editor: "always"
   },
+  setSpaceTypeRack: {
+    editor: "always"
+  },
   setSystemTypeIsoDefault: {
     editor: "always"
   },

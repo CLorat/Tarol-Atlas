@@ -54,8 +54,8 @@ same state; a changed secret is taken over):
 4. **The OAuth client** *Tarol Atlas*: grant `password`, scopes `api`, `status` and `graphql`, id `ATLAS_API_CLIENT_ID` and
    secret `ATLAS_API_CLIENT_SECRET`. In GLPI: *Setup → OAuth clients*.
 5. **The asset type *Equipment*** (D-74): infrastructure GLPI has no type for (a UPS, SAN storage, other), typed by Atlas's
-   kind, in impact analysis; GLPI's own network devices and PDUs get the statuses *Planned*, *Operational* and
-   *Decommissioned* and, like it, the Atlas id. In GLPI: *Setup → Asset definitions*.
+   kind, in impact analysis; GLPI's own network devices, PDUs and Racks (D-76) get the statuses *Planned*, *Operational*
+   and *Decommissioned* and, like it, the Atlas id. In GLPI: *Setup → Asset definitions*.
 6. **The Atlas id** (D-46), when the Fields plugin is active: the block *Atlas* with the text field *Atlas id*
    (`atlasidfield`) on Computer, Peripheral, Supplier, Software, DatabaseInstance and Cluster, shown in the item's form;
    only *Atlas sync* writes it, every other profile reads it. In GLPI: *Setup → Additional fields*.

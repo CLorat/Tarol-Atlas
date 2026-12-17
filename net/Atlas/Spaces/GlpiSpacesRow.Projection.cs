@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the spaces: each becomes a GLPI Location under its parent space's, or its site's.</summary>
-[Projection("glpi-spaces", Version = 1)]
+[Projection("glpi-spaces", Version = 2)]
 public sealed partial record GlpiSpacesRow(Guid Id, [Sort] string Name, Guid Site, Guid? Parent, Guid Type, string? Description, SpaceState State)
 {
     public static GlpiSpacesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, default, null, SpaceState.Active);
@@ -13,6 +13,8 @@ public sealed partial record GlpiSpacesRow(Guid Id, [Sort] string Name, Guid Sit
 
     [From<SpaceTypesRow>(nameof(Type), nameof(SpaceTypesRow.Name))]
     public string TypeName { get; init; } = "";
+    [From<SpaceTypesRow>(nameof(Type), nameof(SpaceTypesRow.Rack))]
+    public bool TypeRack { get; init; }
 }
 
 public enum GlpiSpacesSort { Name }

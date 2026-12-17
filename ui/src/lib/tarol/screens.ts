@@ -3043,6 +3043,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetSpaceTypeRack",
+        request: "setSpaceTypeRack",
+        label: "command.SetSpaceTypeRack",
+        aggregate: "SpaceType",
+        kind: "change"
+      },
+      {
         operation: "DescribeSpaceType",
         request: "describeSpaceType",
         label: "command.DescribeSpaceType",
@@ -4387,6 +4394,7 @@ export const reads = {
       "parent",
       "type",
       "typeName",
+      "typeRack",
       "description",
       "state"
     ],
@@ -4396,7 +4404,8 @@ export const reads = {
       type: "SpaceType"
     },
     copies: {
-      typeName: "type"
+      typeName: "type",
+      typeRack: "type"
     }
   },
   glpiSyncRunDetails: {
@@ -5409,6 +5418,7 @@ export const reads = {
     columns: [
       "name",
       "mobility",
+      "rack",
       "state",
       "spaces"
     ]

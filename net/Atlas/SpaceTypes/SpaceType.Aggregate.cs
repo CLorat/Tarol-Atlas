@@ -12,6 +12,8 @@ public partial class SpaceType : AggregateRoot<SpaceType>
     [SearchTitle, Searchable(SearchWeight.A)] public SpaceTypeName Name { get; private set; }
     public Option<Description> Description { get; private set; }
     public Mobility Mobility { get; private set; }
+    /// <summary>Its spaces are racks (D-76): they stand inside another space (a server room) and hold equipment and servers.</summary>
+    public bool Rack { get; private set; }
     public SpaceTypeState State { get; private set; }
 
     /// <summary>A space type stays fixed or mobile: its spaces stand inside buildings or have a home site (D-42).</summary>
@@ -20,6 +22,14 @@ public partial class SpaceType : AggregateRoot<SpaceType>
         var spaceType = new SpaceType(Id<SpaceType>.New(now));
         spaceType.Raise(new Defined(name, description, mobility));
         return spaceType;
+    }
+
+    /// <summary>Whether its spaces are racks (D-76): a rack stands inside a room, and GLPI holds it as a Rack.</summary>
+    public Result SetSpaceTypeRack(bool rack)
+    {
+        if (State is SpaceTypeState.Retired) return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
+        if (Rack == rack) return Result.Success();
+        return Raise(new RackSet(rack));
     }
 
     public Result RenameSpaceType(SpaceTypeName name)

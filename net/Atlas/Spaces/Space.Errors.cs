@@ -25,6 +25,9 @@ public static class SpaceErrors
     /// <summary>That space type is fixed where this space is mobile, or mobile where it is fixed; choose one like it.</summary>
     public const string MobilityDiffers = "Space.MobilityDiffers";
 
+    /// <summary>A rack stands inside a space, such as a server room: add it inside one.</summary>
+    public const string RackOutsideSpace = "Space.RackOutsideSpace";
+
     /// <summary>The space is still divided into active spaces; retire them first.</summary>
     public const string HasActiveSubSpaces = "Space.HasActiveSubSpaces";
 }

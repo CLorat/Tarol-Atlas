@@ -66,7 +66,7 @@ $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
 $keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
-    'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset'];
+    'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset', 'Rack'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -180,7 +180,7 @@ echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (pas
 
 // 5. the statuses an Atlas item gets (G-4, D-68): Planned, Operational, Decommissioned. GLPI shows a State only for the item
 // types it is visible for. "Retired" (before D-68) is renamed to Decommissioned in place, so the items that carry it keep it
-$statusVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance', 'NetworkEquipment', 'PDU'];
+$statusVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance', 'NetworkEquipment', 'PDU', 'Rack'];
 $visibility = [];
 foreach ($statusVisibleFor as $itemtype) {
     $visibility['is_visible_' . strtolower($itemtype)] = 1;

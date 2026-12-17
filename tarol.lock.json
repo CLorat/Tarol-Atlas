@@ -3254,6 +3254,16 @@
         }
       ]
     },
+    "Atlas/space_type.rack_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "rack",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/space_type.renamed": {
       "version": 1,
       "fields": [
@@ -5475,7 +5485,7 @@
       ]
     },
     "Atlas/GlpiSpaces": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -5512,6 +5522,12 @@
           "type": "SpaceTypeName",
           "pii": false,
           "copied": "type.name from SpaceTypes"
+        },
+        {
+          "name": "typeRack",
+          "type": "Bool",
+          "pii": false,
+          "copied": "type.rack from SpaceTypes"
         }
       ]
     },
@@ -7211,7 +7227,7 @@
       ]
     },
     "Atlas/SpaceTypes": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -7221,6 +7237,11 @@
         {
           "name": "mobility",
           "type": "Mobility",
+          "pii": false
+        },
+        {
+          "name": "rack",
+          "type": "Bool",
           "pii": false
         },
         {

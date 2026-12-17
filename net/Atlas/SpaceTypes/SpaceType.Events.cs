@@ -19,6 +19,9 @@ public partial class SpaceType
     public sealed record Described(Option<Description> Description) : Event;
     private void On(Described e) => Description = e.Description;
 
+    public sealed record RackSet(bool Rack) : Event;
+    private void On(RackSet e) => Rack = e.Rack;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = SpaceTypeState.Retired;
 }

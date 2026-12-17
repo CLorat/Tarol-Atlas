@@ -325,6 +325,8 @@ public static class AtlasSeed
             { Members = ["siteCategory"], Required = ["siteCategory"], References = [new("siteCategory", "SiteCategory")] },
         new SeedCommand<DefineSpaceType>("DefineSpaceType", "SpaceType", Json.GetTypeInfo<DefineSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "description", "mobility"], Required = ["name", "mobility"], Title = "name" },
+        new SeedCommand<SetSpaceTypeRack>("SetSpaceTypeRack", "SpaceType", Json.GetTypeInfo<SetSpaceTypeRack>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["spaceType", "rack"], Required = ["spaceType", "rack"], References = [new("spaceType", "SpaceType")] },
         new SeedCommand<RenameSpaceType>("RenameSpaceType", "SpaceType", Json.GetTypeInfo<RenameSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["spaceType", "name"], Required = ["spaceType", "name"], References = [new("spaceType", "SpaceType")] },
         new SeedCommand<DescribeSpaceType>("DescribeSpaceType", "SpaceType", Json.GetTypeInfo<DescribeSpaceType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

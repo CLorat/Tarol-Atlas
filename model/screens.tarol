@@ -357,7 +357,7 @@ screen SpaceTypesScreen {
   icon "space-type"
   shows SpaceTypes, SpaceTypeDetails
   tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
-  actions DefineSpaceType, RenameSpaceType, DescribeSpaceType, RetireSpaceType
+  actions DefineSpaceType, RenameSpaceType, SetSpaceTypeRack, DescribeSpaceType, RetireSpaceType
 }
 
 screen SystemTypesScreen {
