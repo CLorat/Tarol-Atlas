@@ -33,6 +33,8 @@ export type DataCategoryId = Id<'DataCategory'>;
 export type DataStoreId = Id<'DataStore'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
+/** The id of a Framework (a UUID string). */
+export type FrameworkId = Id<'Framework'>;
 /** The id of a GlpiLink (a UUID string). */
 export type GlpiLinkId = Id<'GlpiLink'>;
 /** The id of a GlpiSyncRun (a UUID string). */
@@ -268,6 +270,7 @@ export interface ApplicationDetails {
   vendor: Manufacturer | null;
   release: ApplicationVersion | null;
   hosts: IdOfHost[];
+  frameworks: IdOfFramework[];
   owner: IdOfTeam;
   description: Description | null;
   state: ApplicationState;
@@ -284,8 +287,10 @@ export interface ApplicationsRow {
   vendor: string | null;
   release: string | null;
   hosts: string[];
+  frameworks: string[];
   owner: string;
   state: ApplicationState;
+  frameworksApplicationsWhere: boolean;
   systemHostsApplicationHostsWhere: boolean;
   systemName?: string;
   ownerName?: string;
@@ -294,6 +299,10 @@ export interface ApplicationsRow {
 export interface ApprovePolicy {
   approvedVersion: PolicyVersion;
   approvedOn: string;
+}
+
+export interface AssignApplicationFrameworks {
+  frameworks: IdOfFramework[];
 }
 
 export interface AssignApplicationHosts {
@@ -493,6 +502,11 @@ export interface ChangeDevice {
 
 export interface ChangeDeviceOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeFramework {
+  family: FrameworkFamily;
+  endOfSupport: string | null;
 }
 
 export interface ChangeHost {
@@ -926,6 +940,12 @@ export interface DefineDataCategory {
   description: Description | null;
 }
 
+export interface DefineFramework {
+  name: FrameworkName;
+  family: FrameworkFamily;
+  endOfSupport: string | null;
+}
+
 export interface DefineOperatingSystem {
   name: OperatingSystemName;
   family: OsFamily;
@@ -1152,6 +1172,29 @@ export interface FormTeam {
   onCallSchedule: Url | null;
 }
 
+export interface FrameworkDetails {
+  id: string;
+  name: FrameworkName;
+  family: FrameworkFamily;
+  endOfSupport: string | null;
+  state: FrameworkState;
+}
+
+export type FrameworkFamily = "DotNet" | "Php" | "Java" | "NodeJs" | "Python" | "Other";
+
+export type FrameworkName = string;
+
+export type FrameworkState = "Active" | "Retired";
+
+export interface FrameworksRow {
+  id: string;
+  name: string;
+  family: FrameworkFamily;
+  endOfSupport: string | null;
+  state: FrameworkState;
+  applications?: number;
+}
+
 export interface GlpiApplicationsRow {
   id: string;
   name: string;
@@ -1159,6 +1202,7 @@ export interface GlpiApplicationsRow {
   vendor: string | null;
   release: string | null;
   hosts: string[];
+  frameworks: string[];
   owner: string;
   description: string | null;
   state: ApplicationState;
@@ -1482,6 +1526,8 @@ export type IdOfDataCategory = DataCategoryId;
 export type IdOfDataStore = DataStoreId;
 
 export type IdOfDevice = DeviceId;
+
+export type IdOfFramework = FrameworkId;
 
 export type IdOfHost = HostId;
 
@@ -2055,6 +2101,10 @@ export interface RenameDevice {
   name: ComponentName;
 }
 
+export interface RenameFramework {
+  name: FrameworkName;
+}
+
 export interface RenameHost {
   name: HostName;
 }
@@ -2208,6 +2258,8 @@ export type RetireDataCategory = object;
 export type RetireDataStore = object;
 
 export type RetireDevice = object;
+
+export type RetireFramework = object;
 
 export type RetireHost = object;
 
@@ -3031,6 +3083,8 @@ export type ApplicationsQuery = {
   readonly system?: string | undefined;
   /** A value (repeat the key for more) in the row's hosts; absent: any */
   readonly hosts?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's frameworks; absent: any */
+  readonly frameworks?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -3044,7 +3098,7 @@ export type ApplicationsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("system" | "hosts" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("system" | "hosts" | "frameworks" | "owner" | "state")[] | undefined;
 };
 
 /** The facet counts of Applications (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -3059,6 +3113,13 @@ export type ApplicationsFacets = {
   /** The values of hosts held by the rows of the filters, the most frequent first (an array column: per element) */
   hosts?: ({
   /** A value of hosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of frameworks held by the rows of the filters, the most frequent first (an array column: per element) */
+  frameworks?: ({
+  /** A value of frameworks (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -3084,6 +3145,12 @@ export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 
 /** The input of ApprovePolicy. */
 export type ApprovePolicyInput = { readonly policy: PolicyId } & ApprovePolicy;
+
+/** The codes AssignApplicationFrameworks answers with, as the backend declares them (x-tarol-errors). */
+export type AssignApplicationFrameworksCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignApplicationFrameworks. */
+export type AssignApplicationFrameworksInput = { readonly application: ApplicationId } & AssignApplicationFrameworks;
 
 /** The codes AssignApplicationHosts answers with, as the backend declares them (x-tarol-errors). */
 export type AssignApplicationHostsCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3366,6 +3433,12 @@ export type ChangeDeviceOwnerCode = "Auth.Forbidden" | "Device.DeviceNameTaken" 
 
 /** The input of ChangeDeviceOwner. */
 export type ChangeDeviceOwnerInput = { readonly device: DeviceId } & ChangeDeviceOwner;
+
+/** The codes ChangeFramework answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeFramework. */
+export type ChangeFrameworkInput = { readonly framework: FrameworkId } & ChangeFramework;
 
 /** The codes ChangeHost answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict";
@@ -3975,6 +4048,12 @@ export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCatego
 /** The input of DefineDataCategory. */
 export type DefineDataCategoryInput = DefineDataCategory;
 
+/** The codes DefineFramework answers with, as the backend declares them (x-tarol-errors). */
+export type DefineFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineFramework. */
+export type DefineFrameworkInput = DefineFramework;
+
 /** The codes DefineOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type DefineOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.OperatingSystemNameTaken" | "Stream.VersionConflict";
 
@@ -4271,6 +4350,48 @@ export type FormTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 
 /** The input of FormTeam. */
 export type FormTeamInput = FormTeam;
+
+/** The codes FrameworkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type FrameworkDetailsCode = "Auth.Forbidden" | "Framework.NotFound";
+
+/** The codes Frameworks answers with, as the backend declares them (x-tarol-errors). */
+export type FrameworksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Frameworks. */
+export type FrameworksQuery = {
+  /** Equal to the row's family; absent: any */
+  readonly family?: "DotNet" | "Php" | "Java" | "NodeJs" | "Python" | "Other" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("family" | "state")[] | undefined;
+};
+
+/** The facet counts of Frameworks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type FrameworksFacets = {
+  /** The values of family held by the rows of the filters, the most frequent first (an array column: per element) */
+  family?: ({
+  /** A value of family (null: the rows without one) */
+  value: "DotNet" | "Php" | "Java" | "NodeJs" | "Python" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes GlpiApplications answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiApplicationsCode = "Auth.Forbidden" | "Projection.Building";
@@ -5561,6 +5682,12 @@ export type RenameDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 /** The input of RenameDevice. */
 export type RenameDeviceInput = { readonly device: DeviceId } & RenameDevice;
 
+/** The codes RenameFramework answers with, as the backend declares them (x-tarol-errors). */
+export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameFramework. */
+export type RenameFrameworkInput = { readonly framework: FrameworkId } & RenameFramework;
+
 /** The codes RenameHost answers with, as the backend declares them (x-tarol-errors). */
 export type RenameHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -5905,6 +6032,12 @@ export type RetireDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 
 /** The input of RetireDevice. */
 export type RetireDeviceInput = { readonly device: DeviceId } & RetireDevice;
+
+/** The codes RetireFramework answers with, as the backend declares them (x-tarol-errors). */
+export type RetireFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "FrameworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireFramework. */
+export type RetireFrameworkInput = { readonly framework: FrameworkId } & RetireFramework;
 
 /** The codes RetireHost answers with, as the backend declares them (x-tarol-errors). */
 export type RetireHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "HostState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -6882,11 +7015,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Contract" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -6900,11 +7033,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Contract" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Contract" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -7267,6 +7400,8 @@ export const shapes = {
     DataStoreState: ["InUse", "Planned", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Planned", "Retired"],
+    FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
+    FrameworkState: ["Active", "Retired"],
     GlpiLinkState: ["Active"],
     GlpiStatus: ["InSync", "Differs", "Refused"],
     GlpiSyncRunState: ["Requested", "Finished", "Failed"],
@@ -7801,6 +7936,24 @@ export const shapes = {
         },
       },
     },
+    assignApplicationFrameworks: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        frameworks: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Framework",
+          },
+        },
+      },
+    },
     assignApplicationHosts: {
       kind: "change",
       params: {
@@ -8143,6 +8296,25 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeFramework: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        family: {
+          type: "enum",
+          enum: "FrameworkFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
         },
       },
     },
@@ -9091,6 +9263,23 @@ export const shapes = {
         },
         description: {
           type: "text",
+          nullable: true,
+        },
+      },
+    },
+    defineFramework: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "FrameworkFamily",
+        },
+        endOfSupport: {
+          type: "date",
           nullable: true,
         },
       },
@@ -10474,6 +10663,20 @@ export const shapes = {
         },
       },
     },
+    renameFramework: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameHost: {
       kind: "change",
       params: {
@@ -10814,6 +11017,16 @@ export const shapes = {
         device: {
           type: "id",
           id: "Device",
+        },
+      },
+      fields: {},
+    },
+    retireFramework: {
+      kind: "change",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
         },
       },
       fields: {},
@@ -11485,6 +11698,13 @@ export const shapes = {
             id: "Host",
           },
         },
+        frameworks: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Framework",
+          },
+        },
         owner: {
           type: "id",
           id: "Team",
@@ -11526,12 +11746,21 @@ export const shapes = {
             type: "uuid",
           },
         },
+        frameworks: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         owner: {
           type: "uuid",
         },
         state: {
           type: "enum",
           enum: "ApplicationState",
+        },
+        frameworksApplicationsWhere: {
+          type: "boolean",
         },
         systemHostsApplicationHostsWhere: {
           type: "boolean",
@@ -11557,6 +11786,13 @@ export const shapes = {
           },
           optional: true,
         },
+        frameworks: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         owner: {
           type: "uuid",
           optional: true,
@@ -11568,7 +11804,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["system", "hosts", "owner", "state"],
+      facets: ["system", "hosts", "frameworks", "owner", "state"],
     },
     businessAreaDetails: {
       kind: "view",
@@ -12795,6 +13031,77 @@ export const shapes = {
       sort: ["Name"],
       facets: ["system", "kind", "space", "owner", "state"],
     },
+    frameworkDetails: {
+      kind: "view",
+      params: {
+        framework: {
+          type: "id",
+          id: "Framework",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "FrameworkFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "FrameworkState",
+        },
+      },
+    },
+    frameworks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        family: {
+          type: "enum",
+          enum: "FrameworkFamily",
+        },
+        endOfSupport: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "FrameworkState",
+        },
+        applications: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        family: {
+          type: "enum",
+          values: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["family", "state"],
+    },
     glpiApplications: {
       kind: "list",
       params: {},
@@ -12817,6 +13124,12 @@ export const shapes = {
           nullable: true,
         },
         hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        frameworks: {
           type: "list",
           of: {
             type: "uuid",
@@ -16897,7 +17210,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -16905,7 +17218,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Contract", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -16919,7 +17232,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -16935,7 +17248,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Contract", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Contract", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -17591,6 +17904,8 @@ export const requests = {
   applications: (query: ApplicationsQuery = {}): ReadRequest => ({ path: `/api/applications`, query }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
+  /** POST /api/applications/{application}/assign-application-frameworks */
+  assignApplicationFrameworks: ({ application, ...body }: AssignApplicationFrameworksInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-frameworks`, body }),
   /** POST /api/applications/{application}/assign-application-hosts */
   assignApplicationHosts: ({ application, ...body }: AssignApplicationHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-hosts`, body }),
   /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
@@ -17637,6 +17952,8 @@ export const requests = {
   changeDevice: ({ device, ...body }: ChangeDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device`, body }),
   /** POST /api/devices/{device}/change-device-owner */
   changeDeviceOwner: ({ device, ...body }: ChangeDeviceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device-owner`, body }),
+  /** POST /api/frameworks/{framework}/change-framework */
+  changeFramework: ({ framework, ...body }: ChangeFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/change-framework`, body }),
   /** POST /api/hosts/{host}/change-host */
   changeHost: ({ host, ...body }: ChangeHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/change-host`, body }),
   /** POST /api/hosts/{host}/change-host-owner */
@@ -17743,6 +18060,8 @@ export const requests = {
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
   /** POST /api/data-categories */
   defineDataCategory: (body: DefineDataCategoryInput): ChangeRequest<Created<DataCategoryId>> => ({ method: 'POST', path: `/api/data-categories`, body }),
+  /** POST /api/frameworks */
+  defineFramework: (body: DefineFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
   /** POST /api/operating-systems */
   defineOperatingSystem: (body: DefineOperatingSystemInput): ChangeRequest<Created<OperatingSystemId>> => ({ method: 'POST', path: `/api/operating-systems`, body }),
   /** POST /api/business-processes */
@@ -17809,6 +18128,10 @@ export const requests = {
   formSubTeam: (body: FormSubTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams/inside`, body }),
   /** POST /api/teams */
   formTeam: (body: FormTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams`, body }),
+  /** GET /api/frameworks/{framework} */
+  frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
+  /** GET /api/frameworks */
+  frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
   /** GET /api/glpi-applications */
   glpiApplications: (query: GlpiApplicationsQuery = {}): ReadRequest => ({ path: `/api/glpi-applications`, query }),
   /** GET /api/glpi-contracts */
@@ -17963,6 +18286,8 @@ export const requests = {
   renameDataStore: ({ dataStore, ...body }: RenameDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/rename-data-store`, body }),
   /** POST /api/devices/{device}/rename-device */
   renameDevice: ({ device, ...body }: RenameDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/rename-device`, body }),
+  /** POST /api/frameworks/{framework}/rename-framework */
+  renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
@@ -18021,6 +18346,8 @@ export const requests = {
   retireDataStore: ({ dataStore, ...body }: RetireDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/retire-data-store`, body }),
   /** POST /api/devices/{device}/retire-device */
   retireDevice: ({ device, ...body }: RetireDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/retire-device`, body }),
+  /** POST /api/frameworks/{framework}/retire-framework */
+  retireFramework: ({ framework, ...body }: RetireFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/retire-framework`, body }),
   /** POST /api/hosts/{host}/retire-host */
   retireHost: ({ host, ...body }: RetireHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/retire-host`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
@@ -18282,6 +18609,9 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  assignApplicationFrameworks: {
+    "frameworks": [{"rule":"Required","code":"Required"}],
+  },
   assignApplicationHosts: {
     "hosts": [{"rule":"Required","code":"Required"}],
   },
@@ -18349,6 +18679,9 @@ export const rules = {
   },
   changeDeviceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeFramework: {
+    "family": [{"rule":"Required","code":"Required"}],
   },
   changeHost: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -18537,6 +18870,10 @@ export const rules = {
   defineDataCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  defineFramework: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "family": [{"rule":"Required","code":"Required"}],
   },
   defineOperatingSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -18819,6 +19156,9 @@ export const rules = {
   renameDevice: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameFramework: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
@@ -18951,6 +19291,7 @@ export const limits = {
   dataStores: { facets: { maxItems: 8 } },
   deviceContracts: { facets: { maxItems: 8 } },
   devices: { facets: { maxItems: 8 } },
+  frameworks: { facets: { maxItems: 8 } },
   glpiLinks: { facets: { maxItems: 8 } },
   glpiSyncRuns: { facets: { maxItems: 8 } },
   hostContracts: { facets: { maxItems: 8 } },
@@ -19011,6 +19352,7 @@ export const errors = {
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
   applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
+  assignApplicationFrameworks: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignApplicationHosts: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignDataStoreHosts: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -19034,6 +19376,7 @@ export const errors = {
   changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDeviceOwner: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict"],
   changeHostOwner: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
@@ -19087,6 +19430,7 @@ export const errors = {
   declareRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "RoleConflict.ConflictRoleRetired", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithItself", "Stream.VersionConflict"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
@@ -19120,6 +19464,8 @@ export const errors = {
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   formSubTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.AlreadyExists", "Team.NameTaken", "Team.NotFound", "Team.ParentTeamDisbanded"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
+  frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
+  frameworks: ["Auth.Forbidden", "Projection.Building"],
   glpiApplications: ["Auth.Forbidden", "Projection.Building"],
   glpiContracts: ["Auth.Forbidden", "Projection.Building"],
   glpiDataStores: ["Auth.Forbidden", "Projection.Building"],
@@ -19197,6 +19543,7 @@ export const errors = {
   renameDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
@@ -19226,6 +19573,7 @@ export const errors = {
   retireDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "DataCategoryState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "FrameworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
@@ -19352,6 +19700,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/approve-policy */
       approvePolicy: (input: ApprovePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ApprovePolicyCode>> =>
         client.change(requests.approvePolicy(input), options) as Promise<Result<undefined, ApprovePolicyCode>>,
+      /** POST /api/applications/{application}/assign-application-frameworks */
+      assignApplicationFrameworks: (input: AssignApplicationFrameworksInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationFrameworksCode>> =>
+        client.change(requests.assignApplicationFrameworks(input), options) as Promise<Result<undefined, AssignApplicationFrameworksCode>>,
       /** POST /api/applications/{application}/assign-application-hosts */
       assignApplicationHosts: (input: AssignApplicationHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationHostsCode>> =>
         client.change(requests.assignApplicationHosts(input), options) as Promise<Result<undefined, AssignApplicationHostsCode>>,
@@ -19403,6 +19754,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/change-device-owner */
       changeDeviceOwner: (input: ChangeDeviceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceOwnerCode>> =>
         client.change(requests.changeDeviceOwner(input), options) as Promise<Result<undefined, ChangeDeviceOwnerCode>>,
+      /** POST /api/frameworks/{framework}/change-framework */
+      changeFramework: (input: ChangeFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeFrameworkCode>> =>
+        client.change(requests.changeFramework(input), options) as Promise<Result<undefined, ChangeFrameworkCode>>,
       /** POST /api/hosts/{host}/change-host */
       changeHost: (input: ChangeHostInput, options?: ChangeOptions): Promise<Result<undefined, ChangeHostCode>> =>
         client.change(requests.changeHost(input), options) as Promise<Result<undefined, ChangeHostCode>>,
@@ -19526,6 +19880,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-categories */
       defineDataCategory: (input: DefineDataCategoryInput, options?: ChangeOptions): Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>> =>
         client.change<Created<DataCategoryId>>(requests.defineDataCategory(input), options) as Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>>,
+      /** POST /api/frameworks */
+      defineFramework: (input: DefineFrameworkInput, options?: ChangeOptions): Promise<Result<Created<FrameworkId>, DefineFrameworkCode>> =>
+        client.change<Created<FrameworkId>>(requests.defineFramework(input), options) as Promise<Result<Created<FrameworkId>, DefineFrameworkCode>>,
       /** POST /api/operating-systems */
       defineOperatingSystem: (input: DefineOperatingSystemInput, options?: ChangeOptions): Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>> =>
         client.change<Created<OperatingSystemId>>(requests.defineOperatingSystem(input), options) as Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>>,
@@ -19724,6 +20081,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/rename-device */
       renameDevice: (input: RenameDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameDeviceCode>> =>
         client.change(requests.renameDevice(input), options) as Promise<Result<undefined, RenameDeviceCode>>,
+      /** POST /api/frameworks/{framework}/rename-framework */
+      renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
+        client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
@@ -19802,6 +20162,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/retire-device */
       retireDevice: (input: RetireDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RetireDeviceCode>> =>
         client.change(requests.retireDevice(input), options) as Promise<Result<undefined, RetireDeviceCode>>,
+      /** POST /api/frameworks/{framework}/retire-framework */
+      retireFramework: (input: RetireFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireFrameworkCode>> =>
+        client.change(requests.retireFramework(input), options) as Promise<Result<undefined, RetireFrameworkCode>>,
       /** POST /api/hosts/{host}/retire-host */
       retireHost: (input: RetireHostInput, options?: ChangeOptions): Promise<Result<undefined, RetireHostCode>> =>
         client.change(requests.retireHost(input), options) as Promise<Result<undefined, RetireHostCode>>,
@@ -20035,6 +20398,16 @@ export function tarol(client: TarolClient) {
       devices: (query?: DevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>> => {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
+      },
+      /** GET /api/frameworks/{framework} */
+      frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {
+        const r = requests.frameworkDetails(p);
+        return client.read<FrameworkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<FrameworkDetails, FrameworkDetailsCode>>;
+      },
+      /** GET /api/frameworks */
+      frameworks: (query?: FrameworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>> => {
+        const r = requests.frameworks(query);
+        return client.read<Page<FrameworksRow, FrameworksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>>;
       },
       /** GET /api/glpi-applications */
       glpiApplications: (query?: GlpiApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiApplicationsRow>, GlpiApplicationsCode>> => {

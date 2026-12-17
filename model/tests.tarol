@@ -1797,3 +1797,39 @@ test AClusterWhoseManagerIsRetiredIsAToDo {
   given DropClusterManager on cluster by ada
   then no finding cluster-manager-retired on cluster at 2026-12-17T11:00
 }
+
+// D-73: an application is built on frameworks, each in its version; a framework in use is due at its end of support.
+test AnApplicationIsBuiltOnFrameworks {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
+  given DefineFramework { name <- ".NET 8"  family <- DotNet  endOfSupport <- 2026-11-10 } by ada -> net8
+  given DefineFramework { name <- "Node.js 22"  family <- NodeJs  endOfSupport <- 2027-04-30 } by ada -> node22
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- ops } by ada -> core
+  given AddApplication { system <- tms  name <- "TMS portal"  owner <- ops } by ada -> portal
+  when AssignApplicationFrameworks { frameworks <- [net8, node22] } on core by ada
+  then emits FrameworksAssigned { frameworks <- [net8, node22] }
+  given AssignApplicationFrameworks { frameworks <- [net8] } on portal by ada
+  then list Frameworks row net8 { applications <- 2 }
+  then list Frameworks row node22 { applications <- 1 }
+  given RetireApplication on portal by ada
+  then list Frameworks row net8 { applications <- 1 }
+}
+
+test AFrameworkOutOfSupportIsDue {
+  given DefineFramework { name <- ".NET 6"  family <- DotNet  endOfSupport <- 2024-11-12 } by ada at 2026-12-17T10:00 -> net6
+  given DefineFramework { name <- "PHP 8.3"  family <- Php  endOfSupport <- 2027-12-31 } by ada -> php
+  then finding framework-out-of-support on net6 at 2026-12-17T11:00
+  then no finding framework-out-of-support on php at 2026-12-17T11:00
+  then no finding framework-out-of-support on php at 2027-12-31T11:00
+  then finding framework-out-of-support on php at 2028-01-01T11:00
+  given RetireFramework on net6 by ada
+  then no finding framework-out-of-support on net6 at 2026-12-17T11:00
+}
+
+test AFrameworkWhoseSupportEndsSoonIsDue {
+  given DefineFramework { name <- "Java 17"  family <- Java  endOfSupport <- 2027-04-30 } by ada at 2026-12-17T10:00 -> java
+  then finding framework-support-ending on java at 2026-12-17T11:00
+  then no finding framework-support-ending on java at 2026-08-01T11:00
+  then no finding framework-support-ending on java at 2027-05-01T11:00
+}

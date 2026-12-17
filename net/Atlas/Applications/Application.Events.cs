@@ -47,6 +47,9 @@ public partial class Application
     public sealed record HostsAssigned(IReadOnlyList<Id<Host>> Hosts) : Event;
     private void On(HostsAssigned e) => Hosts = e.Hosts;
 
+    public sealed record FrameworksAssigned(IReadOnlyList<Id<Framework>> Frameworks) : Event;
+    private void On(FrameworksAssigned e) => Frameworks = e.Frameworks;
+
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 

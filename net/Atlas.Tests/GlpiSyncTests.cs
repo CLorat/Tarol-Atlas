@@ -866,6 +866,38 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task The_frameworks_an_application_is_built_on_end_its_Softwares_comment()
+    {
+        var atlas = await Organisation.Start();
+        var net = await atlas.Framework(".NET 8", FrameworkFamily.DotNet);
+        var node = await atlas.Framework("Node.js 22", FrameworkFamily.NodeJs);
+        var app = await atlas.Application("Portal", null, "2.0");
+        await atlas.BuiltOn(app, net, node);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var software = await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value);
+        Assert.EndsWith($"Built on: {atlas.Name(net)}, {atlas.Name(node)}", (string?)software["comment"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_applications_frameworks_are_named_in_its_comment_before_its_state()
+    {
+        var team = Guid.NewGuid();
+        var net = Guid.NewGuid();
+        var php = Guid.NewGuid();
+        var names = new Dictionary<Guid, string> { [net] = ".NET 8", [php] = "PHP 8.3" };
+        var planned = new GlpiApplicationsRow(Guid.NewGuid(), "Portal", Guid.NewGuid(), null, null, [], [php, net], team, "Customers.", ApplicationState.Planned);
+        var plain = new GlpiApplicationsRow(Guid.NewGuid(), "Tool", Guid.NewGuid(), null, null, [], [], team, null, ApplicationState.InUse);
+
+        var items = GlpiMappings.Items([], [], [], applications: [planned, plain], frameworkNames: names);
+
+        Assert.Equal($"Customers.\n\nBuilt on: .NET 8, PHP 8.3\n\n{GlpiMappings.PlannedLine}",
+            (string?)items.Single(i => i.Key == GlpiMappings.Key("Application", planned.Id)).Fields["comment"]);
+        Assert.Equal("", (string?)items.Single(i => i.Key == GlpiMappings.Key("Application", plain.Id)).Fields["comment"]);
+    }
+
+    [Fact]
     public void Clusters_come_first_a_member_is_their_item_and_a_machine_on_one_is_affected_by_it()
     {
         var team = Guid.NewGuid();
@@ -896,7 +928,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     {
         var team = Guid.NewGuid();
         var system = Guid.NewGuid();
-        var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, [], team, null, ApplicationState.InUse);
+        var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, [], [], team, null, ApplicationState.InUse);
         var cluster = new GlpiHostsRow(Guid.NewGuid(), "vsan", HostKind.Cluster, null, null, null, vcenter.Id, team, null, "Hamburg.", HostState.InUse);
         var server = new GlpiHostsRow(Guid.NewGuid(), "esx-01", HostKind.Physical, null, null, null, vcenter.Id, team, null, null, HostState.InUse);
 
@@ -1128,6 +1160,16 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         public async Task Manage(Id<Host> cluster, Id<Application> manager) =>
             Succeed(await test.When(new NameClusterManager(cluster, manager), Actor.User("ada")));
 
+        public async Task<Id<Framework>> Framework(string name, FrameworkFamily family)
+        {
+            var id = await Create(new DefineFramework(FrameworkName.Create($"{name} {suffix}").GetValueOrThrow(), family, null));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task BuiltOn(Id<Application> application, params Id<Framework>[] frameworks) =>
+            Succeed(await test.When(new AssignApplicationFrameworks(application, frameworks), Actor.User("ada")));
+
         public Task<Id<TechnicalSystem>> Operations() => System();
 
         public async Task<Id<TechnicalSystem>> Subsystem(Id<TechnicalSystem> parent, string name)
@@ -1230,6 +1272,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         }
 
         public string Name(Id<Vendor> vendor) => names[vendor.Value];
+
+        public string Name(Id<Framework> framework) => names[framework.Value];
 
         public string Name(Id<Contract> contract) => names[contract.Value];
 
@@ -1427,9 +1471,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var processes = await Rows<GlpiProcessesRow>();
             var areas = (await Rows<BusinessAreasRow>()).ToDictionary(a => a.Id, a => a.Name);
             var systemNeeds = await Rows<SystemNeedsRow>();
+            var frameworks = (await Rows<FrameworksRow>()).ToDictionary(f => f.Id, f => f.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds), dryRun,
+                    processes, areas, systemNeeds, frameworks), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

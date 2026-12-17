@@ -5133,4 +5133,112 @@ public sealed class AtlasModelTests
         var found3 = (await rows3.Findings(ClusterManagerRetiredFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = cluster.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found3.Items, f => f.Code == "cluster-manager-retired");
     }
+
+    [Fact]
+    public async Task AnApplicationIsBuiltOnFrameworks()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(ops, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineFramework(new FrameworkName(".NET 8"), FrameworkFamily.DotNet, new DateOnly(2026, 11, 10)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineFramework: {outcome4.Result}");
+        var net8 = (Id<Framework>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineFramework(new FrameworkName("Node.js 22"), FrameworkFamily.NodeJs, new DateOnly(2027, 4, 30)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineFramework: {outcome5.Result}");
+        var node22 = (Id<Framework>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddApplication(tms, ops, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddApplication: {outcome6.Result}");
+        var core = (Id<Application>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddApplication(tms, ops, new ComponentName("TMS portal"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddApplication: {outcome7.Result}");
+        var portal = (Id<Application>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignApplicationFrameworks(core, new Id<Framework>[] { net8, node22 }), Actor.User("ada"));
+        var frameworksAssigned8 = Assert.Single(outcome8.Events.OfType<Application.FrameworksAssigned>());
+        Assert.Equal(new Id<Framework>[] { net8, node22 }, frameworksAssigned8.Frameworks);
+        var outcome9 = await test.When(new AssignApplicationFrameworks(portal, new Id<Framework>[] { net8 }), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AssignApplicationFrameworks: {outcome9.Result}");
+        var frameworksRows = ProjectionTest<FrameworksRow>.Over(test.Store);
+        await frameworksRows.CatchUp();
+        var row1 = frameworksRows.Row(net8.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(2, row1.Applications);
+        await frameworksRows.CatchUp();
+        var row2 = frameworksRows.Row(node22.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(1, row2.Applications);
+        var outcome10 = await test.When(new RetireApplication(portal), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given RetireApplication: {outcome10.Result}");
+        await frameworksRows.CatchUp();
+        var row3 = frameworksRows.Row(net8.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Equal(1, row3.Applications);
+    }
+
+    [Fact]
+    public async Task AFrameworkOutOfSupportIsDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineFramework(new FrameworkName(".NET 6"), FrameworkFamily.DotNet, new DateOnly(2024, 11, 12)), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineFramework: {outcome1.Result}");
+        var net6 = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineFramework(new FrameworkName("PHP 8.3"), FrameworkFamily.Php, new DateOnly(2027, 12, 31)), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineFramework: {outcome2.Result}");
+        var php = (Id<Framework>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = net6.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "framework-out-of-support");
+        var rows2 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = php.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "framework-out-of-support");
+        var rows3 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 12, 31, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = php.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "framework-out-of-support");
+        var rows4 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = php.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found4.Items, f => f.Code == "framework-out-of-support");
+        var outcome3 = await test.When(new RetireFramework(net6), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireFramework: {outcome3.Result}");
+        var rows5 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows5.CatchUp();
+        var found5 = (await rows5.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = net6.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found5.Items, f => f.Code == "framework-out-of-support");
+    }
+
+    [Fact]
+    public async Task AFrameworkWhoseSupportEndsSoonIsDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineFramework(new FrameworkName("Java 17"), FrameworkFamily.Java, new DateOnly(2027, 4, 30)), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineFramework: {outcome1.Result}");
+        var java = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FrameworkSupportEndingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FrameworkSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = java.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "framework-support-ending");
+        var rows2 = ProjectionTest<FrameworkSupportEndingFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FrameworkSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 8, 1, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = java.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "framework-support-ending");
+        var rows3 = ProjectionTest<FrameworkSupportEndingFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(FrameworkSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 5, 1, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = java.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "framework-support-ending");
+    }
 }

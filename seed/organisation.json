@@ -2816,6 +2816,35 @@
       }
     },
     {
+      "$comment": "The frameworks and runtimes applications are built on, each in one version (D-73)",
+      "DefineFramework": {
+        "name": ".NET 8",
+        "family": "DotNet",
+        "endOfSupport": "2026-11-10"
+      }
+    },
+    {
+      "DefineFramework": {
+        "name": "Node.js 22",
+        "family": "NodeJs",
+        "endOfSupport": "2027-04-30"
+      }
+    },
+    {
+      "DefineFramework": {
+        "name": "Java 21",
+        "family": "Java",
+        "endOfSupport": "2031-09-30"
+      }
+    },
+    {
+      "DefineFramework": {
+        "name": "PHP 8.3",
+        "family": "Php",
+        "endOfSupport": "2027-12-31"
+      }
+    },
+    {
       "$comment": "The operating systems and the hosts, a host before the hosts that run on it (D-28)",
       "DefineOperatingSystem": {
         "name": "VMware ESXi 8",
@@ -3099,6 +3128,36 @@
         "vendor": "Webfleet",
         "owner": "Fleet garage",
         "description": "Positions, driving times and trailer temperatures, with an interface for the TMS."
+      }
+    },
+    {
+      "AssignApplicationFrameworks": {
+        "application": "TMS core",
+        "frameworks": [".NET 8"]
+      }
+    },
+    {
+      "AssignApplicationFrameworks": {
+        "application": "Driver app backend",
+        "frameworks": ["Node.js 22"]
+      }
+    },
+    {
+      "AssignApplicationFrameworks": {
+        "application": "WMS core",
+        "frameworks": ["Java 21"]
+      }
+    },
+    {
+      "AssignApplicationFrameworks": {
+        "application": "Telematics portal",
+        "frameworks": ["PHP 8.3"]
+      }
+    },
+    {
+      "AssignApplicationFrameworks": {
+        "application": "VMware vCenter Server",
+        "frameworks": ["Java 21"]
       }
     },
     {

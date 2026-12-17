@@ -269,6 +269,8 @@ aggregate Application {
   vendor: Manufacturer?
   release: ApplicationVersion?
   hosts: List<Host> en "Runs on" de "Läuft auf"
+  /// The frameworks and runtimes it is built on, each in its version (D-73).
+  frameworks: List<Framework> en "Built on" de "Basiert auf"
   owner: Team
   description: Description?
 
@@ -311,6 +313,7 @@ aggregate Application {
     upcast from 1 { }
   }
   event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
+  event FrameworksAssigned en "Frameworks assigned" de "Frameworks zugeordnet" { frameworks: List<Framework> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
@@ -412,9 +415,9 @@ view ApplicationDetails of Application {
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 4 {
-  columns name sort default, system, system.name, vendor, release, hosts, owner, owner.name, state
-  filter system, hosts, owner, state
+list Applications of Application version 5 {
+  columns name sort default, system, system.name, vendor, release, hosts, frameworks, owner, owner.name, state
+  filter system, hosts, frameworks, owner, state
   picker
 }
 

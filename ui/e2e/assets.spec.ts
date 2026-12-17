@@ -280,6 +280,20 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(page.getByRole('link', { name: /wms-db-01: support for Windows Server 2016/ })).toBeVisible();
 });
 
+// D-73: applications are built on frameworks in a version; a framework in use is due at its end of support
+test('frameworks count their applications and are due at their end of support', async ({ page }) => {
+    await page.goto('/#/frameworks');
+    await expect(row(page, 'Java 21')).toContainText('Java');
+    await expect(row(page, 'Java 21')).toContainText('2');
+    await row(page, '.NET 8').getByRole('link', { name: '.NET 8', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Applications' })).toContainText('TMS core');
+    await page.goto('/#/due');
+    await expect(
+        page.getByRole('link', { name: /^Upgrade what is built on \.NET 8: its support ended on/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Plan the upgrade of what is built on Node\.js 22/ })).toBeVisible();
+});
+
 for (const [path, last] of [
     ['technical-systems', 'Availability'],
     ['spaces', 'Needed by'],
