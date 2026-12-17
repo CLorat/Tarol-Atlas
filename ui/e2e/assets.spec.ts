@@ -319,8 +319,8 @@ test('redundant pairs show on both partners and leave no single point of failure
 // D-76: a rack is a space of a rack type inside the server room; servers and equipment stand in it
 test('servers and equipment stand in racks inside the server room', async ({ page }) => {
     await page.goto('/#/space-types');
-    // the list shows the Bool as the generated list does
-    await expect(row(page, 'Rack')).toContainText('true');
+    // a Bool column reads "Yes" in CI's browser and "true" in another build of Chromium
+    await expect(row(page, 'Rack')).toContainText(/Yes|true/);
     await page.goto('/#/equipment');
     await expect(row(page, 'ham-pdu-a')).toContainText('Rack A01');
     await page.goto('/#/hosts');
