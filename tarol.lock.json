@@ -4319,6 +4319,31 @@
         }
       ]
     },
+    "Atlas/GlpiRoles": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RoleKind?",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiSites": {
       "version": 1,
       "columns": [

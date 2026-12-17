@@ -3762,6 +3762,16 @@ export const reads = {
       space: "Space"
     }
   },
+  glpiRoles: {
+    kind: "list",
+    aggregate: "ManagementRole",
+    columns: [
+      "name",
+      "kind",
+      "responsibilities",
+      "state"
+    ]
+  },
   glpiSites: {
     kind: "list",
     aggregate: "Site",
