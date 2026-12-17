@@ -4174,6 +4174,7 @@ export const reads = {
       "requirements",
       "reviewedOn",
       "reviewDays",
+      "holders",
       "state"
     ],
     references: {

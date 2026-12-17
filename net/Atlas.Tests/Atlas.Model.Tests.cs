@@ -4356,4 +4356,43 @@ public sealed class AtlasModelTests
         var found2 = (await rows2.Findings(RoleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = director.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found2.Items, f => f.Code == "role-never-reviewed");
     }
+
+    [Fact]
+    public async Task TheHolderCountIsRecordedWhenItChanges()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordRoleHolders(director, new HolderCount(3), new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordRoleHolders: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 11, 1, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordRoleHolders(director, new HolderCount(3), new DateTimeOffset(2026, 12, 16, 11, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.Empty(outcome3.Events);
+        var managementRolesRows = ProjectionTest<ManagementRolesRow>.Over(test.Store);
+        await managementRolesRows.CatchUp();
+        var row1 = managementRolesRows.Row(director.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(3, row1.Holders);
+    }
+
+    [Fact]
+    public async Task ANewHolderCountIsRecorded()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new EstablishRole(new RoleName("Managing director"), new RoleText("Leads the company."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given EstablishRole: {outcome1.Result}");
+        var director = (Id<ManagementRole>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordRoleHolders(director, new HolderCount(3), new DateTimeOffset(2026, 12, 16, 10, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordRoleHolders: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 16, 11, 1, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordRoleHolders(director, new HolderCount(4), new DateTimeOffset(2026, 12, 16, 11, 1, 0, TimeSpan.Zero)), Actor.User("sync"));
+        var holdersRead3 = Assert.Single(outcome3.Events.OfType<ManagementRole.HoldersRead>());
+        Assert.Equal(4, holdersRead3.Holders.Value);
+    }
 }

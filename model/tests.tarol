@@ -1528,3 +1528,18 @@ test ARetiredRoleIsNeverDue {
   then no finding role-review-due on director at 2028-01-01
   then no finding role-never-reviewed on director at 2028-01-01
 }
+
+test TheHolderCountIsRecordedWhenItChanges {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  given RecordRoleHolders { holders <- 3  holdersReadAt <- 2026-12-16T10:01 } on director by sync at 2026-12-16T10:01
+  when RecordRoleHolders { holders <- 3  holdersReadAt <- 2026-12-16T11:01 } on director by sync at 2026-12-16T11:01
+  then emits nothing
+  then list ManagementRoles row director { holders <- 3 }
+}
+
+test ANewHolderCountIsRecorded {
+  given EstablishRole { name <- "Managing director"  responsibilities <- "Leads the company."  requirements <- [] } by ada at 2026-12-16T10:00 -> director
+  given RecordRoleHolders { holders <- 3  holdersReadAt <- 2026-12-16T10:01 } on director by sync at 2026-12-16T10:01
+  when RecordRoleHolders { holders <- 4  holdersReadAt <- 2026-12-16T11:01 } on director by sync at 2026-12-16T11:01
+  then emits HoldersRead { holders <- 4 }
+}

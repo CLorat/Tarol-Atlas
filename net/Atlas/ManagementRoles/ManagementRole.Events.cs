@@ -56,4 +56,11 @@ public partial class ManagementRole
         ReviewedOn = e.ReviewedOn;
         ReviewDays = e.ReviewDays;
     }
+
+    public sealed record HoldersRead(HolderCount Holders, DateTimeOffset HoldersReadAt) : Event;
+    private void On(HoldersRead e)
+    {
+        Holders = e.Holders;
+        HoldersReadAt = e.HoldersReadAt;
+    }
 }

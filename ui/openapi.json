@@ -75386,6 +75386,20 @@
           }
         }
       },
+      "HolderCount": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer",
+        "format": "int32",
+        "x-tarol-rules": [
+          {
+            "rule": "Range",
+            "code": "Range",
+            "min": 0,
+            "max": 1000000
+          }
+        ]
+      },
       "HostContractsRow": {
         "required": [
           "id",
@@ -76557,6 +76571,8 @@
           "owner",
           "reviewedOn",
           "reviewDays",
+          "holders",
+          "holdersReadAt",
           "state"
         ],
         "type": "object",
@@ -76624,6 +76640,23 @@
               }
             ]
           },
+          "holders": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HolderCount"
+              }
+            ]
+          },
+          "holdersReadAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "state": {
             "$ref": "#/components/schemas/ManagementRoleState"
           }
@@ -76645,6 +76678,7 @@
           "requirements",
           "reviewedOn",
           "reviewDays",
+          "holders",
           "state"
         ],
         "type": "object",
@@ -76688,6 +76722,13 @@
             "format": "date"
           },
           "reviewDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "holders": {
             "type": [
               "null",
               "integer"

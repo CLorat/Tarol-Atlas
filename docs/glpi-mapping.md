@@ -109,6 +109,7 @@ assets and service; it has no place for why an asset matters. What GLPI gets fro
 | Units found | the Computers, Peripherals and others that are items of a system's Appliance, counted, and how many the agent found (`is_dynamic`) | next to the system's "units in use" (G-1) | [verified] that the links are readable one by one; a count per appliance needs a filter or the item list (step 3) |
 | Open tickets per site | Tickets filtered by `location` and status | on the site's page | [verified by reading]: Ticket has `location` and `status` in 3.0 |
 | Open tickets per item | the ticket's items (`Ticket_Item`, with the ticket's status) through **GraphQL**: API 3.0 has no route for them (G-6) | on the item's page | [verified]: a ticket linked to a computer read back with its status |
+| Role holders | how many users are in a role's Group (`Group_User`, **older API**, read-only, D-62); never their names | on the role's page, *Hold it in GLPI* | [verified] |
 | Last inventory | `last_inventory_update` on Computers | on the host's page | [verified] (field present, read-only) |
 
 ## Which API for what
@@ -130,6 +131,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a contract's supplier (write) | older API `Contract_Supplier` | issue #26282 (open: Supplier lacks fields and its contract and contact links) |
 | an operating system entry (write) | older API `OperatingSystem` | none found |
 | Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
+| a role Group's members (read, count only) | older API `Group/{id}/Group_User` (D-62): API 3.0 has no route, GraphQL's `Group` no members field | not reported yet |
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
 
 Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers

@@ -18,8 +18,9 @@ public sealed record GlpiItem(
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
     string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
-    string? Criticality = null)
+    string? Criticality = null, Guid? HoldersOf = null)
 {
+    // HoldersOf: the role whose holders the sync counts in this Group, read back through the older API (D-58 R-4, R-5).
     // Criticality: the business criticality in its financial information (Infocom), by name (D-57).
     // Appliances: the systems whose Appliance holds the item (Appliance_Item, through the older API, D-45, D-56).
     // Covers: the Atlas items a contract covers, each linked to it through the newer API (D-56).
@@ -204,7 +205,8 @@ public static class GlpiMappings
             ["name"] = role.Name,
             ["comment"] = Comment($"{kind}. {role.Responsibilities}", role.State == ManagementRoleState.Retired),
             ["may_contain_items"] = false,
-        }, [new GlpiReference("parent", "groups_id", RolesKey, "Group Roles")], OlderNames: ItemGroup);
+        }, [new GlpiReference("parent", "groups_id", RolesKey, "Group Roles")], OlderNames: ItemGroup,
+            HoldersOf: role.State == ManagementRoleState.Active ? role.Id : null);
     }
 
     // a Group's "may contain items" is is_itemgroup in the older API, which creates it
@@ -505,7 +507,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 
     public async Task<GlpiSyncCounts> Run(
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Func<Guid, int, CancellationToken, ValueTask>? holders = null)
     {
         var glpiIds = new Dictionary<string, long>(StringComparer.Ordinal);
         int inSync = 0, differs = 0, refused = 0;
@@ -519,6 +521,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 {
                     glpiIds[item.Key] = id;
                     glpiTypes[item.Key] = item.Type;
+                    if (item.HoldersOf is { } role && holders is not null)
+                        await holders(role, await Holders(id, cancellationToken), cancellationToken);
                 }
                 if (outcome.Difference is { } difference)
                 {
@@ -549,6 +553,17 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         }
         return new GlpiSyncCounts(inSync, differs, refused);
     }
+
+    /// <summary>
+    /// How many users are in a role's Group: read through the older API (D-58 R-5), as the newer API 3.0 has no route for a
+    /// Group's members; read only, and only counted, as Atlas keeps no people (D-5, D-24). GLPI pages a list at 50 rows
+    /// unless asked for a range.
+    /// </summary>
+    private async Task<int> Holders(long group, CancellationToken cancellationToken) =>
+        (await glpi.ListItems($"Group/{group}/Group_User?range=0-{MaxHolders - 1}", cancellationToken))
+            .Select(member => (long?)member?["users_id"]).OfType<long>().Distinct().Count();
+
+    private const int MaxHolders = 100_000;
 
     /// <summary>The fingerprint of what Atlas wrote: the fields and the GLPI id, so a new GLPI item is a change too.</summary>
     public static string Fingerprint(GlpiItem item, long glpiId) =>
