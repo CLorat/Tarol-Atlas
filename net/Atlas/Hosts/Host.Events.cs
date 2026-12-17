@@ -78,6 +78,9 @@ public partial class Host
     public sealed record ManagerDropped(Option<Id<Application>> ManagedBy) : Event;
     private void On(ManagerDropped e) => ManagedBy = e.ManagedBy;
 
+    public sealed record DependenciesAssigned(IReadOnlyList<Id<Equipment>> DependsOn) : Event;
+    private void On(DependenciesAssigned e) => DependsOn = e.DependsOn;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = HostState.Retired;
 }

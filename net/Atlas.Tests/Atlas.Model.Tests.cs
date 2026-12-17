@@ -5241,4 +5241,149 @@ public sealed class AtlasModelTests
         var found3 = (await rows3.Findings(FrameworkSupportEndingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 5, 1, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = java.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found3.Items, f => f.Code == "framework-support-ending");
     }
+
+    [Fact]
+    public async Task EquipmentSuppliesByItsKind()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var ups = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var fw = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-san-01"), EquipmentKind.SanStorage, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddEquipment: {outcome4.Result}");
+        var san = (Id<Equipment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-kvm-01"), EquipmentKind.Other, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var kvm = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var equipmentListRows = ProjectionTest<EquipmentListRow>.Over(test.Store);
+        await equipmentListRows.CatchUp();
+        var row1 = equipmentListRows.Row(ups.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(Supply.Power, row1.Supplies);
+        await equipmentListRows.CatchUp();
+        var row2 = equipmentListRows.Row(fw.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(Supply.Network, row2.Supplies);
+        await equipmentListRows.CatchUp();
+        var row3 = equipmentListRows.Row(san.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Equal(Supply.Storage, row3.Supplies);
+        await equipmentListRows.CatchUp();
+        var row4 = equipmentListRows.Row(kvm.Value, tenant);
+        Assert.NotNull(row4);
+        Assert.Equal(Supply.OtherSupply, row4.Supplies);
+    }
+
+    [Fact]
+    public async Task EquipmentIsOwnedByAnActiveTeam()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Old IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var old = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(old), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new AddEquipment(old, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error EquipmentOwnerDisbanded");
+        Assert.Equal(EquipmentErrors.EquipmentOwnerDisbanded, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task EquipmentEarnsWhatTheHostsThatDependOnItEarn()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var transport = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var ops = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineSystemType: {outcome3.Result}");
+        var itType = (Id<SystemType>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddTechnicalSystem(ops, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddTechnicalSystem: {outcome4.Result}");
+        var tms = (Id<TechnicalSystem>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var sw = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-pdu-a"), EquipmentKind.Pdu, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddEquipment: {outcome6.Result}");
+        var pdu = (Id<Equipment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-vsan-01"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddHost: {outcome7.Result}");
+        var cluster = (Id<Host>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddHost: {outcome8.Result}");
+        var esx = (Id<Host>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new JoinCluster(esx, cluster), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given JoinCluster: {outcome9.Result}");
+        var outcome10 = await test.When(new AddHost(cluster, Option.None, ops, Option.None, new HostName("tms-app-01"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given AddHost: {outcome10.Result}");
+        var vm = (Id<Host>)outcome10.Result.GetValueOrThrow().StreamId;
+        var outcome11 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-db-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome11.Result.IsSuccess, $"given AddHost: {outcome11.Result}");
+        var db = (Id<Host>)outcome11.Result.GetValueOrThrow().StreamId;
+        var outcome12 = await test.When(new AddApplication(tms, ops, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome12.Result.IsSuccess, $"given AddApplication: {outcome12.Result}");
+        var app = (Id<Application>)outcome12.Result.GetValueOrThrow().StreamId;
+        var outcome13 = await test.When(new AssignApplicationHosts(app, new Id<Host>[] { vm, db }), Actor.User("ada"));
+        Assert.True(outcome13.Result.IsSuccess, $"given AssignApplicationHosts: {outcome13.Result}");
+        var outcome14 = await test.When(new EstablishBusinessArea(ops, new BusinessAreaName("Line haul"), new Id<BusinessDomain>[] { transport }, Option.None), Actor.User("ada"));
+        Assert.True(outcome14.Result.IsSuccess, $"given EstablishBusinessArea: {outcome14.Result}");
+        var area = (Id<BusinessArea>)outcome14.Result.GetValueOrThrow().StreamId;
+        var outcome15 = await test.When(new DefineProcess(area, ops, new ProcessName("Tour planning"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { transport }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome15.Result.IsSuccess, $"given DefineProcess: {outcome15.Result}");
+        var touring = (Id<BusinessProcess>)outcome15.Result.GetValueOrThrow().StreamId;
+        var outcome16 = await test.When(new RecordSystemNeed(touring, tms, NeedImportance.Needed, ProtectionNeed.High, ProtectionNeed.VeryHigh, ProtectionNeed.Normal, Option.None), Actor.User("ada"));
+        Assert.True(outcome16.Result.IsSuccess, $"given RecordSystemNeed: {outcome16.Result}");
+        var systemNeed = (Id<SystemNeed>)outcome16.Result.GetValueOrThrow().StreamId;
+        var outcome17 = await test.When(new AssignHostDependencies(esx, new Id<Equipment>[] { sw, pdu }), Actor.User("ada"));
+        var dependenciesAssigned17 = Assert.Single(outcome17.Events.OfType<Host.DependenciesAssigned>());
+        Assert.Equal(new Id<Equipment>[] { sw, pdu }, dependenciesAssigned17.DependsOn);
+        var equipmentProtectionRows = ProjectionTest<EquipmentProtectionRow>.Over(test.Store);
+        await equipmentProtectionRows.CatchUp();
+        var row1 = equipmentProtectionRows.Row(sw.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ProtectionNeed.High, row1.MemberApplicationConfidentiality);
+        Assert.Equal(ProtectionNeed.VeryHigh, row1.MemberApplicationIntegrity);
+        Assert.Null(row1.HostApplicationConfidentiality);
+        var outcome18 = await test.When(new AssignHostDependencies(db, new Id<Equipment>[] { pdu }), Actor.User("ada"));
+        Assert.True(outcome18.Result.IsSuccess, $"given AssignHostDependencies: {outcome18.Result}");
+        await equipmentProtectionRows.CatchUp();
+        var row2 = equipmentProtectionRows.Row(pdu.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.HostApplicationIntegrity);
+        Assert.Equal(ProtectionNeed.VeryHigh, row2.MemberApplicationIntegrity);
+        await equipmentProtectionRows.CatchUp();
+        var row3 = equipmentProtectionRows.Row(sw.Value, tenant);
+        Assert.NotNull(row3);
+        Assert.Null(row3.HostApplicationIntegrity);
+        var outcome19 = await test.When(new AssignHostDependencies(esx, new Id<Equipment>[] { }), Actor.User("ada"));
+        Assert.True(outcome19.Result.IsSuccess, $"given AssignHostDependencies: {outcome19.Result}");
+        await equipmentProtectionRows.CatchUp();
+        var row4 = equipmentProtectionRows.Row(sw.Value, tenant);
+        Assert.NotNull(row4);
+        Assert.Null(row4.MemberApplicationIntegrity);
+        var outcome20 = await test.When(new RetireHost(db), Actor.User("ada"));
+        Assert.True(outcome20.Result.IsSuccess, $"given RetireHost: {outcome20.Result}");
+        await equipmentProtectionRows.CatchUp();
+        var row5 = equipmentProtectionRows.Row(pdu.Value, tenant);
+        Assert.NotNull(row5);
+        Assert.Null(row5.HostApplicationIntegrity);
+    }
 }

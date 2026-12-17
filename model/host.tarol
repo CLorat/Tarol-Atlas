@@ -115,6 +115,8 @@ aggregate Host {
   /// The application that manages a virtualization cluster (D-72): its vCenter Server, an application of a technical system
   /// (the virtualization platform) on its own host.
   managedBy: Application? en "Managed by" de "Verwaltet von"
+  /// The equipment it depends on for power, network and storage (D-74).
+  dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
 
   searchable title name
 
@@ -172,6 +174,7 @@ aggregate Host {
   /// A virtualization cluster's manager (its vCenter) named, or dropped (D-72).
   event ManagerNamed en "Manager named" de "Verwaltung benannt" { managedBy: Application? }
   event ManagerDropped en "Manager dropped" de "Verwaltung entfernt" { managedBy: Application? }
+  event DependenciesAssigned en "Dependencies assigned" de "Abhängigkeiten zugeordnet" { dependsOn: List<Equipment> }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises HostRetired
@@ -401,8 +404,9 @@ list SystemHosts of TechnicalSystem version 3 {
 /// applications and data stores in use run on it, and of the hosts in use that run on it, to any depth (a rollup over the
 /// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
 /// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
-list HostProtection of Host version 3 {
-  columns name sort default, runsOn, state,
+list HostProtection of Host version 4 {
+  // D-74: the equipment it depends on, for EquipmentProtection
+  columns name sort default, runsOn, dependsOn, state,
     max SystemHosts.confidentiality by applicationHosts where state == InUse within runsOn where state == InUse as applicationConfidentiality,
     max SystemHosts.integrity by applicationHosts where state == InUse within runsOn where state == InUse as applicationIntegrity,
     max SystemHosts.availability by applicationHosts where state == InUse within runsOn where state == InUse as applicationAvailability,
@@ -417,8 +421,9 @@ list HostProtection of Host version 3 {
 /// on its cluster (HA, vMotion), so it earns the highest confidentiality, integrity and availability its cluster earns (as
 /// HostProtection keeps it: from the machines on the cluster, to any depth). Shown on a cluster's page; the protection needs
 /// page adds it to what the member earns itself. A host in no cluster earns nothing here.
-list ClusterMembers of Host version 1 {
-  columns name sort default, kind, memberOf, state,
+list ClusterMembers of Host version 2 {
+  // D-74: the equipment it depends on, for EquipmentProtection
+  columns name sort default, kind, memberOf, dependsOn, state,
     max HostProtection.applicationConfidentiality by id on memberOf where state == InUse as applicationConfidentiality,
     max HostProtection.applicationIntegrity by id on memberOf where state == InUse as applicationIntegrity,
     max HostProtection.applicationAvailability by id on memberOf where state == InUse as applicationAvailability,

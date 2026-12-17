@@ -33,7 +33,7 @@ public sealed class AuditTests
         var audit = new AuditRegistry();
         AtlasAudit.Aggregates(audit);
 
-        Assert.Equal(40, audit.StreamTypes.Count); // 34, the GLPI sync's GlpiLink and GlpiSyncRun (D-47), ApplicationAccess and SpaceAccess (D-58), RoleConflict (D-66), Framework (D-73)
+        Assert.Equal(41, audit.StreamTypes.Count); // 34, the GLPI sync's GlpiLink and GlpiSyncRun (D-47), ApplicationAccess and SpaceAccess (D-58), RoleConflict (D-66), Framework (D-73), Equipment (D-74)
         Assert.Equal(2, audit.Version);
         Assert.Equal(stored, audit.StreamTypes.Order(StringComparer.Ordinal));
     }

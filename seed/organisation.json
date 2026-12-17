@@ -2928,6 +2928,180 @@
       }
     },
     {
+      "$comment": "The infrastructure equipment of the Hamburg server room and what depends on it (D-74)",
+      "AddEquipment": {
+        "name": "ham-ups-01",
+        "kind": "Ups",
+        "vendor": "APC",
+        "model": "Smart-UPS SRT 10000",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "The server room's UPS."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-pdu-a",
+        "kind": "Pdu",
+        "vendor": "APC",
+        "model": "AP8959",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "Power feed A of the rack."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-pdu-b",
+        "kind": "Pdu",
+        "vendor": "APC",
+        "model": "AP8959",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "Power feed B of the rack."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-core-sw-01",
+        "kind": "Switch",
+        "vendor": "Cisco",
+        "model": "Catalyst 9300",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "Core switch 1."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-core-sw-02",
+        "kind": "Switch",
+        "vendor": "Cisco",
+        "model": "Catalyst 9300",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "Core switch 2."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-fw-01",
+        "kind": "Firewall",
+        "vendor": "Fortinet",
+        "model": "FortiGate 100F",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "The site's firewall to the WAN and the internet."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-san-sw-01",
+        "kind": "SanSwitch",
+        "vendor": "Brocade",
+        "model": "G620",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "The Fibre Channel switch between the ESX servers and the SAN."
+      }
+    },
+    {
+      "AddEquipment": {
+        "name": "ham-san-01",
+        "kind": "SanStorage",
+        "vendor": "NetApp",
+        "model": "AFF A250",
+        "space": "HAM/Server room",
+        "owner": "IT",
+        "description": "The SAN the cluster's datastores are on."
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-pdu-a",
+        "dependsOn": [
+          "ham-ups-01"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-pdu-b",
+        "dependsOn": [
+          "ham-ups-01"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-core-sw-01",
+        "dependsOn": [
+          "ham-pdu-a"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-core-sw-02",
+        "dependsOn": [
+          "ham-pdu-b"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-fw-01",
+        "dependsOn": [
+          "ham-pdu-a",
+          "ham-core-sw-01"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-san-sw-01",
+        "dependsOn": [
+          "ham-pdu-b"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentDependencies": {
+        "equipment": "ham-san-01",
+        "dependsOn": [
+          "ham-pdu-a",
+          "ham-pdu-b",
+          "ham-san-sw-01"
+        ]
+      }
+    },
+    {
+      "AssignHostDependencies": {
+        "host": "ham-esx-01",
+        "dependsOn": [
+          "ham-pdu-a",
+          "ham-pdu-b",
+          "ham-core-sw-01",
+          "ham-core-sw-02",
+          "ham-san-sw-01",
+          "ham-san-01"
+        ]
+      }
+    },
+    {
+      "AssignHostDependencies": {
+        "host": "ham-esx-02",
+        "dependsOn": [
+          "ham-pdu-a",
+          "ham-pdu-b",
+          "ham-core-sw-01",
+          "ham-core-sw-02",
+          "ham-san-sw-01",
+          "ham-san-01"
+        ]
+      }
+    },
+    {
       "AddHost": {
         "name": "ham-vcsa-01",
         "kind": "Virtual",

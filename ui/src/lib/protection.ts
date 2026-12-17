@@ -6,6 +6,9 @@ import type {
     DevicesRow,
     HostProtectionRow,
     ClusterMembersRow,
+    EquipmentListRow,
+    EquipmentProtectionRow,
+    HostDependenciesRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
@@ -122,10 +125,24 @@ export interface VendorCriticality {
     readonly through: readonly string[];
 }
 
+/** D-74: what a piece of equipment earns from the hosts and the equipment in use that depend on it. */
+export interface EquipmentProtection {
+    readonly id: string;
+    readonly name: string;
+    /** Its kind. */
+    readonly kind: EquipmentListRow['kind'];
+    readonly confidentiality?: ProtectionNeed | undefined;
+    readonly integrity?: ProtectionNeed | undefined;
+    readonly availability?: ProtectionNeed | undefined;
+    /** The hosts and the equipment in use that depend on it and earn a need, by name. */
+    readonly through: readonly string[];
+}
+
 export interface ProtectionNeeds {
     readonly spaces: readonly SpaceProtection[];
     readonly systems: readonly SystemProtection[];
     readonly hosts: readonly HostProtection[];
+    readonly equipment: readonly EquipmentProtection[];
     readonly vendors: readonly VendorCriticality[];
     /**
      * Active spaces, and technical systems in use relevant to ISO 27001, that nothing needs: no protection need is decided for
@@ -156,6 +173,10 @@ export interface ProtectionInput {
     readonly hostProtection: readonly HostProtectionRow[];
     /** D-70: what each member of a virtualization cluster earns through its cluster, as the server keeps it. */
     readonly clusterMembers?: readonly ClusterMembersRow[];
+    /** D-74: the equipment, what the server keeps of what the hosts depending on it earn, and what each host depends on. */
+    readonly equipment?: readonly EquipmentListRow[];
+    readonly equipmentProtection?: readonly EquipmentProtectionRow[];
+    readonly hostDependencies?: readonly HostDependenciesRow[];
     /** D-43: the vendors, what their contracts cover, what the server keeps of it, and the devices (on a system). */
     readonly vendors: readonly VendorsRow[];
     readonly coverage: readonly Coverage[];
@@ -372,6 +393,66 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         }))
         .sort(byHostNeedsThenName);
 
+    // D-74: equipment earns what the hosts in use that depend on it earn (the server's, EquipmentProtection, and here what a part
+    // nothing needs adds to a host), and what the equipment in use that depends on it earns, through the chain (a rollup within
+    // a list of references, upstream suggestion 76), depth first; a loop is not entered twice
+    const equipmentInUse = (input.equipment ?? []).filter((e) => e.state === 'InUse');
+    const equipmentIds = new Set(equipmentInUse.map((e) => e.id));
+    const hostById = new Map(hosts.map((h) => [h.id, h]));
+    const dependentHosts = new Map<string, HostProtection[]>();
+    for (const d of input.hostDependencies ?? [])
+        for (const e of d.dependsOn) {
+            const h = hostById.get(d.id);
+            if (h !== undefined && d.state === 'InUse') dependentHosts.set(e, [...(dependentHosts.get(e) ?? []), h]);
+        }
+    const dependentEquipment = new Map<string, EquipmentListRow[]>();
+    for (const d of equipmentInUse)
+        for (const e of d.dependsOn)
+            if (equipmentIds.has(e)) dependentEquipment.set(e, [...(dependentEquipment.get(e) ?? []), d]);
+    const equipmentServer = new Map(
+        (input.equipmentProtection ?? []).map((r): [string, Cia] => {
+            const of = (c?: ProtectionNeed | null, i?: ProtectionNeed | null, a?: ProtectionNeed | null): Cia => ({
+                confidentiality: c ?? undefined,
+                integrity: i ?? undefined,
+                availability: a ?? undefined,
+            });
+            return [
+                r.id,
+                [
+                    of(r.hostApplicationConfidentiality, r.hostApplicationIntegrity, r.hostApplicationAvailability),
+                    of(r.hostStoreConfidentiality, r.hostStoreIntegrity, r.hostStoreAvailability),
+                    of(
+                        r.memberApplicationConfidentiality,
+                        r.memberApplicationIntegrity,
+                        r.memberApplicationAvailability,
+                    ),
+                    of(r.memberStoreConfidentiality, r.memberStoreIntegrity, r.memberStoreAvailability),
+                ].reduce(max, {}),
+            ];
+        }),
+    );
+    const earnEquipment = (id: string, path: ReadonlySet<string>): Cia => {
+        let c = equipmentServer.get(id) ?? {};
+        for (const h of dependentHosts.get(id) ?? []) c = max(c, h);
+        for (const d of dependentEquipment.get(id) ?? [])
+            if (!path.has(d.id)) c = max(c, earnEquipment(d.id, new Set([...path, d.id])));
+        return c;
+    };
+    const equipment = equipmentInUse
+        .map((e): EquipmentProtection => ({
+            id: e.id,
+            name: e.name,
+            kind: e.kind,
+            ...earnEquipment(e.id, new Set([e.id])),
+            through: [
+                ...(dependentHosts.get(e.id) ?? []).filter((h) => earnsAny(h)).map((h) => h.name),
+                ...(dependentEquipment.get(e.id) ?? [])
+                    .filter((d) => d.id !== e.id && earnsAny(earnEquipment(d.id, new Set([e.id, d.id]))))
+                    .map((d) => d.name),
+            ].sort((x, y) => x.localeCompare(y)),
+        }))
+        .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name));
+
     // D-43: a vendor earns from what its contracts in force cover: the server's for systems, hosts and spaces, and here what
     // a component's system earns and what a part nothing needs adds to a host (upstream suggestion 45)
     const componentsInUse = new Map(
@@ -458,6 +539,7 @@ export function protectionNeeds(input: ProtectionInput): ProtectionNeeds {
         spaces,
         systems,
         hosts,
+        equipment,
         vendors,
         unneeded: [
             ...spaces

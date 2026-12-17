@@ -7,6 +7,9 @@ import type {
     DevicesRow,
     HostProtectionRow,
     ClusterMembersRow,
+    EquipmentListRow,
+    EquipmentProtectionRow,
+    HostDependenciesRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
@@ -638,6 +641,44 @@ describe('protection needs', () => {
             }),
         );
         expect(vendors[0]).toMatchObject({ availability: 'VeryHigh' });
+    });
+
+    // D-74: equipment earns what the hosts that depend on it earn, and what the equipment that depends on it earns
+    const piece = (name: string, kind: EquipmentListRow['kind'], dependsOn: string[] = []) =>
+        ({ id: name, name, kind, dependsOn, state: 'InUse' }) as unknown as EquipmentListRow;
+    const dependsOnRow = (name: string, dependsOn: string[]) =>
+        ({ id: name, name, kind: 'Physical', dependsOn, state: 'InUse' }) as unknown as HostDependenciesRow;
+
+    it('gives equipment what the hosts that depend on it earn, and down the chain to the UPS (D-74)', () => {
+        const { equipment } = protectionNeeds(
+            input({
+                hosts: [host('esx-01')],
+                hostProtection: [earning('esx-01', ['High', 'VeryHigh', 'Normal'])],
+                equipment: [piece('ups', 'Ups'), piece('pdu-a', 'Pdu', ['ups']), piece('core-sw', 'Switch', ['pdu-a'])],
+                hostDependencies: [dependsOnRow('esx-01', ['core-sw'])],
+            }),
+        );
+        const byName = new Map(equipment.map((e) => [e.name, e]));
+        expect(byName.get('core-sw')).toMatchObject({ integrity: 'VeryHigh', through: ['esx-01'] });
+        expect(byName.get('pdu-a')).toMatchObject({ integrity: 'VeryHigh', through: ['core-sw'] });
+        expect(byName.get('ups')).toMatchObject({ confidentiality: 'High', integrity: 'VeryHigh', through: ['pdu-a'] });
+    });
+
+    it('takes what equipment earns from the server and stops at a loop of dependencies (D-74)', () => {
+        const { equipment } = protectionNeeds(
+            input({
+                equipment: [piece('a', 'Pdu', ['b']), piece('b', 'Ups', ['a'])],
+                equipmentProtection: [
+                    {
+                        id: 'a',
+                        name: 'a',
+                        memberApplicationAvailability: 'VeryHigh',
+                    } as unknown as EquipmentProtectionRow,
+                ],
+            }),
+        );
+        expect(equipment.find((e) => e.name === 'a')).toMatchObject({ availability: 'VeryHigh' });
+        expect(equipment.find((e) => e.name === 'b')).toMatchObject({ availability: 'VeryHigh', through: ['a'] });
     });
 
     it('takes what a vendor earns from the server, also from what the page’s lists do not show (D-43)', () => {

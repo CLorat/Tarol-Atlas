@@ -31,6 +31,14 @@ public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, 
 [JsonConverter(typeof(JsonStringEnumConverter<StoreKind>))]
 public enum StoreKind { Database, FileShare, ObjectStorage, Other }
 
+/// <summary>What a piece of equipment is (D-74).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<EquipmentKind>))]
+public enum EquipmentKind { Ups, Pdu, Switch, Firewall, Router, LoadBalancer, SanStorage, SanSwitch, Other }
+
+/// <summary>What a piece of equipment supplies to what depends on it, by its kind (D-74).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Supply>))]
+public enum Supply { Power, Network, Storage, OtherSupply }
+
 /// <summary>The family a framework belongs to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
 public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }

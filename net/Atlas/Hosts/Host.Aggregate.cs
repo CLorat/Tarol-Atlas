@@ -27,7 +27,17 @@ public partial class Host : AggregateRoot<Host>
     /// (the virtualization platform) on its own host.
     /// </summary>
     public Option<Id<Application>> ManagedBy { get; private set; }
+    /// <summary>The equipment it depends on for power, network and storage (D-74).</summary>
+    public IReadOnlyList<Id<Equipment>> DependsOn { get; private set; } = [];
     public HostState State { get; private set; }
+
+    /// <summary>The equipment a host depends on (D-74): its PDUs, the switches it is connected to, the SAN it stores on.</summary>
+    public Result AssignHostDependencies(IReadOnlyList<Id<Equipment>> dependsOn)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (DependsOn == dependsOn) return Result.Success();
+        return Raise(new DependenciesAssigned(dependsOn));
+    }
 
     /// <summary>
     /// A new host of its kind, placed as its kind says. The host it runs on and its operating system must exist; that they are

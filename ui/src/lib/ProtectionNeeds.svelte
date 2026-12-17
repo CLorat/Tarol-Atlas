@@ -24,6 +24,9 @@
         type DevicesRow,
         type HostProtectionRow,
         type ClusterMembersRow,
+        type EquipmentListRow,
+        type EquipmentProtectionRow,
+        type HostDependenciesRow,
         type HostsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
@@ -52,6 +55,10 @@
     const hostProtection = query<Page<HostProtectionRow>>(() => requests.hostProtection({ limit: 200 }));
     // D-70: what a cluster member earns through its cluster, kept by the server
     const clusterMembers = query<Page<ClusterMembersRow>>(() => requests.clusterMembers({ limit: 200 }));
+    // D-74: the equipment, what it earns from the hosts that depend on it (the server's), and what each host depends on
+    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
+    const equipmentProtection = query<Page<EquipmentProtectionRow>>(() => requests.equipmentProtection({ limit: 200 }));
+    const hostDependencies = query<Page<HostDependenciesRow>>(() => requests.hostDependencies({ limit: 200 }));
     // D-43: the vendors, their contracts, what the server keeps of what they cover, and the devices a contract may cover
     const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
     const systemContracts = query<Page<SystemContractsRow>>(() => requests.systemContracts({ limit: 200 }));
@@ -77,6 +84,9 @@
         spaceTypeProtection,
         hostProtection,
         clusterMembers,
+        equipment,
+        equipmentProtection,
+        hostDependencies,
         vendors,
         systemContracts,
         applicationContracts,
@@ -103,6 +113,9 @@
             spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
             hostProtection: hostProtection.value?.items ?? [],
             clusterMembers: clusterMembers.value?.items ?? [],
+            equipment: equipment.value?.items ?? [],
+            equipmentProtection: equipmentProtection.value?.items ?? [],
+            hostDependencies: hostDependencies.value?.items ?? [],
             vendors: vendors.value?.items ?? [],
             coverage: [
                 ...(systemContracts.value?.items ?? []),
@@ -235,6 +248,38 @@
                                         r.through,
                                     )}
                                 </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            {/if}
+        </section>
+        <section aria-labelledby="protection-equipment">
+            <h2 id="protection-equipment">{t('protection.equipment')}</h2>
+            <p>{t('protection.equipment.lead')}</p>
+            {#if p.equipment.length === 0}
+                <p>{t('protection.empty')}</p>
+            {:else}
+                <table aria-labelledby="protection-equipment">
+                    <thead>
+                        <tr>
+                            <th scope="col">{t('protection.name')}</th>
+                            <th scope="col">{t('protection.where.equipment')}</th>
+                            <th scope="col">{t('protection.confidentiality')}</th>
+                            <th scope="col">{t('protection.integrity')}</th>
+                            <th scope="col">{t('protection.availability')}</th>
+                            <th scope="col">{t('protection.from')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each p.equipment as r (r.id)}
+                            <tr>
+                                <td><a href="#/equipment/{r.id}">{r.name}</a></td>
+                                <td>{label(`enum.EquipmentKind.${r.kind}`)}</td>
+                                <td>{need(r.confidentiality)}</td>
+                                <td>{need(r.integrity)}</td>
+                                <td>{need(r.availability)}</td>
+                                <td>{@render from([], r.through)}</td>
                             </tr>
                         {/each}
                     </tbody>

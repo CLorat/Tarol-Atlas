@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the hosts (D-50): a Computer each, or a Cluster for a container platform or a virtualization cluster (D-70).</summary>
-[Projection("glpi-hosts", Version = 3)]
-public sealed partial record GlpiHostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? Space, Guid? RunsOn, Guid? MemberOf, Guid? ManagedBy, Guid Owner, string? Region, string? Description, HostState State)
+[Projection("glpi-hosts", Version = 4)]
+public sealed partial record GlpiHostsRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? Space, Guid? RunsOn, Guid? MemberOf, Guid? ManagedBy, Guid[] DependsOn, Guid Owner, string? Region, string? Description, HostState State)
 {
-    public static GlpiHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, default, null, null, HostState.InUse);
+    public static GlpiHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, [], default, null, null, HostState.InUse);
     public GlpiHostsRow When(Host.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Space = e.Space.Map(static v => v.Value).ToNullable(), RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Region = e.Region.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = HostState.InUse };
     public GlpiHostsRow When(Host.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, Space = e.Space.Map(static v => v.Value).ToNullable(), RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Region = e.Region.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = HostState.Planned };
     public GlpiHostsRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
@@ -17,6 +17,7 @@ public sealed partial record GlpiHostsRow(Guid Id, [Sort] string Name, HostKind 
     public GlpiHostsRow When(Host.LeftCluster e) => this with { MemberOf = e.MemberOf.Map(static v => v.Value).ToNullable() };
     public GlpiHostsRow When(Host.ManagerNamed e) => this with { ManagedBy = e.ManagedBy.Map(static v => v.Value).ToNullable() };
     public GlpiHostsRow When(Host.ManagerDropped e) => this with { ManagedBy = e.ManagedBy.Map(static v => v.Value).ToNullable() };
+    public GlpiHostsRow When(Host.DependenciesAssigned e) => this with { DependsOn = [.. e.DependsOn.Select(static v => v.Value)] };
     public GlpiHostsRow When(Host.Retired e) => this with { State = HostState.Retired };
 }
 

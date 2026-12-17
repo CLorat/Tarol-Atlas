@@ -1833,3 +1833,52 @@ test AFrameworkWhoseSupportEndsSoonIsDue {
   then no finding framework-support-ending on java at 2026-08-01T11:00
   then no finding framework-support-ending on java at 2027-05-01T11:00
 }
+
+// D-74: infrastructure equipment, what it supplies, and the protection that flows down from what depends on it.
+test EquipmentSuppliesByItsKind {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- ops } by ada -> fw
+  given AddEquipment { name <- "ham-san-01"  kind <- SanStorage  owner <- ops } by ada -> san
+  given AddEquipment { name <- "ham-kvm-01"  kind <- Other  owner <- ops } by ada -> kvm
+  then list EquipmentList row ups { supplies <- Power }
+  then list EquipmentList row fw { supplies <- Network }
+  then list EquipmentList row san { supplies <- Storage }
+  then list EquipmentList row kvm { supplies <- OtherSupply }
+}
+
+test EquipmentIsOwnedByAnActiveTeam {
+  given FormTeam { name <- "Old IT" } by ada at 2026-12-17T10:00 -> old
+  given DisbandTeam on old by ada
+  when AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- old } by ada
+  then error EquipmentOwnerDisbanded
+}
+
+test EquipmentEarnsWhatTheHostsThatDependOnItEarn {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-17T09:00 -> transport
+  given FormTeam { name <- "IT" } by ada -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- ops } by ada -> tms
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- ops } by ada -> sw
+  given AddEquipment { name <- "ham-pdu-a"  kind <- Pdu  owner <- ops } by ada -> pdu
+  given AddHost { name <- "ham-vsan-01"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  given JoinCluster { cluster <- cluster } on esx by ada
+  given AddHost { name <- "tms-app-01"  kind <- Virtual  runsOn <- cluster  owner <- ops } by ada -> vm
+  given AddHost { name <- "ham-db-01"  kind <- Physical  owner <- ops } by ada -> db
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- ops } by ada -> app
+  given AssignApplicationHosts { hosts <- [vm, db] } on app by ada
+  given EstablishBusinessArea { owner <- ops  name <- "Line haul"  domains <- [transport] } by ada -> area
+  given DefineProcess { area <- area  owner <- ops  name <- "Tour planning"  kind <- ValueCreating  domains <- [transport]  sites <- []  regimes <- [] } by ada -> touring
+  given RecordSystemNeed { process <- touring  technicalSystem <- tms  importance <- Needed  confidentiality <- High  integrity <- VeryHigh  availability <- Normal } by ada
+  when AssignHostDependencies { dependsOn <- [sw, pdu] } on esx by ada
+  then emits DependenciesAssigned { dependsOn <- [sw, pdu] }
+  then list EquipmentProtection row sw { memberApplicationConfidentiality <- High  memberApplicationIntegrity <- VeryHigh  hostApplicationConfidentiality <- null }
+  given AssignHostDependencies { dependsOn <- [pdu] } on db by ada
+  then list EquipmentProtection row pdu { hostApplicationIntegrity <- VeryHigh  memberApplicationIntegrity <- VeryHigh }
+  then list EquipmentProtection row sw { hostApplicationIntegrity <- null }
+  given AssignHostDependencies { dependsOn <- [] } on esx by ada
+  then list EquipmentProtection row sw { memberApplicationIntegrity <- null }
+  given RetireHost on db by ada
+  then list EquipmentProtection row pdu { hostApplicationIntegrity <- null }
+}

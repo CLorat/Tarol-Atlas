@@ -80,6 +80,18 @@ public sealed class ProtectionRollupTests
         Assert.Null(members.Single(h => h.Name == "tms-app-01").ApplicationIntegrity);
     }
 
+    [Fact]
+    public async Task The_seeded_equipment_earns_what_the_cluster_members_that_depend_on_it_earn()
+    {
+        // D-74: the ESX servers depend on the core switches, the SAN and the PDUs, and earn their cluster's (D-70)
+        var cluster = (await Rows<HostProtectionRow>()).Single(h => h.Name == "ham-vsan-01");
+        var equipment = await Rows<EquipmentProtectionRow>();
+        foreach (var name in new[] { "ham-core-sw-01", "ham-san-01", "ham-pdu-a" })
+            Assert.Equal(cluster.ApplicationIntegrity, equipment.Single(e => e.Name == name).MemberApplicationIntegrity);
+        // the UPS earns through the PDUs, a chain the protection needs page follows
+        Assert.Null(equipment.Single(e => e.Name == "ham-ups-01").MemberApplicationIntegrity);
+    }
+
     private static async Task<IReadOnlyList<TRow>> Rows<TRow>(params RangeFilter[] ranges) where TRow : class, IProjection<TRow>
     {
         await using var services = Services();

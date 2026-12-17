@@ -492,6 +492,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** the due rule is per framework (`framework-out-of-support`, `framework-support-ending`): a framework in use
   past or near its end of support; its page lists the applications built on it, and the Frameworks list counts them.
 
+### 76. A rollup can't follow a chain of a list of references
+
+* **Met in:** D-74 (equipment).
+* **What happens:** equipment depends on equipment (`dependsOn: List<Equipment>`: a switch on a PDU, a PDU on a UPS), and
+  protection flows down the chain. `max … within parent` follows one reference of the row's own aggregate; over a list of
+  references it is refused, so `EquipmentProtection` keeps only what the hosts that depend directly on a piece earn
+  **[verified]** (`tarol check`, Tarol 0.1.0-preview.29).
+* **Suggestion:** `max X.c by dependsOn within dependsOn [where …]`: also the rows that depend on the rows that depend on this
+  one, to any depth, stopping at a loop.
+* **Meanwhile:** the protection needs page follows the chain (`protection.ts`), from the server's rows.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

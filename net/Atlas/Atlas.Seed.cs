@@ -119,6 +119,26 @@ public static class AtlasSeed
             { Members = ["interface", "owner"], Required = ["interface", "owner"], References = [new("interface", "Interface"), new("owner", "Team")] },
         new SeedCommand<RetireInterface>("RetireInterface", "Interface", Json.GetTypeInfo<RetireInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
+        new SeedCommand<AddEquipment>("AddEquipment", "Equipment", Json.GetTypeInfo<AddEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "vendor", "model", "space", "owner", "description"], Required = ["name", "kind", "owner"], References = [new("space", "Space"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<PlanEquipment>("PlanEquipment", "Equipment", Json.GetTypeInfo<PlanEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "vendor", "model", "space", "owner", "description"], Required = ["name", "kind", "owner"], References = [new("space", "Space"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<PutEquipmentIntoUse>("PutEquipmentIntoUse", "Equipment", Json.GetTypeInfo<PutEquipmentIntoUse>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment"], Required = ["equipment"], References = [new("equipment", "Equipment")] },
+        new SeedCommand<RenameEquipment>("RenameEquipment", "Equipment", Json.GetTypeInfo<RenameEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "name"], Required = ["equipment", "name"], References = [new("equipment", "Equipment")] },
+        new SeedCommand<ChangeEquipment>("ChangeEquipment", "Equipment", Json.GetTypeInfo<ChangeEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "vendor", "model", "description"], Required = ["equipment"], References = [new("equipment", "Equipment")] },
+        new SeedCommand<MoveEquipment>("MoveEquipment", "Equipment", Json.GetTypeInfo<MoveEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "space"], Required = ["equipment"], References = [new("equipment", "Equipment"), new("space", "Space")] },
+        new SeedCommand<AssignEquipmentDependencies>("AssignEquipmentDependencies", "Equipment", Json.GetTypeInfo<AssignEquipmentDependencies>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "dependsOn"], Required = ["equipment"], Lists = ["dependsOn"], References = [new("equipment", "Equipment"), new("dependsOn", "Equipment")] },
+        new SeedCommand<ChangeEquipmentOwner>("ChangeEquipmentOwner", "Equipment", Json.GetTypeInfo<ChangeEquipmentOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "owner"], Required = ["equipment", "owner"], References = [new("equipment", "Equipment"), new("owner", "Team")] },
+        new SeedCommand<RetireEquipment>("RetireEquipment", "Equipment", Json.GetTypeInfo<RetireEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment"], Required = ["equipment"], References = [new("equipment", "Equipment")] },
+        new SeedCommand<AssignHostDependencies>("AssignHostDependencies", "Host", Json.GetTypeInfo<AssignHostDependencies>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "dependsOn"], Required = ["host"], Lists = ["dependsOn"], References = [new("host", "Host"), new("dependsOn", "Equipment")] },
         new SeedCommand<DefineFramework>("DefineFramework", "Framework", Json.GetTypeInfo<DefineFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "family", "endOfSupport"], Required = ["name", "family"], Title = "name" },
         new SeedCommand<RenameFramework>("RenameFramework", "Framework", Json.GetTypeInfo<RenameFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

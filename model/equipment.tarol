@@ -1,0 +1,207 @@
+context Atlas
+
+// D-74: the infrastructure equipment hosts and other equipment depend on: UPS and PDUs for power, switches, firewalls,
+// routers and load balancers for the network, SAN storage and SAN switches for storage. A host or piece of equipment
+// depends on equipment; protection flows down: equipment earns what the hosts that depend on it earn (a cluster member its
+// cluster's, D-70), and what the equipment that depends on it earns.
+
+/// A piece of equipment's name as the organisation's inventory knows it: `ham-ups-01`, `ham-core-sw-01`, `ham-san-01`.
+value EquipmentName: String (length 1..253, pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$") en "Name" de "Name"
+
+/// What a piece of equipment is (D-74).
+enum EquipmentKind:
+  Ups en "UPS" de "USV",
+  Pdu en "PDU" de "Stromverteiler (PDU)",
+  Switch en "Network switch" de "Netzwerk-Switch",
+  Firewall en "Firewall" de "Firewall",
+  Router en "Router" de "Router",
+  LoadBalancer en "Load balancer" de "Load Balancer",
+  SanStorage en "SAN storage" de "SAN-Speicher",
+  SanSwitch en "SAN switch" de "SAN-Switch",
+  Other en "Other" de "Sonstiges"
+
+/// What a piece of equipment supplies to what depends on it, by its kind (D-74).
+enum Supply:
+  Power en "Power" de "Strom",
+  Network en "Network" de "Netzwerk",
+  Storage en "Storage" de "Speicher",
+  OtherSupply en "Other" de "Sonstiges"
+
+/// Infrastructure equipment (D-74): it stands in a space, and hosts and other equipment depend on it.
+aggregate Equipment {
+  name: EquipmentName
+  kind: EquipmentKind en "Kind" de "Art"
+  vendor: Manufacturer?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
+  owner: Team
+  description: Description?
+  derived supplies: Supply = if kind == Ups or kind == Pdu then Power
+    else if kind == SanStorage or kind == SanSwitch then Storage
+    else if kind == EquipmentKind.Other then OtherSupply else Network
+
+  searchable title name
+
+  states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
+    InUse initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises EquipmentNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: EquipmentName  kind: EquipmentKind  vendor: Manufacturer?  model: DeviceModel?  space: Space?  owner: Team  description: Description?
+    -> InUse
+  }
+  /// Added before it is in use (D-68).
+  event Planned en "Planned" de "Geplant" {
+    name: EquipmentName  kind: EquipmentKind  vendor: Manufacturer?  model: DeviceModel?  space: Space?  owner: Team  description: Description?
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
+  event Renamed en "Renamed" de "Umbenannt" { name: EquipmentName }
+  event Changed en "Changed" de "Geändert" { vendor: Manufacturer?  model: DeviceModel?  description: Description? }
+  event Moved en "Moved" de "Verschoben" { space: Space? }
+  event DependenciesAssigned en "Dependencies assigned" de "Abhängigkeiten zugeordnet" { dependsOn: List<Equipment> }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises EquipmentRetired
+  error EquipmentNameTaken conflict en "Other equipment has this name." de "Ein anderes Gerät hat diesen Namen."
+  error EquipmentRetired conflict en "The equipment is no longer used; it can't be changed." de "Das Gerät wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error EquipmentOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddEquipment creates Equipment {
+  label en "Add equipment" de "Gerät anlegen"
+  name: EquipmentName
+  kind: EquipmentKind en "Kind" de "Art"
+  vendor: Manufacturer?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  owner: Team
+  description: Description?
+  reads Team at input.owner
+  reads Space at input.space
+  guard activeOwner: Team.state == Team.Active raises EquipmentOwnerDisbanded
+  emits Added from input
+}
+
+/// Equipment not yet in use (D-68); PutEquipmentIntoUse once it runs.
+command PlanEquipment creates Equipment {
+  label en "Plan equipment" de "Gerät planen"
+  route POST "/api/equipment/planned"
+  name: EquipmentName
+  kind: EquipmentKind en "Kind" de "Art"
+  vendor: Manufacturer?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  owner: Team
+  description: Description?
+  reads Team at input.owner
+  reads Space at input.space
+  guard activeOwner: Team.state == Team.Active raises EquipmentOwnerDisbanded
+  emits Planned from input
+}
+
+command PutEquipmentIntoUse on Equipment {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
+}
+
+command RenameEquipment on Equipment {
+  label en "Rename" de "Umbenennen"
+  name: EquipmentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its maker, model and what it is for.
+command ChangeEquipment on Equipment {
+  label en "Change" de "Ändern"
+  vendor: Manufacturer?
+  model: DeviceModel?
+  description: Description?
+  emits Changed from input
+}
+
+command MoveEquipment on Equipment {
+  label en "Move" de "Verschieben"
+  space: Space? en "Where" de "Wo"
+  reads Space at input.space
+  emits Moved from input
+}
+
+/// The equipment it depends on (D-74): the PDU a switch is powered from, the UPS behind a PDU. That it doesn't depend on itself
+/// can't be checked (a guard can't name the item itself, Tarol-Language 43); the protection needs page stops at a loop.
+command AssignEquipmentDependencies on Equipment {
+  label en "Depends on" de "Hängt ab von"
+  dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
+  skip when dependsOn == input.dependsOn
+  emits DependenciesAssigned from input
+}
+
+command ChangeEquipmentOwner on Equipment {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises EquipmentOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireEquipment on Equipment {
+  label en "Retire" de "Aufgeben"
+  transitions InUse, Planned -> Retired
+  emits Retired { }
+}
+
+/// The equipment a host depends on (D-74): its PDUs, the switches it is connected to, the SAN it stores on.
+command AssignHostDependencies on Host {
+  label en "Depends on" de "Hängt ab von"
+  dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
+  skip when dependsOn == input.dependsOn
+  emits DependenciesAssigned from input
+}
+
+view EquipmentDetails of Equipment {
+  shows all
+  title name
+  related HostDependencies by dependsOn en "Hosts that depend on it" de "Hosts, die davon abhängen"
+  related EquipmentList by dependsOn en "Equipment that depends on it" de "Geräte, die davon abhängen"
+}
+
+/// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.
+list EquipmentList of Equipment version 1 {
+  columns name sort default, kind, supplies, vendor, model, space, space.name, dependsOn, owner, owner.name, state
+  filter kind, supplies, space, dependsOn, owner, state
+  picker
+}
+
+/// The hosts and the equipment they depend on (D-74): on the equipment's page.
+list HostDependencies of Host version 1 {
+  columns name sort default, kind, dependsOn, state
+  filter dependsOn, state
+}
+
+/// What equipment earns from the hosts in use that depend on it (D-74): what each host earns (HostProtection) and, for a
+/// cluster member, its cluster's (ClusterMembers, D-70). What it earns through the equipment that depends on it is a chain of
+/// links, which a list can't follow (a rollup within a list of references, upstream suggestion 76): the protection needs page
+/// adds it. Not on a screen.
+list EquipmentProtection of Equipment version 1 {
+  columns name sort default, kind, dependsOn, state,
+    max HostProtection.applicationConfidentiality by dependsOn where state == InUse as hostApplicationConfidentiality,
+    max HostProtection.applicationIntegrity by dependsOn where state == InUse as hostApplicationIntegrity,
+    max HostProtection.applicationAvailability by dependsOn where state == InUse as hostApplicationAvailability,
+    max HostProtection.storeConfidentiality by dependsOn where state == InUse as hostStoreConfidentiality,
+    max HostProtection.storeIntegrity by dependsOn where state == InUse as hostStoreIntegrity,
+    max HostProtection.storeAvailability by dependsOn where state == InUse as hostStoreAvailability,
+    max ClusterMembers.applicationConfidentiality by dependsOn where state == InUse as memberApplicationConfidentiality,
+    max ClusterMembers.applicationIntegrity by dependsOn where state == InUse as memberApplicationIntegrity,
+    max ClusterMembers.applicationAvailability by dependsOn where state == InUse as memberApplicationAvailability,
+    max ClusterMembers.storeConfidentiality by dependsOn where state == InUse as memberStoreConfidentiality,
+    max ClusterMembers.storeIntegrity by dependsOn where state == InUse as memberStoreIntegrity,
+    max ClusterMembers.storeAvailability by dependsOn where state == InUse as memberStoreAvailability
+}

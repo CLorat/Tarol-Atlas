@@ -16,6 +16,9 @@ export const access = {
   addDevice: {
     editor: "always"
   },
+  addEquipment: {
+    editor: "always"
+  },
   addHost: {
     editor: "always"
   },
@@ -76,6 +79,12 @@ export const access = {
     editor: "always"
   },
   assignDataStoreHosts: {
+    editor: "always"
+  },
+  assignEquipmentDependencies: {
+    editor: "always"
+  },
+  assignHostDependencies: {
     editor: "always"
   },
   businessAreaDetails: {
@@ -145,6 +154,12 @@ export const access = {
     editor: "always"
   },
   changeDeviceOwner: {
+    editor: "always"
+  },
+  changeEquipment: {
+    editor: "always"
+  },
+  changeEquipmentOwner: {
     editor: "always"
   },
   changeFramework: {
@@ -405,6 +420,18 @@ export const access = {
   endVendor: {
     editor: "always"
   },
+  equipmentDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  equipmentList: {
+    viewer: "always",
+    editor: "always"
+  },
+  equipmentProtection: {
+    viewer: "always",
+    editor: "always"
+  },
   establishBusinessArea: {
     editor: "always"
   },
@@ -447,6 +474,10 @@ export const access = {
     editor: "always"
   },
   glpiDevices: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiEquipment: {
     viewer: "always",
     editor: "always"
   },
@@ -508,6 +539,10 @@ export const access = {
     editor: "always"
   },
   hostContracts: {
+    viewer: "always",
+    editor: "always"
+  },
+  hostDependencies: {
     viewer: "always",
     editor: "always"
   },
@@ -575,6 +610,9 @@ export const access = {
   missObjective: {
     editor: "always"
   },
+  moveEquipment: {
+    editor: "always"
+  },
   moveHost: {
     editor: "always"
   },
@@ -624,6 +662,9 @@ export const access = {
   planDevice: {
     editor: "always"
   },
+  planEquipment: {
+    editor: "always"
+  },
   planHost: {
     editor: "always"
   },
@@ -648,6 +689,9 @@ export const access = {
     editor: "always"
   },
   putDeviceIntoUse: {
+    editor: "always"
+  },
+  putEquipmentIntoUse: {
     editor: "always"
   },
   putHostIntoUse: {
@@ -704,6 +748,9 @@ export const access = {
     editor: "always"
   },
   renameDevice: {
+    editor: "always"
+  },
+  renameEquipment: {
     editor: "always"
   },
   renameFramework: {
@@ -797,6 +844,9 @@ export const access = {
     editor: "always"
   },
   retireDevice: {
+    editor: "always"
+  },
+  retireEquipment: {
     editor: "always"
   },
   retireFramework: {

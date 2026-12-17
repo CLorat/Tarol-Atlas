@@ -49,6 +49,10 @@ export const appEn: Readonly<Record<string, string>> = {
     'protection.where.systems': 'Type',
     'protection.hosts': 'Hosts',
     'protection.where.hosts': 'Kind',
+    'protection.equipment': 'Equipment',
+    'protection.equipment.lead':
+        'What the infrastructure earns: equipment earns the highest of each of the hosts that depend on it and of the equipment that depends on it, to any depth (a UPS what its PDUs earn).',
+    'protection.where.equipment': 'Kind',
     // D-43: a vendor's criticality, from what its contracts in force cover
     'protection.vendors': 'Vendors',
     'protection.vendors.lead':

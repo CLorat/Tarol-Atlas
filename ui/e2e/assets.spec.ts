@@ -280,6 +280,28 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(page.getByRole('link', { name: /wms-db-01: support for Windows Server 2016/ })).toBeVisible();
 });
 
+// D-74: infrastructure equipment, what depends on it, and the protection that flows down to the UPS
+test('equipment supplies power, network and storage, and earns what depends on it', async ({ page }) => {
+    await page.goto('/#/equipment');
+    await expect(row(page, 'ham-ups-01')).toContainText('UPS');
+    await expect(row(page, 'ham-ups-01')).toContainText('Power');
+    await expect(row(page, 'ham-san-01')).toContainText('Storage');
+    await row(page, 'ham-core-sw-01').getByRole('link', { name: 'ham-core-sw-01', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Hosts that depend on it' })).toContainText('ham-esx-01');
+    await page.goto('/#/equipment');
+    await row(page, 'ham-ups-01').getByRole('link', { name: 'ham-ups-01', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Equipment that depends on it' })).toContainText('ham-pdu-a');
+
+    await page.goto('/#/protection-needs');
+    const section = page.locator('section', { has: page.getByRole('heading', { name: 'Equipment', level: 2 }) });
+    const ups = section
+        .locator('tbody tr')
+        .filter({ has: page.getByRole('link', { name: 'ham-ups-01', exact: true }) });
+    await expect(ups.locator('td').nth(1)).toHaveText('UPS');
+    await expect(ups.locator('td').nth(3)).not.toHaveText('—');
+    await expect(ups.locator('td').last()).toContainText(/through .*ham-pdu-a/);
+});
+
 // D-73: applications are built on frameworks in a version; a framework in use is due at its end of support
 test('frameworks count their applications and are due at their end of support', async ({ page }) => {
     await page.goto('/#/frameworks');

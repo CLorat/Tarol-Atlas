@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -26,7 +26,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute AssignApplicationHosts, AssignDataStoreHosts
   can execute DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
   can execute DefineFramework, RenameFramework, ChangeFramework, RetireFramework, AssignApplicationFrameworks
-  can execute AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost
+  can execute AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies
+  can execute AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, ChangeEquipmentOwner, RetireEquipment
   can execute DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
   can execute RequestGlpiSync
   can execute AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
@@ -48,5 +49,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict
 }

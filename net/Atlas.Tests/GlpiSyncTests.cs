@@ -898,11 +898,71 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task Equipment_takes_GLPIs_types_and_affects_what_depends_on_it_down_to_the_host()
+    {
+        var atlas = await Organisation.Start();
+        var ups = await atlas.Equipment("ups", EquipmentKind.Ups);
+        var pdu = await atlas.Equipment("pdu", EquipmentKind.Pdu, ups);
+        var sw = await atlas.Equipment("core-sw", EquipmentKind.Switch, pdu);
+        var esx = await atlas.Host("esx-dep", HostKind.Physical);
+        await atlas.DependsOn(esx, sw, pdu);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var upsItem = await Item(GlpiMappings.EquipmentAsset, "Assets/Custom/Equipment", "Equipment", ups.Value);
+        Assert.Equal(("UPS", "Operational", "APC"), ((string?)upsItem["type"]?["name"], (string?)upsItem["status"]?["name"], (string?)upsItem["manufacturer"]?["name"]));
+        Assert.Equal("Model: Smart-UPS", (string?)upsItem["comment"]);
+        var pduItem = await Item(GlpiMappings.Pdu, "Assets/PDU", "Equipment", pdu.Value);
+        Assert.Equal("Operational", (string?)pduItem["state"]?["name"]);
+        var swItem = await Item(GlpiMappings.NetworkEquipment, "Assets/NetworkEquipment", "Equipment", sw.Value);
+        Assert.Equal(("Network switch", "Operational"), ((string?)swItem["type"]?["name"], (string?)swItem["status"]?["name"]));
+        var computer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", esx.Value))["id"]!;
+
+        // the owner's question: if the UPS fails, what is affected, down to the host
+        var relations = await Impacts();
+        Assert.Contains((GlpiMappings.Pdu, (long)pduItem["id"]!, GlpiMappings.Computer, computer), relations);
+        Assert.Contains((GlpiMappings.Computer, computer), Affected(relations, (GlpiMappings.EquipmentAsset, (long)upsItem["id"]!)));
+        Assert.Contains((GlpiMappings.NetworkEquipment, (long)swItem["id"]!), Affected(relations, (GlpiMappings.EquipmentAsset, (long)upsItem["id"]!)));
+
+        var events = atlas.Events;
+        var count = relations.Count;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(count, (await Impacts()).Count);
+    }
+
+    [Fact]
+    public void Equipment_comes_before_what_depends_on_it_and_affects_it()
+    {
+        var team = Guid.NewGuid();
+        GlpiEquipmentRow Row(string name, EquipmentKind kind, params Guid[] on) =>
+            new(Guid.NewGuid(), name, kind, null, null, null, on, team, null, EquipmentState.InUse);
+        var ups = Row("ups", EquipmentKind.Ups);
+        var pdu = Row("pdu", EquipmentKind.Pdu, ups.Id);
+        var sw = Row("sw", EquipmentKind.Firewall, pdu.Id);
+        var host = new GlpiHostsRow(Guid.NewGuid(), "esx", HostKind.Physical, null, null, null, null, [sw.Id], team, null, null, HostState.InUse);
+
+        var items = GlpiMappings.Items([], [], [], hosts: [host], equipment: [sw, pdu, ups]);
+
+        var keys = items.Select(i => i.Key).ToList();
+        Assert.True(keys.IndexOf(GlpiMappings.Key("Equipment", ups.Id)) < keys.IndexOf(GlpiMappings.Key("Equipment", pdu.Id)));
+        Assert.True(keys.IndexOf(GlpiMappings.Key("Equipment", pdu.Id)) < keys.IndexOf(GlpiMappings.Key("Equipment", sw.Id)));
+        Assert.True(keys.IndexOf(GlpiMappings.Key("Equipment", sw.Id)) < keys.IndexOf(GlpiMappings.Key("Host", host.Id)));
+        Assert.Equal([GlpiMappings.Key("Equipment", sw.Id)], items.Single(i => i.Key == GlpiMappings.Key("Host", host.Id)).ImpactedBy);
+        Assert.Equal([GlpiMappings.Key("Equipment", ups.Id)], items.Single(i => i.Key == GlpiMappings.Key("Equipment", pdu.Id)).ImpactedBy);
+        Assert.Equal((GlpiMappings.Pdu, null), (items.Single(i => i.Key == GlpiMappings.Key("Equipment", pdu.Id)).Type,
+            items.Single(i => i.Key == GlpiMappings.Key("Equipment", pdu.Id)).Vocabulary.FirstOrDefault(t => t.Field == "type")));
+        Assert.Equal((GlpiMappings.NetworkEquipment, "Firewall"), (items.Single(i => i.Key == GlpiMappings.Key("Equipment", sw.Id)).Type,
+            items.Single(i => i.Key == GlpiMappings.Key("Equipment", sw.Id)).Vocabulary.Single(t => t.Field == "type").Name));
+        Assert.Equal("state", items.Single(i => i.Key == GlpiMappings.Key("Equipment", pdu.Id)).Vocabulary.Single(t => t.Name == GlpiMappings.Operational).Field);
+    }
+
+    [Fact]
     public void Clusters_come_first_a_member_is_their_item_and_a_machine_on_one_is_affected_by_it()
     {
         var team = Guid.NewGuid();
         GlpiHostsRow Row(string name, HostKind kind, Guid? runsOn = null, Guid? memberOf = null) =>
-            new(Guid.NewGuid(), name, kind, null, runsOn, memberOf, null, team, null, null, HostState.InUse);
+            new(Guid.NewGuid(), name, kind, null, runsOn, memberOf, null, [], team, null, null, HostState.InUse);
         var esx = Row("esx-01", HostKind.Physical);
         var cluster = Row("vsan", HostKind.Cluster);
         esx = esx with { MemberOf = cluster.Id };
@@ -929,8 +989,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var team = Guid.NewGuid();
         var system = Guid.NewGuid();
         var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, [], [], team, null, ApplicationState.InUse);
-        var cluster = new GlpiHostsRow(Guid.NewGuid(), "vsan", HostKind.Cluster, null, null, null, vcenter.Id, team, null, "Hamburg.", HostState.InUse);
-        var server = new GlpiHostsRow(Guid.NewGuid(), "esx-01", HostKind.Physical, null, null, null, vcenter.Id, team, null, null, HostState.InUse);
+        var cluster = new GlpiHostsRow(Guid.NewGuid(), "vsan", HostKind.Cluster, null, null, null, vcenter.Id, [], team, null, "Hamburg.", HostState.InUse);
+        var server = new GlpiHostsRow(Guid.NewGuid(), "esx-01", HostKind.Physical, null, null, null, vcenter.Id, [], team, null, null, HostState.InUse);
 
         var items = GlpiMappings.Items([], [], [], hosts: [cluster, server], applications: [vcenter]);
 
@@ -1170,6 +1230,19 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         public async Task BuiltOn(Id<Application> application, params Id<Framework>[] frameworks) =>
             Succeed(await test.When(new AssignApplicationFrameworks(application, frameworks), Actor.User("ada")));
 
+        public async Task<Id<Equipment>> Equipment(string name, EquipmentKind kind, params Id<Equipment>[] dependsOn)
+        {
+            var id = await Create(new AddEquipment(team, Option.None, EquipmentName.Create($"{name}-{suffix}").GetValueOrThrow(), kind,
+                Manufacturer.Create("APC").GetValueOrThrow(), DeviceModel.Create("Smart-UPS").GetValueOrThrow(), Option.None));
+            if (dependsOn.Length > 0)
+                Succeed(await test.When(new AssignEquipmentDependencies(id, dependsOn), Actor.User("ada")));
+            names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public async Task DependsOn(Id<Host> host, params Id<Equipment>[] equipment) =>
+            Succeed(await test.When(new AssignHostDependencies(host, equipment), Actor.User("ada")));
+
         public Task<Id<TechnicalSystem>> Operations() => System();
 
         public async Task<Id<TechnicalSystem>> Subsystem(Id<TechnicalSystem> parent, string name)
@@ -1274,6 +1347,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         public string Name(Id<Vendor> vendor) => names[vendor.Value];
 
         public string Name(Id<Framework> framework) => names[framework.Value];
+
+        public string Name(Id<Equipment> equipment) => names[equipment.Value];
 
         public string Name(Id<Contract> contract) => names[contract.Value];
 
@@ -1472,9 +1547,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var areas = (await Rows<BusinessAreasRow>()).ToDictionary(a => a.Id, a => a.Name);
             var systemNeeds = await Rows<SystemNeedsRow>();
             var frameworks = (await Rows<FrameworksRow>()).ToDictionary(f => f.Id, f => f.Name);
+            var equipment = await Rows<GlpiEquipmentRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks), dryRun,
+                    processes, areas, systemNeeds, frameworks, equipment), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(
