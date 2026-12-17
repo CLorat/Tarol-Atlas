@@ -1882,3 +1882,32 @@ test EquipmentEarnsWhatTheHostsThatDependOnItEarn {
   given RetireHost on db by ada
   then list EquipmentProtection row pdu { hostApplicationIntegrity <- null }
 }
+
+// D-75: redundant pairs of equipment of the same kind.
+test EquipmentIsPairedWithItsRedundantPartner {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddEquipment { name <- "ham-pdu-a"  kind <- Pdu  owner <- ops } by ada -> a
+  given AddEquipment { name <- "ham-pdu-b"  kind <- Pdu  owner <- ops } by ada -> b
+  when PairEquipment { partner <- b } on a by ada
+  then emits Paired { redundantWith <- b }
+  then list EquipmentList row a { redundantWith <- b }
+  given UnpairEquipment on a by ada
+  then list EquipmentList row a { redundantWith <- null }
+}
+
+test ARedundantPartnerIsOfTheSameKind {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddEquipment { name <- "ham-pdu-a"  kind <- Pdu  owner <- ops } by ada -> pdu
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  when PairEquipment { partner <- ups } on pdu by ada
+  then error PartnerOtherKind
+}
+
+test ARedundantPartnerIsInUse {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given AddEquipment { name <- "ham-sw-01"  kind <- Switch  owner <- ops } by ada -> one
+  given AddEquipment { name <- "ham-sw-02"  kind <- Switch  owner <- ops } by ada -> two
+  given RetireEquipment on two by ada
+  when PairEquipment { partner <- two } on one by ada
+  then error PartnerRetired
+}

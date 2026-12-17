@@ -12,6 +12,11 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Option<DeviceModel> Model { get; private set; }
     public Option<Id<Space>> Space { get; private set; }
     public IReadOnlyList<Id<Equipment>> DependsOn { get; private set; } = [];
+    /// <summary>
+    /// Its partner of the same kind (D-75): the other PDU of an A/B pair, the other switch of a pair, the other UPS, the other
+    /// firewall of an HA pair. Recorded on one of the two; the other's page names it.
+    /// </summary>
+    public Option<Id<Equipment>> RedundantWith { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public EquipmentState State { get; private set; }
@@ -69,6 +74,25 @@ public partial class Equipment : AggregateRoot<Equipment>
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
         if (DependsOn == dependsOn) return Result.Success();
         return Raise(new DependenciesAssigned(dependsOn));
+    }
+
+    /// <summary>
+    /// Its redundant partner (D-75): the two take over for each other, so what depends on both has no single point of failure
+    /// there. That it isn't paired with itself can't be checked (a guard can't name the item itself, Tarol-Language 43).
+    /// </summary>
+    public Result PairEquipment(Id<Equipment> partner, Equipment equipment)
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (equipment.Kind != Kind) return Invalid.Field("partner", EquipmentErrors.PartnerOtherKind);
+        if (equipment.State == EquipmentState.Retired) return Error.Conflict(EquipmentErrors.PartnerRetired);
+        return Raise(new Paired(partner));
+    }
+
+    public Result UnpairEquipment()
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (RedundantWith.IsNone) return Result.Success();
+        return Raise(new Unpaired(default));
     }
 
     public Result ChangeEquipmentOwner(Id<Team> owner, Team team)

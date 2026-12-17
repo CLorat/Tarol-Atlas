@@ -27,7 +27,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
   can execute DefineFramework, RenameFramework, ChangeFramework, RetireFramework, AssignApplicationFrameworks
   can execute AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies
-  can execute AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, ChangeEquipmentOwner, RetireEquipment
+  can execute AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, ChangeEquipmentOwner, RetireEquipment
   can execute DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
   can execute RequestGlpiSync
   can execute AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor

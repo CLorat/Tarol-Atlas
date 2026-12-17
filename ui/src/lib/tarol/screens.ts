@@ -1171,6 +1171,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "PairEquipment",
+        request: "pairEquipment",
+        label: "command.PairEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "UnpairEquipment",
+        request: "unpairEquipment",
+        label: "command.UnpairEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
         operation: "ChangeEquipmentOwner",
         request: "changeEquipmentOwner",
         label: "command.ChangeEquipmentOwner",
@@ -4062,6 +4076,7 @@ export const reads = {
     references: {
       dependsOn: "Equipment",
       owner: "Team",
+      redundantWith: "Equipment",
       space: "Space"
     },
     related: [
@@ -4073,7 +4088,12 @@ export const reads = {
       {
         request: "equipmentList",
         column: "dependsOn",
-        label: "related.EquipmentDetails.EquipmentList"
+        label: "related.EquipmentDetails.EquipmentList.dependsOn"
+      },
+      {
+        request: "equipmentList",
+        column: "redundantWith",
+        label: "related.EquipmentDetails.EquipmentList.redundantWith"
       }
     ]
   },
@@ -4089,6 +4109,7 @@ export const reads = {
       "space",
       "spaceName",
       "dependsOn",
+      "redundantWith",
       "owner",
       "ownerName",
       "state"
@@ -4096,6 +4117,7 @@ export const reads = {
     references: {
       dependsOn: "Equipment",
       owner: "Team",
+      redundantWith: "Equipment",
       space: "Space"
     },
     copies: {
@@ -4249,6 +4271,7 @@ export const reads = {
       "model",
       "space",
       "dependsOn",
+      "redundantWith",
       "owner",
       "description",
       "state"
@@ -4256,6 +4279,7 @@ export const reads = {
     references: {
       dependsOn: "Equipment",
       owner: "Team",
+      redundantWith: "Equipment",
       space: "Space"
     }
   },

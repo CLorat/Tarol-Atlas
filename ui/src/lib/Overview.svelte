@@ -20,6 +20,8 @@
         type ApplicationsRow,
         type DataStoresRow,
         type HostsRow,
+        type HostDependenciesRow,
+        type EquipmentListRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpaceTypeProtectionRow,
@@ -37,7 +39,7 @@
     import { businessToDos } from './landscape';
     import { drafts, due, toDos } from './leadership';
     import { protectionNeeds } from './protection';
-    import { onRetiredHosts } from './hosts';
+    import { onRetiredHosts, singleHomed } from './hosts';
     import { undecided } from './scope';
     import { app } from './tarol/screens';
 
@@ -60,6 +62,9 @@
     const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
     const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
+    // D-75: what the hosts depend on and the equipment's redundant pairs, for the single points of failure
+    const hostDependencies = query<Page<HostDependenciesRow>>(() => requests.hostDependencies({ limit: 200 }));
+    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
     // D-41: what a space earns through its type, kept by the server
     const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
@@ -116,9 +121,12 @@
         onRetiredHosts(hosts.value?.items ?? [], applications.value?.items ?? [], dataStores.value?.items ?? []),
     );
     const strandedPage = { application: 'applications', store: 'data-stores' } as const;
+    // D-75: a host in use that depends on power or network equipment without both of a redundant pair
+    const spof = $derived(singleHomed(hostDependencies.value?.items ?? [], equipment.value?.items ?? []));
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             stranded.length === 0 &&
+            spof.length === 0 &&
             serverToDos.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             open.length === 0 &&
@@ -180,6 +188,13 @@
                         <li>
                             <a href="#/{u.kind === 'space' ? 'spaces' : 'technical-systems'}/{u.id}">
                                 {t(`overview.todo.need.${u.kind}`, { item: u.name })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each spof as s (`${s.id}/${s.supply}`)}
+                        <li>
+                            <a href="#/hosts/{s.id}">
+                                {t(`overview.todo.singleHomed.${s.supply}`, { host: s.name, via: s.via.join(', ') })}
                             </a>
                         </li>
                     {/each}

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/equipments/{equipment}")]
-public sealed record EquipmentDetails(Guid Id, EquipmentName Name, EquipmentKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, IReadOnlyList<Id<Equipment>> DependsOn, Id<Team> Owner, Option<Description> Description, EquipmentState State) : IView<Equipment, EquipmentDetails>
+public sealed record EquipmentDetails(Guid Id, EquipmentName Name, EquipmentKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, IReadOnlyList<Id<Equipment>> DependsOn, Option<Id<Equipment>> RedundantWith, Id<Team> Owner, Option<Description> Description, EquipmentState State) : IView<Equipment, EquipmentDetails>
 {
-    public static EquipmentDetails From(Equipment equipment) => new(equipment.Id.Value, equipment.Name, equipment.Kind, equipment.Vendor, equipment.Model, equipment.Space, equipment.DependsOn, equipment.Owner, equipment.Description, equipment.State);
+    public static EquipmentDetails From(Equipment equipment) => new(equipment.Id.Value, equipment.Name, equipment.Kind, equipment.Vendor, equipment.Model, equipment.Space, equipment.DependsOn, equipment.RedundantWith, equipment.Owner, equipment.Description, equipment.State);
 }

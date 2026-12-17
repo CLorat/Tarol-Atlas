@@ -200,8 +200,9 @@ list GlpiHosts of Host version 4 {
 }
 
 /// What the sync reads of the equipment (D-74): a network device, a PDU or an item of the asset type Equipment each.
-list GlpiEquipment of Equipment version 1 {
-  columns name sort default, kind, vendor, model, space, dependsOn, owner, description, state
+list GlpiEquipment of Equipment version 2 {
+  // D-75: its redundant partner, a line of its comment
+  columns name sort default, kind, vendor, model, space, dependsOn, redundantWith, owner, description, state
 }
 
 /// What the sync reads of the devices (D-50): a Peripheral each.

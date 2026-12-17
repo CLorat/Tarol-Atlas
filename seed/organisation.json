@@ -3076,6 +3076,19 @@
       }
     },
     {
+      "$comment": "The redundant pairs: A/B power and the core switch pair (D-75)",
+      "PairEquipment": {
+        "equipment": "ham-pdu-a",
+        "partner": "ham-pdu-b"
+      }
+    },
+    {
+      "PairEquipment": {
+        "equipment": "ham-core-sw-01",
+        "partner": "ham-core-sw-02"
+      }
+    },
+    {
       "AssignHostDependencies": {
         "host": "ham-esx-01",
         "dependsOn": [

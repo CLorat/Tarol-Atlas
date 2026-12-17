@@ -481,7 +481,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 75. A finding can't ask through a list of references
 
-* **Met in:** D-73 (frameworks).
+* **Met in:** D-73 (frameworks), D-75 (a host single-homed for power or the network: it depends on equipment, but on
+  both of no redundant pair).
 * **What happens:** an application names the frameworks it is built on (`frameworks: List<Framework>`); "an application in
   use on a framework whose support has ended" is refused both ways **[verified]** (`tarol check`, Tarol 0.1.0-preview.29):
   `any(a.frameworks, f => f.endOfSupport < today)` reads a reference in a list's element, and

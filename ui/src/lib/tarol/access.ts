@@ -653,6 +653,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  pairEquipment: {
+    editor: "always"
+  },
   planApplication: {
     editor: "always"
   },
@@ -1054,6 +1057,9 @@ export const access = {
   },
   technicalSystems: {
     viewer: "always",
+    editor: "always"
+  },
+  unpairEquipment: {
     editor: "always"
   },
   vendorDetails: {

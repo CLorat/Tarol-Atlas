@@ -932,11 +932,27 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public void Both_of_a_redundant_pair_name_the_other_in_their_comment()
+    {
+        var team = Guid.NewGuid();
+        var b = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-b", EquipmentKind.Pdu, null, "AP8959", null, [], null, team, null, EquipmentState.InUse);
+        var a = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-a", EquipmentKind.Pdu, null, null, null, [], b.Id, team, null, EquipmentState.InUse);
+        var single = new GlpiEquipmentRow(Guid.NewGuid(), "ups", EquipmentKind.Ups, null, null, null, [], null, team, null, EquipmentState.InUse);
+
+        var items = GlpiMappings.Items([], [], [], equipment: [a, b, single]);
+
+        string? Comment(GlpiEquipmentRow e) => (string?)items.Single(i => i.Key == GlpiMappings.Key("Equipment", e.Id)).Fields["comment"];
+        Assert.Equal("Redundant with: pdu-b", Comment(a));
+        Assert.Equal("Model: AP8959\n\nRedundant with: pdu-a", Comment(b));
+        Assert.Equal("", Comment(single));
+    }
+
+    [Fact]
     public void Equipment_comes_before_what_depends_on_it_and_affects_it()
     {
         var team = Guid.NewGuid();
         GlpiEquipmentRow Row(string name, EquipmentKind kind, params Guid[] on) =>
-            new(Guid.NewGuid(), name, kind, null, null, null, on, team, null, EquipmentState.InUse);
+            new(Guid.NewGuid(), name, kind, null, null, null, on, null, team, null, EquipmentState.InUse);
         var ups = Row("ups", EquipmentKind.Ups);
         var pdu = Row("pdu", EquipmentKind.Pdu, ups.Id);
         var sw = Row("sw", EquipmentKind.Firewall, pdu.Id);

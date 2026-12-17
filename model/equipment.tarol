@@ -35,6 +35,9 @@ aggregate Equipment {
   model: DeviceModel?
   space: Space? en "Where" de "Wo"
   dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
+  /// Its partner of the same kind (D-75): the other PDU of an A/B pair, the other switch of a pair, the other UPS, the other
+  /// firewall of an HA pair. Recorded on one of the two; the other's page names it.
+  redundantWith: Equipment? en "Redundant with" de "Redundant mit"
   owner: Team
   description: Description?
   derived supplies: Supply = if kind == Ups or kind == Pdu then Power
@@ -65,11 +68,15 @@ aggregate Equipment {
   event Moved en "Moved" de "Verschoben" { space: Space? }
   event DependenciesAssigned en "Dependencies assigned" de "Abhängigkeiten zugeordnet" { dependsOn: List<Equipment> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Paired en "Paired" de "Gepaart" { redundantWith: Equipment? }
+  event Unpaired en "Unpaired" de "Paar aufgelöst" { redundantWith: Equipment? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises EquipmentRetired
   error EquipmentNameTaken conflict en "Other equipment has this name." de "Ein anderes Gerät hat diesen Namen."
   error EquipmentRetired conflict en "The equipment is no longer used; it can't be changed." de "Das Gerät wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error PartnerOtherKind invalid en "A redundant partner is of the same kind: a PDU with a PDU, a switch with a switch." de "Ein redundanter Partner ist von derselben Art: ein PDU mit einem PDU, ein Switch mit einem Switch."
+  error PartnerRetired conflict en "That equipment is no longer used; choose one in use." de "Dieses Gerät wird nicht mehr verwendet; bitte eines in Verwendung wählen."
   error EquipmentOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 
@@ -143,6 +150,23 @@ command AssignEquipmentDependencies on Equipment {
   emits DependenciesAssigned from input
 }
 
+/// Its redundant partner (D-75): the two take over for each other, so what depends on both has no single point of failure
+/// there. That it isn't paired with itself can't be checked (a guard can't name the item itself, Tarol-Language 43).
+command PairEquipment on Equipment {
+  label en "Pair with" de "Paaren mit"
+  partner: Equipment en "Redundant with" de "Redundant mit"
+  reads Equipment at input.partner
+  guard sameKind: Equipment.kind == kind raises PartnerOtherKind at partner
+  guard partnerInUse: Equipment.state != Equipment.Retired raises PartnerRetired
+  emits Paired { redundantWith <- input.partner }
+}
+
+command UnpairEquipment on Equipment {
+  label en "Unpair" de "Paar auflösen"
+  skip when redundantWith == null
+  emits Unpaired { redundantWith <- null }
+}
+
 command ChangeEquipmentOwner on Equipment {
   label en "Change owner" de "Verantwortung übergeben"
   owner: Team
@@ -171,12 +195,14 @@ view EquipmentDetails of Equipment {
   title name
   related HostDependencies by dependsOn en "Hosts that depend on it" de "Hosts, die davon abhängen"
   related EquipmentList by dependsOn en "Equipment that depends on it" de "Geräte, die davon abhängen"
+  related EquipmentList by redundantWith en "Redundant partner of" de "Redundanter Partner von"
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.
-list EquipmentList of Equipment version 1 {
-  columns name sort default, kind, supplies, vendor, model, space, space.name, dependsOn, owner, owner.name, state
-  filter kind, supplies, space, dependsOn, owner, state
+list EquipmentList of Equipment version 2 {
+  // D-75: its redundant partner, for the single points of failure on the overview
+  columns name sort default, kind, supplies, vendor, model, space, space.name, dependsOn, redundantWith, owner, owner.name, state
+  filter kind, supplies, space, dependsOn, redundantWith, owner, state
   picker
 }
 

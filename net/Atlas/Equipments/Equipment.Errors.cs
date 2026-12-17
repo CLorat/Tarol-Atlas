@@ -10,6 +10,12 @@ public static class EquipmentErrors
     /// <summary>The equipment is no longer used; it can't be changed.</summary>
     public const string EquipmentRetired = "Equipment.EquipmentRetired";
 
+    /// <summary>A redundant partner is of the same kind: a PDU with a PDU, a switch with a switch.</summary>
+    public const string PartnerOtherKind = "Equipment.PartnerOtherKind";
+
+    /// <summary>That equipment is no longer used; choose one in use.</summary>
+    public const string PartnerRetired = "Equipment.PartnerRetired";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string EquipmentOwnerDisbanded = "Equipment.EquipmentOwnerDisbanded";
 }
