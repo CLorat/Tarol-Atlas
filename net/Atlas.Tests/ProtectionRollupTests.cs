@@ -62,6 +62,24 @@ public sealed class ProtectionRollupTests
         Assert.Equal(["Hall B", "High-value cage", "Office building", "Server room"], spaces.Select(s => s.Name).Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public async Task A_member_of_the_seeded_cluster_earns_what_the_machines_on_the_cluster_earn()
+    {
+        // D-70: the virtual machines run on ham-vsan-01, so the cluster earns theirs (D-41), and each ESX server its cluster's
+        var cluster = (await Rows<HostProtectionRow>()).Single(h => h.Name == "ham-vsan-01");
+        Assert.Equal(ProtectionNeed.VeryHigh, cluster.ApplicationIntegrity);
+        var members = await Rows<ClusterMembersRow>();
+        foreach (var name in new[] { "ham-esx-01", "ham-esx-02" })
+        {
+            var esx = members.Single(h => h.Name == name);
+            Assert.Equal((cluster.ApplicationConfidentiality, cluster.ApplicationIntegrity, cluster.ApplicationAvailability),
+                (esx.ApplicationConfidentiality, esx.ApplicationIntegrity, esx.ApplicationAvailability));
+            Assert.Equal((cluster.StoreConfidentiality, cluster.StoreIntegrity, cluster.StoreAvailability),
+                (esx.StoreConfidentiality, esx.StoreIntegrity, esx.StoreAvailability));
+        }
+        Assert.Null(members.Single(h => h.Name == "tms-app-01").ApplicationIntegrity);
+    }
+
     private static async Task<IReadOnlyList<TRow>> Rows<TRow>(params RangeFilter[] ranges) where TRow : class, IProjection<TRow>
     {
         await using var services = Services();

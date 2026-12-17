@@ -3124,7 +3124,8 @@
                       "Physical",
                       "Virtual",
                       "Cloud",
-                      "Container"
+                      "Container",
+                      "Cluster"
                     ]
                   },
                   "operatingSystem": {
@@ -3220,7 +3221,8 @@
                       "Physical",
                       "Virtual",
                       "Cloud",
-                      "Container"
+                      "Container",
+                      "Cluster"
                     ]
                   },
                   "operatingSystem": {
@@ -3514,6 +3516,76 @@
             },
             "required": [
               "RetireHost"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A physical server becomes a member of a virtualization cluster (D-70): any member may run any machine on the cluster, so it earns what the cluster earns. A member of another cluster moves to this one.",
+            "type": "object",
+            "properties": {
+              "JoinCluster": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "cluster": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Host an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host",
+                  "cluster"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "JoinCluster"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A server leaves its cluster (D-70), e.g. before it is retired or moved to another task.",
+            "type": "object",
+            "properties": {
+              "LeaveCluster": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "LeaveCluster"
             ],
             "additionalProperties": false
           },

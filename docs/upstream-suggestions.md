@@ -454,6 +454,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** generate `Tarol.Changes.JobOccurrence`, and build one scheduled command in the generator's own tests.
 * **Meanwhile:** the host's own `IJob` class on the same schedule (`GlpiSyncJob`), which Tarol.Jobs supports by design.
 
+### 73. A view can't show a note under a condition
+
+* **Met in:** D-70 (virtualization clusters).
+* **What happens:** a cluster's page should say that GLPI's impact graph knows no HA or vMotion. A view has its fields and its
+  `related` lists, nothing that shows a text, let alone one only when `kind == Cluster` **[verified]** (`tarol check`, Tarol
+  0.1.0-preview.29; the generated detail page has no slot for the app either). Likewise a `related` list shows on every
+  host's page, a physical server's too, where *Members* is always empty.
+* **Suggestion:** `note when kind == Cluster en "…" de "…"` in a view, and `related … when <condition>`.
+* **Meanwhile:** the note is in the label of the related list *Members*, and *Runs* says "(a cluster: its virtual
+  machines)"; both show on every host's page.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

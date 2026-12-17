@@ -6,6 +6,7 @@ import type {
     DataStoresRow,
     DevicesRow,
     HostProtectionRow,
+    ClusterMembersRow,
     HostsRow,
     NeedsRow,
     ProtectionLevel,
@@ -571,6 +572,70 @@ describe('protection needs', () => {
             availability: 'Normal',
             runs: [],
         });
+    });
+
+    // D-70: a member of a virtualization cluster earns its cluster's, since any member may run any machine on it
+    const member = (
+        name: string,
+        memberOf: string | null,
+        application: Partial<Cia> = [],
+        state: HostsRow['state'] = 'InUse',
+    ) =>
+        ({
+            id: name,
+            name,
+            kind: 'Physical',
+            memberOf,
+            state,
+            applicationConfidentiality: application[0] ?? null,
+            applicationIntegrity: application[1] ?? null,
+            applicationAvailability: application[2] ?? null,
+            storeConfidentiality: null,
+            storeIntegrity: null,
+            storeAvailability: null,
+        }) as ClusterMembersRow;
+
+    it('gives a cluster member what its cluster earns, as the server keeps it, and names the cluster (D-70)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                hosts: [host('vsan', null, 'InUse', 'Cluster'), host('esx-01'), host('esx-02'), host('vm-01', 'vsan')],
+                hostProtection: [
+                    earning('vsan', ['High', 'VeryHigh', 'Normal']),
+                    earning('vm-01', ['High', 'VeryHigh', 'Normal']),
+                ],
+                clusterMembers: [member('esx-01', 'vsan', ['High', 'VeryHigh', 'Normal']), member('esx-02', null)],
+            }),
+        );
+        expect(hosts.find((h) => h.name === 'esx-01')).toMatchObject({
+            confidentiality: 'High',
+            integrity: 'VeryHigh',
+            through: ['vsan'],
+        });
+        expect(hosts.find((h) => h.name === 'esx-02')).toMatchObject({ confidentiality: undefined, through: [] });
+        expect(hosts.find((h) => h.name === 'vsan')).toMatchObject({ through: ['vm-01'] });
+    });
+
+    it('gives a cluster member what the whole earns of a part nothing needs on its cluster’s machines (D-26, D-70)', () => {
+        const { hosts } = protectionNeeds(
+            input({
+                systems: [requiring(system('TMS'), ['High', 'Normal', 'VeryHigh']), system('Driver app', 'TMS')],
+                systemNeeds: [systemNeed('Order to delivery', 'TMS', ['High', 'Normal', 'VeryHigh'])],
+                hosts: [host('vsan', null, 'InUse', 'Cluster'), host('esx-01'), host('vm-01', 'vsan')],
+                applications: [application('Driver app backend', 'Driver app', ['vm-01'])],
+                clusterMembers: [member('esx-01', 'vsan')],
+            }),
+        );
+        expect(hosts.find((h) => h.name === 'esx-01')).toMatchObject({ availability: 'VeryHigh', through: ['vsan'] });
+    });
+
+    it('gives a vendor what the cluster of a member it covers earns, as the server keeps it (D-70)', () => {
+        const { vendors } = protectionNeeds(
+            input({
+                vendors: [vendor('Server Maker')],
+                vendorProtection: [vendorEarning('Server Maker', { memberApplicationAvailability: 'VeryHigh' })],
+            }),
+        );
+        expect(vendors[0]).toMatchObject({ availability: 'VeryHigh' });
     });
 
     it('takes what a vendor earns from the server, also from what the page’s lists do not show (D-43)', () => {

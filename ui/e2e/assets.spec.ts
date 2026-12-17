@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // D-20 … D-22 and D-26 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 5 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27), 6 operating systems and 11 hosts (D-28); requirements on spaces, systems and their types. The tests run in order on one server.
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 5 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27), 6 operating systems and 12 hosts, a virtualization cluster among them (D-28, D-70); requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -224,7 +224,7 @@ test('a technical system holds its components, and interfaces connect them with 
     await expect(page.getByRole('region', { name: 'Sends through' })).toContainText('Pallet scale to WMS');
 });
 
-// D-28: applications and data stores run on hosts, a host on another host or in a space; a host earns the protection of
+// D-28: applications and data stores run on hosts, a host on another host (a cluster, D-70) or in a space; a host earns the protection of
 // what runs on it, and its operating system's end of support makes it due
 test('hosts run applications and data stores, earn their protection and are due at their end of support', async ({
     page,
@@ -237,11 +237,22 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(page.getByRole('heading', { name: 'tms-app-01', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Applications' })).toContainText('TMS core');
 
+    // D-70: the virtual machines run on the cluster, the ESX servers are its members; GLPI's caveat is on its page
     await page.goto('/#/hosts');
-    await row(page, 'ham-esx-01').getByRole('link', { name: 'ham-esx-01', exact: true }).first().click();
-    const runs = page.getByRole('region', { name: 'Runs' });
+    await row(page, 'ham-vsan-01').getByRole('link', { name: 'ham-vsan-01', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'ham-vsan-01', level: 1 })).toBeVisible();
+    const runs = page.getByRole('region', { name: /^Runs/ });
     await expect(runs).toContainText('tms-app-01');
     await expect(runs).toContainText('tms-db-01');
+    const members = page.getByRole('region', { name: /^Members/ });
+    await expect(members).toContainText('ham-esx-01');
+    await expect(members).toContainText('ham-esx-02');
+    await expect(page.getByRole('heading', { name: /knows no HA or vMotion/ })).toBeVisible();
+
+    await page.goto('/#/hosts');
+    await row(page, 'ham-esx-01').getByRole('link', { name: 'ham-esx-01', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'ham-esx-01', level: 1 })).toBeVisible();
+    await expect(page.locator('main')).toContainText('ham-vsan-01');
 
     await page.goto('/#/applications');
     await expect(row(page, 'TMS core')).toContainText('tms-app-02');
@@ -251,7 +262,8 @@ test('hosts run applications and data stores, earn their protection and are due 
     const hosts = page.locator('section', { has: page.getByRole('heading', { name: 'Hosts', level: 2 }) });
     const esx = hosts.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'ham-esx-01', exact: true }) });
     await expect(esx.locator('td').nth(1)).toHaveText('Physical server');
-    await expect(esx.locator('td').last()).toContainText(/through .*tms-app-01/);
+    // D-70: an ESX server earns its cluster's, which earns what its virtual machines earn
+    await expect(esx.locator('td').last()).toContainText(/through .*ham-vsan-01/);
     await expect(esx.locator('td').nth(4)).not.toHaveText('—');
     const app = hosts.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'tms-app-01', exact: true }) });
     await expect(app.locator('td').last()).toContainText('TMS core (TMS)');

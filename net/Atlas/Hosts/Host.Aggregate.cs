@@ -4,6 +4,8 @@ namespace Atlas;
 /// <summary>
 /// A machine applications and data stores run on (D-28). Its kind is set when it is added: a physical server stands in a
 /// space, a virtual machine runs on another host, a container platform may run on one, a cloud instance is at a provider.
+/// A virtualization cluster (D-70) is a logical host: it stands in no space and runs on nothing; virtual machines run on it,
+/// and the physical servers that are its members (ESX servers) name it. Which member a machine runs on now is never recorded.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = HostErrors.HostNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(HostState.Retired)])]
@@ -19,6 +21,7 @@ public partial class Host : AggregateRoot<Host>
     public Option<CloudRegion> Region { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Option<Id<Host>> MemberOf { get; private set; }
     public HostState State { get; private set; }
 
     /// <summary>
@@ -32,6 +35,7 @@ public partial class Host : AggregateRoot<Host>
         if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
         if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
         if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
         if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
         var host = new Host(Id<Host>.New(now));
         host.Raise(new Added(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
@@ -45,6 +49,7 @@ public partial class Host : AggregateRoot<Host>
         if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
         if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
         if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
         if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
         var host = new Host(Id<Host>.New(now));
         host.Raise(new Planned(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
@@ -77,6 +82,7 @@ public partial class Host : AggregateRoot<Host>
         if (!(Kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
         if (!(Kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
         if (!(space.IsNone || Kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(Kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
         return Raise(new Moved(runsOn, space, provider, ProviderText, region));
     }
 
@@ -97,6 +103,27 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (State.RequireTransitionTo(HostState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>
+    /// A physical server becomes a member of a virtualization cluster (D-70): any member may run any machine on the cluster, so
+    /// it earns what the cluster earns. A member of another cluster moves to this one.
+    /// </summary>
+    public Result JoinCluster(Id<Host> cluster, Host host)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (Kind != HostKind.Physical) return Error.Conflict(HostErrors.MemberNotPhysical);
+        if (host.Kind != HostKind.Cluster) return Invalid.Field("cluster", HostErrors.MemberOfNoCluster);
+        if (host.State == HostState.Retired) return Error.Conflict(HostErrors.ClusterRetired);
+        return Raise(new JoinedCluster(cluster));
+    }
+
+    /// <summary>A server leaves its cluster (D-70), e.g. before it is retired or moved to another task.</summary>
+    public Result LeaveCluster()
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (MemberOf.IsNone) return Result.Success();
+        return Raise(new LeftCluster(default));
     }
 
     /// <summary>A planned host is now in use (D-68).</summary>

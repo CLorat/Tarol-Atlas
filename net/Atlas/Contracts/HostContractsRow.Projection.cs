@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>The contracts that cover hosts.</summary>
-[Projection("host-contracts", Version = 1)]
+[Projection("host-contracts", Version = 2)]
 public sealed partial record HostContractsRow(Guid Id, [Sort] string Subject, Guid Vendor, DateOnly? Ends, Guid[] Hosts, ContractState State)
 {
     public static HostContractsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, [], ContractState.Active);
@@ -14,6 +14,9 @@ public sealed partial record HostContractsRow(Guid Id, [Sort] string Subject, Gu
 
     /// <summary>Whether the row counts in HostProtection.vendors (a rollup over HostContracts): state == Active.</summary>
     public bool HostProtectionVendorsWhere => State == ContractState.Active;
+
+    /// <summary>Whether the row counts in ClusterMembers.vendors (a rollup over HostContracts): state == Active.</summary>
+    public bool ClusterMembersVendorsWhere => State == ContractState.Active;
 
     [From<VendorsRow>(nameof(Vendor), nameof(VendorsRow.Name))]
     public string VendorName { get; init; } = "";

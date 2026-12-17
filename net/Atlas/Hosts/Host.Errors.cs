@@ -22,6 +22,18 @@ public static class HostErrors
     /// <summary>Only a physical server stands in a space; a virtual one runs on a host.</summary>
     public const string OnlyPhysicalStands = "Host.OnlyPhysicalStands";
 
+    /// <summary>A virtualization cluster runs on no host; its members are the servers it runs on.</summary>
+    public const string ClusterIsNotPlaced = "Host.ClusterIsNotPlaced";
+
+    /// <summary>Only a physical server is a member of a virtualization cluster.</summary>
+    public const string MemberNotPhysical = "Host.MemberNotPhysical";
+
+    /// <summary>Choose a virtualization cluster.</summary>
+    public const string MemberOfNoCluster = "Host.MemberOfNoCluster";
+
+    /// <summary>The cluster is no longer used; choose one in use.</summary>
+    public const string ClusterRetired = "Host.ClusterRetired";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string HostOwnerDisbanded = "Host.HostOwnerDisbanded";
 }

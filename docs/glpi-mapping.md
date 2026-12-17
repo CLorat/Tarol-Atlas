@@ -89,8 +89,9 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 |---|---|---|---|
 | SystemType | Appliance type (`Dropdowns/ApplianceType`) | → `name` | [verified] |
 | TechnicalSystem | **Appliance** (`Assets/Appliance`) | (built: D-55, the key in the *Atlas id* field, not `external_id`; parts, parent and contracts: D-56; criticality: D-57) → `name`, `type` ← system type, `location` ← located in, `group_tech` ← owner team, `comment` ← description; vendor → Infocom `supplier` (`/Assets/Appliance/{id}/Infocom`); the protection Atlas derives → Infocom `business_criticity` (a dropdown named for Atlas's levels); a parent system → the part is an item of the parent's Appliance (`/Assets/Appliance/{id}/Appliance`). ISO 27001 relevance, C/I/A, units: Atlas only (G-1, G-2) | [verified]; parent link [verified by reading] |
-| Host, kinds physical and virtual | Computer (`Assets/Computer`), type *Physical server* / *Virtual machine* | → `name`, `type` ← kind, `location` ← space, `group_tech` ← owner (written as plain ids, D-50), `comment`, *Atlas id* (Fields), `status` *Planned*, *Operational* or *Decommissioned* (D-50, D-68); item of each system's Appliance whose applications run on it (`/Assets/Computer/{id}/Appliance`). A VM's host → GLPI's virtualization list on the hypervisor (`/Assets/Computer/{id}/VirtualMachine`) | [verified]; VM link [verified by reading] |
+| Host, kinds physical and virtual | Computer (`Assets/Computer`), type *Physical server* / *Virtual machine* | → `name`, `type` ← kind, `location` ← space, `group_tech` ← owner (written as plain ids, D-50), `comment`, *Atlas id* (Fields), `status` *Planned*, *Operational* or *Decommissioned* (D-50, D-68); item of each system's Appliance whose applications run on it (`/Assets/Computer/{id}/Appliance`). A VM on a virtualization cluster: see *Virtualization clusters* below (D-70); a VM on a single server → GLPI's virtualization list on the hypervisor (`/Assets/Computer/{id}/VirtualMachine`), not written yet | [verified]; VM link [verified by reading] |
 | Host, kind cloud | Computer, type *Cloud instance*, provider → Infocom `supplier`, region → comment | as above | [verified] (Infocom on Appliance; same endpoint on Computer [verified by reading]) |
+| Host, kind virtualization cluster (D-70) | Cluster (`Management/Cluster`), type *Virtualization cluster* | as a container platform; its members and machines below | [verified] |
 | Host, kind container platform | Cluster (`Management/Cluster`), type *Container platform* | → `name`, `group_tech`, `comment`, *Atlas id*, `status` *Planned*, *Operational* or *Decommissioned* (D-50, D-68). Into its system's Appliance (`Appliance_Item`) through the **older API** (G-6) | [verified by reading]; the link type [verified] with a database and a software |
 | OperatingSystem | Operating system (dropdown) and an OS installation on the Computer | the entry (`OperatingSystem`, *Dropdowns → Operating systems* in the UI) is created through the **older API**, which the newer one cannot (G-6) **[verified]**; the installation on the Computer through the newer one (`/Assets/Computer/{id}/OSInstallation`) **[verified]**. End of support: Atlas only (GLPI has no such date) | [verified] |
 | Device | **Peripheral** (`Assets/Peripheral`) | → `name`, `type` ← kind (`PeripheralType`), `manufacturer` ← vendor text, `model` ← model (`PeripheralModel`), `location` ← where, `group_tech` ← owner, *Atlas id*, `status` *Planned*, *Operational* or *Decommissioned* (D-50, D-68); item of its system's Appliance. Not GLPI's *Sensor* or *Generic device*: in version 3.0 those are hardware components inside a computer, not items of their own **[verified by reading]** | [verified] |
@@ -110,6 +111,20 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 So the *Impact analysis* tab of a Computer shows the software and systems on it and the processes that need them. Impact
 relations are added once and never removed, like an Appliance's items: a need dropped in Atlas leaves its relation in GLPI,
 where a person removes it (open question P-6 in [glpi-processes.md](glpi-processes.md)).
+
+### Virtualization clusters (D-70)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| A host of the kind *Virtualization cluster* | a **Cluster** (`Management/Cluster`) of the type *Virtualization cluster* (`Dropdowns/ClusterType`), like a container platform (D-50) | → `name`, `type`, `group_tech`, `comment`, *Atlas id*, `status` | [verified] |
+| A physical server *Member of cluster* (an ESX server) | its Computer an item of the Cluster (`Item_Cluster`, **older API**: API 3.0 has a route for a Cluster, none for its items; GLPI takes Computers and network devices as cluster items, `cluster_types`) | added once, never removed: a server that left its cluster stays an item until a person removes it | [verified] |
+| | an impact relation from the server's Computer to the Cluster (`ImpactRelation`, **older API**) | GLPI's impact analysis takes Cluster by default (`default_impact_asset_types`) | [verified] |
+| A virtual machine that runs on a cluster | an impact relation from the Cluster to the VM's Computer | not GLPI's per-server virtualization list (`/Assets/Computer/{id}/VirtualMachine`): Atlas never records which server a machine runs on now | [verified] |
+
+So an ESX server's *Impact analysis* tab shows server → cluster → virtual machines → software → Appliance → processes
+([screenshot of the cluster part](screenshots/glpi-cluster-impact.png), GLPI 12.0.3). **GLPI's impact graph knows no HA or
+vMotion**: it shows every machine on the cluster as impacted by any one member, though the cluster survives a member's
+failure. Read it as "what this server may carry", not "what stops when it stops". Atlas says the same on the cluster's page.
 
 ### A planned item's Change (D-69)
 
@@ -160,6 +175,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a role Group's members (read, count only) | older API `Group/{id}/Group_User` (D-62): API 3.0 has no route, GraphQL's `Group` no members field | not reported yet |
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
 | a Change's items (write: a planned item into its Change) | older API `Change_Item` (D-69): API 3.0 has routes for a Change and its timeline, none for its items | not reported yet |
+| a Cluster's items (write: an ESX server into its cluster) | older API `Item_Cluster` (D-70): API 3.0 has the Cluster, no route for its items | not reported yet |
 | impact relations (read, write) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
 | the asset type Process (create) | `provision.php`, GLPI's own classes: only a Super-Admin may create an asset definition, and the newer API has no route for one | — |
 

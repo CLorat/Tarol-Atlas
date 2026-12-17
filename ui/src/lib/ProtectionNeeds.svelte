@@ -23,6 +23,7 @@
         type DataStoresRow,
         type DevicesRow,
         type HostProtectionRow,
+        type ClusterMembersRow,
         type HostsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
@@ -49,6 +50,8 @@
     // D-41: what spaces earn through their type and hosts from what runs on them, kept by the server
     const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
     const hostProtection = query<Page<HostProtectionRow>>(() => requests.hostProtection({ limit: 200 }));
+    // D-70: what a cluster member earns through its cluster, kept by the server
+    const clusterMembers = query<Page<ClusterMembersRow>>(() => requests.clusterMembers({ limit: 200 }));
     // D-43: the vendors, their contracts, what the server keeps of what they cover, and the devices a contract may cover
     const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
     const systemContracts = query<Page<SystemContractsRow>>(() => requests.systemContracts({ limit: 200 }));
@@ -73,6 +76,7 @@
         dataStores,
         spaceTypeProtection,
         hostProtection,
+        clusterMembers,
         vendors,
         systemContracts,
         applicationContracts,
@@ -98,6 +102,7 @@
             dataStores: dataStores.value?.items ?? [],
             spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
             hostProtection: hostProtection.value?.items ?? [],
+            clusterMembers: clusterMembers.value?.items ?? [],
             vendors: vendors.value?.items ?? [],
             coverage: [
                 ...(systemContracts.value?.items ?? []),

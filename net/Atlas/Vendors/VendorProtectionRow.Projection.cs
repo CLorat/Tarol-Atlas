@@ -4,11 +4,11 @@ namespace Atlas;
 /// <summary>
 /// What a vendor's contracts in force cover earns it (D-43): the highest confidentiality, integrity and availability of the
 /// technical systems in use they cover (as SystemHosts keeps them: on the system and its parts in use) and of the hosts in use
-/// they cover (as HostProtection keeps them), and the highest protection level of the active spaces they cover (on the space
+/// they cover (as HostProtection keeps them, and a cluster member's cluster's as ClusterMembers keeps it, D-70), and the highest protection level of the active spaces they cover (on the space
 /// and the spaces inside it, and through its type). Components reach it through their system, a part nothing needs through
 /// its whole: the protection needs page adds those (upstream suggestion 45). Not on a screen.
 /// </summary>
-[Projection("vendor-protection", Version = 1)]
+[Projection("vendor-protection", Version = 2)]
 public sealed partial record VendorProtectionRow(Guid Id, [Sort] string Name, VendorState State)
 {
     public static VendorProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", VendorState.Active);
@@ -34,6 +34,18 @@ public sealed partial record VendorProtectionRow(Guid Id, [Sort] string Name, Ve
     public ProtectionNeed? HostStoreIntegrity { get; init; }
     [Max<HostProtectionRow>(nameof(HostProtectionRow.Vendors), nameof(HostProtectionRow.StoreAvailability), Where = nameof(HostProtectionRow.VendorProtectionHostStoreAvailabilityWhere))]
     public ProtectionNeed? HostStoreAvailability { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.ApplicationConfidentiality), Where = nameof(ClusterMembersRow.VendorProtectionMemberApplicationConfidentialityWhere))]
+    public ProtectionNeed? MemberApplicationConfidentiality { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.ApplicationIntegrity), Where = nameof(ClusterMembersRow.VendorProtectionMemberApplicationIntegrityWhere))]
+    public ProtectionNeed? MemberApplicationIntegrity { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.ApplicationAvailability), Where = nameof(ClusterMembersRow.VendorProtectionMemberApplicationAvailabilityWhere))]
+    public ProtectionNeed? MemberApplicationAvailability { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.StoreConfidentiality), Where = nameof(ClusterMembersRow.VendorProtectionMemberStoreConfidentialityWhere))]
+    public ProtectionNeed? MemberStoreConfidentiality { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.StoreIntegrity), Where = nameof(ClusterMembersRow.VendorProtectionMemberStoreIntegrityWhere))]
+    public ProtectionNeed? MemberStoreIntegrity { get; init; }
+    [Max<ClusterMembersRow>(nameof(ClusterMembersRow.Vendors), nameof(ClusterMembersRow.StoreAvailability), Where = nameof(ClusterMembersRow.VendorProtectionMemberStoreAvailabilityWhere))]
+    public ProtectionNeed? MemberStoreAvailability { get; init; }
     [Max<SpaceTypeProtectionRow>(nameof(SpaceTypeProtectionRow.Vendors), nameof(SpaceTypeProtectionRow.OwnProtection), Where = nameof(SpaceTypeProtectionRow.VendorProtectionSpaceProtectionWhere))]
     public ProtectionLevel? SpaceProtection { get; init; }
     [Max<SpaceTypeProtectionRow>(nameof(SpaceTypeProtectionRow.Vendors), nameof(SpaceTypeProtectionRow.Protection), Where = nameof(SpaceTypeProtectionRow.VendorProtectionSpaceTypeProtectionWhere))]
@@ -45,7 +57,7 @@ public enum VendorProtectionSort { Name }
 /// <summary>
 /// What a vendor's contracts in force cover earns it (D-43): the highest confidentiality, integrity and availability of the
 /// technical systems in use they cover (as SystemHosts keeps them: on the system and its parts in use) and of the hosts in use
-/// they cover (as HostProtection keeps them), and the highest protection level of the active spaces they cover (on the space
+/// they cover (as HostProtection keeps them, and a cluster member's cluster's as ClusterMembers keeps it, D-70), and the highest protection level of the active spaces they cover (on the space
 /// and the spaces inside it, and through its type). Components reach it through their system, a part nothing needs through
 /// its whole: the protection needs page adds those (upstream suggestion 45). Not on a screen.
 /// </summary>
