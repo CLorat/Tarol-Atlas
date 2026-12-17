@@ -745,7 +745,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
-    public async Task A_dry_run_writes_no_impact_and_reports_it_and_a_dropped_need_leaves_GLPIs_relation()
+    public async Task A_dry_run_writes_no_impact_and_reports_it_and_a_dropped_need_removes_the_relation_the_sync_wrote()
     {
         var atlas = await Organisation.Start();
         var system = await atlas.Operations();
@@ -764,10 +764,45 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var appliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["id"]!;
         Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, process), await Impacts());
 
-        // added once, never removed (as an Appliance's items, D-56): a relation made by hand looks the same
-        await atlas.Drop(need);
+        // D-77 (P-6): the sync recorded the relation it wrote, and removes it once the need is dropped; a dry run only reports it.
+        // A relation made by hand in GLPI (here the Appliance affecting the process's twin) is never on the record, so it stays
+        Assert.Single(Assert.Single(await atlas.Links(atlas.Name(haul))).Impacts);
+        var payroll = await atlas.Process("Payroll", "HR");
         await atlas.Sync(glpi, dryRun: false);
+        var other = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", payroll.Value))["id"]!;
+        await glpi.Client.AddItem("ImpactRelation", new JsonObject
+        {
+            ["itemtype_source"] = GlpiMappings.Appliance, ["items_id_source"] = appliance,
+            ["itemtype_impacted"] = GlpiMappings.Process, ["items_id_impacted"] = other,
+        }, Cancel);
+        await atlas.Drop(need);
+        await atlas.Sync(glpi, dryRun: true);
         Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, process), await Impacts());
+        await atlas.Sync(glpi, dryRun: false);
+        var after = await Impacts();
+        Assert.DoesNotContain((GlpiMappings.Appliance, appliance, GlpiMappings.Process, process), after);
+        Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, other), after);
+        Assert.Empty(Assert.Single(await atlas.Links(atlas.Name(haul))).Impacts);
+
+        // a relation the sync wrote but a person removed in GLPI is forgotten, not written again by a removal
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+    }
+
+    [Fact]
+    public async Task Only_a_needed_system_affects_a_process_in_impact_analysis_not_a_helpful_one()
+    {
+        // D-77 (P-3): a process can do without a helpful system for a while
+        var atlas = await Organisation.Start();
+        var system = await atlas.Operations();
+        var haul = await atlas.Process("Night haul", "Transport");
+        await atlas.Need(haul, system, NeedImportance.Helpful);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var process = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", haul.Value))["id"]!;
+        Assert.DoesNotContain(await Impacts(), r => r.Item3 == GlpiMappings.Process && r.Item4 == process);
     }
 
     [Fact]
@@ -1436,8 +1471,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public string AreaName(Id<BusinessProcess> process) => processAreas[process.Value];
 
-        public Task<Id<SystemNeed>> Need(Id<BusinessProcess> process, Id<TechnicalSystem> system) =>
-            Create(new RecordSystemNeed(process, system, NeedImportance.Needed, null, null, null, Option.None));
+        public Task<Id<SystemNeed>> Need(Id<BusinessProcess> process, Id<TechnicalSystem> system, NeedImportance importance = NeedImportance.Needed) =>
+            Create(new RecordSystemNeed(process, system, importance, null, null, null, Option.None));
 
         public async Task Drop(Id<SystemNeed> need) => Succeed(await test.When(new DropSystemNeed(need), Actor.User("ada")));
 
@@ -1621,7 +1656,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
                 async (key, change, _) => Succeed(change is { } c
                     ? await test.When(new RecordGlpiChange(AtlasItem.Create(key).GetValueOrThrow(), GlpiId.Create((int)c.Id).GetValueOrThrow(),
                         GlpiChangeStatus.Create(c.Status).GetValueOrThrow(), c.Done), Actor.System("Glpi.Sync"))
-                    : await test.When(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), Actor.System("Glpi.Sync"))));
+                    : await test.When(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), Actor.System("Glpi.Sync"))),
+                (await Rows<GlpiLinksRow>()).Where(l => l.Impacts.Length > 0).ToDictionary(l => l.Item, l => (IReadOnlyList<string>)l.Impacts, StringComparer.Ordinal),
+                async (key, refs, _) => Succeed(await test.When(new RecordGlpiImpacts(AtlasItem.Create(key).GetValueOrThrow(),
+                    [.. refs.Select(r => GlpiImpactRef.Create(r).GetValueOrThrow())]), Actor.System("Glpi.Sync"))));
         }
 
         public async Task<IReadOnlyList<GlpiLinksRow>> Links() => await Rows<GlpiLinksRow>();

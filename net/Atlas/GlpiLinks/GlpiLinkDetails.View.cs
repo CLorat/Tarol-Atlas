@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/glpi-links/{glpiLink}")]
-public sealed record GlpiLinkDetails(Guid Id, AtlasItem Item, AtlasItemName Name, Option<Id<Site>> Site, Option<Id<Space>> Space, GlpiItemType GlpiType, Option<GlpiId> GlpiId, Option<GlpiFingerprint> Fingerprint, DateTimeOffset CheckedAt, Option<GlpiStatus> Status, Option<GlpiNote> Note, Option<TicketCount> OpenTickets, Option<GlpiId> Change, Option<GlpiChangeStatus> ChangeStatus, bool ChangeDone, GlpiLinkState State) : IView<GlpiLink, GlpiLinkDetails>
+public sealed record GlpiLinkDetails(Guid Id, AtlasItem Item, AtlasItemName Name, Option<Id<Site>> Site, Option<Id<Space>> Space, GlpiItemType GlpiType, Option<GlpiId> GlpiId, Option<GlpiFingerprint> Fingerprint, DateTimeOffset CheckedAt, Option<GlpiStatus> Status, Option<GlpiNote> Note, Option<TicketCount> OpenTickets, Option<GlpiId> Change, Option<GlpiChangeStatus> ChangeStatus, bool ChangeDone, IReadOnlyList<GlpiImpactRef> Impacts, GlpiLinkState State) : IView<GlpiLink, GlpiLinkDetails>
 {
-    public static GlpiLinkDetails From(GlpiLink glpiLink) => new(glpiLink.Id.Value, glpiLink.Item, glpiLink.Name, glpiLink.Site, glpiLink.Space, glpiLink.GlpiType, glpiLink.GlpiId, glpiLink.Fingerprint, glpiLink.CheckedAt, glpiLink.Status, glpiLink.Note, glpiLink.OpenTickets, glpiLink.Change, glpiLink.ChangeStatus, glpiLink.ChangeDone, glpiLink.State);
+    public static GlpiLinkDetails From(GlpiLink glpiLink) => new(glpiLink.Id.Value, glpiLink.Item, glpiLink.Name, glpiLink.Site, glpiLink.Space, glpiLink.GlpiType, glpiLink.GlpiId, glpiLink.Fingerprint, glpiLink.CheckedAt, glpiLink.Status, glpiLink.Note, glpiLink.OpenTickets, glpiLink.Change, glpiLink.ChangeStatus, glpiLink.ChangeDone, glpiLink.Impacts, glpiLink.State);
 }

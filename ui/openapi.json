@@ -86602,6 +86602,19 @@
           }
         ]
       },
+      "GlpiImpactRef": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 200
+          }
+        ]
+      },
       "GlpiItemType": {
         "maxLength": 60,
         "minLength": 1,
@@ -86632,6 +86645,7 @@
           "change",
           "changeStatus",
           "changeDone",
+          "impacts",
           "state"
         ],
         "type": "object",
@@ -86746,6 +86760,12 @@
           "changeDone": {
             "type": "boolean"
           },
+          "impacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlpiImpactRef"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/GlpiLinkState"
           }
@@ -86761,6 +86781,7 @@
         "required": [
           "id",
           "name",
+          "item",
           "glpiType",
           "glpiId",
           "site",
@@ -86771,7 +86792,8 @@
           "openTickets",
           "change",
           "changeStatus",
-          "changeDone"
+          "changeDone",
+          "impacts"
         ],
         "type": "object",
         "properties": {
@@ -86780,6 +86802,9 @@
             "format": "uuid"
           },
           "name": {
+            "type": "string"
+          },
+          "item": {
             "type": "string"
           },
           "glpiType": {
@@ -86848,6 +86873,12 @@
           },
           "changeDone": {
             "type": "boolean"
+          },
+          "impacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

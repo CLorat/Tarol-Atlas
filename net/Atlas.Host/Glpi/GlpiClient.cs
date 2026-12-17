@@ -117,6 +117,17 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
             throw new GlpiException(HttpStatusCode.OK, $"PUT {itemtype}/{id}: not changed: {answer?.ToJsonString()}");
     }
 
+    /// <summary>
+    /// Deletes an item through the older API (<c>DELETE /apirest.php/{itemtype}/{id}</c>): only an impact relation the sync wrote
+    /// itself (D-77).
+    /// </summary>
+    public async Task DeleteItem(string itemtype, long id, CancellationToken cancellationToken)
+    {
+        var answer = await SendOlder(HttpMethod.Delete, $"{itemtype}/{id}", null, cancellationToken);
+        if (answer is not JsonArray results || results.Count == 0 || results[0]?[id.ToString(System.Globalization.CultureInfo.InvariantCulture)]?.GetValue<bool>() != true)
+            throw new GlpiException(HttpStatusCode.OK, $"DELETE {itemtype}/{id}: not deleted: {answer?.ToJsonString()}");
+    }
+
     /// <summary>Reads an item through the older API (<c>GET /apirest.php/{itemtype}/{id}</c>).</summary>
     public async Task<JsonObject> GetItem(string itemtype, long id, CancellationToken cancellationToken) =>
         await SendOlder(HttpMethod.Get, $"{itemtype}/{id}", null, cancellationToken) as JsonObject

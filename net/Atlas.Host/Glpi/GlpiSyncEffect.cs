@@ -63,6 +63,9 @@ public sealed class GlpiSyncEffect(
             var systemNeeds = await All<SystemNeedsRow>(tenantId, cancellationToken);
             var frameworks = (await All<FrameworksRow>(tenantId, cancellationToken)).ToDictionary(f => f.Id, f => f.Name);
             var equipment = await All<GlpiEquipmentRow>(tenantId, cancellationToken);
+            // D-77: the impact relations the sync wrote, by item
+            var impactsWritten = (await All<GlpiLinksRow>(tenantId, cancellationToken)).Where(l => l.Impacts.Length > 0)
+                .ToDictionary(l => l.Item, l => (IReadOnlyList<string>)l.Impacts, StringComparer.Ordinal);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
@@ -72,7 +75,10 @@ public sealed class GlpiSyncEffect(
                 (key, change, ct) => change is { } c
                     ? Record(new RecordGlpiChange(AtlasItem.Create(key).GetValueOrThrow(), GlpiId.Create((int)c.Id).GetValueOrThrow(),
                         GlpiChangeStatus.Create(c.Status).GetValueOrThrow(), c.Done), ct)
-                    : Record(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), ct));
+                    : Record(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), ct),
+                impactsWritten,
+                (key, refs, ct) => Record(new RecordGlpiImpacts(AtlasItem.Create(key).GetValueOrThrow(),
+                    [.. refs.Select(r => GlpiImpactRef.Create(r).GetValueOrThrow())]), ct));
             await Record(new FinishGlpiSync(run, time.GetUtcNow(), SyncCount.Create(counts.InSync).GetValueOrThrow(), SyncCount.Create(counts.Differs).GetValueOrThrow(),
                 SyncCount.Create(counts.Refused).GetValueOrThrow()), cancellationToken);
             log.LogInformation("GLPI sync {Run}: {InSync} in GLPI, {Differs} differ, {Refused} refused (dry run {DryRun})",

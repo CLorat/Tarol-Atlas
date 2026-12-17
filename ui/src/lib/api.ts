@@ -1379,6 +1379,8 @@ export interface GlpiHostsRow {
 
 export type GlpiId = number;
 
+export type GlpiImpactRef = string;
+
 export type GlpiItemType = string;
 
 export interface GlpiLinkDetails {
@@ -1397,6 +1399,7 @@ export interface GlpiLinkDetails {
   change: GlpiId | null;
   changeStatus: GlpiChangeStatus | null;
   changeDone: boolean;
+  impacts: GlpiImpactRef[];
   state: GlpiLinkState;
 }
 
@@ -1405,6 +1408,7 @@ export type GlpiLinkState = "Active";
 export interface GlpiLinksRow {
   id: string;
   name: string;
+  item: string;
   glpiType: string;
   glpiId: number | null;
   site: string | null;
@@ -1416,6 +1420,7 @@ export interface GlpiLinksRow {
   change: number | null;
   changeStatus: string | null;
   changeDone: boolean;
+  impacts: string[];
 }
 
 export type GlpiNote = string;
@@ -14388,6 +14393,12 @@ export const shapes = {
         changeDone: {
           type: "boolean",
         },
+        impacts: {
+          type: "list",
+          of: {
+            type: "text",
+          },
+        },
         state: {
           type: "enum",
           enum: "GlpiLinkState",
@@ -14402,6 +14413,9 @@ export const shapes = {
           type: "uuid",
         },
         name: {
+          type: "text",
+        },
+        item: {
           type: "text",
         },
         glpiType: {
@@ -14445,6 +14459,12 @@ export const shapes = {
         },
         changeDone: {
           type: "boolean",
+        },
+        impacts: {
+          type: "list",
+          of: {
+            type: "text",
+          },
         },
       },
       filters: {

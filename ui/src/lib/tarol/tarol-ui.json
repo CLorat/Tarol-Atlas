@@ -4308,6 +4308,7 @@
       "aggregate": "GlpiLink",
       "columns": [
         "name",
+        "item",
         "glpiType",
         "glpiId",
         "site",
@@ -4318,7 +4319,8 @@
         "openTickets",
         "change",
         "changeStatus",
-        "changeDone"
+        "changeDone",
+        "impacts"
       ],
       "references": {
         "site": "Site",

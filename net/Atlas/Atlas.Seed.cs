@@ -157,6 +157,8 @@ public static class AtlasSeed
             { Members = ["item", "openTickets"], Required = ["item", "openTickets"] },
         new SeedCommand<RecordGlpiChange>("RecordGlpiChange", "GlpiLink", Json.GetTypeInfo<RecordGlpiChange>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item", "change", "changeStatus", "changeDone"], Required = ["item", "change", "changeStatus", "changeDone"] },
+        new SeedCommand<RecordGlpiImpacts>("RecordGlpiImpacts", "GlpiLink", Json.GetTypeInfo<RecordGlpiImpacts>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item", "impacts"], Required = ["item"], Lists = ["impacts"] },
         new SeedCommand<EndGlpiChangeWait>("EndGlpiChangeWait", "GlpiLink", Json.GetTypeInfo<EndGlpiChangeWait>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item"], Required = ["item"] },
         new SeedCommand<RecordGlpiWrite>("RecordGlpiWrite", "GlpiLink", Json.GetTypeInfo<RecordGlpiWrite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

@@ -3321,6 +3321,46 @@
             "additionalProperties": false
           },
           {
+            "description": "The impact relations the sync wrote for the item and still has a reason for (D-77).",
+            "type": "object",
+            "properties": {
+              "RecordGlpiImpacts": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "impacts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiImpacts"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.",
             "type": "object",
             "properties": {

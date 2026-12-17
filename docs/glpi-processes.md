@@ -6,9 +6,10 @@ then see: if we restart this host, IT impacts this process."
 **Built** (2026-12-17): the owner, on this investigation: "follow recommendation and implement". Option A is in the sync
 (D-67: `provision.php`, `GlpiMappings.BusinessProcess`, the impact relations in `GlpiSync`, the list `GlpiProcesses`; the row in
 [glpi-mapping.md](glpi-mapping.md)). The open questions below were answered with the defaults this doc suggests, and
-are still open for the owner to change: P-1 processes in GLPI (A), Atlas's own view (D) not built; P-2 every process; P-3
-every active need, whatever its importance; P-4 a part system affects its whole; P-5 the older API for impact relations,
-as the go for A implies; P-6 added once, never removed, like an Appliance's items (D-56); P-7 no spaces or roles.
+are still open for the owner to change: P-1 processes in GLPI (A), Atlas's own view (D) not built; P-2 every process; P-4 a
+part system affects its whole; P-5 the older API for impact relations, as the go for A implies; P-7 no spaces or roles.
+Decided by the owner (D-77): **P-3** only needs of importance *Needed*; **P-6** the sync removes an impact relation it wrote
+once Atlas no longer has its reason, and never one it didn't write.
 
 The investigation that led to it follows; it was written before the build. It was tried on **GLPI 12.0.3 with
 Fields 1.25.1**, set up as `deploy/glpi` sets it up (compose stack, `install-fields.sh`, `provision.php`), on 2026-12-17.

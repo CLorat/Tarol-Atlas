@@ -683,8 +683,9 @@ public static class GlpiMappings
                 .. c.Devices.Select(x => Key("Device", x)), .. c.Hosts.Select(x => Key("Host", x)),
                 .. c.DataStores.SelectMany(x => instances.GetValueOrDefault(x) ?? [])],
         }));
-        // processes last: the systems they need are in GLPI before them; every active need, whatever its importance
-        var needed = (systemNeeds ?? []).Where(n => n.State == SystemNeedState.Active)
+        // processes last: the systems they need are in GLPI before them
+        // D-77 (P-3): only what a process can't do without; a helpful system's outage doesn't stop it
+        var needed = (systemNeeds ?? []).Where(n => n.State == SystemNeedState.Active && n.Importance == NeedImportance.Needed)
             .GroupBy(n => n.Process)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(n => Key("TechnicalSystem", n.TechnicalSystem)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
         items.AddRange((processes ?? []).Select(p => BusinessProcess(p, areas?.GetValueOrDefault(p.Area) ?? "Other", needed.GetValueOrDefault(p.Id) ?? [])));
@@ -726,8 +727,11 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
         CancellationToken cancellationToken, Func<Guid, int, CancellationToken, ValueTask>? holders = null,
         Func<string, int, CancellationToken, ValueTask>? tickets = null,
-        Func<string, GlpiChange?, CancellationToken, ValueTask>? changes = null)
+        Func<string, GlpiChange?, CancellationToken, ValueTask>? changes = null,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? impactsWritten = null,
+        Func<string, IReadOnlyList<string>, CancellationToken, ValueTask>? recordImpacts = null)
     {
+        writtenImpacts = impactsWritten ?? new Dictionary<string, IReadOnlyList<string>>();
         var glpiIds = new Dictionary<string, long>(StringComparer.Ordinal);
         int inSync = 0, differs = 0, refused = 0;
         foreach (var item in items)
@@ -735,7 +739,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             var now = time.GetUtcNow();
             try
             {
-                var outcome = await One(item, dryRun, glpiIds, cancellationToken);
+                var (glpiId, found, impactRefs) = await One(item, dryRun, glpiIds, cancellationToken);
+                (long? GlpiId, string? Difference) outcome = (glpiId, found);
                 // a planned item's Change (D-69): opened and linked once, read on every run
                 GlpiChange? change = null;
                 if (outcome.GlpiId is { } written && item.Planned == true && outcome.Difference is null)
@@ -767,6 +772,10 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                         GlpiId.Create((int)outcome.GlpiId!.Value).GetValueOrThrow(), GlpiFingerprint.Create(Fingerprint(item, outcome.GlpiId.Value)).GetValueOrThrow(), now),
                         cancellationToken);
                 }
+                // after its link is recorded: the impact relations the sync wrote and still has a reason for (D-77)
+                if (outcome.GlpiId is not null && recordImpacts is not null && impactRefs is { } refs
+                    && !refs.SequenceEqual(writtenImpacts.GetValueOrDefault(item.Key) ?? [], StringComparer.Ordinal))
+                    await recordImpacts(item.Key, refs, cancellationToken);
                 // after its link is recorded: the Change a planned item waits for, or none once it is in use (D-69)
                 if (outcome.GlpiId is not null && item.Planned is { } planned && changes is not null && outcome.Difference is null)
                     await changes(item.Key, planned ? change : null, cancellationToken);
@@ -872,12 +881,12 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + (item.ImpactedBy is { Count: > 0 } sources ? $"/impactedby={string.Join(",", sources)}" : "")
             + (item.ClusterKey is { } cluster ? $"/cluster={cluster}" : ""))))[..32];
 
-    private async Task<(long? GlpiId, string? Difference)> One(
+    private async Task<(long? GlpiId, string? Difference, IReadOnlyList<string>? Impacts)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         var (id, difference) = await Item(item, dryRun, glpiIds, cancellationToken);
         if (id is null)
-            return (id, difference);
+            return (id, difference, null);
         var missing = new List<string>();
         if (item.Install is { } install)
             missing.AddRange(await Installed(install, id.Value, dryRun, glpiIds, cancellationToken));
@@ -894,53 +903,121 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         foreach (var covered in item.Covers ?? [])
             if (await Covered(id.Value, covered, dryRun, glpiIds, cancellationToken) is { } uncovered)
                 missing.Add(uncovered);
+        var created = new List<string>();
         foreach (var impacted in item.Impacts ?? [])
-            if (await Impact((item.Type, id.Value), impacted, true, dryRun, glpiIds, cancellationToken) is { } unaffected)
+        {
+            var (unaffected, made) = await Impact((item.Type, id.Value), impacted, true, dryRun, glpiIds, cancellationToken);
+            if (unaffected is not null)
                 missing.Add(unaffected);
+            if (made is not null)
+                created.Add(made);
+        }
         foreach (var source in item.ImpactedBy ?? [])
-            if (await Impact((item.Type, id.Value), source, false, dryRun, glpiIds, cancellationToken) is { } unaffecting)
+        {
+            var (unaffecting, made) = await Impact((item.Type, id.Value), source, false, dryRun, glpiIds, cancellationToken);
+            if (unaffecting is not null)
                 missing.Add(unaffecting);
-        return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
+            if (made is not null)
+                created.Add(made);
+        }
+        var (kept, stale) = await Withdrawn(item, dryRun, cancellationToken);
+        if (stale is not null)
+            missing.Add(stale);
+        IReadOnlyList<string> impactRefs = [.. kept.Concat(created).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()), impactRefs);
     }
 
-    // GLPI's impact relations, read once per run through the older API (the newer one has no route for them)
-    private HashSet<(string, long, string, long)>? impacts;
+    // the impact relations the sync wrote for each item on an earlier run, by item key (D-77)
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> writtenImpacts = new Dictionary<string, IReadOnlyList<string>>();
 
-    // an impact between the item and another Atlas item (an ImpactRelation, through the older API); added once, never
-    // removed, like an Appliance's items (D-56): a relation made by hand stays, and one Atlas no longer has stays too
-    private async Task<string?> Impact(
+    /// <summary>
+    /// D-77: the impact relations the sync wrote for the item on an earlier run whose reason Atlas no longer has (the other item
+    /// is no longer among its <see cref="GlpiItem.Impacts"/> or <see cref="GlpiItem.ImpactedBy"/>) are removed from GLPI; one
+    /// removed in GLPI already is forgotten. A relation the sync didn't write (made by hand, or written before D-77) is never
+    /// on the record, so never removed. A dry run removes nothing and reports it.
+    /// </summary>
+    private async Task<(List<string> Kept, string? Stale)> Withdrawn(GlpiItem item, bool dryRun, CancellationToken cancellationToken)
+    {
+        var kept = new List<string>();
+        if (writtenImpacts.GetValueOrDefault(item.Key) is not { Count: > 0 } before)
+            return (kept, null);
+        await LoadImpacts(cancellationToken);
+        var reasons = (item.Impacts ?? []).Select(k => $"out|{k}").Concat((item.ImpactedBy ?? []).Select(k => $"in|{k}")).ToHashSet(StringComparer.Ordinal);
+        string? stale = null;
+        foreach (var reference in before)
+        {
+            var cut = reference.LastIndexOf('|');
+            if (cut < 0 || !long.TryParse(reference[(cut + 1)..], System.Globalization.CultureInfo.InvariantCulture, out var relation)
+                || !relationIds!.ContainsKey(relation))
+                continue; // no longer in GLPI: removed there
+            if (reasons.Contains(reference[..cut]))
+            {
+                kept.Add(reference);
+                continue;
+            }
+            if (dryRun)
+            {
+                stale = "An impact relation it no longer has a reason for is still in GLPI.";
+                kept.Add(reference);
+                continue;
+            }
+            await glpi.DeleteItem("ImpactRelation", relation, cancellationToken);
+            impacts!.Remove(relationIds[relation]);
+            relationIds.Remove(relation);
+        }
+        return (kept, stale);
+    }
+
+    // GLPI's impact relations, read once per run through the older API (the newer one has no route for them), by their ends
+    // and by their GLPI id
+    private Dictionary<(string, long, string, long), long>? impacts;
+    private Dictionary<long, (string, long, string, long)>? relationIds;
+
+    private async Task LoadImpacts(CancellationToken cancellationToken)
+    {
+        if (impacts is not null)
+            return;
+        impacts = [];
+        relationIds = [];
+        foreach (var relation in await glpi.ListItems($"ImpactRelation?range=0-{MaxRelations - 1}", cancellationToken))
+            if ((long?)relation?["id"] is { } rid && (string?)relation?["itemtype_source"] is { } st && (long?)relation?["items_id_source"] is { } si
+                && (string?)relation?["itemtype_impacted"] is { } it && (long?)relation?["items_id_impacted"] is { } ii)
+            {
+                impacts[(st, si, it, ii)] = rid;
+                relationIds[rid] = (st, si, it, ii);
+            }
+    }
+
+    // an impact between the item and another Atlas item (an ImpactRelation, through the older API). One the sync adds is
+    // recorded on the item's link (`out|<other>|<id>` or `in|…`, D-77), so it can remove it once Atlas no longer has its
+    // reason; one already there (made by hand, or written before D-77) is used, never recorded, never removed
+    private async Task<(string? Missing, string? Written)> Impact(
         (string Type, long Id) item, string other, bool itemIsSource, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
         if (!glpiIds.TryGetValue(other, out var otherId))
-            return itemIsSource ? "What it affects is not in GLPI yet."
+            return (itemIsSource ? "What it affects is not in GLPI yet."
                 : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster is not in GLPI yet."
-                : other.StartsWith("Equipment:", StringComparison.Ordinal) ? "Equipment it depends on is not in GLPI yet." : "A system it needs is not in GLPI yet.";
+                : other.StartsWith("Equipment:", StringComparison.Ordinal) ? "Equipment it depends on is not in GLPI yet." : "A system it needs is not in GLPI yet.", null);
         (string Type, long Id) that = (glpiTypes[other], otherId);
         var (source, impacted) = itemIsSource ? (item, that) : (that, item);
-        if (impacts is null)
-        {
-            impacts = [];
-            foreach (var relation in await glpi.ListItems($"ImpactRelation?range=0-{MaxRelations - 1}", cancellationToken))
-                if ((string?)relation?["itemtype_source"] is { } st && (long?)relation?["items_id_source"] is { } si
-                    && (string?)relation?["itemtype_impacted"] is { } it && (long?)relation?["items_id_impacted"] is { } ii)
-                    impacts.Add((st, si, it, ii));
-        }
-        if (impacts.Contains((source.Type, source.Id, impacted.Type, impacted.Id)))
-            return null;
+        await LoadImpacts(cancellationToken);
+        if (impacts!.ContainsKey((source.Type, source.Id, impacted.Type, impacted.Id)))
+            return (null, null);
         if (dryRun)
-            return itemIsSource ? "It does not affect what it is part of in GLPI's impact analysis yet."
+            return (itemIsSource ? "It does not affect what it is part of in GLPI's impact analysis yet."
                 : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster does not affect it in GLPI's impact analysis yet."
                 : other.StartsWith("Equipment:", StringComparison.Ordinal) ? "Equipment it depends on does not affect it in GLPI's impact analysis yet."
-                : "A system it needs does not affect it in GLPI's impact analysis yet.";
-        await glpi.AddItem("ImpactRelation", new JsonObject
+                : "A system it needs does not affect it in GLPI's impact analysis yet.", null);
+        var relation = await glpi.AddItem("ImpactRelation", new JsonObject
         {
             ["itemtype_source"] = source.Type,
             ["items_id_source"] = source.Id,
             ["itemtype_impacted"] = impacted.Type,
             ["items_id_impacted"] = impacted.Id,
         }, cancellationToken);
-        impacts.Add((source.Type, source.Id, impacted.Type, impacted.Id));
-        return null;
+        impacts[(source.Type, source.Id, impacted.Type, impacted.Id)] = relation;
+        relationIds![relation] = (source.Type, source.Id, impacted.Type, impacted.Id);
+        return (null, $"{(itemIsSource ? "out" : "in")}|{other}|{relation.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
     }
 
     private const int MaxRelations = 1_000_000;
