@@ -542,3 +542,12 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   once.
 * **Meanwhile:** the Teams list has the columns *Part of* and *Reports to*, and a team's page lists *Teams inside* and
   *Reporting to it*.
+
+### 72. A model test that expects a Bool generates `Assert.Equal(true, …)`
+
+* **Met in:** D-69 (`GlpiLink.changeDone`).
+* **What happens:** `then emits ChangeChecked { changeDone <- true }` and `then list GlpiLinks row link { changeDone <- false }`
+  generate `Assert.Equal(true, …)` / `Assert.Equal(false, …)`, which xUnit's analyzer refuses (xUnit2004), and warnings are
+  errors here **[verified]**.
+* **Suggestion:** generate `Assert.True(…)` / `Assert.False(…)` for a Bool expectation.
+* **Meanwhile:** the tests leave the Bool out of the expectation and check it through the finding it drives.

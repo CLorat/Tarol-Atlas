@@ -19,6 +19,8 @@ value GlpiId: Int (min 1) en "GLPI id" de "GLPI-ID"
 value GlpiFingerprint: String (length 1..100) en "Fingerprint" de "Fingerabdruck"
 /// What differs from GLPI, or why GLPI refused.
 value GlpiNote: Text (length 1..2000) en "Note" de "Hinweis"
+/// A GLPI Change's status by GLPI's name for it, e.g. `New`, `Closed` (D-69).
+value GlpiChangeStatus: String (length 1..60) en "Change status" de "Status der Änderung"
 /// How many items a run found in a state.
 value SyncCount: Int (min 0) en "Count" de "Anzahl"
 
@@ -44,6 +46,11 @@ aggregate GlpiLink {
   note: GlpiNote?
   /// The tickets not yet solved or closed at the item's GLPI Location, read back by the sync (D-65); a site's and a space's only.
   openTickets: TicketCount? en "Open tickets in GLPI" de "Offene Tickets in GLPI"
+  /// The Change in GLPI the sync opened for a planned item, for IT to put it into use (D-69), and its status there.
+  change: GlpiId? en "Change in GLPI" de "Änderung in GLPI"
+  changeStatus: GlpiChangeStatus? en "Change status" de "Status der Änderung"
+  /// The Change is solved or closed while the item is still planned in Atlas: someone puts it into use (a to-do).
+  changeDone: Bool = false en "Change done, item still planned" de "Änderung erledigt, Element noch geplant"
 
   key item
   searchable title name
@@ -52,6 +59,8 @@ aggregate GlpiLink {
     Active initial en "Active" de "Aktiv"
 
   event TicketsCounted en "Tickets counted" de "Tickets gezählt" { openTickets: TicketCount }
+  event ChangeChecked en "Change checked" de "Änderung geprüft" { change: GlpiId  changeStatus: GlpiChangeStatus  changeDone: Bool }
+  event ChangeWaitEnded en "Item put into use" de "Element in Betrieb" { changeDone: Bool }
   event Started en "Found" de "Gefunden" {
     item: AtlasItem
     name: AtlasItemName
@@ -102,6 +111,23 @@ command RecordGlpiTickets on GlpiLink key (input.item) internal {
   openTickets: TicketCount
   skip when openTickets != null and openTickets == input.openTickets
   emits TicketsCounted { openTickets <- input.openTickets }
+}
+
+/// The sync opened or found the Change for a planned item and read its status (D-69); recorded only when something changed.
+command RecordGlpiChange on GlpiLink key (input.item) internal {
+  item: AtlasItem
+  change: GlpiId
+  changeStatus: GlpiChangeStatus
+  changeDone: Bool
+  skip when change != null and change == input.change and changeStatus != null and changeStatus == input.changeStatus and changeDone == input.changeDone
+  emits ChangeChecked from input
+}
+
+/// The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.
+command EndGlpiChangeWait on GlpiLink key (input.item) internal {
+  item: AtlasItem
+  skip when changeDone == false
+  emits ChangeWaitEnded { changeDone <- false }
 }
 
 /// The sync wrote the item to GLPI, or found it the same as Atlas's.
@@ -207,8 +233,8 @@ list GlpiProcesses of BusinessProcess version 1 {
   columns name sort default, area, area.name, owner, description, state
 }
 
-list GlpiLinks of GlpiLink version 2 {
-  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status, openTickets
+list GlpiLinks of GlpiLink version 3 {
+  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status, openTickets, change, changeStatus, changeDone
   filter glpiType, site, space, status
 }
 
@@ -283,6 +309,14 @@ finding glpi-differs warning about GlpiLink l
   names l.name, l.glpiType as type, l.note
   en "{name} differs from GLPI ({type}): {note}"
   de "{name} weicht von GLPI ab ({type}): {note}"
+
+/// IT solved or closed the Change the sync opened for a planned item, and the item is still planned (D-69): put it into use,
+/// or retire it if it was dropped.
+finding glpi-change-done info about GlpiLink l
+  when l.changeDone == true
+  names l.name, l.change
+  en "Put {name} into use: its change {change} in GLPI is done."
+  de "{name} in Betrieb nehmen: die Änderung {change} in GLPI ist erledigt."
 
 /// An item GLPI refused at the last run.
 finding glpi-refused warning about GlpiLink l
@@ -371,4 +405,24 @@ test AChangedCountOfOpenTicketsIsRecorded {
   given RecordGlpiTickets { item <- "Site:1"  openTickets <- 2 } by sync at 2026-12-17T10:01
   when RecordGlpiTickets { item <- "Site:1"  openTickets <- 0 } by sync at 2026-12-17T10:16
   then emits TicketsCounted { openTickets <- 0 }
+}
+
+// D-69: the Change a planned item waits for
+test AChangeDoneForAPlannedItemIsAToDoUntilItIsInUse {
+  given RecordGlpiWrite { item <- "Host:1"  name <- "ham-esx-03"  glpiType <- "Computer"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-17T10:00 } by sync at 2026-12-17T10:00 -> link
+  given RecordGlpiChange { item <- "Host:1"  change <- 3  changeStatus <- "New"  changeDone <- false } by sync at 2026-12-17T10:00
+  then no finding glpi-change-done on link at 2026-12-17T10:05
+  when RecordGlpiChange { item <- "Host:1"  change <- 3  changeStatus <- "Closed"  changeDone <- true } by sync at 2026-12-17T11:00
+  then emits ChangeChecked { change <- 3  changeStatus <- "Closed" }
+  then finding glpi-change-done on link at 2026-12-17T11:05
+  when EndGlpiChangeWait { item <- "Host:1" } by sync at 2026-12-17T12:00
+  then no finding glpi-change-done on link at 2026-12-17T12:05
+  then list GlpiLinks row link { change <- 3  changeStatus <- "Closed" }
+}
+
+test AnUnchangedChangeRecordsNothing {
+  given RecordGlpiWrite { item <- "Host:1"  name <- "ham-esx-03"  glpiType <- "Computer"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-17T10:00 } by sync at 2026-12-17T10:00 -> link
+  given RecordGlpiChange { item <- "Host:1"  change <- 3  changeStatus <- "New"  changeDone <- false } by sync at 2026-12-17T10:00
+  when RecordGlpiChange { item <- "Host:1"  change <- 3  changeStatus <- "New"  changeDone <- false } by sync at 2026-12-17T10:15
+  then emits nothing
 }

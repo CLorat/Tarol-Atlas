@@ -121,6 +121,10 @@ public static class AtlasSeed
             { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
         new SeedCommand<RecordGlpiTickets>("RecordGlpiTickets", "GlpiLink", Json.GetTypeInfo<RecordGlpiTickets>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item", "openTickets"], Required = ["item", "openTickets"] },
+        new SeedCommand<RecordGlpiChange>("RecordGlpiChange", "GlpiLink", Json.GetTypeInfo<RecordGlpiChange>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item", "change", "changeStatus", "changeDone"], Required = ["item", "change", "changeStatus", "changeDone"] },
+        new SeedCommand<EndGlpiChangeWait>("EndGlpiChangeWait", "GlpiLink", Json.GetTypeInfo<EndGlpiChangeWait>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["item"], Required = ["item"] },
         new SeedCommand<RecordGlpiWrite>("RecordGlpiWrite", "GlpiLink", Json.GetTypeInfo<RecordGlpiWrite>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item", "name", "site", "space", "glpiType", "glpiId", "fingerprint", "checkedAt"], Required = ["item", "name", "glpiType", "glpiId", "fingerprint", "checkedAt"], References = [new("site", "Site"), new("space", "Space")] },
         new SeedCommand<RecordGlpiDifference>("RecordGlpiDifference", "GlpiLink", Json.GetTypeInfo<RecordGlpiDifference>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

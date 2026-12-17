@@ -3924,7 +3924,10 @@ export const reads = {
       "checkedAt",
       "note",
       "status",
-      "openTickets"
+      "openTickets",
+      "change",
+      "changeStatus",
+      "changeDone"
     ],
     references: {
       site: "Site",

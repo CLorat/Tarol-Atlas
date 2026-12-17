@@ -41,6 +41,7 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     // D-47: what the last GLPI sync found
     'glpi-differs': 'todo',
     'glpi-refused': 'todo',
+    'glpi-change-done': 'todo',
 };
 
 /** The codes the Due list asks the server for: only what is due, no to-dos. */

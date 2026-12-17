@@ -323,6 +323,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         async Task<string?> Status() => (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"];
         Assert.Equal(GlpiMappings.Planned, await Status());
         Assert.EndsWith(GlpiMappings.PlannedLine, (string?)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["comment"], StringComparison.Ordinal);
+        // a Software takes a Change too (D-69): GLPI lets it into a Change's items
+        Assert.NotNull(Assert.Single(await atlas.Links(atlas.Name(app))).Change);
 
         await atlas.PutIntoUse(host);
         await atlas.PutIntoUse(app);
@@ -333,6 +335,46 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         await atlas.Retire(host);
         await atlas.Sync(glpi, dryRun: false);
         Assert.Equal(GlpiMappings.Decommissioned, await Status());
+    }
+
+    [Fact]
+    public async Task A_planned_host_gets_a_change_in_GLPI_whose_end_is_a_to_do_until_it_is_in_use()
+    {
+        var atlas = await Organisation.Start();
+        var host = await atlas.PlanHost("change", HostKind.Physical);
+
+        await atlas.Sync(glpi, dryRun: true);
+        Assert.Null((await atlas.Link(host)).Change);
+
+        await atlas.Sync(glpi, dryRun: false);
+        var link = await atlas.Link(host);
+        var change = Assert.IsType<int>(link.Change);
+        Assert.False(link.ChangeDone);
+        var opened = await glpi.Client.Get($"Assistance/Change/{change}", Cancel);
+        Assert.Equal($"Put into use: {atlas.Name(host)}", (string?)opened["name"]);
+        var computer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["id"]!;
+        Assert.Contains(await glpi.Client.ListItems($"Change/{change}/Change_Item", Cancel),
+            i => (string?)i?["itemtype"] == GlpiMappings.Computer && (long?)i?["items_id"] == computer);
+
+        // a second run finds the same Change and records nothing new
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+
+        // IT closes it in GLPI: the planned host is a to-do until someone puts it into use in Atlas
+        await glpi.Client.Update($"Assistance/Change/{change}", new JsonObject { ["status"] = new JsonObject { ["id"] = 6 } }, Cancel);
+        await atlas.Sync(glpi, dryRun: false);
+        link = await atlas.Link(host);
+        Assert.True(link.ChangeDone);
+        Assert.Equal("Closed", link.ChangeStatus);
+        Assert.Equal(GlpiMappings.Planned, (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"]);
+
+        await atlas.PutIntoUse(host);
+        await atlas.Sync(glpi, dryRun: false);
+        link = await atlas.Link(host);
+        Assert.False(link.ChangeDone);
+        Assert.Equal(change, link.Change);
+        Assert.Single(await glpi.Client.ListItems($"Computer/{computer}/Change_Item", Cancel));
     }
 
     [Fact]
@@ -1275,7 +1317,11 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
                 async (role, count, _) => Succeed(await test.When(
                     new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), TimeProvider.System.GetUtcNow()), Actor.System("Glpi.Sync"))),
                 async (key, count, _) => Succeed(await test.When(
-                    new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), Actor.System("Glpi.Sync"))));
+                    new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), Actor.System("Glpi.Sync"))),
+                async (key, change, _) => Succeed(change is { } c
+                    ? await test.When(new RecordGlpiChange(AtlasItem.Create(key).GetValueOrThrow(), GlpiId.Create((int)c.Id).GetValueOrThrow(),
+                        GlpiChangeStatus.Create(c.Status).GetValueOrThrow(), c.Done), Actor.System("Glpi.Sync"))
+                    : await test.When(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), Actor.System("Glpi.Sync"))));
         }
 
         public async Task<IReadOnlyList<GlpiLinksRow>> Links() => await Rows<GlpiLinksRow>();

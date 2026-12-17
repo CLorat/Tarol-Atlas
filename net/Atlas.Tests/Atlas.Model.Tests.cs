@@ -221,6 +221,61 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task AChangeDoneForAPlannedItemIsAToDoUntilItIsInUse()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Host:1"), new AtlasItemName("ham-esx-03"), Option.None, Option.None, new GlpiItemType("Computer"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiChange(new AtlasItem("Host:1"), new GlpiId(3), new GlpiChangeStatus("New"), false), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiChange: {outcome2.Result}");
+        var rows1 = ProjectionTest<GlpiChangeDoneFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(GlpiChangeDoneFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 10, 5, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "glpi-change-done");
+        test.At(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiChange(new AtlasItem("Host:1"), new GlpiId(3), new GlpiChangeStatus("Closed"), true), Actor.User("sync"));
+        var changeChecked3 = Assert.Single(outcome3.Events.OfType<GlpiLink.ChangeChecked>());
+        Assert.Equal(3, changeChecked3.Change.Value);
+        Assert.Equal("Closed", changeChecked3.ChangeStatus.Value);
+        var rows2 = ProjectionTest<GlpiChangeDoneFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(GlpiChangeDoneFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 11, 5, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "glpi-change-done");
+        test.At(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
+        var outcome4 = await test.When(new EndGlpiChangeWait(new AtlasItem("Host:1")), Actor.User("sync"));
+        var rows3 = ProjectionTest<GlpiChangeDoneFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(GlpiChangeDoneFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 17, 12, 5, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "glpi-change-done");
+        var glpiLinksRows = ProjectionTest<GlpiLinksRow>.Over(test.Store);
+        await glpiLinksRows.CatchUp();
+        var row1 = glpiLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(3, row1.Change);
+        Assert.Equal("Closed", row1.ChangeStatus);
+    }
+
+    [Fact]
+    public async Task AnUnchangedChangeRecordsNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new RecordGlpiWrite(new AtlasItem("Host:1"), new AtlasItemName("ham-esx-03"), Option.None, Option.None, new GlpiItemType("Computer"), new GlpiId(7), new GlpiFingerprint("f1"), new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), Actor.User("sync"));
+        Assert.True(outcome1.Result.IsSuccess, $"given RecordGlpiWrite: {outcome1.Result}");
+        var link = (Id<GlpiLink>)outcome1.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome2 = await test.When(new RecordGlpiChange(new AtlasItem("Host:1"), new GlpiId(3), new GlpiChangeStatus("New"), false), Actor.User("sync"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RecordGlpiChange: {outcome2.Result}");
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 15, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordGlpiChange(new AtlasItem("Host:1"), new GlpiId(3), new GlpiChangeStatus("New"), false), Actor.User("sync"));
+        Assert.Empty(outcome3.Events);
+    }
+
+    [Fact]
     public async Task DescribeTheOrganisation()
     {
         var test = ChangeTest.At(new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
