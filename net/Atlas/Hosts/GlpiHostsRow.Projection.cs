@@ -7,6 +7,8 @@ public sealed partial record GlpiHostsRow(Guid Id, [Sort] string Name, HostKind 
 {
     public static GlpiHostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, default, null, null, HostState.InUse);
     public GlpiHostsRow When(Host.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Region = e.Region.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = HostState.InUse };
+    public GlpiHostsRow When(Host.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Region = e.Region.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = HostState.Planned };
+    public GlpiHostsRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public GlpiHostsRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public GlpiHostsRow When(Host.Changed e) => this with { Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiHostsRow When(Host.Moved e) => this with { Space = e.Space.Map(static v => v.Value).ToNullable(), Region = e.Region.Map(static v => v.Value).ToNullable() };

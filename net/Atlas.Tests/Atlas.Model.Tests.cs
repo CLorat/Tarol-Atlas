@@ -4504,4 +4504,95 @@ public sealed class AtlasModelTests
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error ConflictRoleRetired");
         Assert.Equal(RoleConflictErrors.ConflictRoleRetired, Assert.IsType<Error>(violation4).Code);
     }
+
+    [Fact]
+    public async Task APlannedHostIsPutIntoUseOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-03"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        Assert.Equal(HostState.Planned, test.Load(esx).State);
+        var outcome3 = await test.When(new PutHostIntoUse(esx), Actor.User("ada"));
+        Assert.Equal(HostState.InUse, test.Load(esx).State);
+        var outcome4 = await test.When(new PutHostIntoUse(esx), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HostState.NotAllowed");
+        Assert.Equal("HostState.NotAllowed", Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task APlannedHostCanBeDroppedBeforeUse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-03"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given PlanHost: {outcome2.Result}");
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireHost(esx), Actor.User("ada"));
+        Assert.Equal(HostState.Retired, test.Load(esx).State);
+    }
+
+    [Fact]
+    public async Task APlannedHostIsCheckedAsAnAddedOne()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new PlanHost(Option.None, Option.None, ops, Option.None, new HostName("tms-app-09"), HostKind.Virtual, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error VirtualNeedsHost");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == HostErrors.VirtualNeedsHost);
+    }
+
+    [Fact]
+    public async Task APlannedSystemTakesPartsAndNeeds()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Warehousing"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var stock = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var warehousing = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(warehousing, new BusinessAreaName("Warehousing"), new Id<BusinessDomain>[] { stock }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, warehousing, new ProcessName("Cold storage"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { stock }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var cold = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var cooling = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new PlanTechnicalSystem(warehousing, cooling, Option.None, new SystemName("Cold store 2 refrigeration"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given PlanTechnicalSystem: {outcome6.Result}");
+        var fridge = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new PlanDevice(fridge, warehousing, new ComponentName("Cold store 2 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given PlanDevice: {outcome7.Result}");
+        var sensor = (Id<Device>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new PlanApplication(fridge, warehousing, new ComponentName("Cold store 2 controller"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given PlanApplication: {outcome8.Result}");
+        var controller = (Id<Application>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new PlanDataStore(fridge, warehousing, new ComponentName("Cold store 2 readings"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given PlanDataStore: {outcome9.Result}");
+        var readings = (Id<DataStore>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new RecordSystemNeed(cold, fridge, NeedImportance.Needed, null, null, null, Option.None), Actor.User("ada"));
+        var systemNeed = (Id<SystemNeed>)outcome10.Result.GetValueOrThrow().StreamId;
+        var recorded10 = Assert.Single(outcome10.Events.OfType<SystemNeed.Recorded>());
+        Assert.Equal(cold, recorded10.Process);
+        Assert.Equal(fridge, recorded10.TechnicalSystem);
+        Assert.Equal(NeedImportance.Needed, recorded10.Importance);
+        var outcome11 = await test.When(new PutTechnicalSystemIntoUse(fridge), Actor.User("ada"));
+        Assert.Equal(TechnicalSystemState.InUse, test.Load(fridge).State);
+        var outcome12 = await test.When(new PutDeviceIntoUse(sensor), Actor.User("ada"));
+        Assert.Equal(DeviceState.InUse, test.Load(sensor).State);
+    }
 }

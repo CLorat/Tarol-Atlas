@@ -273,7 +273,7 @@ export interface ApplicationDetails {
   state: ApplicationState;
 }
 
-export type ApplicationState = "InUse" | "Retired";
+export type ApplicationState = "InUse" | "Planned" | "Retired";
 
 export type ApplicationVersion = string;
 
@@ -873,7 +873,7 @@ export interface DataStoreDetails {
   state: DataStoreState;
 }
 
-export type DataStoreState = "InUse" | "Retired";
+export type DataStoreState = "InUse" | "Planned" | "Retired";
 
 export interface DataStoresRow {
   id: string;
@@ -1021,7 +1021,7 @@ export type DeviceKind = "Sensor" | "Printer" | "Scale" | "Scanner" | "Controlle
 
 export type DeviceModel = string;
 
-export type DeviceState = "InUse" | "Retired";
+export type DeviceState = "InUse" | "Planned" | "Retired";
 
 export interface DevicesRow {
   id: string;
@@ -1406,7 +1406,7 @@ export interface HostProtectionRow {
   vendors?: string[];
 }
 
-export type HostState = "InUse" | "Retired";
+export type HostState = "InUse" | "Planned" | "Retired";
 
 export interface HostsRow {
   id: string;
@@ -1754,11 +1754,61 @@ export type PartyName = string;
 
 export type PhoneNumber = string;
 
+export interface PlanApplication {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  vendor: Manufacturer | null;
+  release: ApplicationVersion | null;
+  description: Description | null;
+}
+
+export interface PlanDataStore {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  kind: StoreKind;
+  technology: StoreTechnology | null;
+  description: Description | null;
+}
+
+export interface PlanDevice {
+  system: IdOfTechnicalSystem;
+  owner: IdOfTeam;
+  name: ComponentName;
+  kind: DeviceKind;
+  vendor: Manufacturer | null;
+  model: DeviceModel | null;
+  space: IdOfSpace | null;
+  description: Description | null;
+}
+
+export interface PlanHost {
+  runsOn: IdOfHost | null;
+  operatingSystem: IdOfOperatingSystem | null;
+  owner: IdOfTeam;
+  provider: IdOfVendor | null;
+  name: HostName;
+  kind: HostKind;
+  space: IdOfSpace | null;
+  region: CloudRegion | null;
+  description: Description | null;
+}
+
 export interface PlanManagementReview {
   chair: IdOfManagementRole;
   title: ReviewTitle;
   plannedOn: string;
   regimes: IdOfRegime[];
+}
+
+export interface PlanTechnicalSystem {
+  owner: IdOfTeam;
+  type: IdOfSystemType;
+  vendor: IdOfVendor | null;
+  name: SystemName;
+  description: Description | null;
+  units: Units | null;
 }
 
 export interface PoliciesRow {
@@ -1816,6 +1866,16 @@ export type ProtectionLevel = "Public" | "Internal" | "Restricted" | "HighSecuri
 export type ProtectionNeed = "Normal" | "High" | "VeryHigh";
 
 export type Protocol = string;
+
+export type PutApplicationIntoUse = object;
+
+export type PutDataStoreIntoUse = object;
+
+export type PutDeviceIntoUse = object;
+
+export type PutHostIntoUse = object;
+
+export type PutTechnicalSystemIntoUse = object;
 
 export interface RecordClause {
   regime: IdOfRegime;
@@ -2590,7 +2650,7 @@ export interface TechnicalSystemDetails {
   state: TechnicalSystemState;
 }
 
-export type TechnicalSystemState = "InUse" | "Retired";
+export type TechnicalSystemState = "InUse" | "Planned" | "Retired";
 
 export interface TechnicalSystemsRow {
   id: string;
@@ -2907,7 +2967,7 @@ export type ApplicationsQuery = {
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -2946,7 +3006,7 @@ export type ApplicationsFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -3739,7 +3799,7 @@ export type DataStoresQuery = {
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -3785,7 +3845,7 @@ export type DataStoresFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -3964,7 +4024,7 @@ export type DevicesQuery = {
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4010,7 +4070,7 @@ export type DevicesFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4477,7 +4537,7 @@ export type HostsQuery = {
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4537,7 +4597,7 @@ export type HostsFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -4713,7 +4773,7 @@ export type LocatedSystemsQuery = {
   /** Equal to the row's location; absent: any */
   readonly location?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4738,7 +4798,7 @@ export type LocatedSystemsFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -5053,11 +5113,41 @@ export type OperatingSystemsFacets = {
 /** The codes OrganisationDetails answers with, as the backend declares them (x-tarol-errors). */
 export type OrganisationDetailsCode = "Auth.Forbidden" | "Organisation.NotFound" | "Tenant.Required";
 
+/** The codes PlanApplication answers with, as the backend declares them (x-tarol-errors). */
+export type PlanApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of PlanApplication. */
+export type PlanApplicationInput = PlanApplication;
+
+/** The codes PlanDataStore answers with, as the backend declares them (x-tarol-errors). */
+export type PlanDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreOwnerDisbanded" | "DataStore.DataStoreSystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of PlanDataStore. */
+export type PlanDataStoreInput = PlanDataStore;
+
+/** The codes PlanDevice answers with, as the backend declares them (x-tarol-errors). */
+export type PlanDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceOwnerDisbanded" | "Device.DeviceSystemRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
+
+/** The input of PlanDevice. */
+export type PlanDeviceInput = PlanDevice;
+
+/** The codes PlanHost answers with, as the backend declares them (x-tarol-errors). */
+export type PlanHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
+
+/** The input of PlanHost. */
+export type PlanHostInput = PlanHost;
+
 /** The codes PlanManagementReview answers with, as the backend declares them (x-tarol-errors). */
 export type PlanManagementReviewCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementReview.ChairNotManagement" | "ManagementReview.ChairRetired" | "ManagementReview.ReviewTitleTaken" | "ManagementRole.NotFound" | "Stream.VersionConflict";
 
 /** The input of PlanManagementReview. */
 export type PlanManagementReviewInput = PlanManagementReview;
+
+/** The codes PlanTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
+export type PlanTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "SystemType.NotFound" | "Team.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemOwnerDisbanded" | "TechnicalSystem.SystemTypeRetiredChosen" | "Vendor.NotFound";
+
+/** The input of PlanTechnicalSystem. */
+export type PlanTechnicalSystemInput = PlanTechnicalSystem;
 
 /** The codes Policies answers with, as the backend declares them (x-tarol-errors). */
 export type PoliciesCode = "Auth.Forbidden" | "Projection.Building";
@@ -5136,6 +5226,36 @@ export type PoliciesFacets = {
 
 /** The codes PolicyDetails answers with, as the backend declares them (x-tarol-errors). */
 export type PolicyDetailsCode = "Auth.Forbidden" | "Policy.NotFound";
+
+/** The codes PutApplicationIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutApplicationIntoUseCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PutApplicationIntoUse. */
+export type PutApplicationIntoUseInput = { readonly application: ApplicationId } & PutApplicationIntoUse;
+
+/** The codes PutDataStoreIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutDataStoreIntoUseCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "DataStoreState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PutDataStoreIntoUse. */
+export type PutDataStoreIntoUseInput = { readonly dataStore: DataStoreId } & PutDataStoreIntoUse;
+
+/** The codes PutDeviceIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutDeviceIntoUseCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "DeviceState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PutDeviceIntoUse. */
+export type PutDeviceIntoUseInput = { readonly device: DeviceId } & PutDeviceIntoUse;
+
+/** The codes PutHostIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutHostIntoUseCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "HostState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PutHostIntoUse. */
+export type PutHostIntoUseInput = { readonly host: HostId } & PutHostIntoUse;
+
+/** The codes PutTechnicalSystemIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutTechnicalSystemIntoUseCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired" | "TechnicalSystemState.NotAllowed";
+
+/** The input of PutTechnicalSystemIntoUse. */
+export type PutTechnicalSystemIntoUseInput = { readonly technicalSystem: TechnicalSystemId } & PutTechnicalSystemIntoUse;
 
 /** The codes RecordClause answers with, as the backend declares them (x-tarol-errors). */
 export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Stream.VersionConflict";
@@ -6514,7 +6634,7 @@ export type SystemVendorsQuery = {
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -6553,7 +6673,7 @@ export type SystemVendorsFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -6725,7 +6845,7 @@ export type TechnicalSystemsQuery = {
   /** Equal to the row's iso_relevant; absent: any */
   readonly isoRelevant?: boolean | undefined;
   /** Equal to the row's state; absent: any */
-  readonly state?: "InUse" | "Retired" | undefined;
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
   /** Equal to the row's confidentiality; absent: any */
   readonly confidentiality?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's integrity; absent: any */
@@ -6777,7 +6897,7 @@ export type TechnicalSystemsFacets = {
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
-  value: "InUse" | "Retired" | null;
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -6966,7 +7086,7 @@ export const shapes = {
   enums: {
     AccessLevel: ["Use", "Administer"],
     ApplicationAccessState: ["Granted", "Withdrawn"],
-    ApplicationState: ["InUse", "Retired"],
+    ApplicationState: ["InUse", "Planned", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessDomainState: ["Active", "Retired"],
@@ -6975,14 +7095,14 @@ export const shapes = {
     CommunicationState: ["Active", "Retired"],
     ContractState: ["Active", "Ended"],
     DataCategoryState: ["Active", "Retired"],
-    DataStoreState: ["InUse", "Retired"],
+    DataStoreState: ["InUse", "Planned", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
-    DeviceState: ["InUse", "Retired"],
+    DeviceState: ["InUse", "Planned", "Retired"],
     GlpiLinkState: ["Active"],
     GlpiStatus: ["InSync", "Differs", "Refused"],
     GlpiSyncRunState: ["Requested", "Finished", "Failed"],
     HostKind: ["Physical", "Virtual", "Cloud", "Container"],
-    HostState: ["InUse", "Retired"],
+    HostState: ["InUse", "Planned", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
@@ -7017,7 +7137,7 @@ export const shapes = {
     SystemNeedState: ["Active", "Dropped"],
     SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
-    TechnicalSystemState: ["InUse", "Retired"],
+    TechnicalSystemState: ["InUse", "Planned", "Retired"],
     VendorKindState: ["Active", "Retired"],
     VendorState: ["Active", "Ended"],
   },
@@ -9571,6 +9691,147 @@ export const shapes = {
         },
       },
     },
+    planApplication: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        release: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    planDataStore: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        technology: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    planDevice: {
+      kind: "creation",
+      params: {},
+      fields: {
+        system: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    planHost: {
+      kind: "creation",
+      params: {},
+      fields: {
+        runsOn: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        operatingSystem: {
+          type: "id",
+          id: "OperatingSystem",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        region: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     planManagementReview: {
       kind: "creation",
       params: {},
@@ -9593,6 +9854,86 @@ export const shapes = {
           },
         },
       },
+    },
+    planTechnicalSystem: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        type: {
+          type: "id",
+          id: "SystemType",
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        units: {
+          type: "integer",
+          nullable: true,
+        },
+      },
+    },
+    putApplicationIntoUse: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {},
+    },
+    putDataStoreIntoUse: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {},
+    },
+    putDeviceIntoUse: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {},
+    },
+    putHostIntoUse: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {},
+    },
+    putTechnicalSystemIntoUse: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {},
     },
     recordClause: {
       kind: "creation",
@@ -11003,7 +11344,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -11951,7 +12292,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -12130,7 +12471,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -13117,7 +13458,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -13456,7 +13797,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -16009,7 +16350,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
       },
@@ -16471,7 +16812,7 @@ export const shapes = {
         },
         state: {
           type: "enum",
-          values: ["InUse", "Retired"],
+          values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
         confidentiality: {
@@ -17097,12 +17438,32 @@ export const requests = {
   operatingSystems: (query: OperatingSystemsQuery = {}): ReadRequest => ({ path: `/api/operating-systems`, query }),
   /** GET /api/organisation */
   organisationDetails: (): ReadRequest => ({ path: `/api/organisation` }),
+  /** POST /api/applications/planned */
+  planApplication: (body: PlanApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications/planned`, body }),
+  /** POST /api/data-stores/planned */
+  planDataStore: (body: PlanDataStoreInput): ChangeRequest<Created<DataStoreId>> => ({ method: 'POST', path: `/api/data-stores/planned`, body }),
+  /** POST /api/devices/planned */
+  planDevice: (body: PlanDeviceInput): ChangeRequest<Created<DeviceId>> => ({ method: 'POST', path: `/api/devices/planned`, body }),
+  /** POST /api/hosts/planned */
+  planHost: (body: PlanHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts/planned`, body }),
   /** POST /api/management-reviews */
   planManagementReview: (body: PlanManagementReviewInput): ChangeRequest<Created<ManagementReviewId>> => ({ method: 'POST', path: `/api/management-reviews`, body }),
+  /** POST /api/technical-systems/planned */
+  planTechnicalSystem: (body: PlanTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems/planned`, body }),
   /** GET /api/policies */
   policies: (query: PoliciesQuery = {}): ReadRequest => ({ path: `/api/policies`, query }),
   /** GET /api/policies/{policy} */
   policyDetails: ({ policy }: { readonly policy: PolicyId }): ReadRequest => ({ path: `/api/policies/${enc(policy)}`, subject: policy, stream: "Policy" }),
+  /** POST /api/applications/{application}/put-application-into-use */
+  putApplicationIntoUse: ({ application, ...body }: PutApplicationIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/put-application-into-use`, body }),
+  /** POST /api/data-stores/{dataStore}/put-data-store-into-use */
+  putDataStoreIntoUse: ({ dataStore, ...body }: PutDataStoreIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/put-data-store-into-use`, body }),
+  /** POST /api/devices/{device}/put-device-into-use */
+  putDeviceIntoUse: ({ device, ...body }: PutDeviceIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/put-device-into-use`, body }),
+  /** POST /api/hosts/{host}/put-host-into-use */
+  putHostIntoUse: ({ host, ...body }: PutHostIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/put-host-into-use`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
+  putTechnicalSystemIntoUse: ({ technicalSystem, ...body }: PutTechnicalSystemIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/put-technical-system-into-use`, body }),
   /** POST /api/clauses */
   recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
   /** POST /api/needs */
@@ -17871,11 +18232,50 @@ export const rules = {
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  planApplication: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  planDataStore: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "technology": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  planDevice: {
+    "system": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  planHost: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "region": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   planManagementReview: {
     "chair": [{"rule":"Required","code":"Required"}],
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "plannedOn": [{"rule":"Required","code":"Required"}],
     "regimes": [{"rule":"Required","code":"Required"}],
+  },
+  planTechnicalSystem: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "type": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "units": [{"rule":"Range","code":"Range","min":1}],
   },
   recordClause: {
     "regime": [{"rule":"Required","code":"Required"}],
@@ -18287,9 +18687,19 @@ export const errors = {
   operatingSystemDetails: ["Auth.Forbidden", "OperatingSystem.NotFound"],
   operatingSystems: ["Auth.Forbidden", "Projection.Building"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
+  planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  planHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
+  planTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
+  putApplicationIntoUse: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  putDataStoreIntoUse: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  putDeviceIntoUse: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  putHostIntoUse: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  putTechnicalSystemIntoUse: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -18746,9 +19156,39 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
+      /** POST /api/applications/planned */
+      planApplication: (input: PlanApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, PlanApplicationCode>> =>
+        client.change<Created<ApplicationId>>(requests.planApplication(input), options) as Promise<Result<Created<ApplicationId>, PlanApplicationCode>>,
+      /** POST /api/data-stores/planned */
+      planDataStore: (input: PlanDataStoreInput, options?: ChangeOptions): Promise<Result<Created<DataStoreId>, PlanDataStoreCode>> =>
+        client.change<Created<DataStoreId>>(requests.planDataStore(input), options) as Promise<Result<Created<DataStoreId>, PlanDataStoreCode>>,
+      /** POST /api/devices/planned */
+      planDevice: (input: PlanDeviceInput, options?: ChangeOptions): Promise<Result<Created<DeviceId>, PlanDeviceCode>> =>
+        client.change<Created<DeviceId>>(requests.planDevice(input), options) as Promise<Result<Created<DeviceId>, PlanDeviceCode>>,
+      /** POST /api/hosts/planned */
+      planHost: (input: PlanHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, PlanHostCode>> =>
+        client.change<Created<HostId>>(requests.planHost(input), options) as Promise<Result<Created<HostId>, PlanHostCode>>,
       /** POST /api/management-reviews */
       planManagementReview: (input: PlanManagementReviewInput, options?: ChangeOptions): Promise<Result<Created<ManagementReviewId>, PlanManagementReviewCode>> =>
         client.change<Created<ManagementReviewId>>(requests.planManagementReview(input), options) as Promise<Result<Created<ManagementReviewId>, PlanManagementReviewCode>>,
+      /** POST /api/technical-systems/planned */
+      planTechnicalSystem: (input: PlanTechnicalSystemInput, options?: ChangeOptions): Promise<Result<Created<TechnicalSystemId>, PlanTechnicalSystemCode>> =>
+        client.change<Created<TechnicalSystemId>>(requests.planTechnicalSystem(input), options) as Promise<Result<Created<TechnicalSystemId>, PlanTechnicalSystemCode>>,
+      /** POST /api/applications/{application}/put-application-into-use */
+      putApplicationIntoUse: (input: PutApplicationIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutApplicationIntoUseCode>> =>
+        client.change(requests.putApplicationIntoUse(input), options) as Promise<Result<undefined, PutApplicationIntoUseCode>>,
+      /** POST /api/data-stores/{dataStore}/put-data-store-into-use */
+      putDataStoreIntoUse: (input: PutDataStoreIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutDataStoreIntoUseCode>> =>
+        client.change(requests.putDataStoreIntoUse(input), options) as Promise<Result<undefined, PutDataStoreIntoUseCode>>,
+      /** POST /api/devices/{device}/put-device-into-use */
+      putDeviceIntoUse: (input: PutDeviceIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutDeviceIntoUseCode>> =>
+        client.change(requests.putDeviceIntoUse(input), options) as Promise<Result<undefined, PutDeviceIntoUseCode>>,
+      /** POST /api/hosts/{host}/put-host-into-use */
+      putHostIntoUse: (input: PutHostIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutHostIntoUseCode>> =>
+        client.change(requests.putHostIntoUse(input), options) as Promise<Result<undefined, PutHostIntoUseCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
+      putTechnicalSystemIntoUse: (input: PutTechnicalSystemIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutTechnicalSystemIntoUseCode>> =>
+        client.change(requests.putTechnicalSystemIntoUse(input), options) as Promise<Result<undefined, PutTechnicalSystemIntoUseCode>>,
       /** POST /api/clauses */
       recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
         client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,

@@ -1573,3 +1573,45 @@ test ARetiredRoleIsKeptApartFromNothing {
   when DeclareRoleConflict { role <- buyer  other <- payer  reason <- "Who orders must not approve the payment." } by ada at 2026-12-17T10:05
   then error ConflictRoleRetired
 }
+
+// D-68: planned before it is in use
+test APlannedHostIsPutIntoUseOnce {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given PlanHost { name <- "ham-esx-03"  kind <- Physical  owner <- ops } by ada -> esx
+  then state Planned
+  when PutHostIntoUse on esx by ada
+  then state InUse
+  when PutHostIntoUse on esx by ada
+  then error "HostState.NotAllowed"
+}
+
+test APlannedHostCanBeDroppedBeforeUse {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given PlanHost { name <- "ham-esx-03"  kind <- Physical  owner <- ops } by ada -> esx
+  when RetireHost on esx by ada
+  then state Retired
+}
+
+test APlannedHostIsCheckedAsAnAddedOne {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  when PlanHost { name <- "tms-app-09"  kind <- Virtual  owner <- ops } by ada
+  then error VirtualNeedsHost
+}
+
+test APlannedSystemTakesPartsAndNeeds {
+  given DefineBusinessDomain { name <- "Warehousing" } by ada at 2026-12-17T10:00 -> stock
+  given FormTeam { name <- "Warehousing" } by ada -> warehousing
+  given EstablishBusinessArea { owner <- warehousing  name <- "Warehousing"  domains <- [stock] } by ada -> area
+  given DefineProcess { area <- area  owner <- warehousing  name <- "Cold storage"  kind <- ValueCreating  domains <- [stock]  sites <- []  regimes <- [] } by ada -> cold
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given PlanTechnicalSystem { name <- "Cold store 2 refrigeration"  type <- cooling  owner <- warehousing } by ada -> fridge
+  given PlanDevice { system <- fridge  name <- "Cold store 2 sensor 1"  kind <- Sensor  owner <- warehousing } by ada -> sensor
+  given PlanApplication { system <- fridge  name <- "Cold store 2 controller"  owner <- warehousing } by ada -> controller
+  given PlanDataStore { system <- fridge  name <- "Cold store 2 readings"  kind <- Database  owner <- warehousing } by ada -> readings
+  when RecordSystemNeed { process <- cold  technicalSystem <- fridge  importance <- Needed } by ada
+  then emits Recorded { process <- cold  technicalSystem <- fridge  importance <- Needed }
+  when PutTechnicalSystemIntoUse on fridge by ada
+  then state InUse
+  when PutDeviceIntoUse on sensor by ada
+  then state InUse
+}

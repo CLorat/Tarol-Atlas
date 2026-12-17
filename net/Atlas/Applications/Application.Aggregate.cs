@@ -20,10 +20,20 @@ public partial class Application : AggregateRoot<Application>
 
     public static Result<Application> AddApplication(Id<TechnicalSystem> system, ComponentName name, Option<Manufacturer> vendor, Option<ApplicationVersion> release, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State != TechnicalSystemState.InUse) return Error.Conflict(ApplicationErrors.ApplicationSystemRetired);
+        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(ApplicationErrors.ApplicationSystemRetired);
         if (team.State != TeamState.Active) return Error.Conflict(ApplicationErrors.ApplicationOwnerDisbanded);
         var application = new Application(Id<Application>.New(now));
         application.Raise(new Added(system, name, vendor, release, owner, description));
+        return application;
+    }
+
+    /// <summary>Not yet in use, checked as AddApplication checks (D-68); PutApplicationIntoUse once it is.</summary>
+    public static Result<Application> PlanApplication(Id<TechnicalSystem> system, ComponentName name, Option<Manufacturer> vendor, Option<ApplicationVersion> release, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
+    {
+        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(ApplicationErrors.ApplicationSystemRetired);
+        if (team.State != TeamState.Active) return Error.Conflict(ApplicationErrors.ApplicationOwnerDisbanded);
+        var application = new Application(Id<Application>.New(now));
+        application.Raise(new Planned(system, name, vendor, release, owner, description));
         return application;
     }
 
@@ -69,5 +79,13 @@ public partial class Application : AggregateRoot<Application>
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         if (State.RequireTransitionTo(ApplicationState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>Planned, now in use (D-68).</summary>
+    public Result PutApplicationIntoUse()
+    {
+        if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
+        if (State.RequireTransitionTo(ApplicationState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        return Raise(new PutIntoUse());
     }
 }

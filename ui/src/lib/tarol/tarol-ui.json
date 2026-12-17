@@ -519,6 +519,13 @@
               "query": {
                 "state": "InUse"
               }
+            },
+            {
+              "key": "planned",
+              "label": "tab.TechnicalSystemsScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
             }
           ]
         },
@@ -537,6 +544,20 @@
           "label": "command.AddTechnicalSystem",
           "aggregate": "TechnicalSystem",
           "kind": "create"
+        },
+        {
+          "operation": "PlanTechnicalSystem",
+          "request": "planTechnicalSystem",
+          "label": "command.PlanTechnicalSystem",
+          "aggregate": "TechnicalSystem",
+          "kind": "create"
+        },
+        {
+          "operation": "PutTechnicalSystemIntoUse",
+          "request": "putTechnicalSystemIntoUse",
+          "label": "command.PutTechnicalSystemIntoUse",
+          "aggregate": "TechnicalSystem",
+          "kind": "change"
         },
         {
           "operation": "AddSubsystem",
@@ -624,6 +645,13 @@
               "query": {
                 "state": "InUse"
               }
+            },
+            {
+              "key": "planned",
+              "label": "tab.DevicesScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
             }
           ]
         },
@@ -642,6 +670,20 @@
           "label": "command.AddDevice",
           "aggregate": "Device",
           "kind": "create"
+        },
+        {
+          "operation": "PlanDevice",
+          "request": "planDevice",
+          "label": "command.PlanDevice",
+          "aggregate": "Device",
+          "kind": "create"
+        },
+        {
+          "operation": "PutDeviceIntoUse",
+          "request": "putDeviceIntoUse",
+          "label": "command.PutDeviceIntoUse",
+          "aggregate": "Device",
+          "kind": "change"
         },
         {
           "operation": "RenameDevice",
@@ -701,6 +743,13 @@
               "query": {
                 "state": "InUse"
               }
+            },
+            {
+              "key": "planned",
+              "label": "tab.ApplicationsScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
             }
           ]
         },
@@ -719,6 +768,20 @@
           "label": "command.AddApplication",
           "aggregate": "Application",
           "kind": "create"
+        },
+        {
+          "operation": "PlanApplication",
+          "request": "planApplication",
+          "label": "command.PlanApplication",
+          "aggregate": "Application",
+          "kind": "create"
+        },
+        {
+          "operation": "PutApplicationIntoUse",
+          "request": "putApplicationIntoUse",
+          "label": "command.PutApplicationIntoUse",
+          "aggregate": "Application",
+          "kind": "change"
         },
         {
           "operation": "RenameApplication",
@@ -785,6 +848,13 @@
               "query": {
                 "state": "InUse"
               }
+            },
+            {
+              "key": "planned",
+              "label": "tab.DataStoresScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
             }
           ]
         },
@@ -803,6 +873,20 @@
           "label": "command.AddDataStore",
           "aggregate": "DataStore",
           "kind": "create"
+        },
+        {
+          "operation": "PlanDataStore",
+          "request": "planDataStore",
+          "label": "command.PlanDataStore",
+          "aggregate": "DataStore",
+          "kind": "create"
+        },
+        {
+          "operation": "PutDataStoreIntoUse",
+          "request": "putDataStoreIntoUse",
+          "label": "command.PutDataStoreIntoUse",
+          "aggregate": "DataStore",
+          "kind": "change"
         },
         {
           "operation": "RenameDataStore",
@@ -869,6 +953,13 @@
               "query": {
                 "state": "InUse"
               }
+            },
+            {
+              "key": "planned",
+              "label": "tab.HostsScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
             }
           ]
         },
@@ -887,6 +978,20 @@
           "label": "command.AddHost",
           "aggregate": "Host",
           "kind": "create"
+        },
+        {
+          "operation": "PlanHost",
+          "request": "planHost",
+          "label": "command.PlanHost",
+          "aggregate": "Host",
+          "kind": "create"
+        },
+        {
+          "operation": "PutHostIntoUse",
+          "request": "putHostIntoUse",
+          "label": "command.PutHostIntoUse",
+          "aggregate": "Host",
+          "kind": "change"
         },
         {
           "operation": "RenameHost",
@@ -5581,6 +5686,21 @@
     "openSite": {
       "description": "multiline"
     },
+    "planApplication": {
+      "description": "multiline"
+    },
+    "planDataStore": {
+      "description": "multiline"
+    },
+    "planDevice": {
+      "description": "multiline"
+    },
+    "planHost": {
+      "description": "multiline"
+    },
+    "planTechnicalSystem": {
+      "description": "multiline"
+    },
     "recordClause": {
       "description": "multiline"
     },
@@ -5689,8 +5809,23 @@
     "openSite": {
       "Site.SiteNameTaken": "name"
     },
+    "planApplication": {
+      "Application.ApplicationNameTaken": "name"
+    },
+    "planDataStore": {
+      "DataStore.DataStoreNameTaken": "name"
+    },
+    "planDevice": {
+      "Device.DeviceNameTaken": "name"
+    },
+    "planHost": {
+      "Host.HostNameTaken": "name"
+    },
     "planManagementReview": {
       "ManagementReview.ReviewTitleTaken": "title"
+    },
+    "planTechnicalSystem": {
+      "TechnicalSystem.SystemNameTaken": "name"
     },
     "renameApplication": {
       "Application.ApplicationNameTaken": "name"
@@ -6331,7 +6466,22 @@
       "viewer": "always",
       "editor": "always"
     },
+    "planApplication": {
+      "editor": "always"
+    },
+    "planDataStore": {
+      "editor": "always"
+    },
+    "planDevice": {
+      "editor": "always"
+    },
+    "planHost": {
+      "editor": "always"
+    },
     "planManagementReview": {
+      "editor": "always"
+    },
+    "planTechnicalSystem": {
       "editor": "always"
     },
     "policies": {
@@ -6340,6 +6490,21 @@
     },
     "policyDetails": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "putApplicationIntoUse": {
+      "editor": "always"
+    },
+    "putDataStoreIntoUse": {
+      "editor": "always"
+    },
+    "putDeviceIntoUse": {
+      "editor": "always"
+    },
+    "putHostIntoUse": {
+      "editor": "always"
+    },
+    "putTechnicalSystemIntoUse": {
       "editor": "always"
     },
     "recordClause": {

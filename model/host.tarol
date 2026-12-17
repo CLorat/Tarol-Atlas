@@ -112,6 +112,7 @@ aggregate Host {
   searchable title name
 
   states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
 
@@ -132,6 +133,21 @@ aggregate Host {
     upcast from 1 { rename provider to providerText  provider <- null }
     -> InUse
   }
+  /// Added before it is in use: ordered, being set up (D-68).
+  event Planned en "Planned" de "Geplant" {
+    name: HostName
+    kind: HostKind
+    operatingSystem: OperatingSystem?
+    runsOn: Host?
+    space: Space?
+    provider: Vendor?
+    providerText: CloudProvider?
+    region: CloudRegion?
+    owner: Team
+    description: Description?
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Renamed en "Renamed" de "Umbenannt" { name: HostName }
   event Changed en "Changed" de "Geändert" { operatingSystem: OperatingSystem?  description: Description? }
   event Moved version 2 en "Moved" de "Verschoben" {
@@ -181,6 +197,31 @@ command AddHost creates Host {
   emits Added from input
 }
 
+/// A host not yet in use, as AddHost places it (D-68); PutHostIntoUse once it runs.
+command PlanHost creates Host {
+  label en "Plan a host" de "Host planen"
+  route POST "/api/hosts/planned"
+  name: HostName
+  kind: HostKind en "Kind" de "Art"
+  operatingSystem: OperatingSystem? en "Operating system" de "Betriebssystem"
+  runsOn: Host? en "Runs on" de "Läuft auf"
+  space: Space? en "Where" de "Wo"
+  provider: Vendor? en "Provider" de "Anbieter"
+  region: CloudRegion?
+  owner: Team
+  description: Description?
+  reads Host at input.runsOn
+  reads OperatingSystem at input.operatingSystem
+  reads Team at input.owner
+  reads Vendor at input.provider
+  guard physical: input.kind != Physical or input.runsOn == null raises PhysicalRunsOnNothing at runsOn
+  guard virtual: input.kind != Virtual or input.runsOn != null raises VirtualNeedsHost at runsOn
+  guard cloudNotPlaced: input.kind != Cloud or (input.runsOn == null and input.space == null) raises CloudIsNotPlaced at runsOn
+  guard standsOnlyPhysical: input.space == null or input.kind == Physical raises OnlyPhysicalStands at space
+  guard activeOwner: Team.state == Team.Active raises HostOwnerDisbanded
+  emits Planned from input
+}
+
 command RenameHost on Host {
   label en "Rename" de "Umbenennen"
   name: HostName
@@ -228,8 +269,15 @@ command ChangeHostOwner on Host {
 /// Tarol-Language 40).
 command RetireHost on Host {
   label en "Retire" de "Aufgeben"
-  transitions InUse -> Retired
+  transitions InUse, Planned -> Retired
   emits Retired { }
+}
+
+/// A planned host is now in use (D-68).
+command PutHostIntoUse on Host {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
 }
 
 view HostDetails of Host {

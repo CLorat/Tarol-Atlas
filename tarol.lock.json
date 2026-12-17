@@ -109,6 +109,45 @@
         }
       ]
     },
+    "Atlas/application.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "release",
+          "type": "ApplicationVersion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.put_into_use": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/application.renamed": {
       "version": 1,
       "fields": [
@@ -845,6 +884,45 @@
         }
       ]
     },
+    "Atlas/data_store.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "technology",
+          "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.put_into_use": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/data_store.renamed": {
       "version": 1,
       "fields": [
@@ -943,6 +1021,55 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/device.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "system",
+          "type": "TechnicalSystem",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/device.put_into_use": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/device.renamed": {
       "version": 1,
@@ -1287,6 +1414,65 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/host.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "providerText",
+          "type": "CloudProvider?",
+          "pii": false
+        },
+        {
+          "name": "region",
+          "type": "CloudRegion?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.put_into_use": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/host.renamed": {
       "version": 1,
@@ -3264,6 +3450,60 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/technical_system.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "SystemType",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "vendorText",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "parent",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "units",
+          "type": "Units?",
+          "pii": false
+        },
+        {
+          "name": "isoRelevant",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/technical_system.put_into_use": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/technical_system.renamed": {
       "version": 1,

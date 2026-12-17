@@ -68,7 +68,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
 | G3c1 | **The GLPI sync every 15 minutes** (G-9), where GLPI is configured: a job of the host requests a real run; the model's `schedule` doesn't build yet (Tarol-Language 71) (D-64) | done (#150) |
 | G3c2 | **Open tickets read back**: the sync counts the open tickets at each site's and space's GLPI Location and shows the count on its page; tickets per item, units found and last inventory when the owner wants them (D-65) | done (#151) |
-| G3d | **Processes in GLPI's impact analysis**: each process an item of the custom asset type *Process* (`provision.php`), and impact relations through the older API from a system's parts to its Appliance and from the Appliance to the processes that need it, so a host's *Impact analysis* tab shows the processes behind it ([docs/glpi-processes.md](docs/glpi-processes.md), D-67) | in review (#154) |
+| G3d | **Processes in GLPI's impact analysis**: each process an item of the custom asset type *Process* (`provision.php`), and impact relations through the older API from a system's parts to its Appliance and from the Appliance to the processes that need it, so a host's *Impact analysis* tab shows the processes behind it ([docs/glpi-processes.md](docs/glpi-processes.md), D-67) | done (#154) |
+| G3e | **Planned before in use, and three statuses in GLPI**: hosts, devices, applications, data stores and technical systems can be planned (*Plan …*, then *Put into use*); GLPI's status follows: *Planned*, *Operational*, *Decommissioned* (*Retired* renamed in place) (D-68) | in review (#155) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
@@ -589,6 +590,23 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3e, planned items and GLPI's statuses (D-68) [verified, except on the VM]
+
+* The model: hosts, devices, applications, data stores and technical systems have a first state *Planned* (`entry`): a
+  command *Plan …* of their own (a creating command emits its event without a condition), checked as *Add …*, and *Put into
+  use* (Planned → In use); *Retire* also from Planned. A planned system takes parts and needs (the guards ask "not retired"
+  now, not "in use"). Each list screen has a tab *Planned*. Rollups and to-dos still count only what is in use.
+* GLPI: `provision.php` step 5 sets up *Planned*, *Operational* and *Decommissioned*, and renames *Retired* in place (same
+  id, so the items that carry it keep it): tried on GLPI 12.0.3 with the old script first, then the new one twice **[verified]**.
+  The sync writes the status from the state on Computer, Cluster, Peripheral, Appliance and DatabaseInstance; a Software says
+  `Planned in Atlas.` in its comment; a contract gets *Decommissioned* once ended.
+* `dotnet test --solution net/Atlas.slnx`: 278 tests, among them 4 new model tests (a planned host is put into use once, is
+  dropped before use, is checked as an added one; a planned system takes parts and needs) and 1 new GLPI test (Planned,
+  Operational, Decommissioned on a Computer, the planned line on a Software). Broken on purpose, each fails and passes
+  restored **[verified]**: a planned host written as Operational; *Put into use* without its transition. `pnpm verify` and
+  `pnpm e2e` (73) in `ui` **[verified]**.
+* On the VM **[unverified]**: the deploy renames *Retired*; the next run writes *Operational* on every item in use.
 
 ### Step G3d, processes in GLPI's impact analysis (D-67) [verified, except on the VM]
 

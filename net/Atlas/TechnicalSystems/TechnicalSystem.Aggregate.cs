@@ -40,10 +40,20 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         return technicalSystem;
     }
 
+    /// <summary>Not yet in use, checked as AddTechnicalSystem checks (D-68); PutTechnicalSystemIntoUse once it is.</summary>
+    public static Result<TechnicalSystem> PlanTechnicalSystem(SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
+    {
+        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
+        var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
+        technicalSystem.Raise(new Planned(name, type, vendor, Option.None, owner, description, default, units, systemType.IsoRelevant));
+        return technicalSystem;
+    }
+
     /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
     public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, TechnicalSystem technicalSystemAggregate, Team team, SystemType systemType, DateTimeOffset now)
     {
-        if (technicalSystemAggregate.State != TechnicalSystemState.InUse) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
+        if (technicalSystemAggregate.State == TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
         if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
         technicalSystem.Raise(new Added(name, type, vendor, Option.None, owner, description, parent, units, systemType.IsoRelevant));
@@ -104,5 +114,13 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         if (State.RequireTransitionTo(TechnicalSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (systemNeedsCount > 0) return Error.Conflict(TechnicalSystemErrors.StillNeeded);
         return Raise(new Retired());
+    }
+
+    /// <summary>Planned, now in use (D-68).</summary>
+    public Result PutTechnicalSystemIntoUse()
+    {
+        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State.RequireTransitionTo(TechnicalSystemState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        return Raise(new PutIntoUse());
     }
 }

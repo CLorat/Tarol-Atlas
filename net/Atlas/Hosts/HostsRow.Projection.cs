@@ -7,6 +7,8 @@ public sealed partial record HostsRow(Guid Id, [Sort] string Name, HostKind Kind
 {
     public static HostsRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, null, null, null, null, default, HostState.InUse);
     public HostsRow When(Host.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Region = e.Region.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = HostState.InUse };
+    public HostsRow When(Host.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable(), RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Region = e.Region.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = HostState.Planned };
+    public HostsRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public HostsRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostsRow When(Host.Changed e) => this with { OperatingSystem = e.OperatingSystem.Map(static v => v.Value).ToNullable() };
     public HostsRow When(Host.Moved e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Provider = e.Provider.Map(static v => v.Value).ToNullable(), Region = e.Region.Map(static v => v.Value).ToNullable() };

@@ -7,6 +7,8 @@ public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Gu
 {
     public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, default, default, TechnicalSystemState.InUse);
     public TechnicalSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.InUse };
+    public TechnicalSystemsRow When(TechnicalSystem.Planned e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.Planned };
+    public TechnicalSystemsRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public TechnicalSystemsRow When(TechnicalSystem.IsoRelevanceSet e) => this with { IsoRelevant = e.IsoRelevant };
     public TechnicalSystemsRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public TechnicalSystemsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value };

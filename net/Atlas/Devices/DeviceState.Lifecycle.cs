@@ -7,5 +7,6 @@ namespace Atlas;
 public enum DeviceState
 {
     [To(Retired)] InUse,
+    [Entry, To(InUse, Retired)] Planned,
     Retired
 }

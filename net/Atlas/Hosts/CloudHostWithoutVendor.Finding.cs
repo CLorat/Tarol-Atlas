@@ -7,6 +7,8 @@ public sealed partial record CloudHostWithoutVendorFindingRow(Guid Id, HostState
 {
     public static CloudHostWithoutVendorFindingRow Empty(RecordedEvent r) => new(r.StreamId, HostState.InUse, HostKind.Physical, null, "");
     public CloudHostWithoutVendorFindingRow When(Host.Added e) => this with { Kind = e.Kind, Provider = e.Provider.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.InUse };
+    public CloudHostWithoutVendorFindingRow When(Host.Planned e) => this with { Kind = e.Kind, Provider = e.Provider.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.Planned };
+    public CloudHostWithoutVendorFindingRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public CloudHostWithoutVendorFindingRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public CloudHostWithoutVendorFindingRow When(Host.Moved e) => this with { Provider = e.Provider.Map(static v => v.Value).ToNullable() };
     public CloudHostWithoutVendorFindingRow When(Host.Retired e) => this with { State = HostState.Retired };

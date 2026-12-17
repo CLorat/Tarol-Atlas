@@ -7,6 +7,8 @@ public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid S
 {
     public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], default, ApplicationState.InUse);
     public ApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.InUse };
+    public ApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.Planned };
+    public ApplicationsRow When(Application.PutIntoUse e) => this with { State = ApplicationState.InUse };
     public ApplicationsRow When(Application.Renamed e) => this with { Name = e.Name.Value };
     public ApplicationsRow When(Application.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable() };
     public ApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };

@@ -117,6 +117,7 @@ aggregate Device {
   searchable title name
 
   states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
 
@@ -135,6 +136,19 @@ aggregate Device {
     upcast from 1 { }
     -> InUse
   }
+  /// Added before it is in use (D-68).
+  event Planned en "Planned" de "Geplant" {
+    system: TechnicalSystem
+    name: ComponentName
+    kind: DeviceKind
+    vendor: Manufacturer?
+    model: DeviceModel?
+    space: Space?
+    owner: Team
+    description: Description?
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed version 2 en "Changed" de "Geändert" {
     kind: DeviceKind
@@ -166,9 +180,28 @@ command AddDevice creates Device {
   description: Description?
   reads TechnicalSystem at input.system
   reads Team at input.owner
-  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises DeviceSystemRetired
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises DeviceSystemRetired
   guard activeOwner: Team.state == Team.Active raises DeviceOwnerDisbanded
   emits Added from input
+}
+
+/// Not yet in use, checked as AddDevice checks (D-68); PutDeviceIntoUse once it is.
+command PlanDevice creates Device {
+  label en "Plan a device" de "Gerät planen"
+  route POST "/api/devices/planned"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: DeviceKind
+  vendor: Manufacturer?
+  model: DeviceModel?
+  space: Space? en "Where" de "Wo"
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises DeviceSystemRetired
+  guard activeOwner: Team.state == Team.Active raises DeviceOwnerDisbanded
+  emits Planned from input
 }
 
 command RenameDevice on Device {
@@ -202,8 +235,15 @@ command ChangeDeviceOwner on Device {
 /// Tarol-Language 40).
 command RetireDevice on Device {
   label en "Retire" de "Aufgeben"
-  transitions InUse -> Retired
+  transitions InUse, Planned -> Retired
   emits Retired { }
+}
+
+/// Planned, now in use (D-68).
+command PutDeviceIntoUse on Device {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
 }
 
 view DeviceDetails of Device {
@@ -235,6 +275,7 @@ aggregate Application {
   searchable title name
 
   states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
 
@@ -251,6 +292,17 @@ aggregate Application {
     upcast from 1 { }
     -> InUse
   }
+  /// Added before it is in use (D-68).
+  event Planned en "Planned" de "Geplant" {
+    system: TechnicalSystem
+    name: ComponentName
+    vendor: Manufacturer?
+    release: ApplicationVersion?
+    owner: Team
+    description: Description?
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed version 2 en "Changed" de "Geändert" {
     vendor: Manufacturer?
@@ -279,9 +331,26 @@ command AddApplication creates Application {
   description: Description?
   reads TechnicalSystem at input.system
   reads Team at input.owner
-  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises ApplicationSystemRetired
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises ApplicationSystemRetired
   guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
   emits Added from input
+}
+
+/// Not yet in use, checked as AddApplication checks (D-68); PutApplicationIntoUse once it is.
+command PlanApplication creates Application {
+  label en "Plan an application" de "Anwendung planen"
+  route POST "/api/applications/planned"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  vendor: Manufacturer?
+  release: ApplicationVersion?
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises ApplicationSystemRetired
+  guard activeOwner: Team.state == Team.Active raises ApplicationOwnerDisbanded
+  emits Planned from input
 }
 
 command RenameApplication on Application {
@@ -322,8 +391,15 @@ command ChangeApplicationOwner on Application {
 /// Tarol-Language 40).
 command RetireApplication on Application {
   label en "Retire" de "Aufgeben"
-  transitions InUse -> Retired
+  transitions InUse, Planned -> Retired
   emits Retired { }
+}
+
+/// Planned, now in use (D-68).
+command PutApplicationIntoUse on Application {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
 }
 
 view ApplicationDetails of Application {
@@ -354,6 +430,7 @@ aggregate DataStore {
   searchable title name
 
   states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
 
@@ -368,6 +445,17 @@ aggregate DataStore {
     description: Description?
     -> InUse
   }
+  /// Added before it is in use (D-68).
+  event Planned en "Planned" de "Geplant" {
+    system: TechnicalSystem
+    name: ComponentName
+    kind: StoreKind
+    technology: StoreTechnology?
+    owner: Team
+    description: Description?
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed en "Changed" de "Geändert" { kind: StoreKind  technology: StoreTechnology?  description: Description? }
   event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
@@ -391,9 +479,26 @@ command AddDataStore creates DataStore {
   description: Description?
   reads TechnicalSystem at input.system
   reads Team at input.owner
-  guard systemInUse: TechnicalSystem.state == TechnicalSystem.InUse raises DataStoreSystemRetired
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises DataStoreSystemRetired
   guard activeOwner: Team.state == Team.Active raises DataStoreOwnerDisbanded
   emits Added from input
+}
+
+/// Not yet in use, checked as AddDataStore checks (D-68); PutDataStoreIntoUse once it is.
+command PlanDataStore creates DataStore {
+  label en "Plan a data store" de "Datenspeicher planen"
+  route POST "/api/data-stores/planned"
+  system: TechnicalSystem en "Part of" de "Teil von"
+  name: ComponentName
+  kind: StoreKind
+  technology: StoreTechnology?
+  owner: Team
+  description: Description?
+  reads TechnicalSystem at input.system
+  reads Team at input.owner
+  guard systemInUse: TechnicalSystem.state != TechnicalSystem.Retired raises DataStoreSystemRetired
+  guard activeOwner: Team.state == Team.Active raises DataStoreOwnerDisbanded
+  emits Planned from input
 }
 
 command RenameDataStore on DataStore {
@@ -434,8 +539,15 @@ command ChangeDataStoreOwner on DataStore {
 /// Tarol-Language 40).
 command RetireDataStore on DataStore {
   label en "Retire" de "Aufgeben"
-  transitions InUse -> Retired
+  transitions InUse, Planned -> Retired
   emits Retired { }
+}
+
+/// Planned, now in use (D-68).
+command PutDataStoreIntoUse on DataStore {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
 }
 
 view DataStoreDetails of DataStore {

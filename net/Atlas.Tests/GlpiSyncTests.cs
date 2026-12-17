@@ -270,7 +270,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal((long)(await Location(room))["id"]!, (long?)computer["location"]?["id"]);
         Assert.Equal([(long)(await Group(atlas.Team))["id"]!], (computer["group_tech"] as JsonArray)!.Select(g => (long)g!["id"]!));
         Assert.Equal("The depot's file server.", (string?)computer["comment"]);
-        Assert.Null(computer["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Operational, (string?)computer["status"]?["name"]); // in use (D-68)
         Assert.Equal("Virtual machine", (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", vm.Value))["type"]?["name"]);
         var instance = await Item(GlpiMappings.Computer, "Assets/Computer", "Host", cloud.Value);
         Assert.Equal(("Cloud instance", "Region: eu-central-1"), ((string?)instance["type"]?["name"], (string?)instance["comment"]));
@@ -314,7 +314,29 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
-    public async Task A_retired_host_or_device_gets_the_status_Retired_and_stays()
+    public async Task A_host_is_Planned_then_Operational_then_Decommissioned_and_a_planned_application_says_so()
+    {
+        var atlas = await Organisation.Start();
+        var host = await atlas.PlanHost("next", HostKind.Physical);
+        var app = await atlas.PlanApplication("Next app");
+        await atlas.Sync(glpi, dryRun: false);
+        async Task<string?> Status() => (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"];
+        Assert.Equal(GlpiMappings.Planned, await Status());
+        Assert.EndsWith(GlpiMappings.PlannedLine, (string?)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["comment"], StringComparison.Ordinal);
+
+        await atlas.PutIntoUse(host);
+        await atlas.PutIntoUse(app);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(GlpiMappings.Operational, await Status());
+        Assert.DoesNotContain(GlpiMappings.PlannedLine, (string?)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["comment"] ?? "", StringComparison.Ordinal);
+
+        await atlas.Retire(host);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(GlpiMappings.Decommissioned, await Status());
+    }
+
+    [Fact]
+    public async Task A_retired_host_or_device_gets_the_status_Decommissioned_and_stays()
     {
         var atlas = await Organisation.Start();
         var host = await atlas.Host("old", HostKind.Physical);
@@ -325,8 +347,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         await atlas.Retire(device);
         await atlas.Sync(glpi, dryRun: false);
 
-        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"]);
-        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value))["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Decommissioned, (string?)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", host.Value))["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Decommissioned, (string?)(await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", device.Value))["status"]?["name"]);
     }
 
     [Fact]
@@ -452,7 +474,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var events = atlas.Events;
         await atlas.Sync(glpi, dryRun: false);
         Assert.NotEqual(events, atlas.Events);
-        Assert.Equal(GlpiMappings.Retired, (string?)(await Instance(database, server))["state"]?["name"]);
+        Assert.Equal(GlpiMappings.Decommissioned, (string?)(await Instance(database, server))["state"]?["name"]);
     }
 
     [Fact]
@@ -497,7 +519,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         await atlas.Retire(system);
         await atlas.Sync(glpi, dryRun: false);
-        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Decommissioned, (string?)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["status"]?["name"]);
     }
 
     [Fact]
@@ -529,7 +551,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         await atlas.End(whole);
         await atlas.Sync(glpi, dryRun: false);
-        Assert.Equal(GlpiMappings.Retired, (string?)(await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", whole.Value))["status"]?["name"]);
+        Assert.Equal(GlpiMappings.Decommissioned, (string?)(await Item(GlpiMappings.ContractItemtype, "Management/Contract", "Contract", whole.Value))["status"]?["name"]);
     }
 
     [Fact]
@@ -1096,6 +1118,25 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         public async Task Drop(Id<SystemNeed> need) => Succeed(await test.When(new DropSystemNeed(need), Actor.User("ada")));
 
         public string Name(Id<BusinessProcess> process) => names[process.Value];
+
+        public async Task<Id<Host>> PlanHost(string name, HostKind kind)
+        {
+            var id = await Create(new PlanHost(Option.None, Option.None, team, Option.None, HostName.Create($"{name}-{suffix}").GetValueOrThrow(), kind,
+                Option.None, Option.None, Option.None));
+            names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public async Task<Id<Application>> PlanApplication(string name)
+        {
+            var id = await Create(new PlanApplication(await System(), team, ComponentName.Create($"{name} {suffix}").GetValueOrThrow(), Option.None, Option.None, Option.None));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task PutIntoUse(Id<Host> host) => Succeed(await test.When(new PutHostIntoUse(host), Actor.User("ada")));
+
+        public async Task PutIntoUse(Id<Application> application) => Succeed(await test.When(new PutApplicationIntoUse(application), Actor.User("ada")));
 
         public async Task Retire(Id<Host> host) => Succeed(await test.When(new RetireHost(host), Actor.User("ada")));
 

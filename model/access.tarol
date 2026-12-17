@@ -15,23 +15,23 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute RecordNeed, ChangeNeed, DropNeed
   can execute RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
   can execute DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
-  can execute AddTechnicalSystem, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  can execute AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
   can execute RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
   can execute EstablishOperationalRole, ChangeRoleOwner, ReviewRoleAccess
   can execute GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
   can execute DeclareRoleConflict, WithdrawRoleConflict
   can execute GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
   can execute DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
-  can execute AddDevice, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
+  can execute AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
   can execute AssignApplicationHosts, AssignDataStoreHosts
   can execute DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
-  can execute AddHost, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
+  can execute AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, ChangeHostOwner, RetireHost
   can execute DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
   can execute RequestGlpiSync
   can execute AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
   can execute ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
-  can execute AddApplication, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
-  can execute AddDataStore, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
+  can execute AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, ChangeApplicationOwner, RetireApplication
+  can execute AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, ChangeDataStoreOwner, RetireDataStore
   can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
   can execute FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain

@@ -67,7 +67,7 @@ public sealed record GlpiInstall(string Version, IReadOnlyList<string> HostKeys)
 /// <summary>
 /// A field of a GLPI item that names an entry of one of GLPI's lists (<paramref name="Route"/>, e.g. a computer type) by
 /// its name; the sync finds the entry by name and adds it when GLPI lacks it, unless it is one <c>provision.php</c> sets up
-/// (<paramref name="Adds"/> false: the status Retired, visible on the right item types only when set up there).
+/// (<paramref name="Adds"/> false: the statuses Planned, Operational and Decommissioned, visible on the right item types only when set up there).
 /// </summary>
 public sealed record GlpiTerm(string Field, string OlderField, string Route, string Name, string What, bool Adds = true);
 
@@ -130,8 +130,14 @@ public static class GlpiMappings
         _ => null,
     };
 
-    /// <summary>The status an ended item gets where GLPI has one (G-4); <c>provision.php</c> sets it up.</summary>
-    public const string Retired = "Retired";
+    /// <summary>
+    /// The statuses an item gets where GLPI has one (G-4, D-68), named for its state in Atlas: planned, in use (*Operational*)
+    /// or no longer used (*Decommissioned*, *Retired* before D-68); <c>provision.php</c> sets them up.
+    /// </summary>
+    public const string Planned = "Planned", Operational = "Operational", Decommissioned = "Decommissioned";
+
+    /// <summary>The comment's last line on a planned item where GLPI has no status (a Software).</summary>
+    public const string PlannedLine = "Planned in Atlas.";
 
     /// <summary>The comment's last line on an item Atlas has ended.</summary>
     public const string Ended = "Ended in Atlas.";
@@ -223,8 +229,8 @@ public static class GlpiMappings
     /// <summary>
     /// A host: a Computer of the type its kind names, in its space's Location, with its team as technical group; a container
     /// platform a Cluster (GLPI has no location on a Cluster). A cloud host's region goes into the comment; its provider and
-    /// operating system, and a VM's hypervisor, follow with vendors and operating systems (D-50). Retired: GLPI's status
-    /// Retired.
+    /// operating system, and a VM's hypervisor, follow with vendors and operating systems (D-50). Its status: Planned,
+    /// Operational or Decommissioned (D-68).
     /// </summary>
     public static GlpiItem Host(GlpiHostsRow host)
     {
@@ -248,8 +254,7 @@ public static class GlpiMappings
                 _ => "Cloud instance",
             }, "type"));
         }
-        if (host.State == HostState.Retired)
-            terms.Add(RetiredStatus);
+        terms.Add(Status(host.State switch { HostState.Planned => Planned, HostState.Retired => Decommissioned, _ => Operational }));
         return host.Kind == HostKind.Container
             ? new GlpiItem(key, host.Name, Option.None, Option.None, Cluster, "Management/Cluster", fields, references, terms)
             : new GlpiItem(key, host.Name, Option.None, Option.None, Computer, "Assets/Computer", fields, references, terms);
@@ -257,8 +262,8 @@ public static class GlpiMappings
 
     /// <summary>
     /// A device: a Peripheral of the type its kind names, with its maker and model as GLPI's lists hold them, in its space's
-    /// Location, with its team as technical group (D-50). Into its system's Appliance with the systems. Retired: GLPI's
-    /// status Retired.
+    /// Location, with its team as technical group (D-50). Into its system's Appliance with the systems. Its status: Planned,
+    /// Operational or Decommissioned (D-68).
     /// </summary>
     public static GlpiItem Device(GlpiDevicesRow device)
     {
@@ -283,8 +288,7 @@ public static class GlpiMappings
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
         if (device.Model is { Length: > 0 } model)
             terms.Add(new("model", "peripheralmodels_id", "Dropdowns/PeripheralModel", model, "model"));
-        if (device.State == DeviceState.Retired)
-            terms.Add(RetiredStatus);
+        terms.Add(Status(device.State switch { DeviceState.Planned => Planned, DeviceState.Retired => Decommissioned, _ => Operational }));
         return new GlpiItem(key, device.Name, Option.None, Option.None, Peripheral, "Assets/Peripheral",
             new JsonObject { ["name"] = device.Name, ["comment"] = device.Description ?? "" }, references, terms);
     }
@@ -303,7 +307,9 @@ public static class GlpiMappings
             new JsonObject
             {
                 ["name"] = application.Name,
-                ["comment"] = Comment(application.Description, application.State == ApplicationState.Retired),
+                ["comment"] = application.State == ApplicationState.Planned
+                    ? (string.IsNullOrEmpty(application.Description) ? PlannedLine : application.Description + "\n\n" + PlannedLine)
+                    : Comment(application.Description, application.State == ApplicationState.Retired),
             },
             [new("group_tech", "groups_id_tech", Key("Team", application.Owner), "team", Many: true)], terms,
             new GlpiInstall(application.Release is { Length: > 0 } release ? release : UnknownRelease,
@@ -314,16 +320,15 @@ public static class GlpiMappings
     /// <summary>
     /// A data store that is a database: a GLPI database instance on each host it runs on (a Computer, or a Cluster for a
     /// container platform), keyed by the data store and the host; on none, none (GLPI's instances run on an item, D-51). Its technology
-    /// is the instance's version text. File shares and object storage have no GLPI item and stay in Atlas. Retired: the
-    /// status Retired.
+    /// is the instance's version text. File shares and object storage have no GLPI item and stay in Atlas. Its status:
+    /// Planned, Operational or Decommissioned (D-68).
     /// </summary>
     public static IEnumerable<GlpiItem> DataStore(GlpiDataStoresRow store)
     {
         if (store.Kind != StoreKind.Database)
             yield break;
-        List<GlpiTerm> terms = store.State == DataStoreState.Retired
-            ? [new("state", "states_id", "Dropdowns/State", Retired, "status", Adds: false)]
-            : [];
+        List<GlpiTerm> terms =
+            [Status(store.State switch { DataStoreState.Planned => Planned, DataStoreState.Retired => Decommissioned, _ => Operational }, "state")];
         var fields = new JsonObject
         {
             ["name"] = store.Name,
@@ -354,7 +359,7 @@ public static class GlpiMappings
     /// <summary>
     /// A contract: a Contract named by its subject, from its start for its term in whole months, its notice in whole months
     /// rounded up, renewed tacitly or never, linked to its vendor's Supplier (D-53). GLPI counts months: a term that is not
-    /// whole months, and the notice in days, go into the comment with the DPA. Ended: the status Retired. What it covers
+    /// whole months, and the notice in days, go into the comment with the DPA. Ended: the status Decommissioned (D-68). What it covers
     /// follows with the systems.
     /// </summary>
     public static GlpiItem Contract(GlpiContractsRow contract)
@@ -368,7 +373,7 @@ public static class GlpiMappings
         if (contract.NoticeDays is { } days && days % 30 != 0)
             lines.Add($"Notice: {days} days.");
         lines.Add(contract.Dpa ? "Data processing agreement: yes." : "Data processing agreement: no.");
-        List<GlpiTerm> terms = contract.State == ContractState.Ended ? [RetiredStatus] : [];
+        List<GlpiTerm> terms = contract.State == ContractState.Ended ? [Status(Decommissioned)] : [];
         return new GlpiItem(Key("Contract", contract.Id), contract.Subject, Option.None, Option.None, ContractItemtype, "Management/Contract",
             new JsonObject
             {
@@ -394,7 +399,7 @@ public static class GlpiMappings
     /// A technical system: one Appliance (G-1: the kind, never its units), of the type its system type names, in its space's
     /// Location, with its team's Group as technical group and its vendor's Supplier in its financial information (D-55). A
     /// vendor noted only as text goes into the comment. ISO relevance, protection and units stay in Atlas for now; its parts,
-    /// its place in a parent system and what contracts cover it follow (D-56). Retired: the status Retired.
+    /// its place in a parent system and what contracts cover it follow (D-56). Its status: Planned, Operational or Decommissioned (D-68).
     /// </summary>
     public static GlpiItem TechnicalSystem(GlpiSystemsRow system, string type)
     {
@@ -402,8 +407,12 @@ public static class GlpiMappings
         if (system.Location is { } space)
             references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
         List<GlpiTerm> terms = [new("type", "appliancetypes_id", "Dropdowns/ApplianceType", type, "type")];
-        if (system.State == TechnicalSystemState.Retired)
-            terms.Add(RetiredStatus);
+        terms.Add(Status(system.State switch
+        {
+            TechnicalSystemState.Planned => Planned,
+            TechnicalSystemState.Retired => Decommissioned,
+            _ => Operational,
+        }));
         var comment = system.Vendor is null && system.VendorText is { Length: > 0 } maker
             ? (string.IsNullOrEmpty(system.Description) ? $"Vendor: {maker}" : $"{system.Description}\n\nVendor: {maker}")
             : system.Description ?? "";
@@ -415,7 +424,7 @@ public static class GlpiMappings
     /// <summary>
     /// A process: an item of the asset type Process, of the type its business area names, with its team as technical group
     /// and its description as comment (docs/glpi-processes.md). The systems it needs affect it in GLPI's impact analysis,
-    /// so a host's page shows the processes behind it. A Process has no status Retired (provision.php sets that up for the
+    /// so a host's page shows the processes behind it. A Process has no status (provision.php sets the statuses up for the
     /// built-in types only): a retired process says so in its comment and affects nothing.
     /// </summary>
     public static GlpiItem BusinessProcess(GlpiProcessesRow process, string area, IReadOnlyList<string> needs) =>
@@ -460,7 +469,10 @@ public static class GlpiMappings
         return items;
     }
 
-    private static GlpiTerm RetiredStatus => new("status", "states_id", "Dropdowns/State", Retired, "status", Adds: false);
+    // one of the statuses provision.php sets up (D-68), never added by the sync: GLPI shows a status only on the item types it
+    // is made visible for there
+    private static GlpiTerm Status(string name, string field = "status") =>
+        new(field, "states_id", "Dropdowns/State", name, "status", Adds: false);
 
     /// <summary>
     /// What the items name comes before them (D-56): sites, then spaces with every parent before its children; teams (the

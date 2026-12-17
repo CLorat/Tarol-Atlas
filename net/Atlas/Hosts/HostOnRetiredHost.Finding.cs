@@ -7,6 +7,8 @@ public sealed partial record HostOnRetiredHostFindingRow(Guid Id, HostState Stat
 {
     public static HostOnRetiredHostFindingRow Empty(RecordedEvent r) => new(r.StreamId, HostState.InUse, null, "");
     public HostOnRetiredHostFindingRow When(Host.Added e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.InUse };
+    public HostOnRetiredHostFindingRow When(Host.Planned e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = HostState.Planned };
+    public HostOnRetiredHostFindingRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public HostOnRetiredHostFindingRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostOnRetiredHostFindingRow When(Host.Moved e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable() };
     public HostOnRetiredHostFindingRow When(Host.Retired e) => this with { State = HostState.Retired };

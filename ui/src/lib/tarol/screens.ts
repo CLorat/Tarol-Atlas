@@ -521,6 +521,13 @@ export const screens = [
             query: {
               state: "InUse"
             }
+          },
+          {
+            key: "planned",
+            label: "tab.TechnicalSystemsScreen.planned",
+            query: {
+              state: "Planned"
+            }
           }
         ]
       },
@@ -539,6 +546,20 @@ export const screens = [
         label: "command.AddTechnicalSystem",
         aggregate: "TechnicalSystem",
         kind: "create"
+      },
+      {
+        operation: "PlanTechnicalSystem",
+        request: "planTechnicalSystem",
+        label: "command.PlanTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "create"
+      },
+      {
+        operation: "PutTechnicalSystemIntoUse",
+        request: "putTechnicalSystemIntoUse",
+        label: "command.PutTechnicalSystemIntoUse",
+        aggregate: "TechnicalSystem",
+        kind: "change"
       },
       {
         operation: "AddSubsystem",
@@ -626,6 +647,13 @@ export const screens = [
             query: {
               state: "InUse"
             }
+          },
+          {
+            key: "planned",
+            label: "tab.DevicesScreen.planned",
+            query: {
+              state: "Planned"
+            }
           }
         ]
       },
@@ -644,6 +672,20 @@ export const screens = [
         label: "command.AddDevice",
         aggregate: "Device",
         kind: "create"
+      },
+      {
+        operation: "PlanDevice",
+        request: "planDevice",
+        label: "command.PlanDevice",
+        aggregate: "Device",
+        kind: "create"
+      },
+      {
+        operation: "PutDeviceIntoUse",
+        request: "putDeviceIntoUse",
+        label: "command.PutDeviceIntoUse",
+        aggregate: "Device",
+        kind: "change"
       },
       {
         operation: "RenameDevice",
@@ -703,6 +745,13 @@ export const screens = [
             query: {
               state: "InUse"
             }
+          },
+          {
+            key: "planned",
+            label: "tab.ApplicationsScreen.planned",
+            query: {
+              state: "Planned"
+            }
           }
         ]
       },
@@ -721,6 +770,20 @@ export const screens = [
         label: "command.AddApplication",
         aggregate: "Application",
         kind: "create"
+      },
+      {
+        operation: "PlanApplication",
+        request: "planApplication",
+        label: "command.PlanApplication",
+        aggregate: "Application",
+        kind: "create"
+      },
+      {
+        operation: "PutApplicationIntoUse",
+        request: "putApplicationIntoUse",
+        label: "command.PutApplicationIntoUse",
+        aggregate: "Application",
+        kind: "change"
       },
       {
         operation: "RenameApplication",
@@ -787,6 +850,13 @@ export const screens = [
             query: {
               state: "InUse"
             }
+          },
+          {
+            key: "planned",
+            label: "tab.DataStoresScreen.planned",
+            query: {
+              state: "Planned"
+            }
           }
         ]
       },
@@ -805,6 +875,20 @@ export const screens = [
         label: "command.AddDataStore",
         aggregate: "DataStore",
         kind: "create"
+      },
+      {
+        operation: "PlanDataStore",
+        request: "planDataStore",
+        label: "command.PlanDataStore",
+        aggregate: "DataStore",
+        kind: "create"
+      },
+      {
+        operation: "PutDataStoreIntoUse",
+        request: "putDataStoreIntoUse",
+        label: "command.PutDataStoreIntoUse",
+        aggregate: "DataStore",
+        kind: "change"
       },
       {
         operation: "RenameDataStore",
@@ -871,6 +955,13 @@ export const screens = [
             query: {
               state: "InUse"
             }
+          },
+          {
+            key: "planned",
+            label: "tab.HostsScreen.planned",
+            query: {
+              state: "Planned"
+            }
           }
         ]
       },
@@ -889,6 +980,20 @@ export const screens = [
         label: "command.AddHost",
         aggregate: "Host",
         kind: "create"
+      },
+      {
+        operation: "PlanHost",
+        request: "planHost",
+        label: "command.PlanHost",
+        aggregate: "Host",
+        kind: "create"
+      },
+      {
+        operation: "PutHostIntoUse",
+        request: "putHostIntoUse",
+        label: "command.PutHostIntoUse",
+        aggregate: "Host",
+        kind: "change"
       },
       {
         operation: "RenameHost",
@@ -5606,6 +5711,21 @@ export const hints = {
   openSite: {
     description: "multiline"
   },
+  planApplication: {
+    description: "multiline"
+  },
+  planDataStore: {
+    description: "multiline"
+  },
+  planDevice: {
+    description: "multiline"
+  },
+  planHost: {
+    description: "multiline"
+  },
+  planTechnicalSystem: {
+    description: "multiline"
+  },
   recordClause: {
     description: "multiline"
   },
@@ -5716,8 +5836,23 @@ export const errorFields = {
   openSite: {
     "Site.SiteNameTaken": "name"
   },
+  planApplication: {
+    "Application.ApplicationNameTaken": "name"
+  },
+  planDataStore: {
+    "DataStore.DataStoreNameTaken": "name"
+  },
+  planDevice: {
+    "Device.DeviceNameTaken": "name"
+  },
+  planHost: {
+    "Host.HostNameTaken": "name"
+  },
   planManagementReview: {
     "ManagementReview.ReviewTitleTaken": "title"
+  },
+  planTechnicalSystem: {
+    "TechnicalSystem.SystemNameTaken": "name"
   },
   renameApplication: {
     "Application.ApplicationNameTaken": "name"

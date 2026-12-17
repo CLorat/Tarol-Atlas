@@ -119,6 +119,7 @@ aggregate TechnicalSystem {
   searchable title name
 
   states en "State" de "Status"
+    Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
 
@@ -138,6 +139,20 @@ aggregate TechnicalSystem {
     upcast from 3 { rename vendor to vendorText  vendor <- null }
     -> InUse
   }
+  /// Added before it is in use (D-68).
+  event Planned en "Planned" de "Geplant" {
+    name: SystemName
+    type: SystemType
+    vendor: Vendor?
+    vendorText: Manufacturer?
+    owner: Team
+    description: Description?
+    parent: TechnicalSystem?
+    units: Units?
+    isoRelevant: Bool
+    -> Planned
+  }
+  event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Located en "Located" de "Aufgestellt" { location: Space? }
   event UnitsCounted en "Units counted" de "Einheiten gezählt" { units: Units? }
   event IsoRelevanceSet en "ISO 27001 relevance set" de "ISO-27001-Relevanz gesetzt" { isoRelevant: Bool }
@@ -177,6 +192,24 @@ command AddTechnicalSystem creates TechnicalSystem {
   emits Added from input { parent <- null  isoRelevant <- SystemType.isoRelevant }
 }
 
+/// Not yet in use, checked as AddTechnicalSystem checks (D-68); PutTechnicalSystemIntoUse once it is.
+command PlanTechnicalSystem creates TechnicalSystem {
+  label en "Plan a technical system" de "Technische Anlage planen"
+  route POST "/api/technical-systems/planned"
+  name: SystemName
+  type: SystemType
+  vendor: Vendor? en "Vendor" de "Lieferant"
+  owner: Team
+  description: Description?
+  units: Units? en "Units in use" de "Einheiten im Einsatz"
+  reads Team at input.owner
+  reads SystemType at input.type
+  reads Vendor at input.vendor
+  guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
+  guard activeType: SystemType.state == SystemType.Active raises SystemTypeRetiredChosen
+  emits Planned from input { parent <- null  isoRelevant <- SystemType.isoRelevant }
+}
+
 /// A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.
 command AddSubsystem creates TechnicalSystem {
   label en "Add a part" de "Teil anlegen"
@@ -193,7 +226,7 @@ command AddSubsystem creates TechnicalSystem {
   reads Team at input.owner
   reads SystemType at input.type
   reads Vendor at input.vendor
-  guard wholeInUse: TechnicalSystem.state == TechnicalSystem.InUse raises WholeRetired
+  guard wholeInUse: TechnicalSystem.state != TechnicalSystem.Retired raises WholeRetired
   guard activeOwner: Team.state == Team.Active raises SystemOwnerDisbanded
   emits Added from input { isoRelevant <- SystemType.isoRelevant }
 }
@@ -251,9 +284,16 @@ command SetTechnicalSystemIsoRelevance on TechnicalSystem {
 /// No longer used, once no process needs it.
 command RetireTechnicalSystem on TechnicalSystem {
   label en "Retire" de "Aufgeben"
-  transitions InUse -> Retired
+  transitions InUse, Planned -> Retired
   guard notNeeded: not any(SystemNeeds where technicalSystem == this and state != Dropped) raises StillNeeded
   emits Retired { }
+}
+
+/// Planned, now in use (D-68).
+command PutTechnicalSystemIntoUse on TechnicalSystem {
+  label en "Put into use" de "In Betrieb nehmen"
+  transitions Planned -> InUse
+  emits PutIntoUse { }
 }
 
 view TechnicalSystemDetails of TechnicalSystem {
@@ -343,7 +383,7 @@ command RecordSystemNeed creates SystemNeed {
   reads BusinessProcess at input.process
   reads TechnicalSystem at input.technicalSystem
   guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises NeedingProcessNotActive
-  guard inUse: TechnicalSystem.state == TechnicalSystem.InUse raises SystemNotInUse
+  guard inUse: TechnicalSystem.state != TechnicalSystem.Retired raises SystemNotInUse
   // D-42: C/I/A only on a system relevant to the ISMS, and all three there
   guard ciaOnlyIfRelevant: TechnicalSystem.isoRelevant or (input.confidentiality == null and input.integrity == null and input.availability == null) raises NotIsoRelevant
   guard ciaIfRelevant: not TechnicalSystem.isoRelevant or (input.confidentiality != null and input.integrity != null and input.availability != null) raises CiaRequired

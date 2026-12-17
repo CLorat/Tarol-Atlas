@@ -7,6 +7,8 @@ public sealed partial record PartOfRetiredSystemFindingRow(Guid Id, TechnicalSys
 {
     public static PartOfRetiredSystemFindingRow Empty(RecordedEvent r) => new(r.StreamId, TechnicalSystemState.InUse, null, "");
     public PartOfRetiredSystemFindingRow When(TechnicalSystem.Added e) => this with { Parent = e.Parent.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.InUse };
+    public PartOfRetiredSystemFindingRow When(TechnicalSystem.Planned e) => this with { Parent = e.Parent.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = TechnicalSystemState.Planned };
+    public PartOfRetiredSystemFindingRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
     public PartOfRetiredSystemFindingRow When(TechnicalSystem.Renamed e) => this with { Name = e.Name.Value };
     public PartOfRetiredSystemFindingRow When(TechnicalSystem.Retired e) => this with { State = TechnicalSystemState.Retired };
 

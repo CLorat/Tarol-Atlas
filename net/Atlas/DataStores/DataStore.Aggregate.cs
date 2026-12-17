@@ -17,10 +17,20 @@ public partial class DataStore : AggregateRoot<DataStore>
 
     public static Result<DataStore> AddDataStore(Id<TechnicalSystem> system, ComponentName name, StoreKind kind, Option<StoreTechnology> technology, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State != TechnicalSystemState.InUse) return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
+        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
         if (team.State != TeamState.Active) return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
         var dataStore = new DataStore(Id<DataStore>.New(now));
         dataStore.Raise(new Added(system, name, kind, technology, owner, description));
+        return dataStore;
+    }
+
+    /// <summary>Not yet in use, checked as AddDataStore checks (D-68); PutDataStoreIntoUse once it is.</summary>
+    public static Result<DataStore> PlanDataStore(Id<TechnicalSystem> system, ComponentName name, StoreKind kind, Option<StoreTechnology> technology, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
+    {
+        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
+        if (team.State != TeamState.Active) return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
+        var dataStore = new DataStore(Id<DataStore>.New(now));
+        dataStore.Raise(new Planned(system, name, kind, technology, owner, description));
         return dataStore;
     }
 
@@ -66,5 +76,13 @@ public partial class DataStore : AggregateRoot<DataStore>
         if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
         if (State.RequireTransitionTo(DataStoreState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>Planned, now in use (D-68).</summary>
+    public Result PutDataStoreIntoUse()
+    {
+        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (State.RequireTransitionTo(DataStoreState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        return Raise(new PutIntoUse());
     }
 }
