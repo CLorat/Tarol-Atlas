@@ -14,6 +14,17 @@ refresh=false
 
 digest() { docker buildx imagetools inspect --raw "$1" | sha256sum | cut -d' ' -f1; }
 
+# GHCR can refuse the first pushes to a package it is still creating (403 permission_denied: write_package) until the
+# package is linked to this repository; a later attempt goes through. Three tries, a minute apart.
+copy() {
+  local attempt
+  for attempt in 1 2 3; do
+    docker buildx imagetools create --tag "$2" "$1" && return 0
+    [[ $attempt == 3 ]] || { echo "copy of $1 refused (attempt $attempt); trying again in 60 s"; sleep 60; }
+  done
+  return 1
+}
+
 status=0
 while read -r name source; do
   [[ -z ${name:-} || $name == \#* ]] && continue
@@ -22,7 +33,7 @@ while read -r name source; do
     echo "in the mirror: $target"
     continue
   fi
-  if ! docker buildx imagetools create --tag "$target" "$source"; then
+  if ! copy "$source" "$target"; then
     echo "::error::could not copy $source (Docker Hub may be refusing); the mirror keeps what it has"
     status=1
     continue
