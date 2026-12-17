@@ -302,6 +302,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  declareRoleConflict: {
+    editor: "always"
+  },
   defineBusinessDomain: {
     editor: "always"
   },
@@ -770,6 +773,14 @@ export const access = {
   reviewRoleAccess: {
     editor: "always"
   },
+  roleConflictDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  roleConflicts: {
+    viewer: "always",
+    editor: "always"
+  },
   scopeDetails: {
     viewer: "always",
     editor: "always"
@@ -945,6 +956,9 @@ export const access = {
     editor: "always"
   },
   withdrawRequirement: {
+    editor: "always"
+  },
+  withdrawRoleConflict: {
     editor: "always"
   },
   withdrawScope: {

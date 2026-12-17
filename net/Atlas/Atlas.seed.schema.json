@@ -4886,6 +4886,80 @@
           {
             "type": "object",
             "properties": {
+              "DeclareRoleConflict": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "other": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "other",
+                  "reason"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the RoleConflict, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DeclareRoleConflict"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "WithdrawRoleConflict": {
+                "type": "object",
+                "properties": {
+                  "roleConflict": {
+                    "description": "The name of a RoleConflict an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "roleConflict"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the RoleConflict, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "WithdrawRoleConflict"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "SetScope": {
                 "type": "object",
                 "properties": {
