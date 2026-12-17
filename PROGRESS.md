@@ -67,8 +67,11 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2g | **A system's Appliance holds its parts** (devices, applications, database instances, the computers they run on, part systems) and **a contract is linked to what it covers** (D-56) | done (#142) |
 | G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
+| R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
+| R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
+| R3a | **A role's access review**: recorded on the role with the days to the next (365, or 182 for high protection), due on the Due list; a role never reviewed is due (D-61) | done (#147) |
+| R3b | **How many hold a role in GLPI**: read back by the sync through the older API (count only, never names) and shown on the role's page (D-62). Left of D-58: filling a role Group from a directory group (R-8) waits until a directory exists; segregation of duties (R-9) later | done (#148) |
 | M1 | **Images from GHCR only** (the owner): the Docker Hub images CI, the tests and the test site pull, mirrored privately to `ghcr.io/clorat/mirror` with their digests; CI fills what is missing first, a weekly run refreshes, a check refuses Docker Hub images (D-63) | in review (#149) |
-| R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | in review (#145) |
 
 ### Step 1, what it gives [verified]
 

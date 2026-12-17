@@ -2,7 +2,7 @@
 
 Step 2 of the GLPI work (plan row G, D-44): which Atlas item becomes which GLPI item, what is synced and what stays in Atlas,
 where the Atlas id lives in GLPI, how a system that is a kind meets GLPI's units, which GLPI fields Atlas lacks, and the open
-questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47, D-48), teams as Groups (3b2, D-49), hosts as Computers or
+questions (G-1 …). Built so far: sites and spaces as Locations (step 3b1, D-47, D-48), teams as Groups (3b2, D-49), roles as Groups under *Roles* (D-60), hosts as Computers or
 Clusters and devices as Peripherals (D-50), applications as Software and databases as database instances (D-51); the
 other item types follow in 3b2, new Atlas fields in step 4.
 
@@ -66,7 +66,7 @@ Legend: **→** Atlas writes it; **←** Atlas reads it back for display only; *
 | Atlas | GLPI | Fields | |
 |---|---|---|---|
 | Team | Group (`Administration/Group`) | → `name`, `comment` ← description, `parent` ← the team it is part of (D-52; whom it reports to stays in Atlas), *Atlas id* (Fields) ← key (D-49; a Group shows in dropdowns, like a Location: one of the same name made by hand is a to-do). A disbanded team gets `Ended in Atlas.` in the comment. As **technical group** (`group_tech`) of every item the team owns **[verified]**. Mail, chat, phone, on-call: Atlas only (Group has no such fields) | [verified] |
-| ManagementRole | — | Atlas only: GLPI's profiles are permissions, not management roles; no person holds a role in Atlas yet (D-24) | [verified by reading] |
+| Role (`ManagementRole`, D-58) | Group under the Group *Roles* (`Administration/Group`) | → `name`, `comment` ← its kind and responsibilities, `parent` ← *Roles*, `may_contain_items` off (`is_itemgroup` in the older API, which creates it), *Atlas id* (Fields) ← key (D-60). *Roles* itself is a Group at the top, keyed `atlas:Roles`, holding no items either, made with the first role. A retired role gets `Ended in Atlas.` in the comment. Never a Profile: profiles stay GLPI's rights to GLPI (R-2). Who holds a role: users in its Group, kept in GLPI only (R-4) | [verified] |
 
 ### Suppliers
 
@@ -109,6 +109,7 @@ assets and service; it has no place for why an asset matters. What GLPI gets fro
 | Units found | the Computers, Peripherals and others that are items of a system's Appliance, counted, and how many the agent found (`is_dynamic`) | next to the system's "units in use" (G-1) | [verified] that the links are readable one by one; a count per appliance needs a filter or the item list (step 3) |
 | Open tickets per site | Tickets filtered by `location` and status | on the site's page | [verified by reading]: Ticket has `location` and `status` in 3.0 |
 | Open tickets per item | the ticket's items (`Ticket_Item`, with the ticket's status) through **GraphQL**: API 3.0 has no route for them (G-6) | on the item's page | [verified]: a ticket linked to a computer read back with its status |
+| Role holders | how many users are in a role's Group (`Group_User`, **older API**, read-only, D-62); never their names | on the role's page, *Hold it in GLPI* | [verified] |
 | Last inventory | `last_inventory_update` on Computers | on the host's page | [verified] (field present, read-only) |
 
 ## Which API for what
@@ -130,6 +131,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a contract's supplier (write) | older API `Contract_Supplier` | issue #26282 (open: Supplier lacks fields and its contract and contact links) |
 | an operating system entry (write) | older API `OperatingSystem` | none found |
 | Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
+| a role Group's members (read, count only) | older API `Group/{id}/Group_User` (D-62): API 3.0 has no route, GraphQL's `Group` no members field | not reported yet |
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
 
 Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers

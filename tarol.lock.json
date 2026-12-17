@@ -1573,6 +1573,21 @@
         }
       ]
     },
+    "Atlas/management_role.access_reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/management_role.changed": {
       "version": 2,
       "fields": [
@@ -1661,6 +1676,21 @@
     "Atlas/management_role.filled": {
       "version": 2,
       "fields": []
+    },
+    "Atlas/management_role.holders_read": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "holders",
+          "type": "HolderCount",
+          "pii": false
+        },
+        {
+          "name": "holdersReadAt",
+          "type": "DateTime",
+          "pii": false
+        }
+      ]
     },
     "Atlas/management_role.owner_changed": {
       "version": 1,
@@ -4319,6 +4349,31 @@
         }
       ]
     },
+    "Atlas/GlpiRoles": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "RoleKind?",
+          "pii": false
+        },
+        {
+          "name": "responsibilities",
+          "type": "RoleText",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiSites": {
       "version": 1,
       "columns": [
@@ -5033,7 +5088,7 @@
       ]
     },
     "Atlas/ManagementRoles": {
-      "version": 4,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -5055,6 +5110,21 @@
           "type": "List<Requirement>",
           "pii": false,
           "column": "uuid[]"
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
+          "pii": false
+        },
+        {
+          "name": "holders",
+          "type": "HolderCount?",
+          "pii": false
         },
         {
           "name": "state",
@@ -7411,6 +7481,69 @@
           "type": "Bool",
           "pii": false,
           "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0"
+        }
+      ]
+    },
+    "Atlas/role-never-reviewed": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == ManagementRole.Active and r.reviewedOn == null"
+        }
+      ]
+    },
+    "Atlas/role-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ManagementRoleState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RoleName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == ManagementRole.Active and r.reviewedOn != null and r.reviewDays != null"
+        },
+        {
+          "name": "roleReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "r.reviewedOn + days(r.reviewDays)"
         }
       ]
     },

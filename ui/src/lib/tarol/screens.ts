@@ -2016,6 +2016,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "ReviewRoleAccess",
+        request: "reviewRoleAccess",
+        label: "command.ReviewRoleAccess",
+        aggregate: "ManagementRole",
+        kind: "change"
+      },
+      {
         operation: "RetireRole",
         request: "retireRole",
         label: "command.RetireRole",
@@ -3762,6 +3769,16 @@ export const reads = {
       space: "Space"
     }
   },
+  glpiRoles: {
+    kind: "list",
+    aggregate: "ManagementRole",
+    columns: [
+      "name",
+      "kind",
+      "responsibilities",
+      "state"
+    ]
+  },
   glpiSites: {
     kind: "list",
     aggregate: "Site",
@@ -4155,6 +4172,9 @@ export const reads = {
       "kind",
       "owner",
       "requirements",
+      "reviewedOn",
+      "reviewDays",
+      "holders",
       "state"
     ],
     references: {

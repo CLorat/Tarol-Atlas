@@ -2,15 +2,17 @@
 namespace Atlas;
 
 /// <summary>Every role with the requirements that ask for it.</summary>
-[Projection("management-roles", Version = 4)]
-public sealed partial record ManagementRolesRow(Guid Id, [Sort] string Name, RoleKind? Kind, Guid? Owner, Guid[] Requirements, ManagementRoleState State)
+[Projection("management-roles", Version = 6)]
+public sealed partial record ManagementRolesRow(Guid Id, [Sort] string Name, RoleKind? Kind, Guid? Owner, Guid[] Requirements, DateOnly? ReviewedOn, int? ReviewDays, int? Holders, ManagementRoleState State)
 {
-    public static ManagementRolesRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, [], ManagementRoleState.Active);
+    public static ManagementRolesRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, [], null, null, null, ManagementRoleState.Active);
     public ManagementRolesRow When(ManagementRole.Established e) => this with { Name = e.Name.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], State = ManagementRoleState.Active };
     public ManagementRolesRow When(ManagementRole.Changed e) => this with { Name = e.Name.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)] };
     public ManagementRolesRow When(ManagementRole.Retired e) => this with { State = ManagementRoleState.Retired };
     public ManagementRolesRow When(ManagementRole.EstablishedOperational e) => this with { Name = e.Name.Value, Kind = e.Kind, Owner = e.Owner.Value, Requirements = [.. e.Requirements.Select(static v => v.Value)], State = ManagementRoleState.Active };
     public ManagementRolesRow When(ManagementRole.OwnerChanged e) => this with { Owner = e.Owner.Value };
+    public ManagementRolesRow When(ManagementRole.AccessReviewed e) => this with { ReviewedOn = e.ReviewedOn, ReviewDays = e.ReviewDays.Value };
+    public ManagementRolesRow When(ManagementRole.HoldersRead e) => this with { Holders = e.Holders.Value };
 }
 
 public enum ManagementRolesSort { Name }

@@ -435,6 +435,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiRoles: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiSites: {
     viewer: "always",
     editor: "always"
@@ -761,6 +765,9 @@ export const access = {
     editor: "always"
   },
   reviewPolicy: {
+    editor: "always"
+  },
+  reviewRoleAccess: {
     editor: "always"
   },
   scopeDetails: {

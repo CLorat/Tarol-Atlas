@@ -49,4 +49,18 @@ public partial class ManagementRole
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
+
+    public sealed record AccessReviewed(DateOnly ReviewedOn, ReviewDays ReviewDays) : Event;
+    private void On(AccessReviewed e)
+    {
+        ReviewedOn = e.ReviewedOn;
+        ReviewDays = e.ReviewDays;
+    }
+
+    public sealed record HoldersRead(HolderCount Holders, DateTimeOffset HoldersReadAt) : Event;
+    private void On(HoldersRead e)
+    {
+        Holders = e.Holders;
+        HoldersReadAt = e.HoldersReadAt;
+    }
 }

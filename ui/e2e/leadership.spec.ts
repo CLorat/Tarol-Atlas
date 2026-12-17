@@ -103,3 +103,23 @@ test('an operational role grants applications and entry to spaces (D-58)', async
     await expect(spaces).toContainText('Hall A');
     await expect(spaces).toContainText('Escorted');
 });
+
+test('a role is due for its access review until one is recorded (D-58 R-7)', async ({ page }) => {
+    await page.goto('/#/due');
+    await expect(page.getByRole('heading', { name: 'Due', level: 1 })).toBeVisible();
+    await expect(page.getByText('Review the access of Mechanic: it was never reviewed')).toBeVisible();
+    await page.goto('/#/roles');
+    await row(page, 'Mechanic').getByRole('link', { name: 'Mechanic', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Mechanic', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Record an access review' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Record an access review' });
+    await dialog.getByLabel(/^Reviewed on/).fill(day(0));
+    await dialog.getByLabel(/^Next review in/).fill('182');
+    await dialog.getByRole('button', { name: 'Record an access review' }).click();
+    await expect(dialog).toBeHidden();
+    await page.goto('/#/due');
+    await expect(page.getByRole('heading', { name: 'Due', level: 1 })).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(page.getByText(/Review the access of Mechanic/)).toHaveCount(0);
+});

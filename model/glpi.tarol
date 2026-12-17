@@ -147,6 +147,11 @@ list GlpiTeams of Team version 2 {
   columns name sort default, partOf, description, state
 }
 
+/// What the sync reads of the roles (D-58 R-2): each becomes a GLPI Group under the Group Roles, which holds no items.
+list GlpiRoles of ManagementRole version 1 {
+  columns name sort default, kind, responsibilities, state
+}
+
 /// What the sync reads of the hosts (D-50): a Computer each, or a Cluster for a container platform.
 list GlpiHosts of Host version 1 {
   columns name sort default, kind, space, owner, region, description, state
