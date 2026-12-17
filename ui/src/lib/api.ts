@@ -1150,6 +1150,7 @@ export interface EquipmentDetails {
   model: DeviceModel | null;
   space: IdOfSpace | null;
   dependsOn: IdOfEquipment[];
+  redundantWith: IdOfEquipment | null;
   owner: IdOfTeam;
   description: Description | null;
   state: EquipmentState;
@@ -1165,6 +1166,7 @@ export interface EquipmentListRow {
   model: string | null;
   space: string | null;
   dependsOn: string[];
+  redundantWith: string | null;
   owner: string;
   state: EquipmentState;
   supplies: Supply;
@@ -1352,6 +1354,7 @@ export interface GlpiEquipmentRow {
   model: string | null;
   space: string | null;
   dependsOn: string[];
+  redundantWith: string | null;
   owner: string;
   description: string | null;
   state: EquipmentState;
@@ -1981,6 +1984,10 @@ export interface OrganisationDetails {
 export type OrganisationName = string;
 
 export type OsFamily = "Windows" | "Linux" | "Other";
+
+export interface PairEquipment {
+  partner: IdOfEquipment;
+}
 
 export type PartyKind = "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other";
 
@@ -2935,6 +2942,8 @@ export interface TechnicalSystemsRow {
 export type TicketCount = number;
 
 export type Units = number;
+
+export type UnpairEquipment = object;
 
 export type Url = string;
 
@@ -4502,6 +4511,8 @@ export type EquipmentListQuery = {
   readonly space?: string | undefined;
   /** A value (repeat the key for more) in the row's depends_on; absent: any */
   readonly dependsOn?: readonly string[] | undefined;
+  /** Equal to the row's redundant_with; absent: any */
+  readonly redundantWith?: string | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -4515,7 +4526,7 @@ export type EquipmentListQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "redundantWith" | "owner" | "state")[] | undefined;
 };
 
 /** The facet counts of EquipmentList (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4544,6 +4555,13 @@ export type EquipmentListFacets = {
   /** The values of dependsOn held by the rows of the filters, the most frequent first (an array column: per element) */
   dependsOn?: ({
   /** A value of dependsOn (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of redundantWith held by the rows of the filters, the most frequent first (an array column: per element) */
+  redundantWith?: ({
+  /** A value of redundantWith (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -5732,6 +5750,12 @@ export type OperatingSystemsFacets = {
 
 /** The codes OrganisationDetails answers with, as the backend declares them (x-tarol-errors). */
 export type OrganisationDetailsCode = "Auth.Forbidden" | "Organisation.NotFound" | "Tenant.Required";
+
+/** The codes PairEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type PairEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Equipment.PartnerOtherKind" | "Equipment.PartnerRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PairEquipment. */
+export type PairEquipmentInput = { readonly equipment: EquipmentId } & PairEquipment;
 
 /** The codes PlanApplication answers with, as the backend declares them (x-tarol-errors). */
 export type PlanApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
@@ -7579,6 +7603,12 @@ export type TechnicalSystemsFacets = {
   count: number;
 })[];
 };
+
+/** The codes UnpairEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type UnpairEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of UnpairEquipment. */
+export type UnpairEquipmentInput = { readonly equipment: EquipmentId } & UnpairEquipment;
 
 /** The codes VendorDetails answers with, as the backend declares them (x-tarol-errors). */
 export type VendorDetailsCode = "Auth.Forbidden" | "Vendor.NotFound";
@@ -10580,6 +10610,21 @@ export const shapes = {
         },
       },
     },
+    pairEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        partner: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+    },
     planApplication: {
       kind: "creation",
       params: {},
@@ -12019,6 +12064,16 @@ export const shapes = {
         team: {
           type: "id",
           id: "Team",
+        },
+      },
+      fields: {},
+    },
+    unpairEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
         },
       },
       fields: {},
@@ -13643,6 +13698,11 @@ export const shapes = {
             id: "Equipment",
           },
         },
+        redundantWith: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
         owner: {
           type: "id",
           id: "Team",
@@ -13689,6 +13749,10 @@ export const shapes = {
             type: "uuid",
           },
         },
+        redundantWith: {
+          type: "uuid",
+          nullable: true,
+        },
         owner: {
           type: "uuid",
         },
@@ -13731,6 +13795,10 @@ export const shapes = {
           },
           optional: true,
         },
+        redundantWith: {
+          type: "uuid",
+          optional: true,
+        },
         owner: {
           type: "uuid",
           optional: true,
@@ -13742,7 +13810,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["kind", "supplies", "space", "dependsOn", "owner", "state"],
+      facets: ["kind", "supplies", "space", "dependsOn", "redundantWith", "owner", "state"],
     },
     equipmentProtection: {
       kind: "list",
@@ -14152,6 +14220,10 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        redundantWith: {
+          type: "uuid",
+          nullable: true,
         },
         owner: {
           type: "uuid",
@@ -19189,6 +19261,8 @@ export const requests = {
   operatingSystems: (query: OperatingSystemsQuery = {}): ReadRequest => ({ path: `/api/operating-systems`, query }),
   /** GET /api/organisation */
   organisationDetails: (): ReadRequest => ({ path: `/api/organisation` }),
+  /** POST /api/equipments/{equipment}/pair-equipment */
+  pairEquipment: ({ equipment, ...body }: PairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/pair-equipment`, body }),
   /** POST /api/applications/planned */
   planApplication: (body: PlanApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications/planned`, body }),
   /** POST /api/data-stores/planned */
@@ -19439,6 +19513,8 @@ export const requests = {
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
   technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
+  /** POST /api/equipments/{equipment}/unpair-equipment */
+  unpairEquipment: ({ equipment, ...body }: UnpairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/unpair-equipment`, body }),
   /** GET /api/vendors/{vendor} */
   vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
   /** GET /api/vendor-kinds/{vendorKind} */
@@ -20033,6 +20109,9 @@ export const rules = {
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  pairEquipment: {
+    "partner": [{"rule":"Required","code":"Required"}],
+  },
   planApplication: {
     "system": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -20529,6 +20608,7 @@ export const errors = {
   operatingSystemDetails: ["Auth.Forbidden", "OperatingSystem.NotFound"],
   operatingSystems: ["Auth.Forbidden", "Projection.Building"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
+  pairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Equipment.PartnerOtherKind", "Equipment.PartnerRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
@@ -20654,6 +20734,7 @@ export const errors = {
   teams: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
+  unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendorKindDetails: ["Auth.Forbidden", "VendorKind.NotFound"],
   vendorKinds: ["Auth.Forbidden", "Projection.Building"],
@@ -21043,6 +21124,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/sites */
       openSite: (input: OpenSiteInput, options?: ChangeOptions): Promise<Result<Created<SiteId>, OpenSiteCode>> =>
         client.change<Created<SiteId>>(requests.openSite(input), options) as Promise<Result<Created<SiteId>, OpenSiteCode>>,
+      /** POST /api/equipments/{equipment}/pair-equipment */
+      pairEquipment: (input: PairEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, PairEquipmentCode>> =>
+        client.change(requests.pairEquipment(input), options) as Promise<Result<undefined, PairEquipmentCode>>,
       /** POST /api/applications/planned */
       planApplication: (input: PlanApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, PlanApplicationCode>> =>
         client.change<Created<ApplicationId>>(requests.planApplication(input), options) as Promise<Result<Created<ApplicationId>, PlanApplicationCode>>,
@@ -21298,6 +21382,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/stop-team-reporting */
       stopTeamReporting: (input: StopTeamReportingInput, options?: ChangeOptions): Promise<Result<undefined, StopTeamReportingCode>> =>
         client.change(requests.stopTeamReporting(input), options) as Promise<Result<undefined, StopTeamReportingCode>>,
+      /** POST /api/equipments/{equipment}/unpair-equipment */
+      unpairEquipment: (input: UnpairEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, UnpairEquipmentCode>> =>
+        client.change(requests.unpairEquipment(input), options) as Promise<Result<undefined, UnpairEquipmentCode>>,
       /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
       withdrawApplicationAccess: (input: WithdrawApplicationAccessInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawApplicationAccessCode>> =>
         client.change(requests.withdrawApplicationAccess(input), options) as Promise<Result<undefined, WithdrawApplicationAccessCode>>,

@@ -5386,4 +5386,75 @@ public sealed class AtlasModelTests
         Assert.NotNull(row5);
         Assert.Null(row5.HostApplicationIntegrity);
     }
+
+    [Fact]
+    public async Task EquipmentIsPairedWithItsRedundantPartner()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-pdu-a"), EquipmentKind.Pdu, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var a = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-pdu-b"), EquipmentKind.Pdu, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var b = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new PairEquipment(a, b), Actor.User("ada"));
+        var paired4 = Assert.Single(outcome4.Events.OfType<Equipment.Paired>());
+        Assert.Equal(b, paired4.RedundantWith);
+        var equipmentListRows = ProjectionTest<EquipmentListRow>.Over(test.Store);
+        await equipmentListRows.CatchUp();
+        var row1 = equipmentListRows.Row(a.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(b.Value, row1.RedundantWith);
+        var outcome5 = await test.When(new UnpairEquipment(a), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given UnpairEquipment: {outcome5.Result}");
+        await equipmentListRows.CatchUp();
+        var row2 = equipmentListRows.Row(a.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Null(row2.RedundantWith);
+    }
+
+    [Fact]
+    public async Task ARedundantPartnerIsOfTheSameKind()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-pdu-a"), EquipmentKind.Pdu, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var pdu = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var ups = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new PairEquipment(pdu, ups), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error PartnerOtherKind");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == EquipmentErrors.PartnerOtherKind);
+    }
+
+    [Fact]
+    public async Task ARedundantPartnerIsInUse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var one = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-sw-02"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var two = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RetireEquipment(two), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireEquipment: {outcome4.Result}");
+        var outcome5 = await test.When(new PairEquipment(one, two), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error PartnerRetired");
+        Assert.Equal(EquipmentErrors.PartnerRetired, Assert.IsType<Error>(violation5).Code);
+    }
 }

@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the equipment (D-74): a network device, a PDU or an item of the asset type Equipment each.</summary>
-[Projection("glpi-equipment", Version = 1)]
-public sealed partial record GlpiEquipmentRow(Guid Id, [Sort] string Name, EquipmentKind Kind, string? Vendor, string? Model, Guid? Space, Guid[] DependsOn, Guid Owner, string? Description, EquipmentState State)
+[Projection("glpi-equipment", Version = 2)]
+public sealed partial record GlpiEquipmentRow(Guid Id, [Sort] string Name, EquipmentKind Kind, string? Vendor, string? Model, Guid? Space, Guid[] DependsOn, Guid? RedundantWith, Guid Owner, string? Description, EquipmentState State)
 {
-    public static GlpiEquipmentRow Empty(RecordedEvent r) => new(r.StreamId, "", EquipmentKind.Ups, null, null, null, [], default, null, EquipmentState.InUse);
+    public static GlpiEquipmentRow Empty(RecordedEvent r) => new(r.StreamId, "", EquipmentKind.Ups, null, null, null, [], null, default, null, EquipmentState.InUse);
     public GlpiEquipmentRow When(Equipment.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = EquipmentState.InUse };
     public GlpiEquipmentRow When(Equipment.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = EquipmentState.Planned };
     public GlpiEquipmentRow When(Equipment.PutIntoUse e) => this with { State = EquipmentState.InUse };
@@ -14,6 +14,8 @@ public sealed partial record GlpiEquipmentRow(Guid Id, [Sort] string Name, Equip
     public GlpiEquipmentRow When(Equipment.Moved e) => this with { Space = e.Space.Map(static v => v.Value).ToNullable() };
     public GlpiEquipmentRow When(Equipment.DependenciesAssigned e) => this with { DependsOn = [.. e.DependsOn.Select(static v => v.Value)] };
     public GlpiEquipmentRow When(Equipment.OwnerChanged e) => this with { Owner = e.Owner.Value };
+    public GlpiEquipmentRow When(Equipment.Paired e) => this with { RedundantWith = e.RedundantWith.Map(static v => v.Value).ToNullable() };
+    public GlpiEquipmentRow When(Equipment.Unpaired e) => this with { RedundantWith = e.RedundantWith.Map(static v => v.Value).ToNullable() };
     public GlpiEquipmentRow When(Equipment.Retired e) => this with { State = EquipmentState.Retired };
 }
 

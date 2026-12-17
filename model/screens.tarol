@@ -275,7 +275,7 @@ screen EquipmentScreen {
   shows EquipmentList, EquipmentDetails
   tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
   tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
-  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, ChangeEquipmentOwner, RetireEquipment
+  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, ChangeEquipmentOwner, RetireEquipment
 }
 screen InterfacesScreen {
   route "/interfaces"

@@ -53,6 +53,12 @@ public partial class Equipment
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 
+    public sealed record Paired(Option<Id<Equipment>> RedundantWith) : Event;
+    private void On(Paired e) => RedundantWith = e.RedundantWith;
+
+    public sealed record Unpaired(Option<Id<Equipment>> RedundantWith) : Event;
+    private void On(Unpaired e) => RedundantWith = e.RedundantWith;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = EquipmentState.Retired;
 }

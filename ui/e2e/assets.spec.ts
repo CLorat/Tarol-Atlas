@@ -302,6 +302,20 @@ test('equipment supplies power, network and storage, and earns what depends on i
     await expect(ups.locator('td').last()).toContainText(/through .*ham-pdu-a/);
 });
 
+// D-75: a redundant pair is named on both partners' pages; the ESX servers use both of each pair, so they are not single-homed
+test('redundant pairs show on both partners and leave no single point of failure behind the ESX servers', async ({
+    page,
+}) => {
+    await page.goto('/#/equipment');
+    await expect(row(page, 'ham-pdu-a')).toContainText('ham-pdu-b');
+    await row(page, 'ham-pdu-b').getByRole('link', { name: 'ham-pdu-b', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Redundant partner of' })).toContainText('ham-pdu-a');
+    await page.goto('/#/overview');
+    const todo = page.getByRole('region', { name: 'To do' });
+    await expect(todo).toBeVisible();
+    await expect(todo).not.toContainText('ham-esx-01 redundant');
+});
+
 // D-73: applications are built on frameworks in a version; a framework in use is due at its end of support
 test('frameworks count their applications and are due at their end of support', async ({ page }) => {
     await page.goto('/#/frameworks');

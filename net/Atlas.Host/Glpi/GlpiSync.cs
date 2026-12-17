@@ -291,7 +291,11 @@ public static class GlpiMappings
     /// technical group, its maker, its model in the comment, and its status. What depends on it is affected by it in impact
     /// analysis (the dependents' <see cref="GlpiItem.ImpactedBy"/>).
     /// </summary>
-    public static GlpiItem Equipment(GlpiEquipmentRow equipment)
+    /// <remarks>
+    /// D-75: its redundant partner (<paramref name="partner"/>, by name) is the comment's last line, <em>Redundant with: …</em>, on
+    /// both of the pair: GLPI's impact analysis can't say that one of two is enough, as it can't for a cluster (D-70).
+    /// </remarks>
+    public static GlpiItem Equipment(GlpiEquipmentRow equipment, string? partner = null)
     {
         var key = Key("Equipment", equipment.Id);
         var kind = equipment.Kind switch
@@ -316,6 +320,8 @@ public static class GlpiMappings
         var description = equipment.Model is { Length: > 0 } model
             ? (string.IsNullOrEmpty(equipment.Description) ? $"Model: {model}" : $"{equipment.Description}\n\nModel: {model}")
             : equipment.Description;
+        if (partner is not null)
+            description = string.IsNullOrEmpty(description) ? $"Redundant with: {partner}" : $"{description}\n\nRedundant with: {partner}";
         List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", equipment.Owner), "team", Many: true)];
         if (equipment.Space is { } space)
             references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
@@ -619,7 +625,12 @@ public static class GlpiMappings
         var equipmentKeys = equipmentRows.Select(e => e.Id).ToHashSet();
         IReadOnlyList<string>? DependsOn(Guid[] on) =>
             on.Where(equipmentKeys.Contains).Select(e => Key("Equipment", e)).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } keys ? keys : null;
-        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e) with { ImpactedBy = DependsOn(e.DependsOn) })]));
+        // D-75: a pair is recorded on one of the two; both name the other
+        var equipmentNames = equipmentRows.ToDictionary(e => e.Id, e => e.Name);
+        string? Partner(GlpiEquipmentRow e) =>
+            e.RedundantWith is { } p && equipmentNames.TryGetValue(p, out var name) ? name
+            : equipmentRows.FirstOrDefault(o => o.RedundantWith == e.Id)?.Name;
+        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e, Partner(e)) with { ImpactedBy = DependsOn(e.DependsOn) })]));
         List<GlpiHostsRow> hostRows = [.. hosts ?? []];
         var clusters = hostRows.Where(h => h.Kind == HostKind.Cluster).Select(h => h.Id).ToHashSet();
         items.AddRange(hostRows.OrderBy(h => h.Kind == HostKind.Cluster ? 0 : 1).Select(h =>

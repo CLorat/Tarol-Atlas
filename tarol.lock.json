@@ -1185,6 +1185,16 @@
         }
       ]
     },
+    "Atlas/equipment.paired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "Equipment?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/equipment.planned": {
       "version": 1,
       "fields": [
@@ -1242,6 +1252,16 @@
     "Atlas/equipment.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/equipment.unpaired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "Equipment?",
+          "pii": false
+        }
+      ]
     },
     "Atlas/framework.changed": {
       "version": 1,
@@ -4761,7 +4781,7 @@
       ]
     },
     "Atlas/EquipmentList": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4799,6 +4819,11 @@
           "type": "List<Equipment>",
           "pii": false,
           "column": "uuid[]"
+        },
+        {
+          "name": "redundantWith",
+          "type": "Equipment?",
+          "pii": false
         },
         {
           "name": "owner",
@@ -5182,7 +5207,7 @@
       ]
     },
     "Atlas/GlpiEquipment": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -5214,6 +5239,11 @@
           "type": "List<Equipment>",
           "pii": false,
           "column": "uuid[]"
+        },
+        {
+          "name": "redundantWith",
+          "type": "Equipment?",
+          "pii": false
         },
         {
           "name": "owner",

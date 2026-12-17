@@ -34,6 +34,10 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.approve': 'Have {policy} approved ({approver})',
     'overview.todo.scope.area': 'Decide whether business area {item} is in {scope}',
     'overview.todo.scope.site': 'Decide whether site {item} is in {scope}',
+    'overview.todo.singleHomed.Power':
+        'Make the power of {host} redundant: it depends on {via} without a redundant partner it also uses',
+    'overview.todo.singleHomed.Network':
+        'Make the network of {host} redundant: it depends on {via} without a redundant partner it also uses',
     'overview.todo.stranded': 'Move {item} to a host in use: it still runs on {host}, which is no longer used',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',

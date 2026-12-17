@@ -135,6 +135,7 @@ failure. Read it as "what this server may carry", not "what stops when it stops"
 | Equipment, kinds network switch, firewall, router, load balancer, SAN switch | **Network device** (`Assets/NetworkEquipment`), type ← kind (`Dropdowns/NetworkEquipmentType`) | → `name`, `location` ← where, `group_tech` ← owner, `manufacturer` ← vendor, `comment` (*Model: …* last), *Atlas id*, `status` *Planned*, *Operational* or *Decommissioned* | [verified] |
 | Equipment, kind PDU | **PDU** (`Assets/PDU`) | as above, without a type (API 3.0 has no route for a PDU type), the status in `state` | [verified] |
 | Equipment, kinds UPS, SAN storage, other | an item of the asset type **Equipment** (`Assets/Custom/Equipment`, class `Glpi\CustomAsset\EquipmentAsset`, defined by `provision.php`), type ← kind (`Assets/Custom/EquipmentType`) | as a network device | [verified] |
+| *Redundant with* (a pair of equipment, D-75) | the line *Redundant with: <partner>* at the end of both partners' comments | GLPI's impact analysis can't say that one of two is enough (as for HA in a cluster, D-70): a UPS pair shows each UPS as affecting everything behind it | [verified by reading]; the line by a unit test |
 | *Depends on* (a host's or equipment's) | an impact relation from the equipment to what depends on it (`ImpactRelation`, **older API**), added once, never removed | equipment is written before what depends on it, what it depends on first | [verified] |
 
 So a UPS's *Impact analysis* tab shows UPS → PDU → switch → ESX server → cluster → machines → … → processes

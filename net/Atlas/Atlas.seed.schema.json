@@ -2852,6 +2852,75 @@
             "additionalProperties": false
           },
           {
+            "description": "Its redundant partner (D-75): the two take over for each other, so what depends on both has no single point of failure there. That it isn't paired with itself can't be checked (a guard can't name the item itself, Tarol-Language 43).",
+            "type": "object",
+            "properties": {
+              "PairEquipment": {
+                "type": "object",
+                "properties": {
+                  "equipment": {
+                    "description": "The name of a Equipment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "partner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "equipment",
+                  "partner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Equipment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PairEquipment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "UnpairEquipment": {
+                "type": "object",
+                "properties": {
+                  "equipment": {
+                    "description": "The name of a Equipment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "equipment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Equipment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "UnpairEquipment"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "ChangeEquipmentOwner": {

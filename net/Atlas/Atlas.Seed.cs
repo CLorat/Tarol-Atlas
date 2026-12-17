@@ -133,6 +133,10 @@ public static class AtlasSeed
             { Members = ["equipment", "space"], Required = ["equipment"], References = [new("equipment", "Equipment"), new("space", "Space")] },
         new SeedCommand<AssignEquipmentDependencies>("AssignEquipmentDependencies", "Equipment", Json.GetTypeInfo<AssignEquipmentDependencies>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["equipment", "dependsOn"], Required = ["equipment"], Lists = ["dependsOn"], References = [new("equipment", "Equipment"), new("dependsOn", "Equipment")] },
+        new SeedCommand<PairEquipment>("PairEquipment", "Equipment", Json.GetTypeInfo<PairEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "partner"], Required = ["equipment", "partner"], References = [new("equipment", "Equipment"), new("partner", "Equipment")] },
+        new SeedCommand<UnpairEquipment>("UnpairEquipment", "Equipment", Json.GetTypeInfo<UnpairEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment"], Required = ["equipment"], References = [new("equipment", "Equipment")] },
         new SeedCommand<ChangeEquipmentOwner>("ChangeEquipmentOwner", "Equipment", Json.GetTypeInfo<ChangeEquipmentOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["equipment", "owner"], Required = ["equipment", "owner"], References = [new("equipment", "Equipment"), new("owner", "Team")] },
         new SeedCommand<RetireEquipment>("RetireEquipment", "Equipment", Json.GetTypeInfo<RetireEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
