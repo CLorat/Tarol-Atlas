@@ -71,6 +71,13 @@ public partial class Host
     public sealed record LeftCluster(Option<Id<Host>> MemberOf) : Event;
     private void On(LeftCluster e) => MemberOf = e.MemberOf;
 
+    /// <summary>A virtualization cluster's manager (its vCenter) named, or dropped (D-72).</summary>
+    public sealed record ManagerNamed(Option<Id<Application>> ManagedBy) : Event;
+    private void On(ManagerNamed e) => ManagedBy = e.ManagedBy;
+
+    public sealed record ManagerDropped(Option<Id<Application>> ManagedBy) : Event;
+    private void On(ManagerDropped e) => ManagedBy = e.ManagedBy;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = HostState.Retired;
 }

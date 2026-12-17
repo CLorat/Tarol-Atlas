@@ -2320,6 +2320,14 @@
       }
     },
     {
+      "AddTechnicalSystem": {
+        "name": "Virtualization platform",
+        "type": "IT system",
+        "owner": "IT",
+        "description": "vSphere: the cluster ham-vsan-01, its ESX servers and the vCenter Server that manages it (D-70, D-72)."
+      }
+    },
+    {
       "AddSubsystem": {
         "name": "Compressor set 1",
         "parent": "Cold store refrigeration",
@@ -2892,6 +2900,15 @@
     },
     {
       "AddHost": {
+        "name": "ham-vcsa-01",
+        "kind": "Virtual",
+        "runsOn": "ham-vsan-01",
+        "owner": "IT",
+        "description": "The vCenter Server Appliance that manages ham-vsan-01."
+      }
+    },
+    {
+      "AddHost": {
         "name": "tms-app-01",
         "kind": "Virtual",
         "runsOn": "ham-vsan-01",
@@ -2978,6 +2995,28 @@
         "region": "EU",
         "owner": "Fleet garage",
         "description": "The telematics vendor's hosted platform."
+      }
+    },
+    {
+      "AddApplication": {
+        "name": "VMware vCenter Server",
+        "system": "Virtualization platform",
+        "vendor": "VMware",
+        "release": "8.0",
+        "owner": "IT",
+        "description": "Manages the vSphere cluster ham-vsan-01: HA, DRS, vMotion and the ESX servers' configuration."
+      }
+    },
+    {
+      "AssignApplicationHosts": {
+        "application": "VMware vCenter Server",
+        "hosts": ["ham-vcsa-01"]
+      }
+    },
+    {
+      "NameClusterManager": {
+        "host": "ham-vsan-01",
+        "manager": "VMware vCenter Server"
       }
     },
     {

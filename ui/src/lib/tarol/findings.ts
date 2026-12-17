@@ -149,6 +149,18 @@ export const findings = {
       "host"
     ]
   },
+  "cluster-manager-retired": {
+    context: "Atlas",
+    aggregate: "Host",
+    severities: [
+      "info"
+    ],
+    message: "finding.cluster-manager-retired",
+    values: [
+      "name",
+      "manager"
+    ]
+  },
   "host-in-retired-cluster": {
     context: "Atlas",
     aggregate: "Host",

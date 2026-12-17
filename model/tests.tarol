@@ -1748,3 +1748,52 @@ test AVendorEarnsWhatTheClusterOfAMemberItCoversEarns {
   when ConcludeContract { vendor <- maker  subject <- "Server maintenance"  starts <- 2026-01-01  autoRenews <- true  dpa <- false  systems <- []  applications <- []  dataStores <- []  devices <- []  hosts <- [esx]  spaces <- []  requirements <- []  owner <- itTeam } by ada
   then list VendorProtection row maker { memberApplicationAvailability <- VeryHigh  memberApplicationIntegrity <- High  hostApplicationAvailability <- null }
 }
+
+// D-72: a virtualization cluster names the application that manages it, its vCenter Server.
+test AClusterNamesItsVCenter {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Virtualization platform"  type <- itType  owner <- ops } by ada -> platform
+  given AddApplication { system <- platform  name <- "VMware vCenter Server"  owner <- ops } by ada -> vcenter
+  given AddHost { name <- "ham-vsan-01"  kind <- Cluster  owner <- ops } by ada -> cluster
+  when NameClusterManager { manager <- vcenter } on cluster by ada
+  then emits ManagerNamed { managedBy <- vcenter }
+  then list ManagedClusters row cluster { managedBy <- vcenter }
+  given DropClusterManager on cluster by ada
+  then list ManagedClusters row cluster { managedBy <- null }
+}
+
+test OnlyAClusterIsManagedByAnApplication {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Virtualization platform"  type <- itType  owner <- ops } by ada -> platform
+  given AddApplication { system <- platform  name <- "VMware vCenter Server"  owner <- ops } by ada -> vcenter
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when NameClusterManager { manager <- vcenter } on esx by ada
+  then error ManagedOnlyCluster
+}
+
+test AClusterIsNotManagedByARetiredApplication {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Virtualization platform"  type <- itType  owner <- ops } by ada -> platform
+  given AddApplication { system <- platform  name <- "VMware vCenter Server"  owner <- ops } by ada -> vcenter
+  given AddHost { name <- "ham-vsan-01"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given RetireApplication on vcenter by ada
+  when NameClusterManager { manager <- vcenter } on cluster by ada
+  then error ManagerRetired
+}
+
+test AClusterWhoseManagerIsRetiredIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-17T10:00 -> ops
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Virtualization platform"  type <- itType  owner <- ops } by ada -> platform
+  given AddApplication { system <- platform  name <- "VMware vCenter Server"  owner <- ops } by ada -> vcenter
+  given AddHost { name <- "ham-vsan-01"  kind <- Cluster  owner <- ops } by ada -> cluster
+  given NameClusterManager { manager <- vcenter } on cluster by ada
+  then no finding cluster-manager-retired on cluster at 2026-12-17T11:00
+  given RetireApplication on vcenter by ada
+  then finding cluster-manager-retired on cluster at 2026-12-17T11:00
+  given DropClusterManager on cluster by ada
+  then no finding cluster-manager-retired on cluster at 2026-12-17T11:00
+}

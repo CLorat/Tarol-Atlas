@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // D-20 … D-22 and D-26 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 16 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 5 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27), 6 operating systems and 12 hosts, a virtualization cluster among them (D-28, D-70); requirements on spaces, systems and their types. The tests run in order on one server.
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 17 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 6 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27), 6 operating systems and 13 hosts, a virtualization cluster and its vCenter's appliance among them (D-28, D-70, D-72); requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -128,7 +128,8 @@ test('only systems relevant to ISO 27001 earn C, I and A, and systems are typed 
     await expect(systemRow(page, 'Cold store refrigeration')).not.toContainText('High');
     await page.goto('/#/system-types');
     await expect(rows(page)).toHaveCount(5);
-    await expect(row(page, 'IT system')).toContainText('10');
+    // D-72: the virtualization platform the vCenter belongs to is the eleventh
+    await expect(row(page, 'IT system')).toContainText('11');
 });
 
 test('a requirement applies to technical systems, spaces and their types (D-22)', async ({ page }) => {
@@ -248,6 +249,10 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(members).toContainText('ham-esx-01');
     await expect(members).toContainText('ham-esx-02');
     await expect(page.getByRole('heading', { name: /knows no HA or vMotion/ })).toBeVisible();
+    // D-72: the cluster names its vCenter, and the vCenter's page the clusters it manages
+    await expect(page.locator('main')).toContainText('VMware vCenter Server');
+    await page.getByRole('link', { name: 'VMware vCenter Server', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Manages clusters' })).toContainText('ham-vsan-01');
 
     await page.goto('/#/hosts');
     await row(page, 'ham-esx-01').getByRole('link', { name: 'ham-esx-01', exact: true }).first().click();

@@ -265,7 +265,7 @@ screen HostsScreen {
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
   tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
-  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, ChangeHostOwner, RetireHost
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost
 }
 screen InterfacesScreen {
   route "/interfaces"

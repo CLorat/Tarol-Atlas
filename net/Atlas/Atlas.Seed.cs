@@ -163,6 +163,10 @@ public static class AtlasSeed
             { Members = ["host", "cluster"], Required = ["host", "cluster"], References = [new("host", "Host"), new("cluster", "Host")] },
         new SeedCommand<LeaveCluster>("LeaveCluster", "Host", Json.GetTypeInfo<LeaveCluster>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
+        new SeedCommand<NameClusterManager>("NameClusterManager", "Host", Json.GetTypeInfo<NameClusterManager>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "manager"], Required = ["host", "manager"], References = [new("host", "Host"), new("manager", "Application")] },
+        new SeedCommand<DropClusterManager>("DropClusterManager", "Host", Json.GetTypeInfo<DropClusterManager>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
         new SeedCommand<PutHostIntoUse>("PutHostIntoUse", "Host", Json.GetTypeInfo<PutHostIntoUse>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
         new SeedCommand<DescribeOrganisation>("DescribeOrganisation", "Organisation", Json.GetTypeInfo<DescribeOrganisation>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
