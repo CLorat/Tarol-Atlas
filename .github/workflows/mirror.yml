@@ -1,0 +1,32 @@
+name: Image mirror
+
+# Copies the Docker Hub images Atlas pulls (deploy/mirror/images.txt) to ghcr.io/clorat/mirror again, every tag anew, so a
+# tag that moves upstream (node:22-bookworm-slim, postgres:17-alpine) brings its fixes; pinned digests stay what they are
+# (D-63). CI's job "image mirror" fills only what is missing; this one refreshes. By hand: Actions → Image mirror → Run.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    name: refresh the mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io/clorat/mirror with this job's token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Copy every image again, checked by its digest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          deploy/mirror/mirror.sh --refresh

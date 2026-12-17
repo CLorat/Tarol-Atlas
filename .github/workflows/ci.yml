@@ -6,6 +6,8 @@ name: CI
 # tests include PostgreSQL in a container (StorageTests) and GLPI 12 with MariaDB (GlpiTests, D-44); the container image is built and run with PostgreSQL (D-15). On a
 # push to main, once every job passed, the tested image is published to GHCR as tarol-atlas:sha-<commit> and :main and
 # deployed to the test site (deploy.yml, D-16).
+# Every image CI pulls comes from GHCR: Atlas's own, Microsoft's, or the mirror of the Docker Hub images
+# (ghcr.io/clorat/mirror, D-63), which the job "image mirror" fills first with what it lacks.
 # Actions are pinned to full SHAs, as on legacy/v1.
 on:
   push:
@@ -50,9 +52,31 @@ jobs:
           exit $status
       - name: The test site's deploy resets only by hand and only after a backup
         run: deploy/staging/deploy.test.sh
+      - name: No image comes from Docker Hub; every mirror image is listed (D-63)
+        run: deploy/mirror/check.test.sh
+
+  mirror:
+    name: image mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # copy a missing image to ghcr.io/clorat/mirror with this job's token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Copy what the mirror lacks from Docker Hub (nothing, once it is full)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          deploy/mirror/mirror.sh
 
   backend:
     name: model and backend
+    needs: mirror
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -77,7 +101,10 @@ jobs:
       - name: Build with warnings as errors and run the tests
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
         run: |
+          # the test containers (PostgreSQL, GLPI, MariaDB, Ryuk) come from the mirror on GHCR
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
           dotnet nuget update source github --configfile nuget.config --username github-actions \
             --password "$GITHUB_TOKEN" --store-password-in-clear-text
           dotnet build net/Atlas.slnx -c Release
@@ -135,6 +162,7 @@ jobs:
 
   image:
     name: container image
+    needs: mirror
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -147,7 +175,11 @@ jobs:
       - name: Build the image
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas .
+          ACTOR: ${{ github.actor }}
+        run: |
+          # node and PostgreSQL come from the mirror on GHCR
+          printf '%s' "$NODE_AUTH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t tarol-atlas .
       - name: With PostgreSQL, the seed goes in once and what is entered outlives a new container
         working-directory: deploy/atlas
         env:

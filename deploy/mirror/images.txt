@@ -1,0 +1,9 @@
+# The images Atlas pulls that come from Docker Hub, copied to ghcr.io/clorat/mirror/<name> (D-63) so that CI, the tests and
+# the test site pull only from GHCR. One line each: the name under the mirror, then the source with the same tag and, where
+# it is pinned, the same digest. mirror.sh copies a missing one; a weekly run refreshes the tags.
+node:22-bookworm-slim       docker.io/library/node:22-bookworm-slim
+glpi/glpi:12.0.3            docker.io/glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
+mariadb:11.8.9              docker.io/library/mariadb:11.8.9
+postgres:17-alpine          docker.io/library/postgres:17-alpine
+caddy:2.10                  docker.io/library/caddy:2.10
+testcontainers/ryuk:0.14.0  docker.io/testcontainers/ryuk:0.14.0@sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0
