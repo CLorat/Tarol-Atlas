@@ -124,7 +124,7 @@ expect fields "a downloaded archive is readable by GLPI's user" readable "$field
 expect fields "a kept archive is readable by GLPI's user" readable "$fields/kept/fields.tar.bz2"
 
 # the test site runs the GLPI and MariaDB the tests run (deploy/glpi/compose.yml)
-images() { grep -oE 'image: (glpi/glpi|mariadb):\S+' "$1" | sort; }
+images() { grep -oE 'image: \S*(glpi/glpi|mariadb):\S+' "$1" | sort; }
 expect workflow "the test site's GLPI images are deploy/glpi's" \
   test "$(images "$here/compose.yml")" = "$(images "$here/../glpi/compose.yml")"
 

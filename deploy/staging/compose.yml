@@ -11,7 +11,7 @@
 name: atlas-staging
 services:
   caddy:
-    image: caddy:2.10
+    image: ghcr.io/clorat/mirror/caddy:2.10
     restart: unless-stopped
     ports:
       - '80:80'
@@ -51,7 +51,7 @@ services:
   # GLPI 12 (D-44), the same images as deploy/glpi/compose.yml (deploy.test.sh checks it). Atlas will reach it inside this
   # project at http://glpi/api.php; from outside, the lock's basic auth takes the Authorization header a token needs.
   glpi:
-    image: glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
+    image: ghcr.io/clorat/mirror/glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
     restart: unless-stopped
     depends_on:
       glpi-db:
@@ -79,7 +79,7 @@ services:
       start_period: 60s
 
   glpi-db:
-    image: mariadb:11.8.9
+    image: ghcr.io/clorat/mirror/mariadb:11.8.9
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: glpi
@@ -96,7 +96,7 @@ services:
       - glpi-db:/var/lib/mysql
 
   postgres:
-    image: postgres:17-alpine
+    image: ghcr.io/clorat/mirror/postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: atlas

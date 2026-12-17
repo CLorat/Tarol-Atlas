@@ -51,6 +51,7 @@ public sealed partial class GlpiFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
+        TestImages.UseMirror();
         var images = Images();
         var archive = await FieldsArchive(cancellationToken);
         var databasePassword = Secret();
