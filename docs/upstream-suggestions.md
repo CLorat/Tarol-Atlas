@@ -479,6 +479,19 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** the note is in the label of the related list *Members*, and *Runs* says "(a cluster: its virtual
   machines)"; both show on every host's page.
 
+### 75. A finding can't ask through a list of references
+
+* **Met in:** D-73 (frameworks).
+* **What happens:** an application names the frameworks it is built on (`frameworks: List<Framework>`); "an application in
+  use on a framework whose support has ended" is refused both ways **[verified]** (`tarol check`, Tarol 0.1.0-preview.29):
+  `any(a.frameworks, f => f.endOfSupport < today)` reads a reference in a list's element, and
+  `any(Applications where frameworks == f and state == InUse)` is a reverse question by a list of references (N-23). A
+  list may count by it (`count Applications by frameworks`), a finding may not.
+* **Suggestion:** let a finding's row keep a rollup over a list of references, as a list's does: the reverse question by one,
+  or `min(a.frameworks, f => f.endOfSupport)` kept in step like a copied column.
+* **Meanwhile:** the due rule is per framework (`framework-out-of-support`, `framework-support-ending`): a framework in use
+  past or near its end of support; its page lists the applications built on it, and the Frameworks list counts them.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

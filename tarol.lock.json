@@ -89,6 +89,16 @@
         }
       ]
     },
+    "Atlas/application.frameworks_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "frameworks",
+          "type": "List<Framework>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/application.hosts_assigned": {
       "version": 1,
       "fields": [
@@ -1082,6 +1092,55 @@
       ]
     },
     "Atlas/device.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/framework.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "family",
+          "type": "FrameworkFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/framework.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "family",
+          "type": "FrameworkFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/framework.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/framework.retired": {
       "version": 1,
       "fields": []
     },
@@ -3787,7 +3846,7 @@
       ]
     },
     "Atlas/Applications": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -3816,6 +3875,12 @@
           "column": "uuid[]"
         },
         {
+          "name": "frameworks",
+          "type": "List<Framework>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
           "name": "owner",
           "type": "Team",
           "pii": false
@@ -3836,6 +3901,12 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "frameworksApplicationsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         },
         {
           "name": "systemHostsApplicationHostsWhere",
@@ -4489,8 +4560,39 @@
         }
       ]
     },
+    "Atlas/Frameworks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "family",
+          "type": "FrameworkFamily",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "FrameworkState",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Applications by frameworks where state == InUse"
+        }
+      ]
+    },
     "Atlas/GlpiApplications": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -4515,6 +4617,12 @@
         {
           "name": "hosts",
           "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "frameworks",
+          "type": "List<Framework>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -7545,6 +7653,58 @@
           "type": "Bool",
           "pii": false,
           "derived": "c.state == Contract.Active and c.ends != null"
+        }
+      ]
+    },
+    "Atlas/framework-out-of-support": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FrameworkState",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "f.state == Framework.Active and f.endOfSupport != null"
+        }
+      ]
+    },
+    "Atlas/framework-support-ending": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FrameworkState",
+          "pii": false
+        },
+        {
+          "name": "endOfSupport",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "FrameworkName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "f.state == Framework.Active and f.endOfSupport != null"
         }
       ]
     },

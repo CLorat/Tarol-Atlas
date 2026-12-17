@@ -807,6 +807,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignApplicationFrameworks",
+        request: "assignApplicationFrameworks",
+        label: "command.AssignApplicationFrameworks",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
         operation: "ChangeApplicationOwner",
         request: "changeApplicationOwner",
         label: "command.ChangeApplicationOwner",
@@ -3241,6 +3248,76 @@ export const screens = [
     icon: "operating-system"
   },
   {
+    name: "FrameworksScreen",
+    context: "Atlas",
+    route: "/frameworks",
+    title: "screen.FrameworksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Frameworks",
+        request: "frameworks",
+        aggregate: "Framework",
+        route: "/frameworks",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.FrameworksScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "FrameworkDetails",
+        request: "frameworkDetails",
+        aggregate: "Framework",
+        route: "/frameworks/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineFramework",
+        request: "defineFramework",
+        label: "command.DefineFramework",
+        aggregate: "Framework",
+        kind: "create"
+      },
+      {
+        operation: "RenameFramework",
+        request: "renameFramework",
+        label: "command.RenameFramework",
+        aggregate: "Framework",
+        kind: "change"
+      },
+      {
+        operation: "ChangeFramework",
+        request: "changeFramework",
+        label: "command.ChangeFramework",
+        aggregate: "Framework",
+        kind: "change"
+      },
+      {
+        operation: "RetireFramework",
+        request: "retireFramework",
+        label: "command.RetireFramework",
+        aggregate: "Framework",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "framework"
+  },
+  {
     name: "DataCategoriesScreen",
     context: "Atlas",
     route: "/data-categories",
@@ -3377,6 +3454,7 @@ export const reads = {
     aggregate: "Application",
     title: "name",
     references: {
+      frameworks: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
@@ -3414,11 +3492,13 @@ export const reads = {
       "vendor",
       "release",
       "hosts",
+      "frameworks",
       "owner",
       "ownerName",
       "state"
     ],
     references: {
+      frameworks: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
@@ -3854,6 +3934,29 @@ export const reads = {
       systemName: "system"
     }
   },
+  frameworkDetails: {
+    kind: "view",
+    aggregate: "Framework",
+    title: "name",
+    related: [
+      {
+        request: "applications",
+        column: "frameworks",
+        label: "related.FrameworkDetails.Applications"
+      }
+    ]
+  },
+  frameworks: {
+    kind: "list",
+    aggregate: "Framework",
+    columns: [
+      "name",
+      "family",
+      "endOfSupport",
+      "state",
+      "applications"
+    ]
+  },
   glpiApplications: {
     kind: "list",
     aggregate: "Application",
@@ -3863,11 +3966,13 @@ export const reads = {
       "vendor",
       "release",
       "hosts",
+      "frameworks",
       "owner",
       "description",
       "state"
     ],
     references: {
+      frameworks: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"
@@ -5487,6 +5592,10 @@ export const pickers = {
     list: "devices",
     label: "name"
   },
+  Framework: {
+    list: "frameworks",
+    label: "name"
+  },
   GlpiLink: {
     list: "glpiLinks",
     label: "name"
@@ -5886,6 +5995,9 @@ export const errorFields = {
   defineDataCategory: {
     "DataCategory.DataCategoryNameTaken": "name"
   },
+  defineFramework: {
+    "Framework.FrameworkNameTaken": "name"
+  },
   defineOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
   },
@@ -5961,6 +6073,9 @@ export const errorFields = {
   renameDevice: {
     "Device.DeviceNameTaken": "name"
   },
+  renameFramework: {
+    "Framework.FrameworkNameTaken": "name"
+  },
   renameHost: {
     "Host.HostNameTaken": "name"
   },
@@ -6020,6 +6135,7 @@ export const search: Readonly<Record<string, string>> = {
   data_category: "DataCategory",
   data_store: "DataStore",
   device: "Device",
+  framework: "Framework",
   glpi_link: "GlpiLink",
   host: "Host",
   interested_party: "InterestedParty",

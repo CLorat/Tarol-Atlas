@@ -2479,6 +2479,213 @@
             "additionalProperties": false
           },
           {
+            "type": "object",
+            "properties": {
+              "DefineFramework": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "family": {
+                    "enum": [
+                      "DotNet",
+                      "Php",
+                      "Java",
+                      "NodeJs",
+                      "Python",
+                      "Other"
+                    ]
+                  },
+                  "endOfSupport": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "family"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Framework, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DefineFramework"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameFramework": {
+                "type": "object",
+                "properties": {
+                  "framework": {
+                    "description": "The name of a Framework an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "framework",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Framework, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameFramework"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its family and the day its support ends, e.g. once the maintainer extends it.",
+            "type": "object",
+            "properties": {
+              "ChangeFramework": {
+                "type": "object",
+                "properties": {
+                  "framework": {
+                    "description": "The name of a Framework an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "family": {
+                    "enum": [
+                      "DotNet",
+                      "Php",
+                      "Java",
+                      "NodeJs",
+                      "Python",
+                      "Other"
+                    ]
+                  },
+                  "endOfSupport": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "framework",
+                  "family"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Framework, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeFramework"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireFramework": {
+                "type": "object",
+                "properties": {
+                  "framework": {
+                    "description": "The name of a Framework an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "framework"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Framework, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireFramework"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "What an application is built on (D-73): the frameworks and runtimes it needs, each in its version.",
+            "type": "object",
+            "properties": {
+              "AssignApplicationFrameworks": {
+                "type": "object",
+                "properties": {
+                  "application": {
+                    "description": "The name of a Application an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "frameworks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Framework an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "application"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Application, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignApplicationFrameworks"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "The sync counted the open tickets at the item's GLPI Location (D-65: new, in progress, planned or pending; not solved or closed); recorded only when the number changed.",
             "type": "object",
             "properties": {

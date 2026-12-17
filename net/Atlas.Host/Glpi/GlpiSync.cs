@@ -313,8 +313,15 @@ public static class GlpiMappings
     /// Software has no status (an ended one says so in its comment) and GLPI 12.0.3's newer API cannot set its technical
     /// group: the older API sets it (D-54). Into its system's Appliance with the systems.
     /// </summary>
-    public static GlpiItem Application(GlpiApplicationsRow application)
+    /// <remarks>
+    /// D-73: the frameworks it is built on (<paramref name="frameworks"/>, by name) end its comment as <em>Built on: …</em>;
+    /// GLPI has no field for them, and a Software per framework would stand beside what GLPI's inventory finds installed.
+    /// </remarks>
+    public static GlpiItem Application(GlpiApplicationsRow application, IReadOnlyList<string>? frameworks = null)
     {
+        var description = frameworks is { Count: > 0 }
+            ? (string.IsNullOrEmpty(application.Description) ? "" : application.Description + "\n\n") + "Built on: " + string.Join(", ", frameworks)
+            : application.Description;
         List<GlpiTerm> terms = [];
         if (application.Vendor is { Length: > 0 } vendor)
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
@@ -323,8 +330,8 @@ public static class GlpiMappings
             {
                 ["name"] = application.Name,
                 ["comment"] = application.State == ApplicationState.Planned
-                    ? (string.IsNullOrEmpty(application.Description) ? PlannedLine : application.Description + "\n\n" + PlannedLine)
-                    : Comment(application.Description, application.State == ApplicationState.Retired),
+                    ? (string.IsNullOrEmpty(description) ? PlannedLine : description + "\n\n" + PlannedLine)
+                    : Comment(description, application.State == ApplicationState.Retired),
             },
             [new("group_tech", "groups_id_tech", Key("Team", application.Owner), "team", Many: true)], terms,
             new GlpiInstall(application.Release is { Length: > 0 } release ? release : UnknownRelease,
@@ -506,7 +513,7 @@ public static class GlpiMappings
         IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null,
         IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null,
         IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
-        IEnumerable<SystemNeedsRow>? systemNeeds = null)
+        IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -555,7 +562,7 @@ public static class GlpiMappings
         var manages = hostRows.Where(h => h.Kind == HostKind.Cluster && h.ManagedBy is not null)
             .GroupBy(h => h.ManagedBy!.Value, h => Key("Host", h.Id))
             .ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
-        items.AddRange(apps.Select(a => Application(a) with
+        items.AddRange(apps.Select(a => Application(a, [.. a.Frameworks.Select(f => frameworkNames?.GetValueOrDefault(f)).OfType<string>().Order(StringComparer.Ordinal)]) with
         {
             Appliances = [Key("TechnicalSystem", a.System)],
             Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],

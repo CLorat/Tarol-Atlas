@@ -246,6 +246,8 @@ const application = (
     owner: 'IT',
     state,
     systemHostsApplicationHostsWhere: state === 'InUse',
+    frameworks: [],
+    frameworksApplicationsWhere: state === 'InUse',
 });
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
     id: name,

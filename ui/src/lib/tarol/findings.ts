@@ -73,6 +73,30 @@ export const findings = {
       "component"
     ]
   },
+  "framework-out-of-support": {
+    context: "Atlas",
+    aggregate: "Framework",
+    severities: [
+      "warning"
+    ],
+    message: "finding.framework-out-of-support",
+    values: [
+      "name",
+      "ended"
+    ]
+  },
+  "framework-support-ending": {
+    context: "Atlas",
+    aggregate: "Framework",
+    severities: [
+      "info"
+    ],
+    message: "finding.framework-support-ending",
+    values: [
+      "name",
+      "ends"
+    ]
+  },
   "glpi-differs": {
     context: "Atlas",
     aggregate: "GlpiLink",

@@ -243,7 +243,7 @@ screen ApplicationsScreen {
   shows Applications, ApplicationDetails
   tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
   tab "planned" Applications where state = Planned en "Planned" de "Geplant"
-  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, AssignApplicationHosts, ChangeApplicationOwner, RetireApplication
+  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, AssignApplicationHosts, AssignApplicationFrameworks, ChangeApplicationOwner, RetireApplication
 }
 
 screen DataStoresScreen {
@@ -400,6 +400,15 @@ screen OperatingSystemsScreen {
   shows OperatingSystems, OperatingSystemDetails
   tab "active" OperatingSystems where state = Active en "In use" de "In Verwendung"
   actions DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
+}
+screen FrameworksScreen {
+  route "/frameworks"
+  title en "Frameworks" de "Frameworks"
+  navigation group "Configuration"
+  icon "framework"
+  shows Frameworks, FrameworkDetails
+  tab "active" Frameworks where state = Active en "In use" de "In Verwendung"
+  actions DefineFramework, RenameFramework, ChangeFramework, RetireFramework
 }
 screen DataCategoriesScreen {
   route "/data-categories"

@@ -205,8 +205,9 @@ list GlpiDevices of Device version 2 {
 }
 
 /// What the sync reads of the applications (D-51): a Software each, its release a version installed on its hosts.
-list GlpiApplications of Application version 2 {
-  columns name sort default, system, vendor, release, hosts, owner, description, state
+list GlpiApplications of Application version 3 {
+  // D-73: the frameworks it is built on, a line of the Software's comment
+  columns name sort default, system, vendor, release, hosts, frameworks, owner, description, state
 }
 
 /// What the sync reads of the data stores (D-51): a database is a GLPI database instance on each host it runs on.

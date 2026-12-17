@@ -69,6 +69,9 @@ export const access = {
   approvePolicy: {
     editor: "always"
   },
+  assignApplicationFrameworks: {
+    editor: "always"
+  },
   assignApplicationHosts: {
     editor: "always"
   },
@@ -142,6 +145,9 @@ export const access = {
     editor: "always"
   },
   changeDeviceOwner: {
+    editor: "always"
+  },
+  changeFramework: {
     editor: "always"
   },
   changeHost: {
@@ -315,6 +321,9 @@ export const access = {
   defineDataCategory: {
     editor: "always"
   },
+  defineFramework: {
+    editor: "always"
+  },
   defineOperatingSystem: {
     editor: "always"
   },
@@ -415,6 +424,14 @@ export const access = {
     editor: "always"
   },
   formTeam: {
+    editor: "always"
+  },
+  frameworkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  frameworks: {
+    viewer: "always",
     editor: "always"
   },
   glpiApplications: {
@@ -689,6 +706,9 @@ export const access = {
   renameDevice: {
     editor: "always"
   },
+  renameFramework: {
+    editor: "always"
+  },
   renameHost: {
     editor: "always"
   },
@@ -777,6 +797,9 @@ export const access = {
     editor: "always"
   },
   retireDevice: {
+    editor: "always"
+  },
+  retireFramework: {
     editor: "always"
   },
   retireHost: {

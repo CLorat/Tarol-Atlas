@@ -119,6 +119,16 @@ public static class AtlasSeed
             { Members = ["interface", "owner"], Required = ["interface", "owner"], References = [new("interface", "Interface"), new("owner", "Team")] },
         new SeedCommand<RetireInterface>("RetireInterface", "Interface", Json.GetTypeInfo<RetireInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
+        new SeedCommand<DefineFramework>("DefineFramework", "Framework", Json.GetTypeInfo<DefineFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "family", "endOfSupport"], Required = ["name", "family"], Title = "name" },
+        new SeedCommand<RenameFramework>("RenameFramework", "Framework", Json.GetTypeInfo<RenameFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["framework", "name"], Required = ["framework", "name"], References = [new("framework", "Framework")] },
+        new SeedCommand<ChangeFramework>("ChangeFramework", "Framework", Json.GetTypeInfo<ChangeFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["framework", "family", "endOfSupport"], Required = ["framework", "family"], References = [new("framework", "Framework")] },
+        new SeedCommand<RetireFramework>("RetireFramework", "Framework", Json.GetTypeInfo<RetireFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["framework"], Required = ["framework"], References = [new("framework", "Framework")] },
+        new SeedCommand<AssignApplicationFrameworks>("AssignApplicationFrameworks", "Application", Json.GetTypeInfo<AssignApplicationFrameworks>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "frameworks"], Required = ["application"], Lists = ["frameworks"], References = [new("application", "Application"), new("frameworks", "Framework")] },
         new SeedCommand<RecordGlpiTickets>("RecordGlpiTickets", "GlpiLink", Json.GetTypeInfo<RecordGlpiTickets>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item", "openTickets"], Required = ["item", "openTickets"] },
         new SeedCommand<RecordGlpiChange>("RecordGlpiChange", "GlpiLink", Json.GetTypeInfo<RecordGlpiChange>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

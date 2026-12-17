@@ -14,6 +14,8 @@ public partial class Application : AggregateRoot<Application>
     public Option<Manufacturer> Vendor { get; private set; }
     public Option<ApplicationVersion> Release { get; private set; }
     public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
+    /// <summary>The frameworks and runtimes it is built on, each in its version (D-73).</summary>
+    public IReadOnlyList<Id<Framework>> Frameworks { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
     public ApplicationState State { get; private set; }
@@ -87,5 +89,13 @@ public partial class Application : AggregateRoot<Application>
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         if (State.RequireTransitionTo(ApplicationState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>What an application is built on (D-73): the frameworks and runtimes it needs, each in its version.</summary>
+    public Result AssignApplicationFrameworks(IReadOnlyList<Id<Framework>> frameworks)
+    {
+        if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
+        if (Frameworks == frameworks) return Result.Success();
+        return Raise(new FrameworksAssigned(frameworks));
     }
 }

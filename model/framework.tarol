@@ -1,0 +1,108 @@
+context Atlas
+
+// D-73: the frameworks and runtimes an application is built on (.NET, PHP, Java, Node.js, …), configured as data in one
+// version each, as operating systems are (D-28): an application in use on one whose support has ended is due, and planning
+// its upgrade half a year before.
+
+/// A framework or runtime with its version, as it is supported: `.NET 8`, `PHP 8.3`, `Java 21`, `Node.js 22`.
+value FrameworkName: String (length 1..100) en "Name" de "Name"
+
+/// The family a framework belongs to.
+enum FrameworkFamily:
+  DotNet en ".NET" de ".NET",
+  Php en "PHP" de "PHP",
+  Java en "Java" de "Java",
+  NodeJs en "Node.js" de "Node.js",
+  Python en "Python" de "Python",
+  Other en "Other" de "Sonstiges"
+
+/// A framework or runtime in one version (D-73): its family and the day its maintainer's support ends.
+aggregate Framework {
+  name: FrameworkName
+  family: FrameworkFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises FrameworkNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: FrameworkName  family: FrameworkFamily  endOfSupport: Date?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: FrameworkName }
+  event Changed en "Changed" de "Geändert" { family: FrameworkFamily  endOfSupport: Date? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises FrameworkRetired
+  error FrameworkNameTaken conflict en "Another framework has this name." de "Ein anderes Framework hat diesen Namen."
+  error FrameworkRetired conflict en "The framework is no longer used; it can't be changed." de "Das Framework wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineFramework creates Framework {
+  label en "Add a framework" de "Framework anlegen"
+  name: FrameworkName
+  family: FrameworkFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+  emits Defined from input
+}
+
+command RenameFramework on Framework {
+  label en "Rename" de "Umbenennen"
+  name: FrameworkName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its family and the day its support ends, e.g. once the maintainer extends it.
+command ChangeFramework on Framework {
+  label en "Change" de "Ändern"
+  family: FrameworkFamily en "Family" de "Familie"
+  endOfSupport: Date? en "End of support" de "Supportende"
+  emits Changed from input
+}
+
+command RetireFramework on Framework {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+/// What an application is built on (D-73): the frameworks and runtimes it needs, each in its version.
+command AssignApplicationFrameworks on Application {
+  label en "Built on" de "Basiert auf"
+  frameworks: List<Framework> en "Built on" de "Basiert auf"
+  skip when frameworks == input.frameworks
+  emits FrameworksAssigned from input
+}
+
+view FrameworkDetails of Framework {
+  shows all
+  title name
+  related Applications by frameworks en "Applications" de "Anwendungen"
+}
+
+/// Every framework with its family, end of support and the number of applications in use built on it.
+list Frameworks of Framework version 1 {
+  columns name sort default, family, endOfSupport, state,
+    count Applications by frameworks where state == InUse as applications en "Applications" de "Anwendungen"
+  filter family, state
+  picker
+}
+
+/// A framework in use whose support has ended (D-73): upgrade what is built on it, or retire it once nothing is. Per framework,
+/// not per application: a finding can't read a field of a reference in a list's element, nor ask the applications by their list
+/// of frameworks (upstream suggestion 75); the framework's page lists the applications, the Frameworks list counts them.
+finding framework-out-of-support warning about Framework f
+  when f.state == Active and f.endOfSupport != null and f.endOfSupport < today
+  names f.name, f.endOfSupport as ended
+  en "Upgrade what is built on {name}: its support ended on {ended}."
+  de "Was auf {name} basiert aktualisieren: Der Support endete am {ended}."
+
+/// A framework in use whose support ends within half a year (D-73): plan the upgrade of what is built on it.
+finding framework-support-ending info about Framework f
+  when f.state == Active and f.endOfSupport != null and f.endOfSupport >= today and f.endOfSupport < today + 183 d
+  names f.name, f.endOfSupport as ends
+  en "Plan the upgrade of what is built on {name}: its support ends on {ends}."
+  de "Die Aktualisierung dessen planen, was auf {name} basiert: Der Support endet am {ends}."

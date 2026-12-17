@@ -119,6 +119,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.management-review-due': 'Hold {title}: it was planned for {planned}',
     'due.host-out-of-support': 'Upgrade {name}: support for {os} ended on {ended}',
     'due.host-support-ending': 'Plan the upgrade of {name}: support for {os} ends on {ends}',
+    'due.framework-out-of-support': 'Upgrade what is built on {name}: its support ended on {ended}',
+    'due.framework-support-ending': 'Plan the upgrade of what is built on {name}: its support ends on {ends}',
     // D-43: a contract's notice deadline and its end
     'due.contract-notice-due':
         'Decide on {subject} with {vendor}: notice is due {notice} days before it ends on {ends}',

@@ -16,6 +16,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'management-review-due': 'due',
     'host-out-of-support': 'due',
     'host-support-ending': 'due',
+    'framework-out-of-support': 'due',
+    'framework-support-ending': 'due',
     'contract-notice-due': 'due',
     'contract-ran-out': 'due',
     // D-58 R-7: a role's access review
@@ -75,6 +77,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Contract: '/contracts',
     Vendor: '/vendors',
     GlpiLink: '/glpi',
+    Framework: '/frameworks',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

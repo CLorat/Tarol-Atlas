@@ -31,6 +31,10 @@ public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, 
 [JsonConverter(typeof(JsonStringEnumConverter<StoreKind>))]
 public enum StoreKind { Database, FileShare, ObjectStorage, Other }
 
+/// <summary>The family a framework belongs to.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
+public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }
+
 /// <summary>
 /// Where an item stands in GLPI after the last run. A field, not the lifecycle: a changed item is written again and stays
 /// in GLPI, a different difference stays a difference (a lifecycle refuses a step to the same state).
