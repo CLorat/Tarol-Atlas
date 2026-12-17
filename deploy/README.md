@@ -254,9 +254,9 @@ organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is no
 ### Run the stack locally
 
 Every image comes from GHCR (D-63): Atlas's own, Microsoft's .NET images, and the Docker Hub images Atlas uses, copied to
-`ghcr.io/clorat/mirror` (the list: [mirror/images.txt](mirror/images.txt)). The mirror is private, so a machine outside
-CI logs in once with a token that may read packages (`docker login ghcr.io`, a personal access token with
-`read:packages`, kept out of git); the backend tests need the same login.
+`ghcr.io/clorat/mirror` (the list: [mirror/images.txt](mirror/images.txt)). Its packages take this repository's
+visibility, public today, so pulling needs no login; should they become private, a machine outside CI logs in once with a
+token that may read packages (`docker login ghcr.io`, a personal access token with `read:packages`, kept out of git).
 
 With the image built locally (`docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t
 ghcr.io/clorat/tarol-atlas:local .`), a `.env` from `staging/.env.example` with `ATLAS_IMAGE_TAG=local`,
