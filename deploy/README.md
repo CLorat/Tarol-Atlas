@@ -138,8 +138,8 @@ the GitHub repository.
    name, default `glpi.lorat.eu`).
 
    No personal access token is needed: CI pushes to GHCR and reads the `@clorat` and Tarol packages with the workflow's own
-   `GITHUB_TOKEN` (`packages: write` only in the `publish` job), and the VM pulls with the deploy job's token, which expires
-   when the job ends.
+   `GITHUB_TOKEN` (`packages: write` only in the `publish` job and the image mirror's jobs), and the VM pulls with the
+   deploy job's token, which expires when the job ends. That login covers the mirror's images too (D-63).
 
 7. **First deploy**: merge to `legacy/v1` first, then to `main` (or *Actions → CI → Run workflow* on each, in that order).
 
@@ -252,6 +252,11 @@ packages `tarol-atlas` and `tarol-atlas-catalogue` (the catalogue's images befor
 organisation's *Packages*. Remove the CI jobs `publish` and `deploy` if it is not coming back.
 
 ### Run the stack locally
+
+Every image comes from GHCR (D-63): Atlas's own, Microsoft's .NET images, and the Docker Hub images Atlas uses, copied to
+`ghcr.io/clorat/mirror` (the list: [mirror/images.txt](mirror/images.txt)). Its packages take this repository's
+visibility, public today, so pulling needs no login; should they become private, a machine outside CI logs in once with a
+token that may read packages (`docker login ghcr.io`, a personal access token with `read:packages`, kept out of git).
 
 With the image built locally (`docker build --secret id=packages_token,env=NODE_AUTH_TOKEN -t
 ghcr.io/clorat/tarol-atlas:local .`), a `.env` from `staging/.env.example` with `ATLAS_IMAGE_TAG=local`,

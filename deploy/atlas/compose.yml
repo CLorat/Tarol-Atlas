@@ -19,7 +19,7 @@ services:
       # Staging signs every request in as this user: only behind a proxy that asks for a password
       Atlas__TestUser__User: ${ATLAS_TEST_USER:-test}
   postgres:
-    image: postgres:17-alpine
+    image: ghcr.io/clorat/mirror/postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: atlas

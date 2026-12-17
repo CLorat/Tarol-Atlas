@@ -10,7 +10,7 @@
 # for a password.
 
 # --- web app -----------------------------------------------------------------------------------------------------------
-FROM node:22-bookworm-slim AS ui
+FROM ghcr.io/clorat/mirror/node:22-bookworm-slim AS ui
 WORKDIR /src/ui
 RUN corepack enable
 COPY ui/package.json ui/pnpm-lock.yaml ui/pnpm-workspace.yaml ui/.npmrc ./

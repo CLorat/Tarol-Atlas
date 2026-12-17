@@ -8,7 +8,7 @@
 name: atlas-glpi
 services:
   glpi:
-    image: glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
+    image: ghcr.io/clorat/mirror/glpi/glpi:12.0.3@sha256:a0aae20a653226530a99380e3734c80f68f777404227ded3ecaae48ce3de4d82
     restart: unless-stopped
     depends_on:
       mariadb:
@@ -32,7 +32,7 @@ services:
       retries: 30
       start_period: 60s
   mariadb:
-    image: mariadb:11.8.9
+    image: ghcr.io/clorat/mirror/mariadb:11.8.9
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: glpi
