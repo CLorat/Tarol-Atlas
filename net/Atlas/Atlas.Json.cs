@@ -453,6 +453,7 @@ namespace Atlas;
 [JsonSerializable(typeof(GlpiVendorsRow))]
 [JsonSerializable(typeof(GlpiContractsRow))]
 [JsonSerializable(typeof(GlpiSystemsRow))]
+[JsonSerializable(typeof(GlpiProcessesRow))]
 [JsonSerializable(typeof(GlpiLinksRow))]
 [JsonSerializable(typeof(GlpiSyncRunsRow))]
 [JsonSerializable(typeof(OperatingSystemsRow))]
