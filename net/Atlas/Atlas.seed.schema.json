@@ -2517,6 +2517,85 @@
             "additionalProperties": false
           },
           {
+            "description": "The sync opened or found the Change for a planned item and read its status (D-69); recorded only when something changed.",
+            "type": "object",
+            "properties": {
+              "RecordGlpiChange": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "change": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "changeStatus": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "changeDone": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "change",
+                  "changeStatus",
+                  "changeDone"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiChange"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.",
+            "type": "object",
+            "properties": {
+              "EndGlpiChangeWait": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndGlpiChangeWait"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "The sync wrote the item to GLPI, or found it the same as Atlas's.",
             "type": "object",
             "properties": {

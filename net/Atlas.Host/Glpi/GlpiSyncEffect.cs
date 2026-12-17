@@ -66,7 +66,11 @@ public sealed class GlpiSyncEffect(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
                     processes, areas, systemNeeds), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
                 (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct),
-                (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct));
+                (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct),
+                (key, change, ct) => change is { } c
+                    ? Record(new RecordGlpiChange(AtlasItem.Create(key).GetValueOrThrow(), GlpiId.Create((int)c.Id).GetValueOrThrow(),
+                        GlpiChangeStatus.Create(c.Status).GetValueOrThrow(), c.Done), ct)
+                    : Record(new EndGlpiChangeWait(AtlasItem.Create(key).GetValueOrThrow()), ct));
             await Record(new FinishGlpiSync(run, time.GetUtcNow(), SyncCount.Create(counts.InSync).GetValueOrThrow(), SyncCount.Create(counts.Differs).GetValueOrThrow(),
                 SyncCount.Create(counts.Refused).GetValueOrThrow()), cancellationToken);
             log.LogInformation("GLPI sync {Run}: {InSync} in GLPI, {Differs} differ, {Refused} refused (dry run {DryRun})",

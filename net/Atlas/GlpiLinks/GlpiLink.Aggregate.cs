@@ -20,6 +20,11 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
     public Option<GlpiNote> Note { get; private set; }
     /// <summary>The tickets not yet solved or closed at the item's GLPI Location, read back by the sync (D-65); a site's and a space's only.</summary>
     public Option<TicketCount> OpenTickets { get; private set; }
+    /// <summary>The Change in GLPI the sync opened for a planned item, for IT to put it into use (D-69), and its status there.</summary>
+    public Option<GlpiId> Change { get; private set; }
+    public Option<GlpiChangeStatus> ChangeStatus { get; private set; }
+    /// <summary>The Change is solved or closed while the item is still planned in Atlas: someone puts it into use (a to-do).</summary>
+    public bool ChangeDone { get; private set; } = false;
     public GlpiLinkState State { get; private set; }
 
     /// <summary>The stream id of GlpiLink for its key: the same key gives the same stream on every device.</summary>
@@ -41,6 +46,20 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
     {
         if (OpenTickets.IsSome && OpenTickets.GetValueOrThrow() == openTickets) return Result.Success();
         return Raise(new TicketsCounted(openTickets));
+    }
+
+    /// <summary>The sync opened or found the Change for a planned item and read its status (D-69); recorded only when something changed.</summary>
+    public Result RecordGlpiChange(GlpiId change, GlpiChangeStatus changeStatus, bool changeDone)
+    {
+        if (Change.IsSome && Change.GetValueOrThrow() == change && ChangeStatus.IsSome && ChangeStatus.GetValueOrThrow() == changeStatus && ChangeDone == changeDone) return Result.Success();
+        return Raise(new ChangeChecked(change, changeStatus, changeDone));
+    }
+
+    /// <summary>The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.</summary>
+    public Result EndGlpiChangeWait()
+    {
+        if (ChangeDone == false) return Result.Success();
+        return Raise(new ChangeWaitEnded(false));
     }
 
     /// <summary>The sync wrote the item to GLPI, or found it the same as Atlas's.</summary>

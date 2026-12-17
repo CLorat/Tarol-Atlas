@@ -70,6 +70,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3c2 | **Open tickets read back**: the sync counts the open tickets at each site's and space's GLPI Location and shows the count on its page; tickets per item, units found and last inventory when the owner wants them (D-65) | done (#151) |
 | G3d | **Processes in GLPI's impact analysis**: each process an item of the custom asset type *Process* (`provision.php`), and impact relations through the older API from a system's parts to its Appliance and from the Appliance to the processes that need it, so a host's *Impact analysis* tab shows the processes behind it ([docs/glpi-processes.md](docs/glpi-processes.md), D-67) | done (#154) |
 | G3e | **Planned before in use, and three statuses in GLPI**: hosts, devices, applications, data stores and technical systems can be planned (*Plan …*, then *Put into use*); GLPI's status follows: *Planned*, *Operational*, *Decommissioned* (*Retired* renamed in place) (D-68) | in review (#155) |
+| G3f | **A planned item's Change in GLPI** (the owner: "Atlas opens the Change"): the sync opens a Change *Put into use: X* for each planned host, device, application and system, links the item, reads its status; a done Change on a still planned item is a to-do (D-69) | in review (#156) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
@@ -590,6 +591,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3f, a planned item's Change in GLPI (D-69) [verified, except on the VM]
+
+* Tried on GLPI 12.0.3 first: a Change created, read and closed through the newer API (`Assistance/Change`), a Computer put
+  into it through the older API (`Change_Item`; API 3.0 has no route for a Change's items) **[verified]**.
+* The model: `GlpiLink` holds the Change, its status and *Change done, item still planned*; `RecordGlpiChange` and
+  `EndGlpiChangeWait` (internal, skipped when nothing changed); the to-do `glpi-change-done`; the GLPI links list shows them
+  (version 3). The sync opens the Change once, finds it again by `[atlas:<key>]` in its description, and reads it every run.
+* `dotnet test --solution net/Atlas.slnx`: 281 tests, 3 new: 2 model tests (a done Change is a to-do until the item is in use;
+  an unchanged Change records nothing) and 1 GLPI test (opened and linked, found again, closed in GLPI → to-do, put into use →
+  no to-do, still one Change); a planned application's Software takes a Change too. Broken on purpose (the Change not looked
+  for), the GLPI test fails; restored, it passes **[verified]**. `pnpm verify` and `pnpm e2e` (73) in `ui` **[verified]**.
+* Found on the way: a model test that expects a Bool generates `Assert.Equal(true, …)` (upstream suggestion 72).
+* On the VM **[unverified]**.
 
 ### Step G3e, planned items and GLPI's statuses (D-68) [verified, except on the VM]
 

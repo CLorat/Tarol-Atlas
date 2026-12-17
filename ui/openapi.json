@@ -72086,6 +72086,7 @@
                   "cloud-host-without-vendor",
                   "contract-notice-due",
                   "contract-ran-out",
+                  "glpi-change-done",
                   "glpi-differs",
                   "glpi-refused",
                   "host-on-retired-host",
@@ -72266,6 +72267,7 @@
                               "cloud-host-without-vendor",
                               "contract-notice-due",
                               "contract-ran-out",
+                              "glpi-change-done",
                               "glpi-differs",
                               "glpi-refused",
                               "host-on-retired-host",
@@ -77849,6 +77851,19 @@
           }
         }
       },
+      "GlpiChangeStatus": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 60
+          }
+        ]
+      },
       "GlpiContractsRow": {
         "required": [
           "id",
@@ -78172,6 +78187,9 @@
           "status",
           "note",
           "openTickets",
+          "change",
+          "changeStatus",
+          "changeDone",
           "state"
         ],
         "type": "object",
@@ -78263,6 +78281,29 @@
               }
             ]
           },
+          "change": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlpiId"
+              }
+            ]
+          },
+          "changeStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlpiChangeStatus"
+              }
+            ]
+          },
+          "changeDone": {
+            "type": "boolean"
+          },
           "state": {
             "$ref": "#/components/schemas/GlpiLinkState"
           }
@@ -78285,7 +78326,10 @@
           "checkedAt",
           "note",
           "status",
-          "openTickets"
+          "openTickets",
+          "change",
+          "changeStatus",
+          "changeDone"
         ],
         "type": "object",
         "properties": {
@@ -78346,6 +78390,22 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "change": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "changeStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changeDone": {
+            "type": "boolean"
           }
         }
       },

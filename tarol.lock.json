@@ -1085,6 +1085,36 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/glpi_link.change_checked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "change",
+          "type": "GlpiId",
+          "pii": false
+        },
+        {
+          "name": "changeStatus",
+          "type": "GlpiChangeStatus",
+          "pii": false
+        },
+        {
+          "name": "changeDone",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/glpi_link.change_wait_ended": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "changeDone",
+          "type": "Bool",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/glpi_link.differed": {
       "version": 1,
       "fields": [
@@ -4579,7 +4609,7 @@
       ]
     },
     "Atlas/GlpiLinks": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -4624,6 +4654,21 @@
         {
           "name": "openTickets",
           "type": "TicketCount?",
+          "pii": false
+        },
+        {
+          "name": "change",
+          "type": "GlpiId?",
+          "pii": false
+        },
+        {
+          "name": "changeStatus",
+          "type": "GlpiChangeStatus?",
+          "pii": false
+        },
+        {
+          "name": "changeDone",
+          "type": "Bool",
           "pii": false
         }
       ]
@@ -7201,6 +7246,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "c.state == Contract.Active and c.ends != null"
+        }
+      ]
+    },
+    "Atlas/glpi-change-done": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "changeDone",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AtlasItemName",
+          "pii": false
+        },
+        {
+          "name": "change",
+          "type": "GlpiId?",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.changeDone == true"
         }
       ]
     },

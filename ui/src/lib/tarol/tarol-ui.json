@@ -3903,7 +3903,10 @@
         "checkedAt",
         "note",
         "status",
-        "openTickets"
+        "openTickets",
+        "change",
+        "changeStatus",
+        "changeDone"
       ],
       "references": {
         "site": "Site",
@@ -6981,6 +6984,19 @@
         "name",
         "type",
         "note"
+      ]
+    },
+    {
+      "code": "glpi-change-done",
+      "context": "Atlas",
+      "aggregate": "GlpiLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.glpi-change-done",
+      "values": [
+        "name",
+        "change"
       ]
     },
     {

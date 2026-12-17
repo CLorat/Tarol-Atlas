@@ -1141,6 +1141,8 @@ export interface GlpiApplicationsRow {
   state: ApplicationState;
 }
 
+export type GlpiChangeStatus = string;
+
 export interface GlpiContractsRow {
   id: string;
   subject: string;
@@ -1214,6 +1216,9 @@ export interface GlpiLinkDetails {
   status: GlpiStatus | null;
   note: GlpiNote | null;
   openTickets: TicketCount | null;
+  change: GlpiId | null;
+  changeStatus: GlpiChangeStatus | null;
+  changeDone: boolean;
   state: GlpiLinkState;
 }
 
@@ -1230,6 +1235,9 @@ export interface GlpiLinksRow {
   note: string | null;
   status: GlpiStatus | null;
   openTickets: number | null;
+  change: number | null;
+  changeStatus: string | null;
+  changeDone: boolean;
 }
 
 export type GlpiNote = string;
@@ -6713,7 +6721,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -6731,7 +6739,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "contract-notice-due" | "contract-ran-out" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -12770,6 +12778,17 @@ export const shapes = {
           type: "integer",
           nullable: true,
         },
+        change: {
+          type: "integer",
+          nullable: true,
+        },
+        changeStatus: {
+          type: "text",
+          nullable: true,
+        },
+        changeDone: {
+          type: "boolean",
+        },
         state: {
           type: "enum",
           enum: "GlpiLinkState",
@@ -12816,6 +12835,17 @@ export const shapes = {
         openTickets: {
           type: "integer",
           nullable: true,
+        },
+        change: {
+          type: "integer",
+          nullable: true,
+        },
+        changeStatus: {
+          type: "text",
+          nullable: true,
+        },
+        changeDone: {
+          type: "boolean",
         },
       },
       filters: {
@@ -16478,7 +16508,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -16500,7 +16530,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "contract-notice-due", "contract-ran-out", "glpi-change-done", "glpi-differs", "glpi-refused", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },

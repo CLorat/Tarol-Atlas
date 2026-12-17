@@ -18,8 +18,11 @@ public sealed record GlpiItem(
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
     string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
-    string? Criticality = null, Guid? HoldersOf = null, IReadOnlyList<string>? Impacts = null, IReadOnlyList<string>? ImpactedBy = null)
+    string? Criticality = null, Guid? HoldersOf = null, IReadOnlyList<string>? Impacts = null, IReadOnlyList<string>? ImpactedBy = null,
+    bool? Planned = null)
 {
+    // Planned: true for a planned host, device, application or system, which gets a Change in GLPI for IT to put it into use;
+    // false for one of those kinds no longer planned; none for the other kinds (D-69).
     // Impacts: the items this one affects when it fails, ImpactedBy: those that affect it; GLPI's impact analysis
     // (ImpactRelation, through the older API: the newer one has no route for it), docs/glpi-processes.md.
     // HoldersOf: the role whose holders the sync counts in this Group, read back through the older API (D-58 R-4, R-5).
@@ -70,6 +73,9 @@ public sealed record GlpiInstall(string Version, IReadOnlyList<string> HostKeys)
 /// (<paramref name="Adds"/> false: the statuses Planned, Operational and Decommissioned, visible on the right item types only when set up there).
 /// </summary>
 public sealed record GlpiTerm(string Field, string OlderField, string Route, string Name, string What, bool Adds = true);
+
+/// <summary>The Change in GLPI a planned item waits for (D-69): its id, its status by GLPI's name, and whether it is done.</summary>
+public sealed record GlpiChange(long Id, string Status, bool Done);
 
 /// <summary>What a run found: items now in GLPI (written or already the same), differing, refused.</summary>
 public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
@@ -255,9 +261,10 @@ public static class GlpiMappings
             }, "type"));
         }
         terms.Add(Status(host.State switch { HostState.Planned => Planned, HostState.Retired => Decommissioned, _ => Operational }));
+        var planned = host.State switch { HostState.Planned => true, HostState.InUse => false, _ => (bool?)null };
         return host.Kind == HostKind.Container
-            ? new GlpiItem(key, host.Name, Option.None, Option.None, Cluster, "Management/Cluster", fields, references, terms)
-            : new GlpiItem(key, host.Name, Option.None, Option.None, Computer, "Assets/Computer", fields, references, terms);
+            ? new GlpiItem(key, host.Name, Option.None, Option.None, Cluster, "Management/Cluster", fields, references, terms, Planned: planned)
+            : new GlpiItem(key, host.Name, Option.None, Option.None, Computer, "Assets/Computer", fields, references, terms, Planned: planned);
     }
 
     /// <summary>
@@ -290,7 +297,8 @@ public static class GlpiMappings
             terms.Add(new("model", "peripheralmodels_id", "Dropdowns/PeripheralModel", model, "model"));
         terms.Add(Status(device.State switch { DeviceState.Planned => Planned, DeviceState.Retired => Decommissioned, _ => Operational }));
         return new GlpiItem(key, device.Name, Option.None, Option.None, Peripheral, "Assets/Peripheral",
-            new JsonObject { ["name"] = device.Name, ["comment"] = device.Description ?? "" }, references, terms);
+            new JsonObject { ["name"] = device.Name, ["comment"] = device.Description ?? "" }, references, terms,
+            Planned: device.State switch { DeviceState.Planned => true, DeviceState.InUse => false, _ => null });
     }
 
     /// <summary>
@@ -314,7 +322,8 @@ public static class GlpiMappings
             [new("group_tech", "groups_id_tech", Key("Team", application.Owner), "team", Many: true)], terms,
             new GlpiInstall(application.Release is { Length: > 0 } release ? release : UnknownRelease,
                 [.. application.Hosts.Select(host => Key("Host", host))]),
-            OlderUpdates: ["group_tech"]);
+            OlderUpdates: ["group_tech"],
+            Planned: application.State switch { ApplicationState.Planned => true, ApplicationState.InUse => false, _ => null });
     }
 
     /// <summary>
@@ -418,7 +427,8 @@ public static class GlpiMappings
             : system.Description ?? "";
         return new GlpiItem(Key("TechnicalSystem", system.Id), system.Name, Option.None, Option.None, Appliance, "Assets/Appliance",
             new JsonObject { ["name"] = system.Name, ["comment"] = comment }, references, terms,
-            InfocomSupplierKey: system.Vendor is { } vendor ? Key("Vendor", vendor) : null);
+            InfocomSupplierKey: system.Vendor is { } vendor ? Key("Vendor", vendor) : null,
+            Planned: system.State switch { TechnicalSystemState.Planned => true, TechnicalSystemState.InUse => false, _ => null });
     }
 
     /// <summary>
@@ -555,7 +565,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     public async Task<GlpiSyncCounts> Run(
         IReadOnlyList<GlpiItem> items, bool dryRun, Func<IChange<GlpiLink>, CancellationToken, ValueTask> record,
         CancellationToken cancellationToken, Func<Guid, int, CancellationToken, ValueTask>? holders = null,
-        Func<string, int, CancellationToken, ValueTask>? tickets = null)
+        Func<string, int, CancellationToken, ValueTask>? tickets = null,
+        Func<string, GlpiChange?, CancellationToken, ValueTask>? changes = null)
     {
         var glpiIds = new Dictionary<string, long>(StringComparer.Ordinal);
         int inSync = 0, differs = 0, refused = 0;
@@ -565,6 +576,14 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             try
             {
                 var outcome = await One(item, dryRun, glpiIds, cancellationToken);
+                // a planned item's Change (D-69): opened and linked once, read on every run
+                GlpiChange? change = null;
+                if (outcome.GlpiId is { } written && item.Planned == true && outcome.Difference is null)
+                {
+                    (change, var unopened) = await Change(item, written, dryRun, cancellationToken);
+                    if (unopened is not null)
+                        outcome = (outcome.GlpiId, unopened);
+                }
                 if (outcome.GlpiId is { } id)
                 {
                     glpiIds[item.Key] = id;
@@ -588,6 +607,9 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                         GlpiId.Create((int)outcome.GlpiId!.Value).GetValueOrThrow(), GlpiFingerprint.Create(Fingerprint(item, outcome.GlpiId.Value)).GetValueOrThrow(), now),
                         cancellationToken);
                 }
+                // after its link is recorded: the Change a planned item waits for, or none once it is in use (D-69)
+                if (outcome.GlpiId is not null && item.Planned is { } planned && changes is not null && outcome.Difference is null)
+                    await changes(item.Key, planned ? change : null, cancellationToken);
                 // after its link is recorded: the count goes on the link; a count GLPI refuses leaves the last one standing
                 if (outcome.GlpiId is { } location && item.IsLocation && tickets is not null
                     && await OpenTickets(location, cancellationToken) is { } open)
@@ -605,6 +627,47 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         }
         return new GlpiSyncCounts(inSync, differs, refused);
     }
+
+    /// <summary>
+    /// The Change in GLPI a planned item waits for (D-69): found among the Changes the item is linked to by the Atlas id in
+    /// its description, or opened (the newer API) and the item linked to it (<c>Change_Item</c>, the older API: the newer one
+    /// has no route for a Change's items). Read on every run; a dry run opens nothing and reports it. Solved (5) and closed
+    /// (6) are done.
+    /// </summary>
+    private async Task<(GlpiChange? Change, string? Unopened)> Change(GlpiItem item, long id, bool dryRun, CancellationToken cancellationToken)
+    {
+        var marker = $"[{GlpiMappings.AtlasId(item.Key)}]";
+        JsonObject? found = null;
+        foreach (var link in await glpi.ListItems($"{item.Type}/{id}/Change_Item", cancellationToken))
+        {
+            if ((long?)link?["changes_id"] is not { } changeId)
+                continue;
+            var candidate = await glpi.Get($"Assistance/Change/{changeId}", cancellationToken);
+            if (((string?)candidate["content"])?.Contains(marker, StringComparison.Ordinal) == true && candidate["is_deleted"]?.GetValue<bool>() != true)
+            {
+                found = candidate;
+                break;
+            }
+        }
+        if (found is null)
+        {
+            if (dryRun)
+                return (null, "Its change in GLPI is not opened yet.");
+            var opened = await glpi.Create("Assistance/Change", new JsonObject
+            {
+                ["name"] = $"Put into use: {item.Name}",
+                ["content"] = $"{item.Name} is planned in Tarol Atlas. Put it into use, then solve or close this change; "
+                    + $"Atlas then asks for it to be put into use there. {marker}",
+            }, cancellationToken);
+            await glpi.AddItem("Change_Item", new JsonObject { ["changes_id"] = opened, ["itemtype"] = item.Type, ["items_id"] = id }, cancellationToken);
+            found = await glpi.Get($"Assistance/Change/{opened}", cancellationToken);
+        }
+        var status = (long?)found["status"]?["id"] ?? 0;
+        return (new GlpiChange((long)found["id"]!, (string?)found["status"]?["name"] ?? status.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            status is ChangeSolved or ChangeClosed), null);
+    }
+
+    private const long ChangeSolved = 5, ChangeClosed = 6;
 
     /// <summary>
     /// How many users are in a role's Group: read through the older API (D-58 R-5), as the newer API 3.0 has no route for a

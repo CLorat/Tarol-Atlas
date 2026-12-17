@@ -111,6 +111,15 @@ So the *Impact analysis* tab of a Computer shows the software and systems on it 
 relations are added once and never removed, like an Appliance's items: a need dropped in Atlas leaves its relation in GLPI,
 where a person removes it (open question P-6 in [glpi-processes.md](glpi-processes.md)).
 
+### A planned item's Change (D-69)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| A host, device, application or technical system in the state *Planned* | a **Change** (`Assistance/Change`, newer API) named *Put into use: <name>*, its description ending in `[atlas:<key>]`, with the item among its items (`Change_Item`, **older API**) | opened once by the sync, found again by the Atlas id in its description among the item's Changes; its status read on every run onto the item's GlpiLink (*Change in GLPI*, *Change status*). Solved or closed while the item is still planned: the to-do *Put X into use* | [verified] |
+
+The Change never moves the item: someone puts it into use in Atlas (D-44: GLPI's facts never change an Atlas item), and
+the to-do ends. A data store's database instances get no Change (one Atlas item, several GLPI items).
+
 ### What stays in Atlas
 
 Business domains and areas, needs (`Need`, `SystemNeed`, `SpaceTypeNeed`), interested parties, requirements,
@@ -150,6 +159,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
 | a role Group's members (read, count only) | older API `Group/{id}/Group_User` (D-62): API 3.0 has no route, GraphQL's `Group` no members field | not reported yet |
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
+| a Change's items (write: a planned item into its Change) | older API `Change_Item` (D-69): API 3.0 has routes for a Change and its timeline, none for its items | not reported yet |
 | impact relations (read, write) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
 | the asset type Process (create) | `provision.php`, GLPI's own classes: only a Super-Admin may create an asset definition, and the newer API has no route for one | — |
 

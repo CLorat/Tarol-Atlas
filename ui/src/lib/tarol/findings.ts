@@ -86,6 +86,18 @@ export const findings = {
       "note"
     ]
   },
+  "glpi-change-done": {
+    context: "Atlas",
+    aggregate: "GlpiLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.glpi-change-done",
+    values: [
+      "name",
+      "change"
+    ]
+  },
   "glpi-refused": {
     context: "Atlas",
     aggregate: "GlpiLink",
