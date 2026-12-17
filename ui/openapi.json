@@ -74715,6 +74715,7 @@
           "checkedAt",
           "status",
           "note",
+          "openTickets",
           "state"
         ],
         "type": "object",
@@ -74796,6 +74797,16 @@
               }
             ]
           },
+          "openTickets": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TicketCount"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/GlpiLinkState"
           }
@@ -74817,7 +74828,8 @@
           "space",
           "checkedAt",
           "note",
-          "status"
+          "status",
+          "openTickets"
         ],
         "type": "object",
         "properties": {
@@ -74871,6 +74883,13 @@
                 "$ref": "#/components/schemas/GlpiStatus"
               }
             ]
+          },
+          "openTickets": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -81278,6 +81297,20 @@
             ]
           }
         }
+      },
+      "TicketCount": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer",
+        "format": "int32",
+        "x-tarol-rules": [
+          {
+            "rule": "Range",
+            "code": "Range",
+            "min": 0,
+            "max": 1000000
+          }
+        ]
       },
       "Units": {
         "minimum": 1,

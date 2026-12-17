@@ -18,6 +18,8 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
     public DateTimeOffset CheckedAt { get; private set; }
     public Option<GlpiStatus> Status { get; private set; }
     public Option<GlpiNote> Note { get; private set; }
+    /// <summary>The tickets not yet solved or closed at the item's GLPI Location, read back by the sync (D-65); a site's and a space's only.</summary>
+    public Option<TicketCount> OpenTickets { get; private set; }
     public GlpiLinkState State { get; private set; }
 
     /// <summary>The stream id of GlpiLink for its key: the same key gives the same stream on every device.</summary>
@@ -29,6 +31,16 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
         var glpiLink = new GlpiLink(IdOf(item));
         glpiLink.Raise(new Started(item, name, default, default, glpiType, checkedAt));
         return glpiLink;
+    }
+
+    /// <summary>
+    /// The sync counted the open tickets at the item's GLPI Location (D-65: new, in progress, planned or pending; not solved or
+    /// closed); recorded only when the number changed.
+    /// </summary>
+    public Result RecordGlpiTickets(TicketCount openTickets)
+    {
+        if (OpenTickets.IsSome && OpenTickets.GetValueOrThrow() == openTickets) return Result.Success();
+        return Raise(new TicketsCounted(openTickets));
     }
 
     /// <summary>The sync wrote the item to GLPI, or found it the same as Atlas's.</summary>

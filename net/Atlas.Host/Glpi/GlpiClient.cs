@@ -73,6 +73,24 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
         await Send(HttpMethod.Get, Newer($"{path}?filter={Uri.EscapeDataString(filter)}"), null, cancellationToken) as JsonArray
             ?? throw new GlpiException(null, $"GET {path}: not a list");
 
+    /// <summary>
+    /// How many items of <paramref name="path"/> match an RSQL filter: GLPI's <c>Content-Range: 0-0/&lt;total&gt;</c> of a one-item
+    /// page, so nothing but the count crosses the wire.
+    /// </summary>
+    public async Task<int> Count(string path, string filter, CancellationToken cancellationToken)
+    {
+        var uri = Newer($"{path}?filter={Uri.EscapeDataString(filter)}&limit=1");
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await Token(cancellationToken));
+        using var response = await http.SendAsync(request, cancellationToken);
+        await Read(response, $"GET {uri.PathAndQuery}", cancellationToken);
+        var range = response.Content.Headers.TryGetValues("Content-Range", out var content) ? content.FirstOrDefault()
+            : response.Headers.TryGetValues("Content-Range", out var header) ? header.FirstOrDefault() : null;
+        return range?.Split('/') is [_, var total] && int.TryParse(total, System.Globalization.CultureInfo.InvariantCulture, out var count)
+            ? count
+            : throw new GlpiException(null, $"GET {path}: no total in Content-Range '{range}'");
+    }
+
     /// <summary>Runs a GraphQL query (read-only) and gives its <c>data</c>.</summary>
     public async Task<JsonObject> Query(string graphQl, CancellationToken cancellationToken)
     {

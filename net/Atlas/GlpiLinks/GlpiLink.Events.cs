@@ -3,6 +3,9 @@ namespace Atlas;
 
 public partial class GlpiLink
 {
+    public sealed record TicketsCounted(TicketCount OpenTickets) : Event;
+    private void On(TicketsCounted e) => OpenTickets = e.OpenTickets;
+
     public sealed record Started(AtlasItem Item, AtlasItemName Name, Option<Id<Site>> Site, Option<Id<Space>> Space, GlpiItemType GlpiType, DateTimeOffset CheckedAt) : Event;
     private void On(Started e)
     {

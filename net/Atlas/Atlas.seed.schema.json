@@ -2158,6 +2158,44 @@
             "additionalProperties": false
           },
           {
+            "description": "The sync counted the open tickets at the item's GLPI Location (D-65: new, in progress, planned or pending; not solved or closed); recorded only when the number changed.",
+            "type": "object",
+            "properties": {
+              "RecordGlpiTickets": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "openTickets": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "openTickets"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordGlpiTickets"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "The sync wrote the item to GLPI, or found it the same as Atlas's.",
             "type": "object",
             "properties": {

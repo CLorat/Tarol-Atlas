@@ -3762,7 +3762,8 @@ export const reads = {
       "space",
       "checkedAt",
       "note",
-      "status"
+      "status",
+      "openTickets"
     ],
     references: {
       site: "Site",
@@ -4518,6 +4519,11 @@ export const reads = {
         label: "related.SiteDetails.Spaces"
       },
       {
+        request: "glpiLinks",
+        column: "site",
+        label: "related.SiteDetails.GlpiLinks"
+      },
+      {
         request: "businessProcesses",
         column: "sites",
         label: "related.SiteDetails.BusinessProcesses"
@@ -4610,6 +4616,11 @@ export const reads = {
         request: "spaces",
         column: "parent",
         label: "related.SpaceDetails.Spaces"
+      },
+      {
+        request: "glpiLinks",
+        column: "space",
+        label: "related.SpaceDetails.GlpiLinks"
       },
       {
         request: "locatedSystems",

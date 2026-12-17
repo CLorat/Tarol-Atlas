@@ -9,6 +9,8 @@ context Atlas
 value AtlasItem: String (length 3..100) en "Atlas item" de "Atlas-Element"
 /// The item's name as the sync last saw it, so a to-do can say which item it means.
 value AtlasItemName: String (length 1..300) en "Item" de "Element"
+/// How many tickets GLPI holds for an item (D-65): a count read back, never the tickets.
+value TicketCount: Int (range 0..1000000) en "Tickets" de "Tickets"
 /// GLPI's item type the item is written as, e.g. `Location`.
 value GlpiItemType: String (length 1..60) en "GLPI type" de "GLPI-Typ"
 /// GLPI's id of the item.
@@ -40,6 +42,8 @@ aggregate GlpiLink {
   checkedAt: DateTime en "Checked" de "Geprüft"
   status: GlpiStatus? en "In GLPI" de "In GLPI"
   note: GlpiNote?
+  /// The tickets not yet solved or closed at the item's GLPI Location, read back by the sync (D-65); a site's and a space's only.
+  openTickets: TicketCount? en "Open tickets in GLPI" de "Offene Tickets in GLPI"
 
   key item
   searchable title name
@@ -47,6 +51,7 @@ aggregate GlpiLink {
   states en "State" de "Status"
     Active initial en "Active" de "Aktiv"
 
+  event TicketsCounted en "Tickets counted" de "Tickets gezählt" { openTickets: TicketCount }
   event Started en "Found" de "Gefunden" {
     item: AtlasItem
     name: AtlasItemName
@@ -88,6 +93,15 @@ aggregate GlpiLink {
     checkedAt: DateTime
     status: GlpiStatus
   }
+}
+
+/// The sync counted the open tickets at the item's GLPI Location (D-65: new, in progress, planned or pending; not solved or
+/// closed); recorded only when the number changed.
+command RecordGlpiTickets on GlpiLink key (input.item) internal {
+  item: AtlasItem
+  openTickets: TicketCount
+  skip when openTickets != null and openTickets == input.openTickets
+  emits TicketsCounted { openTickets <- input.openTickets }
 }
 
 /// The sync wrote the item to GLPI, or found it the same as Atlas's.
@@ -188,8 +202,8 @@ list GlpiSystems of TechnicalSystem version 2 {
   columns name sort default, parent, type, vendor, vendorText, owner, location, description, state
 }
 
-list GlpiLinks of GlpiLink version 1 {
-  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status
+list GlpiLinks of GlpiLink version 2 {
+  columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status, openTickets
   filter glpiType, site, space, status
 }
 
@@ -337,4 +351,19 @@ test ARequestedSyncRunIsListed {
   // refuses (upstream suggestion 38)
   then emits Requested { requestedAt <- 2026-12-16T10:00 }
   then list GlpiSyncRuns where state == Requested and dryRun == false count 1
+}
+
+test OpenTicketsAreRecordedWhenTheyChange {
+  given RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-17T10:00 } by sync at 2026-12-17T10:00 -> link
+  given RecordGlpiTickets { item <- "Site:1"  openTickets <- 2 } by sync at 2026-12-17T10:01
+  when RecordGlpiTickets { item <- "Site:1"  openTickets <- 2 } by sync at 2026-12-17T10:16
+  then emits nothing
+  then list GlpiLinks row link { openTickets <- 2 }
+}
+
+test AChangedCountOfOpenTicketsIsRecorded {
+  given RecordGlpiWrite { item <- "Site:1"  name <- "Hamburg Hub"  glpiType <- "Location"  glpiId <- 7  fingerprint <- "f1"  checkedAt <- 2026-12-17T10:00 } by sync at 2026-12-17T10:00
+  given RecordGlpiTickets { item <- "Site:1"  openTickets <- 2 } by sync at 2026-12-17T10:01
+  when RecordGlpiTickets { item <- "Site:1"  openTickets <- 0 } by sync at 2026-12-17T10:16
+  then emits TicketsCounted { openTickets <- 0 }
 }
