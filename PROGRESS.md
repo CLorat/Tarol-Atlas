@@ -73,7 +73,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
 | R3a | **A role's access review**: recorded on the role with the days to the next (365, or 182 for high protection), due on the Due list; a role never reviewed is due (D-61) | done (#147) |
 | R3b | **How many hold a role in GLPI**: read back by the sync through the older API (count only, never names) and shown on the role's page (D-62). Left of D-58: filling a role Group from a directory group (R-8) waits until a directory exists; segregation of duties (R-9) later | done (#148) |
-| R4 | **Roles kept apart** (segregation of duties, R-9): pairs of roles one person must not hold, with the reason, on both roles' pages; who holds both waits for its own decision. R-8 (fill role Groups from a directory) waits until a directory exists (D-66) | in review (#153) |
+| R4 | **Roles kept apart** (segregation of duties, R-9): pairs of roles one person must not hold, with the reason, on both roles' pages; who holds both waits for its own decision. R-8 (role holders from the directory: Entra through Graph, LDAP as a fallback, or GLPI's own `ldap_group_dn`) waits for the owner's answers: AD synced to Entra, AD groups matching roles, who registers an Entra app (D-66) | in review (#153) |
 | M1 | **Images from GHCR only** (the owner): the Docker Hub images CI, the tests and the test site pull, mirrored privately to `ghcr.io/clorat/mirror` with their digests; CI fills what is missing first, a weekly run refreshes, a check refuses Docker Hub images (D-63) | in review (#149) |
 
 ### Step 1, what it gives [verified]
