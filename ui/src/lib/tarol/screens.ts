@@ -1064,6 +1064,13 @@ export const screens = [
         label: "command.RetireHost",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "AssignHostDependencies",
+        request: "assignHostDependencies",
+        label: "command.AssignHostDependencies",
+        aggregate: "Host",
+        kind: "change"
       }
     ],
     roles: [
@@ -1075,6 +1082,118 @@ export const screens = [
       group: "Assets"
     },
     icon: "host"
+  },
+  {
+    name: "EquipmentScreen",
+    context: "Atlas",
+    route: "/equipment",
+    title: "screen.EquipmentScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "EquipmentList",
+        request: "equipmentList",
+        aggregate: "Equipment",
+        route: "/equipment",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.EquipmentScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          },
+          {
+            key: "planned",
+            label: "tab.EquipmentScreen.planned",
+            query: {
+              state: "Planned"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "EquipmentDetails",
+        request: "equipmentDetails",
+        aggregate: "Equipment",
+        route: "/equipment/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddEquipment",
+        request: "addEquipment",
+        label: "command.AddEquipment",
+        aggregate: "Equipment",
+        kind: "create"
+      },
+      {
+        operation: "PlanEquipment",
+        request: "planEquipment",
+        label: "command.PlanEquipment",
+        aggregate: "Equipment",
+        kind: "create"
+      },
+      {
+        operation: "PutEquipmentIntoUse",
+        request: "putEquipmentIntoUse",
+        label: "command.PutEquipmentIntoUse",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "RenameEquipment",
+        request: "renameEquipment",
+        label: "command.RenameEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeEquipment",
+        request: "changeEquipment",
+        label: "command.ChangeEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "MoveEquipment",
+        request: "moveEquipment",
+        label: "command.MoveEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "AssignEquipmentDependencies",
+        request: "assignEquipmentDependencies",
+        label: "command.AssignEquipmentDependencies",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeEquipmentOwner",
+        request: "changeEquipmentOwner",
+        label: "command.ChangeEquipmentOwner",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "RetireEquipment",
+        request: "retireEquipment",
+        label: "command.RetireEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "equipment"
   },
   {
     name: "InterfacesScreen",
@@ -3685,6 +3804,7 @@ export const reads = {
       "name",
       "kind",
       "memberOf",
+      "dependsOn",
       "state",
       "applicationConfidentiality",
       "applicationIntegrity",
@@ -3695,6 +3815,7 @@ export const reads = {
       "vendors"
     ],
     references: {
+      dependsOn: "Equipment",
       memberOf: "Host",
       vendors: "Vendor"
     }
@@ -3934,6 +4055,79 @@ export const reads = {
       systemName: "system"
     }
   },
+  equipmentDetails: {
+    kind: "view",
+    aggregate: "Equipment",
+    title: "name",
+    references: {
+      dependsOn: "Equipment",
+      owner: "Team",
+      space: "Space"
+    },
+    related: [
+      {
+        request: "hostDependencies",
+        column: "dependsOn",
+        label: "related.EquipmentDetails.HostDependencies"
+      },
+      {
+        request: "equipmentList",
+        column: "dependsOn",
+        label: "related.EquipmentDetails.EquipmentList"
+      }
+    ]
+  },
+  equipmentList: {
+    kind: "list",
+    aggregate: "Equipment",
+    columns: [
+      "name",
+      "kind",
+      "supplies",
+      "vendor",
+      "model",
+      "space",
+      "spaceName",
+      "dependsOn",
+      "owner",
+      "ownerName",
+      "state"
+    ],
+    references: {
+      dependsOn: "Equipment",
+      owner: "Team",
+      space: "Space"
+    },
+    copies: {
+      ownerName: "owner",
+      spaceName: "space"
+    }
+  },
+  equipmentProtection: {
+    kind: "list",
+    aggregate: "Equipment",
+    columns: [
+      "name",
+      "kind",
+      "dependsOn",
+      "state",
+      "hostApplicationConfidentiality",
+      "hostApplicationIntegrity",
+      "hostApplicationAvailability",
+      "hostStoreConfidentiality",
+      "hostStoreIntegrity",
+      "hostStoreAvailability",
+      "memberApplicationConfidentiality",
+      "memberApplicationIntegrity",
+      "memberApplicationAvailability",
+      "memberStoreConfidentiality",
+      "memberStoreIntegrity",
+      "memberStoreAvailability"
+    ],
+    references: {
+      dependsOn: "Equipment"
+    }
+  },
   frameworkDetails: {
     kind: "view",
     aggregate: "Framework",
@@ -4045,6 +4239,26 @@ export const reads = {
       system: "TechnicalSystem"
     }
   },
+  glpiEquipment: {
+    kind: "list",
+    aggregate: "Equipment",
+    columns: [
+      "name",
+      "kind",
+      "vendor",
+      "model",
+      "space",
+      "dependsOn",
+      "owner",
+      "description",
+      "state"
+    ],
+    references: {
+      dependsOn: "Equipment",
+      owner: "Team",
+      space: "Space"
+    }
+  },
   glpiHosts: {
     kind: "list",
     aggregate: "Host",
@@ -4055,12 +4269,14 @@ export const reads = {
       "runsOn",
       "memberOf",
       "managedBy",
+      "dependsOn",
       "owner",
       "region",
       "description",
       "state"
     ],
     references: {
+      dependsOn: "Equipment",
       managedBy: "Application",
       memberOf: "Host",
       owner: "Team",
@@ -4245,11 +4461,25 @@ export const reads = {
       vendorName: "vendor"
     }
   },
+  hostDependencies: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "dependsOn",
+      "state"
+    ],
+    references: {
+      dependsOn: "Equipment"
+    }
+  },
   hostDetails: {
     kind: "view",
     aggregate: "Host",
     title: "name",
     references: {
+      dependsOn: "Equipment",
       managedBy: "Application",
       memberOf: "Host",
       operatingSystem: "OperatingSystem",
@@ -4292,6 +4522,7 @@ export const reads = {
     columns: [
       "name",
       "runsOn",
+      "dependsOn",
       "state",
       "applicationConfidentiality",
       "applicationIntegrity",
@@ -4302,6 +4533,7 @@ export const reads = {
       "vendors"
     ],
     references: {
+      dependsOn: "Equipment",
       runsOn: "Host",
       vendors: "Vendor"
     }
@@ -5592,6 +5824,10 @@ export const pickers = {
     list: "devices",
     label: "name"
   },
+  Equipment: {
+    list: "equipmentList",
+    label: "name"
+  },
   Framework: {
     list: "frameworks",
     label: "name"
@@ -5716,6 +5952,9 @@ export const hints = {
   addDevice: {
     description: "multiline"
   },
+  addEquipment: {
+    description: "multiline"
+  },
   addHost: {
     description: "multiline"
   },
@@ -5762,6 +6001,9 @@ export const hints = {
     description: "multiline"
   },
   changeDevice: {
+    description: "multiline"
+  },
+  changeEquipment: {
     description: "multiline"
   },
   changeHost: {
@@ -5918,6 +6160,9 @@ export const hints = {
   planDevice: {
     description: "multiline"
   },
+  planEquipment: {
+    description: "multiline"
+  },
   planHost: {
     description: "multiline"
   },
@@ -5958,6 +6203,9 @@ export const errorFields = {
   },
   addDevice: {
     "Device.DeviceNameTaken": "name"
+  },
+  addEquipment: {
+    "Equipment.EquipmentNameTaken": "name"
   },
   addHost: {
     "Host.HostNameTaken": "name"
@@ -6046,6 +6294,9 @@ export const errorFields = {
   planDevice: {
     "Device.DeviceNameTaken": "name"
   },
+  planEquipment: {
+    "Equipment.EquipmentNameTaken": "name"
+  },
   planHost: {
     "Host.HostNameTaken": "name"
   },
@@ -6072,6 +6323,9 @@ export const errorFields = {
   },
   renameDevice: {
     "Device.DeviceNameTaken": "name"
+  },
+  renameEquipment: {
+    "Equipment.EquipmentNameTaken": "name"
   },
   renameFramework: {
     "Framework.FrameworkNameTaken": "name"
@@ -6135,6 +6389,7 @@ export const search: Readonly<Record<string, string>> = {
   data_category: "DataCategory",
   data_store: "DataStore",
   device: "Device",
+  equipment: "Equipment",
   framework: "Framework",
   glpi_link: "GlpiLink",
   host: "Host",

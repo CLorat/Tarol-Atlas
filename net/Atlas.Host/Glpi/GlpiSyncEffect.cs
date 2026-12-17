@@ -62,10 +62,11 @@ public sealed class GlpiSyncEffect(
             var areas = (await All<BusinessAreasRow>(tenantId, cancellationToken)).ToDictionary(a => a.Id, a => a.Name);
             var systemNeeds = await All<SystemNeedsRow>(tenantId, cancellationToken);
             var frameworks = (await All<FrameworksRow>(tenantId, cancellationToken)).ToDictionary(f => f.Id, f => f.Name);
+            var equipment = await All<GlpiEquipmentRow>(tenantId, cancellationToken);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
+                    processes, areas, systemNeeds, frameworks, equipment), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
                 (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct),
                 (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct),
                 (key, change, ct) => change is { } c

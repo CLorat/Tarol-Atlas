@@ -1095,6 +1095,154 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/equipment.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.dependencies_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.moved": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.planned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.put_into_use": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/equipment.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/framework.changed": {
       "version": 1,
       "fields": [
@@ -1460,6 +1608,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.dependencies_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
           "pii": false
         }
       ]
@@ -4119,7 +4277,7 @@
       ]
     },
     "Atlas/ClusterMembers": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -4135,6 +4293,12 @@
           "name": "memberOf",
           "type": "Host?",
           "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "state",
@@ -4182,6 +4346,42 @@
           "type": "List<Vendor>",
           "pii": false,
           "rollup": "collect HostContracts.vendor by hosts where state == Active"
+        },
+        {
+          "name": "equipmentProtectionMemberApplicationConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionMemberApplicationIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionMemberApplicationAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionMemberStoreConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionMemberStoreIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionMemberStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         },
         {
           "name": "vendorProtectionMemberApplicationConfidentialityWhere",
@@ -4560,6 +4760,168 @@
         }
       ]
     },
+    "Atlas/EquipmentList": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "supplies",
+          "type": "Supply",
+          "pii": false,
+          "derived": "if (kind == Ups) or (kind == Pdu) then Power else if (kind == SanStorage) or (kind == SanSwitch) then Storage else if kind == EquipmentKind.Other then OtherSupply else Network"
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/EquipmentProtection": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        },
+        {
+          "name": "hostApplicationConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationConfidentiality by dependsOn where state == InUse"
+        },
+        {
+          "name": "hostApplicationIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationIntegrity by dependsOn where state == InUse"
+        },
+        {
+          "name": "hostApplicationAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.applicationAvailability by dependsOn where state == InUse"
+        },
+        {
+          "name": "hostStoreConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeConfidentiality by dependsOn where state == InUse"
+        },
+        {
+          "name": "hostStoreIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeIntegrity by dependsOn where state == InUse"
+        },
+        {
+          "name": "hostStoreAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max HostProtection.storeAvailability by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberApplicationConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationConfidentiality by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberApplicationIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationIntegrity by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberApplicationAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.applicationAvailability by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberStoreConfidentiality",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeConfidentiality by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberStoreIntegrity",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeIntegrity by dependsOn where state == InUse"
+        },
+        {
+          "name": "memberStoreAvailability",
+          "type": "ProtectionNeed?",
+          "pii": false,
+          "rollup": "max ClusterMembers.storeAvailability by dependsOn where state == InUse"
+        }
+      ]
+    },
     "Atlas/Frameworks": {
       "version": 1,
       "columns": [
@@ -4819,8 +5181,59 @@
         }
       ]
     },
+    "Atlas/GlpiEquipment": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "model",
+          "type": "DeviceModel?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiHosts": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -4851,6 +5264,12 @@
           "name": "managedBy",
           "type": "Application?",
           "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",
@@ -5260,8 +5679,34 @@
         }
       ]
     },
+    "Atlas/HostDependencies": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/HostProtection": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -5272,6 +5717,12 @@
           "name": "runsOn",
           "type": "Host?",
           "pii": false
+        },
+        {
+          "name": "dependsOn",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "state",
@@ -5319,6 +5770,42 @@
           "type": "List<Vendor>",
           "pii": false,
           "rollup": "collect HostContracts.vendor by hosts where state == Active"
+        },
+        {
+          "name": "equipmentProtectionHostApplicationConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionHostApplicationIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionHostApplicationAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionHostStoreConfidentialityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionHostStoreIntegrityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
+        },
+        {
+          "name": "equipmentProtectionHostStoreAvailabilityWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InUse"
         },
         {
           "name": "clusterMembersApplicationConfidentialityWhere",

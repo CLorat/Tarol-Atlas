@@ -111,6 +111,7 @@ for (const [path, name] of [
     ['#/applications', 'applications'],
     ['#/data-stores', 'data-stores'],
     ['#/hosts', 'hosts'],
+    ['#/equipment', 'equipment'],
     ['#/interfaces', 'interfaces'],
     ['#/data-categories', 'data-categories'],
     ['#/operating-systems', 'operating-systems'],

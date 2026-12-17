@@ -26,6 +26,8 @@
  *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location, Group, Contract and Appliance included (D-48 … D-55; a block
  *      from before gets the types it lacks), and the asset type Process (step 5b); only "Atlas sync" may write it, every other
  *      profile may read it
+ *   5c. the custom asset type "Equipment" (D-74) for the infrastructure GLPI has no type for (UPS, SAN storage, other), in
+ *      impact analysis like GLPI's network devices and PDUs, which get the statuses of step 5 and the Atlas id too
  *   5b. the custom asset type "Process" (an asset definition, docs/glpi-processes.md) with impact analysis and history, so a
  *      host's impact analysis reaches the processes that need its system; Admin, Super-Admin and "Atlas sync" may write it,
  *      every other profile may read it. Only a Super-Admin may create a definition, and the newer API has no route for it
@@ -64,7 +66,7 @@ $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
 $keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
-    'Glpi\\CustomAsset\\ProcessAsset'];
+    'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -178,7 +180,7 @@ echo "provision: the OAuth client \"$clientName\" has Atlas's id and secret (pas
 
 // 5. the statuses an Atlas item gets (G-4, D-68): Planned, Operational, Decommissioned. GLPI shows a State only for the item
 // types it is visible for. "Retired" (before D-68) is renamed to Decommissioned in place, so the items that carry it keep it
-$statusVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance'];
+$statusVisibleFor = ['Computer', 'Peripheral', 'Cluster', 'Appliance', 'Contract', 'DatabaseInstance', 'NetworkEquipment', 'PDU'];
 $visibility = [];
 foreach ($statusVisibleFor as $itemtype) {
     $visibility['is_visible_' . strtolower($itemtype)] = 1;
@@ -226,6 +228,30 @@ if (!$process->getFromDBByCrit(['system_name' => 'Process'])) {
     exit(4);
 }
 echo "provision: the asset type \"Process\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
+
+// 5c. the asset type Equipment (D-74): infrastructure GLPI has no type of its own for (a UPS, SAN storage, other), typed by
+// Atlas's kind, in impact analysis like the network equipment and PDUs GLPI has
+$equipment = new Glpi\Asset\AssetDefinition();
+$equipmentDefinition = [
+    'label' => 'Equipment',
+    'comment' => 'Infrastructure from Tarol Atlas GLPI has no type for (UPS, SAN storage, other): what the hosts depend on.',
+    'is_active' => 1,
+    'capacities' => [
+        ['name' => Glpi\Asset\Capacity\HasImpactCapacity::class],
+        ['name' => Glpi\Asset\Capacity\HasHistoryCapacity::class],
+    ],
+    'profiles' => $processRights,
+];
+if (!$equipment->getFromDBByCrit(['system_name' => 'Equipment'])) {
+    if ($equipment->add(['system_name' => 'Equipment'] + $equipmentDefinition) === false) {
+        fwrite(STDERR, "provision: the asset type Equipment could not be created\n");
+        exit(4);
+    }
+} elseif (!$equipment->update(['id' => $equipment->getID()] + $equipmentDefinition)) {
+    fwrite(STDERR, "provision: the asset type Equipment could not be updated\n");
+    exit(4);
+}
+echo "provision: the asset type \"Equipment\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
 
 // 6. the Atlas id in the Fields plugin
 if (!Plugin::isPluginActive('fields')) {

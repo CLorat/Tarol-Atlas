@@ -33,6 +33,8 @@ export type DataCategoryId = Id<'DataCategory'>;
 export type DataStoreId = Id<'DataStore'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
+/** The id of a Equipment (a UUID string). */
+export type EquipmentId = Id<'Equipment'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a GlpiLink (a UUID string). */
@@ -136,6 +138,16 @@ export interface AddDevice {
   vendor: Manufacturer | null;
   model: DeviceModel | null;
   space: IdOfSpace | null;
+  description: Description | null;
+}
+
+export interface AddEquipment {
+  owner: IdOfTeam;
+  space: IdOfSpace | null;
+  name: EquipmentName;
+  kind: EquipmentKind;
+  vendor: Manufacturer | null;
+  model: DeviceModel | null;
   description: Description | null;
 }
 
@@ -311,6 +323,14 @@ export interface AssignApplicationHosts {
 
 export interface AssignDataStoreHosts {
   hosts: IdOfHost[];
+}
+
+export interface AssignEquipmentDependencies {
+  dependsOn: IdOfEquipment[];
+}
+
+export interface AssignHostDependencies {
+  dependsOn: IdOfEquipment[];
 }
 
 export type AtlasItem = string;
@@ -501,6 +521,16 @@ export interface ChangeDevice {
 }
 
 export interface ChangeDeviceOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeEquipment {
+  vendor: Manufacturer | null;
+  model: DeviceModel | null;
+  description: Description | null;
+}
+
+export interface ChangeEquipmentOwner {
   owner: IdOfTeam;
 }
 
@@ -745,7 +775,14 @@ export interface ClusterMembersRow {
   name: string;
   kind: HostKind;
   memberOf: string | null;
+  dependsOn: string[];
   state: HostState;
+  equipmentProtectionMemberApplicationConfidentialityWhere: boolean;
+  equipmentProtectionMemberApplicationIntegrityWhere: boolean;
+  equipmentProtectionMemberApplicationAvailabilityWhere: boolean;
+  equipmentProtectionMemberStoreConfidentialityWhere: boolean;
+  equipmentProtectionMemberStoreIntegrityWhere: boolean;
+  equipmentProtectionMemberStoreAvailabilityWhere: boolean;
   vendorProtectionMemberApplicationConfidentialityWhere: boolean;
   vendorProtectionMemberApplicationIntegrityWhere: boolean;
   vendorProtectionMemberApplicationAvailabilityWhere: boolean;
@@ -1105,6 +1142,60 @@ export type EndContract = object;
 
 export type EndVendor = object;
 
+export interface EquipmentDetails {
+  id: string;
+  name: EquipmentName;
+  kind: EquipmentKind;
+  vendor: Manufacturer | null;
+  model: DeviceModel | null;
+  space: IdOfSpace | null;
+  dependsOn: IdOfEquipment[];
+  owner: IdOfTeam;
+  description: Description | null;
+  state: EquipmentState;
+}
+
+export type EquipmentKind = "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other";
+
+export interface EquipmentListRow {
+  id: string;
+  name: string;
+  kind: EquipmentKind;
+  vendor: string | null;
+  model: string | null;
+  space: string | null;
+  dependsOn: string[];
+  owner: string;
+  state: EquipmentState;
+  supplies: Supply;
+  spaceName?: string;
+  ownerName?: string;
+}
+
+export type EquipmentName = string;
+
+export interface EquipmentProtectionRow {
+  id: string;
+  name: string;
+  kind: EquipmentKind;
+  dependsOn: string[];
+  state: EquipmentState;
+  hostApplicationConfidentiality?: ProtectionNeed | null;
+  hostApplicationIntegrity?: ProtectionNeed | null;
+  hostApplicationAvailability?: ProtectionNeed | null;
+  hostStoreConfidentiality?: ProtectionNeed | null;
+  hostStoreIntegrity?: ProtectionNeed | null;
+  hostStoreAvailability?: ProtectionNeed | null;
+  memberApplicationConfidentiality?: ProtectionNeed | null;
+  memberApplicationIntegrity?: ProtectionNeed | null;
+  memberApplicationAvailability?: ProtectionNeed | null;
+  memberStoreConfidentiality?: ProtectionNeed | null;
+  memberStoreIntegrity?: ProtectionNeed | null;
+  memberStoreAvailability?: ProtectionNeed | null;
+}
+
+export type EquipmentState = "InUse" | "Planned" | "Retired";
+
 export interface EstablishBusinessArea {
   owner: IdOfTeam;
   name: BusinessAreaName;
@@ -1253,6 +1344,19 @@ export interface GlpiDevicesRow {
   state: DeviceState;
 }
 
+export interface GlpiEquipmentRow {
+  id: string;
+  name: string;
+  kind: EquipmentKind;
+  vendor: string | null;
+  model: string | null;
+  space: string | null;
+  dependsOn: string[];
+  owner: string;
+  description: string | null;
+  state: EquipmentState;
+}
+
 export type GlpiFingerprint = string;
 
 export interface GlpiHostsRow {
@@ -1263,6 +1367,7 @@ export interface GlpiHostsRow {
   runsOn: string | null;
   memberOf: string | null;
   managedBy: string | null;
+  dependsOn: string[];
   owner: string;
   region: string | null;
   description: string | null;
@@ -1440,6 +1545,14 @@ export interface HostContractsRow {
   vendorName?: string;
 }
 
+export interface HostDependenciesRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  dependsOn: string[];
+  state: HostState;
+}
+
 export interface HostDetails {
   id: string;
   name: HostName;
@@ -1454,6 +1567,7 @@ export interface HostDetails {
   description: Description | null;
   memberOf: IdOfHost | null;
   managedBy: IdOfApplication | null;
+  dependsOn: IdOfEquipment[];
   state: HostState;
 }
 
@@ -1465,7 +1579,14 @@ export interface HostProtectionRow {
   id: string;
   name: string;
   runsOn: string | null;
+  dependsOn: string[];
   state: HostState;
+  equipmentProtectionHostApplicationConfidentialityWhere: boolean;
+  equipmentProtectionHostApplicationIntegrityWhere: boolean;
+  equipmentProtectionHostApplicationAvailabilityWhere: boolean;
+  equipmentProtectionHostStoreConfidentialityWhere: boolean;
+  equipmentProtectionHostStoreIntegrityWhere: boolean;
+  equipmentProtectionHostStoreAvailabilityWhere: boolean;
   clusterMembersApplicationConfidentialityWhere: boolean;
   clusterMembersApplicationIntegrityWhere: boolean;
   clusterMembersApplicationAvailabilityWhere: boolean;
@@ -1526,6 +1647,8 @@ export type IdOfDataCategory = DataCategoryId;
 export type IdOfDataStore = DataStoreId;
 
 export type IdOfDevice = DeviceId;
+
+export type IdOfEquipment = EquipmentId;
 
 export type IdOfFramework = FrameworkId;
 
@@ -1731,6 +1854,10 @@ export interface MissObjective {
 
 export type Mobility = "Fixed" | "Mobile";
 
+export interface MoveEquipment {
+  space: IdOfSpace | null;
+}
+
 export interface MoveHost {
   runsOn: IdOfHost | null;
   provider: IdOfVendor | null;
@@ -1890,6 +2017,16 @@ export interface PlanDevice {
   description: Description | null;
 }
 
+export interface PlanEquipment {
+  owner: IdOfTeam;
+  space: IdOfSpace | null;
+  name: EquipmentName;
+  kind: EquipmentKind;
+  vendor: Manufacturer | null;
+  model: DeviceModel | null;
+  description: Description | null;
+}
+
 export interface PlanHost {
   runsOn: IdOfHost | null;
   operatingSystem: IdOfOperatingSystem | null;
@@ -1979,6 +2116,8 @@ export type PutApplicationIntoUse = object;
 export type PutDataStoreIntoUse = object;
 
 export type PutDeviceIntoUse = object;
+
+export type PutEquipmentIntoUse = object;
 
 export type PutHostIntoUse = object;
 
@@ -2099,6 +2238,10 @@ export interface RenameDataStore {
 
 export interface RenameDevice {
   name: ComponentName;
+}
+
+export interface RenameEquipment {
+  name: EquipmentName;
 }
 
 export interface RenameFramework {
@@ -2258,6 +2401,8 @@ export type RetireDataCategory = object;
 export type RetireDataStore = object;
 
 export type RetireDevice = object;
+
+export type RetireEquipment = object;
 
 export type RetireFramework = object;
 
@@ -2604,6 +2749,8 @@ export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
 
+export type Supply = "Power" | "Network" | "Storage" | "OtherSupply";
+
 export type SyncCount = number;
 
 export interface SystemContractsRow {
@@ -2903,6 +3050,12 @@ export type AddDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devic
 /** The input of AddDevice. */
 export type AddDeviceInput = AddDevice;
 
+/** The codes AddEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type AddEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddEquipment. */
+export type AddEquipmentInput = AddEquipment;
+
 /** The codes AddHost answers with, as the backend declares them (x-tarol-errors). */
 export type AddHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
@@ -3163,6 +3316,18 @@ export type AssignDataStoreHostsCode = "Auth.Forbidden" | "DataStore.DataStoreNa
 
 /** The input of AssignDataStoreHosts. */
 export type AssignDataStoreHostsInput = { readonly dataStore: DataStoreId } & AssignDataStoreHosts;
+
+/** The codes AssignEquipmentDependencies answers with, as the backend declares them (x-tarol-errors). */
+export type AssignEquipmentDependenciesCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignEquipmentDependencies. */
+export type AssignEquipmentDependenciesInput = { readonly equipment: EquipmentId } & AssignEquipmentDependencies;
+
+/** The codes AssignHostDependencies answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostDependenciesCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignHostDependencies. */
+export type AssignHostDependenciesInput = { readonly host: HostId } & AssignHostDependencies;
 
 /** The codes BusinessAreaDetails answers with, as the backend declares them (x-tarol-errors). */
 export type BusinessAreaDetailsCode = "Auth.Forbidden" | "BusinessArea.NotFound";
@@ -3433,6 +3598,18 @@ export type ChangeDeviceOwnerCode = "Auth.Forbidden" | "Device.DeviceNameTaken" 
 
 /** The input of ChangeDeviceOwner. */
 export type ChangeDeviceOwnerInput = { readonly device: DeviceId } & ChangeDeviceOwner;
+
+/** The codes ChangeEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeEquipment. */
+export type ChangeEquipmentInput = { readonly equipment: EquipmentId } & ChangeEquipment;
+
+/** The codes ChangeEquipmentOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeEquipmentOwnerCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentOwnerDisbanded" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeEquipmentOwner. */
+export type ChangeEquipmentOwnerInput = { readonly equipment: EquipmentId } & ChangeEquipmentOwner;
 
 /** The codes ChangeFramework answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -4309,6 +4486,99 @@ export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of EndVendor. */
 export type EndVendorInput = { readonly vendor: VendorId } & EndVendor;
 
+/** The codes EquipmentDetails answers with, as the backend declares them (x-tarol-errors). */
+export type EquipmentDetailsCode = "Auth.Forbidden" | "Equipment.NotFound";
+
+/** The codes EquipmentList answers with, as the backend declares them (x-tarol-errors). */
+export type EquipmentListCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of EquipmentList. */
+export type EquipmentListQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other" | undefined;
+  /** Equal to the row's supplies; absent: any */
+  readonly supplies?: "Power" | "Network" | "Storage" | "OtherSupply" | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** A value (repeat the key for more) in the row's depends_on; absent: any */
+  readonly dependsOn?: readonly string[] | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of EquipmentList (`facets: [...]`): per facet the values held, the most frequent first. */
+export type EquipmentListFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of supplies held by the rows of the filters, the most frequent first (an array column: per element) */
+  supplies?: ({
+  /** A value of supplies (null: the rows without one) */
+  value: "Power" | "Network" | "Storage" | "OtherSupply" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dependsOn held by the rows of the filters, the most frequent first (an array column: per element) */
+  dependsOn?: ({
+  /** A value of dependsOn (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes EquipmentProtection answers with, as the backend declares them (x-tarol-errors). */
+export type EquipmentProtectionCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of EquipmentProtection. */
+export type EquipmentProtectionQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes EstablishBusinessArea answers with, as the backend declares them (x-tarol-errors). */
 export type EstablishBusinessAreaCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
 
@@ -4443,6 +4713,21 @@ export type GlpiDevicesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of GlpiDevices. */
 export type GlpiDevicesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiEquipmentCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiEquipment. */
+export type GlpiEquipmentQuery = {
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4729,6 +5014,45 @@ export type HostContractsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes HostDependencies answers with, as the backend declares them (x-tarol-errors). */
+export type HostDependenciesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostDependencies. */
+export type HostDependenciesQuery = {
+  /** A value (repeat the key for more) in the row's depends_on; absent: any */
+  readonly dependsOn?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("dependsOn" | "state")[] | undefined;
+};
+
+/** The facet counts of HostDependencies (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostDependenciesFacets = {
+  /** The values of dependsOn held by the rows of the filters, the most frequent first (an array column: per element) */
+  dependsOn?: ({
+  /** A value of dependsOn (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -5205,6 +5529,12 @@ export type MissObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 /** The input of MissObjective. */
 export type MissObjectiveInput = { readonly objective: ObjectiveId } & MissObjective;
 
+/** The codes MoveEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type MoveEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict";
+
+/** The input of MoveEquipment. */
+export type MoveEquipmentInput = { readonly equipment: EquipmentId } & MoveEquipment;
+
 /** The codes MoveHost answers with, as the backend declares them (x-tarol-errors). */
 export type MoveHostCode = "Auth.Forbidden" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound";
 
@@ -5421,6 +5751,12 @@ export type PlanDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Devi
 /** The input of PlanDevice. */
 export type PlanDeviceInput = PlanDevice;
 
+/** The codes PlanEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type PlanEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentOwnerDisbanded" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of PlanEquipment. */
+export type PlanEquipmentInput = PlanEquipment;
+
 /** The codes PlanHost answers with, as the backend declares them (x-tarol-errors). */
 export type PlanHostCode = "Auth.Forbidden" | "Host.AlreadyExists" | "Host.CloudIsNotPlaced" | "Host.ClusterIsNotPlaced" | "Host.HostNameTaken" | "Host.HostOwnerDisbanded" | "Host.NotFound" | "Host.OnlyPhysicalStands" | "Host.PhysicalRunsOnNothing" | "Host.VirtualNeedsHost" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound";
 
@@ -5534,6 +5870,12 @@ export type PutDeviceIntoUseCode = "Auth.Forbidden" | "Device.DeviceNameTaken" |
 
 /** The input of PutDeviceIntoUse. */
 export type PutDeviceIntoUseInput = { readonly device: DeviceId } & PutDeviceIntoUse;
+
+/** The codes PutEquipmentIntoUse answers with, as the backend declares them (x-tarol-errors). */
+export type PutEquipmentIntoUseCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "EquipmentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of PutEquipmentIntoUse. */
+export type PutEquipmentIntoUseInput = { readonly equipment: EquipmentId } & PutEquipmentIntoUse;
 
 /** The codes PutHostIntoUse answers with, as the backend declares them (x-tarol-errors). */
 export type PutHostIntoUseCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "HostState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -5681,6 +6023,12 @@ export type RenameDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 
 /** The input of RenameDevice. */
 export type RenameDeviceInput = { readonly device: DeviceId } & RenameDevice;
+
+/** The codes RenameEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type RenameEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameEquipment. */
+export type RenameEquipmentInput = { readonly equipment: EquipmentId } & RenameEquipment;
 
 /** The codes RenameFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -6032,6 +6380,12 @@ export type RetireDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "De
 
 /** The input of RetireDevice. */
 export type RetireDeviceInput = { readonly device: DeviceId } & RetireDevice;
+
+/** The codes RetireEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type RetireEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "EquipmentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireEquipment. */
+export type RetireEquipmentInput = { readonly equipment: EquipmentId } & RetireEquipment;
 
 /** The codes RetireFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RetireFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "FrameworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -7400,6 +7754,8 @@ export const shapes = {
     DataStoreState: ["InUse", "Planned", "Retired"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Planned", "Retired"],
+    EquipmentKind: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
+    EquipmentState: ["InUse", "Planned", "Retired"],
     FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
     FrameworkState: ["Active", "Retired"],
     GlpiLinkState: ["Active"],
@@ -7438,6 +7794,7 @@ export const shapes = {
     SpaceTypeNeedState: ["Active", "Dropped"],
     SpaceTypeState: ["Active", "Retired"],
     StoreKind: ["Database", "FileShare", "ObjectStorage", "Other"],
+    Supply: ["Power", "Network", "Storage", "OtherSupply"],
     SystemNeedState: ["Active", "Dropped"],
     SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
@@ -7585,6 +7942,40 @@ export const shapes = {
         space: {
           type: "id",
           id: "Space",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addEquipment: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
           nullable: true,
         },
         description: {
@@ -7990,6 +8381,42 @@ export const shapes = {
         },
       },
     },
+    assignEquipmentDependencies: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
+      },
+    },
+    assignHostDependencies: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
+      },
+    },
     cancelManagementReview: {
       kind: "change",
       params: {
@@ -8290,6 +8717,44 @@ export const shapes = {
         device: {
           type: "id",
           id: "Device",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeEquipmentOwner: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
         },
       },
       fields: {
@@ -10011,6 +10476,22 @@ export const shapes = {
         },
       },
     },
+    moveEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+      },
+    },
     moveHost: {
       kind: "change",
       params: {
@@ -10195,6 +10676,40 @@ export const shapes = {
         },
       },
     },
+    planEquipment: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     planHost: {
       kind: "creation",
       params: {},
@@ -10319,6 +10834,16 @@ export const shapes = {
         device: {
           type: "id",
           id: "Device",
+        },
+      },
+      fields: {},
+    },
+    putEquipmentIntoUse: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
         },
       },
       fields: {},
@@ -10655,6 +11180,20 @@ export const shapes = {
         device: {
           type: "id",
           id: "Device",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
         },
       },
       fields: {
@@ -11017,6 +11556,16 @@ export const shapes = {
         device: {
           type: "id",
           id: "Device",
+        },
+      },
+      fields: {},
+    },
+    retireEquipment: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
         },
       },
       fields: {},
@@ -12249,9 +12798,33 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         state: {
           type: "enum",
           enum: "HostState",
+        },
+        equipmentProtectionMemberApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionMemberApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionMemberApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionMemberStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionMemberStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionMemberStoreAvailabilityWhere: {
+          type: "boolean",
         },
         vendorProtectionMemberApplicationConfidentialityWhere: {
           type: "boolean",
@@ -13031,6 +13604,246 @@ export const shapes = {
       sort: ["Name"],
       facets: ["system", "kind", "space", "owner", "state"],
     },
+    equipmentDetails: {
+      kind: "view",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentState",
+        },
+      },
+    },
+    equipmentList: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentState",
+        },
+        supplies: {
+          type: "enum",
+          enum: "Supply",
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
+          optional: true,
+        },
+        supplies: {
+          type: "enum",
+          values: ["Power", "Network", "Storage", "OtherSupply"],
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["kind", "supplies", "space", "dependsOn", "owner", "state"],
+    },
+    equipmentProtection: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentState",
+        },
+        hostApplicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostApplicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostApplicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        hostStoreAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberApplicationConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberApplicationIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberApplicationAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreConfidentiality: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreIntegrity: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+        memberStoreAvailability: {
+          type: "enum",
+          enum: "ProtectionNeed",
+          nullable: true,
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     frameworkDetails: {
       kind: "view",
       params: {
@@ -13308,6 +14121,53 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    glpiEquipment: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        vendor: {
+          type: "text",
+          nullable: true,
+        },
+        model: {
+          type: "text",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        owner: {
+          type: "uuid",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     glpiHosts: {
       kind: "list",
       params: {},
@@ -13337,6 +14197,12 @@ export const shapes = {
         managedBy: {
           type: "uuid",
           nullable: true,
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         owner: {
           type: "uuid",
@@ -13874,6 +14740,48 @@ export const shapes = {
       sort: ["Subject"],
       facets: ["vendor", "hosts", "state"],
     },
+    hostDependencies: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+      filters: {
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["dependsOn", "state"],
+    },
     hostDetails: {
       kind: "view",
       params: {
@@ -13939,6 +14847,13 @@ export const shapes = {
           id: "Application",
           nullable: true,
         },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -13959,9 +14874,33 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        dependsOn: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
         state: {
           type: "enum",
           enum: "HostState",
+        },
+        equipmentProtectionHostApplicationConfidentialityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionHostApplicationIntegrityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionHostApplicationAvailabilityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionHostStoreConfidentialityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionHostStoreIntegrityWhere: {
+          type: "boolean",
+        },
+        equipmentProtectionHostStoreAvailabilityWhere: {
+          type: "boolean",
         },
         clusterMembersApplicationConfidentialityWhere: {
           type: "boolean",
@@ -17872,6 +18811,8 @@ export const requests = {
   addDataStore: (body: AddDataStoreInput): ChangeRequest<Created<DataStoreId>> => ({ method: 'POST', path: `/api/data-stores`, body }),
   /** POST /api/devices */
   addDevice: (body: AddDeviceInput): ChangeRequest<Created<DeviceId>> => ({ method: 'POST', path: `/api/devices`, body }),
+  /** POST /api/equipments */
+  addEquipment: (body: AddEquipmentInput): ChangeRequest<Created<EquipmentId>> => ({ method: 'POST', path: `/api/equipments`, body }),
   /** POST /api/hosts */
   addHost: (body: AddHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts`, body }),
   /** POST /api/interested-parties */
@@ -17910,6 +18851,10 @@ export const requests = {
   assignApplicationHosts: ({ application, ...body }: AssignApplicationHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-hosts`, body }),
   /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
   assignDataStoreHosts: ({ dataStore, ...body }: AssignDataStoreHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-hosts`, body }),
+  /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
+  assignEquipmentDependencies: ({ equipment, ...body }: AssignEquipmentDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-dependencies`, body }),
+  /** POST /api/hosts/{host}/assign-host-dependencies */
+  assignHostDependencies: ({ host, ...body }: AssignHostDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-dependencies`, body }),
   /** GET /api/business-areas/{businessArea} */
   businessAreaDetails: ({ businessArea }: { readonly businessArea: BusinessAreaId }): ReadRequest => ({ path: `/api/business-areas/${enc(businessArea)}`, subject: businessArea, stream: "BusinessArea" }),
   /** GET /api/business-areas */
@@ -17952,6 +18897,10 @@ export const requests = {
   changeDevice: ({ device, ...body }: ChangeDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device`, body }),
   /** POST /api/devices/{device}/change-device-owner */
   changeDeviceOwner: ({ device, ...body }: ChangeDeviceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/change-device-owner`, body }),
+  /** POST /api/equipments/{equipment}/change-equipment */
+  changeEquipment: ({ equipment, ...body }: ChangeEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/change-equipment`, body }),
+  /** POST /api/equipments/{equipment}/change-equipment-owner */
+  changeEquipmentOwner: ({ equipment, ...body }: ChangeEquipmentOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/change-equipment-owner`, body }),
   /** POST /api/frameworks/{framework}/change-framework */
   changeFramework: ({ framework, ...body }: ChangeFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/change-framework`, body }),
   /** POST /api/hosts/{host}/change-host */
@@ -18114,6 +19063,12 @@ export const requests = {
   endContract: ({ contract, ...body }: EndContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/end-contract`, body }),
   /** POST /api/vendors/{vendor}/end-vendor */
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
+  /** GET /api/equipments/{equipment} */
+  equipmentDetails: ({ equipment }: { readonly equipment: EquipmentId }): ReadRequest => ({ path: `/api/equipments/${enc(equipment)}`, subject: equipment, stream: "Equipment" }),
+  /** GET /api/equipment-list */
+  equipmentList: (query: EquipmentListQuery = {}): ReadRequest => ({ path: `/api/equipment-list`, query }),
+  /** GET /api/equipment-protection */
+  equipmentProtection: (query: EquipmentProtectionQuery = {}): ReadRequest => ({ path: `/api/equipment-protection`, query }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
   /** POST /api/management-roles/operational */
@@ -18140,6 +19095,8 @@ export const requests = {
   glpiDataStores: (query: GlpiDataStoresQuery = {}): ReadRequest => ({ path: `/api/glpi-data-stores`, query }),
   /** GET /api/glpi-devices */
   glpiDevices: (query: GlpiDevicesQuery = {}): ReadRequest => ({ path: `/api/glpi-devices`, query }),
+  /** GET /api/glpi-equipment */
+  glpiEquipment: (query: GlpiEquipmentQuery = {}): ReadRequest => ({ path: `/api/glpi-equipment`, query }),
   /** GET /api/glpi-hosts */
   glpiHosts: (query: GlpiHostsQuery = {}): ReadRequest => ({ path: `/api/glpi-hosts`, query }),
   /** GET /api/glpi-links/{glpiLink} */
@@ -18172,6 +19129,8 @@ export const requests = {
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
   /** GET /api/host-contracts */
   hostContracts: (query: HostContractsQuery = {}): ReadRequest => ({ path: `/api/host-contracts`, query }),
+  /** GET /api/host-dependencies */
+  hostDependencies: (query: HostDependenciesQuery = {}): ReadRequest => ({ path: `/api/host-dependencies`, query }),
   /** GET /api/hosts/{host} */
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/host-protection */
@@ -18206,6 +19165,8 @@ export const requests = {
   managementRoles: (query: ManagementRolesQuery = {}): ReadRequest => ({ path: `/api/management-roles`, query }),
   /** POST /api/objectives/{objective}/miss-objective */
   missObjective: ({ objective, ...body }: MissObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/miss-objective`, body }),
+  /** POST /api/equipments/{equipment}/move-equipment */
+  moveEquipment: ({ equipment, ...body }: MoveEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/move-equipment`, body }),
   /** POST /api/hosts/{host}/move-host */
   moveHost: ({ host, ...body }: MoveHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/move-host`, body }),
   /** POST /api/business-processes/{businessProcess}/move-process */
@@ -18234,6 +19195,8 @@ export const requests = {
   planDataStore: (body: PlanDataStoreInput): ChangeRequest<Created<DataStoreId>> => ({ method: 'POST', path: `/api/data-stores/planned`, body }),
   /** POST /api/devices/planned */
   planDevice: (body: PlanDeviceInput): ChangeRequest<Created<DeviceId>> => ({ method: 'POST', path: `/api/devices/planned`, body }),
+  /** POST /api/equipment/planned */
+  planEquipment: (body: PlanEquipmentInput): ChangeRequest<Created<EquipmentId>> => ({ method: 'POST', path: `/api/equipment/planned`, body }),
   /** POST /api/hosts/planned */
   planHost: (body: PlanHostInput): ChangeRequest<Created<HostId>> => ({ method: 'POST', path: `/api/hosts/planned`, body }),
   /** POST /api/management-reviews */
@@ -18250,6 +19213,8 @@ export const requests = {
   putDataStoreIntoUse: ({ dataStore, ...body }: PutDataStoreIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/put-data-store-into-use`, body }),
   /** POST /api/devices/{device}/put-device-into-use */
   putDeviceIntoUse: ({ device, ...body }: PutDeviceIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/put-device-into-use`, body }),
+  /** POST /api/equipments/{equipment}/put-equipment-into-use */
+  putEquipmentIntoUse: ({ equipment, ...body }: PutEquipmentIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/put-equipment-into-use`, body }),
   /** POST /api/hosts/{host}/put-host-into-use */
   putHostIntoUse: ({ host, ...body }: PutHostIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/put-host-into-use`, body }),
   /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
@@ -18286,6 +19251,8 @@ export const requests = {
   renameDataStore: ({ dataStore, ...body }: RenameDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/rename-data-store`, body }),
   /** POST /api/devices/{device}/rename-device */
   renameDevice: ({ device, ...body }: RenameDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/rename-device`, body }),
+  /** POST /api/equipments/{equipment}/rename-equipment */
+  renameEquipment: ({ equipment, ...body }: RenameEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/rename-equipment`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
@@ -18346,6 +19313,8 @@ export const requests = {
   retireDataStore: ({ dataStore, ...body }: RetireDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/retire-data-store`, body }),
   /** POST /api/devices/{device}/retire-device */
   retireDevice: ({ device, ...body }: RetireDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/retire-device`, body }),
+  /** POST /api/equipments/{equipment}/retire-equipment */
+  retireEquipment: ({ equipment, ...body }: RetireEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/retire-equipment`, body }),
   /** POST /api/frameworks/{framework}/retire-framework */
   retireFramework: ({ framework, ...body }: RetireFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/retire-framework`, body }),
   /** POST /api/hosts/{host}/retire-host */
@@ -18533,6 +19502,14 @@ export const rules = {
     "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addEquipment: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addHost: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
@@ -18618,6 +19595,12 @@ export const rules = {
   assignDataStoreHosts: {
     "hosts": [{"rule":"Required","code":"Required"}],
   },
+  assignEquipmentDependencies: {
+    "dependsOn": [{"rule":"Required","code":"Required"}],
+  },
+  assignHostDependencies: {
+    "dependsOn": [{"rule":"Required","code":"Required"}],
+  },
   changeApplication: {
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "release": [{"rule":"Length","code":"Length","min":1,"max":50}],
@@ -18678,6 +19661,14 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeDeviceOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeEquipment: {
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeEquipmentOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeFramework: {
@@ -19067,6 +20058,14 @@ export const rules = {
     "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  planEquipment: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "model": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   planHost: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
@@ -19155,6 +20154,9 @@ export const rules = {
   },
   renameDevice: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameEquipment: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
   renameFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -19291,10 +20293,12 @@ export const limits = {
   dataStores: { facets: { maxItems: 8 } },
   deviceContracts: { facets: { maxItems: 8 } },
   devices: { facets: { maxItems: 8 } },
+  equipmentList: { facets: { maxItems: 8 } },
   frameworks: { facets: { maxItems: 8 } },
   glpiLinks: { facets: { maxItems: 8 } },
   glpiSyncRuns: { facets: { maxItems: 8 } },
   hostContracts: { facets: { maxItems: 8 } },
+  hostDependencies: { facets: { maxItems: 8 } },
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
   interfaces: { facets: { maxItems: 8 } },
@@ -19336,6 +20340,7 @@ export const errors = {
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  addEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
@@ -19355,6 +20360,8 @@ export const errors = {
   assignApplicationFrameworks: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignApplicationHosts: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignDataStoreHosts: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignEquipmentDependencies: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostDependencies: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
   businessDomainDetails: ["Auth.Forbidden", "BusinessDomain.NotFound"],
@@ -19376,6 +20383,8 @@ export const errors = {
   changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDeviceOwner: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeEquipmentOwner: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentOwnerDisbanded", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict"],
   changeHostOwner: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -19457,6 +20466,9 @@ export const errors = {
   dropSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists", "SystemNeedState.NotAllowed"],
   endContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "ContractState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.StillUnderContract", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "VendorState.NotAllowed"],
+  equipmentDetails: ["Auth.Forbidden", "Equipment.NotFound"],
+  equipmentList: ["Auth.Forbidden", "Projection.Building"],
+  equipmentProtection: ["Auth.Forbidden", "Projection.Building"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishOperationalRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
@@ -19470,6 +20482,7 @@ export const errors = {
   glpiContracts: ["Auth.Forbidden", "Projection.Building"],
   glpiDataStores: ["Auth.Forbidden", "Projection.Building"],
   glpiDevices: ["Auth.Forbidden", "Projection.Building"],
+  glpiEquipment: ["Auth.Forbidden", "Projection.Building"],
   glpiHosts: ["Auth.Forbidden", "Projection.Building"],
   glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
   glpiLinks: ["Auth.Forbidden", "Projection.Building"],
@@ -19486,6 +20499,7 @@ export const errors = {
   grantSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Space.NotFound", "SpaceAccess.EntryRoleRetired", "SpaceAccess.EntrySpaceRetired", "SpaceAccess.SpaceAccessExists", "Stream.VersionConflict"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
+  hostDependencies: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hostProtection: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
@@ -19503,6 +20517,7 @@ export const errors = {
   managementRoleDetails: ["Auth.Forbidden", "ManagementRole.NotFound"],
   managementRoles: ["Auth.Forbidden", "Projection.Building"],
   missObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  moveEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict"],
   moveHost: ["Auth.Forbidden", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound"],
   moveProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   nameClusterManager: ["Application.NotFound", "Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.ManagedOnlyCluster", "Host.ManagerRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -19517,6 +20532,7 @@ export const errors = {
   planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
+  planEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   planHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   planManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   planTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
@@ -19525,6 +20541,7 @@ export const errors = {
   putApplicationIntoUse: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putDataStoreIntoUse: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putDeviceIntoUse: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  putEquipmentIntoUse: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "EquipmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putHostIntoUse: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putTechnicalSystemIntoUse: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
@@ -19543,6 +20560,7 @@ export const errors = {
   renameDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
@@ -19573,6 +20591,7 @@ export const errors = {
   retireDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "DataCategoryState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "EquipmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "FrameworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
@@ -19667,6 +20686,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices */
       addDevice: (input: AddDeviceInput, options?: ChangeOptions): Promise<Result<Created<DeviceId>, AddDeviceCode>> =>
         client.change<Created<DeviceId>>(requests.addDevice(input), options) as Promise<Result<Created<DeviceId>, AddDeviceCode>>,
+      /** POST /api/equipments */
+      addEquipment: (input: AddEquipmentInput, options?: ChangeOptions): Promise<Result<Created<EquipmentId>, AddEquipmentCode>> =>
+        client.change<Created<EquipmentId>>(requests.addEquipment(input), options) as Promise<Result<Created<EquipmentId>, AddEquipmentCode>>,
       /** POST /api/hosts */
       addHost: (input: AddHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, AddHostCode>> =>
         client.change<Created<HostId>>(requests.addHost(input), options) as Promise<Result<Created<HostId>, AddHostCode>>,
@@ -19709,6 +20731,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
       assignDataStoreHosts: (input: AssignDataStoreHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDataStoreHostsCode>> =>
         client.change(requests.assignDataStoreHosts(input), options) as Promise<Result<undefined, AssignDataStoreHostsCode>>,
+      /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
+      assignEquipmentDependencies: (input: AssignEquipmentDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentDependenciesCode>> =>
+        client.change(requests.assignEquipmentDependencies(input), options) as Promise<Result<undefined, AssignEquipmentDependenciesCode>>,
+      /** POST /api/hosts/{host}/assign-host-dependencies */
+      assignHostDependencies: (input: AssignHostDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostDependenciesCode>> =>
+        client.change(requests.assignHostDependencies(input), options) as Promise<Result<undefined, AssignHostDependenciesCode>>,
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
@@ -19754,6 +20782,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/change-device-owner */
       changeDeviceOwner: (input: ChangeDeviceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDeviceOwnerCode>> =>
         client.change(requests.changeDeviceOwner(input), options) as Promise<Result<undefined, ChangeDeviceOwnerCode>>,
+      /** POST /api/equipments/{equipment}/change-equipment */
+      changeEquipment: (input: ChangeEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeEquipmentCode>> =>
+        client.change(requests.changeEquipment(input), options) as Promise<Result<undefined, ChangeEquipmentCode>>,
+      /** POST /api/equipments/{equipment}/change-equipment-owner */
+      changeEquipmentOwner: (input: ChangeEquipmentOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeEquipmentOwnerCode>> =>
+        client.change(requests.changeEquipmentOwner(input), options) as Promise<Result<undefined, ChangeEquipmentOwnerCode>>,
       /** POST /api/frameworks/{framework}/change-framework */
       changeFramework: (input: ChangeFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeFrameworkCode>> =>
         client.change(requests.changeFramework(input), options) as Promise<Result<undefined, ChangeFrameworkCode>>,
@@ -19994,6 +21028,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/miss-objective */
       missObjective: (input: MissObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, MissObjectiveCode>> =>
         client.change(requests.missObjective(input), options) as Promise<Result<undefined, MissObjectiveCode>>,
+      /** POST /api/equipments/{equipment}/move-equipment */
+      moveEquipment: (input: MoveEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, MoveEquipmentCode>> =>
+        client.change(requests.moveEquipment(input), options) as Promise<Result<undefined, MoveEquipmentCode>>,
       /** POST /api/hosts/{host}/move-host */
       moveHost: (input: MoveHostInput, options?: ChangeOptions): Promise<Result<undefined, MoveHostCode>> =>
         client.change(requests.moveHost(input), options) as Promise<Result<undefined, MoveHostCode>>,
@@ -20015,6 +21052,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/planned */
       planDevice: (input: PlanDeviceInput, options?: ChangeOptions): Promise<Result<Created<DeviceId>, PlanDeviceCode>> =>
         client.change<Created<DeviceId>>(requests.planDevice(input), options) as Promise<Result<Created<DeviceId>, PlanDeviceCode>>,
+      /** POST /api/equipment/planned */
+      planEquipment: (input: PlanEquipmentInput, options?: ChangeOptions): Promise<Result<Created<EquipmentId>, PlanEquipmentCode>> =>
+        client.change<Created<EquipmentId>>(requests.planEquipment(input), options) as Promise<Result<Created<EquipmentId>, PlanEquipmentCode>>,
       /** POST /api/hosts/planned */
       planHost: (input: PlanHostInput, options?: ChangeOptions): Promise<Result<Created<HostId>, PlanHostCode>> =>
         client.change<Created<HostId>>(requests.planHost(input), options) as Promise<Result<Created<HostId>, PlanHostCode>>,
@@ -20033,6 +21073,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/put-device-into-use */
       putDeviceIntoUse: (input: PutDeviceIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutDeviceIntoUseCode>> =>
         client.change(requests.putDeviceIntoUse(input), options) as Promise<Result<undefined, PutDeviceIntoUseCode>>,
+      /** POST /api/equipments/{equipment}/put-equipment-into-use */
+      putEquipmentIntoUse: (input: PutEquipmentIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutEquipmentIntoUseCode>> =>
+        client.change(requests.putEquipmentIntoUse(input), options) as Promise<Result<undefined, PutEquipmentIntoUseCode>>,
       /** POST /api/hosts/{host}/put-host-into-use */
       putHostIntoUse: (input: PutHostIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutHostIntoUseCode>> =>
         client.change(requests.putHostIntoUse(input), options) as Promise<Result<undefined, PutHostIntoUseCode>>,
@@ -20081,6 +21124,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/rename-device */
       renameDevice: (input: RenameDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameDeviceCode>> =>
         client.change(requests.renameDevice(input), options) as Promise<Result<undefined, RenameDeviceCode>>,
+      /** POST /api/equipments/{equipment}/rename-equipment */
+      renameEquipment: (input: RenameEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameEquipmentCode>> =>
+        client.change(requests.renameEquipment(input), options) as Promise<Result<undefined, RenameEquipmentCode>>,
       /** POST /api/frameworks/{framework}/rename-framework */
       renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
         client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
@@ -20162,6 +21208,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/devices/{device}/retire-device */
       retireDevice: (input: RetireDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RetireDeviceCode>> =>
         client.change(requests.retireDevice(input), options) as Promise<Result<undefined, RetireDeviceCode>>,
+      /** POST /api/equipments/{equipment}/retire-equipment */
+      retireEquipment: (input: RetireEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireEquipmentCode>> =>
+        client.change(requests.retireEquipment(input), options) as Promise<Result<undefined, RetireEquipmentCode>>,
       /** POST /api/frameworks/{framework}/retire-framework */
       retireFramework: (input: RetireFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireFrameworkCode>> =>
         client.change(requests.retireFramework(input), options) as Promise<Result<undefined, RetireFrameworkCode>>,
@@ -20399,6 +21448,21 @@ export function tarol(client: TarolClient) {
         const r = requests.devices(query);
         return client.read<Page<DevicesRow, DevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DevicesRow, DevicesFacets>, DevicesCode>>;
       },
+      /** GET /api/equipments/{equipment} */
+      equipmentDetails: (p: { readonly equipment: EquipmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<EquipmentDetails, EquipmentDetailsCode>> => {
+        const r = requests.equipmentDetails(p);
+        return client.read<EquipmentDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<EquipmentDetails, EquipmentDetailsCode>>;
+      },
+      /** GET /api/equipment-list */
+      equipmentList: (query?: EquipmentListQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<EquipmentListRow, EquipmentListFacets>, EquipmentListCode>> => {
+        const r = requests.equipmentList(query);
+        return client.read<Page<EquipmentListRow, EquipmentListFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<EquipmentListRow, EquipmentListFacets>, EquipmentListCode>>;
+      },
+      /** GET /api/equipment-protection */
+      equipmentProtection: (query?: EquipmentProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<EquipmentProtectionRow>, EquipmentProtectionCode>> => {
+        const r = requests.equipmentProtection(query);
+        return client.read<Page<EquipmentProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<EquipmentProtectionRow>, EquipmentProtectionCode>>;
+      },
       /** GET /api/frameworks/{framework} */
       frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {
         const r = requests.frameworkDetails(p);
@@ -20428,6 +21492,11 @@ export function tarol(client: TarolClient) {
       glpiDevices: (query?: GlpiDevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiDevicesRow>, GlpiDevicesCode>> => {
         const r = requests.glpiDevices(query);
         return client.read<Page<GlpiDevicesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiDevicesRow>, GlpiDevicesCode>>;
+      },
+      /** GET /api/glpi-equipment */
+      glpiEquipment: (query?: GlpiEquipmentQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiEquipmentRow>, GlpiEquipmentCode>> => {
+        const r = requests.glpiEquipment(query);
+        return client.read<Page<GlpiEquipmentRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiEquipmentRow>, GlpiEquipmentCode>>;
       },
       /** GET /api/glpi-hosts */
       glpiHosts: (query?: GlpiHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiHostsRow>, GlpiHostsCode>> => {
@@ -20493,6 +21562,11 @@ export function tarol(client: TarolClient) {
       hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {
         const r = requests.hostContracts(query);
         return client.read<Page<HostContractsRow, HostContractsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>>;
+      },
+      /** GET /api/host-dependencies */
+      hostDependencies: (query?: HostDependenciesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostDependenciesRow, HostDependenciesFacets>, HostDependenciesCode>> => {
+        const r = requests.hostDependencies(query);
+        return client.read<Page<HostDependenciesRow, HostDependenciesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostDependenciesRow, HostDependenciesFacets>, HostDependenciesCode>>;
       },
       /** GET /api/hosts/{host} */
       hostDetails: (p: { readonly host: HostId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostDetails, HostDetailsCode>> => {

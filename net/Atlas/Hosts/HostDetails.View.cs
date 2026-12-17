@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/hosts/{host}")]
-public sealed record HostDetails(Guid Id, HostName Name, HostKind Kind, Option<Id<OperatingSystem>> OperatingSystem, Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<Id<Vendor>> Provider, Option<CloudProvider> ProviderText, Option<CloudRegion> Region, Id<Team> Owner, Option<Description> Description, Option<Id<Host>> MemberOf, Option<Id<Application>> ManagedBy, HostState State) : IView<Host, HostDetails>
+public sealed record HostDetails(Guid Id, HostName Name, HostKind Kind, Option<Id<OperatingSystem>> OperatingSystem, Option<Id<Host>> RunsOn, Option<Id<Space>> Space, Option<Id<Vendor>> Provider, Option<CloudProvider> ProviderText, Option<CloudRegion> Region, Id<Team> Owner, Option<Description> Description, Option<Id<Host>> MemberOf, Option<Id<Application>> ManagedBy, IReadOnlyList<Id<Equipment>> DependsOn, HostState State) : IView<Host, HostDetails>
 {
-    public static HostDetails From(Host host) => new(host.Id.Value, host.Name, host.Kind, host.OperatingSystem, host.RunsOn, host.Space, host.Provider, host.ProviderText, host.Region, host.Owner, host.Description, host.MemberOf, host.ManagedBy, host.State);
+    public static HostDetails From(Host host) => new(host.Id.Value, host.Name, host.Kind, host.OperatingSystem, host.RunsOn, host.Space, host.Provider, host.ProviderText, host.Region, host.Owner, host.Description, host.MemberOf, host.ManagedBy, host.DependsOn, host.State);
 }

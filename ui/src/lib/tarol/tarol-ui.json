@@ -1062,6 +1062,13 @@
           "label": "command.RetireHost",
           "aggregate": "Host",
           "kind": "change"
+        },
+        {
+          "operation": "AssignHostDependencies",
+          "request": "assignHostDependencies",
+          "label": "command.AssignHostDependencies",
+          "aggregate": "Host",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -1073,6 +1080,118 @@
         "group": "Assets"
       },
       "icon": "host"
+    },
+    {
+      "name": "EquipmentScreen",
+      "context": "Atlas",
+      "route": "/equipment",
+      "title": "screen.EquipmentScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "EquipmentList",
+          "request": "equipmentList",
+          "aggregate": "Equipment",
+          "route": "/equipment",
+          "tabs": [
+            {
+              "key": "in-use",
+              "label": "tab.EquipmentScreen.in-use",
+              "query": {
+                "state": "InUse"
+              }
+            },
+            {
+              "key": "planned",
+              "label": "tab.EquipmentScreen.planned",
+              "query": {
+                "state": "Planned"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "EquipmentDetails",
+          "request": "equipmentDetails",
+          "aggregate": "Equipment",
+          "route": "/equipment/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddEquipment",
+          "request": "addEquipment",
+          "label": "command.AddEquipment",
+          "aggregate": "Equipment",
+          "kind": "create"
+        },
+        {
+          "operation": "PlanEquipment",
+          "request": "planEquipment",
+          "label": "command.PlanEquipment",
+          "aggregate": "Equipment",
+          "kind": "create"
+        },
+        {
+          "operation": "PutEquipmentIntoUse",
+          "request": "putEquipmentIntoUse",
+          "label": "command.PutEquipmentIntoUse",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "RenameEquipment",
+          "request": "renameEquipment",
+          "label": "command.RenameEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeEquipment",
+          "request": "changeEquipment",
+          "label": "command.ChangeEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "MoveEquipment",
+          "request": "moveEquipment",
+          "label": "command.MoveEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignEquipmentDependencies",
+          "request": "assignEquipmentDependencies",
+          "label": "command.AssignEquipmentDependencies",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeEquipmentOwner",
+          "request": "changeEquipmentOwner",
+          "label": "command.ChangeEquipmentOwner",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireEquipment",
+          "request": "retireEquipment",
+          "label": "command.RetireEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Assets"
+      },
+      "icon": "equipment"
     },
     {
       "name": "InterfacesScreen",
@@ -3664,6 +3783,7 @@
         "name",
         "kind",
         "memberOf",
+        "dependsOn",
         "state",
         "applicationConfidentiality",
         "applicationIntegrity",
@@ -3674,6 +3794,7 @@
         "vendors"
       ],
       "references": {
+        "dependsOn": "Equipment",
         "memberOf": "Host",
         "vendors": "Vendor"
       }
@@ -3913,6 +4034,79 @@
         "systemName": "system"
       }
     },
+    "equipmentDetails": {
+      "kind": "view",
+      "aggregate": "Equipment",
+      "title": "name",
+      "references": {
+        "dependsOn": "Equipment",
+        "owner": "Team",
+        "space": "Space"
+      },
+      "related": [
+        {
+          "request": "hostDependencies",
+          "column": "dependsOn",
+          "label": "related.EquipmentDetails.HostDependencies"
+        },
+        {
+          "request": "equipmentList",
+          "column": "dependsOn",
+          "label": "related.EquipmentDetails.EquipmentList"
+        }
+      ]
+    },
+    "equipmentList": {
+      "kind": "list",
+      "aggregate": "Equipment",
+      "columns": [
+        "name",
+        "kind",
+        "supplies",
+        "vendor",
+        "model",
+        "space",
+        "spaceName",
+        "dependsOn",
+        "owner",
+        "ownerName",
+        "state"
+      ],
+      "references": {
+        "dependsOn": "Equipment",
+        "owner": "Team",
+        "space": "Space"
+      },
+      "copies": {
+        "ownerName": "owner",
+        "spaceName": "space"
+      }
+    },
+    "equipmentProtection": {
+      "kind": "list",
+      "aggregate": "Equipment",
+      "columns": [
+        "name",
+        "kind",
+        "dependsOn",
+        "state",
+        "hostApplicationConfidentiality",
+        "hostApplicationIntegrity",
+        "hostApplicationAvailability",
+        "hostStoreConfidentiality",
+        "hostStoreIntegrity",
+        "hostStoreAvailability",
+        "memberApplicationConfidentiality",
+        "memberApplicationIntegrity",
+        "memberApplicationAvailability",
+        "memberStoreConfidentiality",
+        "memberStoreIntegrity",
+        "memberStoreAvailability"
+      ],
+      "references": {
+        "dependsOn": "Equipment"
+      }
+    },
     "frameworkDetails": {
       "kind": "view",
       "aggregate": "Framework",
@@ -4024,6 +4218,26 @@
         "system": "TechnicalSystem"
       }
     },
+    "glpiEquipment": {
+      "kind": "list",
+      "aggregate": "Equipment",
+      "columns": [
+        "name",
+        "kind",
+        "vendor",
+        "model",
+        "space",
+        "dependsOn",
+        "owner",
+        "description",
+        "state"
+      ],
+      "references": {
+        "dependsOn": "Equipment",
+        "owner": "Team",
+        "space": "Space"
+      }
+    },
     "glpiHosts": {
       "kind": "list",
       "aggregate": "Host",
@@ -4034,12 +4248,14 @@
         "runsOn",
         "memberOf",
         "managedBy",
+        "dependsOn",
         "owner",
         "region",
         "description",
         "state"
       ],
       "references": {
+        "dependsOn": "Equipment",
         "managedBy": "Application",
         "memberOf": "Host",
         "owner": "Team",
@@ -4224,11 +4440,25 @@
         "vendorName": "vendor"
       }
     },
+    "hostDependencies": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "kind",
+        "dependsOn",
+        "state"
+      ],
+      "references": {
+        "dependsOn": "Equipment"
+      }
+    },
     "hostDetails": {
       "kind": "view",
       "aggregate": "Host",
       "title": "name",
       "references": {
+        "dependsOn": "Equipment",
         "managedBy": "Application",
         "memberOf": "Host",
         "operatingSystem": "OperatingSystem",
@@ -4271,6 +4501,7 @@
       "columns": [
         "name",
         "runsOn",
+        "dependsOn",
         "state",
         "applicationConfidentiality",
         "applicationIntegrity",
@@ -4281,6 +4512,7 @@
         "vendors"
       ],
       "references": {
+        "dependsOn": "Equipment",
         "runsOn": "Host",
         "vendors": "Vendor"
       }
@@ -5569,6 +5801,10 @@
       "list": "devices",
       "label": "name"
     },
+    "Equipment": {
+      "list": "equipmentList",
+      "label": "name"
+    },
     "Framework": {
       "list": "frameworks",
       "label": "name"
@@ -5691,6 +5927,9 @@
     "addDevice": {
       "description": "multiline"
     },
+    "addEquipment": {
+      "description": "multiline"
+    },
     "addHost": {
       "description": "multiline"
     },
@@ -5737,6 +5976,9 @@
       "description": "multiline"
     },
     "changeDevice": {
+      "description": "multiline"
+    },
+    "changeEquipment": {
       "description": "multiline"
     },
     "changeHost": {
@@ -5893,6 +6135,9 @@
     "planDevice": {
       "description": "multiline"
     },
+    "planEquipment": {
+      "description": "multiline"
+    },
     "planHost": {
       "description": "multiline"
     },
@@ -5931,6 +6176,9 @@
     },
     "addDevice": {
       "Device.DeviceNameTaken": "name"
+    },
+    "addEquipment": {
+      "Equipment.EquipmentNameTaken": "name"
     },
     "addHost": {
       "Host.HostNameTaken": "name"
@@ -6019,6 +6267,9 @@
     "planDevice": {
       "Device.DeviceNameTaken": "name"
     },
+    "planEquipment": {
+      "Equipment.EquipmentNameTaken": "name"
+    },
     "planHost": {
       "Host.HostNameTaken": "name"
     },
@@ -6045,6 +6296,9 @@
     },
     "renameDevice": {
       "Device.DeviceNameTaken": "name"
+    },
+    "renameEquipment": {
+      "Equipment.EquipmentNameTaken": "name"
     },
     "renameFramework": {
       "Framework.FrameworkNameTaken": "name"
@@ -6108,6 +6362,9 @@
     "addDevice": {
       "editor": "always"
     },
+    "addEquipment": {
+      "editor": "always"
+    },
     "addHost": {
       "editor": "always"
     },
@@ -6168,6 +6425,12 @@
       "editor": "always"
     },
     "assignDataStoreHosts": {
+      "editor": "always"
+    },
+    "assignEquipmentDependencies": {
+      "editor": "always"
+    },
+    "assignHostDependencies": {
       "editor": "always"
     },
     "businessAreaDetails": {
@@ -6237,6 +6500,12 @@
       "editor": "always"
     },
     "changeDeviceOwner": {
+      "editor": "always"
+    },
+    "changeEquipment": {
+      "editor": "always"
+    },
+    "changeEquipmentOwner": {
       "editor": "always"
     },
     "changeFramework": {
@@ -6497,6 +6766,18 @@
     "endVendor": {
       "editor": "always"
     },
+    "equipmentDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "equipmentList": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "equipmentProtection": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "establishBusinessArea": {
       "editor": "always"
     },
@@ -6539,6 +6820,10 @@
       "editor": "always"
     },
     "glpiDevices": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "glpiEquipment": {
       "viewer": "always",
       "editor": "always"
     },
@@ -6600,6 +6885,10 @@
       "editor": "always"
     },
     "hostContracts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "hostDependencies": {
       "viewer": "always",
       "editor": "always"
     },
@@ -6667,6 +6956,9 @@
     "missObjective": {
       "editor": "always"
     },
+    "moveEquipment": {
+      "editor": "always"
+    },
     "moveHost": {
       "editor": "always"
     },
@@ -6716,6 +7008,9 @@
     "planDevice": {
       "editor": "always"
     },
+    "planEquipment": {
+      "editor": "always"
+    },
     "planHost": {
       "editor": "always"
     },
@@ -6740,6 +7035,9 @@
       "editor": "always"
     },
     "putDeviceIntoUse": {
+      "editor": "always"
+    },
+    "putEquipmentIntoUse": {
       "editor": "always"
     },
     "putHostIntoUse": {
@@ -6796,6 +7094,9 @@
       "editor": "always"
     },
     "renameDevice": {
+      "editor": "always"
+    },
+    "renameEquipment": {
       "editor": "always"
     },
     "renameFramework": {
@@ -6889,6 +7190,9 @@
       "editor": "always"
     },
     "retireDevice": {
+      "editor": "always"
+    },
+    "retireEquipment": {
       "editor": "always"
     },
     "retireFramework": {
@@ -7578,6 +7882,7 @@
     "data_category": "DataCategory",
     "data_store": "DataStore",
     "device": "Device",
+    "equipment": "Equipment",
     "framework": "Framework",
     "glpi_link": "GlpiLink",
     "host": "Host",

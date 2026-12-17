@@ -128,6 +128,19 @@ So an ESX server's *Impact analysis* tab shows server → cluster → virtual ma
 vMotion**: it shows every machine on the cluster as impacted by any one member, though the cluster survives a member's
 failure. Read it as "what this server may carry", not "what stops when it stops". Atlas says the same on the cluster's page.
 
+### Equipment (D-74)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| Equipment, kinds network switch, firewall, router, load balancer, SAN switch | **Network device** (`Assets/NetworkEquipment`), type ← kind (`Dropdowns/NetworkEquipmentType`) | → `name`, `location` ← where, `group_tech` ← owner, `manufacturer` ← vendor, `comment` (*Model: …* last), *Atlas id*, `status` *Planned*, *Operational* or *Decommissioned* | [verified] |
+| Equipment, kind PDU | **PDU** (`Assets/PDU`) | as above, without a type (API 3.0 has no route for a PDU type), the status in `state` | [verified] |
+| Equipment, kinds UPS, SAN storage, other | an item of the asset type **Equipment** (`Assets/Custom/Equipment`, class `Glpi\CustomAsset\EquipmentAsset`, defined by `provision.php`), type ← kind (`Assets/Custom/EquipmentType`) | as a network device | [verified] |
+| *Depends on* (a host's or equipment's) | an impact relation from the equipment to what depends on it (`ImpactRelation`, **older API**), added once, never removed | equipment is written before what depends on it, what it depends on first | [verified] |
+
+So a UPS's *Impact analysis* tab shows UPS → PDU → switch → ESX server → cluster → machines → … → processes
+([screenshot](screenshots/glpi-equipment-impact.png), GLPI 12.0.3). The model stays in the comment: each GLPI type has a
+model list of its own.
+
 ### A planned item's Change (D-69)
 
 | Atlas | GLPI | Fields | |

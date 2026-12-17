@@ -39,7 +39,7 @@ docker compose exec -e GLPI_ADMIN_PASSWORD -e ATLAS_API_PASSWORD -e ATLAS_API_CL
 ```
 
 `install-fields.sh` checks the archive again, unpacks it into GLPI's marketplace when it holds another version, and installs
-and activates the plugin. `provision.php` prints six lines and no secret. Both can run again at any time (they set the
+and activates the plugin. `provision.php` prints a line per step and no secret. Both can run again at any time (they set the
 same state; a changed secret is taken over):
 
 1. **The APIs**: GLPI 12's newer API (`/api.php`, OAuth 2) on. The older REST API (`apirest.php`, also `/api.php/v1`) on
@@ -53,11 +53,14 @@ same state; a changed secret is taken over):
    sync*: Admin's rights (copied again on every run), on the root entity and below.
 4. **The OAuth client** *Tarol Atlas*: grant `password`, scopes `api`, `status` and `graphql`, id `ATLAS_API_CLIENT_ID` and
    secret `ATLAS_API_CLIENT_SECRET`. In GLPI: *Setup → OAuth clients*.
-5. **The Atlas id** (D-46), when the Fields plugin is active: the block *Atlas* with the text field *Atlas id*
+5. **The asset type *Equipment*** (D-74): infrastructure GLPI has no type for (a UPS, SAN storage, other), typed by Atlas's
+   kind, in impact analysis; GLPI's own network devices and PDUs get the statuses *Planned*, *Operational* and
+   *Decommissioned* and, like it, the Atlas id. In GLPI: *Setup → Asset definitions*.
+6. **The Atlas id** (D-46), when the Fields plugin is active: the block *Atlas* with the text field *Atlas id*
    (`atlasidfield`) on Computer, Peripheral, Supplier, Software, DatabaseInstance and Cluster, shown in the item's form;
    only *Atlas sync* writes it, every other profile reads it. In GLPI: *Setup → Additional fields*.
 
-GLPI 12.0.3's console has no command for steps 2 … 5, so the script boots GLPI's kernel and uses its own classes
+GLPI 12.0.3's console has no command for steps 2 … 6, so the script boots GLPI's kernel and uses its own classes
 (`Config`, `Auth`, `GLPIKey`, `OAuthClient`, `ProfileRight`, the plugin's `PluginFieldsContainer` and `PluginFieldsField`);
 the secrets are stored encrypted with the instance's key, as GLPI does.
 

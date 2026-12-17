@@ -7,16 +7,35 @@ namespace Atlas;
 /// rollups of SystemHosts, Tarol-Language D-64). A part nothing needs is covered by its whole (D-26): that is no highest value,
 /// so the protection needs page adds it (upstream suggestion 55, Tarol-Language N-43). Not on a screen.
 /// </summary>
-[Projection("host-protection", Version = 3)]
-public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid? RunsOn, HostState State)
+[Projection("host-protection", Version = 4)]
+public sealed partial record HostProtectionRow(Guid Id, [Sort] string Name, Guid? RunsOn, Guid[] DependsOn, HostState State)
 {
-    public static HostProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", null, HostState.InUse);
+    public static HostProtectionRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], HostState.InUse);
     public HostProtectionRow When(Host.Added e) => this with { Name = e.Name.Value, RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), State = HostState.InUse };
     public HostProtectionRow When(Host.Planned e) => this with { Name = e.Name.Value, RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable(), State = HostState.Planned };
     public HostProtectionRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public HostProtectionRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public HostProtectionRow When(Host.Moved e) => this with { RunsOn = e.RunsOn.Map(static v => v.Value).ToNullable() };
+    public HostProtectionRow When(Host.DependenciesAssigned e) => this with { DependsOn = [.. e.DependsOn.Select(static v => v.Value)] };
     public HostProtectionRow When(Host.Retired e) => this with { State = HostState.Retired };
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostApplicationConfidentiality (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostApplicationConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostApplicationIntegrity (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostApplicationIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostApplicationAvailability (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostApplicationAvailabilityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostStoreConfidentiality (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostStoreConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostStoreIntegrity (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostStoreIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.hostStoreAvailability (a rollup over HostProtection): state == InUse.</summary>
+    public bool EquipmentProtectionHostStoreAvailabilityWhere => State == HostState.InUse;
 
     /// <summary>Whether the row counts in ClusterMembers.applicationConfidentiality (a rollup over HostProtection): state == InUse.</summary>
     public bool ClusterMembersApplicationConfidentialityWhere => State == HostState.InUse;

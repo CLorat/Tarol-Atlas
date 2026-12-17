@@ -265,7 +265,17 @@ screen HostsScreen {
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
   tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
-  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies
+}
+screen EquipmentScreen {
+  route "/equipment"
+  title en "Equipment" de "Geräte"
+  navigation group "Assets"
+  icon "equipment"
+  shows EquipmentList, EquipmentDetails
+  tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
+  tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
+  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, ChangeEquipmentOwner, RetireEquipment
 }
 screen InterfacesScreen {
   route "/interfaces"

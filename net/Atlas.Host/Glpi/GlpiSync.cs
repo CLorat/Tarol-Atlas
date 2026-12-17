@@ -98,6 +98,12 @@ public static class GlpiMappings
     /// <summary>GLPI's item types for hosts and devices (D-50).</summary>
     public const string Computer = "Computer", Cluster = "Cluster", Peripheral = "Peripheral";
 
+    /// <summary>
+    /// GLPI's item types for equipment (D-74): its network devices and PDUs, and the asset type Equipment that
+    /// <c>provision.php</c> defines for what GLPI has no type for (UPS, SAN storage, other).
+    /// </summary>
+    public const string NetworkEquipment = "NetworkEquipment", Pdu = "PDU", EquipmentAsset = @"Glpi\CustomAsset\EquipmentAsset";
+
     /// <summary>GLPI's item type for technical systems (D-55, G-1: one Appliance per system, never its units).</summary>
     public const string Appliance = "Appliance";
 
@@ -279,6 +285,50 @@ public static class GlpiMappings
     /// Location, with its team as technical group (D-50). Into its system's Appliance with the systems. Its status: Planned,
     /// Operational or Decommissioned (D-68).
     /// </summary>
+    /// <summary>
+    /// A piece of equipment (D-74): a network device of its kind's type (switch, firewall, router, load balancer, SAN switch),
+    /// a PDU, or an item of the asset type Equipment typed UPS, SAN storage or other; in its space's Location, with its team as
+    /// technical group, its maker, its model in the comment, and its status. What depends on it is affected by it in impact
+    /// analysis (the dependents' <see cref="GlpiItem.ImpactedBy"/>).
+    /// </summary>
+    public static GlpiItem Equipment(GlpiEquipmentRow equipment)
+    {
+        var key = Key("Equipment", equipment.Id);
+        var kind = equipment.Kind switch
+        {
+            EquipmentKind.Ups => "UPS",
+            EquipmentKind.Pdu => "PDU",
+            EquipmentKind.Switch => "Network switch",
+            EquipmentKind.Firewall => "Firewall",
+            EquipmentKind.Router => "Router",
+            EquipmentKind.LoadBalancer => "Load balancer",
+            EquipmentKind.SanStorage => "SAN storage",
+            EquipmentKind.SanSwitch => "SAN switch",
+            _ => "Other",
+        };
+        var (type, route, typeRoute, statusField) = equipment.Kind switch
+        {
+            EquipmentKind.Pdu => (Pdu, "Assets/PDU", null, "state"),
+            EquipmentKind.Switch or EquipmentKind.Firewall or EquipmentKind.Router or EquipmentKind.LoadBalancer or EquipmentKind.SanSwitch
+                => (NetworkEquipment, "Assets/NetworkEquipment", "Dropdowns/NetworkEquipmentType", "status"),
+            _ => (EquipmentAsset, "Assets/Custom/Equipment", "Assets/Custom/EquipmentType", "status"),
+        };
+        var description = equipment.Model is { Length: > 0 } model
+            ? (string.IsNullOrEmpty(equipment.Description) ? $"Model: {model}" : $"{equipment.Description}\n\nModel: {model}")
+            : equipment.Description;
+        List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", equipment.Owner), "team", Many: true)];
+        if (equipment.Space is { } space)
+            references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
+        List<GlpiTerm> terms = [];
+        if (typeRoute is not null)
+            terms.Add(new("type", type == EquipmentAsset ? "assets_assettypes_id" : "networkequipmenttypes_id", typeRoute, kind, "type"));
+        if (equipment.Vendor is { Length: > 0 } vendor)
+            terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
+        terms.Add(Status(equipment.State switch { EquipmentState.Planned => Planned, EquipmentState.Retired => Decommissioned, _ => Operational }, statusField));
+        return new GlpiItem(key, equipment.Name, Option.None, Option.None, type, route,
+            new JsonObject { ["name"] = equipment.Name, ["comment"] = description ?? "" }, references, terms);
+    }
+
     public static GlpiItem Device(GlpiDevicesRow device)
     {
         var key = Key("Device", device.Id);
@@ -471,6 +521,26 @@ public static class GlpiMappings
         return months;
     }
 
+    // what an item depends on (its ImpactedBy among the pending) before it
+    private static List<GlpiItem> DependenciesFirst(List<GlpiItem> pending)
+    {
+        var items = new List<GlpiItem>();
+        var placed = new HashSet<string>(StringComparer.Ordinal);
+        while (pending.Count > 0)
+        {
+            var ready = pending.Where(i => (i.ImpactedBy ?? []).All(d => placed.Contains(d) || !pending.Any(p => p.Key == d))).ToList();
+            if (ready.Count == 0)
+                ready = [.. pending];
+            foreach (var item in ready)
+            {
+                items.Add(item);
+                placed.Add(item.Key);
+                pending.Remove(item);
+            }
+        }
+        return items;
+    }
+
     // every parent before its children, so a parent is in GLPI when a child needs it
     private static List<GlpiItem> ParentsFirst(List<GlpiItem> pending) => ParentsFirst(pending, item => item.ParentKey);
 
@@ -513,7 +583,8 @@ public static class GlpiMappings
         IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null,
         IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null,
         IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
-        IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null)
+        IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
+        IEnumerable<GlpiEquipmentRow>? equipment = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -542,6 +613,13 @@ public static class GlpiMappings
         // what is in a system's Appliance affects the system: its being an item there is no impact in GLPI. D-70: the
         // virtualization clusters come first; a member server is an item of its cluster's Cluster and affects it, and the
         // cluster affects each virtual machine on it (GLPI's impact graph knows no HA or vMotion: every member affects all)
+        // D-74: equipment before the hosts that depend on it, what a piece depends on before it; each affected by what it
+        // depends on (a loop of dependencies is placed in any order, each then reports what is missing)
+        List<GlpiEquipmentRow> equipmentRows = [.. equipment ?? []];
+        var equipmentKeys = equipmentRows.Select(e => e.Id).ToHashSet();
+        IReadOnlyList<string>? DependsOn(Guid[] on) =>
+            on.Where(equipmentKeys.Contains).Select(e => Key("Equipment", e)).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } keys ? keys : null;
+        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e) with { ImpactedBy = DependsOn(e.DependsOn) })]));
         List<GlpiHostsRow> hostRows = [.. hosts ?? []];
         var clusters = hostRows.Where(h => h.Kind == HostKind.Cluster).Select(h => h.Id).ToHashSet();
         items.AddRange(hostRows.OrderBy(h => h.Kind == HostKind.Cluster ? 0 : 1).Select(h =>
@@ -553,7 +631,8 @@ public static class GlpiMappings
             {
                 Appliances = systemsOn,
                 Impacts = memberOf is null ? systemsOn : [memberOf, .. systemsOn ?? []],
-                ImpactedBy = h.Kind == HostKind.Virtual && h.RunsOn is { } on && clusters.Contains(on) ? [Key("Host", on)] : null,
+                ImpactedBy = (h.Kind == HostKind.Virtual && h.RunsOn is { } on && clusters.Contains(on) ? [Key("Host", on)] : (IReadOnlyList<string>)[])
+                    .Concat(DependsOn(h.DependsOn) ?? []).ToList() is { Count: > 0 } sources ? sources : null,
                 ClusterKey = memberOf,
             };
         }));
@@ -791,7 +870,8 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
     {
         if (!glpiIds.TryGetValue(other, out var otherId))
             return itemIsSource ? "What it affects is not in GLPI yet."
-                : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster is not in GLPI yet." : "A system it needs is not in GLPI yet.";
+                : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster is not in GLPI yet."
+                : other.StartsWith("Equipment:", StringComparison.Ordinal) ? "Equipment it depends on is not in GLPI yet." : "A system it needs is not in GLPI yet.";
         (string Type, long Id) that = (glpiTypes[other], otherId);
         var (source, impacted) = itemIsSource ? (item, that) : (that, item);
         if (impacts is null)
@@ -807,6 +887,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         if (dryRun)
             return itemIsSource ? "It does not affect what it is part of in GLPI's impact analysis yet."
                 : other.StartsWith("Host:", StringComparison.Ordinal) ? "Its cluster does not affect it in GLPI's impact analysis yet."
+                : other.StartsWith("Equipment:", StringComparison.Ordinal) ? "Equipment it depends on does not affect it in GLPI's impact analysis yet."
                 : "A system it needs does not affect it in GLPI's impact analysis yet.";
         await glpi.AddItem("ImpactRelation", new JsonObject
         {

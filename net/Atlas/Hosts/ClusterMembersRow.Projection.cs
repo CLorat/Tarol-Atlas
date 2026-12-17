@@ -7,17 +7,36 @@ namespace Atlas;
 /// HostProtection keeps it: from the machines on the cluster, to any depth). Shown on a cluster's page; the protection needs
 /// page adds it to what the member earns itself. A host in no cluster earns nothing here.
 /// </summary>
-[Projection("cluster-members", Version = 1)]
-public sealed partial record ClusterMembersRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? MemberOf, HostState State)
+[Projection("cluster-members", Version = 2)]
+public sealed partial record ClusterMembersRow(Guid Id, [Sort] string Name, HostKind Kind, Guid? MemberOf, Guid[] DependsOn, HostState State)
 {
-    public static ClusterMembersRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, HostState.InUse);
+    public static ClusterMembersRow Empty(RecordedEvent r) => new(r.StreamId, "", HostKind.Physical, null, [], HostState.InUse);
     public ClusterMembersRow When(Host.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, State = HostState.InUse };
     public ClusterMembersRow When(Host.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, State = HostState.Planned };
     public ClusterMembersRow When(Host.PutIntoUse e) => this with { State = HostState.InUse };
     public ClusterMembersRow When(Host.Renamed e) => this with { Name = e.Name.Value };
     public ClusterMembersRow When(Host.JoinedCluster e) => this with { MemberOf = e.MemberOf.Map(static v => v.Value).ToNullable() };
     public ClusterMembersRow When(Host.LeftCluster e) => this with { MemberOf = e.MemberOf.Map(static v => v.Value).ToNullable() };
+    public ClusterMembersRow When(Host.DependenciesAssigned e) => this with { DependsOn = [.. e.DependsOn.Select(static v => v.Value)] };
     public ClusterMembersRow When(Host.Retired e) => this with { State = HostState.Retired };
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberApplicationConfidentiality (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberApplicationConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberApplicationIntegrity (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberApplicationIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberApplicationAvailability (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberApplicationAvailabilityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberStoreConfidentiality (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberStoreConfidentialityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberStoreIntegrity (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberStoreIntegrityWhere => State == HostState.InUse;
+
+    /// <summary>Whether the row counts in EquipmentProtection.memberStoreAvailability (a rollup over ClusterMembers): state == InUse.</summary>
+    public bool EquipmentProtectionMemberStoreAvailabilityWhere => State == HostState.InUse;
 
     /// <summary>Whether the row counts in VendorProtection.memberApplicationConfidentiality (a rollup over ClusterMembers): state == InUse.</summary>
     public bool VendorProtectionMemberApplicationConfidentialityWhere => State == HostState.InUse;
