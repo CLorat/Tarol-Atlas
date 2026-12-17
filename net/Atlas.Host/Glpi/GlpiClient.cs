@@ -251,5 +251,6 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
 
     private Uri Newer(string path) => new(options.Url, "api.php/v3.0/" + path);
 
-    private Uri Older(string path) => new(options.Url, "apirest.php/" + path);
+    // a custom asset's item type is a class name (Glpi\CustomAsset\ProcessAsset): its backslashes go escaped, or .NET makes them slashes
+    private Uri Older(string path) => new(options.Url, "apirest.php/" + path.Replace("\\", "%5C", StringComparison.Ordinal));
 }

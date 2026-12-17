@@ -3,7 +3,14 @@
 The owner asked (2026-12-17): "Check if we can add a new asset type *Process* to GLPI so we could see processes there, and
 then see: if we restart this host, IT impacts this process."
 
-This is an investigation. It decides nothing, adds no decision number and changes no code. It was tried on **GLPI 12.0.3 with
+**Built** (2026-12-17): the owner, on this investigation: "follow recommendation and implement". Option A is in the sync
+(`provision.php`, `GlpiMappings.BusinessProcess`, the impact relations in `GlpiSync`, the list `GlpiProcesses`; the row in
+[glpi-mapping.md](glpi-mapping.md)). The open questions below were answered with the defaults this doc suggests, and
+are still open for the owner to change: P-1 processes in GLPI (A), Atlas's own view (D) not built; P-2 every process; P-3
+every active need, whatever its importance; P-4 a part system affects its whole; P-5 the older API for impact relations,
+as the go for A implies; P-6 added once, never removed, like an Appliance's items (D-56); P-7 no spaces or roles.
+
+The investigation that led to it follows; it was written before the build. It was tried on **GLPI 12.0.3 with
 Fields 1.25.1**, set up as `deploy/glpi` sets it up (compose stack, `install-fields.sh`, `provision.php`), on 2026-12-17.
 Claims are labelled **[verified]** (tried on that GLPI), **[verified by reading]** (GLPI's source in the image) or
 **[unverified]**.

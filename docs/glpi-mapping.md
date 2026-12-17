@@ -95,12 +95,25 @@ notice up (90 days → 3 months, safe side) and writes the exact end date into t
 | DataStore, kinds file share and object storage | — | Atlas only, or its system's comment: GLPI has no item for a share or a bucket | [verified by reading] |
 | Interface, DataCategory | — | Atlas only: GLPI has no interface between applications; data categories have no counterpart | [verified by reading] |
 
+### Processes and impact analysis
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| BusinessProcess | an item of the custom asset type **Process** (`Assets/Custom/Process`, class `Glpi\CustomAsset\ProcessAsset`), which `provision.php` defines with the capacities *Impact analysis* and *History* | → `name`, `comment` ← description ("Ended in Atlas." once retired: a custom type has no status *Retired*), `type` ← its business area's name (`Assets/Custom/ProcessType`), `group_tech` ← owner, *Atlas id* (Fields) `atlas:BusinessProcess:<id>` ([glpi-processes.md](glpi-processes.md)) | [verified] |
+| SystemNeed (active) | an impact relation from the system's Appliance to the Process (`ImpactRelation`, **older API**) | every active need, whatever its importance; a retired process gets none | [verified] |
+| part of a system (host, device, application, database) and part system | an impact relation from the part to the system's Appliance (a part system's Appliance to its parent's) | next to the `Appliance_Item` of D-56, which GLPI's impact analysis does not follow | [verified] |
+
+So the *Impact analysis* tab of a Computer shows the software and systems on it and the processes that need them. Impact
+relations are added once and never removed, like an Appliance's items: a need dropped in Atlas leaves its relation in GLPI,
+where a person removes it (open question P-6 in [glpi-processes.md](glpi-processes.md)).
+
 ### What stays in Atlas
 
-Business domains and areas, processes, needs (`Need`, `SystemNeed`, `SpaceTypeNeed`), interested parties, requirements,
+Business domains and areas, needs (`Need`, `SystemNeed`, `SpaceTypeNeed`), interested parties, requirements,
 regimes and clauses, scopes, policies, objectives, management reviews, communications: the ISMS's own content. GLPI manages
 assets and service; it has no place for why an asset matters. What GLPI gets from them is one number per system, the
-**business criticality** Atlas derives from the processes that need it (above).
+**business criticality** Atlas derives from the processes that need it (above), and the processes themselves with what
+affects them (Processes and impact analysis, above).
 
 ## Read back, for display only
 
@@ -133,6 +146,8 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | Software, database instances, clusters into an appliance (write) | older API `Appliance_Item` | none found |
 | a role Group's members (read, count only) | older API `Group/{id}/Group_User` (D-62): API 3.0 has no route, GraphQL's `Group` no members field | not reported yet |
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
+| impact relations (read, write) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
+| the asset type Process (create) | `provision.php`, GLPI's own classes: only a Super-Admin may create an asset definition, and the newer API has no route for one | — |
 
 Searched in glpi-project/glpi's issues and pull requests on 2026-12-16. Each older-API use goes once GLPI's newer API covers
 it.
