@@ -18,8 +18,10 @@ public sealed record GlpiItem(
     IReadOnlyList<GlpiReference> References, IReadOnlyList<GlpiTerm>? Terms = null, GlpiInstall? Install = null,
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
     string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
-    string? Criticality = null, Guid? HoldersOf = null)
+    string? Criticality = null, Guid? HoldersOf = null, IReadOnlyList<string>? Impacts = null, IReadOnlyList<string>? ImpactedBy = null)
 {
+    // Impacts: the items this one affects when it fails, ImpactedBy: those that affect it; GLPI's impact analysis
+    // (ImpactRelation, through the older API: the newer one has no route for it), docs/glpi-processes.md.
     // HoldersOf: the role whose holders the sync counts in this Group, read back through the older API (D-58 R-4, R-5).
     // Criticality: the business criticality in its financial information (Infocom), by name (D-57).
     // Appliances: the systems whose Appliance holds the item (Appliance_Item, through the older API, D-45, D-56).
@@ -96,6 +98,12 @@ public static class GlpiMappings
 
     /// <summary>GLPI's item types for applications and data stores (D-51).</summary>
     public const string Software = "Software", DatabaseInstance = "DatabaseInstance";
+
+    /// <summary>
+    /// GLPI's item type for processes: the custom asset type Process that <c>provision.php</c> defines (an asset definition,
+    /// GLPI 12), in impact analysis like the systems (docs/glpi-processes.md).
+    /// </summary>
+    public const string Process = @"Glpi\CustomAsset\ProcessAsset";
 
     /// <summary>The version an application without a release is installed as.</summary>
     public const string UnknownRelease = "unknown";
@@ -404,6 +412,23 @@ public static class GlpiMappings
             InfocomSupplierKey: system.Vendor is { } vendor ? Key("Vendor", vendor) : null);
     }
 
+    /// <summary>
+    /// A process: an item of the asset type Process, of the type its business area names, with its team as technical group
+    /// and its description as comment (docs/glpi-processes.md). The systems it needs affect it in GLPI's impact analysis,
+    /// so a host's page shows the processes behind it. A Process has no status Retired (provision.php sets that up for the
+    /// built-in types only): a retired process says so in its comment and affects nothing.
+    /// </summary>
+    public static GlpiItem BusinessProcess(GlpiProcessesRow process, string area, IReadOnlyList<string> needs) =>
+        new(Key("BusinessProcess", process.Id), process.Name, Option.None, Option.None, Process, "Assets/Custom/Process",
+            new JsonObject
+            {
+                ["name"] = process.Name,
+                ["comment"] = Comment(process.Description, process.State == BusinessProcessState.Retired),
+            },
+            [new("group_tech", "groups_id_tech", Key("Team", process.Owner), "team", Many: true)],
+            [new("type", "assets_assettypes_id", "Assets/Custom/ProcessType", area, "type")],
+            ImpactedBy: process.State == BusinessProcessState.Retired ? null : needs);
+
     // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
     private static int Months(DateOnly starts, DateOnly ends)
     {
@@ -450,7 +475,9 @@ public static class GlpiMappings
         IEnumerable<GlpiVendorsRow>? vendors = null, IReadOnlyDictionary<Guid, string>? vendorKinds = null,
         IEnumerable<GlpiContractsRow>? contracts = null,
         IEnumerable<GlpiSystemsRow>? systems = null, IReadOnlyDictionary<Guid, string>? systemTypes = null,
-        IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null)
+        IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null,
+        IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
+        IEnumerable<SystemNeedsRow>? systemNeeds = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -466,6 +493,8 @@ public static class GlpiMappings
                 with
                 {
                     Appliances = s.Parent is { } parent ? [Key("TechnicalSystem", parent)] : null,
+                    // a part system's outage reaches its whole: the processes that need the whole
+                    Impacts = s.Parent is { } whole ? [Key("TechnicalSystem", whole)] : null,
                     Criticality = criticality?.GetValueOrDefault(s.Id),
                 })],
             item => item.Appliances?.FirstOrDefault()));
@@ -474,10 +503,11 @@ public static class GlpiMappings
             .Concat(stores.Where(d => d.Kind == StoreKind.Database).SelectMany(d => d.Hosts.Select(h => (Host: h, d.System))))
             .GroupBy(p => p.Host, p => Key("TechnicalSystem", p.System))
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
-        items.AddRange((hosts ?? []).Select(h => Host(h) with { Appliances = hostSystems.GetValueOrDefault(h.Id) }));
-        items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)] }));
-        items.AddRange(apps.Select(a => Application(a) with { Appliances = [Key("TechnicalSystem", a.System)] }));
-        items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)] })));
+        // what is in a system's Appliance affects the system: its being an item there is no impact in GLPI
+        items.AddRange((hosts ?? []).Select(h => Host(h) with { Appliances = hostSystems.GetValueOrDefault(h.Id), Impacts = hostSystems.GetValueOrDefault(h.Id) }));
+        items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
+        items.AddRange(apps.Select(a => Application(a) with { Appliances = [Key("TechnicalSystem", a.System)], Impacts = [Key("TechnicalSystem", a.System)] }));
+        items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
         // a contract covers the GLPI items of what it names: a data store's instances on each host; spaces have none
         var instances = stores.ToDictionary(d => d.Id, d => d.Hosts.Select(h => $"{Key("DataStore", d.Id)}/{Key("Host", h)}"));
         items.AddRange((contracts ?? []).Select(c => Contract(c) with
@@ -486,6 +516,11 @@ public static class GlpiMappings
                 .. c.Devices.Select(x => Key("Device", x)), .. c.Hosts.Select(x => Key("Host", x)),
                 .. c.DataStores.SelectMany(x => instances.GetValueOrDefault(x) ?? [])],
         }));
+        // processes last: the systems they need are in GLPI before them; every active need, whatever its importance
+        var needed = (systemNeeds ?? []).Where(n => n.State == SystemNeedState.Active)
+            .GroupBy(n => n.Process)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(n => Key("TechnicalSystem", n.TechnicalSystem)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
+        items.AddRange((processes ?? []).Select(p => BusinessProcess(p, areas?.GetValueOrDefault(p.Area) ?? "Other", needed.GetValueOrDefault(p.Id) ?? [])));
         return items;
     }
 
@@ -597,7 +632,9 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + (item.InfocomSupplierKey is { } vendor ? $"/infocom={vendor}" : "")
             + (item.Appliances is { Count: > 0 } systems ? $"/in={string.Join(",", systems)}" : "")
             + (item.Covers is { Count: > 0 } covers ? $"/covers={string.Join(",", covers)}" : "")
-            + (item.Criticality is { } criticality ? $"/criticality={criticality}" : ""))))[..32];
+            + (item.Criticality is { } criticality ? $"/criticality={criticality}" : "")
+            + (item.Impacts is { Count: > 0 } impacts ? $"/impacts={string.Join(",", impacts)}" : "")
+            + (item.ImpactedBy is { Count: > 0 } sources ? $"/impactedby={string.Join(",", sources)}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -619,8 +656,52 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         foreach (var covered in item.Covers ?? [])
             if (await Covered(id.Value, covered, dryRun, glpiIds, cancellationToken) is { } uncovered)
                 missing.Add(uncovered);
+        foreach (var impacted in item.Impacts ?? [])
+            if (await Impact((item.Type, id.Value), impacted, true, dryRun, glpiIds, cancellationToken) is { } unaffected)
+                missing.Add(unaffected);
+        foreach (var source in item.ImpactedBy ?? [])
+            if (await Impact((item.Type, id.Value), source, false, dryRun, glpiIds, cancellationToken) is { } unaffecting)
+                missing.Add(unaffecting);
         return (id, missing.Count == 0 ? difference : string.Join(" ", new[] { difference }.Concat(missing).OfType<string>()));
     }
+
+    // GLPI's impact relations, read once per run through the older API (the newer one has no route for them)
+    private HashSet<(string, long, string, long)>? impacts;
+
+    // an impact between the item and another Atlas item (an ImpactRelation, through the older API); added once, never
+    // removed, like an Appliance's items (D-56): a relation made by hand stays, and one Atlas no longer has stays too
+    private async Task<string?> Impact(
+        (string Type, long Id) item, string other, bool itemIsSource, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(other, out var otherId))
+            return itemIsSource ? "What it affects is not in GLPI yet." : "A system it needs is not in GLPI yet.";
+        (string Type, long Id) that = (glpiTypes[other], otherId);
+        var (source, impacted) = itemIsSource ? (item, that) : (that, item);
+        if (impacts is null)
+        {
+            impacts = [];
+            foreach (var relation in await glpi.ListItems($"ImpactRelation?range=0-{MaxRelations - 1}", cancellationToken))
+                if ((string?)relation?["itemtype_source"] is { } st && (long?)relation?["items_id_source"] is { } si
+                    && (string?)relation?["itemtype_impacted"] is { } it && (long?)relation?["items_id_impacted"] is { } ii)
+                    impacts.Add((st, si, it, ii));
+        }
+        if (impacts.Contains((source.Type, source.Id, impacted.Type, impacted.Id)))
+            return null;
+        if (dryRun)
+            return itemIsSource ? "It does not affect what it is part of in GLPI's impact analysis yet."
+                : "A system it needs does not affect it in GLPI's impact analysis yet.";
+        await glpi.AddItem("ImpactRelation", new JsonObject
+        {
+            ["itemtype_source"] = source.Type,
+            ["items_id_source"] = source.Id,
+            ["itemtype_impacted"] = impacted.Type,
+            ["items_id_impacted"] = impacted.Id,
+        }, cancellationToken);
+        impacts.Add((source.Type, source.Id, impacted.Type, impacted.Id));
+        return null;
+    }
+
+    private const int MaxRelations = 1_000_000;
 
     // the item in its system's Appliance (Appliance_Item): the older API, as the newer one has no route for it (D-45); added
     // once, never removed

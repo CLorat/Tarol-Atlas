@@ -24,7 +24,11 @@
  *      item types the sync writes
  *   6. when the Fields plugin is active (install-fields.sh, D-46): the block "Atlas" with the writable text field
  *      "Atlas id" (atlasidfield) on the item types the sync keys by it, Location, Group, Contract and Appliance included (D-48 … D-55; a block
- *      from before gets the types it lacks); only "Atlas sync" may write it, every other profile may read it
+ *      from before gets the types it lacks), and the asset type Process (step 5b); only "Atlas sync" may write it, every other
+ *      profile may read it
+ *   5b. the custom asset type "Process" (an asset definition, docs/glpi-processes.md) with impact analysis and history, so a
+ *      host's impact analysis reaches the processes that need its system; Admin, Super-Admin and "Atlas sync" may write it,
+ *      every other profile may read it. Only a Super-Admin may create a definition, and the newer API has no route for it
  *
  * GLPI has no console command for steps 2 to 6 (upstream: none in 12.0.3's bin/console), hence this script on GLPI's own
  * classes. Prints one line per step and no secret.
@@ -59,7 +63,8 @@ $urlBase = getenv('GLPI_URL_BASE') ?: null;
 $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
-$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance'];
+$keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
+    'Glpi\\CustomAsset\\ProcessAsset'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -185,6 +190,33 @@ if ($retired->getFromDBByCrit(['name' => 'Retired', 'states_id' => 0])) {
     exit(4);
 }
 echo 'provision: the status "Retired" for ' . implode(', ', $retiredVisibleFor) . "\n";
+
+// 5b. the asset type Process: its class (Glpi\CustomAsset\ProcessAsset) exists once the definition is added, in this run too
+$processRights = [];
+foreach ($DB->request(['SELECT' => ['id', 'name'], 'FROM' => 'glpi_profiles']) as $row) {
+    $processRights[(string) $row['id']] = in_array($row['name'], ['Super-Admin', 'Admin', $syncProfileName], true) ? ALLSTANDARDRIGHT : READ;
+}
+$process = new Glpi\Asset\AssetDefinition();
+$processDefinition = [
+    'label' => 'Process',
+    'comment' => 'A business process from Tarol Atlas: what a host, a software or a system affects (impact analysis).',
+    'is_active' => 1,
+    'capacities' => [
+        ['name' => Glpi\Asset\Capacity\HasImpactCapacity::class],
+        ['name' => Glpi\Asset\Capacity\HasHistoryCapacity::class],
+    ],
+    'profiles' => $processRights,
+];
+if (!$process->getFromDBByCrit(['system_name' => 'Process'])) {
+    if ($process->add(['system_name' => 'Process'] + $processDefinition) === false) {
+        fwrite(STDERR, "provision: the asset type Process could not be created\n");
+        exit(4);
+    }
+} elseif (!$process->update(['id' => $process->getID()] + $processDefinition)) {
+    fwrite(STDERR, "provision: the asset type Process could not be updated\n");
+    exit(4);
+}
+echo "provision: the asset type \"Process\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
 
 // 6. the Atlas id in the Fields plugin
 if (!Plugin::isPluginActive('fields')) {

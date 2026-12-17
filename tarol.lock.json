@@ -4388,6 +4388,42 @@
         }
       ]
     },
+    "Atlas/GlpiProcesses": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "area",
+          "type": "BusinessArea",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
+        },
+        {
+          "name": "areaName",
+          "type": "BusinessAreaName",
+          "pii": false,
+          "copied": "area.name from BusinessAreas"
+        }
+      ]
+    },
     "Atlas/GlpiRoles": {
       "version": 1,
       "columns": [

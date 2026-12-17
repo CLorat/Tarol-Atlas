@@ -202,6 +202,11 @@ list GlpiSystems of TechnicalSystem version 2 {
   columns name sort default, parent, type, vendor, vendorText, owner, location, description, state
 }
 
+/// What the sync reads of the processes: a custom asset Process each, in the impact analysis of the systems they need.
+list GlpiProcesses of BusinessProcess version 1 {
+  columns name sort default, area, area.name, owner, description, state
+}
+
 list GlpiLinks of GlpiLink version 2 {
   columns name sort default, glpiType, glpiId, site, space, checkedAt, note, status, openTickets
   filter glpiType, site, space, status

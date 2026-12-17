@@ -641,6 +641,115 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_process_becomes_a_Process_and_a_host_its_system_needs_affects_it_in_impact_analysis()
+    {
+        var atlas = await Organisation.Start();
+        var server = await atlas.Host("impact", HostKind.Physical);
+        var app = await atlas.Application("Dispatch app", null, "1.0", server);
+        var system = await atlas.Operations();
+        var part = await atlas.Subsystem(system, "Yard sensors");
+        var haul = await atlas.Process("Line haul", "Transport");
+        await atlas.Need(haul, system);
+        var unrelated = await atlas.Process("Payroll", "HR");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var process = await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", haul.Value);
+        Assert.Equal(atlas.Name(haul), (string?)process["name"]);
+        Assert.Equal(atlas.AreaName(haul), (string?)process["type"]?["name"]);
+        Assert.Equal((long)(await Group(atlas.Team))["id"]!, (long?)Assert.Single(process["group_tech"]!.AsArray())?["id"]);
+        var processId = (long)process["id"]!;
+        var computer = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", server.Value))["id"]!;
+        var software = (long)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["id"]!;
+        var appliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["id"]!;
+        var partAppliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", part.Value))["id"]!;
+        var payroll = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", unrelated.Value))["id"]!;
+
+        // the owner's question: if this host restarts, which processes are affected
+        var relations = await Impacts();
+        Assert.Contains((GlpiMappings.Process, processId), Affected(relations, (GlpiMappings.Computer, computer)));
+        Assert.Contains((GlpiMappings.Process, processId), Affected(relations, (GlpiMappings.Software, software)));
+        Assert.Contains((GlpiMappings.Process, processId), Affected(relations, (GlpiMappings.Appliance, partAppliance)));
+        Assert.DoesNotContain((GlpiMappings.Process, payroll), Affected(relations, (GlpiMappings.Computer, computer)));
+        Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, processId), relations);
+
+        var events = atlas.Events;
+        var count = relations.Count;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(count, (await Impacts()).Count);
+    }
+
+    [Fact]
+    public async Task A_dry_run_writes_no_impact_and_reports_it_and_a_dropped_need_leaves_GLPIs_relation()
+    {
+        var atlas = await Organisation.Start();
+        var system = await atlas.Operations();
+        var haul = await atlas.Process("Cross-dock", "Warehousing");
+        var need = await atlas.Need(haul, system);
+        var before = (await Impacts()).Count;
+
+        await atlas.Sync(glpi, dryRun: true);
+
+        Assert.Equal(before, (await Impacts()).Count);
+        var link = Assert.Single(await atlas.Links(atlas.Name(haul)));
+        Assert.Equal((GlpiStatus.Differs, null, GlpiMappings.Process), (link.Status, link.GlpiId, link.GlpiType));
+
+        await atlas.Sync(glpi, dryRun: false);
+        var process = (long)(await Item(GlpiMappings.Process, "Assets/Custom/Process", "BusinessProcess", haul.Value))["id"]!;
+        var appliance = (long)(await Item(GlpiMappings.Appliance, "Assets/Appliance", "TechnicalSystem", system.Value))["id"]!;
+        Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, process), await Impacts());
+
+        // added once, never removed (as an Appliance's items, D-56): a relation made by hand looks the same
+        await atlas.Drop(need);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Contains((GlpiMappings.Appliance, appliance, GlpiMappings.Process, process), await Impacts());
+    }
+
+    [Fact]
+    public void Processes_come_last_and_a_retired_process_or_a_dropped_need_affects_nothing()
+    {
+        var team = Guid.NewGuid();
+        var area = Guid.NewGuid();
+        var system = new GlpiSystemsRow(Guid.NewGuid(), "TMS", null, Guid.NewGuid(), null, null, team, null, null, TechnicalSystemState.InUse);
+        var active = new GlpiProcessesRow(Guid.NewGuid(), "Line haul", area, team, "Between hubs.", BusinessProcessState.Active);
+        var retired = new GlpiProcessesRow(Guid.NewGuid(), "Old haul", area, team, null, BusinessProcessState.Retired);
+        var dropped = new GlpiProcessesRow(Guid.NewGuid(), "Inventory", area, team, null, BusinessProcessState.Active);
+        SystemNeedsRow Need(GlpiProcessesRow p, SystemNeedState state) =>
+            new(Guid.NewGuid(), p.Id, system.Id, NeedImportance.Needed, null, null, null, state);
+
+        var items = GlpiMappings.Items([], [], [], systems: [system], processes: [active, retired, dropped],
+            areas: new Dictionary<Guid, string> { [area] = "Transport" },
+            systemNeeds: [Need(active, SystemNeedState.Active), Need(retired, SystemNeedState.Active), Need(dropped, SystemNeedState.Dropped)]);
+
+        Assert.Equal(GlpiMappings.Key("TechnicalSystem", system.Id), items[0].Key);
+        var haul = items.Single(i => i.Key == GlpiMappings.Key("BusinessProcess", active.Id));
+        Assert.Equal([GlpiMappings.Key("TechnicalSystem", system.Id)], haul.ImpactedBy);
+        Assert.Equal("Transport", Assert.Single(haul.Vocabulary).Name);
+        var old = items.Single(i => i.Key == GlpiMappings.Key("BusinessProcess", retired.Id));
+        Assert.Null(old.ImpactedBy);
+        Assert.EndsWith(GlpiMappings.Ended, (string?)old.Fields["comment"], StringComparison.Ordinal);
+        Assert.Empty(items.Single(i => i.Key == GlpiMappings.Key("BusinessProcess", dropped.Id)).ImpactedBy!);
+    }
+
+    // every impact relation in GLPI, through the older API (the newer one has none)
+    private async Task<List<(string, long, string, long)>> Impacts() =>
+        [.. (await glpi.Client.ListItems("ImpactRelation?range=0-999999", Cancel)).Select(r => ((string)r!["itemtype_source"]!, (long)r["items_id_source"]!,
+            (string)r["itemtype_impacted"]!, (long)r["items_id_impacted"]!))];
+
+    // what an item's failure reaches, following the relations as GLPI's impact graph does
+    private static HashSet<(string, long)> Affected(List<(string, long, string, long)> relations, (string, long) start)
+    {
+        var reached = new HashSet<(string, long)>();
+        var next = new Queue<(string, long)>([start]);
+        while (next.TryDequeue(out var item))
+            foreach (var (st, si, it, ii) in relations)
+                if ((st, si) == item && reached.Add((it, ii)))
+                    next.Enqueue((it, ii));
+        return reached;
+    }
+
+    [Fact]
     public async Task Teams_inside_teams_become_a_group_tree()
     {
         var atlas = await Organisation.Start();
@@ -964,6 +1073,30 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        // a process of an area of its own, in a domain of its own: names are unique per run
+        public async Task<Id<BusinessProcess>> Process(string name, string area)
+        {
+            var domain = await Create(new DefineBusinessDomain(BusinessDomainName.Create($"Domain {area} {suffix}").GetValueOrThrow(), Option.None));
+            var areaId = await Create(new EstablishBusinessArea(team, BusinessAreaName.Create($"{area} {suffix}").GetValueOrThrow(), [domain], Option.None));
+            names[areaId.Value] = $"{area} {suffix}";
+            var id = await Create(new DefineProcess(areaId, team, ProcessName.Create($"{name} {suffix}").GetValueOrThrow(), ProcessKind.ValueCreating,
+                [domain], Option.None, Option.None, Option.None, Option.None, [], []));
+            names[id.Value] = $"{name} {suffix}";
+            processAreas[id.Value] = $"{area} {suffix}";
+            return id;
+        }
+
+        private readonly Dictionary<Guid, string> processAreas = [];
+
+        public string AreaName(Id<BusinessProcess> process) => processAreas[process.Value];
+
+        public Task<Id<SystemNeed>> Need(Id<BusinessProcess> process, Id<TechnicalSystem> system) =>
+            Create(new RecordSystemNeed(process, system, NeedImportance.Needed, null, null, null, Option.None));
+
+        public async Task Drop(Id<SystemNeed> need) => Succeed(await test.When(new DropSystemNeed(need), Actor.User("ada")));
+
+        public string Name(Id<BusinessProcess> process) => names[process.Value];
+
         public async Task Retire(Id<Host> host) => Succeed(await test.When(new RetireHost(host), Actor.User("ada")));
 
         public async Task Retire(Id<Device> device) => Succeed(await test.When(new RetireDevice(device), Actor.User("ada")));
@@ -1090,8 +1223,12 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var contracts = await Rows<GlpiContractsRow>();
             var systems = await Rows<GlpiSystemsRow>();
             var systemTypes = (await Rows<SystemTypesRow>()).ToDictionary(t => t.Id, t => t.Name);
+            var processes = await Rows<GlpiProcessesRow>();
+            var areas = (await Rows<BusinessAreasRow>()).ToDictionary(a => a.Id, a => a.Name);
+            var systemNeeds = await Rows<SystemNeedsRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles), dryRun,
+                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
+                    processes, areas, systemNeeds), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

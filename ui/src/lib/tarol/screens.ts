@@ -3826,6 +3826,25 @@ export const reads = {
       space: "Space"
     }
   },
+  glpiProcesses: {
+    kind: "list",
+    aggregate: "BusinessProcess",
+    columns: [
+      "name",
+      "area",
+      "areaName",
+      "owner",
+      "description",
+      "state"
+    ],
+    references: {
+      area: "BusinessArea",
+      owner: "Team"
+    },
+    copies: {
+      areaName: "area"
+    }
+  },
   glpiRoles: {
     kind: "list",
     aggregate: "ManagementRole",

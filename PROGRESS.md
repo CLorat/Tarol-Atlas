@@ -68,6 +68,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | G3b2h | **A system's business criticality in GLPI**: the highest protection Atlas derives, as the Appliance's Infocom business criticality (D-57) | done (#143) |
 | G3c1 | **The GLPI sync every 15 minutes** (G-9), where GLPI is configured: a job of the host requests a real run; the model's `schedule` doesn't build yet (Tarol-Language 71) (D-64) | done (#150) |
 | G3c2 | **Open tickets read back**: the sync counts the open tickets at each site's and space's GLPI Location and shows the count on its page; tickets per item, units found and last inventory when the owner wants them (D-65) | done (#151) |
+| G3d | **Processes in GLPI's impact analysis**: each process an item of the custom asset type *Process* (`provision.php`), and impact relations through the older API from a system's parts to its Appliance and from the Appliance to the processes that need it, so a host's *Impact analysis* tab shows the processes behind it ([docs/glpi-processes.md](docs/glpi-processes.md), D-67) | in review (#154) |
 | R0 | **Roles as the backbone of access** (the owner): a proposal with questions R-1 … R-9, each with a recommendation; what GLPI 12.0.3 offers tried first ([docs/roles.md](docs/roles.md)); decided "as recommended" (D-58) | done (#144) |
 | R1 | **Roles: kind, owner and grants**: an operational role beside the management ones, its owner team (an active role without one a to-do), the applications it grants (*use*, *administer*) and the spaces (*enter alone*, *escorted*); the seed names owners and adds five operational roles (D-59) | done (#145) |
 | R2 | **Roles as GLPI Groups** under a Group *Roles*, holding users, never items; never a Profile (D-60) | done (#146) |
@@ -588,6 +589,18 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
   deploy user only, and GLPI's container reads it as `www-data`. `fetch-fields.sh` now makes it readable by all (a public
   release); `deploy.test.sh` runs it under that umask, for a downloaded and a kept archive, each failing before the fix
   **[verified]**, as did the same error on the dev stack's container **[verified]**.
+
+### Step G3d, processes in GLPI's impact analysis (D-67) [verified, except on the VM]
+
+* Investigated first on GLPI 12.0.3 ([docs/glpi-processes.md](docs/glpi-processes.md), #152), then built as its option A.
+  `provision.php` step 5b defines the asset type *Process* and puts the *Atlas id* on it; the list `GlpiProcesses`;
+  `GlpiMappings.BusinessProcess`; impact relations in `GlpiSync` (read once per run, added when missing, never removed);
+  the older API's paths escape a custom type's backslashes.
+* `dotnet test --solution net/Atlas.slnx`: 273 tests, 3 new: a process becomes a Process and a host's restart reaches it
+  through the relations (a second run records nothing new); a dry run writes no relation and a dropped need leaves GLPI's;
+  processes come last and a retired process or a dropped need affects nothing. Without the host's relation, on purpose,
+  the first fails; restored, it passes **[verified]**. `pnpm verify` and `pnpm api:generate` in `ui` **[verified]**.
+* On the VM **[unverified]**: the deploy runs `provision.php`, then the next run writes the processes and their relations.
 
 ### Step G3b2h, business criticality (D-57) [verified, except on the VM]
 

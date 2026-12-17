@@ -1234,6 +1234,16 @@ export interface GlpiLinksRow {
 
 export type GlpiNote = string;
 
+export interface GlpiProcessesRow {
+  id: string;
+  name: string;
+  area: string;
+  owner: string;
+  description: string | null;
+  state: BusinessProcessState;
+  areaName?: string;
+}
+
 export interface GlpiRolesRow {
   id: string;
   name: string;
@@ -4216,6 +4226,21 @@ export type GlpiLinksFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+};
+
+/** The codes GlpiProcesses answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiProcessesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiProcesses. */
+export type GlpiProcessesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
 };
 
 /** The codes GlpiRoles answers with, as the backend declares them (x-tarol-errors). */
@@ -12474,6 +12499,38 @@ export const shapes = {
       sort: ["Name"],
       facets: ["site", "space", "status"],
     },
+    glpiProcesses: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        area: {
+          type: "uuid",
+        },
+        owner: {
+          type: "uuid",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessProcessState",
+        },
+        areaName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     glpiRoles: {
       kind: "list",
       params: {},
@@ -16966,6 +17023,8 @@ export const requests = {
   glpiLinkDetails: ({ glpiLink }: { readonly glpiLink: GlpiLinkId }): ReadRequest => ({ path: `/api/glpi-links/${enc(glpiLink)}`, subject: glpiLink, stream: "GlpiLink" }),
   /** GET /api/glpi-links */
   glpiLinks: (query: GlpiLinksQuery = {}): ReadRequest => ({ path: `/api/glpi-links`, query }),
+  /** GET /api/glpi-processes */
+  glpiProcesses: (query: GlpiProcessesQuery = {}): ReadRequest => ({ path: `/api/glpi-processes`, query }),
   /** GET /api/glpi-roles */
   glpiRoles: (query: GlpiRolesQuery = {}): ReadRequest => ({ path: `/api/glpi-roles`, query }),
   /** GET /api/glpi-sites */
@@ -18191,6 +18250,7 @@ export const errors = {
   glpiHosts: ["Auth.Forbidden", "Projection.Building"],
   glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
   glpiLinks: ["Auth.Forbidden", "Projection.Building"],
+  glpiProcesses: ["Auth.Forbidden", "Projection.Building"],
   glpiRoles: ["Auth.Forbidden", "Projection.Building"],
   glpiSites: ["Auth.Forbidden", "Projection.Building"],
   glpiSpaces: ["Auth.Forbidden", "Projection.Building"],
@@ -19072,6 +19132,11 @@ export function tarol(client: TarolClient) {
       glpiLinks: (query?: GlpiLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiLinksRow, GlpiLinksFacets>, GlpiLinksCode>> => {
         const r = requests.glpiLinks(query);
         return client.read<Page<GlpiLinksRow, GlpiLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiLinksRow, GlpiLinksFacets>, GlpiLinksCode>>;
+      },
+      /** GET /api/glpi-processes */
+      glpiProcesses: (query?: GlpiProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiProcessesRow>, GlpiProcessesCode>> => {
+        const r = requests.glpiProcesses(query);
+        return client.read<Page<GlpiProcessesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiProcessesRow>, GlpiProcessesCode>>;
       },
       /** GET /api/glpi-roles */
       glpiRoles: (query?: GlpiRolesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiRolesRow>, GlpiRolesCode>> => {
