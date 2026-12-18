@@ -239,6 +239,20 @@ public static class AtlasSeed
             { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
         new SeedCommand<PutHostIntoUse>("PutHostIntoUse", "Host", Json.GetTypeInfo<PutHostIntoUse>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host"], Required = ["host"], References = [new("host", "Host")] },
+        new SeedCommand<DefineMaker>("DefineMaker", "Maker", Json.GetTypeInfo<DefineMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameMaker>("RenameMaker", "Maker", Json.GetTypeInfo<RenameMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["maker", "name"], Required = ["maker", "name"], References = [new("maker", "Maker")] },
+        new SeedCommand<DescribeMaker>("DescribeMaker", "Maker", Json.GetTypeInfo<DescribeMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["maker", "description"], Required = ["maker"], References = [new("maker", "Maker")] },
+        new SeedCommand<RetireMaker>("RetireMaker", "Maker", Json.GetTypeInfo<RetireMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["maker"], Required = ["maker"], References = [new("maker", "Maker")] },
+        new SeedCommand<SetDeviceMaker>("SetDeviceMaker", "Device", Json.GetTypeInfo<SetDeviceMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device", "maker"], Required = ["device", "maker"], References = [new("device", "Device"), new("maker", "Maker")] },
+        new SeedCommand<SetEquipmentMaker>("SetEquipmentMaker", "Equipment", Json.GetTypeInfo<SetEquipmentMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "maker"], Required = ["equipment", "maker"], References = [new("equipment", "Equipment"), new("maker", "Maker")] },
+        new SeedCommand<SetApplicationMaker>("SetApplicationMaker", "Application", Json.GetTypeInfo<SetApplicationMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "maker"], Required = ["application", "maker"], References = [new("application", "Application"), new("maker", "Maker")] },
         new SeedCommand<DescribeOrganisation>("DescribeOrganisation", "Organisation", Json.GetTypeInfo<DescribeOrganisation>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "legalName", "registerEntry", "description", "website"], Required = ["name"] },
         new SeedCommand<AddInterestedParty>("AddInterestedParty", "InterestedParty", Json.GetTypeInfo<AddInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

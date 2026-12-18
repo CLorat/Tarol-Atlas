@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the equipment (D-74): a network device, a PDU or an item of the asset type Equipment each.</summary>
-[Projection("glpi-equipment", Version = 3)]
-public sealed partial record GlpiEquipmentRow(Guid Id, [Sort] string Name, Guid? Type, EquipmentKind Kind, string? Vendor, string? Model, Guid? Space, Guid[] DependsOn, Guid? RedundantWith, Guid Owner, string? Description, EquipmentState State)
+[Projection("glpi-equipment", Version = 4)]
+public sealed partial record GlpiEquipmentRow(Guid Id, [Sort] string Name, Guid? Type, EquipmentKind Kind, string? Vendor, Guid? Maker, string? Model, Guid? Space, Guid[] DependsOn, Guid? RedundantWith, Guid Owner, string? Description, EquipmentState State)
 {
-    public static GlpiEquipmentRow Empty(RecordedEvent r) => new(r.StreamId, "", null, EquipmentKind.Ups, null, null, null, [], null, default, null, EquipmentState.InUse);
+    public static GlpiEquipmentRow Empty(RecordedEvent r) => new(r.StreamId, "", null, EquipmentKind.Ups, null, null, null, null, [], null, default, null, EquipmentState.InUse);
     public GlpiEquipmentRow When(Equipment.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = EquipmentState.InUse };
     public GlpiEquipmentRow When(Equipment.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = EquipmentState.Planned };
     public GlpiEquipmentRow When(Equipment.PutIntoUse e) => this with { State = EquipmentState.InUse };
+    public GlpiEquipmentRow When(Equipment.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
     public GlpiEquipmentRow When(Equipment.Renamed e) => this with { Name = e.Name.Value };
     public GlpiEquipmentRow When(Equipment.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiEquipmentRow When(Equipment.Moved e) => this with { Space = e.Space.Map(static v => v.Value).ToNullable() };

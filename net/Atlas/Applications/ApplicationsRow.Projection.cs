@@ -2,15 +2,16 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 7)]
-public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid[] Characteristics, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, ApplicationState State)
+[Projection("applications", Version = 8)]
+public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid[] Characteristics, Guid System, Guid? Maker, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, ApplicationState State)
 {
     public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", [], default, null, null, [], [], default, ApplicationState.InUse);
-    public ApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.InUse };
-    public ApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.Planned };
+    public ApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.InUse };
+    public ApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.Planned };
     public ApplicationsRow When(Application.PutIntoUse e) => this with { State = ApplicationState.InUse };
+    public ApplicationsRow When(Application.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
     public ApplicationsRow When(Application.Renamed e) => this with { Name = e.Name.Value };
-    public ApplicationsRow When(Application.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable() };
+    public ApplicationsRow When(Application.Changed e) => this with { Release = e.Release.Map(static v => v.Value).ToNullable() };
     public ApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public ApplicationsRow When(Application.FrameworksAssigned e) => this with { Frameworks = [.. e.Frameworks.Select(static v => v.Value)] };
     public ApplicationsRow When(Application.OwnerChanged e) => this with { Owner = e.Owner.Value };
@@ -23,8 +24,13 @@ public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid[]
     /// <summary>Whether the row counts in SystemHosts.applicationHosts (a rollup over Applications): state == InUse.</summary>
     public bool SystemHostsApplicationHostsWhere => State == ApplicationState.InUse;
 
+    /// <summary>Whether the row counts in Makers.applications (a rollup over Applications): state != Retired.</summary>
+    public bool MakersApplicationsWhere => State != ApplicationState.Retired;
+
     [From<TechnicalSystemsRow>(nameof(System), nameof(TechnicalSystemsRow.Name))]
     public string SystemName { get; init; } = "";
+    [From<MakersRow>(nameof(Maker), nameof(MakersRow.Name))]
+    public string MakerName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
 
@@ -36,4 +42,4 @@ public enum ApplicationsSort { Name }
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
 [Endpoint("GET /api/applications")]
-public sealed record Applications(Guid? System, Guid[]? Hosts, Guid[]? Frameworks, Guid? Owner, ApplicationState? State, Guid[]? Characteristics, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;
+public sealed record Applications(Guid? System, Guid? Maker, Guid[]? Hosts, Guid[]? Frameworks, Guid? Owner, ApplicationState? State, Guid[]? Characteristics, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;

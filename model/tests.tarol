@@ -2776,3 +2776,63 @@ test AnAssetLinkStoredWithAClauseIsReadWithoutIt {
   when upcast Requirement.AssetsLinked from 1 { applications <- []  hosts <- []  dataStores <- []  equipment <- []  accounts <- []  clause <- "01a28a5a-eb79-721c-8453-32bb7978c81b" }
   then reads { applications <- [] }
 }
+
+// D-91: a manufacturer chosen from the list instead of the maker noted as text
+
+test ADeviceNamesItsManufacturerFromTheList {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-18T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store monitoring"  type <- cooling  owner <- facility } by ada -> monitoring
+  given AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  vendor <- "Testo GmbH"  owner <- facility } by ada -> sensor
+  given DefineMaker { name <- "Testo" } by ada -> testo
+  when SetDeviceMaker { maker <- testo } on sensor by ada
+  then list Devices row sensor { maker <- testo }
+  then no finding device-maker-as-text on sensor at 2026-12-18T11:00
+}
+
+test ADeviceWithItsMakerOnlyAsTextIsAToDo {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-18T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store monitoring"  type <- cooling  owner <- facility } by ada -> monitoring
+  when AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  vendor <- "Testo GmbH"  owner <- facility } by ada -> sensor
+  then finding device-maker-as-text on sensor at 2026-12-18T11:00
+}
+
+test ADeviceWithoutAMakerIsNoToDo {
+  given FormTeam { name <- "Facility" } by ada at 2026-12-18T10:00 -> facility
+  given DefineSystemType { name <- "Refrigeration"  isoRelevant <- false } by ada -> cooling
+  given AddTechnicalSystem { name <- "Cold store monitoring"  type <- cooling  owner <- facility } by ada -> monitoring
+  when AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- facility } by ada -> sensor
+  then no finding device-maker-as-text on sensor at 2026-12-18T11:00
+}
+
+test EquipmentWithItsMakerOnlyAsTextIsAToDoUntilChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> ops
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  vendor <- "APC by Schneider"  owner <- ops } by ada -> ups
+  given DefineMaker { name <- "APC" } by ada -> apc
+  when SetEquipmentMaker { maker <- apc } on ups by ada
+  then no finding equipment-maker-as-text on ups at 2026-12-18T11:00
+}
+
+test AnApplicationWithItsMakerOnlyAsTextIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  when AddApplication { system <- tms  name <- "TMS core"  vendor <- "Transporeon GmbH"  owner <- itTeam } by ada -> core
+  then finding application-maker-as-text on core at 2026-12-18T11:00
+}
+
+test AManufacturerNoLongerUsedCanNotBeChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> ops
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  given DefineMaker { name <- "APC" } by ada -> apc
+  given RetireMaker on apc by ada
+  when SetEquipmentMaker { maker <- apc } on ups by ada
+  then error MakerNotInUse
+}
+
+test AManufacturerNameIsTakenOnce {
+  given DefineMaker { name <- "APC" } by ada at 2026-12-18T10:00
+  when DefineMaker { name <- "apc" } by ada
+  then error MakerNameTaken
+}

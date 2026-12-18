@@ -327,6 +327,16 @@
         }
       ]
     },
+    "Atlas/application.maker_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "maker",
+          "type": "Maker?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/application.owner_changed": {
       "version": 1,
       "fields": [
@@ -1501,6 +1511,16 @@
         }
       ]
     },
+    "Atlas/device.maker_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "maker",
+          "type": "Maker?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/device.owner_changed": {
       "version": 1,
       "fields": [
@@ -1694,6 +1714,16 @@
         {
           "name": "dependsOn",
           "type": "List<Equipment>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.maker_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         }
       ]
@@ -2766,6 +2796,45 @@
     },
     "Atlas/issue.reviewed": {
       "version": 2,
+      "fields": []
+    },
+    "Atlas/maker.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "MakerName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/maker.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/maker.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "MakerName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/maker.retired": {
+      "version": 1,
       "fields": []
     },
     "Atlas/management_review.cancelled": {
@@ -5321,7 +5390,7 @@
       ]
     },
     "Atlas/Applications": {
-      "version": 7,
+      "version": 8,
       "columns": [
         {
           "name": "name",
@@ -5340,8 +5409,8 @@
           "pii": false
         },
         {
-          "name": "vendor",
-          "type": "Manufacturer?",
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -5378,6 +5447,12 @@
           "copied": "system.name from TechnicalSystems"
         },
         {
+          "name": "makerName",
+          "type": "MakerName",
+          "pii": false,
+          "copied": "maker.name from Makers"
+        },
+        {
           "name": "ownerName",
           "type": "TeamName",
           "pii": false,
@@ -5400,6 +5475,12 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == InUse"
+        },
+        {
+          "name": "makersApplicationsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         }
       ]
     },
@@ -6229,7 +6310,7 @@
       ]
     },
     "Atlas/Devices": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -6247,8 +6328,8 @@
           "pii": false
         },
         {
-          "name": "vendor",
-          "type": "Manufacturer?",
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -6278,6 +6359,12 @@
           "copied": "system.name from TechnicalSystems"
         },
         {
+          "name": "makerName",
+          "type": "MakerName",
+          "pii": false,
+          "copied": "maker.name from Makers"
+        },
+        {
           "name": "spaceName",
           "type": "SpaceName",
           "pii": false,
@@ -6288,11 +6375,17 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "makersDevicesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         }
       ]
     },
     "Atlas/EquipmentList": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -6322,8 +6415,8 @@
           "derived": "if (kind == Ups) or (kind == Pdu) then Power else if (kind == SanStorage) or (kind == SanSwitch) then Storage else if kind == EquipmentKind.Other then OtherSupply else Network"
         },
         {
-          "name": "vendor",
-          "type": "Manufacturer?",
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -6364,6 +6457,12 @@
           "copied": "type.name from EquipmentTypes"
         },
         {
+          "name": "makerName",
+          "type": "MakerName",
+          "pii": false,
+          "copied": "maker.name from Makers"
+        },
+        {
           "name": "spaceName",
           "type": "SpaceName",
           "pii": false,
@@ -6374,6 +6473,12 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "makersEquipmentWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         }
       ]
     },
@@ -6711,7 +6816,7 @@
       ]
     },
     "Atlas/GlpiApplications": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -6726,6 +6831,11 @@
         {
           "name": "vendor",
           "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -6889,7 +6999,7 @@
       ]
     },
     "Atlas/GlpiDevices": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -6909,6 +7019,11 @@
         {
           "name": "vendor",
           "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -6939,7 +7054,7 @@
       ]
     },
     "Atlas/GlpiEquipment": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -6959,6 +7074,11 @@
         {
           "name": "vendor",
           "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
           "pii": false
         },
         {
@@ -8176,6 +8296,39 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/Makers": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "MakerName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "MakerState",
+          "pii": false
+        },
+        {
+          "name": "devices",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Devices by maker where state != Retired"
+        },
+        {
+          "name": "equipment",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count EquipmentList by maker where state != Retired"
+        },
+        {
+          "name": "applications",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Applications by maker where state != Retired"
         }
       ]
     },
@@ -10423,6 +10576,37 @@
         }
       ]
     },
+    "Atlas/application-maker-as-text": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "ApplicationState",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "a.state != Application.Retired and a.vendor != null and a.maker == null"
+        }
+      ]
+    },
     "Atlas/cia-missing": {
       "version": 1,
       "columns": [
@@ -10708,6 +10892,68 @@
           "type": "Bool",
           "pii": false,
           "derived": "x.state != DataStore.Retired and x.type == null"
+        }
+      ]
+    },
+    "Atlas/device-maker-as-text": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "d.state != Device.Retired and d.vendor != null and d.maker == null"
+        }
+      ]
+    },
+    "Atlas/equipment-maker-as-text": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Manufacturer?",
+          "pii": false
+        },
+        {
+          "name": "maker",
+          "type": "Maker?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "e.state != Equipment.Retired and e.vendor != null and e.maker == null"
         }
       ]
     },

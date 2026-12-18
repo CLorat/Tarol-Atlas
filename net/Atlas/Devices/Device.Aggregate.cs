@@ -14,6 +14,8 @@ public partial class Device : AggregateRoot<Device>
     public Option<Id<Space>> Space { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>D-91: who makes it, from the list; the text above is kept as noted until it is chosen.</summary>
+    public Option<Id<Maker>> Maker { get; private set; }
     public DeviceState State { get; private set; }
 
     public static Result<Device> AddDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
@@ -74,5 +76,13 @@ public partial class Device : AggregateRoot<Device>
         if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
         if (State.RequireTransitionTo(DeviceState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>Who makes the device (D-91), from the manufacturers in use.</summary>
+    public Result SetDeviceMaker(Id<Maker> maker, Maker makerAggregate)
+    {
+        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
+        return Raise(new MakerSet(maker));
     }
 }

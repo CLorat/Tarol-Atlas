@@ -172,6 +172,8 @@ aggregate Device {
   owner: Team
   description: Description?
 
+  /// D-91: who makes it, from the list; the text above is kept as noted until it is chosen.
+  maker: Maker? en "Manufacturer" de "Hersteller"
   searchable title name
 
   states en "State" de "Status"
@@ -207,6 +209,7 @@ aggregate Device {
     -> Planned
   }
   event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
+  event MakerSet en "Manufacturer set" de "Hersteller gesetzt" { maker: Maker? }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed version 2 en "Changed" de "Geändert" {
     kind: DeviceKind
@@ -313,9 +316,10 @@ view DeviceDetails of Device {
 }
 
 /// Every device with its system, kind, model, where it is and its owner.
-list Devices of Device version 2 {
-  columns name sort default, system, system.name, kind, vendor, model, space, space.name, owner, owner.name, state
-  filter system, kind, space, owner, state
+list Devices of Device version 3 {
+  // D-91: the manufacturer from the list instead of the text noted
+  columns name sort default, system, system.name, kind, maker, maker.name, model, space, space.name, owner, owner.name, state
+  filter system, kind, maker, space, owner, state
   picker
 }
 
@@ -332,6 +336,8 @@ aggregate Application {
   owner: Team
   description: Description?
 
+  /// D-91: who makes it, from the list; the text above is kept as noted until it is chosen.
+  maker: Maker? en "Manufacturer" de "Hersteller"
   searchable title name
 
   /// The characteristics it carries (D-83).
@@ -365,6 +371,7 @@ aggregate Application {
     -> Planned
   }
   event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
+  event MakerSet en "Manufacturer set" de "Hersteller gesetzt" { maker: Maker? }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed version 2 en "Changed" de "Geändert" {
     vendor: Manufacturer?
@@ -479,10 +486,11 @@ view ApplicationDetails of Application {
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 7 {
-  columns name sort default, characteristics, system, system.name, vendor, release, hosts, frameworks, owner, owner.name, state,
+list Applications of Application version 8 {
+  // D-91: the manufacturer from the list instead of the text noted
+  columns name sort default, characteristics, system, system.name, maker, maker.name, release, hosts, frameworks, owner, owner.name, state,
     count Accounts by usedByApplications where state == Active as accounts en "Service accounts" de "Dienstkonten"
-  filter system, hosts, frameworks, owner, state, characteristics
+  filter system, maker, hosts, frameworks, owner, state, characteristics
   picker
 }
 

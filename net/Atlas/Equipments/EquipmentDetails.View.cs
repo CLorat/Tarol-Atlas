@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/equipments/{equipment}")]
-public sealed record EquipmentDetails(Guid Id, EquipmentName Name, EquipmentKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, IReadOnlyList<Id<Equipment>> DependsOn, Option<Id<Equipment>> RedundantWith, Id<Team> Owner, Option<Description> Description, Option<Id<EquipmentType>> Type, IReadOnlyList<Id<Characteristic>> Characteristics, EquipmentState State) : IView<Equipment, EquipmentDetails>
+public sealed record EquipmentDetails(Guid Id, EquipmentName Name, EquipmentKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, IReadOnlyList<Id<Equipment>> DependsOn, Option<Id<Equipment>> RedundantWith, Id<Team> Owner, Option<Description> Description, Option<Id<Maker>> Maker, Option<Id<EquipmentType>> Type, IReadOnlyList<Id<Characteristic>> Characteristics, EquipmentState State) : IView<Equipment, EquipmentDetails>
 {
-    public static EquipmentDetails From(Equipment equipment) => new(equipment.Id.Value, equipment.Name, equipment.Kind, equipment.Vendor, equipment.Model, equipment.Space, equipment.DependsOn, equipment.RedundantWith, equipment.Owner, equipment.Description, equipment.Type, equipment.Characteristics, equipment.State);
+    public static EquipmentDetails From(Equipment equipment) => new(equipment.Id.Value, equipment.Name, equipment.Kind, equipment.Vendor, equipment.Model, equipment.Space, equipment.DependsOn, equipment.RedundantWith, equipment.Owner, equipment.Description, equipment.Maker, equipment.Type, equipment.Characteristics, equipment.State);
 }

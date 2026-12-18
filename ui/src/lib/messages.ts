@@ -270,4 +270,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.role-without-owner': 'Name the team that answers for {name}',
     'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
     'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
+    // D-91: a maker noted only as text, not chosen from the list of manufacturers
+    'todo.device-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.equipment-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.application-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
 };

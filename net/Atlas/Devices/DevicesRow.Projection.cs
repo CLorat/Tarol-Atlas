@@ -2,20 +2,26 @@
 namespace Atlas;
 
 /// <summary>Every device with its system, kind, model, where it is and its owner.</summary>
-[Projection("devices", Version = 2)]
-public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, string? Vendor, string? Model, Guid? Space, Guid Owner, DeviceState State)
+[Projection("devices", Version = 3)]
+public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, Guid? Maker, string? Model, Guid? Space, Guid Owner, DeviceState State)
 {
     public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, default, DeviceState.InUse);
-    public DevicesRow When(Device.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.InUse };
-    public DevicesRow When(Device.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.Planned };
+    public DevicesRow When(Device.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.InUse };
+    public DevicesRow When(Device.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.Planned };
     public DevicesRow When(Device.PutIntoUse e) => this with { State = DeviceState.InUse };
+    public DevicesRow When(Device.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.Renamed e) => this with { Name = e.Name.Value };
-    public DevicesRow When(Device.Changed e) => this with { Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable() };
+    public DevicesRow When(Device.Changed e) => this with { Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public DevicesRow When(Device.Retired e) => this with { State = DeviceState.Retired };
 
+    /// <summary>Whether the row counts in Makers.devices (a rollup over Devices): state != Retired.</summary>
+    public bool MakersDevicesWhere => State != DeviceState.Retired;
+
     [From<TechnicalSystemsRow>(nameof(System), nameof(TechnicalSystemsRow.Name))]
     public string SystemName { get; init; } = "";
+    [From<MakersRow>(nameof(Maker), nameof(MakersRow.Name))]
+    public string MakerName { get; init; } = "";
     [From<SpacesRow>(nameof(Space), nameof(SpacesRow.Name))]
     public string SpaceName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
@@ -26,4 +32,4 @@ public enum DevicesSort { Name }
 
 /// <summary>Every device with its system, kind, model, where it is and its owner.</summary>
 [Endpoint("GET /api/devices")]
-public sealed record Devices(Guid? System, DeviceKind? Kind, Guid? Space, Guid? Owner, DeviceState? State, DevicesSort Sort = DevicesSort.Name) : IQuery<DevicesRow>;
+public sealed record Devices(Guid? System, DeviceKind? Kind, Guid? Maker, Guid? Space, Guid? Owner, DeviceState? State, DevicesSort Sort = DevicesSort.Name) : IQuery<DevicesRow>;

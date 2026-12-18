@@ -2,9 +2,10 @@ context Atlas
 
 /// A technical system's name as people know it: `TMS`, `WMS`, `E-mail and office`.
 value SystemName: String (length 1..150) en "Name" de "Name"
-/// Who makes or sells it, as text: `SAP`, `Microsoft`, `in-house`. A device's and an application's; a technical system names its
-/// vendor (D-43) and keeps the text it had before only as a note.
-value Manufacturer: String (length 1..150) en "Vendor" de "Hersteller"
+/// Who makes or sells it, as text: `SAP`, `Microsoft`, `in-house`. A device's, an equipment's and an application's until
+/// its maker is chosen from the list of manufacturers (D-91); a technical system names its vendor (D-43) and keeps the text it had
+/// before only as a note.
+value Manufacturer: String (length 1..150) en "Maker as noted" de "Notierter Hersteller"
 
 /// A system type's name: `IT system`, `Refrigeration`, `Temperature-controlled transport`.
 value SystemTypeName: String (length 1..100) en "Name" de "Name"

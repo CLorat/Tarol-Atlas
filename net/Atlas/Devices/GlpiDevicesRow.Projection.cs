@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the devices (D-50): a Peripheral each.</summary>
-[Projection("glpi-devices", Version = 2)]
-public sealed partial record GlpiDevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, string? Vendor, string? Model, Guid? Space, Guid Owner, string? Description, DeviceState State)
+[Projection("glpi-devices", Version = 3)]
+public sealed partial record GlpiDevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, string? Vendor, Guid? Maker, string? Model, Guid? Space, Guid Owner, string? Description, DeviceState State)
 {
-    public static GlpiDevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, default, null, DeviceState.InUse);
+    public static GlpiDevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, null, default, null, DeviceState.InUse);
     public GlpiDevicesRow When(Device.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = DeviceState.InUse };
     public GlpiDevicesRow When(Device.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = DeviceState.Planned };
     public GlpiDevicesRow When(Device.PutIntoUse e) => this with { State = DeviceState.InUse };
+    public GlpiDevicesRow When(Device.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
     public GlpiDevicesRow When(Device.Renamed e) => this with { Name = e.Name.Value };
     public GlpiDevicesRow When(Device.Changed e) => this with { Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiDevicesRow When(Device.OwnerChanged e) => this with { Owner = e.Owner.Value };

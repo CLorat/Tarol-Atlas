@@ -5889,6 +5889,181 @@
         "applicability": "NotApplicable",
         "justification": "Nordwind neither makes nor tests packagings or tanks; it carries approved ones."
       }
+    },
+    {
+      "$comment": "The manufacturers devices, equipment and applications are made by, chosen from a list instead of typed (D-91); the pallet scale's maker stays noted as text, a to-do",
+      "DefineMaker": {
+        "name": "APC"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Brocade"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Cisco"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Danfoss"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Fortinet"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "NetApp"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Nordwind Logistik"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Testo"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Transporeon"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "VMware"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Webfleet"
+      }
+    },
+    {
+      "DefineMaker": {
+        "name": "Zebra"
+      }
+    },
+    {
+      "SetDeviceMaker": {
+        "device": "Cold store 1 sensor 1",
+        "maker": "Testo"
+      }
+    },
+    {
+      "SetDeviceMaker": {
+        "device": "Cold store 2 sensor 1",
+        "maker": "Testo"
+      }
+    },
+    {
+      "SetDeviceMaker": {
+        "device": "Monitoring gateway",
+        "maker": "Testo"
+      }
+    },
+    {
+      "SetDeviceMaker": {
+        "device": "Label printer dock 1",
+        "maker": "Zebra"
+      }
+    },
+    {
+      "SetDeviceMaker": {
+        "device": "Compressor controller 1",
+        "maker": "Danfoss"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-ups-01",
+        "maker": "APC"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-pdu-a",
+        "maker": "APC"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-pdu-b",
+        "maker": "APC"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-core-sw-01",
+        "maker": "Cisco"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-core-sw-02",
+        "maker": "Cisco"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-fw-01",
+        "maker": "Fortinet"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-san-sw-01",
+        "maker": "Brocade"
+      }
+    },
+    {
+      "SetEquipmentMaker": {
+        "equipment": "ham-san-01",
+        "maker": "NetApp"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "VMware vCenter Server",
+        "maker": "VMware"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "TMS core",
+        "maker": "Transporeon"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "Driver app backend",
+        "maker": "Transporeon"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "WMS core",
+        "maker": "Nordwind Logistik"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "Monitoring server",
+        "maker": "Testo"
+      }
+    },
+    {
+      "SetApplicationMaker": {
+        "application": "Telematics portal",
+        "maker": "Webfleet"
+      }
     }
   ]
 }

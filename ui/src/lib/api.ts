@@ -65,6 +65,8 @@ export type HostTypeId = Id<'HostType'>;
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Interface (a UUID string). */
 export type InterfaceId = Id<'Interface'>;
+/** The id of a Maker (a UUID string). */
+export type MakerId = Id<'Maker'>;
 /** The id of a ManagementReview (a UUID string). */
 export type ManagementReviewId = Id<'ManagementReview'>;
 /** The id of a ManagementRole (a UUID string). */
@@ -400,6 +402,7 @@ export interface ApplicationDetails {
   frameworks: IdOfFramework[];
   owner: IdOfTeam;
   description: Description | null;
+  maker: IdOfMaker | null;
   characteristics: IdOfCharacteristic[];
   state: ApplicationState;
 }
@@ -413,7 +416,7 @@ export interface ApplicationsRow {
   name: string;
   characteristics: string[];
   system: string;
-  vendor: string | null;
+  maker: string | null;
   release: string | null;
   hosts: string[];
   frameworks: string[];
@@ -421,7 +424,9 @@ export interface ApplicationsRow {
   state: ApplicationState;
   frameworksApplicationsWhere: boolean;
   systemHostsApplicationHostsWhere: boolean;
+  makersApplicationsWhere: boolean;
   systemName?: string;
+  makerName?: string;
   ownerName?: string;
   accounts?: number;
 }
@@ -1321,6 +1326,11 @@ export interface DefineHostType {
   behaviour: HostKind;
 }
 
+export interface DefineMaker {
+  name: MakerName;
+  description: Description | null;
+}
+
 export interface DefineOperatingSystem {
   name: OperatingSystemName;
   family: OsFamily;
@@ -1397,6 +1407,10 @@ export interface DescribeHostType {
   description: Description | null;
 }
 
+export interface DescribeMaker {
+  description: Description | null;
+}
+
 export interface DescribeOrganisation {
   name: OrganisationName;
   legalName: LegalName | null;
@@ -1456,6 +1470,7 @@ export interface DeviceDetails {
   space: IdOfSpace | null;
   owner: IdOfTeam;
   description: Description | null;
+  maker: IdOfMaker | null;
   state: DeviceState;
 }
 
@@ -1470,12 +1485,14 @@ export interface DevicesRow {
   name: string;
   system: string;
   kind: DeviceKind;
-  vendor: string | null;
+  maker: string | null;
   model: string | null;
   space: string | null;
   owner: string;
   state: DeviceState;
+  makersDevicesWhere: boolean;
   systemName?: string;
+  makerName?: string;
   spaceName?: string;
   ownerName?: string;
 }
@@ -1521,6 +1538,7 @@ export interface EquipmentDetails {
   redundantWith: IdOfEquipment | null;
   owner: IdOfTeam;
   description: Description | null;
+  maker: IdOfMaker | null;
   type: IdOfEquipmentType | null;
   characteristics: IdOfCharacteristic[];
   state: EquipmentState;
@@ -1534,7 +1552,7 @@ export interface EquipmentListRow {
   type: string | null;
   characteristics: string[];
   kind: EquipmentKind;
-  vendor: string | null;
+  maker: string | null;
   model: string | null;
   space: string | null;
   dependsOn: string[];
@@ -1542,7 +1560,9 @@ export interface EquipmentListRow {
   owner: string;
   state: EquipmentState;
   supplies: Supply;
+  makersEquipmentWhere: boolean;
   typeName?: string;
+  makerName?: string;
   spaceName?: string;
   ownerName?: string;
 }
@@ -1752,6 +1772,7 @@ export interface GlpiApplicationsRow {
   name: string;
   system: string;
   vendor: string | null;
+  maker: string | null;
   release: string | null;
   hosts: string[];
   frameworks: string[];
@@ -1798,6 +1819,7 @@ export interface GlpiDevicesRow {
   system: string;
   kind: DeviceKind;
   vendor: string | null;
+  maker: string | null;
   model: string | null;
   space: string | null;
   owner: string;
@@ -1811,6 +1833,7 @@ export interface GlpiEquipmentRow {
   type: string | null;
   kind: EquipmentKind;
   vendor: string | null;
+  maker: string | null;
   model: string | null;
   space: string | null;
   dependsOn: string[];
@@ -2192,6 +2215,8 @@ export type IdOfHostType = HostTypeId;
 
 export type IdOfInterestedParty = InterestedPartyId;
 
+export type IdOfMaker = MakerId;
+
 export type IdOfManagementRole = ManagementRoleId;
 
 export type IdOfOperatingSystem = OperatingSystemId;
@@ -2366,6 +2391,26 @@ export interface LocatedSystemsRow {
 }
 
 export type MailAddress = string;
+
+export interface MakerDetails {
+  id: string;
+  name: MakerName;
+  description: Description | null;
+  state: MakerState;
+}
+
+export type MakerName = string;
+
+export type MakerState = "Active" | "Retired";
+
+export interface MakersRow {
+  id: string;
+  name: string;
+  state: MakerState;
+  devices?: number;
+  equipment?: number;
+  applications?: number;
+}
 
 export interface ManagedClustersRow {
   id: string;
@@ -2936,6 +2981,10 @@ export interface RenameInterface {
   name: InterfaceName;
 }
 
+export interface RenameMaker {
+  name: MakerName;
+}
+
 export interface RenameOperatingSystem {
   name: OperatingSystemName;
 }
@@ -3114,6 +3163,8 @@ export type RetireHostType = object;
 export type RetireInterestedParty = object;
 
 export type RetireInterface = object;
+
+export type RetireMaker = object;
 
 export type RetireOperatingSystem = object;
 
@@ -3327,6 +3378,10 @@ export interface SetAccountType {
   type: IdOfAccountType;
 }
 
+export interface SetApplicationMaker {
+  maker: IdOfMaker;
+}
+
 export interface SetAreaDomains {
   domains: IdOfBusinessDomain[];
 }
@@ -3347,6 +3402,14 @@ export interface SetContractCoverage {
 
 export interface SetDataStoreType {
   type: IdOfDataStoreType;
+}
+
+export interface SetDeviceMaker {
+  maker: IdOfMaker;
+}
+
+export interface SetEquipmentMaker {
+  maker: IdOfMaker;
 }
 
 export interface SetEquipmentType {
@@ -4282,6 +4345,8 @@ export type ApplicationsCode = "Auth.Forbidden" | "Projection.Building";
 export type ApplicationsQuery = {
   /** Equal to the row's system; absent: any */
   readonly system?: string | undefined;
+  /** Equal to the row's maker; absent: any */
+  readonly maker?: string | undefined;
   /** A value (repeat the key for more) in the row's hosts; absent: any */
   readonly hosts?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's frameworks; absent: any */
@@ -4301,7 +4366,7 @@ export type ApplicationsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("system" | "hosts" | "frameworks" | "owner" | "state" | "characteristics")[] | undefined;
+  readonly facets?: readonly ("system" | "maker" | "hosts" | "frameworks" | "owner" | "state" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of Applications (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4309,6 +4374,13 @@ export type ApplicationsFacets = {
   /** The values of system held by the rows of the filters, the most frequent first (an array column: per element) */
   system?: ({
   /** A value of system (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of maker held by the rows of the filters, the most frequent first (an array column: per element) */
+  maker?: ({
+  /** A value of maker (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -5663,6 +5735,12 @@ export type DefineHostTypeCode = "Auth.Forbidden" | "HostType.HostTypeNameTaken"
 /** The input of DefineHostType. */
 export type DefineHostTypeInput = DefineHostType;
 
+/** The codes DefineMaker answers with, as the backend declares them (x-tarol-errors). */
+export type DefineMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNameTaken" | "Stream.VersionConflict";
+
+/** The input of DefineMaker. */
+export type DefineMakerInput = DefineMaker;
+
 /** The codes DefineOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type DefineOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.OperatingSystemNameTaken" | "Stream.VersionConflict";
 
@@ -5746,6 +5824,12 @@ export type DescribeHostTypeCode = "Auth.Forbidden" | "Host.HostTypeNotInUse" | 
 
 /** The input of DescribeHostType. */
 export type DescribeHostTypeInput = { readonly hostType: HostTypeId } & DescribeHostType;
+
+/** The codes DescribeMaker answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNameTaken" | "Maker.MakerRetired" | "Maker.NotFound" | "Stream.VersionConflict";
+
+/** The input of DescribeMaker. */
+export type DescribeMakerInput = { readonly maker: MakerId } & DescribeMaker;
 
 /** The codes DescribeOrganisation answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeOrganisationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Tenant.Required";
@@ -5849,6 +5933,8 @@ export type DevicesQuery = {
   readonly system?: string | undefined;
   /** Equal to the row's kind; absent: any */
   readonly kind?: "Sensor" | "Printer" | "Scale" | "Scanner" | "Controller" | "Terminal" | "Other" | undefined;
+  /** Equal to the row's maker; absent: any */
+  readonly maker?: string | undefined;
   /** Equal to the row's space; absent: any */
   readonly space?: string | undefined;
   /** Equal to the row's owner; absent: any */
@@ -5864,7 +5950,7 @@ export type DevicesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("system" | "kind" | "space" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("system" | "kind" | "maker" | "space" | "owner" | "state")[] | undefined;
 };
 
 /** The facet counts of Devices (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -5880,6 +5966,13 @@ export type DevicesFacets = {
   kind?: ({
   /** A value of kind (null: the rows without one) */
   value: "Sensor" | "Printer" | "Scale" | "Scanner" | "Controller" | "Terminal" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of maker held by the rows of the filters, the most frequent first (an array column: per element) */
+  maker?: ({
+  /** A value of maker (null: the rows without one) */
+  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -5978,6 +6071,8 @@ export type EquipmentListQuery = {
   readonly kind?: "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other" | undefined;
   /** Equal to the row's supplies; absent: any */
   readonly supplies?: "Power" | "Network" | "Storage" | "OtherSupply" | undefined;
+  /** Equal to the row's maker; absent: any */
+  readonly maker?: string | undefined;
   /** Equal to the row's space; absent: any */
   readonly space?: string | undefined;
   /** A value (repeat the key for more) in the row's depends_on; absent: any */
@@ -6001,7 +6096,7 @@ export type EquipmentListQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "redundantWith" | "owner" | "state" | "type" | "characteristics")[] | undefined;
+  readonly facets?: readonly ("kind" | "supplies" | "maker" | "space" | "dependsOn" | "redundantWith" | "owner" | "state" | "type" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of EquipmentList (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -6017,6 +6112,13 @@ export type EquipmentListFacets = {
   supplies?: ({
   /** A value of supplies (null: the rows without one) */
   value: "Power" | "Network" | "Storage" | "OtherSupply" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of maker held by the rows of the filters, the most frequent first (an array column: per element) */
+  maker?: ({
+  /** A value of maker (null: the rows without one) */
+  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -7204,6 +7306,39 @@ export type LocatedSystemsFacets = {
 })[];
 };
 
+/** The codes MakerDetails answers with, as the backend declares them (x-tarol-errors). */
+export type MakerDetailsCode = "Auth.Forbidden" | "Maker.NotFound";
+
+/** The codes Makers answers with, as the backend declares them (x-tarol-errors). */
+export type MakersCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Makers. */
+export type MakersQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of Makers (`facets: [...]`): per facet the values held, the most frequent first. */
+export type MakersFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes ManagedClusters answers with, as the backend declares them (x-tarol-errors). */
 export type ManagedClustersCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -7963,6 +8098,12 @@ export type RenameInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of RenameInterface. */
 export type RenameInterfaceInput = { readonly interface: InterfaceId } & RenameInterface;
 
+/** The codes RenameMaker answers with, as the backend declares them (x-tarol-errors). */
+export type RenameMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNameTaken" | "Maker.MakerRetired" | "Maker.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameMaker. */
+export type RenameMakerInput = { readonly maker: MakerId } & RenameMaker;
+
 /** The codes RenameOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "Stream.VersionConflict";
 
@@ -8410,6 +8551,12 @@ export type RetireInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of RetireInterface. */
 export type RetireInterfaceInput = { readonly interface: InterfaceId } & RetireInterface;
 
+/** The codes RetireMaker answers with, as the backend declares them (x-tarol-errors). */
+export type RetireMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNameTaken" | "Maker.MakerRetired" | "Maker.NotFound" | "MakerState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireMaker. */
+export type RetireMakerInput = { readonly maker: MakerId } & RetireMaker;
+
 /** The codes RetireOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "OperatingSystemState.NotAllowed" | "Stream.VersionConflict";
 
@@ -8812,6 +8959,12 @@ export type SetAccountTypeCode = "Account.AccountNameTaken" | "Account.AccountRe
 /** The input of SetAccountType. */
 export type SetAccountTypeInput = { readonly account: AccountId } & SetAccountType;
 
+/** The codes SetApplicationMaker answers with, as the backend declares them (x-tarol-errors). */
+export type SetApplicationMakerCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNotInUse" | "Maker.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetApplicationMaker. */
+export type SetApplicationMakerInput = { readonly application: ApplicationId } & SetApplicationMaker;
+
 /** The codes SetAreaDomains answers with, as the backend declares them (x-tarol-errors). */
 export type SetAreaDomainsCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -8835,6 +8988,18 @@ export type SetDataStoreTypeCode = "Auth.Forbidden" | "DataStore.DataStoreNameTa
 
 /** The input of SetDataStoreType. */
 export type SetDataStoreTypeInput = { readonly dataStore: DataStoreId } & SetDataStoreType;
+
+/** The codes SetDeviceMaker answers with, as the backend declares them (x-tarol-errors). */
+export type SetDeviceMakerCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNotInUse" | "Maker.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetDeviceMaker. */
+export type SetDeviceMakerInput = { readonly device: DeviceId } & SetDeviceMaker;
+
+/** The codes SetEquipmentMaker answers with, as the backend declares them (x-tarol-errors). */
+export type SetEquipmentMakerCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNotInUse" | "Maker.NotFound" | "Stream.VersionConflict";
+
+/** The input of SetEquipmentMaker. */
+export type SetEquipmentMakerInput = { readonly equipment: EquipmentId } & SetEquipmentMaker;
 
 /** The codes SetEquipmentType answers with, as the backend declares them (x-tarol-errors). */
 export type SetEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.EquipmentTypeBehaviour" | "Equipment.EquipmentTypeNotInUse" | "Equipment.NotFound" | "EquipmentType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -9656,11 +9821,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -9674,11 +9839,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -10125,6 +10290,7 @@ export const shapes = {
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
     LegalBasis: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
+    MakerState: ["Active", "Retired"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
     Mobility: ["Fixed", "Mobile"],
@@ -12667,6 +12833,19 @@ export const shapes = {
         },
       },
     },
+    defineMaker: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     defineOperatingSystem: {
       kind: "creation",
       params: {},
@@ -12914,6 +13093,21 @@ export const shapes = {
         hostType: {
           type: "id",
           id: "HostType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeMaker: {
+      kind: "change",
+      params: {
+        maker: {
+          type: "id",
+          id: "Maker",
         },
       },
       fields: {
@@ -14771,6 +14965,20 @@ export const shapes = {
         },
       },
     },
+    renameMaker: {
+      kind: "change",
+      params: {
+        maker: {
+          type: "id",
+          id: "Maker",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameOperatingSystem: {
       kind: "change",
       params: {
@@ -15183,6 +15391,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireMaker: {
+      kind: "change",
+      params: {
+        maker: {
+          type: "id",
+          id: "Maker",
+        },
+      },
+      fields: {},
+    },
     retireOperatingSystem: {
       kind: "change",
       params: {
@@ -15391,6 +15609,21 @@ export const shapes = {
         },
       },
     },
+    setApplicationMaker: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        maker: {
+          type: "id",
+          id: "Maker",
+        },
+      },
+    },
     setAreaDomains: {
       kind: "change",
       params: {
@@ -15493,6 +15726,36 @@ export const shapes = {
         type: {
           type: "id",
           id: "DataStoreType",
+        },
+      },
+    },
+    setDeviceMaker: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        maker: {
+          type: "id",
+          id: "Maker",
+        },
+      },
+    },
+    setEquipmentMaker: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        maker: {
+          type: "id",
+          id: "Maker",
         },
       },
     },
@@ -16326,6 +16589,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        maker: {
+          type: "id",
+          id: "Maker",
+          nullable: true,
+        },
         characteristics: {
           type: "list",
           of: {
@@ -16358,8 +16626,8 @@ export const shapes = {
         system: {
           type: "uuid",
         },
-        vendor: {
-          type: "text",
+        maker: {
+          type: "uuid",
           nullable: true,
         },
         release: {
@@ -16391,7 +16659,14 @@ export const shapes = {
         systemHostsApplicationHostsWhere: {
           type: "boolean",
         },
+        makersApplicationsWhere: {
+          type: "boolean",
+        },
         systemName: {
+          type: "text",
+          optional: true,
+        },
+        makerName: {
           type: "text",
           optional: true,
         },
@@ -16406,6 +16681,10 @@ export const shapes = {
       },
       filters: {
         system: {
+          type: "uuid",
+          optional: true,
+        },
+        maker: {
           type: "uuid",
           optional: true,
         },
@@ -16441,7 +16720,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["system", "hosts", "frameworks", "owner", "state", "characteristics"],
+      facets: ["system", "maker", "hosts", "frameworks", "owner", "state", "characteristics"],
     },
     businessAreaDetails: {
       kind: "view",
@@ -18047,6 +18326,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        maker: {
+          type: "id",
+          id: "Maker",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "DeviceState",
@@ -18070,8 +18354,8 @@ export const shapes = {
           type: "enum",
           enum: "DeviceKind",
         },
-        vendor: {
-          type: "text",
+        maker: {
+          type: "uuid",
           nullable: true,
         },
         model: {
@@ -18089,7 +18373,14 @@ export const shapes = {
           type: "enum",
           enum: "DeviceState",
         },
+        makersDevicesWhere: {
+          type: "boolean",
+        },
         systemName: {
+          type: "text",
+          optional: true,
+        },
+        makerName: {
           type: "text",
           optional: true,
         },
@@ -18112,6 +18403,10 @@ export const shapes = {
           values: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
           optional: true,
         },
+        maker: {
+          type: "uuid",
+          optional: true,
+        },
         space: {
           type: "uuid",
           optional: true,
@@ -18127,7 +18422,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["system", "kind", "space", "owner", "state"],
+      facets: ["system", "kind", "maker", "space", "owner", "state"],
     },
     equipmentDetails: {
       kind: "view",
@@ -18181,6 +18476,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        maker: {
+          type: "id",
+          id: "Maker",
+          nullable: true,
+        },
         type: {
           type: "id",
           id: "EquipmentType",
@@ -18223,8 +18523,8 @@ export const shapes = {
           type: "enum",
           enum: "EquipmentKind",
         },
-        vendor: {
-          type: "text",
+        maker: {
+          type: "uuid",
           nullable: true,
         },
         model: {
@@ -18256,7 +18556,14 @@ export const shapes = {
           type: "enum",
           enum: "Supply",
         },
+        makersEquipmentWhere: {
+          type: "boolean",
+        },
         typeName: {
+          type: "text",
+          optional: true,
+        },
+        makerName: {
           type: "text",
           optional: true,
         },
@@ -18278,6 +18585,10 @@ export const shapes = {
         supplies: {
           type: "enum",
           values: ["Power", "Network", "Storage", "OtherSupply"],
+          optional: true,
+        },
+        maker: {
+          type: "uuid",
           optional: true,
         },
         space: {
@@ -18317,7 +18628,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["kind", "supplies", "space", "dependsOn", "redundantWith", "owner", "state", "type", "characteristics"],
+      facets: ["kind", "supplies", "maker", "space", "dependsOn", "redundantWith", "owner", "state", "type", "characteristics"],
     },
     equipmentProtection: {
       kind: "list",
@@ -18840,6 +19151,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        maker: {
+          type: "uuid",
+          nullable: true,
+        },
         release: {
           type: "text",
           nullable: true,
@@ -19006,6 +19321,10 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        maker: {
+          type: "uuid",
+          nullable: true,
+        },
         model: {
           type: "text",
           nullable: true,
@@ -19049,6 +19368,10 @@ export const shapes = {
         },
         vendor: {
           type: "text",
+          nullable: true,
+        },
+        maker: {
+          type: "uuid",
           nullable: true,
         },
         model: {
@@ -20664,6 +20987,68 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["location", "state"],
+    },
+    makerDetails: {
+      kind: "view",
+      params: {
+        maker: {
+          type: "id",
+          id: "Maker",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "MakerState",
+        },
+      },
+    },
+    makers: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "MakerState",
+        },
+        devices: {
+          type: "integer",
+          optional: true,
+        },
+        equipment: {
+          type: "integer",
+          optional: true,
+        },
+        applications: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["state"],
     },
     managedClusters: {
       kind: "list",
@@ -24013,7 +24398,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -24021,7 +24406,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -24035,7 +24420,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -24051,7 +24436,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -24990,6 +25375,8 @@ export const requests = {
   defineFramework: (body: DefineFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
   /** POST /api/host-types */
   defineHostType: (body: DefineHostTypeInput): ChangeRequest<Created<HostTypeId>> => ({ method: 'POST', path: `/api/host-types`, body }),
+  /** POST /api/makers */
+  defineMaker: (body: DefineMakerInput): ChangeRequest<Created<MakerId>> => ({ method: 'POST', path: `/api/makers`, body }),
   /** POST /api/operating-systems */
   defineOperatingSystem: (body: DefineOperatingSystemInput): ChangeRequest<Created<OperatingSystemId>> => ({ method: 'POST', path: `/api/operating-systems`, body }),
   /** POST /api/business-processes */
@@ -25018,6 +25405,8 @@ export const requests = {
   describeEquipmentType: ({ equipmentType, ...body }: DescribeEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipment-types/${enc(equipmentType)}/describe-equipment-type`, body }),
   /** POST /api/host-types/{hostType}/describe-host-type */
   describeHostType: ({ hostType, ...body }: DescribeHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/host-types/${enc(hostType)}/describe-host-type`, body }),
+  /** POST /api/makers/{maker}/describe-maker */
+  describeMaker: ({ maker, ...body }: DescribeMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/describe-maker`, body }),
   /** PUT /api/organisation */
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
@@ -25170,6 +25559,10 @@ export const requests = {
   locateTechnicalSystem: ({ technicalSystem, ...body }: LocateTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/locate-technical-system`, body }),
   /** GET /api/located-systems */
   locatedSystems: (query: LocatedSystemsQuery = {}): ReadRequest => ({ path: `/api/located-systems`, query }),
+  /** GET /api/makers/{maker} */
+  makerDetails: ({ maker }: { readonly maker: MakerId }): ReadRequest => ({ path: `/api/makers/${enc(maker)}`, subject: maker, stream: "Maker" }),
+  /** GET /api/makers */
+  makers: (query: MakersQuery = {}): ReadRequest => ({ path: `/api/makers`, query }),
   /** GET /api/managed-clusters */
   managedClusters: (query: ManagedClustersQuery = {}): ReadRequest => ({ path: `/api/managed-clusters`, query }),
   /** GET /api/management-reviews/{managementReview} */
@@ -25304,6 +25697,8 @@ export const requests = {
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/interfaces/{interface}/rename-interface */
   renameInterface: ({ interface: interface_, ...body }: RenameInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/rename-interface`, body }),
+  /** POST /api/makers/{maker}/rename-maker */
+  renameMaker: ({ maker, ...body }: RenameMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/rename-maker`, body }),
   /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
   renameOperatingSystem: ({ operatingSystem, ...body }: RenameOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/rename-operating-system`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
@@ -25378,6 +25773,8 @@ export const requests = {
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
   /** POST /api/interfaces/{interface}/retire-interface */
   retireInterface: ({ interface: interface_, ...body }: RetireInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/retire-interface`, body }),
+  /** POST /api/makers/{maker}/retire-maker */
+  retireMaker: ({ maker, ...body }: RetireMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/retire-maker`, body }),
   /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
   retireOperatingSystem: ({ operatingSystem, ...body }: RetireOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/retire-operating-system`, body }),
   /** POST /api/policies/{policy}/retire-policy */
@@ -25422,6 +25819,8 @@ export const requests = {
   scoreRisk: ({ risk, ...body }: ScoreRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/score-risk`, body }),
   /** POST /api/accounts/{account}/set-account-type */
   setAccountType: ({ account, ...body }: SetAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-type`, body }),
+  /** POST /api/applications/{application}/set-application-maker */
+  setApplicationMaker: ({ application, ...body }: SetApplicationMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/set-application-maker`, body }),
   /** POST /api/business-areas/{businessArea}/set-area-domains */
   setAreaDomains: ({ businessArea, ...body }: SetAreaDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/set-area-domains`, body }),
   /** POST /api/clauses/{clause}/set-clause-applicability */
@@ -25430,6 +25829,10 @@ export const requests = {
   setContractCoverage: ({ contract, ...body }: SetContractCoverageInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/set-contract-coverage`, body }),
   /** POST /api/data-stores/{dataStore}/set-data-store-type */
   setDataStoreType: ({ dataStore, ...body }: SetDataStoreTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/set-data-store-type`, body }),
+  /** POST /api/devices/{device}/set-device-maker */
+  setDeviceMaker: ({ device, ...body }: SetDeviceMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/set-device-maker`, body }),
+  /** POST /api/equipments/{equipment}/set-equipment-maker */
+  setEquipmentMaker: ({ equipment, ...body }: SetEquipmentMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/set-equipment-maker`, body }),
   /** POST /api/equipments/{equipment}/set-equipment-type */
   setEquipmentType: ({ equipment, ...body }: SetEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/set-equipment-type`, body }),
   /** POST /api/hosts/{host}/set-host-type */
@@ -26054,6 +26457,10 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "behaviour": [{"rule":"Required","code":"Required"}],
   },
+  defineMaker: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   defineOperatingSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "family": [{"rule":"Required","code":"Required"}],
@@ -26113,6 +26520,9 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeHostType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeMaker: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeOrganisation: {
@@ -26457,6 +26867,9 @@ export const rules = {
   renameInterface: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameMaker: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   renameOperatingSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -26527,6 +26940,9 @@ export const rules = {
   setAccountType: {
     "type": [{"rule":"Required","code":"Required"}],
   },
+  setApplicationMaker: {
+    "maker": [{"rule":"Required","code":"Required"}],
+  },
   setAreaDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
@@ -26544,6 +26960,12 @@ export const rules = {
   },
   setDataStoreType: {
     "type": [{"rule":"Required","code":"Required"}],
+  },
+  setDeviceMaker: {
+    "maker": [{"rule":"Required","code":"Required"}],
+  },
+  setEquipmentMaker: {
+    "maker": [{"rule":"Required","code":"Required"}],
   },
   setEquipmentType: {
     "type": [{"rule":"Required","code":"Required"}],
@@ -26640,6 +27062,7 @@ export const limits = {
   interestedParties: { facets: { maxItems: 8 } },
   interfaces: { facets: { maxItems: 8 } },
   locatedSystems: { facets: { maxItems: 8 } },
+  makers: { facets: { maxItems: 8 } },
   managedClusters: { facets: { maxItems: 8 } },
   managementReviews: { facets: { maxItems: 8 } },
   managementRoles: { facets: { maxItems: 8 } },
@@ -26815,6 +27238,7 @@ export const errors = {
   defineEquipmentType: ["Auth.Forbidden", "EquipmentType.EquipmentTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineHostType: ["Auth.Forbidden", "HostType.HostTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
@@ -26829,6 +27253,7 @@ export const errors = {
   describeDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreTypeNotInUse", "DataStoreType.DataStoreTypeNameTaken", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentTypeNotInUse", "EquipmentType.EquipmentTypeNameTaken", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
@@ -26905,6 +27330,8 @@ export const errors = {
   linkRequirementAssets: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   locateTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   locatedSystems: ["Auth.Forbidden", "Projection.Building"],
+  makerDetails: ["Auth.Forbidden", "Maker.NotFound"],
+  makers: ["Auth.Forbidden", "Projection.Building"],
   managedClusters: ["Auth.Forbidden", "Projection.Building"],
   managementReviewDetails: ["Auth.Forbidden", "ManagementReview.NotFound"],
   managementReviews: ["Auth.Forbidden", "Projection.Building"],
@@ -26972,6 +27399,7 @@ export const errors = {
   renameHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
+  renameMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "Stream.VersionConflict"],
   renameOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
@@ -27009,6 +27437,7 @@ export const errors = {
   retireHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "HostTypeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
+  retireMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "MakerState.NotAllowed", "Stream.VersionConflict"],
   retireOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "OperatingSystemState.NotAllowed", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -27031,10 +27460,13 @@ export const errors = {
   scopes: ["Auth.Forbidden", "Projection.Building"],
   scoreRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setApplicationMaker: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setClauseApplicability: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.JustificationNeeded", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setContractCoverage: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.DataStoreTypeBehaviour", "DataStore.DataStoreTypeNotInUse", "DataStore.NotFound", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setDeviceMaker: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
+  setEquipmentMaker: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
   setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setHostType: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.HostTypeBehaviour", "Host.HostTypeNotInUse", "Host.NotFound", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
@@ -27415,6 +27847,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/host-types */
       defineHostType: (input: DefineHostTypeInput, options?: ChangeOptions): Promise<Result<Created<HostTypeId>, DefineHostTypeCode>> =>
         client.change<Created<HostTypeId>>(requests.defineHostType(input), options) as Promise<Result<Created<HostTypeId>, DefineHostTypeCode>>,
+      /** POST /api/makers */
+      defineMaker: (input: DefineMakerInput, options?: ChangeOptions): Promise<Result<Created<MakerId>, DefineMakerCode>> =>
+        client.change<Created<MakerId>>(requests.defineMaker(input), options) as Promise<Result<Created<MakerId>, DefineMakerCode>>,
       /** POST /api/operating-systems */
       defineOperatingSystem: (input: DefineOperatingSystemInput, options?: ChangeOptions): Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>> =>
         client.change<Created<OperatingSystemId>>(requests.defineOperatingSystem(input), options) as Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>>,
@@ -27457,6 +27892,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/host-types/{hostType}/describe-host-type */
       describeHostType: (input: DescribeHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeHostTypeCode>> =>
         client.change(requests.describeHostType(input), options) as Promise<Result<undefined, DescribeHostTypeCode>>,
+      /** POST /api/makers/{maker}/describe-maker */
+      describeMaker: (input: DescribeMakerInput, options?: ChangeOptions): Promise<Result<undefined, DescribeMakerCode>> =>
+        client.change(requests.describeMaker(input), options) as Promise<Result<undefined, DescribeMakerCode>>,
       /** PUT /api/organisation */
       describeOrganisation: (input: DescribeOrganisationInput, options?: ChangeOptions): Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>> =>
         client.change<Created<OrganisationId> | undefined>(requests.describeOrganisation(input), options) as Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>>,
@@ -27706,6 +28144,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/rename-interface */
       renameInterface: (input: RenameInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterfaceCode>> =>
         client.change(requests.renameInterface(input), options) as Promise<Result<undefined, RenameInterfaceCode>>,
+      /** POST /api/makers/{maker}/rename-maker */
+      renameMaker: (input: RenameMakerInput, options?: ChangeOptions): Promise<Result<undefined, RenameMakerCode>> =>
+        client.change(requests.renameMaker(input), options) as Promise<Result<undefined, RenameMakerCode>>,
       /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
       renameOperatingSystem: (input: RenameOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameOperatingSystemCode>> =>
         client.change(requests.renameOperatingSystem(input), options) as Promise<Result<undefined, RenameOperatingSystemCode>>,
@@ -27808,6 +28249,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/retire-interface */
       retireInterface: (input: RetireInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterfaceCode>> =>
         client.change(requests.retireInterface(input), options) as Promise<Result<undefined, RetireInterfaceCode>>,
+      /** POST /api/makers/{maker}/retire-maker */
+      retireMaker: (input: RetireMakerInput, options?: ChangeOptions): Promise<Result<undefined, RetireMakerCode>> =>
+        client.change(requests.retireMaker(input), options) as Promise<Result<undefined, RetireMakerCode>>,
       /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
       retireOperatingSystem: (input: RetireOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireOperatingSystemCode>> =>
         client.change(requests.retireOperatingSystem(input), options) as Promise<Result<undefined, RetireOperatingSystemCode>>,
@@ -27856,6 +28300,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/set-account-type */
       setAccountType: (input: SetAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetAccountTypeCode>> =>
         client.change(requests.setAccountType(input), options) as Promise<Result<undefined, SetAccountTypeCode>>,
+      /** POST /api/applications/{application}/set-application-maker */
+      setApplicationMaker: (input: SetApplicationMakerInput, options?: ChangeOptions): Promise<Result<undefined, SetApplicationMakerCode>> =>
+        client.change(requests.setApplicationMaker(input), options) as Promise<Result<undefined, SetApplicationMakerCode>>,
       /** POST /api/business-areas/{businessArea}/set-area-domains */
       setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
         client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,
@@ -27868,6 +28315,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-stores/{dataStore}/set-data-store-type */
       setDataStoreType: (input: SetDataStoreTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetDataStoreTypeCode>> =>
         client.change(requests.setDataStoreType(input), options) as Promise<Result<undefined, SetDataStoreTypeCode>>,
+      /** POST /api/devices/{device}/set-device-maker */
+      setDeviceMaker: (input: SetDeviceMakerInput, options?: ChangeOptions): Promise<Result<undefined, SetDeviceMakerCode>> =>
+        client.change(requests.setDeviceMaker(input), options) as Promise<Result<undefined, SetDeviceMakerCode>>,
+      /** POST /api/equipments/{equipment}/set-equipment-maker */
+      setEquipmentMaker: (input: SetEquipmentMakerInput, options?: ChangeOptions): Promise<Result<undefined, SetEquipmentMakerCode>> =>
+        client.change(requests.setEquipmentMaker(input), options) as Promise<Result<undefined, SetEquipmentMakerCode>>,
       /** POST /api/equipments/{equipment}/set-equipment-type */
       setEquipmentType: (input: SetEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetEquipmentTypeCode>> =>
         client.change(requests.setEquipmentType(input), options) as Promise<Result<undefined, SetEquipmentTypeCode>>,
@@ -28333,6 +28786,16 @@ export function tarol(client: TarolClient) {
       locatedSystems: (query?: LocatedSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<LocatedSystemsRow, LocatedSystemsFacets>, LocatedSystemsCode>> => {
         const r = requests.locatedSystems(query);
         return client.read<Page<LocatedSystemsRow, LocatedSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<LocatedSystemsRow, LocatedSystemsFacets>, LocatedSystemsCode>>;
+      },
+      /** GET /api/makers/{maker} */
+      makerDetails: (p: { readonly maker: MakerId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<MakerDetails, MakerDetailsCode>> => {
+        const r = requests.makerDetails(p);
+        return client.read<MakerDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<MakerDetails, MakerDetailsCode>>;
+      },
+      /** GET /api/makers */
+      makers: (query?: MakersQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<MakersRow, MakersFacets>, MakersCode>> => {
+        const r = requests.makers(query);
+        return client.read<Page<MakersRow, MakersFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<MakersRow, MakersFacets>, MakersCode>>;
       },
       /** GET /api/managed-clusters */
       managedClusters: (query?: ManagedClustersQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ManagedClustersRow, ManagedClustersFacets>, ManagedClustersCode>> => {

@@ -14,6 +14,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'policy-review-due': 'due',
     'objective-due': 'due',
     'management-review-due': 'due',
+    'device-maker-as-text': 'todo',
+    'equipment-maker-as-text': 'todo',
+    'application-maker-as-text': 'todo',
     'host-out-of-support': 'due',
     'host-support-ending': 'due',
     'framework-out-of-support': 'due',
@@ -108,6 +111,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Risk: '/risk-register',
     Fulfilment: '/fulfilment',
     Equipment: '/equipment',
+    Device: '/devices',
     DataStore: '/data-stores',
     Application: '/applications',
 };

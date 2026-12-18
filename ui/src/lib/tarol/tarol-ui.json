@@ -714,6 +714,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetDeviceMaker",
+          "request": "setDeviceMaker",
+          "label": "command.SetDeviceMaker",
+          "aggregate": "Device",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeDeviceOwner",
           "request": "changeDeviceOwner",
           "label": "command.ChangeDeviceOwner",
@@ -808,6 +815,13 @@
           "operation": "ChangeApplication",
           "request": "changeApplication",
           "label": "command.ChangeApplication",
+          "aggregate": "Application",
+          "kind": "change"
+        },
+        {
+          "operation": "SetApplicationMaker",
+          "request": "setApplicationMaker",
+          "label": "command.SetApplicationMaker",
           "aggregate": "Application",
           "kind": "change"
         },
@@ -1200,6 +1214,13 @@
           "operation": "ChangeEquipment",
           "request": "changeEquipment",
           "label": "command.ChangeEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "SetEquipmentMaker",
+          "request": "setEquipmentMaker",
+          "label": "command.SetEquipmentMaker",
           "aggregate": "Equipment",
           "kind": "change"
         },
@@ -3946,6 +3967,76 @@
       "icon": "framework"
     },
     {
+      "name": "ManufacturersScreen",
+      "context": "Atlas",
+      "route": "/manufacturers",
+      "title": "screen.ManufacturersScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Makers",
+          "request": "makers",
+          "aggregate": "Maker",
+          "route": "/manufacturers",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.ManufacturersScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "MakerDetails",
+          "request": "makerDetails",
+          "aggregate": "Maker",
+          "route": "/manufacturers/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineMaker",
+          "request": "defineMaker",
+          "label": "command.DefineMaker",
+          "aggregate": "Maker",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameMaker",
+          "request": "renameMaker",
+          "label": "command.RenameMaker",
+          "aggregate": "Maker",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeMaker",
+          "request": "describeMaker",
+          "label": "command.DescribeMaker",
+          "aggregate": "Maker",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireMaker",
+          "request": "retireMaker",
+          "label": "command.RetireMaker",
+          "aggregate": "Maker",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "vendor"
+    },
+    {
       "name": "DataCategoriesScreen",
       "context": "Atlas",
       "route": "/data-categories",
@@ -4491,6 +4582,7 @@
         "characteristics": "Characteristic",
         "frameworks": "Framework",
         "hosts": "Host",
+        "maker": "Maker",
         "owner": "Team",
         "system": "TechnicalSystem"
       },
@@ -4540,7 +4632,8 @@
         "characteristics",
         "system",
         "systemName",
-        "vendor",
+        "maker",
+        "makerName",
         "release",
         "hosts",
         "frameworks",
@@ -4553,10 +4646,12 @@
         "characteristics": "Characteristic",
         "frameworks": "Framework",
         "hosts": "Host",
+        "maker": "Maker",
         "owner": "Team",
         "system": "TechnicalSystem"
       },
       "copies": {
+        "makerName": "maker",
         "ownerName": "owner",
         "systemName": "system"
       }
@@ -5130,6 +5225,7 @@
       "aggregate": "Device",
       "title": "name",
       "references": {
+        "maker": "Maker",
         "owner": "Team",
         "space": "Space",
         "system": "TechnicalSystem"
@@ -5160,7 +5256,8 @@
         "system",
         "systemName",
         "kind",
-        "vendor",
+        "maker",
+        "makerName",
         "model",
         "space",
         "spaceName",
@@ -5169,11 +5266,13 @@
         "state"
       ],
       "references": {
+        "maker": "Maker",
         "owner": "Team",
         "space": "Space",
         "system": "TechnicalSystem"
       },
       "copies": {
+        "makerName": "maker",
         "ownerName": "owner",
         "spaceName": "space",
         "systemName": "system"
@@ -5186,6 +5285,7 @@
       "references": {
         "characteristics": "Characteristic",
         "dependsOn": "Equipment",
+        "maker": "Maker",
         "owner": "Team",
         "redundantWith": "Equipment",
         "space": "Space",
@@ -5219,7 +5319,8 @@
         "characteristics",
         "kind",
         "supplies",
-        "vendor",
+        "maker",
+        "makerName",
         "model",
         "space",
         "spaceName",
@@ -5232,12 +5333,14 @@
       "references": {
         "characteristics": "Characteristic",
         "dependsOn": "Equipment",
+        "maker": "Maker",
         "owner": "Team",
         "redundantWith": "Equipment",
         "space": "Space",
         "type": "EquipmentType"
       },
       "copies": {
+        "makerName": "maker",
         "ownerName": "owner",
         "spaceName": "space",
         "typeName": "type"
@@ -5403,6 +5506,7 @@
         "name",
         "system",
         "vendor",
+        "maker",
         "release",
         "hosts",
         "frameworks",
@@ -5413,6 +5517,7 @@
       "references": {
         "frameworks": "Framework",
         "hosts": "Host",
+        "maker": "Maker",
         "owner": "Team",
         "system": "TechnicalSystem"
       }
@@ -5472,6 +5577,7 @@
         "system",
         "kind",
         "vendor",
+        "maker",
         "model",
         "space",
         "owner",
@@ -5479,6 +5585,7 @@
         "state"
       ],
       "references": {
+        "maker": "Maker",
         "owner": "Team",
         "space": "Space",
         "system": "TechnicalSystem"
@@ -5492,6 +5599,7 @@
         "type",
         "kind",
         "vendor",
+        "maker",
         "model",
         "space",
         "dependsOn",
@@ -5502,6 +5610,7 @@
       ],
       "references": {
         "dependsOn": "Equipment",
+        "maker": "Maker",
         "owner": "Team",
         "redundantWith": "Equipment",
         "space": "Space",
@@ -6034,6 +6143,39 @@
         "ownerName": "owner",
         "typeName": "type"
       }
+    },
+    "makerDetails": {
+      "kind": "view",
+      "aggregate": "Maker",
+      "title": "name",
+      "related": [
+        {
+          "request": "devices",
+          "column": "maker",
+          "label": "related.MakerDetails.Devices"
+        },
+        {
+          "request": "equipmentList",
+          "column": "maker",
+          "label": "related.MakerDetails.EquipmentList"
+        },
+        {
+          "request": "applications",
+          "column": "maker",
+          "label": "related.MakerDetails.Applications"
+        }
+      ]
+    },
+    "makers": {
+      "kind": "list",
+      "aggregate": "Maker",
+      "columns": [
+        "name",
+        "state",
+        "devices",
+        "equipment",
+        "applications"
+      ]
     },
     "managedClusters": {
       "kind": "list",
@@ -7443,6 +7585,10 @@
       "list": "interestedParties",
       "label": "name"
     },
+    "Maker": {
+      "list": "makers",
+      "label": "name"
+    },
     "ManagementReview": {
       "list": "managementReviews",
       "label": "title"
@@ -7695,6 +7841,9 @@
     "defineHostType": {
       "description": "multiline"
     },
+    "defineMaker": {
+      "description": "multiline"
+    },
     "defineProcess": {
       "description": "multiline",
       "inputs": "multiline",
@@ -7734,6 +7883,9 @@
       "description": "multiline"
     },
     "describeHostType": {
+      "description": "multiline"
+    },
+    "describeMaker": {
       "description": "multiline"
     },
     "describeOrganisation": {
@@ -7929,6 +8081,9 @@
     "defineHostType": {
       "HostType.HostTypeNameTaken": "name"
     },
+    "defineMaker": {
+      "Maker.MakerNameTaken": "name"
+    },
     "defineOperatingSystem": {
       "OperatingSystem.OperatingSystemNameTaken": "name"
     },
@@ -8039,6 +8194,9 @@
     },
     "renameInterface": {
       "Interface.InterfaceNameTaken": "name"
+    },
+    "renameMaker": {
+      "Maker.MakerNameTaken": "name"
     },
     "renameOperatingSystem": {
       "OperatingSystem.OperatingSystemNameTaken": "name"
@@ -8530,6 +8688,9 @@
     "defineHostType": {
       "editor": "always"
     },
+    "defineMaker": {
+      "editor": "always"
+    },
     "defineOperatingSystem": {
       "editor": "always"
     },
@@ -8570,6 +8731,9 @@
       "editor": "always"
     },
     "describeHostType": {
+      "editor": "always"
+    },
+    "describeMaker": {
       "editor": "always"
     },
     "describeOrganisation": {
@@ -8844,6 +9008,14 @@
     "locateTechnicalSystem": {
       "editor": "always"
     },
+    "makerDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "makers": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "managedClusters": {
       "viewer": "always",
       "editor": "always"
@@ -9061,6 +9233,9 @@
     "renameInterface": {
       "editor": "always"
     },
+    "renameMaker": {
+      "editor": "always"
+    },
     "renameOperatingSystem": {
       "editor": "always"
     },
@@ -9175,6 +9350,9 @@
     "retireInterface": {
       "editor": "always"
     },
+    "retireMaker": {
+      "editor": "always"
+    },
     "retireOperatingSystem": {
       "editor": "always"
     },
@@ -9247,6 +9425,9 @@
     "setAccountType": {
       "editor": "always"
     },
+    "setApplicationMaker": {
+      "editor": "always"
+    },
     "setAreaDomains": {
       "editor": "always"
     },
@@ -9257,6 +9438,12 @@
       "editor": "always"
     },
     "setDataStoreType": {
+      "editor": "always"
+    },
+    "setDeviceMaker": {
+      "editor": "always"
+    },
+    "setEquipmentMaker": {
       "editor": "always"
     },
     "setEquipmentType": {
@@ -9826,6 +10013,45 @@
       ]
     },
     {
+      "code": "device-maker-as-text",
+      "context": "Atlas",
+      "aggregate": "Device",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.device-maker-as-text",
+      "values": [
+        "name",
+        "maker"
+      ]
+    },
+    {
+      "code": "equipment-maker-as-text",
+      "context": "Atlas",
+      "aggregate": "Equipment",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.equipment-maker-as-text",
+      "values": [
+        "name",
+        "maker"
+      ]
+    },
+    {
+      "code": "application-maker-as-text",
+      "context": "Atlas",
+      "aggregate": "Application",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.application-maker-as-text",
+      "values": [
+        "name",
+        "maker"
+      ]
+    },
+    {
       "code": "party-without-requirements",
       "context": "Atlas",
       "aggregate": "InterestedParty",
@@ -10151,6 +10377,7 @@
     "host_type": "HostType",
     "interested_party": "InterestedParty",
     "interface": "Interface",
+    "maker": "Maker",
     "management_review": "ManagementReview",
     "management_role": "ManagementRole",
     "objective": "Objective",
