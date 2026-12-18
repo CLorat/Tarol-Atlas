@@ -1,0 +1,195 @@
+context Atlas
+
+// D-81: service accounts. A technical account an application or a host runs as (a gMSA, an AD service account, an Entra
+// managed identity or service principal, a local service account, an API user): where it lives, which team answers for it,
+// what uses it, the roles it holds, and how its secret is rotated. Technical accounts, not people: no conflict with D-58 R-4
+// (who holds a role is kept in GLPI only).
+
+/// An account's name as its directory knows it: `gmsa-tms$`, `svc-backup`, `id-telematics-prod`, `api-glpi-sync`.
+value AccountName: String (length 1..150) en "Name" de "Name"
+/// The system a local account or an API user lives in, when it isn't a directory: `ham-sql-01`, `GLPI`, `Webfleet`.
+value AccountSystem: String (length 1..150) en "System" de "System"
+/// Days between two rotations of its secret.
+value RotationDays: Int (range 1..1095) en "Rotate every (days)" de "Wechseln alle (Tage)"
+
+/// What kind of technical account it is (D-81).
+enum AccountKind:
+  Gmsa en "Group managed service account (gMSA)" de "Gruppenverwaltetes Dienstkonto (gMSA)",
+  AdService en "AD service account" de "AD-Dienstkonto",
+  EntraIdentity en "Entra managed identity or service principal" de "Entra Managed Identity oder Service Principal",
+  LocalService en "Local service account" de "Lokales Dienstkonto",
+  ApiUser en "Technical API user" de "Technischer API-Benutzer",
+  OtherAccount en "Other" de "Sonstiges"
+
+/// Where an account lives (D-81).
+enum AccountDirectory:
+  ActiveDirectory en "Active Directory" de "Active Directory",
+  EntraId en "Microsoft Entra ID" de "Microsoft Entra ID",
+  InSystem en "A system of its own" de "Ein eigenes System"
+
+/// A technical account (D-81).
+aggregate Account {
+  name: AccountName
+  kind: AccountKind en "Kind" de "Art"
+  directory: AccountDirectory en "Lives in" de "Liegt in"
+  system: AccountSystem?
+  /// The team that answers for it; none is a to-do.
+  owner: Team? en "Owned by" de "Verantwortet von"
+  usedByApplications: List<Application> en "Used by applications" de "Genutzt von Anwendungen"
+  usedByHosts: List<Host> en "Used by hosts" de "Genutzt von Hosts"
+  roles: List<ManagementRole> en "Holds the roles" de "Hat die Rollen"
+  /// Its directory rotates the secret itself (a gMSA, a managed identity): never due.
+  rotatesItself: Bool en "Rotated automatically" de "Automatisch gewechselt"
+  rotationDays: RotationDays?
+  rotatedOn: Date? en "Last rotated on" de "Zuletzt gewechselt am"
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises AccountNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: AccountName
+    kind: AccountKind
+    directory: AccountDirectory
+    system: AccountSystem?
+    owner: Team?
+    usedByApplications: List<Application>
+    usedByHosts: List<Host>
+    roles: List<ManagementRole>
+    rotatesItself: Bool
+    rotationDays: RotationDays?
+    description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: AccountName }
+  event Changed en "Changed" de "Geändert" {
+    kind: AccountKind
+    directory: AccountDirectory
+    system: AccountSystem?
+    usedByApplications: List<Application>
+    usedByHosts: List<Host>
+    roles: List<ManagementRole>
+    rotatesItself: Bool
+    rotationDays: RotationDays?
+    description: Description?
+  }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team? }
+  event Rotated en "Rotated" de "Gewechselt" { rotatedOn: Date }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises AccountRetired
+  error AccountNameTaken conflict en "Another account has this name." de "Ein anderes Konto hat diesen Namen."
+  error AccountRetired conflict en "The account is no longer used; it can't be changed." de "Das Konto wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error NoAccountSystem invalid en "Name the system the account lives in." de "Bitte das System nennen, in dem das Konto liegt."
+  error NoRotation invalid en "Say how its secret is rotated: automatically, or every so many days." de "Bitte angeben, wie das Geheimnis gewechselt wird: automatisch oder alle so viele Tage."
+  error RotatedInTheFuture invalid en "A rotation is recorded when it has happened." de "Ein Wechsel wird festgehalten, wenn er stattgefunden hat."
+  error AccountOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddAccount creates Account {
+  label en "Add a service account" de "Dienstkonto anlegen"
+  name: AccountName
+  kind: AccountKind en "Kind" de "Art"
+  directory: AccountDirectory en "Lives in" de "Liegt in"
+  system: AccountSystem?
+  owner: Team? en "Owned by" de "Verantwortet von"
+  usedByApplications: List<Application> en "Used by applications" de "Genutzt von Anwendungen"
+  usedByHosts: List<Host> en "Used by hosts" de "Genutzt von Hosts"
+  roles: List<ManagementRole> en "Holds the roles" de "Hat die Rollen"
+  rotatesItself: Bool en "Rotated automatically" de "Automatisch gewechselt"
+  rotationDays: RotationDays?
+  description: Description?
+  guard systemNamed: input.directory != InSystem or input.system != null raises NoAccountSystem at system
+  guard rotationSaid: input.rotatesItself or input.rotationDays != null raises NoRotation at rotationDays
+  emits Added from input
+}
+
+command RenameAccount on Account {
+  label en "Rename" de "Umbenennen"
+  name: AccountName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its kind, where it lives, what uses it, the roles it holds and how it is rotated.
+command ChangeAccount on Account {
+  label en "Change" de "Ändern"
+  kind: AccountKind en "Kind" de "Art"
+  directory: AccountDirectory en "Lives in" de "Liegt in"
+  system: AccountSystem?
+  usedByApplications: List<Application> en "Used by applications" de "Genutzt von Anwendungen"
+  usedByHosts: List<Host> en "Used by hosts" de "Genutzt von Hosts"
+  roles: List<ManagementRole> en "Holds the roles" de "Hat die Rollen"
+  rotatesItself: Bool en "Rotated automatically" de "Automatisch gewechselt"
+  rotationDays: RotationDays?
+  description: Description?
+  guard systemNamed: input.directory != InSystem or input.system != null raises NoAccountSystem at system
+  guard rotationSaid: input.rotatesItself or input.rotationDays != null raises NoRotation at rotationDays
+  emits Changed from input
+}
+
+command ChangeAccountOwner on Account {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team en "Owned by" de "Verantwortet von"
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises AccountOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RecordAccountRotation on Account {
+  label en "Record a rotation" de "Wechsel festhalten"
+  rotatedOn: Date en "Rotated on" de "Gewechselt am"
+  guard notAhead: input.rotatedOn <= today raises RotatedInTheFuture at rotatedOn
+  emits Rotated from input
+}
+
+command RetireAccount on Account {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view AccountDetails of Account {
+  shows all
+  title name
+}
+
+/// Every service account with where it lives, its owner, what uses it and when it was last rotated.
+list Accounts of Account version 1 {
+  columns name sort default, kind, directory, system, owner, owner.name, usedByApplications, usedByHosts, roles, rotatesItself,
+    rotationDays, rotatedOn, state
+  filter kind, directory, owner, usedByApplications, usedByHosts, roles, rotatesItself, state
+}
+
+// D-81: to do (D-31) and due (the rotation, like a role's access review)
+
+/// An account in use that no team answers for.
+finding account-without-owner info about Account a
+  when a.state == Active and a.owner == null
+  names a.name
+  en "Name the team that answers for {name}." de "Das Team nennen, das für {name} verantwortlich ist."
+
+/// An account whose secret is rotated by hand and was never rotated: due until the first rotation is recorded.
+finding account-never-rotated warning about Account a
+  when a.state == Active and not a.rotatesItself and a.rotatedOn == null
+  names a.name
+  en "Rotate the secret of {name}: no rotation is recorded." de "Das Geheimnis von {name} wechseln: Kein Wechsel ist festgehalten."
+
+/// An account past its next rotation: the last rotation plus the days between two.
+finding account-rotation-due warning about Account a
+  when a.state == Active and not a.rotatesItself and a.rotatedOn != null and a.rotationDays != null and a.rotatedOn + days(a.rotationDays) < today
+  names a.name, a.rotatedOn as rotated
+  en "Rotate the secret of {name}: last rotated on {rotated}, the rotation is due." de "Das Geheimnis von {name} wechseln: zuletzt gewechselt am {rotated}, der Wechsel ist fällig."
+
+/// A retired application that an account in use still names (D-81): about the application, since a finding about the account
+/// can't read a reference in its list (upstream suggestion 75). Implemented in code over the Applications list, which counts
+/// the accounts in use that name each application (a list may count by a list of references; a finding may not).
+finding application-used-by-account info about Application p
+  implemented in code
+  names p.name
+  en "Remove {name} from the service accounts that still name it, or retire them: it is no longer used." de "{name} aus den Dienstkonten entfernen, die sie noch nennen, oder diese aufgeben: Sie wird nicht mehr verwendet."

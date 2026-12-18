@@ -122,6 +122,9 @@ public static class GlpiMappings
     /// </summary>
     public const string Process = @"Glpi\CustomAsset\ProcessAsset";
 
+    /// <summary>D-81: the asset type of a service account (provision.php step 5d).</summary>
+    public const string AccountAsset = @"Glpi\CustomAsset\AccountAsset";
+
     /// <summary>The version an application without a release is installed as.</summary>
     public const string UnknownRelease = "unknown";
 
@@ -531,6 +534,42 @@ public static class GlpiMappings
             [new("type", "assets_assettypes_id", "Assets/Custom/ProcessType", area, "type")],
             ImpactedBy: process.State == BusinessProcessState.Retired ? null : needs);
 
+    /// <summary>
+    /// D-81: a service account as an item of the asset type <em>Account</em>: its kind as the type, its owner team as technical
+    /// group, where it lives and how it is rotated as the comment's last lines; it affects the applications that run as it (if
+    /// it is locked or its secret runs out, they stop). Retired: <em>Decommissioned</em>, and it affects nothing.
+    /// </summary>
+    public static GlpiItem Account(GlpiAccountsRow account)
+    {
+        var kind = account.Kind switch
+        {
+            AccountKind.Gmsa => "gMSA",
+            AccountKind.AdService => "AD service account",
+            AccountKind.EntraIdentity => "Entra managed identity or service principal",
+            AccountKind.LocalService => "Local service account",
+            AccountKind.ApiUser => "Technical API user",
+            _ => "Other",
+        };
+        var livesIn = account.Directory switch
+        {
+            AccountDirectory.ActiveDirectory => "Active Directory",
+            AccountDirectory.EntraId => "Microsoft Entra ID",
+            _ => account.System ?? "a system of its own",
+        };
+        var rotation = account.RotatesItself ? "automatic"
+            : account.RotationDays is { } days
+                ? (account.RotatedOn is { } on ? $"every {days} days, last on {on:yyyy-MM-dd}" : $"every {days} days, never recorded")
+                : "not said";
+        var lines = $"Lives in: {livesIn}\nRotation: {rotation}";
+        var comment = string.IsNullOrEmpty(account.Description) ? lines : $"{account.Description}\n\n{lines}";
+        List<GlpiReference> references = account.Owner is { } owner ? [new("group_tech", "groups_id_tech", Key("Team", owner), "team", Many: true)] : [];
+        var retired = account.State == AccountState.Retired;
+        return new GlpiItem(Key("Account", account.Id), account.Name, Option.None, Option.None, AccountAsset, "Assets/Custom/Account",
+            new JsonObject { ["name"] = account.Name, ["comment"] = comment }, references,
+            [new("type", "assets_assettypes_id", "Assets/Custom/AccountType", kind, "type"), Status(retired ? Decommissioned : Operational)],
+            Impacts: retired ? null : account.UsedByApplications.Select(a => Key("Application", a)).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } apps ? apps : null);
+    }
+
     // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
     private static int Months(DateOnly starts, DateOnly ends)
     {
@@ -603,7 +642,7 @@ public static class GlpiMappings
         IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null,
         IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
         IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
-        IEnumerable<GlpiEquipmentRow>? equipment = null)
+        IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -675,6 +714,12 @@ public static class GlpiMappings
             Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],
         }));
         items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
+        // D-81: service accounts after the applications they affect; only applications the sync writes
+        var appKeys = apps.Select(a => Key("Application", a.Id)).ToHashSet(StringComparer.Ordinal);
+        items.AddRange((accounts ?? []).Select(Account).Select(a => a with
+        {
+            Impacts = a.Impacts?.Where(appKeys.Contains).ToList() is { Count: > 0 } affected ? affected : null,
+        }));
         // a contract covers the GLPI items of what it names: a data store's instances on each host; spaces have none
         var instances = stores.ToDictionary(d => d.Id, d => d.Hosts.Select(h => $"{Key("DataStore", d.Id)}/{Key("Host", h)}"));
         items.AddRange((contracts ?? []).Select(c => Contract(c) with

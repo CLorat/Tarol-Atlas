@@ -2183,3 +2183,89 @@ test ClassifyingACategoryLaterMakesItsUsesToDo {
   when ClassifyDataCategory { personal <- true  special <- false  subjects <- [Drivers] } on positions by ada
   then finding processing-without-legal-basis on processed at 2026-12-15
 }
+
+// D-81: service accounts
+
+test AnAccountInASystemNamesIt {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  when AddAccount { name <- "api-glpi-sync"  kind <- ApiUser  directory <- InSystem  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 365 } by ada
+  then error NoAccountSystem
+}
+
+test AnAccountSaysHowItIsRotated {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  when AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false } by ada
+  then error NoRotation
+}
+
+test ChangingAnAccountKeepsItsRotationSaid {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  when ChangeAccount { kind <- AdService  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false } on account by ada
+  then error NoRotation
+}
+
+test AnAccountInASystemIsChangedWithItsName {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  when ChangeAccount { kind <- LocalService  directory <- InSystem  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } on account by ada
+  then error NoAccountSystem
+}
+
+test ARotationIsNotRecordedAhead {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  when RecordAccountRotation { rotatedOn <- 2026-12-15 } on account by ada at 2026-12-14T11:00
+  then error RotatedInTheFuture
+}
+
+test AnAccountWithoutAnOwnerIsToDo {
+  when AddAccount { name <- "gmsa-tms$"  kind <- Gmsa  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada at 2026-12-14T10:00 -> account
+  then finding account-without-owner on account at 2026-12-15
+  then no finding account-never-rotated on account at 2026-12-15
+}
+
+test AnOwnedAccountIsNotToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given AddAccount { name <- "gmsa-tms$"  kind <- Gmsa  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada -> account
+  when ChangeAccountOwner { owner <- itTeam } on account by ada
+  then no finding account-without-owner on account at 2026-12-15
+}
+
+test AnAccountRotatedByHandIsDueUntilItsFirstRotation {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  when AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  then finding account-never-rotated on account at 2026-12-15
+  then no finding account-rotation-due on account at 2026-12-15
+}
+
+test AnAccountIsDueAfterItsRotationDays {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  when RecordAccountRotation { rotatedOn <- 2026-12-14 } on account by ada at 2026-12-14T11:00
+  then no finding account-never-rotated on account at 2026-12-15
+  then no finding account-rotation-due on account at 2027-06-12
+  then finding account-rotation-due on account at 2027-06-13
+}
+
+test AnAccountRotatedByItsDirectoryIsNeverDue {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  when AddAccount { name <- "id-telematics"  kind <- EntraIdentity  directory <- EntraId  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true  rotationDays <- 90 } by ada -> account
+  then no finding account-never-rotated on account at 2026-12-15
+  then no finding account-rotation-due on account at 2028-01-01
+}
+
+test ARetiredAccountIsNeitherToDoNorDue {
+  when AddAccount { name <- "svc-old"  kind <- AdService  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 30 } by ada at 2026-12-14T10:00 -> account
+  given RetireAccount on account by ada
+  then no finding account-without-owner on account at 2026-12-15
+  then no finding account-never-rotated on account at 2026-12-15
+}
+
+test AnOwnerIsAnActiveTeam {
+  given FormTeam { name <- "Old IT" } by ada at 2026-12-14T10:00 -> old
+  given DisbandTeam on old by ada
+  given AddAccount { name <- "svc-backup"  kind <- AdService  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } by ada -> account
+  when ChangeAccountOwner { owner <- old } on account by ada
+  then error AccountOwnerDisbanded
+}

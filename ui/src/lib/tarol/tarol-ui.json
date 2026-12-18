@@ -1616,6 +1616,90 @@
       "icon": "data-category"
     },
     {
+      "name": "AccountsScreen",
+      "context": "Atlas",
+      "route": "/accounts",
+      "title": "screen.AccountsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Accounts",
+          "request": "accounts",
+          "aggregate": "Account",
+          "route": "/accounts",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.AccountsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "AccountDetails",
+          "request": "accountDetails",
+          "aggregate": "Account",
+          "route": "/accounts/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddAccount",
+          "request": "addAccount",
+          "label": "command.AddAccount",
+          "aggregate": "Account",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameAccount",
+          "request": "renameAccount",
+          "label": "command.RenameAccount",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeAccount",
+          "request": "changeAccount",
+          "label": "command.ChangeAccount",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeAccountOwner",
+          "request": "changeAccountOwner",
+          "label": "command.ChangeAccountOwner",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "RecordAccountRotation",
+          "request": "recordAccountRotation",
+          "label": "command.RecordAccountRotation",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireAccount",
+          "request": "retireAccount",
+          "label": "command.RetireAccount",
+          "aggregate": "Account",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Assets"
+      },
+      "icon": "role"
+    },
+    {
       "name": "VendorsScreen",
       "context": "Atlas",
       "route": "/vendors",
@@ -3660,6 +3744,45 @@
     }
   ],
   "reads": {
+    "accountDetails": {
+      "kind": "view",
+      "aggregate": "Account",
+      "title": "name",
+      "references": {
+        "owner": "Team",
+        "roles": "ManagementRole",
+        "usedByApplications": "Application",
+        "usedByHosts": "Host"
+      }
+    },
+    "accounts": {
+      "kind": "list",
+      "aggregate": "Account",
+      "columns": [
+        "name",
+        "kind",
+        "directory",
+        "system",
+        "owner",
+        "ownerName",
+        "usedByApplications",
+        "usedByHosts",
+        "roles",
+        "rotatesItself",
+        "rotationDays",
+        "rotatedOn",
+        "state"
+      ],
+      "references": {
+        "owner": "Team",
+        "roles": "ManagementRole",
+        "usedByApplications": "Application",
+        "usedByHosts": "Host"
+      },
+      "copies": {
+        "ownerName": "owner"
+      }
+    },
     "applicationAccessDetails": {
       "kind": "view",
       "aggregate": "ApplicationAccess",
@@ -3728,6 +3851,11 @@
           "label": "related.ApplicationDetails.DataProcessings"
         },
         {
+          "request": "accounts",
+          "column": "usedByApplications",
+          "label": "related.ApplicationDetails.Accounts"
+        },
+        {
           "request": "applicationContracts",
           "column": "applications",
           "label": "related.ApplicationDetails.ApplicationContracts"
@@ -3752,7 +3880,8 @@
         "frameworks",
         "owner",
         "ownerName",
-        "state"
+        "state",
+        "accounts"
       ],
       "references": {
         "frameworks": "Framework",
@@ -4383,6 +4512,27 @@
         "applications"
       ]
     },
+    "glpiAccounts": {
+      "kind": "list",
+      "aggregate": "Account",
+      "columns": [
+        "name",
+        "kind",
+        "directory",
+        "system",
+        "owner",
+        "usedByApplications",
+        "rotatesItself",
+        "rotationDays",
+        "rotatedOn",
+        "description",
+        "state"
+      ],
+      "references": {
+        "owner": "Team",
+        "usedByApplications": "Application"
+      }
+    },
     "glpiApplications": {
       "kind": "list",
       "aggregate": "Application",
@@ -4741,6 +4891,11 @@
           "request": "applications",
           "column": "hosts",
           "label": "related.HostDetails.Applications"
+        },
+        {
+          "request": "accounts",
+          "column": "usedByHosts",
+          "label": "related.HostDetails.Accounts"
         },
         {
           "request": "dataStores",
@@ -6200,6 +6355,9 @@
     "achieveObjective": {
       "outcome": "multiline"
     },
+    "addAccount": {
+      "description": "multiline"
+    },
     "addApplication": {
       "description": "multiline"
     },
@@ -6240,6 +6398,9 @@
       "description": "multiline"
     },
     "adoptRegime": {
+      "description": "multiline"
+    },
+    "changeAccount": {
       "description": "multiline"
     },
     "changeApplication": {
@@ -6462,6 +6623,9 @@
     }
   },
   "errorFields": {
+    "addAccount": {
+      "Account.AccountNameTaken": "name"
+    },
     "addApplication": {
       "Application.ApplicationNameTaken": "name"
     },
@@ -6573,6 +6737,9 @@
     "planTechnicalSystem": {
       "TechnicalSystem.SystemNameTaken": "name"
     },
+    "renameAccount": {
+      "Account.AccountNameTaken": "name"
+    },
     "renameApplication": {
       "Application.ApplicationNameTaken": "name"
     },
@@ -6641,7 +6808,18 @@
     }
   },
   "access": {
+    "accountDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "accounts": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "achieveObjective": {
+      "editor": "always"
+    },
+    "addAccount": {
       "editor": "always"
     },
     "addApplication": {
@@ -6752,6 +6930,12 @@
       "editor": "always"
     },
     "cancelManagementReview": {
+      "editor": "always"
+    },
+    "changeAccount": {
+      "editor": "always"
+    },
+    "changeAccountOwner": {
       "editor": "always"
     },
     "changeApplication": {
@@ -7132,6 +7316,10 @@
       "viewer": "always",
       "editor": "always"
     },
+    "glpiAccounts": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "glpiApplications": {
       "viewer": "always",
       "editor": "always"
@@ -7374,6 +7562,9 @@
     "putTechnicalSystemIntoUse": {
       "editor": "always"
     },
+    "recordAccountRotation": {
+      "editor": "always"
+    },
     "recordClause": {
       "editor": "always"
     },
@@ -7410,6 +7601,9 @@
       "editor": "always"
     },
     "removeSiteExclusion": {
+      "editor": "always"
+    },
+    "renameAccount": {
       "editor": "always"
     },
     "renameApplication": {
@@ -7503,6 +7697,9 @@
     },
     "requirements": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "retireAccount": {
       "editor": "always"
     },
     "retireApplication": {
@@ -7782,6 +7979,55 @@
     }
   },
   "findings": [
+    {
+      "code": "account-without-owner",
+      "context": "Atlas",
+      "aggregate": "Account",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.account-without-owner",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "account-never-rotated",
+      "context": "Atlas",
+      "aggregate": "Account",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.account-never-rotated",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "account-rotation-due",
+      "context": "Atlas",
+      "aggregate": "Account",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.account-rotation-due",
+      "values": [
+        "name",
+        "rotated"
+      ]
+    },
+    {
+      "code": "application-used-by-account",
+      "context": "Atlas",
+      "aggregate": "Application",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.application-used-by-account",
+      "values": [
+        "name"
+      ]
+    },
     {
       "code": "interface-from-retired-device",
       "context": "Atlas",
@@ -8277,6 +8523,7 @@
     }
   ],
   "search": {
+    "account": "Account",
     "application": "Application",
     "business_area": "BusinessArea",
     "business_domain": "BusinessDomain",

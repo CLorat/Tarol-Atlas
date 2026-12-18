@@ -2,7 +2,7 @@ context Atlas
 
 /// Reads the whole organisation and its history.
 role Viewer claim "viewer" en "Viewer" de "Lesende" {
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict, DataStorage, DataProcessing
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict, DataStorage, DataProcessing, Account
 }
 
 /// Changes the organisation. Every change is an event with its actor and time.
@@ -23,6 +23,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
   can execute DefineDataCategory, RenameDataCategory, DescribeDataCategory, ClassifyDataCategory, RetireDataCategory
   can execute RecordDataStorage, ChangeDataStorage, EndDataStorage, RecordDataProcessing, ChangeDataProcessing, EndDataProcessing
+  can execute AddAccount, RenameAccount, ChangeAccount, ChangeAccountOwner, RecordAccountRotation, RetireAccount
   can execute AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
   can execute AssignApplicationHosts, AssignDataStoreHosts
   can execute DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
@@ -50,5 +51,5 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
   can execute PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
   can execute AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict, DataStorage, DataProcessing
+  can read Organisation, Site, Team, BusinessDomain, BusinessArea, BusinessProcess, InterestedParty, Requirement, Regime, Clause, Scope, Policy, ManagementRole, Objective, ManagementReview, Communication, SiteCategory, SpaceType, Space, Need, SpaceTypeNeed, SystemType, TechnicalSystem, SystemNeed, DataCategory, Device, Application, DataStore, Interface, OperatingSystem, Framework, Host, Equipment, VendorKind, Vendor, Contract, GlpiLink, GlpiSyncRun, ApplicationAccess, SpaceAccess, RoleConflict, DataStorage, DataProcessing, Account
 }

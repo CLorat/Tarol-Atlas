@@ -483,3 +483,14 @@ screen DataProcessingsScreen {
   tab "processed" DataProcessings where state = Processed en "Processed" de "Verarbeitet"
   actions RecordDataProcessing, ChangeDataProcessing, EndDataProcessing
 }
+
+// D-81: service accounts, beside the hosts and applications that use them
+screen AccountsScreen {
+  route "/accounts"
+  title en "Service accounts" de "Dienstkonten"
+  navigation group "Assets"
+  icon "role"
+  shows Accounts, AccountDetails
+  tab "active" Accounts where state = Active en "In use" de "In Verwendung"
+  actions AddAccount, RenameAccount, ChangeAccount, ChangeAccountOwner, RecordAccountRotation, RetireAccount
+}

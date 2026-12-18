@@ -933,6 +933,64 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public void A_service_account_says_where_it_lives_and_how_it_is_rotated_and_affects_the_applications_that_run_as_it()
+    {
+        var team = Guid.NewGuid();
+        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Backup server", Guid.NewGuid(), null, null, [], [], team, null, ApplicationState.InUse);
+        var gone = Guid.NewGuid();
+        var byHand = new GlpiAccountsRow(Guid.NewGuid(), "svc-backup", AccountKind.AdService, AccountDirectory.ActiveDirectory, null, team,
+            [app.Id, gone], false, 180, new DateOnly(2026, 12, 14), "Runs the nightly backup.", AccountState.Active);
+        var api = new GlpiAccountsRow(Guid.NewGuid(), "api-glpi-sync", AccountKind.ApiUser, AccountDirectory.InSystem, "GLPI", null,
+            [], true, null, null, null, AccountState.Retired);
+
+        var items = GlpiMappings.Items([], [], [], applications: [app], accounts: [byHand, api]);
+
+        var account = items.Single(i => i.Key == GlpiMappings.Key("Account", byHand.Id));
+        Assert.Equal((GlpiMappings.AccountAsset, "Assets/Custom/Account"), (account.Type, account.Route));
+        Assert.Equal("Runs the nightly backup.\n\nLives in: Active Directory\nRotation: every 180 days, last on 2026-12-14", (string?)account.Fields["comment"]);
+        Assert.Equal([GlpiMappings.Key("Application", app.Id)], account.Impacts);
+        Assert.Contains(account.Vocabulary, t => t.Field == "type" && t.Name == "AD service account");
+        Assert.Contains(account.Vocabulary, t => t.Field == "status" && t.Name == GlpiMappings.Operational);
+        // after the application it affects
+        Assert.True(items.ToList().FindIndex(i => i.Key == account.Key) > items.ToList().FindIndex(i => i.Key == GlpiMappings.Key("Application", app.Id)));
+        var retired = items.Single(i => i.Key == GlpiMappings.Key("Account", api.Id));
+        Assert.Equal("Lives in: GLPI\nRotation: automatic", (string?)retired.Fields["comment"]);
+        Assert.Contains(retired.Vocabulary, t => t.Field == "status" && t.Name == GlpiMappings.Decommissioned);
+        Assert.Null(retired.Impacts);
+        Assert.Empty(retired.References);
+    }
+
+    [Fact]
+    public async Task A_service_account_is_an_Account_in_GLPI_that_affects_the_software_running_as_it()
+    {
+        var atlas = await Organisation.Start();
+        var app = await atlas.Application("Backup", null, null);
+        var account = await atlas.Account("gmsa-backup", app);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var item = await Item(GlpiMappings.AccountAsset, "Assets/Custom/Account", "Account", account.Value);
+        Assert.Equal(("gMSA", "Operational"), ((string?)item["type"]?["name"], (string?)item["status"]?["name"]));
+        Assert.Equal("Lives in: Active Directory\nRotation: automatic", (string?)item["comment"]);
+        var software = (long)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["id"]!;
+        var relations = await Impacts();
+        Assert.Contains((GlpiMappings.AccountAsset, (long)item["id"]!, GlpiMappings.Software, software), relations);
+
+        var events = atlas.Events;
+        var count = relations.Count;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(count, (await Impacts()).Count);
+
+        // retired: Decommissioned, and the relation it wrote goes (D-77)
+        await atlas.Retire(account);
+        await atlas.Sync(glpi, dryRun: false);
+        item = await Item(GlpiMappings.AccountAsset, "Assets/Custom/Account", "Account", account.Value);
+        Assert.Equal("Decommissioned", (string?)item["status"]?["name"]);
+        Assert.DoesNotContain((GlpiMappings.AccountAsset, (long)item["id"]!, GlpiMappings.Software, software), await Impacts());
+    }
+
+    [Fact]
     public async Task Equipment_takes_GLPIs_types_and_affects_what_depends_on_it_down_to_the_host()
     {
         var atlas = await Organisation.Start();
@@ -1320,6 +1378,16 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        public async Task<Id<Account>> Account(string name, params Id<Application>[] usedBy)
+        {
+            var id = await Create(new AddAccount(AccountName.Create($"{name}-{suffix}").GetValueOrThrow(), AccountKind.Gmsa, AccountDirectory.ActiveDirectory,
+                Option.None, team, usedBy, [], [], true, Option.None, Option.None));
+            names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public async Task Retire(Id<Account> account) => Succeed(await test.When(new RetireAccount(account), Actor.User("ada")));
+
         public async Task DependsOn(Id<Host> host, params Id<Equipment>[] equipment) =>
             Succeed(await test.When(new AssignHostDependencies(host, equipment), Actor.User("ada")));
 
@@ -1644,9 +1712,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var systemNeeds = await Rows<SystemNeedsRow>();
             var frameworks = (await Rows<FrameworksRow>()).ToDictionary(f => f.Id, f => f.Name);
             var equipment = await Rows<GlpiEquipmentRow>();
+            var accounts = await Rows<GlpiAccountsRow>();
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks, equipment), dryRun,
+                    processes, areas, systemNeeds, frameworks, equipment, accounts), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

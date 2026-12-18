@@ -144,6 +144,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'due.policy-review-due': 'Review {title}: approved on {approved}, the review is due',
     'due.role-never-reviewed': 'Review the access of {name}: it was never reviewed',
     'due.role-review-due': 'Review the access of {name}: last reviewed on {reviewed}, the review is due',
+    'due.account-never-rotated': 'Rotate the secret of {name}: no rotation is recorded',
+    'due.account-rotation-due': 'Rotate the secret of {name}: last rotated on {rotated}, the rotation is due',
     'due.objective-due': 'Evaluate {title}: it was due on {due}',
     'due.management-review-due': 'Hold {title}: it was planned for {planned}',
     'due.host-out-of-support': 'Upgrade {name}: support for {os} ended on {ended}',
@@ -176,6 +178,9 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.special-processing-without-purpose':
         'Say why {application} processes {category}: it is a special category of personal data (Art. 9)',
     'todo.storage-without-retention': 'Say how long {store} keeps {category}: it is personal data',
+    'todo.account-without-owner': 'Name the team that answers for {name}',
+    'todo.application-used-by-account':
+        'Remove {name} from the service accounts that still name it, or retire them: it is no longer used',
     'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
     'todo.cluster-manager-retired': 'Name the manager of {name}: {manager} is no longer used',

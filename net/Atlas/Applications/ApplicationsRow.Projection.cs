@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 5)]
+[Projection("applications", Version = 6)]
 public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, ApplicationState State)
 {
     public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], [], default, ApplicationState.InUse);
@@ -26,6 +26,9 @@ public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid S
     public string SystemName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
+
+    [Count<AccountsRow>(nameof(AccountsRow.UsedByApplications), Where = nameof(AccountsRow.ApplicationsAccountsWhere))]
+    public int Accounts { get; init; }
 }
 
 public enum ApplicationsSort { Name }

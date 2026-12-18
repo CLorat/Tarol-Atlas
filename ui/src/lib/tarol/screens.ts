@@ -1618,6 +1618,90 @@ export const screens = [
     icon: "data-category"
   },
   {
+    name: "AccountsScreen",
+    context: "Atlas",
+    route: "/accounts",
+    title: "screen.AccountsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Accounts",
+        request: "accounts",
+        aggregate: "Account",
+        route: "/accounts",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.AccountsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "AccountDetails",
+        request: "accountDetails",
+        aggregate: "Account",
+        route: "/accounts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddAccount",
+        request: "addAccount",
+        label: "command.AddAccount",
+        aggregate: "Account",
+        kind: "create"
+      },
+      {
+        operation: "RenameAccount",
+        request: "renameAccount",
+        label: "command.RenameAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "ChangeAccount",
+        request: "changeAccount",
+        label: "command.ChangeAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "ChangeAccountOwner",
+        request: "changeAccountOwner",
+        label: "command.ChangeAccountOwner",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "RecordAccountRotation",
+        request: "recordAccountRotation",
+        label: "command.RecordAccountRotation",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "RetireAccount",
+        request: "retireAccount",
+        label: "command.RetireAccount",
+        aggregate: "Account",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "role"
+  },
+  {
     name: "VendorsScreen",
     context: "Atlas",
     route: "/vendors",
@@ -3681,6 +3765,45 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
 
 /** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
 export const reads = {
+  accountDetails: {
+    kind: "view",
+    aggregate: "Account",
+    title: "name",
+    references: {
+      owner: "Team",
+      roles: "ManagementRole",
+      usedByApplications: "Application",
+      usedByHosts: "Host"
+    }
+  },
+  accounts: {
+    kind: "list",
+    aggregate: "Account",
+    columns: [
+      "name",
+      "kind",
+      "directory",
+      "system",
+      "owner",
+      "ownerName",
+      "usedByApplications",
+      "usedByHosts",
+      "roles",
+      "rotatesItself",
+      "rotationDays",
+      "rotatedOn",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      roles: "ManagementRole",
+      usedByApplications: "Application",
+      usedByHosts: "Host"
+    },
+    copies: {
+      ownerName: "owner"
+    }
+  },
   applicationAccessDetails: {
     kind: "view",
     aggregate: "ApplicationAccess",
@@ -3749,6 +3872,11 @@ export const reads = {
         label: "related.ApplicationDetails.DataProcessings"
       },
       {
+        request: "accounts",
+        column: "usedByApplications",
+        label: "related.ApplicationDetails.Accounts"
+      },
+      {
         request: "applicationContracts",
         column: "applications",
         label: "related.ApplicationDetails.ApplicationContracts"
@@ -3773,7 +3901,8 @@ export const reads = {
       "frameworks",
       "owner",
       "ownerName",
-      "state"
+      "state",
+      "accounts"
     ],
     references: {
       frameworks: "Framework",
@@ -4404,6 +4533,27 @@ export const reads = {
       "applications"
     ]
   },
+  glpiAccounts: {
+    kind: "list",
+    aggregate: "Account",
+    columns: [
+      "name",
+      "kind",
+      "directory",
+      "system",
+      "owner",
+      "usedByApplications",
+      "rotatesItself",
+      "rotationDays",
+      "rotatedOn",
+      "description",
+      "state"
+    ],
+    references: {
+      owner: "Team",
+      usedByApplications: "Application"
+    }
+  },
   glpiApplications: {
     kind: "list",
     aggregate: "Application",
@@ -4762,6 +4912,11 @@ export const reads = {
         request: "applications",
         column: "hosts",
         label: "related.HostDetails.Applications"
+      },
+      {
+        request: "accounts",
+        column: "usedByHosts",
+        label: "related.HostDetails.Accounts"
       },
       {
         request: "dataStores",
@@ -6225,6 +6380,9 @@ export const hints = {
   achieveObjective: {
     outcome: "multiline"
   },
+  addAccount: {
+    description: "multiline"
+  },
   addApplication: {
     description: "multiline"
   },
@@ -6265,6 +6423,9 @@ export const hints = {
     description: "multiline"
   },
   adoptRegime: {
+    description: "multiline"
+  },
+  changeAccount: {
     description: "multiline"
   },
   changeApplication: {
@@ -6489,6 +6650,9 @@ export const hints = {
 
 /** The input a coded refusal belongs to (a 409 of a `unique` field the command sets): a form shows the code at that input. */
 export const errorFields = {
+  addAccount: {
+    "Account.AccountNameTaken": "name"
+  },
   addApplication: {
     "Application.ApplicationNameTaken": "name"
   },
@@ -6600,6 +6764,9 @@ export const errorFields = {
   planTechnicalSystem: {
     "TechnicalSystem.SystemNameTaken": "name"
   },
+  renameAccount: {
+    "Account.AccountNameTaken": "name"
+  },
   renameApplication: {
     "Application.ApplicationNameTaken": "name"
   },
@@ -6673,6 +6840,7 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
+  account: "Account",
   application: "Application",
   business_area: "BusinessArea",
   business_domain: "BusinessDomain",

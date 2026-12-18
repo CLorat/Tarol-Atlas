@@ -6151,4 +6151,227 @@ public sealed class AtlasModelTests
         var found1 = (await rows1.Findings(ProcessingWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = processed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.Contains(found1.Items, f => f.Code == "processing-without-legal-basis");
     }
+
+    [Fact]
+    public async Task AnAccountInASystemNamesIt()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("api-glpi-sync"), AccountKind.ApiUser, AccountDirectory.InSystem, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(365), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NoAccountSystem");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == AccountErrors.NoAccountSystem);
+    }
+
+    [Fact]
+    public async Task AnAccountSaysHowItIsRotated()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NoRotation");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == AccountErrors.NoRotation);
+    }
+
+    [Fact]
+    public async Task ChangingAnAccountKeepsItsRotationSaid()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ChangeAccount(account, AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NoRotation");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == AccountErrors.NoRotation);
+    }
+
+    [Fact]
+    public async Task AnAccountInASystemIsChangedWithItsName()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ChangeAccount(account, AccountKind.LocalService, AccountDirectory.InSystem, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NoAccountSystem");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == AccountErrors.NoAccountSystem);
+    }
+
+    [Fact]
+    public async Task ARotationIsNotRecordedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordAccountRotation(account, new DateOnly(2026, 12, 15)), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error RotatedInTheFuture");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == AccountErrors.RotatedInTheFuture);
+    }
+
+    [Fact]
+    public async Task AnAccountWithoutAnOwnerIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddAccount(new AccountName("gmsa-tms$"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<AccountWithoutOwnerFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountWithoutOwnerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "account-without-owner");
+        var rows2 = ProjectionTest<AccountNeverRotatedFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountNeverRotatedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-never-rotated");
+    }
+
+    [Fact]
+    public async Task AnOwnedAccountIsNotToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("gmsa-tms$"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ChangeAccountOwner(account, itTeam), Actor.User("ada"));
+        var rows1 = ProjectionTest<AccountWithoutOwnerFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountWithoutOwnerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "account-without-owner");
+    }
+
+    [Fact]
+    public async Task AnAccountRotatedByHandIsDueUntilItsFirstRotation()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<AccountNeverRotatedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountNeverRotatedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "account-never-rotated");
+        var rows2 = ProjectionTest<AccountRotationDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountRotationDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-rotation-due");
+    }
+
+    [Fact]
+    public async Task AnAccountIsDueAfterItsRotationDays()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddAccount: {outcome2.Result}");
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
+        var outcome3 = await test.When(new RecordAccountRotation(account, new DateOnly(2026, 12, 14)), Actor.User("ada"));
+        var rows1 = ProjectionTest<AccountNeverRotatedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountNeverRotatedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "account-never-rotated");
+        var rows2 = ProjectionTest<AccountRotationDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountRotationDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 12, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-rotation-due");
+        var rows3 = ProjectionTest<AccountRotationDueFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(AccountRotationDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 13, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "account-rotation-due");
+    }
+
+    [Fact]
+    public async Task AnAccountRotatedByItsDirectoryIsNeverDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("id-telematics"), AccountKind.EntraIdentity, AccountDirectory.EntraId, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, new RotationDays(90), Option.None), Actor.User("ada"));
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<AccountNeverRotatedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountNeverRotatedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "account-never-rotated");
+        var rows2 = ProjectionTest<AccountRotationDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountRotationDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-rotation-due");
+    }
+
+    [Fact]
+    public async Task ARetiredAccountIsNeitherToDoNorDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new AddAccount(new AccountName("svc-old"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(30), Option.None), Actor.User("ada"));
+        var account = (Id<Account>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RetireAccount(account), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given RetireAccount: {outcome2.Result}");
+        var rows1 = ProjectionTest<AccountWithoutOwnerFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountWithoutOwnerFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "account-without-owner");
+        var rows2 = ProjectionTest<AccountNeverRotatedFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(AccountNeverRotatedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "account-never-rotated");
+    }
+
+    [Fact]
+    public async Task AnOwnerIsAnActiveTeam()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Old IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var old = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome2 = await test.When(new DisbandTeam(old), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DisbandTeam: {outcome2.Result}");
+        var outcome3 = await test.When(new AddAccount(new AccountName("svc-backup"), AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddAccount: {outcome3.Result}");
+        var account = (Id<Account>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ChangeAccountOwner(account, old), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AccountOwnerDisbanded");
+        Assert.Equal(AccountErrors.AccountOwnerDisbanded, Assert.IsType<Error>(violation4).Code);
+    }
 }
