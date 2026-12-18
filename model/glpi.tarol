@@ -209,22 +209,23 @@ list GlpiRoles of ManagementRole version 1 {
 }
 
 /// What the sync reads of the hosts (D-50): a Computer each, or a Cluster for a container platform or a virtualization cluster (D-70).
-list GlpiHosts of Host version 4 {
+list GlpiHosts of Host version 5 {
+  // D-83: its type, whose name is GLPI's type;
   // D-70: the host a virtual machine runs on and the cluster a server is a member of, for GLPI's Cluster and impact analysis;
   // D-72: the application that manages a cluster; D-74: the equipment it depends on
-  columns name sort default, kind, space, runsOn, memberOf, managedBy, dependsOn, owner, region, description, state
+  columns name sort default, type, kind, space, runsOn, memberOf, managedBy, dependsOn, owner, region, description, state
 }
 
 /// What the sync reads of the equipment (D-74): a network device, a PDU or an item of the asset type Equipment each.
-list GlpiEquipment of Equipment version 2 {
+list GlpiEquipment of Equipment version 3 {
   // D-75: its redundant partner, a line of its comment
-  columns name sort default, kind, vendor, model, space, dependsOn, redundantWith, owner, description, state
+  columns name sort default, type, kind, vendor, model, space, dependsOn, redundantWith, owner, description, state
 }
 
 /// What the sync reads of the service accounts (D-81): an item of the asset type Account each, affecting the applications that
 /// run as it.
-list GlpiAccounts of Account version 1 {
-  columns name sort default, kind, directory, system, owner, usedByApplications, rotatesItself, rotationDays, rotatedOn, description,
+list GlpiAccounts of Account version 2 {
+  columns name sort default, type, kind, directory, system, owner, usedByApplications, rotatesItself, rotationDays, rotatedOn, description,
     state
 }
 

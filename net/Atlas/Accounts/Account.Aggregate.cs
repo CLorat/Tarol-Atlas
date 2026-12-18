@@ -20,6 +20,10 @@ public partial class Account : AggregateRoot<Account>
     public Option<RotationDays> RotationDays { get; private set; }
     public Option<DateOnly> RotatedOn { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
+    public Option<Id<AccountType>> Type { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public AccountState State { get; private set; }
 
     public static Result<Account> AddAccount(AccountName name, AccountKind kind, AccountDirectory directory, Option<AccountSystem> system, Option<Id<Team>> owner, IReadOnlyList<Id<Application>> usedByApplications, IReadOnlyList<Id<Host>> usedByHosts, IReadOnlyList<Id<ManagementRole>> roles, bool rotatesItself, Option<RotationDays> rotationDays, Option<Description> description, DateTimeOffset now)
@@ -66,5 +70,20 @@ public partial class Account : AggregateRoot<Account>
         if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
         if (State.RequireTransitionTo(AccountState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>Its type (D-83): one whose behaviour is the service account's kind.</summary>
+    public Result SetAccountType(Id<AccountType> type, AccountType accountType)
+    {
+        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
+        if (accountType.State != AccountTypeState.Active) return Error.Conflict(AccountErrors.AccountTypeNotInUse);
+        if (accountType.Behaviour != Kind) return Invalid.Field("type", AccountErrors.AccountTypeBehaviour);
+        return Raise(new Typed(type));
+    }
+
+    public Result AssignAccountCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

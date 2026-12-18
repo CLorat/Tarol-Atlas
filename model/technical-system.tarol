@@ -118,6 +118,8 @@ aggregate TechnicalSystem {
 
   searchable title name
 
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -167,6 +169,7 @@ aggregate TechnicalSystem {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises SystemRetired
   error SystemNameTaken conflict en "Another technical system has this name." de "Eine andere technische Anlage hat diesen Namen."
   error SystemRetired conflict en "The technical system is no longer used; it can't be changed." de "Die technische Anlage wird nicht mehr verwendet und kann nicht mehr geändert werden."
@@ -309,18 +312,18 @@ view TechnicalSystemDetails of TechnicalSystem {
 }
 
 /// Every technical system with the system it is part of, its type, its owner and the number of processes that need it.
-list TechnicalSystems of TechnicalSystem version 5 {
+list TechnicalSystems of TechnicalSystem version 6 {
   // parent.name is refused for a list of its own aggregate (Tarol-Language 35). Confidentiality, integrity and availability
   // are the highest the active needs on it and on its parts in use require, to any depth (D-29, D-34: within parent,
   // Tarol-Language D-63); a part of a retired part is not reached. Only the needs on systems relevant to the ISMS count (D-42).
   // The vendor, where it stands and how many units are on its page and the space's (LocatedSystems), so the list fits at
   // 1440 px (D-42, upstream suggestion 50).
-  columns name sort default, parent, type, type.name, owner, owner.name, isoRelevant, state,
+  columns name sort default, characteristics, parent, type, type.name, owner, owner.name, isoRelevant, state,
     count SystemNeeds by technicalSystem where state == Active as needs en "Needed by" de "Benötigt von",
     max SystemNeeds.confidentiality by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as confidentiality en "Confidentiality" de "Vertraulichkeit",
     max SystemNeeds.integrity by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as integrity en "Integrity" de "Integrität",
     max SystemNeeds.availability by technicalSystem where state == Active and technicalSystemIsoRelevant within parent where state == InUse as availability en "Availability" de "Verfügbarkeit"
-  filter parent, type, owner, isoRelevant, state, confidentiality, integrity, availability
+  filter parent, type, owner, isoRelevant, state, confidentiality, integrity, availability, characteristics
   picker
 }
 

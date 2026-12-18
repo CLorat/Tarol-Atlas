@@ -19,6 +19,10 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Option<Id<Equipment>> RedundantWith { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
+    public Option<Id<EquipmentType>> Type { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public EquipmentState State { get; private set; }
 
     public static Result<Equipment> AddEquipment(EquipmentName name, EquipmentKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
@@ -108,6 +112,21 @@ public partial class Equipment : AggregateRoot<Equipment>
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
         if (State.RequireTransitionTo(EquipmentState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>Its type (D-83): one whose behaviour is the equipment's kind.</summary>
+    public Result SetEquipmentType(Id<EquipmentType> type, EquipmentType equipmentType)
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (equipmentType.State != EquipmentTypeState.Active) return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
+        if (equipmentType.Behaviour != Kind) return Invalid.Field("type", EquipmentErrors.EquipmentTypeBehaviour);
+        return Raise(new Typed(type));
+    }
+
+    public Result AssignEquipmentCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 
     public Supply Supplies => Kind == EquipmentKind.Ups || Kind == EquipmentKind.Pdu ? Supply.Power : (Kind == EquipmentKind.SanStorage || Kind == EquipmentKind.SanSwitch ? Supply.Storage : (Kind == EquipmentKind.Other ? Supply.OtherSupply : Supply.Network));

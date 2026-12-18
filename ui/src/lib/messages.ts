@@ -179,6 +179,12 @@ export const appEn: Readonly<Record<string, string>> = {
         'Say why {application} processes {category}: it is a special category of personal data (Art. 9)',
     'todo.storage-without-retention': 'Say how long {store} keeps {category}: it is personal data',
     'todo.account-without-owner': 'Name the team that answers for {name}',
+    'todo.host-without-type': 'Choose the type of {name}',
+    'todo.equipment-without-type': 'Choose the type of {name}',
+    'todo.data-store-without-type': 'Choose the type of {name}',
+    'todo.account-without-type': 'Choose the type of {name}',
+    'todo.data-store-type-mismatch': 'Choose another type for {name}: {type} behaves as another kind',
+    'todo.account-type-mismatch': 'Choose another type for {name}: {type} behaves as another kind',
     'todo.application-used-by-account':
         'Remove {name} from the service accounts that still name it, or retire them: it is no longer used',
     'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',

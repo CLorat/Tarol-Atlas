@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/technical-systems/{technicalSystem}")]
-public sealed record TechnicalSystemDetails(Guid Id, SystemName Name, Id<SystemType> Type, Option<Id<Vendor>> Vendor, Option<Manufacturer> VendorText, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Id<Space>> Location, Option<Units> Units, bool IsoRelevant, TechnicalSystemState State) : IView<TechnicalSystem, TechnicalSystemDetails>
+public sealed record TechnicalSystemDetails(Guid Id, SystemName Name, Id<SystemType> Type, Option<Id<Vendor>> Vendor, Option<Manufacturer> VendorText, Id<Team> Owner, Option<Description> Description, Option<Id<TechnicalSystem>> Parent, Option<Id<Space>> Location, Option<Units> Units, bool IsoRelevant, IReadOnlyList<Id<Characteristic>> Characteristics, TechnicalSystemState State) : IView<TechnicalSystem, TechnicalSystemDetails>
 {
-    public static TechnicalSystemDetails From(TechnicalSystem technicalSystem) => new(technicalSystem.Id.Value, technicalSystem.Name, technicalSystem.Type, technicalSystem.Vendor, technicalSystem.VendorText, technicalSystem.Owner, technicalSystem.Description, technicalSystem.Parent, technicalSystem.Location, technicalSystem.Units, technicalSystem.IsoRelevant, technicalSystem.State);
+    public static TechnicalSystemDetails From(TechnicalSystem technicalSystem) => new(technicalSystem.Id.Value, technicalSystem.Name, technicalSystem.Type, technicalSystem.Vendor, technicalSystem.VendorText, technicalSystem.Owner, technicalSystem.Description, technicalSystem.Parent, technicalSystem.Location, technicalSystem.Units, technicalSystem.IsoRelevant, technicalSystem.Characteristics, technicalSystem.State);
 }

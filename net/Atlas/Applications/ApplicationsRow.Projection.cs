@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
-[Projection("applications", Version = 6)]
-public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, ApplicationState State)
+[Projection("applications", Version = 7)]
+public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid[] Characteristics, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, ApplicationState State)
 {
-    public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], [], default, ApplicationState.InUse);
+    public static ApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", [], default, null, null, [], [], default, ApplicationState.InUse);
     public ApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.InUse };
     public ApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = ApplicationState.Planned };
     public ApplicationsRow When(Application.PutIntoUse e) => this with { State = ApplicationState.InUse };
@@ -15,6 +15,7 @@ public sealed partial record ApplicationsRow(Guid Id, [Sort] string Name, Guid S
     public ApplicationsRow When(Application.FrameworksAssigned e) => this with { Frameworks = [.. e.Frameworks.Select(static v => v.Value)] };
     public ApplicationsRow When(Application.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public ApplicationsRow When(Application.Retired e) => this with { State = ApplicationState.Retired };
+    public ApplicationsRow When(Application.CharacteristicsAssigned e) => this with { Characteristics = [.. e.Characteristics.Select(static v => v.Value)] };
 
     /// <summary>Whether the row counts in Frameworks.applications (a rollup over Applications): state == InUse.</summary>
     public bool FrameworksApplicationsWhere => State == ApplicationState.InUse;
@@ -35,4 +36,4 @@ public enum ApplicationsSort { Name }
 
 /// <summary>Every application with its system, vendor, release and owner.</summary>
 [Endpoint("GET /api/applications")]
-public sealed record Applications(Guid? System, Guid[]? Hosts, Guid[]? Frameworks, Guid? Owner, ApplicationState? State, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;
+public sealed record Applications(Guid? System, Guid[]? Hosts, Guid[]? Frameworks, Guid? Owner, ApplicationState? State, Guid[]? Characteristics, ApplicationsSort Sort = ApplicationsSort.Name) : IQuery<ApplicationsRow>;

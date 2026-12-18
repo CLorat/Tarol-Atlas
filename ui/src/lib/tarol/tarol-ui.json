@@ -488,6 +488,13 @@
           "label": "command.RetireSpace",
           "aggregate": "Space",
           "kind": "change"
+        },
+        {
+          "operation": "AssignSpaceCharacteristics",
+          "request": "assignSpaceCharacteristics",
+          "label": "command.AssignSpaceCharacteristics",
+          "aggregate": "Space",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -612,6 +619,13 @@
           "operation": "RetireTechnicalSystem",
           "request": "retireTechnicalSystem",
           "label": "command.RetireTechnicalSystem",
+          "aggregate": "TechnicalSystem",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignTechnicalSystemCharacteristics",
+          "request": "assignTechnicalSystemCharacteristics",
+          "label": "command.AssignTechnicalSystemCharacteristics",
           "aggregate": "TechnicalSystem",
           "kind": "change"
         }
@@ -824,6 +838,13 @@
           "label": "command.RetireApplication",
           "aggregate": "Application",
           "kind": "change"
+        },
+        {
+          "operation": "AssignApplicationCharacteristics",
+          "request": "assignApplicationCharacteristics",
+          "label": "command.AssignApplicationCharacteristics",
+          "aggregate": "Application",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -927,6 +948,20 @@
           "operation": "RetireDataStore",
           "request": "retireDataStore",
           "label": "command.RetireDataStore",
+          "aggregate": "DataStore",
+          "kind": "change"
+        },
+        {
+          "operation": "SetDataStoreType",
+          "request": "setDataStoreType",
+          "label": "command.SetDataStoreType",
+          "aggregate": "DataStore",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignDataStoreCharacteristics",
+          "request": "assignDataStoreCharacteristics",
+          "label": "command.AssignDataStoreCharacteristics",
           "aggregate": "DataStore",
           "kind": "change"
         }
@@ -1069,6 +1104,20 @@
           "label": "command.AssignHostDependencies",
           "aggregate": "Host",
           "kind": "change"
+        },
+        {
+          "operation": "SetHostType",
+          "request": "setHostType",
+          "label": "command.SetHostType",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignHostCharacteristics",
+          "request": "assignHostCharacteristics",
+          "label": "command.AssignHostCharacteristics",
+          "aggregate": "Host",
+          "kind": "change"
         }
       ],
       "roles": [
@@ -1193,6 +1242,20 @@
           "operation": "RetireEquipment",
           "request": "retireEquipment",
           "label": "command.RetireEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "SetEquipmentType",
+          "request": "setEquipmentType",
+          "label": "command.SetEquipmentType",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignEquipmentCharacteristics",
+          "request": "assignEquipmentCharacteristics",
+          "label": "command.AssignEquipmentCharacteristics",
           "aggregate": "Equipment",
           "kind": "change"
         }
@@ -1685,6 +1748,20 @@
           "operation": "RetireAccount",
           "request": "retireAccount",
           "label": "command.RetireAccount",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "SetAccountType",
+          "request": "setAccountType",
+          "label": "command.SetAccountType",
+          "aggregate": "Account",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignAccountCharacteristics",
+          "request": "assignAccountCharacteristics",
+          "label": "command.AssignAccountCharacteristics",
           "aggregate": "Account",
           "kind": "change"
         }
@@ -3741,6 +3818,356 @@
         "group": "Configuration"
       },
       "icon": "data-category"
+    },
+    {
+      "name": "HostTypesScreen",
+      "context": "Atlas",
+      "route": "/host-types",
+      "title": "screen.HostTypesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "HostTypes",
+          "request": "hostTypes",
+          "aggregate": "HostType",
+          "route": "/host-types",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.HostTypesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "HostTypeDetails",
+          "request": "hostTypeDetails",
+          "aggregate": "HostType",
+          "route": "/host-types/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineHostType",
+          "request": "defineHostType",
+          "label": "command.DefineHostType",
+          "aggregate": "HostType",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameHostType",
+          "request": "renameHostType",
+          "label": "command.RenameHostType",
+          "aggregate": "HostType",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeHostType",
+          "request": "describeHostType",
+          "label": "command.DescribeHostType",
+          "aggregate": "HostType",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireHostType",
+          "request": "retireHostType",
+          "label": "command.RetireHostType",
+          "aggregate": "HostType",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "system-type"
+    },
+    {
+      "name": "EquipmentTypesScreen",
+      "context": "Atlas",
+      "route": "/equipment-types",
+      "title": "screen.EquipmentTypesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "EquipmentTypes",
+          "request": "equipmentTypes",
+          "aggregate": "EquipmentType",
+          "route": "/equipment-types",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.EquipmentTypesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "EquipmentTypeDetails",
+          "request": "equipmentTypeDetails",
+          "aggregate": "EquipmentType",
+          "route": "/equipment-types/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineEquipmentType",
+          "request": "defineEquipmentType",
+          "label": "command.DefineEquipmentType",
+          "aggregate": "EquipmentType",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameEquipmentType",
+          "request": "renameEquipmentType",
+          "label": "command.RenameEquipmentType",
+          "aggregate": "EquipmentType",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeEquipmentType",
+          "request": "describeEquipmentType",
+          "label": "command.DescribeEquipmentType",
+          "aggregate": "EquipmentType",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireEquipmentType",
+          "request": "retireEquipmentType",
+          "label": "command.RetireEquipmentType",
+          "aggregate": "EquipmentType",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "system-type"
+    },
+    {
+      "name": "DataStoreTypesScreen",
+      "context": "Atlas",
+      "route": "/data-store-types",
+      "title": "screen.DataStoreTypesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "DataStoreTypes",
+          "request": "dataStoreTypes",
+          "aggregate": "DataStoreType",
+          "route": "/data-store-types",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.DataStoreTypesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "DataStoreTypeDetails",
+          "request": "dataStoreTypeDetails",
+          "aggregate": "DataStoreType",
+          "route": "/data-store-types/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineDataStoreType",
+          "request": "defineDataStoreType",
+          "label": "command.DefineDataStoreType",
+          "aggregate": "DataStoreType",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameDataStoreType",
+          "request": "renameDataStoreType",
+          "label": "command.RenameDataStoreType",
+          "aggregate": "DataStoreType",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeDataStoreType",
+          "request": "describeDataStoreType",
+          "label": "command.DescribeDataStoreType",
+          "aggregate": "DataStoreType",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireDataStoreType",
+          "request": "retireDataStoreType",
+          "label": "command.RetireDataStoreType",
+          "aggregate": "DataStoreType",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "system-type"
+    },
+    {
+      "name": "AccountTypesScreen",
+      "context": "Atlas",
+      "route": "/account-types",
+      "title": "screen.AccountTypesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "AccountTypes",
+          "request": "accountTypes",
+          "aggregate": "AccountType",
+          "route": "/account-types",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.AccountTypesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "AccountTypeDetails",
+          "request": "accountTypeDetails",
+          "aggregate": "AccountType",
+          "route": "/account-types/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineAccountType",
+          "request": "defineAccountType",
+          "label": "command.DefineAccountType",
+          "aggregate": "AccountType",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameAccountType",
+          "request": "renameAccountType",
+          "label": "command.RenameAccountType",
+          "aggregate": "AccountType",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeAccountType",
+          "request": "describeAccountType",
+          "label": "command.DescribeAccountType",
+          "aggregate": "AccountType",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireAccountType",
+          "request": "retireAccountType",
+          "label": "command.RetireAccountType",
+          "aggregate": "AccountType",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "system-type"
+    },
+    {
+      "name": "CharacteristicsScreen",
+      "context": "Atlas",
+      "route": "/characteristics",
+      "title": "screen.CharacteristicsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Characteristics",
+          "request": "characteristics",
+          "aggregate": "Characteristic",
+          "route": "/characteristics",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.CharacteristicsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "CharacteristicDetails",
+          "request": "characteristicDetails",
+          "aggregate": "Characteristic",
+          "route": "/characteristics/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineCharacteristic",
+          "request": "defineCharacteristic",
+          "label": "command.DefineCharacteristic",
+          "aggregate": "Characteristic",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameCharacteristic",
+          "request": "renameCharacteristic",
+          "label": "command.RenameCharacteristic",
+          "aggregate": "Characteristic",
+          "kind": "change"
+        },
+        {
+          "operation": "DescribeCharacteristic",
+          "request": "describeCharacteristic",
+          "label": "command.DescribeCharacteristic",
+          "aggregate": "Characteristic",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireCharacteristic",
+          "request": "retireCharacteristic",
+          "label": "command.RetireCharacteristic",
+          "aggregate": "Characteristic",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Configuration"
+      },
+      "icon": "data-category"
     }
   ],
   "reads": {
@@ -3749,8 +4176,10 @@
       "aggregate": "Account",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "owner": "Team",
         "roles": "ManagementRole",
+        "type": "AccountType",
         "usedByApplications": "Application",
         "usedByHosts": "Host"
       }
@@ -3760,6 +4189,9 @@
       "aggregate": "Account",
       "columns": [
         "name",
+        "type",
+        "typeName",
+        "characteristics",
         "kind",
         "directory",
         "system",
@@ -3774,14 +4206,38 @@
         "state"
       ],
       "references": {
+        "characteristics": "Characteristic",
         "owner": "Team",
         "roles": "ManagementRole",
+        "type": "AccountType",
         "usedByApplications": "Application",
         "usedByHosts": "Host"
       },
       "copies": {
-        "ownerName": "owner"
+        "ownerName": "owner",
+        "typeName": "type"
       }
+    },
+    "accountTypeDetails": {
+      "kind": "view",
+      "aggregate": "AccountType",
+      "title": "name",
+      "related": [
+        {
+          "request": "accounts",
+          "column": "type",
+          "label": "related.AccountTypeDetails.Accounts"
+        }
+      ]
+    },
+    "accountTypes": {
+      "kind": "list",
+      "aggregate": "AccountType",
+      "columns": [
+        "name",
+        "behaviour",
+        "state"
+      ]
     },
     "applicationAccessDetails": {
       "kind": "view",
@@ -3829,6 +4285,7 @@
       "aggregate": "Application",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "frameworks": "Framework",
         "hosts": "Host",
         "owner": "Team",
@@ -3872,6 +4329,7 @@
       "aggregate": "Application",
       "columns": [
         "name",
+        "characteristics",
         "system",
         "systemName",
         "vendor",
@@ -3884,6 +4342,7 @@
         "accounts"
       ],
       "references": {
+        "characteristics": "Characteristic",
         "frameworks": "Framework",
         "hosts": "Host",
         "owner": "Team",
@@ -4037,6 +4496,56 @@
         "areaName": "area",
         "ownerName": "owner"
       }
+    },
+    "characteristicDetails": {
+      "kind": "view",
+      "aggregate": "Characteristic",
+      "title": "name",
+      "related": [
+        {
+          "request": "applications",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.Applications"
+        },
+        {
+          "request": "hostCharacteristics",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.HostCharacteristics"
+        },
+        {
+          "request": "equipmentList",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.EquipmentList"
+        },
+        {
+          "request": "dataStores",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.DataStores"
+        },
+        {
+          "request": "accounts",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.Accounts"
+        },
+        {
+          "request": "spaceCharacteristics",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.SpaceCharacteristics"
+        },
+        {
+          "request": "technicalSystems",
+          "column": "characteristics",
+          "label": "related.CharacteristicDetails.TechnicalSystems"
+        }
+      ]
+    },
+    "characteristics": {
+      "kind": "list",
+      "aggregate": "Characteristic",
+      "columns": [
+        "name",
+        "state"
+      ]
     },
     "clauseDetails": {
       "kind": "view",
@@ -4284,9 +4793,11 @@
       "aggregate": "DataStore",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "hosts": "Host",
         "owner": "Team",
-        "system": "TechnicalSystem"
+        "system": "TechnicalSystem",
+        "type": "DataStoreType"
       },
       "related": [
         {
@@ -4316,6 +4827,9 @@
       "aggregate": "DataStore",
       "columns": [
         "name",
+        "type",
+        "typeName",
+        "characteristics",
         "system",
         "systemName",
         "kind",
@@ -4326,14 +4840,38 @@
         "state"
       ],
       "references": {
+        "characteristics": "Characteristic",
         "hosts": "Host",
         "owner": "Team",
-        "system": "TechnicalSystem"
+        "system": "TechnicalSystem",
+        "type": "DataStoreType"
       },
       "copies": {
         "ownerName": "owner",
-        "systemName": "system"
+        "systemName": "system",
+        "typeName": "type"
       }
+    },
+    "dataStoreTypeDetails": {
+      "kind": "view",
+      "aggregate": "DataStoreType",
+      "title": "name",
+      "related": [
+        {
+          "request": "dataStores",
+          "column": "type",
+          "label": "related.DataStoreTypeDetails.DataStores"
+        }
+      ]
+    },
+    "dataStoreTypes": {
+      "kind": "list",
+      "aggregate": "DataStoreType",
+      "columns": [
+        "name",
+        "behaviour",
+        "state"
+      ]
     },
     "deviceContracts": {
       "kind": "list",
@@ -4413,10 +4951,12 @@
       "aggregate": "Equipment",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "dependsOn": "Equipment",
         "owner": "Team",
         "redundantWith": "Equipment",
-        "space": "Space"
+        "space": "Space",
+        "type": "EquipmentType"
       },
       "related": [
         {
@@ -4441,6 +4981,9 @@
       "aggregate": "Equipment",
       "columns": [
         "name",
+        "type",
+        "typeName",
+        "characteristics",
         "kind",
         "supplies",
         "vendor",
@@ -4454,14 +4997,17 @@
         "state"
       ],
       "references": {
+        "characteristics": "Characteristic",
         "dependsOn": "Equipment",
         "owner": "Team",
         "redundantWith": "Equipment",
-        "space": "Space"
+        "space": "Space",
+        "type": "EquipmentType"
       },
       "copies": {
         "ownerName": "owner",
-        "spaceName": "space"
+        "spaceName": "space",
+        "typeName": "type"
       }
     },
     "equipmentProtection": {
@@ -4488,6 +5034,27 @@
       "references": {
         "dependsOn": "Equipment"
       }
+    },
+    "equipmentTypeDetails": {
+      "kind": "view",
+      "aggregate": "EquipmentType",
+      "title": "name",
+      "related": [
+        {
+          "request": "equipmentList",
+          "column": "type",
+          "label": "related.EquipmentTypeDetails.EquipmentList"
+        }
+      ]
+    },
+    "equipmentTypes": {
+      "kind": "list",
+      "aggregate": "EquipmentType",
+      "columns": [
+        "name",
+        "behaviour",
+        "state"
+      ]
     },
     "frameworkDetails": {
       "kind": "view",
@@ -4517,6 +5084,7 @@
       "aggregate": "Account",
       "columns": [
         "name",
+        "type",
         "kind",
         "directory",
         "system",
@@ -4530,6 +5098,7 @@
       ],
       "references": {
         "owner": "Team",
+        "type": "AccountType",
         "usedByApplications": "Application"
       }
     },
@@ -4626,6 +5195,7 @@
       "aggregate": "Equipment",
       "columns": [
         "name",
+        "type",
         "kind",
         "vendor",
         "model",
@@ -4640,7 +5210,8 @@
         "dependsOn": "Equipment",
         "owner": "Team",
         "redundantWith": "Equipment",
-        "space": "Space"
+        "space": "Space",
+        "type": "EquipmentType"
       }
     },
     "glpiHosts": {
@@ -4648,6 +5219,7 @@
       "aggregate": "Host",
       "columns": [
         "name",
+        "type",
         "kind",
         "space",
         "runsOn",
@@ -4665,7 +5237,8 @@
         "memberOf": "Host",
         "owner": "Team",
         "runsOn": "Host",
-        "space": "Space"
+        "space": "Space",
+        "type": "HostType"
       }
     },
     "glpiInterfaces": {
@@ -4867,6 +5440,18 @@
         "kind": "VendorKind"
       }
     },
+    "hostCharacteristics": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "characteristics",
+        "state"
+      ],
+      "references": {
+        "characteristics": "Characteristic"
+      }
+    },
     "hostContracts": {
       "kind": "list",
       "aggregate": "Contract",
@@ -4904,6 +5489,7 @@
       "aggregate": "Host",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "dependsOn": "Equipment",
         "managedBy": "Application",
         "memberOf": "Host",
@@ -4911,7 +5497,8 @@
         "owner": "Team",
         "provider": "Vendor",
         "runsOn": "Host",
-        "space": "Space"
+        "space": "Space",
+        "type": "HostType"
       },
       "related": [
         {
@@ -4973,6 +5560,8 @@
       "aggregate": "Host",
       "columns": [
         "name",
+        "type",
+        "typeName",
         "kind",
         "operatingSystem",
         "operatingSystemName",
@@ -4991,14 +5580,37 @@
         "owner": "Team",
         "provider": "Vendor",
         "runsOn": "Host",
-        "space": "Space"
+        "space": "Space",
+        "type": "HostType"
       },
       "copies": {
         "operatingSystemName": "operatingSystem",
         "ownerName": "owner",
         "providerName": "provider",
-        "spaceName": "space"
+        "spaceName": "space",
+        "typeName": "type"
       }
+    },
+    "hostTypeDetails": {
+      "kind": "view",
+      "aggregate": "HostType",
+      "title": "name",
+      "related": [
+        {
+          "request": "hosts",
+          "column": "type",
+          "label": "related.HostTypeDetails.Hosts"
+        }
+      ]
+    },
+    "hostTypes": {
+      "kind": "list",
+      "aggregate": "HostType",
+      "columns": [
+        "name",
+        "behaviour",
+        "state"
+      ]
     },
     "interestedParties": {
       "kind": "list",
@@ -5658,6 +6270,18 @@
         "space": "Space"
       }
     },
+    "spaceCharacteristics": {
+      "kind": "list",
+      "aggregate": "Space",
+      "columns": [
+        "name",
+        "characteristics",
+        "state"
+      ],
+      "references": {
+        "characteristics": "Characteristic"
+      }
+    },
     "spaceContracts": {
       "kind": "list",
       "aggregate": "Contract",
@@ -5682,6 +6306,7 @@
       "aggregate": "Space",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "owner": "Team",
         "parent": "Space",
         "site": "Site",
@@ -6057,6 +6682,7 @@
       "aggregate": "TechnicalSystem",
       "title": "name",
       "references": {
+        "characteristics": "Characteristic",
         "location": "Space",
         "owner": "Team",
         "parent": "TechnicalSystem",
@@ -6106,6 +6732,7 @@
       "aggregate": "TechnicalSystem",
       "columns": [
         "name",
+        "characteristics",
         "parent",
         "type",
         "typeName",
@@ -6119,6 +6746,7 @@
         "availability"
       ],
       "references": {
+        "characteristics": "Characteristic",
         "owner": "Team",
         "parent": "TechnicalSystem",
         "type": "SystemType"
@@ -6227,6 +6855,10 @@
     }
   },
   "pickers": {
+    "AccountType": {
+      "list": "accountTypes",
+      "label": "name"
+    },
     "Application": {
       "list": "applications",
       "label": "name"
@@ -6241,6 +6873,10 @@
     },
     "BusinessProcess": {
       "list": "businessProcesses",
+      "label": "name"
+    },
+    "Characteristic": {
+      "list": "characteristics",
       "label": "name"
     },
     "Clause": {
@@ -6271,12 +6907,20 @@
       "list": "dataStores",
       "label": "name"
     },
+    "DataStoreType": {
+      "list": "dataStoreTypes",
+      "label": "name"
+    },
     "Device": {
       "list": "devices",
       "label": "name"
     },
     "Equipment": {
       "list": "equipmentList",
+      "label": "name"
+    },
+    "EquipmentType": {
+      "list": "equipmentTypes",
       "label": "name"
     },
     "Framework": {
@@ -6293,6 +6937,10 @@
     },
     "Host": {
       "list": "hosts",
+      "label": "name"
+    },
+    "HostType": {
+      "list": "hostTypes",
       "label": "name"
     },
     "InterestedParty": {
@@ -6523,10 +7171,25 @@
     "declareRoleConflict": {
       "reason": "multiline"
     },
+    "defineAccountType": {
+      "description": "multiline"
+    },
     "defineBusinessDomain": {
       "description": "multiline"
     },
+    "defineCharacteristic": {
+      "description": "multiline"
+    },
     "defineDataCategory": {
+      "description": "multiline"
+    },
+    "defineDataStoreType": {
+      "description": "multiline"
+    },
+    "defineEquipmentType": {
+      "description": "multiline"
+    },
+    "defineHostType": {
       "description": "multiline"
     },
     "defineProcess": {
@@ -6549,10 +7212,25 @@
     "defineVendorKind": {
       "description": "multiline"
     },
+    "describeAccountType": {
+      "description": "multiline"
+    },
     "describeBusinessDomain": {
       "description": "multiline"
     },
+    "describeCharacteristic": {
+      "description": "multiline"
+    },
     "describeDataCategory": {
+      "description": "multiline"
+    },
+    "describeDataStoreType": {
+      "description": "multiline"
+    },
+    "describeEquipmentType": {
+      "description": "multiline"
+    },
+    "describeHostType": {
       "description": "multiline"
     },
     "describeOrganisation": {
@@ -6701,14 +7379,29 @@
     "changeScope": {
       "Scope.ScopeNameTaken": "name"
     },
+    "defineAccountType": {
+      "AccountType.AccountTypeNameTaken": "name"
+    },
     "defineBusinessDomain": {
       "BusinessDomain.DomainNameTaken": "name"
+    },
+    "defineCharacteristic": {
+      "Characteristic.CharacteristicNameTaken": "name"
     },
     "defineDataCategory": {
       "DataCategory.DataCategoryNameTaken": "name"
     },
+    "defineDataStoreType": {
+      "DataStoreType.DataStoreTypeNameTaken": "name"
+    },
+    "defineEquipmentType": {
+      "EquipmentType.EquipmentTypeNameTaken": "name"
+    },
     "defineFramework": {
       "Framework.FrameworkNameTaken": "name"
+    },
+    "defineHostType": {
+      "HostType.HostTypeNameTaken": "name"
     },
     "defineOperatingSystem": {
       "OperatingSystem.OperatingSystemNameTaken": "name"
@@ -6773,6 +7466,9 @@
     "renameAccount": {
       "Account.AccountNameTaken": "name"
     },
+    "renameAccountType": {
+      "AccountType.AccountTypeNameTaken": "name"
+    },
     "renameApplication": {
       "Application.ApplicationNameTaken": "name"
     },
@@ -6782,11 +7478,17 @@
     "renameBusinessDomain": {
       "BusinessDomain.DomainNameTaken": "name"
     },
+    "renameCharacteristic": {
+      "Characteristic.CharacteristicNameTaken": "name"
+    },
     "renameDataCategory": {
       "DataCategory.DataCategoryNameTaken": "name"
     },
     "renameDataStore": {
       "DataStore.DataStoreNameTaken": "name"
+    },
+    "renameDataStoreType": {
+      "DataStoreType.DataStoreTypeNameTaken": "name"
     },
     "renameDevice": {
       "Device.DeviceNameTaken": "name"
@@ -6794,11 +7496,17 @@
     "renameEquipment": {
       "Equipment.EquipmentNameTaken": "name"
     },
+    "renameEquipmentType": {
+      "EquipmentType.EquipmentTypeNameTaken": "name"
+    },
     "renameFramework": {
       "Framework.FrameworkNameTaken": "name"
     },
     "renameHost": {
       "Host.HostNameTaken": "name"
+    },
+    "renameHostType": {
+      "HostType.HostTypeNameTaken": "name"
     },
     "renameInterestedParty": {
       "InterestedParty.PartyNameTaken": "name"
@@ -6846,6 +7554,14 @@
       "editor": "always"
     },
     "accounts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "accountTypeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "accountTypes": {
       "viewer": "always",
       "editor": "always"
     },
@@ -6923,19 +7639,40 @@
     "approvePolicy": {
       "editor": "always"
     },
+    "assignAccountCharacteristics": {
+      "editor": "always"
+    },
+    "assignApplicationCharacteristics": {
+      "editor": "always"
+    },
     "assignApplicationFrameworks": {
       "editor": "always"
     },
     "assignApplicationHosts": {
       "editor": "always"
     },
+    "assignDataStoreCharacteristics": {
+      "editor": "always"
+    },
     "assignDataStoreHosts": {
+      "editor": "always"
+    },
+    "assignEquipmentCharacteristics": {
       "editor": "always"
     },
     "assignEquipmentDependencies": {
       "editor": "always"
     },
+    "assignHostCharacteristics": {
+      "editor": "always"
+    },
     "assignHostDependencies": {
+      "editor": "always"
+    },
+    "assignSpaceCharacteristics": {
+      "editor": "always"
+    },
+    "assignTechnicalSystemCharacteristics": {
       "editor": "always"
     },
     "businessAreaDetails": {
@@ -7127,6 +7864,14 @@
     "changeVendorOwner": {
       "editor": "always"
     },
+    "characteristicDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "characteristics": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "classifyDataCategory": {
       "editor": "always"
     },
@@ -7209,16 +7954,39 @@
       "viewer": "always",
       "editor": "always"
     },
+    "dataStoreTypeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "dataStoreTypes": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "declareRoleConflict": {
+      "editor": "always"
+    },
+    "defineAccountType": {
       "editor": "always"
     },
     "defineBusinessDomain": {
       "editor": "always"
     },
+    "defineCharacteristic": {
+      "editor": "always"
+    },
     "defineDataCategory": {
       "editor": "always"
     },
+    "defineDataStoreType": {
+      "editor": "always"
+    },
+    "defineEquipmentType": {
+      "editor": "always"
+    },
     "defineFramework": {
+      "editor": "always"
+    },
+    "defineHostType": {
       "editor": "always"
     },
     "defineOperatingSystem": {
@@ -7242,10 +8010,25 @@
     "defineVendorKind": {
       "editor": "always"
     },
+    "describeAccountType": {
+      "editor": "always"
+    },
     "describeBusinessDomain": {
       "editor": "always"
     },
+    "describeCharacteristic": {
+      "editor": "always"
+    },
     "describeDataCategory": {
+      "editor": "always"
+    },
+    "describeDataStoreType": {
+      "editor": "always"
+    },
+    "describeEquipmentType": {
+      "editor": "always"
+    },
+    "describeHostType": {
       "editor": "always"
     },
     "describeOrganisation": {
@@ -7317,6 +8100,14 @@
       "editor": "always"
     },
     "equipmentProtection": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "equipmentTypeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "equipmentTypes": {
       "viewer": "always",
       "editor": "always"
     },
@@ -7434,6 +8225,10 @@
     "holdManagementReview": {
       "editor": "always"
     },
+    "hostCharacteristics": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "hostContracts": {
       "viewer": "always",
       "editor": "always"
@@ -7451,6 +8246,14 @@
       "editor": "always"
     },
     "hosts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "hostTypeDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "hostTypes": {
       "viewer": "always",
       "editor": "always"
     },
@@ -7643,6 +8446,9 @@
     "renameAccount": {
       "editor": "always"
     },
+    "renameAccountType": {
+      "editor": "always"
+    },
     "renameApplication": {
       "editor": "always"
     },
@@ -7652,10 +8458,16 @@
     "renameBusinessDomain": {
       "editor": "always"
     },
+    "renameCharacteristic": {
+      "editor": "always"
+    },
     "renameDataCategory": {
       "editor": "always"
     },
     "renameDataStore": {
+      "editor": "always"
+    },
+    "renameDataStoreType": {
       "editor": "always"
     },
     "renameDevice": {
@@ -7664,10 +8476,16 @@
     "renameEquipment": {
       "editor": "always"
     },
+    "renameEquipmentType": {
+      "editor": "always"
+    },
     "renameFramework": {
       "editor": "always"
     },
     "renameHost": {
+      "editor": "always"
+    },
+    "renameHostType": {
       "editor": "always"
     },
     "renameInterestedParty": {
@@ -7739,6 +8557,9 @@
     "retireAccount": {
       "editor": "always"
     },
+    "retireAccountType": {
+      "editor": "always"
+    },
     "retireApplication": {
       "editor": "always"
     },
@@ -7746,6 +8567,9 @@
       "editor": "always"
     },
     "retireBusinessDomain": {
+      "editor": "always"
+    },
+    "retireCharacteristic": {
       "editor": "always"
     },
     "retireCommunication": {
@@ -7757,16 +8581,25 @@
     "retireDataStore": {
       "editor": "always"
     },
+    "retireDataStoreType": {
+      "editor": "always"
+    },
     "retireDevice": {
       "editor": "always"
     },
     "retireEquipment": {
       "editor": "always"
     },
+    "retireEquipmentType": {
+      "editor": "always"
+    },
     "retireFramework": {
       "editor": "always"
     },
     "retireHost": {
+      "editor": "always"
+    },
+    "retireHostType": {
       "editor": "always"
     },
     "retireInterestedParty": {
@@ -7830,10 +8663,22 @@
       "viewer": "always",
       "editor": "always"
     },
+    "setAccountType": {
+      "editor": "always"
+    },
     "setAreaDomains": {
       "editor": "always"
     },
     "setContractCoverage": {
+      "editor": "always"
+    },
+    "setDataStoreType": {
+      "editor": "always"
+    },
+    "setEquipmentType": {
+      "editor": "always"
+    },
+    "setHostType": {
       "editor": "always"
     },
     "setObjective": {
@@ -7887,6 +8732,10 @@
       "editor": "always"
     },
     "spaceAccesses": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "spaceCharacteristics": {
       "viewer": "always",
       "editor": "always"
     },
@@ -8518,6 +9367,80 @@
       ]
     },
     {
+      "code": "host-without-type",
+      "context": "Atlas",
+      "aggregate": "Host",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.host-without-type",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "equipment-without-type",
+      "context": "Atlas",
+      "aggregate": "Equipment",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.equipment-without-type",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "data-store-without-type",
+      "context": "Atlas",
+      "aggregate": "DataStore",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.data-store-without-type",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "data-store-type-mismatch",
+      "context": "Atlas",
+      "aggregate": "DataStore",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.data-store-type-mismatch",
+      "values": [
+        "name",
+        "type"
+      ]
+    },
+    {
+      "code": "account-without-type",
+      "context": "Atlas",
+      "aggregate": "Account",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.account-without-type",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "account-type-mismatch",
+      "context": "Atlas",
+      "aggregate": "Account",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.account-type-mismatch",
+      "values": [
+        "name",
+        "type"
+      ]
+    },
+    {
       "code": "contract-notice-due",
       "context": "Atlas",
       "aggregate": "Contract",
@@ -8561,20 +9484,25 @@
   ],
   "search": {
     "account": "Account",
+    "account_type": "AccountType",
     "application": "Application",
     "business_area": "BusinessArea",
     "business_domain": "BusinessDomain",
     "business_process": "BusinessProcess",
+    "characteristic": "Characteristic",
     "clause": "Clause",
     "communication": "Communication",
     "contract": "Contract",
     "data_category": "DataCategory",
     "data_store": "DataStore",
+    "data_store_type": "DataStoreType",
     "device": "Device",
     "equipment": "Equipment",
+    "equipment_type": "EquipmentType",
     "framework": "Framework",
     "glpi_link": "GlpiLink",
     "host": "Host",
+    "host_type": "HostType",
     "interested_party": "InterestedParty",
     "interface": "Interface",
     "management_review": "ManagementReview",

@@ -9,6 +9,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  accountTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  accountTypes: {
+    viewer: "always",
+    editor: "always"
+  },
   achieveObjective: {
     editor: "always"
   },
@@ -83,19 +91,40 @@ export const access = {
   approvePolicy: {
     editor: "always"
   },
+  assignAccountCharacteristics: {
+    editor: "always"
+  },
+  assignApplicationCharacteristics: {
+    editor: "always"
+  },
   assignApplicationFrameworks: {
     editor: "always"
   },
   assignApplicationHosts: {
     editor: "always"
   },
+  assignDataStoreCharacteristics: {
+    editor: "always"
+  },
   assignDataStoreHosts: {
+    editor: "always"
+  },
+  assignEquipmentCharacteristics: {
     editor: "always"
   },
   assignEquipmentDependencies: {
     editor: "always"
   },
+  assignHostCharacteristics: {
+    editor: "always"
+  },
   assignHostDependencies: {
+    editor: "always"
+  },
+  assignSpaceCharacteristics: {
+    editor: "always"
+  },
+  assignTechnicalSystemCharacteristics: {
     editor: "always"
   },
   businessAreaDetails: {
@@ -287,6 +316,14 @@ export const access = {
   changeVendorOwner: {
     editor: "always"
   },
+  characteristicDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  characteristics: {
+    viewer: "always",
+    editor: "always"
+  },
   classifyDataCategory: {
     editor: "always"
   },
@@ -369,16 +406,39 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  dataStoreTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStoreTypes: {
+    viewer: "always",
+    editor: "always"
+  },
   declareRoleConflict: {
+    editor: "always"
+  },
+  defineAccountType: {
     editor: "always"
   },
   defineBusinessDomain: {
     editor: "always"
   },
+  defineCharacteristic: {
+    editor: "always"
+  },
   defineDataCategory: {
     editor: "always"
   },
+  defineDataStoreType: {
+    editor: "always"
+  },
+  defineEquipmentType: {
+    editor: "always"
+  },
   defineFramework: {
+    editor: "always"
+  },
+  defineHostType: {
     editor: "always"
   },
   defineOperatingSystem: {
@@ -402,10 +462,25 @@ export const access = {
   defineVendorKind: {
     editor: "always"
   },
+  describeAccountType: {
+    editor: "always"
+  },
   describeBusinessDomain: {
     editor: "always"
   },
+  describeCharacteristic: {
+    editor: "always"
+  },
   describeDataCategory: {
+    editor: "always"
+  },
+  describeDataStoreType: {
+    editor: "always"
+  },
+  describeEquipmentType: {
+    editor: "always"
+  },
+  describeHostType: {
     editor: "always"
   },
   describeOrganisation: {
@@ -477,6 +552,14 @@ export const access = {
     editor: "always"
   },
   equipmentProtection: {
+    viewer: "always",
+    editor: "always"
+  },
+  equipmentTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  equipmentTypes: {
     viewer: "always",
     editor: "always"
   },
@@ -594,6 +677,10 @@ export const access = {
   holdManagementReview: {
     editor: "always"
   },
+  hostCharacteristics: {
+    viewer: "always",
+    editor: "always"
+  },
   hostContracts: {
     viewer: "always",
     editor: "always"
@@ -611,6 +698,14 @@ export const access = {
     editor: "always"
   },
   hosts: {
+    viewer: "always",
+    editor: "always"
+  },
+  hostTypeDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  hostTypes: {
     viewer: "always",
     editor: "always"
   },
@@ -803,6 +898,9 @@ export const access = {
   renameAccount: {
     editor: "always"
   },
+  renameAccountType: {
+    editor: "always"
+  },
   renameApplication: {
     editor: "always"
   },
@@ -812,10 +910,16 @@ export const access = {
   renameBusinessDomain: {
     editor: "always"
   },
+  renameCharacteristic: {
+    editor: "always"
+  },
   renameDataCategory: {
     editor: "always"
   },
   renameDataStore: {
+    editor: "always"
+  },
+  renameDataStoreType: {
     editor: "always"
   },
   renameDevice: {
@@ -824,10 +928,16 @@ export const access = {
   renameEquipment: {
     editor: "always"
   },
+  renameEquipmentType: {
+    editor: "always"
+  },
   renameFramework: {
     editor: "always"
   },
   renameHost: {
+    editor: "always"
+  },
+  renameHostType: {
     editor: "always"
   },
   renameInterestedParty: {
@@ -899,6 +1009,9 @@ export const access = {
   retireAccount: {
     editor: "always"
   },
+  retireAccountType: {
+    editor: "always"
+  },
   retireApplication: {
     editor: "always"
   },
@@ -906,6 +1019,9 @@ export const access = {
     editor: "always"
   },
   retireBusinessDomain: {
+    editor: "always"
+  },
+  retireCharacteristic: {
     editor: "always"
   },
   retireCommunication: {
@@ -917,16 +1033,25 @@ export const access = {
   retireDataStore: {
     editor: "always"
   },
+  retireDataStoreType: {
+    editor: "always"
+  },
   retireDevice: {
     editor: "always"
   },
   retireEquipment: {
     editor: "always"
   },
+  retireEquipmentType: {
+    editor: "always"
+  },
   retireFramework: {
     editor: "always"
   },
   retireHost: {
+    editor: "always"
+  },
+  retireHostType: {
     editor: "always"
   },
   retireInterestedParty: {
@@ -990,10 +1115,22 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  setAccountType: {
+    editor: "always"
+  },
   setAreaDomains: {
     editor: "always"
   },
   setContractCoverage: {
+    editor: "always"
+  },
+  setDataStoreType: {
+    editor: "always"
+  },
+  setEquipmentType: {
+    editor: "always"
+  },
+  setHostType: {
     editor: "always"
   },
   setObjective: {
@@ -1047,6 +1184,10 @@ export const access = {
     editor: "always"
   },
   spaceAccesses: {
+    viewer: "always",
+    editor: "always"
+  },
+  spaceCharacteristics: {
     viewer: "always",
     editor: "always"
   },

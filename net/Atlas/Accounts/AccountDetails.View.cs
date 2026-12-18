@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/accounts/{account}")]
-public sealed record AccountDetails(Guid Id, AccountName Name, AccountKind Kind, AccountDirectory Directory, Option<AccountSystem> System, Option<Id<Team>> Owner, IReadOnlyList<Id<Application>> UsedByApplications, IReadOnlyList<Id<Host>> UsedByHosts, IReadOnlyList<Id<ManagementRole>> Roles, bool RotatesItself, Option<RotationDays> RotationDays, Option<DateOnly> RotatedOn, Option<Description> Description, AccountState State) : IView<Account, AccountDetails>
+public sealed record AccountDetails(Guid Id, AccountName Name, AccountKind Kind, AccountDirectory Directory, Option<AccountSystem> System, Option<Id<Team>> Owner, IReadOnlyList<Id<Application>> UsedByApplications, IReadOnlyList<Id<Host>> UsedByHosts, IReadOnlyList<Id<ManagementRole>> Roles, bool RotatesItself, Option<RotationDays> RotationDays, Option<DateOnly> RotatedOn, Option<Description> Description, Option<Id<AccountType>> Type, IReadOnlyList<Id<Characteristic>> Characteristics, AccountState State) : IView<Account, AccountDetails>
 {
-    public static AccountDetails From(Account account) => new(account.Id.Value, account.Name, account.Kind, account.Directory, account.System, account.Owner, account.UsedByApplications, account.UsedByHosts, account.Roles, account.RotatesItself, account.RotationDays, account.RotatedOn, account.Description, account.State);
+    public static AccountDetails From(Account account) => new(account.Id.Value, account.Name, account.Kind, account.Directory, account.System, account.Owner, account.UsedByApplications, account.UsedByHosts, account.Roles, account.RotatesItself, account.RotationDays, account.RotatedOn, account.Description, account.Type, account.Characteristics, account.State);
 }

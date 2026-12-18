@@ -113,6 +113,7 @@ const system = (
     isoRelevant: true,
     state,
     systemTypesSystemsWhere: true,
+    characteristics: [],
     technicalSystemsConfidentialityWithin: state === 'InUse',
     technicalSystemsIntegrityWithin: state === 'InUse',
     technicalSystemsAvailabilityWithin: state === 'InUse',
@@ -233,6 +234,7 @@ const host = (
     owner: 'IT',
     state,
     operatingSystemsHostsWhere: false,
+    type: null,
 });
 const application = (
     name: string,
@@ -250,6 +252,7 @@ const application = (
     state,
     systemHostsApplicationHostsWhere: state === 'InUse',
     frameworks: [],
+    characteristics: [],
     frameworksApplicationsWhere: state === 'InUse',
 });
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
@@ -262,6 +265,8 @@ const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow
     owner: 'IT',
     state: 'InUse',
     systemHostsStoreHostsWhere: true,
+    type: null,
+    characteristics: [],
 });
 
 describe('protection needs', () => {

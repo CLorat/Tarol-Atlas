@@ -21,4 +21,10 @@ public static class AccountErrors
 
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string AccountOwnerDisbanded = "Account.AccountOwnerDisbanded";
+
+    /// <summary>That type is no longer used; choose a type in use.</summary>
+    public const string AccountTypeNotInUse = "Account.AccountTypeNotInUse";
+
+    /// <summary>That type behaves as another kind; choose one of this kind.</summary>
+    public const string AccountTypeBehaviour = "Account.AccountTypeBehaviour";
 }

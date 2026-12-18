@@ -37,4 +37,7 @@ public partial class Space
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = SpaceState.Retired;
+
+    public sealed record CharacteristicsAssigned(IReadOnlyList<Id<Characteristic>> Characteristics) : Event;
+    private void On(CharacteristicsAssigned e) => Characteristics = e.Characteristics;
 }

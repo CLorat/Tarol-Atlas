@@ -46,6 +46,10 @@ aggregate Account {
 
   searchable title name
 
+  /// Its configurable type (D-83), behaving as its kind; none until it is set.
+  type: AccountType? en "Type" de "Typ"
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Active initial en "In use" de "In Verwendung",
     Retired en "No longer used" de "Nicht mehr verwendet"
@@ -82,6 +86,8 @@ aggregate Account {
   event Rotated en "Rotated" de "Gewechselt" { rotatedOn: Date }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event Typed en "Type set" de "Typ festgelegt" { type: AccountType }
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises AccountRetired
   error AccountNameTaken conflict en "Another account has this name." de "Ein anderes Konto hat diesen Namen."
   error AccountRetired conflict en "The account is no longer used; it can't be changed." de "Das Konto wird nicht mehr verwendet und kann nicht mehr geändert werden."
@@ -89,6 +95,8 @@ aggregate Account {
   error NoRotation invalid en "Say how its secret is rotated: automatically, or every so many days." de "Bitte angeben, wie das Geheimnis gewechselt wird: automatisch oder alle so viele Tage."
   error RotatedInTheFuture invalid en "A rotation is recorded when it has happened." de "Ein Wechsel wird festgehalten, wenn er stattgefunden hat."
   error AccountOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error AccountTypeNotInUse conflict en "That type is no longer used; choose a type in use." de "Dieser Typ wird nicht mehr verwendet; bitte einen Typ in Verwendung wählen."
+  error AccountTypeBehaviour invalid en "That type behaves as another kind; choose one of this kind." de "Dieser Typ verhält sich wie eine andere Art; bitte einen dieser Art wählen."
 }
 
 command AddAccount creates Account {
@@ -160,10 +168,10 @@ view AccountDetails of Account {
 }
 
 /// Every service account with where it lives, its owner, what uses it and when it was last rotated.
-list Accounts of Account version 1 {
-  columns name sort default, kind, directory, system, owner, owner.name, usedByApplications, usedByHosts, roles, rotatesItself,
+list Accounts of Account version 2 {
+  columns name sort default, type, type.name, characteristics, kind, directory, system, owner, owner.name, usedByApplications, usedByHosts, roles, rotatesItself,
     rotationDays, rotatedOn, state
-  filter kind, directory, owner, usedByApplications, usedByHosts, roles, rotatesItself, state
+  filter kind, directory, owner, usedByApplications, usedByHosts, roles, rotatesItself, state, type, characteristics
 }
 
 // D-81: to do (D-31) and due (the rotation, like a role's access review)

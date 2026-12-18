@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.</summary>
-[Projection("equipment-list", Version = 2)]
-public sealed partial record EquipmentListRow(Guid Id, [Sort] string Name, EquipmentKind Kind, string? Vendor, string? Model, Guid? Space, Guid[] DependsOn, Guid? RedundantWith, Guid Owner, EquipmentState State)
+[Projection("equipment-list", Version = 3)]
+public sealed partial record EquipmentListRow(Guid Id, [Sort] string Name, Guid? Type, Guid[] Characteristics, EquipmentKind Kind, string? Vendor, string? Model, Guid? Space, Guid[] DependsOn, Guid? RedundantWith, Guid Owner, EquipmentState State)
 {
-    public static EquipmentListRow Empty(RecordedEvent r) => new(r.StreamId, "", EquipmentKind.Ups, null, null, null, [], null, default, EquipmentState.InUse);
+    public static EquipmentListRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], EquipmentKind.Ups, null, null, null, [], null, default, EquipmentState.InUse);
     public EquipmentListRow When(Equipment.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = EquipmentState.InUse };
     public EquipmentListRow When(Equipment.Planned e) => this with { Name = e.Name.Value, Kind = e.Kind, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = EquipmentState.Planned };
     public EquipmentListRow When(Equipment.PutIntoUse e) => this with { State = EquipmentState.InUse };
@@ -17,9 +17,13 @@ public sealed partial record EquipmentListRow(Guid Id, [Sort] string Name, Equip
     public EquipmentListRow When(Equipment.Paired e) => this with { RedundantWith = e.RedundantWith.Map(static v => v.Value).ToNullable() };
     public EquipmentListRow When(Equipment.Unpaired e) => this with { RedundantWith = e.RedundantWith.Map(static v => v.Value).ToNullable() };
     public EquipmentListRow When(Equipment.Retired e) => this with { State = EquipmentState.Retired };
+    public EquipmentListRow When(Equipment.Typed e) => this with { Type = e.Type.Value };
+    public EquipmentListRow When(Equipment.CharacteristicsAssigned e) => this with { Characteristics = [.. e.Characteristics.Select(static v => v.Value)] };
 
     public Supply Supplies => Kind == EquipmentKind.Ups || Kind == EquipmentKind.Pdu ? Supply.Power : (Kind == EquipmentKind.SanStorage || Kind == EquipmentKind.SanSwitch ? Supply.Storage : (Kind == EquipmentKind.Other ? Supply.OtherSupply : Supply.Network));
 
+    [From<EquipmentTypesRow>(nameof(Type), nameof(EquipmentTypesRow.Name))]
+    public string TypeName { get; init; } = "";
     [From<SpacesRow>(nameof(Space), nameof(SpacesRow.Name))]
     public string SpaceName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
@@ -30,4 +34,4 @@ public enum EquipmentListSort { Name }
 
 /// <summary>All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.</summary>
 [Endpoint("GET /api/equipment-list")]
-public sealed record EquipmentList(EquipmentKind? Kind, Supply? Supplies, Guid? Space, Guid[]? DependsOn, Guid? RedundantWith, Guid? Owner, EquipmentState? State, EquipmentListSort Sort = EquipmentListSort.Name) : IQuery<EquipmentListRow>;
+public sealed record EquipmentList(EquipmentKind? Kind, Supply? Supplies, Guid? Space, Guid[]? DependsOn, Guid? RedundantWith, Guid? Owner, EquipmentState? State, Guid? Type, Guid[]? Characteristics, EquipmentListSort Sort = EquipmentListSort.Name) : IQuery<EquipmentListRow>;

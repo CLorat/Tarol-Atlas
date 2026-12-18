@@ -18,4 +18,10 @@ public static class EquipmentErrors
 
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string EquipmentOwnerDisbanded = "Equipment.EquipmentOwnerDisbanded";
+
+    /// <summary>That type is no longer used; choose a type in use.</summary>
+    public const string EquipmentTypeNotInUse = "Equipment.EquipmentTypeNotInUse";
+
+    /// <summary>That type behaves as another kind; choose one of this kind.</summary>
+    public const string EquipmentTypeBehaviour = "Equipment.EquipmentTypeBehaviour";
 }

@@ -21,6 +21,8 @@ public partial class Space : AggregateRoot<Space>
     public Option<Description> Description { get; private set; }
     public Mobility Mobility { get; private set; }
     public Option<Units> Units { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public SpaceState State { get; private set; }
 
     /// <summary>
@@ -85,5 +87,11 @@ public partial class Space : AggregateRoot<Space>
         if (State.RequireTransitionTo(SpaceState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         if (spacesCount > 0) return Error.Conflict(SpaceErrors.HasActiveSubSpaces);
         return Raise(new Retired());
+    }
+
+    public Result AssignSpaceCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

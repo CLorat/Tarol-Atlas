@@ -1,5 +1,49 @@
 {
   "events": {
+    "Atlas/account_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "AccountKind",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account_type.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/account.added": {
       "version": 1,
       "fields": [
@@ -110,6 +154,16 @@
         }
       ]
     },
+    "Atlas/account.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/account.owner_changed": {
       "version": 1,
       "fields": [
@@ -140,6 +194,16 @@
         {
           "name": "rotatedOn",
           "type": "Date",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account.typed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "AccountType",
           "pii": false
         }
       ]
@@ -229,6 +293,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/application.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
           "pii": false
         }
       ]
@@ -591,6 +665,45 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/characteristic.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "CharacteristicName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/characteristic.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/characteristic.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "CharacteristicName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/characteristic.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/clause.changed": {
       "version": 1,
@@ -1106,6 +1219,50 @@
         }
       ]
     },
+    "Atlas/data_store_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DataStoreTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "StoreKind",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "DataStoreTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store_type.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/data_store.added": {
       "version": 1,
       "fields": [
@@ -1157,6 +1314,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_store.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
           "pii": false
         }
       ]
@@ -1233,6 +1400,16 @@
     "Atlas/data_store.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/data_store.typed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "DataStoreType",
+          "pii": false
+        }
+      ]
     },
     "Atlas/device.added": {
       "version": 2,
@@ -1382,6 +1559,50 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/equipment_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "EquipmentTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "EquipmentKind",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "EquipmentTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment_type.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/equipment.added": {
       "version": 1,
       "fields": [
@@ -1438,6 +1659,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/equipment.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
           "pii": false
         }
       ]
@@ -1539,6 +1770,16 @@
     "Atlas/equipment.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/equipment.typed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "EquipmentType",
+          "pii": false
+        }
+      ]
     },
     "Atlas/equipment.unpaired": {
       "version": 1,
@@ -1859,6 +2100,50 @@
         }
       ]
     },
+    "Atlas/host_type.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostTypeName",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "HostKind",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host_type.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host_type.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "HostTypeName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host_type.retired": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/host.added": {
       "version": 2,
       "fields": [
@@ -1925,6 +2210,16 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/host.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
           "pii": false
         }
       ]
@@ -2091,6 +2386,16 @@
     "Atlas/host.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/host.typed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "type",
+          "type": "HostType",
+          "pii": false
+        }
+      ]
     },
     "Atlas/interested_party.added": {
       "version": 1,
@@ -3685,6 +3990,16 @@
         }
       ]
     },
+    "Atlas/space.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/space.fleet_counted": {
       "version": 1,
       "fields": [
@@ -4085,6 +4400,16 @@
         }
       ]
     },
+    "Atlas/technical_system.characteristics_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/technical_system.iso_relevance_set": {
       "version": 1,
       "fields": [
@@ -4319,12 +4644,23 @@
   },
   "lists": {
     "Atlas/Accounts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "AccountName",
           "pii": false
+        },
+        {
+          "name": "type",
+          "type": "AccountType?",
+          "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "kind",
@@ -4385,6 +4721,12 @@
           "pii": false
         },
         {
+          "name": "typeName",
+          "type": "AccountTypeName",
+          "pii": false,
+          "copied": "type.name from AccountTypes"
+        },
+        {
           "name": "ownerName",
           "type": "TeamName",
           "pii": false,
@@ -4395,6 +4737,26 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
+        }
+      ]
+    },
+    "Atlas/AccountTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "AccountTypeName",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "AccountTypeState",
+          "pii": false
         }
       ]
     },
@@ -4461,12 +4823,18 @@
       ]
     },
     "Atlas/Applications": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
           "type": "ComponentName",
           "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "system",
@@ -4694,6 +5062,21 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/Characteristics": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "CharacteristicName",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "CharacteristicState",
+          "pii": false
         }
       ]
     },
@@ -5199,12 +5582,23 @@
       ]
     },
     "Atlas/DataStores": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
           "type": "ComponentName",
           "pii": false
+        },
+        {
+          "name": "type",
+          "type": "DataStoreType?",
+          "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "system",
@@ -5238,6 +5632,12 @@
           "pii": false
         },
         {
+          "name": "typeName",
+          "type": "DataStoreTypeName",
+          "pii": false,
+          "copied": "type.name from DataStoreTypes"
+        },
+        {
           "name": "systemName",
           "type": "SystemName",
           "pii": false,
@@ -5254,6 +5654,26 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == InUse"
+        }
+      ]
+    },
+    "Atlas/DataStoreTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "DataStoreTypeName",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataStoreTypeState",
+          "pii": false
         }
       ]
     },
@@ -5358,12 +5778,23 @@
       ]
     },
     "Atlas/EquipmentList": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "EquipmentName",
           "pii": false
+        },
+        {
+          "name": "type",
+          "type": "EquipmentType?",
+          "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "kind",
@@ -5411,6 +5842,12 @@
           "name": "state",
           "type": "EquipmentState",
           "pii": false
+        },
+        {
+          "name": "typeName",
+          "type": "EquipmentTypeName",
+          "pii": false,
+          "copied": "type.name from EquipmentTypes"
         },
         {
           "name": "spaceName",
@@ -5524,6 +5961,26 @@
         }
       ]
     },
+    "Atlas/EquipmentTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "EquipmentTypeName",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "EquipmentTypeState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/Frameworks": {
       "version": 1,
       "columns": [
@@ -5556,11 +6013,16 @@
       ]
     },
     "Atlas/GlpiAccounts": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "AccountType?",
           "pii": false
         },
         {
@@ -5845,11 +6307,16 @@
       ]
     },
     "Atlas/GlpiEquipment": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "EquipmentType?",
           "pii": false
         },
         {
@@ -5901,11 +6368,16 @@
       ]
     },
     "Atlas/GlpiHosts": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
           "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "HostType?",
           "pii": false
         },
         {
@@ -6416,6 +6888,27 @@
         }
       ]
     },
+    "Atlas/HostCharacteristics": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/HostContracts": {
       "version": 2,
       "columns": [
@@ -6704,11 +7197,16 @@
       ]
     },
     "Atlas/Hosts": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "HostType?",
           "pii": false
         },
         {
@@ -6752,6 +7250,12 @@
           "pii": false
         },
         {
+          "name": "typeName",
+          "type": "HostTypeName",
+          "pii": false,
+          "copied": "type.name from HostTypes"
+        },
+        {
           "name": "operatingSystemName",
           "type": "OperatingSystemName",
           "pii": false,
@@ -6780,6 +7284,26 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == InUse"
+        }
+      ]
+    },
+    "Atlas/HostTypes": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostTypeName",
+          "pii": false
+        },
+        {
+          "name": "behaviour",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostTypeState",
+          "pii": false
         }
       ]
     },
@@ -7740,6 +8264,27 @@
         }
       ]
     },
+    "Atlas/SpaceCharacteristics": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SpaceName",
+          "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "SpaceState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/SpaceContracts": {
       "version": 1,
       "columns": [
@@ -8463,12 +9008,18 @@
       ]
     },
     "Atlas/TechnicalSystems": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
           "type": "SystemName",
           "pii": false
+        },
+        {
+          "name": "characteristics",
+          "type": "List<Characteristic>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "parent",
@@ -8830,6 +9381,49 @@
         }
       ]
     },
+    "Atlas/account-type-mismatch": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "AccountType?",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "typeBehaviour",
+          "type": "AccountKind",
+          "pii": false,
+          "copied": "type.behaviour from AccountTypes"
+        },
+        {
+          "name": "typeName",
+          "type": "AccountTypeName",
+          "pii": false,
+          "copied": "type.name from AccountTypes"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != Account.Retired and x.type != null and x.type.behaviour != x.kind"
+        }
+      ]
+    },
     "Atlas/account-without-owner": {
       "version": 1,
       "columns": [
@@ -8853,6 +9447,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "a.state == Account.Active and a.owner == null"
+        }
+      ]
+    },
+    "Atlas/account-without-type": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "AccountType?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != Account.Retired and x.type == null"
         }
       ]
     },
@@ -9072,6 +9692,101 @@
           "type": "Bool",
           "pii": false,
           "derived": "c.state == Contract.Active and c.ends != null"
+        }
+      ]
+    },
+    "Atlas/data-store-type-mismatch": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStoreState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "DataStoreType?",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "typeBehaviour",
+          "type": "StoreKind",
+          "pii": false,
+          "copied": "type.behaviour from DataStoreTypes"
+        },
+        {
+          "name": "typeName",
+          "type": "DataStoreTypeName",
+          "pii": false,
+          "copied": "type.name from DataStoreTypes"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != DataStore.Retired and x.type != null and x.type.behaviour != x.kind"
+        }
+      ]
+    },
+    "Atlas/data-store-without-type": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStoreState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "DataStoreType?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != DataStore.Retired and x.type == null"
+        }
+      ]
+    },
+    "Atlas/equipment-without-type": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "EquipmentType?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != Equipment.Retired and x.type == null"
         }
       ]
     },
@@ -9364,6 +10079,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "h.state == Host.InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null"
+        }
+      ]
+    },
+    "Atlas/host-without-type": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "HostType?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != Host.Retired and x.type == null"
         }
       ]
     },

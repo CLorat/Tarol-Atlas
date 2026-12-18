@@ -2,20 +2,24 @@
 namespace Atlas;
 
 /// <summary>Every service account with where it lives, its owner, what uses it and when it was last rotated.</summary>
-[Projection("accounts", Version = 1)]
-public sealed partial record AccountsRow(Guid Id, [Sort] string Name, AccountKind Kind, AccountDirectory Directory, string? System, Guid? Owner, Guid[] UsedByApplications, Guid[] UsedByHosts, Guid[] Roles, bool RotatesItself, int? RotationDays, DateOnly? RotatedOn, AccountState State)
+[Projection("accounts", Version = 2)]
+public sealed partial record AccountsRow(Guid Id, [Sort] string Name, Guid? Type, Guid[] Characteristics, AccountKind Kind, AccountDirectory Directory, string? System, Guid? Owner, Guid[] UsedByApplications, Guid[] UsedByHosts, Guid[] Roles, bool RotatesItself, int? RotationDays, DateOnly? RotatedOn, AccountState State)
 {
-    public static AccountsRow Empty(RecordedEvent r) => new(r.StreamId, "", AccountKind.Gmsa, AccountDirectory.ActiveDirectory, null, null, [], [], [], default, null, null, AccountState.Active);
+    public static AccountsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], AccountKind.Gmsa, AccountDirectory.ActiveDirectory, null, null, [], [], [], default, null, null, AccountState.Active);
     public AccountsRow When(Account.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Directory = e.Directory, System = e.System.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), UsedByApplications = [.. e.UsedByApplications.Select(static v => v.Value)], UsedByHosts = [.. e.UsedByHosts.Select(static v => v.Value)], Roles = [.. e.Roles.Select(static v => v.Value)], RotatesItself = e.RotatesItself, RotationDays = e.RotationDays.Map(static v => v.Value).ToNullable(), State = AccountState.Active };
     public AccountsRow When(Account.Renamed e) => this with { Name = e.Name.Value };
     public AccountsRow When(Account.Changed e) => this with { Kind = e.Kind, Directory = e.Directory, System = e.System.Map(static v => v.Value).ToNullable(), UsedByApplications = [.. e.UsedByApplications.Select(static v => v.Value)], UsedByHosts = [.. e.UsedByHosts.Select(static v => v.Value)], Roles = [.. e.Roles.Select(static v => v.Value)], RotatesItself = e.RotatesItself, RotationDays = e.RotationDays.Map(static v => v.Value).ToNullable() };
     public AccountsRow When(Account.OwnerChanged e) => this with { Owner = e.Owner.Map(static v => v.Value).ToNullable() };
     public AccountsRow When(Account.Rotated e) => this with { RotatedOn = e.RotatedOn };
     public AccountsRow When(Account.Retired e) => this with { State = AccountState.Retired };
+    public AccountsRow When(Account.Typed e) => this with { Type = e.Type.Value };
+    public AccountsRow When(Account.CharacteristicsAssigned e) => this with { Characteristics = [.. e.Characteristics.Select(static v => v.Value)] };
 
     /// <summary>Whether the row counts in Applications.accounts (a rollup over Accounts): state == Active.</summary>
     public bool ApplicationsAccountsWhere => State == AccountState.Active;
 
+    [From<AccountTypesRow>(nameof(Type), nameof(AccountTypesRow.Name))]
+    public string TypeName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
 }
@@ -24,4 +28,4 @@ public enum AccountsSort { Name }
 
 /// <summary>Every service account with where it lives, its owner, what uses it and when it was last rotated.</summary>
 [Endpoint("GET /api/accounts")]
-public sealed record Accounts(AccountKind? Kind, AccountDirectory? Directory, Guid? Owner, Guid[]? UsedByApplications, Guid[]? UsedByHosts, Guid[]? Roles, bool? RotatesItself, AccountState? State, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;
+public sealed record Accounts(AccountKind? Kind, AccountDirectory? Directory, Guid? Owner, Guid[]? UsedByApplications, Guid[]? UsedByHosts, Guid[]? Roles, bool? RotatesItself, AccountState? State, Guid? Type, Guid[]? Characteristics, AccountsSort Sort = AccountsSort.Name) : IQuery<AccountsRow>;

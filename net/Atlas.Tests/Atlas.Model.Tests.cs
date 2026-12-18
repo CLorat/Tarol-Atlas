@@ -6374,4 +6374,397 @@ public sealed class AtlasModelTests
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AccountOwnerDisbanded");
         Assert.Equal(AccountErrors.AccountOwnerDisbanded, Assert.IsType<Error>(violation4).Code);
     }
+
+    [Fact]
+    public async Task AHostTypeBehavesAsTheHostsKind()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineHostType(new HostTypeName("VMware VM"), Option.None, HostKind.Virtual), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineHostType: {outcome2.Result}");
+        var vmware = (Id<HostType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetHostType(esx, vmware), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error HostTypeBehaviour");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == HostErrors.HostTypeBehaviour);
+    }
+
+    [Fact]
+    public async Task AHostGetsATypeOfItsKind()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineHostType(new HostTypeName("Rack server"), Option.None, HostKind.Physical), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineHostType: {outcome2.Result}");
+        var rack = (Id<HostType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetHostType(esx, rack), Actor.User("ada"));
+        var typed4 = Assert.Single(outcome4.Events.OfType<Host.Typed>());
+        Assert.Equal(rack, typed4.Type);
+        var rows1 = ProjectionTest<HostWithoutTypeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostWithoutTypeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = esx.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-without-type");
+    }
+
+    [Fact]
+    public async Task ARetiredHostTypeIsNotChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineHostType(new HostTypeName("Old blade"), Option.None, HostKind.Physical), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineHostType: {outcome2.Result}");
+        var blade = (Id<HostType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireHostType(blade), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireHostType: {outcome3.Result}");
+        var outcome4 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddHost: {outcome4.Result}");
+        var esx = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetHostType(esx, blade), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error HostTypeNotInUse");
+        Assert.Equal(HostErrors.HostTypeNotInUse, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AHostWithoutATypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, ops, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var esx = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostWithoutTypeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostWithoutTypeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = esx.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "host-without-type");
+    }
+
+    [Fact]
+    public async Task AnEquipmentTypeBehavesAsItsKind()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineEquipmentType(new EquipmentTypeName("Core switch"), Option.None, EquipmentKind.Switch), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineEquipmentType: {outcome2.Result}");
+        var core = (Id<EquipmentType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var ups = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetEquipmentType(ups, core), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error EquipmentTypeBehaviour");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == EquipmentErrors.EquipmentTypeBehaviour);
+    }
+
+    [Fact]
+    public async Task ARetiredEquipmentTypeIsNotChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineEquipmentType(new EquipmentTypeName("Old UPS"), Option.None, EquipmentKind.Ups), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineEquipmentType: {outcome2.Result}");
+        var old = (Id<EquipmentType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireEquipmentType(old), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireEquipmentType: {outcome3.Result}");
+        var outcome4 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddEquipment: {outcome4.Result}");
+        var ups = (Id<Equipment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetEquipmentType(ups, old), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error EquipmentTypeNotInUse");
+        Assert.Equal(EquipmentErrors.EquipmentTypeNotInUse, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task EquipmentWithoutATypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Operations"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var ups = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<EquipmentWithoutTypeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(EquipmentWithoutTypeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = ups.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "equipment-without-type");
+    }
+
+    [Fact]
+    public async Task ADataStoreTypeBehavesAsItsKind()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataStoreType(new DataStoreTypeName("SMB share"), Option.None, StoreKind.FileShare), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataStoreType: {outcome5.Result}");
+        var smb = (Id<DataStoreType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDataStoreType(db, smb), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error DataStoreTypeBehaviour");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == DataStoreErrors.DataStoreTypeBehaviour);
+    }
+
+    [Fact]
+    public async Task ARetiredDataStoreTypeIsNotChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataStoreType(new DataStoreTypeName("Oracle 11"), Option.None, StoreKind.Database), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataStoreType: {outcome5.Result}");
+        var oracle = (Id<DataStoreType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RetireDataStoreType(oracle), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireDataStoreType: {outcome6.Result}");
+        var outcome7 = await test.When(new SetDataStoreType(db, oracle), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error DataStoreTypeNotInUse");
+        Assert.Equal(DataStoreErrors.DataStoreTypeNotInUse, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ADataStoreWithoutATypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<DataStoreWithoutTypeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreWithoutTypeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "data-store-without-type");
+    }
+
+    [Fact]
+    public async Task ADataStoreWhoseKindChangedAwayFromItsTypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataStoreType(new DataStoreTypeName("PostgreSQL"), Option.None, StoreKind.Database), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataStoreType: {outcome5.Result}");
+        var postgres = (Id<DataStoreType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDataStoreType(db, postgres), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given SetDataStoreType: {outcome6.Result}");
+        var outcome7 = await test.When(new ChangeDataStore(db, StoreKind.FileShare, Option.None, Option.None), Actor.User("ada"));
+        var rows1 = ProjectionTest<DataStoreTypeMismatchFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreTypeMismatchFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "data-store-type-mismatch");
+    }
+
+    [Fact]
+    public async Task ADataStoreOfItsTypesKindIsNoMismatch()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataStoreType(new DataStoreTypeName("PostgreSQL"), Option.None, StoreKind.Database), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataStoreType: {outcome5.Result}");
+        var postgres = (Id<DataStoreType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDataStoreType(db, postgres), Actor.User("ada"));
+        var rows1 = ProjectionTest<DataStoreTypeMismatchFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreTypeMismatchFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "data-store-type-mismatch");
+    }
+
+    [Fact]
+    public async Task AnAccountTypeBehavesAsItsKind()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineAccountType(new AccountTypeName("Azure managed identity"), Option.None, AccountKind.EntraIdentity), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineAccountType: {outcome2.Result}");
+        var mi = (Id<AccountType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddAccount(new AccountName("gmsa-tms$"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddAccount: {outcome3.Result}");
+        var account = (Id<Account>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetAccountType(account, mi), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AccountTypeBehaviour");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == AccountErrors.AccountTypeBehaviour);
+    }
+
+    [Fact]
+    public async Task ARetiredAccountTypeIsNotChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineAccountType(new AccountTypeName("Old gMSA"), Option.None, AccountKind.Gmsa), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineAccountType: {outcome2.Result}");
+        var old = (Id<AccountType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireAccountType(old), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireAccountType: {outcome3.Result}");
+        var outcome4 = await test.When(new AddAccount(new AccountName("gmsa-tms$"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddAccount: {outcome4.Result}");
+        var account = (Id<Account>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new SetAccountType(account, old), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AccountTypeNotInUse");
+        Assert.Equal(AccountErrors.AccountTypeNotInUse, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AnAccountWithoutATypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddAccount(new AccountName("gmsa-tms$"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        var account = (Id<Account>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<AccountWithoutTypeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountWithoutTypeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "account-without-type");
+    }
+
+    [Fact]
+    public async Task AnAccountWhoseKindChangedAwayFromItsTypeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineAccountType(new AccountTypeName("gMSA"), Option.None, AccountKind.Gmsa), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineAccountType: {outcome2.Result}");
+        var gmsa = (Id<AccountType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddAccount(new AccountName("svc-tms"), AccountKind.Gmsa, AccountDirectory.ActiveDirectory, Option.None, itTeam, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddAccount: {outcome3.Result}");
+        var account = (Id<Account>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetAccountType(account, gmsa), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given SetAccountType: {outcome4.Result}");
+        var outcome5 = await test.When(new ChangeAccount(account, AccountKind.AdService, AccountDirectory.ActiveDirectory, Option.None, new Id<Application>[] { }, new Id<Host>[] { }, new Id<ManagementRole>[] { }, false, new RotationDays(180), Option.None), Actor.User("ada"));
+        var rows1 = ProjectionTest<AccountTypeMismatchFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(AccountTypeMismatchFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = account.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "account-type-mismatch");
+    }
+
+    [Fact]
+    public async Task AnApplicationCarriesCharacteristics()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineCharacteristic(new CharacteristicName("On-premises"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineCharacteristic: {outcome5.Result}");
+        var onPrem = (Id<Characteristic>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineCharacteristic(new CharacteristicName("Custom-built"), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineCharacteristic: {outcome6.Result}");
+        var custom = (Id<Characteristic>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AssignApplicationCharacteristics(core, new Id<Characteristic>[] { onPrem, custom }), Actor.User("ada"));
+        var characteristicsAssigned7 = Assert.Single(outcome7.Events.OfType<Application.CharacteristicsAssigned>());
+        Assert.Equal(new Id<Characteristic>[] { onPrem, custom }, characteristicsAssigned7.Characteristics);
+    }
+
+    [Fact]
+    public async Task ACharacteristicIsNamedOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineCharacteristic(new CharacteristicName("SaaS"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineCharacteristic: {outcome1.Result}");
+        var characteristic = (Id<Characteristic>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineCharacteristic(new CharacteristicName("saas"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error CharacteristicNameTaken");
+        Assert.Equal(CharacteristicErrors.CharacteristicNameTaken, Assert.IsType<Error>(violation2).Code);
+    }
 }
