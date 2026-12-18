@@ -151,6 +151,14 @@ So a UPS's *Impact analysis* tab shows UPS → PDU → switch → ESX server →
 ([screenshot](screenshots/glpi-equipment-impact.png), GLPI 12.0.3). The model stays in the comment: each GLPI type has a
 model list of its own.
 
+### Interfaces (D-82)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| Interface | an item of the asset type **Interface** (`Assets/Custom/Interface`, class `Glpi\CustomAsset\InterfaceAsset`, defined by `provision.php` step 5e), type ← how it moves its data (*Automatic*, *Manual file transfer*, *Manual entry*, *E-mail*, *Paper*; `Assets/Custom/InterfaceType`) | → `name`, `group_tech` ← owner, `comment` (its purpose, then *From:*, *To:*, *Protocol: …, ports …*, *Carries: …*, and for a manual one *Performed by: …, monthly*), *Atlas id*, `status` *Operational* or *Decommissioned* | [verified] |
+| its ends | impact relations **source end → Interface → target end** (`ImpactRelation`, **older API**), between the ends' GLPI items: a device's Peripheral, an application's Software, a database's instance on each host; recorded on its GlpiLink and removed once gone (D-77) | so a failing probe shows the software behind its interface as affected. A file share has no GLPI item, and an external system none: the comment names it, *(external)* | [verified] |
+| a retired interface | *Decommissioned*, in no impact chain | the relations it wrote are removed | [verified] |
+
 ### Service accounts (D-81)
 
 | Atlas | GLPI | Fields | |

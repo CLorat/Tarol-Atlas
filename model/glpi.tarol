@@ -228,6 +228,12 @@ list GlpiAccounts of Account version 1 {
     state
 }
 
+/// What the sync reads of the interfaces (D-82): an item of the asset type Interface each, between the GLPI items of its ends.
+list GlpiInterfaces of Interface version 1 {
+  columns name sort default, kind, fromDevice, fromApplication, fromDataStore, fromExternal, toDevice, toApplication, toDataStore,
+    toExternal, protocol, ports, purpose, data, performedBy, performedByRole, frequency, owner, state
+}
+
 /// What the sync reads of the devices (D-50): a Peripheral each.
 list GlpiDevices of Device version 2 {
   columns name sort default, system, kind, vendor, model, space, owner, description, state

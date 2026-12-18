@@ -31,6 +31,8 @@
  *   5d. the custom asset type "Account" (D-81) for service accounts: technical accounts an application runs as (a gMSA, an
  *      AD service account, an Entra managed identity, a local account, an API user), in impact analysis so an account's page
  *      shows the applications that stop without it; no secret is ever written
+ *   5e. the custom asset type "Interface" (D-82): an interface between two items, in impact analysis between them, so an
+ *      outage of the sending side reaches the receiving one through the interface
  *   5b. the custom asset type "Process" (an asset definition, docs/glpi-processes.md) with impact analysis and history, so a
  *      host's impact analysis reaches the processes that need its system; Admin, Super-Admin and "Atlas sync" may write it,
  *      every other profile may read it. Only a Super-Admin may create a definition, and the newer API has no route for it
@@ -70,7 +72,7 @@ $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
 $keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
     'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset', 'Rack',
-    'Glpi\\CustomAsset\\AccountAsset'];
+    'Glpi\\CustomAsset\\AccountAsset', 'Glpi\\CustomAsset\\InterfaceAsset'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -279,6 +281,29 @@ if (!$account->getFromDBByCrit(['system_name' => 'Account'])) {
     exit(4);
 }
 echo "provision: the asset type \"Account\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
+
+// 5e. the asset type Interface (D-82): an interface, in the impact chain between the items at its ends
+$interface = new Glpi\Asset\AssetDefinition();
+$interfaceDefinition = [
+    'label' => 'Interface',
+    'comment' => 'An interface from Tarol Atlas: how data moves from one item to another, automatically or by people.',
+    'is_active' => 1,
+    'capacities' => [
+        ['name' => Glpi\Asset\Capacity\HasImpactCapacity::class],
+        ['name' => Glpi\Asset\Capacity\HasHistoryCapacity::class],
+    ],
+    'profiles' => $processRights,
+];
+if (!$interface->getFromDBByCrit(['system_name' => 'Interface'])) {
+    if ($interface->add(['system_name' => 'Interface'] + $interfaceDefinition) === false) {
+        fwrite(STDERR, "provision: the asset type Interface could not be created\n");
+        exit(4);
+    }
+} elseif (!$interface->update(['id' => $interface->getID()] + $interfaceDefinition)) {
+    fwrite(STDERR, "provision: the asset type Interface could not be updated\n");
+    exit(4);
+}
+echo "provision: the asset type \"Interface\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
 
 // 6. the Atlas id in the Fields plugin
 if (!Plugin::isPluginActive('fields')) {

@@ -991,6 +991,92 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public void An_interface_names_its_ends_and_sits_in_the_impact_chain_between_them()
+    {
+        var team = Guid.NewGuid();
+        var host = Guid.NewGuid();
+        var sensor = new GlpiDevicesRow(Guid.NewGuid(), "Probe", Guid.NewGuid(), DeviceKind.Sensor, null, null, null, team, null, DeviceState.InUse);
+        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Monitoring", Guid.NewGuid(), null, null, [host], [], team, null, ApplicationState.InUse);
+        var db = new GlpiDataStoresRow(Guid.NewGuid(), "History", Guid.NewGuid(), StoreKind.Database, "PostgreSQL 16", [host], team, null, DataStoreState.InUse);
+        var readings = Guid.NewGuid();
+        GlpiInterfacesRow Row(string name, Guid? fromDevice, Guid? fromApp, Guid? toApp, Guid? toStore, string? toExternal,
+            TransferKind kind = TransferKind.Automatic, InterfaceState state = InterfaceState.Active) =>
+            new(Guid.NewGuid(), name, kind, fromDevice, fromApp, null, null, null, toApp, toStore, toExternal,
+                kind == TransferKind.Automatic ? "MQTT" : null, kind == TransferKind.Automatic ? "8883/tcp" : null, "Readings.", [readings],
+                kind == TransferKind.Automatic ? null : team, null, kind == TransferKind.Automatic ? null : TransferFrequency.Monthly, team, state);
+        var toApp = Row("Probe to monitoring", sensor.Id, null, app.Id, null, null);
+        var toDb = Row("Monitoring to history", null, app.Id, null, db.Id, null);
+        var upload = Row("Report to the authority", null, app.Id, null, null, "Authority portal", TransferKind.FileTransfer);
+        var retired = Row("Old feed", sensor.Id, null, app.Id, null, null, state: InterfaceState.Retired);
+
+        var items = GlpiMappings.Items([], [], [new GlpiTeamsRow(team, "Warehouse IT", null, null, TeamState.Active)], devices: [sensor],
+            applications: [app], dataStores: [db], interfaces: [toApp, toDb, upload, retired],
+            dataCategoryNames: new Dictionary<Guid, string> { [readings] = "Temperature readings" });
+
+        GlpiItem Of(GlpiInterfacesRow r) => items.Single(i => i.Key == GlpiMappings.Key("Interface", r.Id));
+        var first = Of(toApp);
+        Assert.Equal((GlpiMappings.InterfaceAsset, "Assets/Custom/Interface"), (first.Type, first.Route));
+        Assert.Equal("Readings.\n\nFrom: Probe\nTo: Monitoring\nProtocol: MQTT, ports 8883/tcp\nCarries: Temperature readings", (string?)first.Fields["comment"]);
+        Assert.Equal([GlpiMappings.Key("Device", sensor.Id)], first.ImpactedBy);
+        Assert.Equal([GlpiMappings.Key("Application", app.Id)], first.Impacts);
+        Assert.Contains(first.Vocabulary, t => t.Field == "type" && t.Name == "Automatic");
+        // a database's GLPI items are its instances on each host
+        Assert.Equal([$"{GlpiMappings.Key("DataStore", db.Id)}/{GlpiMappings.Key("Host", host)}"], Of(toDb).Impacts);
+        // an end outside Atlas has no GLPI item: only the comment names it
+        var manual = Of(upload);
+        Assert.Null(manual.Impacts);
+        Assert.Equal("Readings.\n\nFrom: Monitoring\nTo: Authority portal (external)\nCarries: Temperature readings\nPerformed by: Warehouse IT, monthly",
+            (string?)manual.Fields["comment"]);
+        Assert.Contains(manual.Vocabulary, t => t.Field == "type" && t.Name == "Manual file transfer");
+        // retired: Decommissioned, in no impact chain
+        Assert.Null(Of(retired).Impacts);
+        Assert.Null(Of(retired).ImpactedBy);
+        Assert.Contains(Of(retired).Vocabulary, t => t.Field == "status" && t.Name == GlpiMappings.Decommissioned);
+    }
+
+    [Fact]
+    public async Task An_interface_is_an_Interface_in_GLPI_between_the_items_at_its_ends()
+    {
+        var atlas = await Organisation.Start();
+        var probe = await atlas.Device("probe", DeviceKind.Sensor);
+        var app = await atlas.Application("Monitoring", null, null);
+        var feed = await atlas.Interface("Probe feed", fromDevice: probe, toApplication: app);
+        var upload = await atlas.Interface("Authority upload", fromApplication: app, toExternal: "Authority portal");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var item = await Item(GlpiMappings.InterfaceAsset, "Assets/Custom/Interface", "Interface", feed.Value);
+        Assert.Equal(("Automatic", "Operational"), ((string?)item["type"]?["name"], (string?)item["status"]?["name"]));
+        var id = (long)item["id"]!;
+        var peripheral = (long)(await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", probe.Value))["id"]!;
+        var software = (long)(await Item(GlpiMappings.Software, "Assets/Software", "Application", app.Value))["id"]!;
+        var relations = await Impacts();
+        Assert.Contains((GlpiMappings.Peripheral, peripheral, GlpiMappings.InterfaceAsset, id), relations);
+        Assert.Contains((GlpiMappings.InterfaceAsset, id, GlpiMappings.Software, software), relations);
+        // the owner's question: if the probe fails, what is affected, through the interface
+        Assert.Contains((GlpiMappings.Software, software), Affected(relations, (GlpiMappings.Peripheral, peripheral)));
+        var manual = await Item(GlpiMappings.InterfaceAsset, "Assets/Custom/Interface", "Interface", upload.Value);
+        Assert.Equal("Manual file transfer", (string?)manual["type"]?["name"]);
+        Assert.Contains("To: Authority portal (external)", (string?)manual["comment"], StringComparison.Ordinal);
+        Assert.DoesNotContain(relations, r => r.Item1 == GlpiMappings.InterfaceAsset && r.Item2 == (long)manual["id"]!);
+
+        var events = atlas.Events;
+        var count = relations.Count;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+        Assert.Equal(count, (await Impacts()).Count);
+
+        // retired: Decommissioned, and the relations it wrote go (D-77)
+        await atlas.Retire(feed);
+        await atlas.Sync(glpi, dryRun: false);
+        item = await Item(GlpiMappings.InterfaceAsset, "Assets/Custom/Interface", "Interface", feed.Value);
+        Assert.Equal("Decommissioned", (string?)item["status"]?["name"]);
+        var after = await Impacts();
+        Assert.DoesNotContain((GlpiMappings.Peripheral, peripheral, GlpiMappings.InterfaceAsset, id), after);
+        Assert.DoesNotContain((GlpiMappings.InterfaceAsset, id, GlpiMappings.Software, software), after);
+    }
+
+    [Fact]
     public async Task Equipment_takes_GLPIs_types_and_affects_what_depends_on_it_down_to_the_host()
     {
         var atlas = await Organisation.Start();
@@ -1388,6 +1474,24 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public async Task Retire(Id<Account> account) => Succeed(await test.When(new RetireAccount(account), Actor.User("ada")));
 
+        public async Task<Id<Interface>> Interface(string name, Id<Device>? fromDevice = null, Id<Application>? fromApplication = null,
+            Id<Application>? toApplication = null, string? toExternal = null)
+        {
+            var data = await Create(new DefineDataCategory(DataCategoryName.Create($"Readings of {name} {suffix}").GetValueOrThrow(), Option.None, null, null, []));
+            var manual = toExternal is not null;
+            var id = await Create(new AddInterface(team, InterfaceName.Create($"{name} {suffix}").GetValueOrThrow(), manual ? TransferKind.FileTransfer : null,
+                fromDevice is { } dv ? dv : Option.None, fromApplication is { } ap ? ap : Option.None, Option.None, Option.None,
+                Option.None, toApplication is { } to ? to : Option.None, Option.None,
+                toExternal is null ? Option.None : ExternalSystemName.Create(toExternal).GetValueOrThrow(),
+                manual ? Option.None : Protocol.Create("MQTT").GetValueOrThrow(), manual ? Option.None : Ports.Create("8883/tcp").GetValueOrThrow(),
+                InterfacePurpose.Create("Readings.").GetValueOrThrow(), [data], manual ? team : Option.None, Option.None,
+                manual ? TransferFrequency.Monthly : null));
+            names[id.Value] = $"{name} {suffix}";
+            return id;
+        }
+
+        public async Task Retire(Id<Interface> i) => Succeed(await test.When(new RetireInterface(i), Actor.User("ada")));
+
         public async Task DependsOn(Id<Host> host, params Id<Equipment>[] equipment) =>
             Succeed(await test.When(new AssignHostDependencies(host, equipment), Actor.User("ada")));
 
@@ -1713,9 +1817,11 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             var frameworks = (await Rows<FrameworksRow>()).ToDictionary(f => f.Id, f => f.Name);
             var equipment = await Rows<GlpiEquipmentRow>();
             var accounts = await Rows<GlpiAccountsRow>();
+            var interfaces = await Rows<GlpiInterfacesRow>();
+            var dataCategories = (await Rows<DataCategoriesRow>()).ToDictionary(c => c.Id, c => c.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks, equipment, accounts), dryRun,
+                    processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

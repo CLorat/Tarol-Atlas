@@ -122,6 +122,9 @@ public static class GlpiMappings
     /// </summary>
     public const string Process = @"Glpi\CustomAsset\ProcessAsset";
 
+    /// <summary>D-82: the asset type of an interface (provision.php step 5e).</summary>
+    public const string InterfaceAsset = @"Glpi\CustomAsset\InterfaceAsset";
+
     /// <summary>D-81: the asset type of a service account (provision.php step 5d).</summary>
     public const string AccountAsset = @"Glpi\CustomAsset\AccountAsset";
 
@@ -570,6 +573,54 @@ public static class GlpiMappings
             Impacts: retired ? null : account.UsedByApplications.Select(a => Key("Application", a)).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } apps ? apps : null);
     }
 
+    /// <summary>
+    /// D-82: an interface as an item of the asset type <em>Interface</em>: how it moves its data as the type, its owner team as
+    /// technical group, and a comment that names its ends, protocol and ports, the data it carries and, for a manual one, who
+    /// carries it out and how often. The sync adds the impact relations from its source end and to its target end
+    /// (<see cref="Items"/>): an outage of the sending side reaches the receiving one through it. An end outside Atlas has no
+    /// GLPI item: the comment names it.
+    /// </summary>
+    /// <param name="row">The interface.</param>
+    /// <param name="from">Its source end's name, (external) for a system outside Atlas.</param>
+    /// <param name="to">Its target end's name.</param>
+    /// <param name="data">The names of the data categories it carries.</param>
+    /// <param name="performedBy">Who carries out a manual one (a team, a role, or both), or none.</param>
+    public static GlpiItem Interface(GlpiInterfacesRow row, string from, string to, IReadOnlyList<string> data, string? performedBy)
+    {
+        var kind = row.Kind switch
+        {
+            TransferKind.Automatic => "Automatic",
+            TransferKind.FileTransfer => "Manual file transfer",
+            TransferKind.ManualEntry => "Manual entry",
+            TransferKind.Email => "E-mail",
+            _ => "Paper",
+        };
+        List<string> lines = [$"From: {from}", $"To: {to}"];
+        if (row.Protocol is { Length: > 0 } protocol)
+            lines.Add(row.Ports is { Length: > 0 } ports ? $"Protocol: {protocol}, ports {ports}" : $"Protocol: {protocol}");
+        if (data.Count > 0)
+            lines.Add($"Carries: {string.Join(", ", data)}");
+        if (row.Kind != TransferKind.Automatic)
+        {
+            var often = row.Frequency switch
+            {
+                TransferFrequency.Daily => "daily",
+                TransferFrequency.Weekly => "weekly",
+                TransferFrequency.Monthly => "monthly",
+                TransferFrequency.Quarterly => "quarterly",
+                TransferFrequency.Yearly => "yearly",
+                TransferFrequency.OnDemand => "on demand",
+                _ => null,
+            };
+            lines.Add($"Performed by: {performedBy ?? "not said"}{(often is null ? "" : ", " + often)}");
+        }
+        var retired = row.State == InterfaceState.Retired;
+        return new GlpiItem(Key("Interface", row.Id), row.Name, Option.None, Option.None, InterfaceAsset, "Assets/Custom/Interface",
+            new JsonObject { ["name"] = row.Name, ["comment"] = $"{row.Purpose}\n\n{string.Join("\n", lines)}" },
+            [new("group_tech", "groups_id_tech", Key("Team", row.Owner), "team", Many: true)],
+            [new("type", "assets_assettypes_id", "Assets/Custom/InterfaceType", kind, "type"), Status(retired ? Decommissioned : Operational)]);
+    }
+
     // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
     private static int Months(DateOnly starts, DateOnly ends)
     {
@@ -642,7 +693,8 @@ public static class GlpiMappings
         IReadOnlyDictionary<Guid, string>? criticality = null, IEnumerable<GlpiRolesRow>? roles = null,
         IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
         IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
-        IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null)
+        IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null,
+        IEnumerable<GlpiInterfacesRow>? interfaces = null, IReadOnlyDictionary<Guid, string>? dataCategoryNames = null)
     {
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
@@ -714,6 +766,42 @@ public static class GlpiMappings
             Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],
         }));
         items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
+        // D-82: interfaces after the devices, applications and data stores at their ends: source end → interface → target end,
+        // only between items the sync writes (a data store's are its database instances, one per host; a file share has none)
+        var deviceRows = (devices ?? []).ToList();
+        var endItems = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        var endNames = new Dictionary<Guid, string>();
+        foreach (var d in deviceRows) { endItems[Key("Device", d.Id)] = [Key("Device", d.Id)]; endNames[d.Id] = d.Name; }
+        foreach (var a in apps) { endItems[Key("Application", a.Id)] = [Key("Application", a.Id)]; endNames[a.Id] = a.Name; }
+        foreach (var d in stores)
+        {
+            endItems[Key("DataStore", d.Id)] = d.Kind == StoreKind.Database ? [.. d.Hosts.Select(h => $"{Key("DataStore", d.Id)}/{Key("Host", h)}")] : [];
+            endNames[d.Id] = d.Name;
+        }
+        var teamNames = items.Where(i => i.Type == Group).ToDictionary(i => i.Key, i => i.Name, StringComparer.Ordinal);
+        var roleNames = roleRows.ToDictionary(r => r.Id, r => r.Name);
+        foreach (var i in interfaces ?? [])
+        {
+            (string Name, IReadOnlyList<string> Items) End(Guid? device, Guid? application, Guid? store, string? external) =>
+                device is { } dv ? (endNames.GetValueOrDefault(dv, "?"), endItems.GetValueOrDefault(Key("Device", dv)) ?? [])
+                : application is { } ap ? (endNames.GetValueOrDefault(ap, "?"), endItems.GetValueOrDefault(Key("Application", ap)) ?? [])
+                : store is { } st ? (endNames.GetValueOrDefault(st, "?"), endItems.GetValueOrDefault(Key("DataStore", st)) ?? [])
+                : ($"{external} (external)", []);
+            var from = End(i.FromDevice, i.FromApplication, i.FromDataStore, i.FromExternal);
+            var to = End(i.ToDevice, i.ToApplication, i.ToDataStore, i.ToExternal);
+            List<string> by = [];
+            if (i.PerformedBy is { } team && teamNames.TryGetValue(Key("Team", team), out var teamName))
+                by.Add(teamName);
+            if (i.PerformedByRole is { } role && roleNames.TryGetValue(role, out var roleName))
+                by.Add(roleName);
+            var data = i.Data.Select(c => dataCategoryNames?.GetValueOrDefault(c)).OfType<string>().Order(StringComparer.Ordinal).ToList();
+            var active = i.State == InterfaceState.Active;
+            items.Add(Interface(i, from.Name, to.Name, data, by.Count > 0 ? string.Join(", ", by) : null) with
+            {
+                ImpactedBy = active && from.Items.Count > 0 ? from.Items : null,
+                Impacts = active && to.Items.Count > 0 ? to.Items : null,
+            });
+        }
         // D-81: service accounts after the applications they affect; only applications the sync writes
         var appKeys = apps.Select(a => Key("Application", a.Id)).ToHashSet(StringComparer.Ordinal);
         items.AddRange((accounts ?? []).Select(Account).Select(a => a with

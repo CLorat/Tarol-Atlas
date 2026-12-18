@@ -5961,6 +5961,107 @@
         }
       ]
     },
+    "Atlas/GlpiInterfaces": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "TransferKind",
+          "pii": false
+        },
+        {
+          "name": "fromDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "fromApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "fromExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "toExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
+          "name": "protocol",
+          "type": "Protocol?",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose",
+          "pii": false
+        },
+        {
+          "name": "data",
+          "type": "List<DataCategory>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "performedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "performedByRole",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "TransferFrequency?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "InterfaceState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiLinks": {
       "version": 5,
       "columns": [

@@ -537,6 +537,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiInterfaces: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiLinkDetails: {
     viewer: "always",
     editor: "always"
