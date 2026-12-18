@@ -62,7 +62,7 @@ export interface Assets {
 }
 
 const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
-const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Other: 3 };
+const sourceOrder: Record<RequirementSource, number> = { Standard: 0, Law: 1, Contract: 2, Treatment: 3, Other: 4 };
 
 /** A scope's statement from its details and the current lists; an id no list knows shows as the id. */
 export function statement(

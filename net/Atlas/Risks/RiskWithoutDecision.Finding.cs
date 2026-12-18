@@ -10,6 +10,7 @@ public sealed partial record RiskWithoutDecisionFindingRow(Guid Id, RiskState St
     public RiskWithoutDecisionFindingRow When(Risk.Described e) => this with { Title = e.Title.Value };
     public RiskWithoutDecisionFindingRow When(Risk.Treated e) => this with { Treatment = e.Treatment };
     public RiskWithoutDecisionFindingRow When(Risk.Accepted e) => this with { Treatment = e.Treatment };
+    public RiskWithoutDecisionFindingRow When(Risk.Reduced e) => this with { Treatment = e.Treatment };
     public RiskWithoutDecisionFindingRow When(Risk.Closed e) => this with { State = RiskState.Closed };
 
     /// <summary>The finding's condition without the clock: (r.state == Risk.Open) and (r.treatment == null).</summary>

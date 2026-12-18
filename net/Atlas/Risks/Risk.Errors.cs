@@ -25,6 +25,12 @@ public static class RiskErrors
     /// <summary>That role is retired; choose an active role.</summary>
     public const string AcceptorRetired = "Risk.AcceptorRetired";
 
+    /// <summary>Name at least one requirement that reduces the risk.</summary>
+    public const string NoReducingRequirement = "Risk.NoReducingRequirement";
+
+    /// <summary>A residual score is no worse than the score before treatment.</summary>
+    public const string ResidualWorse = "Risk.ResidualWorse";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string RiskOwnerDisbanded = "Risk.RiskOwnerDisbanded";
 }

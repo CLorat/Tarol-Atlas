@@ -42,6 +42,38 @@ public partial class Requirement
         SystemTypes = e.SystemTypes;
     }
 
+    /// <summary>D-85: a requirement the organisation asks of itself to reduce a risk, without an interested party.</summary>
+    public sealed record RecordedFromTreatment(Id<Team> Owner, RequirementTitle Title, Option<Description> Description, RequirementSource Source, Option<RequirementReference> Reference, bool Addressed, Option<Id<Regime>> Regime, IReadOnlyList<Id<BusinessArea>> Areas, IReadOnlyList<Id<Site>> Sites, IReadOnlyList<Id<Space>> Spaces, IReadOnlyList<Id<SpaceType>> SpaceTypes, IReadOnlyList<Id<TechnicalSystem>> Systems, IReadOnlyList<Id<SystemType>> SystemTypes) : Event;
+    private void On(RecordedFromTreatment e)
+    {
+        Owner = e.Owner;
+        Title = e.Title;
+        Description = e.Description;
+        Source = e.Source;
+        Reference = e.Reference;
+        Addressed = e.Addressed;
+        Regime = e.Regime;
+        Areas = e.Areas;
+        Sites = e.Sites;
+        Spaces = e.Spaces;
+        SpaceTypes = e.SpaceTypes;
+        Systems = e.Systems;
+        SystemTypes = e.SystemTypes;
+        State = RequirementState.InForce;
+    }
+
+    /// <summary>D-85: the assets it applies to beyond spaces and systems, and the clause it answers.</summary>
+    public sealed record AssetsLinked(IReadOnlyList<Id<Application>> Applications, IReadOnlyList<Id<Host>> Hosts, IReadOnlyList<Id<DataStore>> DataStores, IReadOnlyList<Id<Equipment>> Equipment, IReadOnlyList<Id<Account>> Accounts, Option<Id<Clause>> Clause) : Event;
+    private void On(AssetsLinked e)
+    {
+        Applications = e.Applications;
+        Hosts = e.Hosts;
+        DataStores = e.DataStores;
+        Equipment = e.Equipment;
+        Accounts = e.Accounts;
+        Clause = e.Clause;
+    }
+
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 

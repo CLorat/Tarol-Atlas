@@ -2108,6 +2108,8 @@ export type IdOfBusinessProcess = BusinessProcessId;
 
 export type IdOfCharacteristic = CharacteristicId;
 
+export type IdOfClause = ClauseId;
+
 export type IdOfDataCategory = DataCategoryId;
 
 export type IdOfDataStore = DataStoreId;
@@ -2275,6 +2277,15 @@ export type LeaveCluster = object;
 export type LegalBasis = "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests";
 
 export type LegalName = string;
+
+export interface LinkRequirementAssets {
+  applications: IdOfApplication[];
+  hosts: IdOfHost[];
+  dataStores: IdOfDataStore[];
+  equipment: IdOfEquipment[];
+  accounts: IdOfAccount[];
+  clause: IdOfClause | null;
+}
 
 export interface LocateTechnicalSystem {
   location: IdOfSpace | null;
@@ -2711,6 +2722,27 @@ export interface RecordSystemNeed {
   note: Description | null;
 }
 
+export interface RecordTreatmentRequirement {
+  owner: IdOfTeam;
+  title: RequirementTitle;
+  description: Description | null;
+  reference: RequirementReference | null;
+  regime: IdOfRegime | null;
+  areas: IdOfBusinessArea[];
+  sites: IdOfSite[];
+  spaces: IdOfSpace[];
+  spaceTypes: IdOfSpaceType[];
+  systems: IdOfTechnicalSystem[];
+  systemTypes: IdOfSystemType[];
+}
+
+export interface ReduceRisk {
+  reducedBy: IdOfRequirement[];
+  residualSeverity: RiskScore;
+  residualOccurrence: RiskScore;
+  residualDetection: RiskScore;
+}
+
 export interface RegimeDetails {
   id: string;
   owner: IdOfTeam;
@@ -2905,7 +2937,7 @@ export interface RequirementContractsRow {
 
 export interface RequirementDetails {
   id: string;
-  party: IdOfInterestedParty;
+  party: IdOfInterestedParty | null;
   owner: IdOfTeam;
   title: RequirementTitle;
   description: Description | null;
@@ -2919,12 +2951,18 @@ export interface RequirementDetails {
   spaceTypes: IdOfSpaceType[];
   systems: IdOfTechnicalSystem[];
   systemTypes: IdOfSystemType[];
+  applications: IdOfApplication[];
+  hosts: IdOfHost[];
+  dataStores: IdOfDataStore[];
+  equipment: IdOfEquipment[];
+  accounts: IdOfAccount[];
+  clause: IdOfClause | null;
   state: RequirementState;
 }
 
 export type RequirementReference = string;
 
-export type RequirementSource = "Law" | "Contract" | "Standard" | "Other";
+export type RequirementSource = "Law" | "Contract" | "Standard" | "Treatment" | "Other";
 
 export type RequirementState = "InForce" | "Withdrawn";
 
@@ -2933,11 +2971,12 @@ export type RequirementTitle = string;
 export interface RequirementsRow {
   id: string;
   title: string;
-  party: string;
+  party: string | null;
   source: RequirementSource;
   reference: string | null;
   addressed: boolean;
   regime: string | null;
+  clause: string | null;
   owner: string;
   areas: string[];
   sites: string[];
@@ -2945,6 +2984,11 @@ export interface RequirementsRow {
   spaceTypes: string[];
   systems: string[];
   systemTypes: string[];
+  applications: string[];
+  hosts: string[];
+  dataStores: string[];
+  equipment: string[];
+  accounts: string[];
   state: RequirementState;
   interestedPartiesRequirementsWhere: boolean;
   partyWithoutRequirementsFindingRequirementsCountWhere: boolean;
@@ -2952,6 +2996,7 @@ export interface RequirementsRow {
   partyName?: string;
   partyKind?: PartyKind;
   regimeName?: string;
+  clauseCode?: string;
   ownerName?: string;
 }
 
@@ -3058,6 +3103,10 @@ export interface RiskDetails {
   acceptedBy: IdOfManagementRole | null;
   acceptedOn: string | null;
   justification: RiskText | null;
+  reducedBy: IdOfRequirement[];
+  residualSeverity: RiskScore | null;
+  residualOccurrence: RiskScore | null;
+  residualDetection: RiskScore | null;
   state: RiskState;
 }
 
@@ -3096,6 +3145,10 @@ export interface RisksRow {
   treatment: RiskTreatment | null;
   acceptedBy: string | null;
   acceptedOn: string | null;
+  reducedBy: string[];
+  residualSeverity: number | null;
+  residualOccurrence: number | null;
+  residualDetection: number | null;
   state: RiskState;
   spaceTypeName?: string;
   systemTypeName?: string;
@@ -6878,6 +6931,12 @@ export type LeaveClusterCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.H
 /** The input of LeaveCluster. */
 export type LeaveClusterInput = { readonly host: HostId } & LeaveCluster;
 
+/** The codes LinkRequirementAssets answers with, as the backend declares them (x-tarol-errors). */
+export type LinkRequirementAssetsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "Stream.VersionConflict";
+
+/** The input of LinkRequirementAssets. */
+export type LinkRequirementAssetsInput = { readonly requirement: RequirementId } & LinkRequirementAssets;
+
 /** The codes LocateTechnicalSystem answers with, as the backend declares them (x-tarol-errors). */
 export type LocateTechnicalSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
 
@@ -7476,7 +7535,7 @@ export type RecordNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Id
 export type RecordNeedInput = RecordNeed;
 
 /** The codes RecordRequirement answers with, as the backend declares them (x-tarol-errors). */
-export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyForTreatment" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of RecordRequirement. */
 export type RecordRequirementInput = RecordRequirement;
@@ -7492,6 +7551,18 @@ export type RecordSystemNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound"
 
 /** The input of RecordSystemNeed. */
 export type RecordSystemNeedInput = RecordSystemNeed;
+
+/** The codes RecordTreatmentRequirement answers with, as the backend declares them (x-tarol-errors). */
+export type RecordTreatmentRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of RecordTreatmentRequirement. */
+export type RecordTreatmentRequirementInput = RecordTreatmentRequirement;
+
+/** The codes ReduceRisk answers with, as the backend declares them (x-tarol-errors). */
+export type ReduceRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NoReducingRequirement" | "Risk.NotFound" | "Risk.ResidualWorse" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of ReduceRisk. */
+export type ReduceRiskInput = { readonly risk: RiskId } & ReduceRisk;
 
 /** The codes RegimeDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RegimeDetailsCode = "Auth.Forbidden" | "Regime.NotFound";
@@ -7821,11 +7892,13 @@ export type RequirementsQuery = {
   /** Equal to the row's party_kind; absent: any */
   readonly partyKind?: "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other" | undefined;
   /** Equal to the row's source; absent: any */
-  readonly source?: "Law" | "Contract" | "Standard" | "Other" | undefined;
+  readonly source?: "Law" | "Contract" | "Standard" | "Treatment" | "Other" | undefined;
   /** Equal to the row's addressed; absent: any */
   readonly addressed?: boolean | undefined;
   /** Equal to the row's regime; absent: any */
   readonly regime?: string | undefined;
+  /** Equal to the row's clause; absent: any */
+  readonly clause?: string | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's areas; absent: any */
@@ -7840,6 +7913,16 @@ export type RequirementsQuery = {
   readonly systems?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's system_types; absent: any */
   readonly systemTypes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's applications; absent: any */
+  readonly applications?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's hosts; absent: any */
+  readonly hosts?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's data_stores; absent: any */
+  readonly dataStores?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's equipment; absent: any */
+  readonly equipment?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's accounts; absent: any */
+  readonly accounts?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InForce" | "Withdrawn" | undefined;
   /** The order (default Title); the id breaks ties */
@@ -7851,7 +7934,7 @@ export type RequirementsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("party" | "partyKind" | "source" | "addressed" | "regime" | "owner" | "areas" | "sites" | "spaces" | "spaceTypes" | "systems" | "systemTypes" | "state")[] | undefined;
+  readonly facets?: readonly ("party" | "partyKind" | "source" | "addressed" | "regime" | "clause" | "owner" | "areas" | "sites" | "spaces" | "spaceTypes" | "systems" | "systemTypes" | "applications" | "hosts" | "dataStores" | "equipment" | "accounts" | "state")[] | undefined;
 };
 
 /** The facet counts of Requirements (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -7873,7 +7956,7 @@ export type RequirementsFacets = {
   /** The values of source held by the rows of the filters, the most frequent first (an array column: per element) */
   source?: ({
   /** A value of source (null: the rows without one) */
-  value: "Law" | "Contract" | "Standard" | "Other" | null;
+  value: "Law" | "Contract" | "Standard" | "Treatment" | "Other" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -7887,6 +7970,13 @@ export type RequirementsFacets = {
   /** The values of regime held by the rows of the filters, the most frequent first (an array column: per element) */
   regime?: ({
   /** A value of regime (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of clause held by the rows of the filters, the most frequent first (an array column: per element) */
+  clause?: ({
+  /** A value of clause (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -7936,6 +8026,41 @@ export type RequirementsFacets = {
   /** The values of systemTypes held by the rows of the filters, the most frequent first (an array column: per element) */
   systemTypes?: ({
   /** A value of systemTypes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of applications held by the rows of the filters, the most frequent first (an array column: per element) */
+  applications?: ({
+  /** A value of applications (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of hosts held by the rows of the filters, the most frequent first (an array column: per element) */
+  hosts?: ({
+  /** A value of hosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dataStores held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStores?: ({
+  /** A value of dataStores (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of equipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  equipment?: ({
+  /** A value of equipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of accounts held by the rows of the filters, the most frequent first (an array column: per element) */
+  accounts?: ({
+  /** A value of accounts (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -8177,6 +8302,8 @@ export type RisksQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's treatment; absent: any */
   readonly treatment?: "Reduce" | "Accept" | "Transfer" | "Avoid" | undefined;
+  /** A value (repeat the key for more) in the row's reduced_by; absent: any */
+  readonly reducedBy?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Open" | "Closed" | undefined;
   /** The order (default Title); the id breaks ties */
@@ -8188,7 +8315,7 @@ export type RisksQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("spaceType" | "systemType" | "hostType" | "equipmentType" | "dataStoreType" | "accountType" | "characteristic" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "regimes" | "owner" | "treatment" | "state")[] | undefined;
+  readonly facets?: readonly ("spaceType" | "systemType" | "hostType" | "equipmentType" | "dataStoreType" | "accountType" | "characteristic" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "regimes" | "owner" | "treatment" | "reducedBy" | "state")[] | undefined;
 };
 
 /** The facet counts of Risks (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -8309,6 +8436,13 @@ export type RisksFacets = {
   treatment?: ({
   /** A value of treatment (null: the rows without one) */
   value: "Reduce" | "Accept" | "Transfer" | "Avoid" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of reducedBy held by the rows of the filters, the most frequent first (an array column: per element) */
+  reducedBy?: ({
+  /** A value of reducedBy (null: the rows without one) */
+  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -9282,7 +9416,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -9300,7 +9434,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -9757,7 +9891,7 @@ export const shapes = {
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
     RegimeKind: ["Standard", "Law", "Guideline", "Scheme"],
     RegimeState: ["Active", "Retired"],
-    RequirementSource: ["Law", "Contract", "Standard", "Other"],
+    RequirementSource: ["Law", "Contract", "Standard", "Treatment", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
     RiskState: ["Open", "Closed"],
     RiskTreatment: ["Reduce", "Accept", "Transfer", "Avoid"],
@@ -13186,6 +13320,57 @@ export const shapes = {
       },
       fields: {},
     },
+    linkRequirementAssets: {
+      kind: "change",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+      },
+      fields: {
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataStore",
+          },
+        },
+        equipment: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
+        accounts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Account",
+          },
+        },
+        clause: {
+          type: "id",
+          id: "Clause",
+          nullable: true,
+        },
+      },
+    },
     locateTechnicalSystem: {
       kind: "change",
       params: {
@@ -13881,6 +14066,101 @@ export const shapes = {
         note: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    recordTreatmentRequirement: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        reference: {
+          type: "text",
+          nullable: true,
+        },
+        regime: {
+          type: "id",
+          id: "Regime",
+          nullable: true,
+        },
+        areas: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessArea",
+          },
+        },
+        sites: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Site",
+          },
+        },
+        spaces: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Space",
+          },
+        },
+        spaceTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SpaceType",
+          },
+        },
+        systems: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "TechnicalSystem",
+          },
+        },
+        systemTypes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "SystemType",
+          },
+        },
+      },
+    },
+    reduceRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        reducedBy: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+        residualSeverity: {
+          type: "integer",
+        },
+        residualOccurrence: {
+          type: "integer",
+        },
+        residualDetection: {
+          type: "integer",
         },
       },
     },
@@ -20739,6 +21019,7 @@ export const shapes = {
         party: {
           type: "id",
           id: "InterestedParty",
+          nullable: true,
         },
         owner: {
           type: "id",
@@ -20809,6 +21090,46 @@ export const shapes = {
             id: "SystemType",
           },
         },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataStore",
+          },
+        },
+        equipment: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Equipment",
+          },
+        },
+        accounts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Account",
+          },
+        },
+        clause: {
+          type: "id",
+          id: "Clause",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "RequirementState",
@@ -20827,6 +21148,7 @@ export const shapes = {
         },
         party: {
           type: "uuid",
+          nullable: true,
         },
         source: {
           type: "enum",
@@ -20840,6 +21162,10 @@ export const shapes = {
           type: "boolean",
         },
         regime: {
+          type: "uuid",
+          nullable: true,
+        },
+        clause: {
           type: "uuid",
           nullable: true,
         },
@@ -20877,6 +21203,36 @@ export const shapes = {
           },
         },
         systemTypes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        equipment: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        accounts: {
           type: "list",
           of: {
             type: "uuid",
@@ -20908,6 +21264,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        clauseCode: {
+          type: "text",
+          optional: true,
+        },
         ownerName: {
           type: "text",
           optional: true,
@@ -20925,7 +21285,7 @@ export const shapes = {
         },
         source: {
           type: "enum",
-          values: ["Law", "Contract", "Standard", "Other"],
+          values: ["Law", "Contract", "Standard", "Treatment", "Other"],
           optional: true,
         },
         addressed: {
@@ -20933,6 +21293,10 @@ export const shapes = {
           optional: true,
         },
         regime: {
+          type: "uuid",
+          optional: true,
+        },
+        clause: {
           type: "uuid",
           optional: true,
         },
@@ -20982,6 +21346,41 @@ export const shapes = {
           },
           optional: true,
         },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        hosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        dataStores: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        equipment: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        accounts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["InForce", "Withdrawn"],
@@ -20989,7 +21388,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
-      facets: ["party", "partyKind", "source", "addressed", "regime", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "state"],
+      facets: ["party", "partyKind", "source", "addressed", "regime", "clause", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "applications", "hosts", "dataStores", "equipment", "accounts", "state"],
     },
     riskDetails: {
       kind: "view",
@@ -21126,6 +21525,25 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        reducedBy: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Requirement",
+          },
+        },
+        residualSeverity: {
+          type: "integer",
+          nullable: true,
+        },
+        residualOccurrence: {
+          type: "integer",
+          nullable: true,
+        },
+        residualDetection: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "RiskState",
@@ -21227,6 +21645,24 @@ export const shapes = {
         },
         acceptedOn: {
           type: "date",
+          nullable: true,
+        },
+        reducedBy: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        residualSeverity: {
+          type: "integer",
+          nullable: true,
+        },
+        residualOccurrence: {
+          type: "integer",
+          nullable: true,
+        },
+        residualDetection: {
+          type: "integer",
           nullable: true,
         },
         state: {
@@ -21371,6 +21807,13 @@ export const shapes = {
           values: ["Reduce", "Accept", "Transfer", "Avoid"],
           optional: true,
         },
+        reducedBy: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Open", "Closed"],
@@ -21378,7 +21821,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
-      facets: ["spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "treatment", "state"],
+      facets: ["spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "treatment", "reducedBy", "state"],
     },
     roleConflictDetails: {
       kind: "view",
@@ -22939,7 +23382,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -22961,7 +23404,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -24084,6 +24527,8 @@ export const requests = {
   joinCluster: ({ host, ...body }: JoinClusterInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/join-cluster`, body }),
   /** POST /api/hosts/{host}/leave-cluster */
   leaveCluster: ({ host, ...body }: LeaveClusterInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/leave-cluster`, body }),
+  /** POST /api/requirements/{requirement}/link-requirement-assets */
+  linkRequirementAssets: ({ requirement, ...body }: LinkRequirementAssetsInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/link-requirement-assets`, body }),
   /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
   locateTechnicalSystem: ({ technicalSystem, ...body }: LocateTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/locate-technical-system`, body }),
   /** GET /api/located-systems */
@@ -24172,6 +24617,10 @@ export const requests = {
   recordSpaceTypeNeed: (body: RecordSpaceTypeNeedInput): ChangeRequest<Created<SpaceTypeNeedId>> => ({ method: 'POST', path: `/api/space-type-needs`, body }),
   /** POST /api/system-needs */
   recordSystemNeed: (body: RecordSystemNeedInput): ChangeRequest<Created<SystemNeedId>> => ({ method: 'POST', path: `/api/system-needs`, body }),
+  /** POST /api/requirements/treatment */
+  recordTreatmentRequirement: (body: RecordTreatmentRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements/treatment`, body }),
+  /** POST /api/risks/{risk}/reduce-risk */
+  reduceRisk: ({ risk, ...body }: ReduceRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/reduce-risk`, body }),
   /** GET /api/regimes/{regime} */
   regimeDetails: ({ regime }: { readonly regime: RegimeId }): ReadRequest => ({ path: `/api/regimes/${enc(regime)}`, subject: regime, stream: "Regime" }),
   /** GET /api/regimes */
@@ -25135,6 +25584,13 @@ export const rules = {
   joinCluster: {
     "cluster": [{"rule":"Required","code":"Required"}],
   },
+  linkRequirementAssets: {
+    "applications": [{"rule":"Required","code":"Required"}],
+    "hosts": [{"rule":"Required","code":"Required"}],
+    "dataStores": [{"rule":"Required","code":"Required"}],
+    "equipment": [{"rule":"Required","code":"Required"}],
+    "accounts": [{"rule":"Required","code":"Required"}],
+  },
   missObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -25266,6 +25722,24 @@ export const rules = {
     "technicalSystem": [{"rule":"Required","code":"Required"}],
     "importance": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  recordTreatmentRequirement: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "reference": [{"rule":"Length","code":"Length","min":1,"max":300}],
+    "areas": [{"rule":"Required","code":"Required"}],
+    "sites": [{"rule":"Required","code":"Required"}],
+    "spaces": [{"rule":"Required","code":"Required"}],
+    "spaceTypes": [{"rule":"Required","code":"Required"}],
+    "systems": [{"rule":"Required","code":"Required"}],
+    "systemTypes": [{"rule":"Required","code":"Required"}],
+  },
+  reduceRisk: {
+    "reducedBy": [{"rule":"Required","code":"Required"}],
+    "residualSeverity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "residualOccurrence": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "residualDetection": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
   },
   removeAreaExclusion: {
     "area": [{"rule":"Required","code":"Required"}],
@@ -25757,6 +26231,7 @@ export const errors = {
   interfaces: ["Auth.Forbidden", "Projection.Building"],
   joinCluster: ["Auth.Forbidden", "Host.ClusterRetired", "Host.HostNameTaken", "Host.HostRetired", "Host.MemberNotPhysical", "Host.MemberOfNoCluster", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   leaveCluster: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  linkRequirementAssets: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   locateTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   locatedSystems: ["Auth.Forbidden", "Projection.Building"],
   managedClusters: ["Auth.Forbidden", "Projection.Building"],
@@ -25798,9 +26273,11 @@ export const errors = {
   recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
-  recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyForTreatment", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
   recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.CiaRequired", "SystemNeed.NeedingProcessNotActive", "SystemNeed.NotIsoRelevant", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
+  recordTreatmentRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  reduceRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NoReducingRequirement", "Risk.NotFound", "Risk.ResidualWorse", "Risk.RiskClosed", "Stream.VersionConflict"],
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -26392,6 +26869,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/leave-cluster */
       leaveCluster: (input: LeaveClusterInput, options?: ChangeOptions): Promise<Result<undefined, LeaveClusterCode>> =>
         client.change(requests.leaveCluster(input), options) as Promise<Result<undefined, LeaveClusterCode>>,
+      /** POST /api/requirements/{requirement}/link-requirement-assets */
+      linkRequirementAssets: (input: LinkRequirementAssetsInput, options?: ChangeOptions): Promise<Result<undefined, LinkRequirementAssetsCode>> =>
+        client.change(requests.linkRequirementAssets(input), options) as Promise<Result<undefined, LinkRequirementAssetsCode>>,
       /** POST /api/technical-systems/{technicalSystem}/locate-technical-system */
       locateTechnicalSystem: (input: LocateTechnicalSystemInput, options?: ChangeOptions): Promise<Result<undefined, LocateTechnicalSystemCode>> =>
         client.change(requests.locateTechnicalSystem(input), options) as Promise<Result<undefined, LocateTechnicalSystemCode>>,
@@ -26479,6 +26959,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/system-needs */
       recordSystemNeed: (input: RecordSystemNeedInput, options?: ChangeOptions): Promise<Result<Created<SystemNeedId>, RecordSystemNeedCode>> =>
         client.change<Created<SystemNeedId>>(requests.recordSystemNeed(input), options) as Promise<Result<Created<SystemNeedId>, RecordSystemNeedCode>>,
+      /** POST /api/requirements/treatment */
+      recordTreatmentRequirement: (input: RecordTreatmentRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordTreatmentRequirementCode>> =>
+        client.change<Created<RequirementId>>(requests.recordTreatmentRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordTreatmentRequirementCode>>,
+      /** POST /api/risks/{risk}/reduce-risk */
+      reduceRisk: (input: ReduceRiskInput, options?: ChangeOptions): Promise<Result<undefined, ReduceRiskCode>> =>
+        client.change(requests.reduceRisk(input), options) as Promise<Result<undefined, ReduceRiskCode>>,
       /** POST /api/scopes/{scope}/remove-area-exclusion */
       removeAreaExclusion: (input: RemoveAreaExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveAreaExclusionCode>> =>
         client.change(requests.removeAreaExclusion(input), options) as Promise<Result<undefined, RemoveAreaExclusionCode>>,

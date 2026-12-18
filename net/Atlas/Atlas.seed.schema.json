@@ -5662,6 +5662,7 @@
                       "Law",
                       "Contract",
                       "Standard",
+                      "Treatment",
                       "Other"
                     ]
                   },
@@ -5785,6 +5786,7 @@
                       "Law",
                       "Contract",
                       "Standard",
+                      "Treatment",
                       "Other"
                     ]
                   },
@@ -5875,6 +5877,196 @@
             },
             "required": [
               "ChangeRequirement"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A requirement the organisation asks of itself to reduce a risk (D-85): no interested party, the source risk treatment, addressed by the management system.",
+            "type": "object",
+            "properties": {
+              "RecordTreatmentRequirement": {
+                "type": "object",
+                "properties": {
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "reference": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "regime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Regime an earlier step created."
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a BusinessArea an earlier step created."
+                    }
+                  },
+                  "sites": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Site an earlier step created."
+                    }
+                  },
+                  "spaces": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Space an earlier step created."
+                    }
+                  },
+                  "spaceTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a SpaceType an earlier step created."
+                    }
+                  },
+                  "systems": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a TechnicalSystem an earlier step created."
+                    }
+                  },
+                  "systemTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a SystemType an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "owner",
+                  "title"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Requirement, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordTreatmentRequirement"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers (D-85).",
+            "type": "object",
+            "properties": {
+              "LinkRequirementAssets": {
+                "type": "object",
+                "properties": {
+                  "requirement": {
+                    "description": "The name of a Requirement an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "applications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Host an earlier step created."
+                    }
+                  },
+                  "dataStores": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a DataStore an earlier step created."
+                    }
+                  },
+                  "equipment": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Equipment an earlier step created."
+                    }
+                  },
+                  "accounts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Account an earlier step created."
+                    }
+                  },
+                  "clause": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Clause an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "requirement"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Requirement, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "LinkRequirementAssets"
             ],
             "additionalProperties": false
           },
@@ -7412,6 +7604,64 @@
             },
             "required": [
               "AcceptRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Reduce it by requirements (D-85, R2): the requirements whose fulfilment reduces it, and its severity, occurrence and detection once they are met, none worse than before. Its treatment becomes Reduce.",
+            "type": "object",
+            "properties": {
+              "ReduceRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reducedBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Requirement an earlier step created."
+                    }
+                  },
+                  "residualSeverity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "residualOccurrence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "residualDetection": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "residualSeverity",
+                  "residualOccurrence",
+                  "residualDetection"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReduceRisk"
             ],
             "additionalProperties": false
           },

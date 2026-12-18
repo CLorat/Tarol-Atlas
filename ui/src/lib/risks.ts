@@ -10,6 +10,7 @@ import type {
     HostCharacteristicsRow,
     HostsRow,
     RegimesRow,
+    RequirementsRow,
     RisksRow,
     RiskTreatment,
     SpaceCharacteristicsRow,
@@ -81,8 +82,25 @@ export interface RegimeJudgement {
     readonly id: string;
     readonly name: string;
     readonly actionRequired: boolean;
+    /** D-85: whether the residual, once the reducing requirements are met, is acceptable to this regime; none without one. */
+    readonly residualAcceptable: boolean | null;
     readonly thresholds: Thresholds;
 }
+
+/** Severity, occurrence and detection once the reducing requirements are met (D-85). */
+export interface Residual {
+    readonly severity: number;
+    readonly occurrence: number;
+    readonly detection: number;
+    readonly rpn: number;
+}
+
+/**
+ * Acceptable to a regime (D-85): the residual RPN at or below its acceptable residual, and the residual no longer requiring
+ * action by its severity.
+ */
+export const acceptable = (r: Residual, t: Thresholds): boolean =>
+    r.rpn <= t.acceptableRpn && r.severity < t.actionSeverity;
 
 export interface RegisterRow {
     readonly id: string;
@@ -100,6 +118,9 @@ export interface RegisterRow {
     readonly accepted: { readonly by: string; readonly on: string | null } | null;
     /** The protection the asset earns (a hint for its severity), when the risk is on a technical system or space. */
     readonly hint: string | null;
+    /** D-85: the requirements that reduce it, by title, and its residual scores. */
+    readonly reducedBy: readonly { readonly id: string; readonly title: string }[];
+    readonly residual: Residual | null;
 }
 
 /** What a technical system or space earns, as a hint for a risk's severity (not computed into it). */
@@ -119,15 +140,36 @@ function hint(r: RisksRow, hints: Hints): string | null {
     return null;
 }
 
-export function register(risks: readonly RisksRow[], regimes: readonly RegimesRow[], hints: Hints): RegisterRow[] {
+export function register(
+    risks: readonly RisksRow[],
+    regimes: readonly RegimesRow[],
+    hints: Hints,
+    requirements: readonly RequirementsRow[] = [],
+): RegisterRow[] {
     const byId = new Map(regimes.map((g) => [g.id, g]));
+    const titles = new Map(requirements.map((q) => [q.id, q.title]));
     return risks
         .filter((r) => r.state === 'Open')
         .map((r): RegisterRow => {
+            const residual: Residual | null =
+                r.residualSeverity !== null && r.residualOccurrence !== null && r.residualDetection !== null
+                    ? {
+                          severity: r.residualSeverity,
+                          occurrence: r.residualOccurrence,
+                          detection: r.residualDetection,
+                          rpn: r.residualSeverity * r.residualOccurrence * r.residualDetection,
+                      }
+                    : null;
             const judged = r.regimes.map((id): RegimeJudgement => {
                 const regime = byId.get(id);
                 const t = thresholds(regime);
-                return { id, name: regime?.name ?? '', actionRequired: actionRequired(r, t), thresholds: t };
+                return {
+                    id,
+                    name: regime?.name ?? '',
+                    actionRequired: actionRequired(r, t),
+                    residualAcceptable: residual ? acceptable(residual, t) : null,
+                    thresholds: t,
+                };
             });
             return {
                 id: r.id,
@@ -145,6 +187,8 @@ export function register(risks: readonly RisksRow[], regimes: readonly RegimesRo
                         ? { by: r.acceptedByName ?? '', on: r.acceptedOn }
                         : null,
                 hint: hint(r, hints),
+                reducedBy: r.reducedBy.map((id) => ({ id, title: titles.get(id) ?? '' })),
+                residual,
             };
         })
         .sort((a, b) => b.rpn - a.rpn || a.title.localeCompare(b.title));

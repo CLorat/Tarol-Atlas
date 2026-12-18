@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RegimesRow, RisksRow } from './api';
-import { actionRequired, defaults, inherited, register, thresholds, type AssetLists } from './risks';
+import { acceptable, actionRequired, defaults, inherited, register, thresholds, type AssetLists } from './risks';
 
 const regime = (id: string, actionRpn: number | null = null, actionSeverity: number | null = null): RegimesRow => ({
     id,
@@ -46,6 +46,10 @@ const risk = (
     treatment: null,
     acceptedBy: null,
     acceptedOn: null,
+    reducedBy: [],
+    residualSeverity: null,
+    residualOccurrence: null,
+    residualDetection: null,
     state: 'Open',
     ...on,
 });
@@ -108,5 +112,32 @@ describe('risk register', () => {
             'own own',
             'type type',
         ]);
+    });
+});
+
+describe('residual risk (D-85)', () => {
+    it('is acceptable to a regime at or below its acceptable residual, and below its action severity', () => {
+        const t = thresholds(regime('gdp', 80, 8));
+        const gdp = { ...t, acceptableRpn: 40 };
+        expect(acceptable({ severity: 7, occurrence: 3, detection: 2, rpn: 42 }, gdp)).toBe(false); // 42 > 40
+        expect(acceptable({ severity: 7, occurrence: 2, detection: 2, rpn: 28 }, gdp)).toBe(true);
+        expect(acceptable({ severity: 9, occurrence: 2, detection: 2, rpn: 36 }, gdp)).toBe(false); // severity 9 >= 8
+    });
+
+    it('judges the residual per regime, by each one’s thresholds', () => {
+        const [row] = register(
+            [
+                risk('r', 8, 4, 5, ['iso', 'gdp'], {
+                    reducedBy: ['q'],
+                    residualSeverity: 7,
+                    residualOccurrence: 3,
+                    residualDetection: 2,
+                }),
+            ],
+            [regime('iso'), { ...regime('gdp', 80, 8), acceptableRpn: 40 }],
+            { systems: [], spaces: [] },
+        );
+        expect(row?.residual?.rpn).toBe(42);
+        expect(row?.regimes.map((g) => `${g.name} ${String(g.residualAcceptable)}`)).toEqual(['GDP false', 'ISO true']);
     });
 });

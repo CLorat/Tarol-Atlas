@@ -2102,6 +2102,20 @@
           "kind": "create"
         },
         {
+          "operation": "RecordTreatmentRequirement",
+          "request": "recordTreatmentRequirement",
+          "label": "command.RecordTreatmentRequirement",
+          "aggregate": "Requirement",
+          "kind": "create"
+        },
+        {
+          "operation": "LinkRequirementAssets",
+          "request": "linkRequirementAssets",
+          "label": "command.LinkRequirementAssets",
+          "aggregate": "Requirement",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeRequirement",
           "request": "changeRequirement",
           "label": "command.ChangeRequirement",
@@ -2500,6 +2514,13 @@
           "operation": "AcceptRisk",
           "request": "acceptRisk",
           "label": "command.AcceptRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "ReduceRisk",
+          "request": "reduceRisk",
+          "label": "command.ReduceRisk",
           "aggregate": "Risk",
           "kind": "change"
         },
@@ -6160,7 +6181,13 @@
       "aggregate": "Requirement",
       "title": "title",
       "references": {
+        "accounts": "Account",
+        "applications": "Application",
         "areas": "BusinessArea",
+        "clause": "Clause",
+        "dataStores": "DataStore",
+        "equipment": "Equipment",
+        "hosts": "Host",
         "owner": "Team",
         "party": "InterestedParty",
         "regime": "Regime",
@@ -6185,6 +6212,11 @@
           "request": "requirementContracts",
           "column": "requirements",
           "label": "related.RequirementDetails.RequirementContracts"
+        },
+        {
+          "request": "risks",
+          "column": "reducedBy",
+          "label": "related.RequirementDetails.Risks"
         }
       ]
     },
@@ -6201,6 +6233,8 @@
         "addressed",
         "regime",
         "regimeName",
+        "clause",
+        "clauseCode",
         "owner",
         "ownerName",
         "areas",
@@ -6209,10 +6243,21 @@
         "spaceTypes",
         "systems",
         "systemTypes",
+        "applications",
+        "hosts",
+        "dataStores",
+        "equipment",
+        "accounts",
         "state"
       ],
       "references": {
+        "accounts": "Account",
+        "applications": "Application",
         "areas": "BusinessArea",
+        "clause": "Clause",
+        "dataStores": "DataStore",
+        "equipment": "Equipment",
+        "hosts": "Host",
         "owner": "Team",
         "party": "InterestedParty",
         "regime": "Regime",
@@ -6223,6 +6268,7 @@
         "systemTypes": "SystemType"
       },
       "copies": {
+        "clauseCode": "clause",
         "ownerName": "owner",
         "partyKind": "party",
         "partyName": "party",
@@ -6246,6 +6292,7 @@
         "host": "Host",
         "hostType": "HostType",
         "owner": "Team",
+        "reducedBy": "Requirement",
         "regimes": "Regime",
         "space": "Space",
         "spaceType": "SpaceType",
@@ -6296,6 +6343,10 @@
         "acceptedBy",
         "acceptedByName",
         "acceptedOn",
+        "reducedBy",
+        "residualSeverity",
+        "residualOccurrence",
+        "residualDetection",
         "state"
       ],
       "references": {
@@ -6311,6 +6362,7 @@
         "host": "Host",
         "hostType": "HostType",
         "owner": "Team",
+        "reducedBy": "Requirement",
         "regimes": "Regime",
         "space": "Space",
         "spaceType": "SpaceType",
@@ -7573,6 +7625,9 @@
     "recordSystemNeed": {
       "note": "multiline"
     },
+    "recordTreatmentRequirement": {
+      "description": "multiline"
+    },
     "setObjective": {
       "description": "multiline",
       "plan": "multiline"
@@ -8548,6 +8603,9 @@
     "leaveCluster": {
       "editor": "always"
     },
+    "linkRequirementAssets": {
+      "editor": "always"
+    },
     "locatedSystems": {
       "viewer": "always",
       "editor": "always"
@@ -8693,6 +8751,12 @@
       "editor": "always"
     },
     "recordSystemNeed": {
+      "editor": "always"
+    },
+    "recordTreatmentRequirement": {
+      "editor": "always"
+    },
+    "reduceRisk": {
       "editor": "always"
     },
     "regimeDetails": {
@@ -9538,6 +9602,18 @@
         "info"
       ],
       "message": "finding.risk-without-decision",
+      "values": [
+        "title"
+      ]
+    },
+    {
+      "code": "risk-reduced-by-nothing",
+      "context": "Atlas",
+      "aggregate": "Risk",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.risk-reduced-by-nothing",
       "values": [
         "title"
       ]

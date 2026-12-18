@@ -2104,6 +2104,20 @@ export const screens = [
         kind: "create"
       },
       {
+        operation: "RecordTreatmentRequirement",
+        request: "recordTreatmentRequirement",
+        label: "command.RecordTreatmentRequirement",
+        aggregate: "Requirement",
+        kind: "create"
+      },
+      {
+        operation: "LinkRequirementAssets",
+        request: "linkRequirementAssets",
+        label: "command.LinkRequirementAssets",
+        aggregate: "Requirement",
+        kind: "change"
+      },
+      {
         operation: "ChangeRequirement",
         request: "changeRequirement",
         label: "command.ChangeRequirement",
@@ -2502,6 +2516,13 @@ export const screens = [
         operation: "AcceptRisk",
         request: "acceptRisk",
         label: "command.AcceptRisk",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "ReduceRisk",
+        request: "reduceRisk",
+        label: "command.ReduceRisk",
         aggregate: "Risk",
         kind: "change"
       },
@@ -6181,7 +6202,13 @@ export const reads = {
     aggregate: "Requirement",
     title: "title",
     references: {
+      accounts: "Account",
+      applications: "Application",
       areas: "BusinessArea",
+      clause: "Clause",
+      dataStores: "DataStore",
+      equipment: "Equipment",
+      hosts: "Host",
       owner: "Team",
       party: "InterestedParty",
       regime: "Regime",
@@ -6206,6 +6233,11 @@ export const reads = {
         request: "requirementContracts",
         column: "requirements",
         label: "related.RequirementDetails.RequirementContracts"
+      },
+      {
+        request: "risks",
+        column: "reducedBy",
+        label: "related.RequirementDetails.Risks"
       }
     ]
   },
@@ -6222,6 +6254,8 @@ export const reads = {
       "addressed",
       "regime",
       "regimeName",
+      "clause",
+      "clauseCode",
       "owner",
       "ownerName",
       "areas",
@@ -6230,10 +6264,21 @@ export const reads = {
       "spaceTypes",
       "systems",
       "systemTypes",
+      "applications",
+      "hosts",
+      "dataStores",
+      "equipment",
+      "accounts",
       "state"
     ],
     references: {
+      accounts: "Account",
+      applications: "Application",
       areas: "BusinessArea",
+      clause: "Clause",
+      dataStores: "DataStore",
+      equipment: "Equipment",
+      hosts: "Host",
       owner: "Team",
       party: "InterestedParty",
       regime: "Regime",
@@ -6244,6 +6289,7 @@ export const reads = {
       systemTypes: "SystemType"
     },
     copies: {
+      clauseCode: "clause",
       ownerName: "owner",
       partyKind: "party",
       partyName: "party",
@@ -6267,6 +6313,7 @@ export const reads = {
       host: "Host",
       hostType: "HostType",
       owner: "Team",
+      reducedBy: "Requirement",
       regimes: "Regime",
       space: "Space",
       spaceType: "SpaceType",
@@ -6317,6 +6364,10 @@ export const reads = {
       "acceptedBy",
       "acceptedByName",
       "acceptedOn",
+      "reducedBy",
+      "residualSeverity",
+      "residualOccurrence",
+      "residualDetection",
       "state"
     ],
     references: {
@@ -6332,6 +6383,7 @@ export const reads = {
       host: "Host",
       hostType: "HostType",
       owner: "Team",
+      reducedBy: "Requirement",
       regimes: "Regime",
       space: "Space",
       spaceType: "SpaceType",
@@ -7597,6 +7649,9 @@ export const hints = {
   },
   recordSystemNeed: {
     note: "multiline"
+  },
+  recordTreatmentRequirement: {
+    description: "multiline"
   },
   setObjective: {
     description: "multiline",

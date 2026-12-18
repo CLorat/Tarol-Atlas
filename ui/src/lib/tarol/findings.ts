@@ -358,6 +358,17 @@ export const findings = {
       "title"
     ]
   },
+  "risk-reduced-by-nothing": {
+    context: "Atlas",
+    aggregate: "Risk",
+    severities: [
+      "info"
+    ],
+    message: "finding.risk-reduced-by-nothing",
+    values: [
+      "title"
+    ]
+  },
   "role-without-owner": {
     context: "Atlas",
     aggregate: "ManagementRole",

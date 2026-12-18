@@ -30,6 +30,7 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'account-without-owner': 'todo',
     // D-84: a risk nobody has decided about
     'risk-without-decision': 'todo',
+    'risk-reduced-by-nothing': 'todo',
     // D-83: assets without a type, or whose type behaves as another kind
     'host-without-type': 'todo',
     'equipment-without-type': 'todo',
