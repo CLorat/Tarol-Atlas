@@ -115,6 +115,31 @@ public sealed class SignInTests
         Assert.Contains("Atlas:EntraId:TenantId", error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Without_Entra_ID_the_app_is_told_to_call_the_API_as_before()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Atlas:TestUser:User"] = "test" }).Build();
+
+        Assert.Equal("""{"entraId":null}""", AtlasSignIn.BrowserSettings(configuration));
+    }
+
+    [Fact]
+    public void With_Entra_ID_the_app_is_told_the_directory_the_registration_and_the_API_scope()
+    {
+        const string client = "1b2c3d4e-0000-4000-8000-00000000a71a";
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Atlas:EntraId:TenantId"] = Directory,
+            ["Atlas:EntraId:ClientId"] = client,
+        }).Build();
+
+        var settings = System.Text.Json.JsonDocument.Parse(AtlasSignIn.BrowserSettings(configuration)).RootElement.GetProperty("entraId");
+
+        Assert.Equal(Directory, settings.GetProperty("tenantId").GetString());
+        Assert.Equal(client, settings.GetProperty("clientId").GetString());
+        Assert.Equal($"api://{client}/access_as_user", settings.GetProperty("apiScope").GetString());
+    }
+
     private static ServiceProvider TarolServices(string environment, Dictionary<string, string?> settings)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();

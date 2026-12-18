@@ -52,6 +52,8 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
+// how the app signs in: Entra ID's ids when configured (D-78), else nothing (the app calls the API as before)
+app.MapAtlasSignIn();
 app.MapTarolSearch("/api/search");
 // what is due, at /api/due (the app says "due", never "findings")
 app.MapTarolFindings("/api/due");
