@@ -70,3 +70,10 @@ test('the due list and a policy', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'policies');
 });
+
+test('the statement of applicability', async ({ page }) => {
+    await page.goto('/#/soa');
+    await expect(page.getByRole('heading', { name: 'Statement of applicability', level: 1 })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Statement of applicability' })).toBeVisible();
+    await audit(page, 'statement of applicability');
+});

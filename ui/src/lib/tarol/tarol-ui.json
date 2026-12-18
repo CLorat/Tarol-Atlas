@@ -2116,6 +2116,13 @@
           "kind": "change"
         },
         {
+          "operation": "CoverClauses",
+          "request": "coverClauses",
+          "label": "command.CoverClauses",
+          "aggregate": "Requirement",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeRequirement",
           "request": "changeRequirement",
           "label": "command.ChangeRequirement",
@@ -2297,6 +2304,13 @@
           "operation": "ChangeClause",
           "request": "changeClause",
           "label": "command.ChangeClause",
+          "aggregate": "Clause",
+          "kind": "change"
+        },
+        {
+          "operation": "SetClauseApplicability",
+          "request": "setClauseApplicability",
+          "label": "command.SetClauseApplicability",
           "aggregate": "Clause",
           "kind": "change"
         },
@@ -4742,7 +4756,14 @@
       "title": "title",
       "references": {
         "regime": "Regime"
-      }
+      },
+      "related": [
+        {
+          "request": "requirements",
+          "column": "clauses",
+          "label": "related.ClauseDetails.Requirements"
+        }
+      ]
     },
     "clauses": {
       "kind": "list",
@@ -4753,6 +4774,9 @@
         "regime",
         "regimeName",
         "group",
+        "applicability",
+        "justification",
+        "coveredBy",
         "state"
       ],
       "references": {
@@ -6308,7 +6332,7 @@
         "accounts": "Account",
         "applications": "Application",
         "areas": "BusinessArea",
-        "clause": "Clause",
+        "clauses": "Clause",
         "dataStores": "DataStore",
         "equipment": "Equipment",
         "hosts": "Host",
@@ -6357,8 +6381,7 @@
         "addressed",
         "regime",
         "regimeName",
-        "clause",
-        "clauseCode",
+        "clauses",
         "owner",
         "ownerName",
         "areas",
@@ -6378,7 +6401,7 @@
         "accounts": "Account",
         "applications": "Application",
         "areas": "BusinessArea",
-        "clause": "Clause",
+        "clauses": "Clause",
         "dataStores": "DataStore",
         "equipment": "Equipment",
         "hosts": "Host",
@@ -6392,7 +6415,6 @@
         "systemTypes": "SystemType"
       },
       "copies": {
-        "clauseCode": "clause",
         "ownerName": "owner",
         "partyKind": "party",
         "partyName": "party",
@@ -7763,6 +7785,9 @@
     "reviewFulfilment": {
       "note": "multiline"
     },
+    "setClauseApplicability": {
+      "justification": "multiline"
+    },
     "setObjective": {
       "description": "multiline",
       "plan": "multiline"
@@ -8369,6 +8394,9 @@
       "editor": "always"
     },
     "countTechnicalSystemUnits": {
+      "editor": "always"
+    },
+    "coverClauses": {
       "editor": "always"
     },
     "dataCategories": {
@@ -9160,6 +9188,9 @@
       "editor": "always"
     },
     "setAreaDomains": {
+      "editor": "always"
+    },
+    "setClauseApplicability": {
       "editor": "always"
     },
     "setContractCoverage": {
