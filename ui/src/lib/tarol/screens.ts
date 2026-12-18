@@ -2118,6 +2118,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "CoverClauses",
+        request: "coverClauses",
+        label: "command.CoverClauses",
+        aggregate: "Requirement",
+        kind: "change"
+      },
+      {
         operation: "ChangeRequirement",
         request: "changeRequirement",
         label: "command.ChangeRequirement",
@@ -2299,6 +2306,13 @@ export const screens = [
         operation: "ChangeClause",
         request: "changeClause",
         label: "command.ChangeClause",
+        aggregate: "Clause",
+        kind: "change"
+      },
+      {
+        operation: "SetClauseApplicability",
+        request: "setClauseApplicability",
+        label: "command.SetClauseApplicability",
         aggregate: "Clause",
         kind: "change"
       },
@@ -4763,7 +4777,14 @@ export const reads = {
     title: "title",
     references: {
       regime: "Regime"
-    }
+    },
+    related: [
+      {
+        request: "requirements",
+        column: "clauses",
+        label: "related.ClauseDetails.Requirements"
+      }
+    ]
   },
   clauses: {
     kind: "list",
@@ -4774,6 +4795,9 @@ export const reads = {
       "regime",
       "regimeName",
       "group",
+      "applicability",
+      "justification",
+      "coveredBy",
       "state"
     ],
     references: {
@@ -6329,7 +6353,7 @@ export const reads = {
       accounts: "Account",
       applications: "Application",
       areas: "BusinessArea",
-      clause: "Clause",
+      clauses: "Clause",
       dataStores: "DataStore",
       equipment: "Equipment",
       hosts: "Host",
@@ -6378,8 +6402,7 @@ export const reads = {
       "addressed",
       "regime",
       "regimeName",
-      "clause",
-      "clauseCode",
+      "clauses",
       "owner",
       "ownerName",
       "areas",
@@ -6399,7 +6422,7 @@ export const reads = {
       accounts: "Account",
       applications: "Application",
       areas: "BusinessArea",
-      clause: "Clause",
+      clauses: "Clause",
       dataStores: "DataStore",
       equipment: "Equipment",
       hosts: "Host",
@@ -6413,7 +6436,6 @@ export const reads = {
       systemTypes: "SystemType"
     },
     copies: {
-      clauseCode: "clause",
       ownerName: "owner",
       partyKind: "party",
       partyName: "party",
@@ -7787,6 +7809,9 @@ export const hints = {
   },
   reviewFulfilment: {
     note: "multiline"
+  },
+  setClauseApplicability: {
+    justification: "multiline"
   },
   setObjective: {
     description: "multiline",

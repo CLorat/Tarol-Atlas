@@ -48,8 +48,8 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
   can execute DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
   can execute AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
-  can execute RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
-  can execute AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime, RecordClause, ChangeClause, WithdrawClause
+  can execute RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement, CoverClauses
+  can execute AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime, RecordClause, ChangeClause, SetClauseApplicability, WithdrawClause
   can execute SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion
   can execute AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
   can execute DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy

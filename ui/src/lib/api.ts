@@ -944,6 +944,8 @@ export interface ClassifyProcess {
   kind: ProcessKind;
 }
 
+export type ClauseApplicability = "Applicable" | "NotApplicable";
+
 export type ClauseCode = string;
 
 export interface ClauseDetails {
@@ -953,6 +955,8 @@ export interface ClauseDetails {
   title: ClauseTitle;
   group: ClauseGroup | null;
   description: Description | null;
+  applicability: ClauseApplicability | null;
+  justification: Description | null;
   state: ClauseState;
 }
 
@@ -968,9 +972,12 @@ export interface ClausesRow {
   title: string;
   regime: string;
   group: string | null;
+  applicability: ClauseApplicability | null;
+  justification: string | null;
   state: ClauseState;
   regimesClausesWhere: boolean;
   regimeName?: string;
+  coveredBy?: number;
 }
 
 export type CloseRisk = object;
@@ -1115,6 +1122,10 @@ export interface CountTechnicalSystemUnits {
 }
 
 export type Counterpart = string;
+
+export interface CoverClauses {
+  clauses: IdOfClause[];
+}
 
 export interface DataCategoriesRow {
   id: string;
@@ -2335,7 +2346,6 @@ export interface LinkRequirementAssets {
   dataStores: IdOfDataStore[];
   equipment: IdOfEquipment[];
   accounts: IdOfAccount[];
-  clause: IdOfClause | null;
 }
 
 export interface LocateTechnicalSystem {
@@ -3023,7 +3033,7 @@ export interface RequirementDetails {
   dataStores: IdOfDataStore[];
   equipment: IdOfEquipment[];
   accounts: IdOfAccount[];
-  clause: IdOfClause | null;
+  clauses: IdOfClause[];
   state: RequirementState;
 }
 
@@ -3043,7 +3053,7 @@ export interface RequirementsRow {
   reference: string | null;
   addressed: boolean;
   regime: string | null;
-  clause: string | null;
+  clauses: string[];
   owner: string;
   areas: string[];
   sites: string[];
@@ -3058,12 +3068,12 @@ export interface RequirementsRow {
   accounts: string[];
   state: RequirementState;
   interestedPartiesRequirementsWhere: boolean;
+  clausesCoveredByWhere: boolean;
   partyWithoutRequirementsFindingRequirementsCountWhere: boolean;
   retireInterestedPartyNoActiveRequirementsWhere: boolean;
   partyName?: string;
   partyKind?: PartyKind;
   regimeName?: string;
-  clauseCode?: string;
   ownerName?: string;
 }
 
@@ -3319,6 +3329,11 @@ export interface SetAccountType {
 
 export interface SetAreaDomains {
   domains: IdOfBusinessDomain[];
+}
+
+export interface SetClauseApplicability {
+  applicability: ClauseApplicability;
+  justification: Description | null;
 }
 
 export interface SetContractCoverage {
@@ -4992,10 +5007,12 @@ export type ClausesQuery = {
   readonly regime?: string | undefined;
   /** Equal to the row's group; absent: any */
   readonly group?: string | undefined;
+  /** Equal to the row's applicability; absent: any */
+  readonly applicability?: "Applicable" | "NotApplicable" | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InForce" | "Withdrawn" | undefined;
   /** The order (default Code); the id breaks ties */
-  readonly sort?: "Code" | undefined;
+  readonly sort?: "Code" | "CoveredBy" | undefined;
   /** The cursor of the previous page (its next) */
   readonly after?: string | undefined;
   /** The page size (default and maximum: the endpoint options) */
@@ -5003,7 +5020,7 @@ export type ClausesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("regime" | "state")[] | undefined;
+  readonly facets?: readonly ("regime" | "applicability" | "state")[] | undefined;
 };
 
 /** The facet counts of Clauses (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -5012,6 +5029,13 @@ export type ClausesFacets = {
   regime?: ({
   /** A value of regime (null: the rows without one) */
   value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of applicability held by the rows of the filters, the most frequent first (an array column: per element) */
+  applicability?: ({
+  /** A value of applicability (null: the rows without one) */
+  value: "Applicable" | "NotApplicable" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -5221,6 +5245,12 @@ export type CountTechnicalSystemUnitsCode = "Auth.Forbidden" | "Idempotency.Dupl
 
 /** The input of CountTechnicalSystemUnits. */
 export type CountTechnicalSystemUnitsInput = { readonly technicalSystem: TechnicalSystemId } & CountTechnicalSystemUnits;
+
+/** The codes CoverClauses answers with, as the backend declares them (x-tarol-errors). */
+export type CoverClausesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "Stream.VersionConflict";
+
+/** The input of CoverClauses. */
+export type CoverClausesInput = { readonly requirement: RequirementId } & CoverClauses;
 
 /** The codes DataCategories answers with, as the backend declares them (x-tarol-errors). */
 export type DataCategoriesCode = "Auth.Forbidden" | "Projection.Building";
@@ -8095,8 +8125,8 @@ export type RequirementsQuery = {
   readonly addressed?: boolean | undefined;
   /** Equal to the row's regime; absent: any */
   readonly regime?: string | undefined;
-  /** Equal to the row's clause; absent: any */
-  readonly clause?: string | undefined;
+  /** A value (repeat the key for more) in the row's clauses; absent: any */
+  readonly clauses?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** A value (repeat the key for more) in the row's areas; absent: any */
@@ -8132,7 +8162,7 @@ export type RequirementsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("party" | "partyKind" | "source" | "addressed" | "regime" | "clause" | "owner" | "areas" | "sites" | "spaces" | "spaceTypes" | "systems" | "systemTypes" | "applications" | "hosts" | "dataStores" | "equipment" | "accounts" | "state")[] | undefined;
+  readonly facets?: readonly ("party" | "partyKind" | "source" | "addressed" | "regime" | "clauses" | "owner" | "areas" | "sites" | "spaces" | "spaceTypes" | "systems" | "systemTypes" | "applications" | "hosts" | "dataStores" | "equipment" | "accounts" | "state")[] | undefined;
 };
 
 /** The facet counts of Requirements (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -8172,9 +8202,9 @@ export type RequirementsFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
-  /** The values of clause held by the rows of the filters, the most frequent first (an array column: per element) */
-  clause?: ({
-  /** A value of clause (null: the rows without one) */
+  /** The values of clauses held by the rows of the filters, the most frequent first (an array column: per element) */
+  clauses?: ({
+  /** A value of clauses (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -8787,6 +8817,12 @@ export type SetAreaDomainsCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken"
 
 /** The input of SetAreaDomains. */
 export type SetAreaDomainsInput = { readonly businessArea: BusinessAreaId } & SetAreaDomains;
+
+/** The codes SetClauseApplicability answers with, as the backend declares them (x-tarol-errors). */
+export type SetClauseApplicabilityCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "Clause.JustificationNeeded" | "Clause.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetClauseApplicability. */
+export type SetClauseApplicabilityInput = { readonly clause: ClauseId } & SetClauseApplicability;
 
 /** The codes SetContractCoverage answers with, as the backend declares them (x-tarol-errors). */
 export type SetContractCoverageCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -10060,6 +10096,7 @@ export const shapes = {
     BusinessDomainState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
     CharacteristicState: ["Active", "Retired"],
+    ClauseApplicability: ["Applicable", "NotApplicable"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
     ContractState: ["Active", "Ended"],
@@ -12456,6 +12493,24 @@ export const shapes = {
         },
       },
     },
+    coverClauses: {
+      kind: "change",
+      params: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+      },
+      fields: {
+        clauses: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Clause",
+          },
+        },
+      },
+    },
     declareRoleConflict: {
       kind: "creation",
       params: {},
@@ -13575,11 +13630,6 @@ export const shapes = {
             type: "id",
             id: "Account",
           },
-        },
-        clause: {
-          type: "id",
-          id: "Clause",
-          nullable: true,
         },
       },
     },
@@ -15359,6 +15409,25 @@ export const shapes = {
         },
       },
     },
+    setClauseApplicability: {
+      kind: "change",
+      params: {
+        clause: {
+          type: "id",
+          id: "Clause",
+        },
+      },
+      fields: {
+        applicability: {
+          type: "enum",
+          enum: "ClauseApplicability",
+        },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     setContractCoverage: {
       kind: "change",
       params: {
@@ -16793,6 +16862,15 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        applicability: {
+          type: "enum",
+          enum: "ClauseApplicability",
+          nullable: true,
+        },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ClauseState",
@@ -16819,6 +16897,15 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        applicability: {
+          type: "enum",
+          enum: "ClauseApplicability",
+          nullable: true,
+        },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "ClauseState",
@@ -16828,6 +16915,10 @@ export const shapes = {
         },
         regimeName: {
           type: "text",
+          optional: true,
+        },
+        coveredBy: {
+          type: "integer",
           optional: true,
         },
       },
@@ -16840,14 +16931,19 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        applicability: {
+          type: "enum",
+          values: ["Applicable", "NotApplicable"],
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["InForce", "Withdrawn"],
           optional: true,
         },
       },
-      sort: ["Code"],
-      facets: ["regime", "state"],
+      sort: ["Code", "CoveredBy"],
+      facets: ["regime", "applicability", "state"],
     },
     clusterMembers: {
       kind: "list",
@@ -21650,10 +21746,12 @@ export const shapes = {
             id: "Account",
           },
         },
-        clause: {
-          type: "id",
-          id: "Clause",
-          nullable: true,
+        clauses: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Clause",
+          },
         },
         state: {
           type: "enum",
@@ -21690,9 +21788,11 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        clause: {
-          type: "uuid",
-          nullable: true,
+        clauses: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         owner: {
           type: "uuid",
@@ -21770,6 +21870,9 @@ export const shapes = {
         interestedPartiesRequirementsWhere: {
           type: "boolean",
         },
+        clausesCoveredByWhere: {
+          type: "boolean",
+        },
         partyWithoutRequirementsFindingRequirementsCountWhere: {
           type: "boolean",
         },
@@ -21786,10 +21889,6 @@ export const shapes = {
           optional: true,
         },
         regimeName: {
-          type: "text",
-          optional: true,
-        },
-        clauseCode: {
           type: "text",
           optional: true,
         },
@@ -21821,8 +21920,11 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
-        clause: {
-          type: "uuid",
+        clauses: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
           optional: true,
         },
         owner: {
@@ -21913,7 +22015,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
-      facets: ["party", "partyKind", "source", "addressed", "regime", "clause", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "applications", "hosts", "dataStores", "equipment", "accounts", "state"],
+      facets: ["party", "partyKind", "source", "addressed", "regime", "clauses", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "applications", "hosts", "dataStores", "equipment", "accounts", "state"],
     },
     riskDetails: {
       kind: "view",
@@ -24846,6 +24948,8 @@ export const requests = {
   countFleet: ({ space, ...body }: CountFleetInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/count-fleet`, body }),
   /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
   countTechnicalSystemUnits: ({ technicalSystem, ...body }: CountTechnicalSystemUnitsInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/count-technical-system-units`, body }),
+  /** POST /api/requirements/{requirement}/cover-clauses */
+  coverClauses: ({ requirement, ...body }: CoverClausesInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/cover-clauses`, body }),
   /** GET /api/data-categories */
   dataCategories: (query: DataCategoriesQuery = {}): ReadRequest => ({ path: `/api/data-categories`, query }),
   /** GET /api/data-categories/{dataCategory} */
@@ -25320,6 +25424,8 @@ export const requests = {
   setAccountType: ({ account, ...body }: SetAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-type`, body }),
   /** POST /api/business-areas/{businessArea}/set-area-domains */
   setAreaDomains: ({ businessArea, ...body }: SetAreaDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/set-area-domains`, body }),
+  /** POST /api/clauses/{clause}/set-clause-applicability */
+  setClauseApplicability: ({ clause, ...body }: SetClauseApplicabilityInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/set-clause-applicability`, body }),
   /** POST /api/contracts/{contract}/set-contract-coverage */
   setContractCoverage: ({ contract, ...body }: SetContractCoverageInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/set-contract-coverage`, body }),
   /** POST /api/data-stores/{dataStore}/set-data-store-type */
@@ -25903,6 +26009,9 @@ export const rules = {
   countTechnicalSystemUnits: {
     "units": [{"rule":"Range","code":"Range","min":1}],
   },
+  coverClauses: {
+    "clauses": [{"rule":"Required","code":"Required"}],
+  },
   declareRoleConflict: {
     "role": [{"rule":"Required","code":"Required"}],
     "other": [{"rule":"Required","code":"Required"}],
@@ -26421,6 +26530,10 @@ export const rules = {
   setAreaDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
+  setClauseApplicability: {
+    "applicability": [{"rule":"Required","code":"Required"}],
+    "justification": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   setContractCoverage: {
     "systems": [{"rule":"Required","code":"Required"}],
     "applications": [{"rule":"Required","code":"Required"}],
@@ -26681,6 +26794,7 @@ export const errors = {
   contracts: ["Auth.Forbidden", "Projection.Building"],
   countFleet: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   countTechnicalSystemUnits: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
+  coverClauses: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   dataCategories: ["Auth.Forbidden", "Projection.Building"],
   dataCategoryDetails: ["Auth.Forbidden", "DataCategory.NotFound"],
   dataProcessingDetails: ["Auth.Forbidden", "DataProcessing.NotFound"],
@@ -26918,6 +27032,7 @@ export const errors = {
   scoreRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setClauseApplicability: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.JustificationNeeded", "Clause.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setContractCoverage: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.DataStoreTypeBehaviour", "DataStore.DataStoreTypeNotInUse", "DataStore.NotFound", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -27270,6 +27385,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/count-technical-system-units */
       countTechnicalSystemUnits: (input: CountTechnicalSystemUnitsInput, options?: ChangeOptions): Promise<Result<undefined, CountTechnicalSystemUnitsCode>> =>
         client.change(requests.countTechnicalSystemUnits(input), options) as Promise<Result<undefined, CountTechnicalSystemUnitsCode>>,
+      /** POST /api/requirements/{requirement}/cover-clauses */
+      coverClauses: (input: CoverClausesInput, options?: ChangeOptions): Promise<Result<undefined, CoverClausesCode>> =>
+        client.change(requests.coverClauses(input), options) as Promise<Result<undefined, CoverClausesCode>>,
       /** POST /api/role-conflicts */
       declareRoleConflict: (input: DeclareRoleConflictInput, options?: ChangeOptions): Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>> =>
         client.change<Created<RoleConflictId>>(requests.declareRoleConflict(input), options) as Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>>,
@@ -27741,6 +27859,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-areas/{businessArea}/set-area-domains */
       setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
         client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,
+      /** POST /api/clauses/{clause}/set-clause-applicability */
+      setClauseApplicability: (input: SetClauseApplicabilityInput, options?: ChangeOptions): Promise<Result<undefined, SetClauseApplicabilityCode>> =>
+        client.change(requests.setClauseApplicability(input), options) as Promise<Result<undefined, SetClauseApplicabilityCode>>,
       /** POST /api/contracts/{contract}/set-contract-coverage */
       setContractCoverage: (input: SetContractCoverageInput, options?: ChangeOptions): Promise<Result<undefined, SetContractCoverageCode>> =>
         client.change(requests.setContractCoverage(input), options) as Promise<Result<undefined, SetContractCoverageCode>>,

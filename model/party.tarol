@@ -140,14 +140,16 @@ aggregate Requirement {
   spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
   systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
   systemTypes: List<SystemType> en "System types" de "Anlagentypen"
-  /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers;
-  /// set by a change of their own (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
+  /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, set by a change of their own
+  /// (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
   applications: List<Application> en "Applications" de "Anwendungen"
   hosts: List<Host> en "Hosts" de "Hosts"
   dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
   equipment: List<Equipment> en "Equipment" de "Ausstattung"
   accounts: List<Account> en "Service accounts" de "Dienstkonten"
-  clause: Clause? en "Answers the clause" de "Beantwortet das Kapitel"
+  /// D-87: the clauses of the regimes it covers (ISO/IEC 27001 A.8.13, EU GDP chapter 9); the statement of applicability
+  /// reads which applicable clause is covered by which requirement in force.
+  clauses: List<Clause> en "Covers the clauses" de "Deckt die Kapitel ab"
 
   searchable title title
 
@@ -205,15 +207,18 @@ aggregate Requirement {
     systemTypes: List<SystemType>
     -> InForce
   }
-  /// D-85: the assets it applies to beyond spaces and systems, and the clause it answers.
-  event AssetsLinked en "Assets linked" de "Assets verknüpft" {
+  /// D-85: the assets it applies to beyond spaces and systems. D-87: version 1 also held the one clause it answered; the
+  /// clauses are covered by an event of their own now, and an upcast can't turn the one into a list (upstream suggestion 81).
+  event AssetsLinked version 2 en "Assets linked" de "Assets verknüpft" {
     applications: List<Application>
     hosts: List<Host>
     dataStores: List<DataStore>
     equipment: List<Equipment>
     accounts: List<Account>
-    clause: Clause?
+    upcast from 1 { }
   }
+  /// D-87: the clauses it covers, all of them each time.
+  event ClausesCovered en "Clauses covered" de "Kapitel abgedeckt" { clauses: List<Clause> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
 
@@ -290,7 +295,7 @@ command RecordTreatmentRequirement creates Requirement {
   emits RecordedFromTreatment from input { source <- Treatment  addressed <- true }
 }
 
-/// The applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers (D-85).
+/// The applications, hosts, data stores, equipment and service accounts it applies to (D-85).
 command LinkRequirementAssets on Requirement {
   label en "Applies to assets" de "Gilt für Assets"
   applications: List<Application> en "Applications" de "Anwendungen"
@@ -298,8 +303,15 @@ command LinkRequirementAssets on Requirement {
   dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
   equipment: List<Equipment> en "Equipment" de "Ausstattung"
   accounts: List<Account> en "Service accounts" de "Dienstkonten"
-  clause: Clause? en "Answers the clause" de "Beantwortet das Kapitel"
   emits AssetsLinked from input
+}
+
+/// The clauses of the regimes it covers (D-87). Clauses are not checked for being in force: a list of references can't be
+/// read; a withdrawn clause is left out of the statement of applicability.
+command CoverClauses on Requirement {
+  label en "Covers clauses" de "Deckt Kapitel ab"
+  clauses: List<Clause> en "Covers the clauses" de "Deckt die Kapitel ab"
+  emits ClausesCovered from input
 }
 
 command ChangeRequirementOwner on Requirement {
@@ -327,11 +339,11 @@ view RequirementDetails of Requirement {
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.
-list Requirements of Requirement version 5 {
-  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, clause, clause.code,
+list Requirements of Requirement version 6 {
+  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, clauses,
     owner, owner.name, areas, sites, spaces, spaceTypes, systems, systemTypes, applications, hosts, dataStores, equipment, accounts,
     state
-  filter party, partyKind, source, addressed, regime, clause, owner, areas, sites, spaces, spaceTypes, systems, systemTypes,
+  filter party, partyKind, source, addressed, regime, clauses, owner, areas, sites, spaces, spaceTypes, systems, systemTypes,
     applications, hosts, dataStores, equipment, accounts, state
   picker
 }

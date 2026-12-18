@@ -7171,7 +7171,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
         var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new LinkRequirementAssets(probes, new Id<Application>[] { server }, new Id<Host>[] { }, new Id<DataStore>[] { }, new Id<Equipment>[] { }, new Id<Account>[] { }, Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new LinkRequirementAssets(probes, new Id<Application>[] { server }, new Id<Host>[] { }, new Id<DataStore>[] { }, new Id<Equipment>[] { }, new Id<Account>[] { }), Actor.User("ada"));
         var rows1 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
         await rows1.CatchUp();
         var found1 = (await rows1.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = probes.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
@@ -7563,5 +7563,110 @@ public sealed class AtlasModelTests
         await rows1.CatchUp();
         var found1 = (await rows1.Findings(FulfilmentNotMetFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found1.Items, f => f.Code == "fulfilment-not-met");
+    }
+
+    [Fact]
+    public async Task ARequirementCoversClauses()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordClause(gdp, new ClauseCode("Chapter 9"), new ClauseTitle("Transportation"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordClause: {outcome3.Result}");
+        var chapter9 = (Id<Clause>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome4.Result}");
+        var probes = (Id<Requirement>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new CoverClauses(probes, new Id<Clause>[] { chapter9 }), Actor.User("ada"));
+        var clausesRows = ProjectionTest<ClausesRow>.Over(test.Store);
+        await clausesRows.CatchUp();
+        var row1 = clausesRows.Row(chapter9.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(1, row1.CoveredBy);
+    }
+
+    [Fact]
+    public async Task AClauseIsNotCoveredByAWithdrawnRequirement()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordClause(gdp, new ClauseCode("Chapter 9"), new ClauseTitle("Transportation"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordClause: {outcome3.Result}");
+        var chapter9 = (Id<Clause>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome4.Result}");
+        var probes = (Id<Requirement>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new CoverClauses(probes, new Id<Clause>[] { chapter9 }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given CoverClauses: {outcome5.Result}");
+        var outcome6 = await test.When(new WithdrawRequirement(probes), Actor.User("ada"));
+        var clausesRows = ProjectionTest<ClausesRow>.Over(test.Store);
+        await clausesRows.CatchUp();
+        var row1 = clausesRows.Row(chapter9.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(0, row1.CoveredBy);
+    }
+
+    [Fact]
+    public async Task AClauseThatDoesNotApplyNeedsAReason()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var iso = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordClause(iso, new ClauseCode("A.7.10"), new ClauseTitle("Storage media"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordClause: {outcome3.Result}");
+        var media = (Id<Clause>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetClauseApplicability(media, ClauseApplicability.NotApplicable, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error JustificationNeeded");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == ClauseErrors.JustificationNeeded);
+    }
+
+    [Fact]
+    public async Task AClauseThatDoesNotApplySaysWhy()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var iso = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordClause(iso, new ClauseCode("A.7.10"), new ClauseTitle("Storage media"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordClause: {outcome3.Result}");
+        var media = (Id<Clause>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetClauseApplicability(media, ClauseApplicability.NotApplicable, new Description("No removable media; everything is in the cloud.")), Actor.User("ada"));
+        var clausesRows = ProjectionTest<ClausesRow>.Over(test.Store);
+        await clausesRows.CatchUp();
+        var row1 = clausesRows.Row(media.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ClauseApplicability.NotApplicable, row1.Applicability);
+    }
+
+    [Fact]
+    public void AnAssetLinkStoredWithAClauseIsReadWithoutIt()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var assetsLinked1 = Assert.IsType<Requirement.AssetsLinked>(codec.Decode(Requirement.StreamType, new EventType("requirement.assets_linked", 1), """{"applications":[],"hosts":[],"dataStores":[],"equipment":[],"accounts":[],"clause":"01a28a5a-eb79-721c-8453-32bb7978c81b"}"""u8));
+        Assert.Empty(assetsLinked1.Applications);
     }
 }

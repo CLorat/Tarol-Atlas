@@ -4,6 +4,9 @@ namespace Atlas;
 /// <summary>The error codes of Clause: the API answers them, the UI's catalogue has a text for each.</summary>
 public static class ClauseErrors
 {
+    /// <summary>Say why the clause does not apply.</summary>
+    public const string JustificationNeeded = "Clause.JustificationNeeded";
+
     /// <summary>The clause is withdrawn; it can't be changed.</summary>
     public const string ClauseWithdrawn = "Clause.ClauseWithdrawn";
 
