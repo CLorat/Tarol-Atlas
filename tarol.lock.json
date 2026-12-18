@@ -780,8 +780,28 @@
         }
       ]
     },
-    "Atlas/data_category.defined": {
+    "Atlas/data_category.classified": {
       "version": 1,
+      "fields": [
+        {
+          "name": "personal",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "special",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "subjects",
+          "type": "List<DataSubject>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_category.defined": {
+      "version": 2,
       "fields": [
         {
           "name": "name",
@@ -791,6 +811,21 @@
         {
           "name": "description",
           "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "personal",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "special",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "subjects",
+          "type": "List<DataSubject>",
           "pii": false
         }
       ]
@@ -818,6 +853,114 @@
     "Atlas/data_category.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/data_processing.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_processing.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/data_processing.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_storage.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/data_storage.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/data_storage.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "dataStore",
+          "type": "DataStore",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        }
+      ]
     },
     "Atlas/data_store.added": {
       "version": 1,
@@ -4634,12 +4777,28 @@
       ]
     },
     "Atlas/DataCategories": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
           "type": "DataCategoryName",
           "pii": false
+        },
+        {
+          "name": "personal",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "special",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "subjects",
+          "type": "List<DataSubject>",
+          "pii": false,
+          "column": "int[]"
         },
         {
           "name": "state",
@@ -4651,6 +4810,124 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Interfaces by data where state == Active"
+        }
+      ]
+    },
+    "Atlas/DataProcessings": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataProcessingState",
+          "pii": false
+        },
+        {
+          "name": "applicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "application.name from Applications"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "categoryPersonal",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.personal from DataCategories"
+        },
+        {
+          "name": "categorySpecial",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.special from DataCategories"
+        }
+      ]
+    },
+    "Atlas/DataStorages": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "dataStore",
+          "type": "DataStore",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "DataStorageState",
+          "pii": false
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "categoryPersonal",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.personal from DataCategories"
+        },
+        {
+          "name": "categorySpecial",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.special from DataCategories"
         }
       ]
     },
@@ -8981,6 +9258,55 @@
         }
       ]
     },
+    "Atlas/processing-without-legal-basis": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataProcessingState",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "categoryPersonal",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.personal from DataCategories"
+        },
+        {
+          "name": "applicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "application.name from Applications"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == DataProcessing.Processed and p.category.personal and p.basis == null"
+        }
+      ]
+    },
     "Atlas/requirement-applies-nowhere": {
       "version": 2,
       "columns": [
@@ -9129,6 +9455,202 @@
           "type": "Bool",
           "pii": false,
           "derived": "r.state == ManagementRole.Active and r.owner == null"
+        }
+      ]
+    },
+    "Atlas/special-processing-without-purpose": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataProcessingState",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application",
+          "pii": false
+        },
+        {
+          "name": "categorySpecial",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.special from DataCategories"
+        },
+        {
+          "name": "applicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "application.name from Applications"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == DataProcessing.Processed and p.category.special and p.purpose == null"
+        }
+      ]
+    },
+    "Atlas/special-storage-without-purpose": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStorageState",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore",
+          "pii": false
+        },
+        {
+          "name": "categorySpecial",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.special from DataCategories"
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == DataStorage.Stored and s.category.special and s.purpose == null"
+        }
+      ]
+    },
+    "Atlas/storage-without-legal-basis": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStorageState",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore",
+          "pii": false
+        },
+        {
+          "name": "categoryPersonal",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.personal from DataCategories"
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == DataStorage.Stored and s.category.personal and s.basis == null"
+        }
+      ]
+    },
+    "Atlas/storage-without-retention": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStorageState",
+          "pii": false
+        },
+        {
+          "name": "category",
+          "type": "DataCategory",
+          "pii": false
+        },
+        {
+          "name": "keptFor",
+          "type": "RetentionPeriod?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore",
+          "pii": false
+        },
+        {
+          "name": "categoryPersonal",
+          "type": "Bool",
+          "pii": false,
+          "copied": "category.personal from DataCategories"
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "categoryName",
+          "type": "DataCategoryName",
+          "pii": false,
+          "copied": "category.name from DataCategories"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == DataStorage.Stored and s.category.personal and s.keptFor == null"
         }
       ]
     },

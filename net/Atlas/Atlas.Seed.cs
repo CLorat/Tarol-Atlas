@@ -56,7 +56,9 @@ public static class AtlasSeed
         new SeedCommand<RetireProcess>("RetireProcess", "BusinessProcess", Json.GetTypeInfo<RetireProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["businessProcess"], Required = ["businessProcess"], References = [new("businessProcess", "BusinessProcess")] },
         new SeedCommand<DefineDataCategory>("DefineDataCategory", "DataCategory", Json.GetTypeInfo<DefineDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+            { Members = ["name", "description", "personal", "special", "subjects"], Required = ["name"], Lists = ["subjects"], Title = "name" },
+        new SeedCommand<ClassifyDataCategory>("ClassifyDataCategory", "DataCategory", Json.GetTypeInfo<ClassifyDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataCategory", "personal", "special", "subjects"], Required = ["dataCategory", "personal", "special"], Lists = ["subjects"], References = [new("dataCategory", "DataCategory")] },
         new SeedCommand<RenameDataCategory>("RenameDataCategory", "DataCategory", Json.GetTypeInfo<RenameDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["dataCategory", "name"], Required = ["dataCategory", "name"], References = [new("dataCategory", "DataCategory")] },
         new SeedCommand<DescribeDataCategory>("DescribeDataCategory", "DataCategory", Json.GetTypeInfo<DescribeDataCategory>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -153,6 +155,18 @@ public static class AtlasSeed
             { Members = ["framework"], Required = ["framework"], References = [new("framework", "Framework")] },
         new SeedCommand<AssignApplicationFrameworks>("AssignApplicationFrameworks", "Application", Json.GetTypeInfo<AssignApplicationFrameworks>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["application", "frameworks"], Required = ["application"], Lists = ["frameworks"], References = [new("application", "Application"), new("frameworks", "Framework")] },
+        new SeedCommand<RecordDataStorage>("RecordDataStorage", "DataStorage", Json.GetTypeInfo<RecordDataStorage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "category", "purpose", "basis", "keptFor"], Required = ["dataStore", "category"], References = [new("dataStore", "DataStore"), new("category", "DataCategory")] },
+        new SeedCommand<ChangeDataStorage>("ChangeDataStorage", "DataStorage", Json.GetTypeInfo<ChangeDataStorage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStorage", "purpose", "basis", "keptFor"], Required = ["dataStorage"], References = [new("dataStorage", "DataStorage")] },
+        new SeedCommand<EndDataStorage>("EndDataStorage", "DataStorage", Json.GetTypeInfo<EndDataStorage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStorage"], Required = ["dataStorage"], References = [new("dataStorage", "DataStorage")] },
+        new SeedCommand<RecordDataProcessing>("RecordDataProcessing", "DataProcessing", Json.GetTypeInfo<RecordDataProcessing>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "category", "purpose", "basis", "keptFor"], Required = ["application", "category"], References = [new("application", "Application"), new("category", "DataCategory")] },
+        new SeedCommand<ChangeDataProcessing>("ChangeDataProcessing", "DataProcessing", Json.GetTypeInfo<ChangeDataProcessing>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataProcessing", "purpose", "basis", "keptFor"], Required = ["dataProcessing"], References = [new("dataProcessing", "DataProcessing")] },
+        new SeedCommand<EndDataProcessing>("EndDataProcessing", "DataProcessing", Json.GetTypeInfo<EndDataProcessing>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataProcessing"], Required = ["dataProcessing"], References = [new("dataProcessing", "DataProcessing")] },
         new SeedCommand<RecordGlpiTickets>("RecordGlpiTickets", "GlpiLink", Json.GetTypeInfo<RecordGlpiTickets>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["item", "openTickets"], Required = ["item", "openTickets"] },
         new SeedCommand<RecordGlpiChange>("RecordGlpiChange", "GlpiLink", Json.GetTypeInfo<RecordGlpiChange>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

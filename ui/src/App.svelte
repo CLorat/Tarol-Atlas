@@ -15,6 +15,7 @@
     import Due from './lib/Due.svelte';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
+    import Gdpr from './lib/Gdpr.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
@@ -65,11 +66,21 @@
 {#snippet landscapePage()}<Landscape />{/snippet}
 {#snippet duePage()}<Due />{/snippet}
 {#snippet protectionPage()}<ProtectionNeeds />{/snippet}
+{#snippet gdprPage()}<Gdpr />{/snippet}
 {#snippet assetsNav()}
     <li>
         <a href="#/protection-needs" aria-current={current === '#/protection-needs' ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="protection" /></span><span class="t-nav-label">
                 {t('protection.title')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="#/gdpr" aria-current={current === '#/gdpr' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
+                class="t-nav-label"
+            >
+                {t('gdpr.title')}
             </span>
         </a>
     </li>
@@ -102,6 +113,7 @@
         '/landscape': landscapePage,
         '/due': duePage,
         '/protection-needs': protectionPage,
+        '/gdpr': gdprPage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}

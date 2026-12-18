@@ -42,6 +42,12 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'interface-to-retired-device': 'todo',
     'interface-to-retired-application': 'todo',
     'interface-to-retired-data-store': 'todo',
+    // D-80: personal data without what the GDPR asks of it
+    'storage-without-legal-basis': 'todo',
+    'processing-without-legal-basis': 'todo',
+    'special-storage-without-purpose': 'todo',
+    'special-processing-without-purpose': 'todo',
+    'storage-without-retention': 'todo',
     // D-47: what the last GLPI sync found
     'glpi-differs': 'todo',
     'glpi-refused': 'todo',
@@ -78,6 +84,8 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Vendor: '/vendors',
     GlpiLink: '/glpi',
     Framework: '/frameworks',
+    DataStorage: '/data-storage',
+    DataProcessing: '/data-processing',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

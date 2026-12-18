@@ -2739,19 +2739,25 @@
       "$comment": "The data categories and the devices of the systems (D-27)",
       "DefineDataCategory": {
         "name": "Orders and tours",
-        "description": "Transport orders, tours, stops and time slots."
+        "description": "Transport orders, tours, stops and time slots.",
+        "personal": true,
+        "subjects": ["Customers"]
       }
     },
     {
       "DefineDataCategory": {
         "name": "Proof of delivery",
-        "description": "Scans, signatures and photos taken at delivery."
+        "description": "Scans, signatures and photos taken at delivery.",
+        "personal": true,
+        "subjects": ["Customers", "Drivers"]
       }
     },
     {
       "DefineDataCategory": {
         "name": "Positions and driving times",
-        "description": "Where trucks and trailers are, and the drivers' driving and rest times: personal data of the drivers."
+        "description": "Where trucks and trailers are, and the drivers' driving and rest times: personal data of the drivers.",
+        "personal": true,
+        "subjects": ["Drivers"]
       }
     },
     {
@@ -2776,6 +2782,14 @@
       "DefineDataCategory": {
         "name": "Labels",
         "description": "Shipping and pallet labels to print."
+      }
+    },
+    {
+      "DefineDataCategory": {
+        "name": "Driver master data",
+        "description": "Name, licence classes, qualification (Code 95) and the dates of their renewal.",
+        "personal": true,
+        "subjects": ["Drivers", "Employees"]
       }
     },
     {
@@ -3653,6 +3667,74 @@
         "performedBy": "Warehousing",
         "frequency": "OnDemand",
         "owner": "Warehousing"
+      }
+    },
+    {
+      "$comment": "Where data categories are stored and processed, with purpose, legal basis and how long (D-80). The TMS database keeps driving times without a retention, and TMS core writes orders into its database without it declaring them: two to-dos.",
+      "RecordDataStorage": {
+        "dataStore": "Proof-of-delivery archive",
+        "category": "Proof of delivery",
+        "purpose": "Proving delivery to the customer and in disputes.",
+        "basis": "Contract",
+        "keptFor": "10 years after the year of delivery (HGB §257, AO §147)"
+      }
+    },
+    {
+      "RecordDataStorage": {
+        "dataStore": "TMS database",
+        "category": "Driver master data",
+        "purpose": "Assigning drivers to tours they are qualified for.",
+        "basis": "Contract",
+        "keptFor": "Until the end of employment plus 3 years"
+      }
+    },
+    {
+      "RecordDataStorage": {
+        "dataStore": "TMS database",
+        "category": "Positions and driving times",
+        "purpose": "Recording driving and rest times.",
+        "basis": "LegalObligation"
+      }
+    },
+    {
+      "RecordDataStorage": {
+        "dataStore": "Temperature history",
+        "category": "Temperature readings",
+        "purpose": "Proving the cold chain (GDP).",
+        "keptFor": "5 years"
+      }
+    },
+    {
+      "RecordDataProcessing": {
+        "application": "Telematics portal",
+        "category": "Positions and driving times",
+        "purpose": "Driving and rest times (Regulation (EC) 561/2006) and tour tracking.",
+        "basis": "LegalObligation",
+        "keptFor": "1 year"
+      }
+    },
+    {
+      "RecordDataProcessing": {
+        "application": "Driver app backend",
+        "category": "Proof of delivery",
+        "purpose": "Capturing the recipient's signature at delivery.",
+        "basis": "Contract"
+      }
+    },
+    {
+      "RecordDataProcessing": {
+        "application": "TMS core",
+        "category": "Orders and tours",
+        "purpose": "Planning and carrying out transport orders.",
+        "basis": "Contract"
+      }
+    },
+    {
+      "RecordDataProcessing": {
+        "application": "TMS core",
+        "category": "Driver master data",
+        "purpose": "Assigning drivers to tours they are qualified for.",
+        "basis": "Contract"
       }
     },
     {

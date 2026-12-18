@@ -941,6 +941,31 @@
                     ],
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "personal": {
+                    "description": "None: not personal data (D-80).",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "special": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "subjects": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Employees",
+                        "Drivers",
+                        "Customers",
+                        "SuppliersStaff",
+                        "OtherSubjects"
+                      ]
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -959,6 +984,58 @@
             },
             "required": [
               "DefineDataCategory"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Whether it is personal data, of a special category (GDPR Art. 9), and whose (D-80).",
+            "type": "object",
+            "properties": {
+              "ClassifyDataCategory": {
+                "type": "object",
+                "properties": {
+                  "dataCategory": {
+                    "description": "The name of a DataCategory an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "personal": {
+                    "type": "boolean"
+                  },
+                  "special": {
+                    "type": "boolean"
+                  },
+                  "subjects": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Employees",
+                        "Drivers",
+                        "Customers",
+                        "SuppliersStaff",
+                        "OtherSubjects"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataCategory",
+                  "personal",
+                  "special"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataCategory, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ClassifyDataCategory"
             ],
             "additionalProperties": false
           },
@@ -3328,6 +3405,312 @@
             },
             "required": [
               "AssignApplicationFrameworks"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RecordDataStorage": {
+                "type": "object",
+                "properties": {
+                  "dataStore": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a DataStore an earlier step created."
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a DataCategory an earlier step created."
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "basis": {
+                    "enum": [
+                      "Consent",
+                      "Contract",
+                      "LegalObligation",
+                      "VitalInterests",
+                      "PublicTask",
+                      "LegitimateInterests",
+                      null
+                    ]
+                  },
+                  "keptFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataStore",
+                  "category"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStorage, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordDataStorage"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeDataStorage": {
+                "type": "object",
+                "properties": {
+                  "dataStorage": {
+                    "description": "The name of a DataStorage an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "basis": {
+                    "enum": [
+                      "Consent",
+                      "Contract",
+                      "LegalObligation",
+                      "VitalInterests",
+                      "PublicTask",
+                      "LegitimateInterests",
+                      null
+                    ]
+                  },
+                  "keptFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataStorage"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStorage, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeDataStorage"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "EndDataStorage": {
+                "type": "object",
+                "properties": {
+                  "dataStorage": {
+                    "description": "The name of a DataStorage an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataStorage"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStorage, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndDataStorage"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RecordDataProcessing": {
+                "type": "object",
+                "properties": {
+                  "application": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a DataCategory an earlier step created."
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "basis": {
+                    "enum": [
+                      "Consent",
+                      "Contract",
+                      "LegalObligation",
+                      "VitalInterests",
+                      "PublicTask",
+                      "LegitimateInterests",
+                      null
+                    ]
+                  },
+                  "keptFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "application",
+                  "category"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataProcessing, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordDataProcessing"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeDataProcessing": {
+                "type": "object",
+                "properties": {
+                  "dataProcessing": {
+                    "description": "The name of a DataProcessing an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "basis": {
+                    "enum": [
+                      "Consent",
+                      "Contract",
+                      "LegalObligation",
+                      "VitalInterests",
+                      "PublicTask",
+                      "LegitimateInterests",
+                      null
+                    ]
+                  },
+                  "keptFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataProcessing"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataProcessing, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeDataProcessing"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "EndDataProcessing": {
+                "type": "object",
+                "properties": {
+                  "dataProcessing": {
+                    "description": "The name of a DataProcessing an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataProcessing"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataProcessing, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndDataProcessing"
             ],
             "additionalProperties": false
           },

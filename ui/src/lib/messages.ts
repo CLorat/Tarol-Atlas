@@ -41,6 +41,27 @@ export const appEn: Readonly<Record<string, string>> = {
     'overview.todo.stranded': 'Move {item} to a host in use: it still runs on {host}, which is no longer used',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',
+    'gdpr.title': 'Personal data (GDPR)',
+    'gdpr.lead':
+        'Every kind of personal data: whose it is, where it is stored and processed, what for, on what legal basis (Art. 6) and how long it is kept. Close to a record of processing activities (Art. 30).',
+    'gdpr.loading': 'Loading the data categories…',
+    'gdpr.record': 'Personal data and where it is',
+    'gdpr.empty': 'No data category is marked as personal data.',
+    'gdpr.category': 'Data category',
+    'gdpr.where': 'Where',
+    'gdpr.purpose': 'Purpose',
+    'gdpr.basis': 'Legal basis (Art. 6)',
+    'gdpr.keptFor': 'Kept for',
+    'gdpr.special': 'special category (Art. 9)',
+    'gdpr.unused': 'Neither stored nor processed anywhere recorded.',
+    'gdpr.storedIn': 'Stored in',
+    'gdpr.processedBy': 'Processed by',
+    'gdpr.none': 'not given',
+    'gdpr.undeclared': 'Personal data a data store receives without declaring it',
+    'gdpr.undeclaredLead':
+        'Worked out on this page from the interfaces and what each data store declares; it is not on the overview yet.',
+    'gdpr.undeclaredNone': 'Every data store declares the personal data its interfaces bring in.',
+    'gdpr.undeclaredItem': 'Declare that {store} stores {category}: an interface brings it in',
     'protection.title': 'Protection needs',
     'protection.lead':
         'What each space and technical system earns from the needs on it. A process sets on each need what it requires: a protection level of a space or kind of space, confidentiality, integrity and availability of a technical system. A space earns the highest level of its needs, of the needs of its kind at the process’s sites and of the spaces inside it; a system the highest of each of its needs and of its parts’ needs; a host the highest of each of the systems whose applications and data stores run on it and of the hosts that run on it, and a member of a virtualization cluster what its cluster earns.',
@@ -147,6 +168,14 @@ export const appEn: Readonly<Record<string, string>> = {
         'Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet',
     'todo.system-without-vendor': 'Choose the vendor of {name}',
     'todo.cloud-host-without-vendor': 'Choose the provider of {name} among the vendors',
+    'todo.storage-without-legal-basis': 'Name the legal basis on which {store} stores {category}: it is personal data',
+    'todo.processing-without-legal-basis':
+        'Name the legal basis on which {application} processes {category}: it is personal data',
+    'todo.special-storage-without-purpose':
+        'Say why {store} stores {category}: it is a special category of personal data (Art. 9)',
+    'todo.special-processing-without-purpose':
+        'Say why {application} processes {category}: it is a special category of personal data (Art. 9)',
+    'todo.storage-without-retention': 'Say how long {store} keeps {category}: it is personal data',
     'todo.vendor-without-dpa': 'Agree a data processing agreement with {name}: it processes personal data for us',
     'todo.host-on-retired-host': 'Move {name} to a host in use: it still runs on {host}, which is no longer used',
     'todo.cluster-manager-retired': 'Name the manager of {name}: {manager} is no longer used',

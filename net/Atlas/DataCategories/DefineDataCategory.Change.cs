@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("POST /api/data-categories")]
-public sealed partial record DefineDataCategory(DataCategoryName Name, Option<Description> Description) : ICreation<DataCategory>, IValidatable
+public sealed partial record DefineDataCategory(DataCategoryName Name, Option<Description> Description, bool? Personal, bool? Special, IReadOnlyList<DataSubject> Subjects) : ICreation<DataCategory>, IValidatable
 {
-    public Result<DataCategory> Execute(ChangeContext context) => DataCategory.DefineDataCategory(Name, Description, context.Now);
+    public Result<DataCategory> Execute(ChangeContext context) => DataCategory.DefineDataCategory(Name, Description, Personal, Special, Subjects, context.Now);
 }

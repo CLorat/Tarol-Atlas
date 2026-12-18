@@ -97,6 +97,66 @@ export const findings = {
       "ends"
     ]
   },
+  "storage-without-legal-basis": {
+    context: "Atlas",
+    aggregate: "DataStorage",
+    severities: [
+      "info"
+    ],
+    message: "finding.storage-without-legal-basis",
+    values: [
+      "store",
+      "category"
+    ]
+  },
+  "processing-without-legal-basis": {
+    context: "Atlas",
+    aggregate: "DataProcessing",
+    severities: [
+      "info"
+    ],
+    message: "finding.processing-without-legal-basis",
+    values: [
+      "application",
+      "category"
+    ]
+  },
+  "special-storage-without-purpose": {
+    context: "Atlas",
+    aggregate: "DataStorage",
+    severities: [
+      "info"
+    ],
+    message: "finding.special-storage-without-purpose",
+    values: [
+      "store",
+      "category"
+    ]
+  },
+  "special-processing-without-purpose": {
+    context: "Atlas",
+    aggregate: "DataProcessing",
+    severities: [
+      "info"
+    ],
+    message: "finding.special-processing-without-purpose",
+    values: [
+      "application",
+      "category"
+    ]
+  },
+  "storage-without-retention": {
+    context: "Atlas",
+    aggregate: "DataStorage",
+    severities: [
+      "info"
+    ],
+    message: "finding.storage-without-retention",
+    values: [
+      "store",
+      "category"
+    ]
+  },
   "glpi-differs": {
     context: "Atlas",
     aggregate: "GlpiLink",

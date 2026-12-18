@@ -3,7 +3,8 @@ namespace Atlas;
 
 /// <summary>
 /// A kind of data that crosses an interface (D-27), configured as data like system types: `Orders and tours`,
-/// `Temperature readings`, `Personal data of drivers`.
+/// `Temperature readings`, `Personal data of drivers`. Whether it is personal data, of a special category (GDPR Art. 9), and
+/// whose (D-80); where it is stored and processed are its DataStorage and DataProcessing items.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = DataCategoryErrors.DataCategoryNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(DataCategoryState.Retired)])]
@@ -11,13 +12,27 @@ public partial class DataCategory : AggregateRoot<DataCategory>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public DataCategoryName Name { get; private set; }
     public Option<Description> Description { get; private set; }
+    public bool Personal { get; private set; }
+    public bool Special { get; private set; }
+    public IReadOnlyList<DataSubject> Subjects { get; private set; } = [];
     public DataCategoryState State { get; private set; }
 
-    public static Result<DataCategory> DefineDataCategory(DataCategoryName name, Option<Description> description, DateTimeOffset now)
+    public static Result<DataCategory> DefineDataCategory(DataCategoryName name, Option<Description> description, bool? personal, bool? special, IReadOnlyList<DataSubject> subjects, DateTimeOffset now)
     {
+        if (!(special is not null ? !special.Value || (personal is not null ? personal.Value : false) : true)) return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
+        if (!(personal is not null ? !personal.Value || subjects.Any() : true)) return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
         var dataCategory = new DataCategory(Id<DataCategory>.New(now));
-        dataCategory.Raise(new Defined(name, description));
+        dataCategory.Raise(new Defined(name, description, personal is not null ? personal.Value : false, special is not null ? special.Value : false, subjects));
         return dataCategory;
+    }
+
+    /// <summary>Whether it is personal data, of a special category (GDPR Art. 9), and whose (D-80).</summary>
+    public Result ClassifyDataCategory(bool personal, bool special, IReadOnlyList<DataSubject> subjects)
+    {
+        if (State is DataCategoryState.Retired) return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
+        if (!(!special || personal)) return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
+        if (!(!personal || subjects.Any())) return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
+        return Raise(new Classified(personal, special, subjects));
     }
 
     public Result RenameDataCategory(DataCategoryName name)

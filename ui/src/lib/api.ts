@@ -29,6 +29,10 @@ export type CommunicationId = Id<'Communication'>;
 export type ContractId = Id<'Contract'>;
 /** The id of a DataCategory (a UUID string). */
 export type DataCategoryId = Id<'DataCategory'>;
+/** The id of a DataProcessing (a UUID string). */
+export type DataProcessingId = Id<'DataProcessing'>;
+/** The id of a DataStorage (a UUID string). */
+export type DataStorageId = Id<'DataStorage'>;
 /** The id of a DataStore (a UUID string). */
 export type DataStoreId = Id<'DataStore'>;
 /** The id of a Device (a UUID string). */
@@ -508,6 +512,18 @@ export interface ChangeContractOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeDataProcessing {
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+}
+
+export interface ChangeDataStorage {
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+}
+
 export interface ChangeDataStore {
   kind: StoreKind;
   technology: StoreTechnology | null;
@@ -741,6 +757,12 @@ export interface ChangeVendorOwner {
 
 export type ChatChannel = string;
 
+export interface ClassifyDataCategory {
+  personal: boolean;
+  special: boolean;
+  subjects: DataSubject[];
+}
+
 export interface ClassifyProcess {
   kind: ProcessKind;
 }
@@ -918,6 +940,9 @@ export type Counterpart = string;
 export interface DataCategoriesRow {
   id: string;
   name: string;
+  personal: boolean;
+  special: boolean;
+  subjects: DataSubject[];
   state: DataCategoryState;
   interfaces?: number;
 }
@@ -926,12 +951,67 @@ export interface DataCategoryDetails {
   id: string;
   name: DataCategoryName;
   description: Description | null;
+  personal: boolean;
+  special: boolean;
+  subjects: DataSubject[];
   state: DataCategoryState;
 }
 
 export type DataCategoryName = string;
 
 export type DataCategoryState = "Active" | "Retired";
+
+export interface DataProcessingDetails {
+  id: string;
+  application: IdOfApplication;
+  category: IdOfDataCategory;
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+  state: DataProcessingState;
+}
+
+export type DataProcessingState = "Processed" | "Ended";
+
+export interface DataProcessingsRow {
+  id: string;
+  application: string;
+  category: string;
+  purpose: string | null;
+  basis: LegalBasis | null;
+  keptFor: string | null;
+  state: DataProcessingState;
+  applicationName?: string;
+  categoryName?: string;
+  categoryPersonal?: boolean;
+  categorySpecial?: boolean;
+}
+
+export interface DataStorageDetails {
+  id: string;
+  dataStore: IdOfDataStore;
+  category: IdOfDataCategory;
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+  state: DataStorageState;
+}
+
+export type DataStorageState = "Stored" | "Ended";
+
+export interface DataStoragesRow {
+  id: string;
+  dataStore: string;
+  category: string;
+  purpose: string | null;
+  basis: LegalBasis | null;
+  keptFor: string | null;
+  state: DataStorageState;
+  dataStoreName?: string;
+  categoryName?: string;
+  categoryPersonal?: boolean;
+  categorySpecial?: boolean;
+}
 
 export interface DataStoreContractsRow {
   id: string;
@@ -971,6 +1051,8 @@ export interface DataStoresRow {
   ownerName?: string;
 }
 
+export type DataSubject = "Employees" | "Drivers" | "Customers" | "SuppliersStaff" | "OtherSubjects";
+
 export interface DeclareRoleConflict {
   role: IdOfManagementRole;
   other: IdOfManagementRole;
@@ -985,6 +1067,9 @@ export interface DefineBusinessDomain {
 export interface DefineDataCategory {
   name: DataCategoryName;
   description: Description | null;
+  personal: boolean | null;
+  special: boolean | null;
+  subjects: DataSubject[];
 }
 
 export interface DefineFramework {
@@ -1149,6 +1234,10 @@ export type DropSpaceTypeNeed = object;
 export type DropSystemNeed = object;
 
 export type EndContract = object;
+
+export type EndDataProcessing = object;
+
+export type EndDataStorage = object;
 
 export type EndVendor = object;
 
@@ -1796,6 +1885,8 @@ export type JsonNode = string | number | boolean | object | JsonNode[];
 
 export type LeaveCluster = object;
 
+export type LegalBasis = "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests";
+
 export type LegalName = string;
 
 export interface LocateTechnicalSystem {
@@ -2170,6 +2261,22 @@ export interface RecordClause {
   description: Description | null;
 }
 
+export interface RecordDataProcessing {
+  application: IdOfApplication;
+  category: IdOfDataCategory;
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+}
+
+export interface RecordDataStorage {
+  dataStore: IdOfDataStore;
+  category: IdOfDataCategory;
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+  keptFor: RetentionPeriod | null;
+}
+
 export interface RecordNeed {
   process: IdOfBusinessProcess;
   space: IdOfSpace;
@@ -2426,6 +2533,8 @@ export interface RequirementsRow {
   regimeName?: string;
   ownerName?: string;
 }
+
+export type RetentionPeriod = string;
 
 export type RetireApplication = object;
 
@@ -2988,6 +3097,8 @@ export type Units = number;
 export type UnpairEquipment = object;
 
 export type Url = string;
+
+export type UsePurpose = string;
 
 export interface VendorDetails {
   id: string;
@@ -3626,6 +3737,18 @@ export type ChangeContractOwnerCode = "Auth.Forbidden" | "Contract.ContractEnded
 /** The input of ChangeContractOwner. */
 export type ChangeContractOwnerInput = { readonly contract: ContractId } & ChangeContractOwner;
 
+/** The codes ChangeDataProcessing answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDataProcessingCode = "Auth.Forbidden" | "DataProcessing.DataProcessingEnded" | "DataProcessing.DataProcessingExists" | "DataProcessing.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDataProcessing. */
+export type ChangeDataProcessingInput = { readonly dataProcessing: DataProcessingId } & ChangeDataProcessing;
+
+/** The codes ChangeDataStorage answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeDataStorageCode = "Auth.Forbidden" | "DataStorage.DataStorageEnded" | "DataStorage.DataStorageExists" | "DataStorage.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeDataStorage. */
+export type ChangeDataStorageInput = { readonly dataStorage: DataStorageId } & ChangeDataStorage;
+
 /** The codes ChangeDataStore answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -3865,6 +3988,12 @@ export type ChangeVendorOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of ChangeVendorOwner. */
 export type ChangeVendorOwnerInput = { readonly vendor: VendorId } & ChangeVendorOwner;
+
+/** The codes ClassifyDataCategory answers with, as the backend declares them (x-tarol-errors). */
+export type ClassifyDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NoSubjects" | "DataCategory.NotFound" | "DataCategory.SpecialIsPersonal" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ClassifyDataCategory. */
+export type ClassifyDataCategoryInput = { readonly dataCategory: DataCategoryId } & ClassifyDataCategory;
 
 /** The codes ClassifyProcess answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifyProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -4113,6 +4242,12 @@ export type DataCategoriesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of DataCategories. */
 export type DataCategoriesQuery = {
+  /** Equal to the row's personal; absent: any */
+  readonly personal?: boolean | undefined;
+  /** Equal to the row's special; absent: any */
+  readonly special?: boolean | undefined;
+  /** A value (repeat the key for more) in the row's subjects; absent: any */
+  readonly subjects?: readonly ("Employees" | "Drivers" | "Customers" | "SuppliersStaff" | "OtherSubjects")[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -4124,11 +4259,32 @@ export type DataCategoriesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly "state"[] | undefined;
+  readonly facets?: readonly ("personal" | "special" | "subjects" | "state")[] | undefined;
 };
 
 /** The facet counts of DataCategories (`facets: [...]`): per facet the values held, the most frequent first. */
 export type DataCategoriesFacets = {
+  /** The values of personal held by the rows of the filters, the most frequent first (an array column: per element) */
+  personal?: ({
+  /** A value of personal (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of special held by the rows of the filters, the most frequent first (an array column: per element) */
+  special?: ({
+  /** A value of special (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of subjects held by the rows of the filters, the most frequent first (an array column: per element) */
+  subjects?: ({
+  /** A value of subjects (null: the rows without one) */
+  value: "Employees" | "Drivers" | "Customers" | "SuppliersStaff" | "OtherSubjects" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
   state?: ({
   /** A value of state (null: the rows without one) */
@@ -4140,6 +4296,126 @@ export type DataCategoriesFacets = {
 
 /** The codes DataCategoryDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DataCategoryDetailsCode = "Auth.Forbidden" | "DataCategory.NotFound";
+
+/** The codes DataProcessingDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataProcessingDetailsCode = "Auth.Forbidden" | "DataProcessing.NotFound";
+
+/** The codes DataProcessings answers with, as the backend declares them (x-tarol-errors). */
+export type DataProcessingsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataProcessings. */
+export type DataProcessingsQuery = {
+  /** Equal to the row's application; absent: any */
+  readonly application?: string | undefined;
+  /** Equal to the row's category; absent: any */
+  readonly category?: string | undefined;
+  /** Equal to the row's basis; absent: any */
+  readonly basis?: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Processed" | "Ended" | undefined;
+  /** The order (default Application); the id breaks ties */
+  readonly sort?: "Application" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("application" | "category" | "basis" | "state")[] | undefined;
+};
+
+/** The facet counts of DataProcessings (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataProcessingsFacets = {
+  /** The values of application held by the rows of the filters, the most frequent first (an array column: per element) */
+  application?: ({
+  /** A value of application (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of category held by the rows of the filters, the most frequent first (an array column: per element) */
+  category?: ({
+  /** A value of category (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of basis held by the rows of the filters, the most frequent first (an array column: per element) */
+  basis?: ({
+  /** A value of basis (null: the rows without one) */
+  value: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Processed" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes DataStorageDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataStorageDetailsCode = "Auth.Forbidden" | "DataStorage.NotFound";
+
+/** The codes DataStorages answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoragesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataStorages. */
+export type DataStoragesQuery = {
+  /** Equal to the row's data_store; absent: any */
+  readonly dataStore?: string | undefined;
+  /** Equal to the row's category; absent: any */
+  readonly category?: string | undefined;
+  /** Equal to the row's basis; absent: any */
+  readonly basis?: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Stored" | "Ended" | undefined;
+  /** The order (default DataStore); the id breaks ties */
+  readonly sort?: "DataStore" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("dataStore" | "category" | "basis" | "state")[] | undefined;
+};
+
+/** The facet counts of DataStorages (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataStoragesFacets = {
+  /** The values of dataStore held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStore?: ({
+  /** A value of dataStore (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of category held by the rows of the filters, the most frequent first (an array column: per element) */
+  category?: ({
+  /** A value of category (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of basis held by the rows of the filters, the most frequent first (an array column: per element) */
+  basis?: ({
+  /** A value of basis (null: the rows without one) */
+  value: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Stored" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes DataStoreContracts answers with, as the backend declares them (x-tarol-errors). */
 export type DataStoreContractsCode = "Auth.Forbidden" | "Projection.Building";
@@ -4271,7 +4547,7 @@ export type DefineBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.Domain
 export type DefineBusinessDomainInput = DefineBusinessDomain;
 
 /** The codes DefineDataCategory answers with, as the backend declares them (x-tarol-errors). */
-export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.NoSubjects" | "DataCategory.SpecialIsPersonal" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DefineDataCategory. */
 export type DefineDataCategoryInput = DefineDataCategory;
@@ -4530,6 +4806,18 @@ export type EndContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Con
 
 /** The input of EndContract. */
 export type EndContractInput = { readonly contract: ContractId } & EndContract;
+
+/** The codes EndDataProcessing answers with, as the backend declares them (x-tarol-errors). */
+export type EndDataProcessingCode = "Auth.Forbidden" | "DataProcessing.DataProcessingEnded" | "DataProcessing.DataProcessingExists" | "DataProcessing.NotFound" | "DataProcessingState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of EndDataProcessing. */
+export type EndDataProcessingInput = { readonly dataProcessing: DataProcessingId } & EndDataProcessing;
+
+/** The codes EndDataStorage answers with, as the backend declares them (x-tarol-errors). */
+export type EndDataStorageCode = "Auth.Forbidden" | "DataStorage.DataStorageEnded" | "DataStorage.DataStorageExists" | "DataStorage.NotFound" | "DataStorageState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of EndDataStorage. */
+export type EndDataStorageInput = { readonly dataStorage: DataStorageId } & EndDataStorage;
 
 /** The codes EndVendor answers with, as the backend declares them (x-tarol-errors). */
 export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Vendor.NotFound" | "Vendor.StillUnderContract" | "Vendor.VendorEnded" | "Vendor.VendorNameTaken" | "VendorState.NotAllowed";
@@ -5996,6 +6284,18 @@ export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "
 
 /** The input of RecordClause. */
 export type RecordClauseInput = RecordClause;
+
+/** The codes RecordDataProcessing answers with, as the backend declares them (x-tarol-errors). */
+export type RecordDataProcessingCode = "Application.NotFound" | "Auth.Forbidden" | "DataCategory.NotFound" | "DataProcessing.DataProcessingExists" | "DataProcessing.ProcessingApplicationRetired" | "DataProcessing.ProcessingCategoryRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordDataProcessing. */
+export type RecordDataProcessingInput = RecordDataProcessing;
+
+/** The codes RecordDataStorage answers with, as the backend declares them (x-tarol-errors). */
+export type RecordDataStorageCode = "Auth.Forbidden" | "DataCategory.NotFound" | "DataStorage.DataStorageExists" | "DataStorage.StorageCategoryRetired" | "DataStorage.StorageDataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordDataStorage. */
+export type RecordDataStorageInput = RecordDataStorage;
 
 /** The codes RecordNeed answers with, as the backend declares them (x-tarol-errors). */
 export type RecordNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedExists" | "Need.ProcessNotActive" | "Need.SpaceNotActive" | "Space.NotFound" | "Stream.VersionConflict";
@@ -7477,11 +7777,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Contract" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -7495,11 +7795,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Contract" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -7865,7 +8165,10 @@ export const shapes = {
     CommunicationState: ["Active", "Retired"],
     ContractState: ["Active", "Ended"],
     DataCategoryState: ["Active", "Retired"],
+    DataProcessingState: ["Processed", "Ended"],
+    DataStorageState: ["Stored", "Ended"],
     DataStoreState: ["InUse", "Planned", "Retired"],
+    DataSubject: ["Employees", "Drivers", "Customers", "SuppliersStaff", "OtherSubjects"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Planned", "Retired"],
     EquipmentKind: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
@@ -7880,6 +8183,7 @@ export const shapes = {
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
+    LegalBasis: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
     Mobility: ["Fixed", "Mobile"],
@@ -8783,6 +9087,54 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeDataProcessing: {
+      kind: "change",
+      params: {
+        dataProcessing: {
+          type: "id",
+          id: "DataProcessing",
+        },
+      },
+      fields: {
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeDataStorage: {
+      kind: "change",
+      params: {
+        dataStorage: {
+          type: "id",
+          id: "DataStorage",
+        },
+      },
+      fields: {
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -9713,6 +10065,30 @@ export const shapes = {
         },
       },
     },
+    classifyDataCategory: {
+      kind: "change",
+      params: {
+        dataCategory: {
+          type: "id",
+          id: "DataCategory",
+        },
+      },
+      fields: {
+        personal: {
+          type: "boolean",
+        },
+        special: {
+          type: "boolean",
+        },
+        subjects: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataSubject",
+          },
+        },
+      },
+    },
     classifyProcess: {
       kind: "change",
       params: {
@@ -9895,6 +10271,21 @@ export const shapes = {
         description: {
           type: "text",
           nullable: true,
+        },
+        personal: {
+          type: "boolean",
+          nullable: true,
+        },
+        special: {
+          type: "boolean",
+          nullable: true,
+        },
+        subjects: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataSubject",
+          },
         },
       },
     },
@@ -10313,6 +10704,26 @@ export const shapes = {
         contract: {
           type: "id",
           id: "Contract",
+        },
+      },
+      fields: {},
+    },
+    endDataProcessing: {
+      kind: "change",
+      params: {
+        dataProcessing: {
+          type: "id",
+          id: "DataProcessing",
+        },
+      },
+      fields: {},
+    },
+    endDataStorage: {
+      kind: "change",
+      params: {
+        dataStorage: {
+          type: "id",
+          id: "DataStorage",
         },
       },
       fields: {},
@@ -11068,6 +11479,60 @@ export const shapes = {
           nullable: true,
         },
         description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    recordDataProcessing: {
+      kind: "creation",
+      params: {},
+      fields: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        category: {
+          type: "id",
+          id: "DataCategory",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    recordDataStorage: {
+      kind: "creation",
+      params: {},
+      fields: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+        category: {
+          type: "id",
+          id: "DataCategory",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
           type: "text",
           nullable: true,
         },
@@ -13409,6 +13874,19 @@ export const shapes = {
         name: {
           type: "text",
         },
+        personal: {
+          type: "boolean",
+        },
+        special: {
+          type: "boolean",
+        },
+        subjects: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataSubject",
+          },
+        },
         state: {
           type: "enum",
           enum: "DataCategoryState",
@@ -13419,6 +13897,22 @@ export const shapes = {
         },
       },
       filters: {
+        personal: {
+          type: "boolean",
+          optional: true,
+        },
+        special: {
+          type: "boolean",
+          optional: true,
+        },
+        subjects: {
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["Employees", "Drivers", "Customers", "SuppliersStaff", "OtherSubjects"],
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -13426,7 +13920,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["state"],
+      facets: ["personal", "special", "subjects", "state"],
     },
     dataCategoryDetails: {
       kind: "view",
@@ -13447,11 +13941,242 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        personal: {
+          type: "boolean",
+        },
+        special: {
+          type: "boolean",
+        },
+        subjects: {
+          type: "list",
+          of: {
+            type: "enum",
+            enum: "DataSubject",
+          },
+        },
         state: {
           type: "enum",
           enum: "DataCategoryState",
         },
       },
+    },
+    dataProcessingDetails: {
+      kind: "view",
+      params: {
+        dataProcessing: {
+          type: "id",
+          id: "DataProcessing",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        application: {
+          type: "id",
+          id: "Application",
+        },
+        category: {
+          type: "id",
+          id: "DataCategory",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataProcessingState",
+        },
+      },
+    },
+    dataProcessings: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        application: {
+          type: "uuid",
+        },
+        category: {
+          type: "uuid",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataProcessingState",
+        },
+        applicationName: {
+          type: "text",
+          optional: true,
+        },
+        categoryName: {
+          type: "text",
+          optional: true,
+        },
+        categoryPersonal: {
+          type: "boolean",
+          optional: true,
+        },
+        categorySpecial: {
+          type: "boolean",
+          optional: true,
+        },
+      },
+      filters: {
+        application: {
+          type: "uuid",
+          optional: true,
+        },
+        category: {
+          type: "uuid",
+          optional: true,
+        },
+        basis: {
+          type: "enum",
+          values: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Processed", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Application"],
+      facets: ["application", "category", "basis", "state"],
+    },
+    dataStorageDetails: {
+      kind: "view",
+      params: {
+        dataStorage: {
+          type: "id",
+          id: "DataStorage",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+        category: {
+          type: "id",
+          id: "DataCategory",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataStorageState",
+        },
+      },
+    },
+    dataStorages: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        dataStore: {
+          type: "uuid",
+        },
+        category: {
+          type: "uuid",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        keptFor: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "DataStorageState",
+        },
+        dataStoreName: {
+          type: "text",
+          optional: true,
+        },
+        categoryName: {
+          type: "text",
+          optional: true,
+        },
+        categoryPersonal: {
+          type: "boolean",
+          optional: true,
+        },
+        categorySpecial: {
+          type: "boolean",
+          optional: true,
+        },
+      },
+      filters: {
+        dataStore: {
+          type: "uuid",
+          optional: true,
+        },
+        category: {
+          type: "uuid",
+          optional: true,
+        },
+        basis: {
+          type: "enum",
+          values: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Stored", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["DataStore"],
+      facets: ["dataStore", "category", "basis", "state"],
     },
     dataStoreContracts: {
       kind: "list",
@@ -18476,7 +19201,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -18484,7 +19209,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Contract", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -18498,7 +19223,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -18514,7 +19239,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Contract", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -19216,6 +19941,10 @@ export const requests = {
   changeContract: ({ contract, ...body }: ChangeContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/change-contract`, body }),
   /** POST /api/contracts/{contract}/change-contract-owner */
   changeContractOwner: ({ contract, ...body }: ChangeContractOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/change-contract-owner`, body }),
+  /** POST /api/data-processings/{dataProcessing}/change-data-processing */
+  changeDataProcessing: ({ dataProcessing, ...body }: ChangeDataProcessingInput): ChangeRequest => ({ method: 'POST', path: `/api/data-processings/${enc(dataProcessing)}/change-data-processing`, body }),
+  /** POST /api/data-storages/{dataStorage}/change-data-storage */
+  changeDataStorage: ({ dataStorage, ...body }: ChangeDataStorageInput): ChangeRequest => ({ method: 'POST', path: `/api/data-storages/${enc(dataStorage)}/change-data-storage`, body }),
   /** POST /api/data-stores/{dataStore}/change-data-store */
   changeDataStore: ({ dataStore, ...body }: ChangeDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/change-data-store`, body }),
   /** POST /api/data-stores/{dataStore}/change-data-store-owner */
@@ -19296,6 +20025,8 @@ export const requests = {
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/vendors/{vendor}/change-vendor-owner */
   changeVendorOwner: ({ vendor, ...body }: ChangeVendorOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor-owner`, body }),
+  /** POST /api/data-categories/{dataCategory}/classify-data-category */
+  classifyDataCategory: ({ dataCategory, ...body }: ClassifyDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/classify-data-category`, body }),
   /** POST /api/business-processes/{businessProcess}/classify-process */
   classifyProcess: ({ businessProcess, ...body }: ClassifyProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/classify-process`, body }),
   /** GET /api/clauses/{clause} */
@@ -19324,6 +20055,14 @@ export const requests = {
   dataCategories: (query: DataCategoriesQuery = {}): ReadRequest => ({ path: `/api/data-categories`, query }),
   /** GET /api/data-categories/{dataCategory} */
   dataCategoryDetails: ({ dataCategory }: { readonly dataCategory: DataCategoryId }): ReadRequest => ({ path: `/api/data-categories/${enc(dataCategory)}`, subject: dataCategory, stream: "DataCategory" }),
+  /** GET /api/data-processings/{dataProcessing} */
+  dataProcessingDetails: ({ dataProcessing }: { readonly dataProcessing: DataProcessingId }): ReadRequest => ({ path: `/api/data-processings/${enc(dataProcessing)}`, subject: dataProcessing, stream: "DataProcessing" }),
+  /** GET /api/data-processings */
+  dataProcessings: (query: DataProcessingsQuery = {}): ReadRequest => ({ path: `/api/data-processings`, query }),
+  /** GET /api/data-storages/{dataStorage} */
+  dataStorageDetails: ({ dataStorage }: { readonly dataStorage: DataStorageId }): ReadRequest => ({ path: `/api/data-storages/${enc(dataStorage)}`, subject: dataStorage, stream: "DataStorage" }),
+  /** GET /api/data-storages */
+  dataStorages: (query: DataStoragesQuery = {}): ReadRequest => ({ path: `/api/data-storages`, query }),
   /** GET /api/data-store-contracts */
   dataStoreContracts: (query: DataStoreContractsQuery = {}): ReadRequest => ({ path: `/api/data-store-contracts`, query }),
   /** GET /api/data-stores/{dataStore} */
@@ -19388,6 +20127,10 @@ export const requests = {
   dropSystemNeed: ({ systemNeed, ...body }: DropSystemNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/system-needs/${enc(systemNeed)}/drop-system-need`, body }),
   /** POST /api/contracts/{contract}/end-contract */
   endContract: ({ contract, ...body }: EndContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/end-contract`, body }),
+  /** POST /api/data-processings/{dataProcessing}/end-data-processing */
+  endDataProcessing: ({ dataProcessing, ...body }: EndDataProcessingInput): ChangeRequest => ({ method: 'POST', path: `/api/data-processings/${enc(dataProcessing)}/end-data-processing`, body }),
+  /** POST /api/data-storages/{dataStorage}/end-data-storage */
+  endDataStorage: ({ dataStorage, ...body }: EndDataStorageInput): ChangeRequest => ({ method: 'POST', path: `/api/data-storages/${enc(dataStorage)}/end-data-storage`, body }),
   /** POST /api/vendors/{vendor}/end-vendor */
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** GET /api/equipments/{equipment} */
@@ -19550,6 +20293,10 @@ export const requests = {
   putTechnicalSystemIntoUse: ({ technicalSystem, ...body }: PutTechnicalSystemIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/put-technical-system-into-use`, body }),
   /** POST /api/clauses */
   recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
+  /** POST /api/data-processings */
+  recordDataProcessing: (body: RecordDataProcessingInput): ChangeRequest<Created<DataProcessingId>> => ({ method: 'POST', path: `/api/data-processings`, body }),
+  /** POST /api/data-storages */
+  recordDataStorage: (body: RecordDataStorageInput): ChangeRequest<Created<DataStorageId>> => ({ method: 'POST', path: `/api/data-storages`, body }),
   /** POST /api/needs */
   recordNeed: (body: RecordNeedInput): ChangeRequest<Created<NeedId>> => ({ method: 'POST', path: `/api/needs`, body }),
   /** POST /api/requirements */
@@ -19981,6 +20728,14 @@ export const rules = {
   changeContractOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeDataProcessing: {
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
+    "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
+  changeDataStorage: {
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
+    "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
   changeDataStore: {
     "kind": [{"rule":"Required","code":"Required"}],
     "technology": [{"rule":"Length","code":"Length","min":1,"max":150}],
@@ -20158,6 +20913,11 @@ export const rules = {
   changeVendorOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  classifyDataCategory: {
+    "personal": [{"rule":"Required","code":"Required"}],
+    "special": [{"rule":"Required","code":"Required"}],
+    "subjects": [{"rule":"Required","code":"Required"}],
+  },
   classifyProcess: {
     "kind": [{"rule":"Required","code":"Required"}],
   },
@@ -20196,6 +20956,7 @@ export const rules = {
   defineDataCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "subjects": [{"rule":"Required","code":"Required"}],
   },
   defineFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -20431,6 +21192,18 @@ export const rules = {
     "group": [{"rule":"Length","code":"Length","min":1,"max":30}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  recordDataProcessing: {
+    "application": [{"rule":"Required","code":"Required"}],
+    "category": [{"rule":"Required","code":"Required"}],
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
+    "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
+  recordDataStorage: {
+    "dataStore": [{"rule":"Required","code":"Required"}],
+    "category": [{"rule":"Required","code":"Required"}],
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
+    "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
+  },
   recordNeed: {
     "process": [{"rule":"Required","code":"Required"}],
     "space": [{"rule":"Required","code":"Required"}],
@@ -20630,6 +21403,8 @@ export const limits = {
   communications: { facets: { maxItems: 8 } },
   contracts: { facets: { maxItems: 8 } },
   dataCategories: { facets: { maxItems: 8 } },
+  dataProcessings: { facets: { maxItems: 8 } },
+  dataStorages: { facets: { maxItems: 8 } },
   dataStoreContracts: { facets: { maxItems: 8 } },
   dataStores: { facets: { maxItems: 8 } },
   deviceContracts: { facets: { maxItems: 8 } },
@@ -20720,6 +21495,8 @@ export const errors = {
   changeCommunicationOwner: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Communication.CommunicationRetired", "Communication.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.EndsBeforeStart", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeContractOwner: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.ContractOwnerDisbanded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeDataProcessing: ["Auth.Forbidden", "DataProcessing.DataProcessingEnded", "DataProcessing.DataProcessingExists", "DataProcessing.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeDataStorage: ["Auth.Forbidden", "DataStorage.DataStorageEnded", "DataStorage.DataStorageExists", "DataStorage.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeDataStoreOwner: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -20760,6 +21537,7 @@ export const errors = {
   changeTechnicalSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemRetired"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "VendorKind.NotFound"],
   changeVendorOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded"],
+  classifyDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NoSubjects", "DataCategory.NotFound", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
@@ -20774,12 +21552,16 @@ export const errors = {
   countTechnicalSystemUnits: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   dataCategories: ["Auth.Forbidden", "Projection.Building"],
   dataCategoryDetails: ["Auth.Forbidden", "DataCategory.NotFound"],
+  dataProcessingDetails: ["Auth.Forbidden", "DataProcessing.NotFound"],
+  dataProcessings: ["Auth.Forbidden", "Projection.Building"],
+  dataStorageDetails: ["Auth.Forbidden", "DataStorage.NotFound"],
+  dataStorages: ["Auth.Forbidden", "Projection.Building"],
   dataStoreContracts: ["Auth.Forbidden", "Projection.Building"],
   dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
   dataStores: ["Auth.Forbidden", "Projection.Building"],
   declareRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "RoleConflict.ConflictRoleRetired", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithItself", "Stream.VersionConflict"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
-  defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.NoSubjects", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -20806,6 +21588,8 @@ export const errors = {
   dropSpaceTypeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceTypeNeed.NotFound", "SpaceTypeNeed.SpaceTypeNeedDropped", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeedState.NotAllowed", "Stream.VersionConflict"],
   dropSystemNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.NotFound", "SystemNeed.SystemNeedDropped", "SystemNeed.SystemNeedExists", "SystemNeedState.NotAllowed"],
   endContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "ContractState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endDataProcessing: ["Auth.Forbidden", "DataProcessing.DataProcessingEnded", "DataProcessing.DataProcessingExists", "DataProcessing.NotFound", "DataProcessingState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endDataStorage: ["Auth.Forbidden", "DataStorage.DataStorageEnded", "DataStorage.DataStorageExists", "DataStorage.NotFound", "DataStorageState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.StillUnderContract", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "VendorState.NotAllowed"],
   equipmentDetails: ["Auth.Forbidden", "Equipment.NotFound"],
   equipmentList: ["Auth.Forbidden", "Projection.Building"],
@@ -20887,6 +21671,8 @@ export const errors = {
   putHostIntoUse: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putTechnicalSystemIntoUse: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
+  recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
@@ -21114,6 +21900,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/contracts/{contract}/change-contract-owner */
       changeContractOwner: (input: ChangeContractOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeContractOwnerCode>> =>
         client.change(requests.changeContractOwner(input), options) as Promise<Result<undefined, ChangeContractOwnerCode>>,
+      /** POST /api/data-processings/{dataProcessing}/change-data-processing */
+      changeDataProcessing: (input: ChangeDataProcessingInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataProcessingCode>> =>
+        client.change(requests.changeDataProcessing(input), options) as Promise<Result<undefined, ChangeDataProcessingCode>>,
+      /** POST /api/data-storages/{dataStorage}/change-data-storage */
+      changeDataStorage: (input: ChangeDataStorageInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataStorageCode>> =>
+        client.change(requests.changeDataStorage(input), options) as Promise<Result<undefined, ChangeDataStorageCode>>,
       /** POST /api/data-stores/{dataStore}/change-data-store */
       changeDataStore: (input: ChangeDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, ChangeDataStoreCode>> =>
         client.change(requests.changeDataStore(input), options) as Promise<Result<undefined, ChangeDataStoreCode>>,
@@ -21234,6 +22026,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/change-vendor-owner */
       changeVendorOwner: (input: ChangeVendorOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorOwnerCode>> =>
         client.change(requests.changeVendorOwner(input), options) as Promise<Result<undefined, ChangeVendorOwnerCode>>,
+      /** POST /api/data-categories/{dataCategory}/classify-data-category */
+      classifyDataCategory: (input: ClassifyDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyDataCategoryCode>> =>
+        client.change(requests.classifyDataCategory(input), options) as Promise<Result<undefined, ClassifyDataCategoryCode>>,
       /** POST /api/business-processes/{businessProcess}/classify-process */
       classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
         client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
@@ -21327,6 +22122,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/contracts/{contract}/end-contract */
       endContract: (input: EndContractInput, options?: ChangeOptions): Promise<Result<undefined, EndContractCode>> =>
         client.change(requests.endContract(input), options) as Promise<Result<undefined, EndContractCode>>,
+      /** POST /api/data-processings/{dataProcessing}/end-data-processing */
+      endDataProcessing: (input: EndDataProcessingInput, options?: ChangeOptions): Promise<Result<undefined, EndDataProcessingCode>> =>
+        client.change(requests.endDataProcessing(input), options) as Promise<Result<undefined, EndDataProcessingCode>>,
+      /** POST /api/data-storages/{dataStorage}/end-data-storage */
+      endDataStorage: (input: EndDataStorageInput, options?: ChangeOptions): Promise<Result<undefined, EndDataStorageCode>> =>
+        client.change(requests.endDataStorage(input), options) as Promise<Result<undefined, EndDataStorageCode>>,
       /** POST /api/vendors/{vendor}/end-vendor */
       endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
         client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
@@ -21432,6 +22233,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/clauses */
       recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
         client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,
+      /** POST /api/data-processings */
+      recordDataProcessing: (input: RecordDataProcessingInput, options?: ChangeOptions): Promise<Result<Created<DataProcessingId>, RecordDataProcessingCode>> =>
+        client.change<Created<DataProcessingId>>(requests.recordDataProcessing(input), options) as Promise<Result<Created<DataProcessingId>, RecordDataProcessingCode>>,
+      /** POST /api/data-storages */
+      recordDataStorage: (input: RecordDataStorageInput, options?: ChangeOptions): Promise<Result<Created<DataStorageId>, RecordDataStorageCode>> =>
+        client.change<Created<DataStorageId>>(requests.recordDataStorage(input), options) as Promise<Result<Created<DataStorageId>, RecordDataStorageCode>>,
       /** POST /api/needs */
       recordNeed: (input: RecordNeedInput, options?: ChangeOptions): Promise<Result<Created<NeedId>, RecordNeedCode>> =>
         client.change<Created<NeedId>>(requests.recordNeed(input), options) as Promise<Result<Created<NeedId>, RecordNeedCode>>,
@@ -21770,6 +22577,26 @@ export function tarol(client: TarolClient) {
       dataCategoryDetails: (p: { readonly dataCategory: DataCategoryId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>> => {
         const r = requests.dataCategoryDetails(p);
         return client.read<DataCategoryDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataCategoryDetails, DataCategoryDetailsCode>>;
+      },
+      /** GET /api/data-processings/{dataProcessing} */
+      dataProcessingDetails: (p: { readonly dataProcessing: DataProcessingId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataProcessingDetails, DataProcessingDetailsCode>> => {
+        const r = requests.dataProcessingDetails(p);
+        return client.read<DataProcessingDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataProcessingDetails, DataProcessingDetailsCode>>;
+      },
+      /** GET /api/data-processings */
+      dataProcessings: (query?: DataProcessingsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataProcessingsRow, DataProcessingsFacets>, DataProcessingsCode>> => {
+        const r = requests.dataProcessings(query);
+        return client.read<Page<DataProcessingsRow, DataProcessingsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataProcessingsRow, DataProcessingsFacets>, DataProcessingsCode>>;
+      },
+      /** GET /api/data-storages/{dataStorage} */
+      dataStorageDetails: (p: { readonly dataStorage: DataStorageId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataStorageDetails, DataStorageDetailsCode>> => {
+        const r = requests.dataStorageDetails(p);
+        return client.read<DataStorageDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataStorageDetails, DataStorageDetailsCode>>;
+      },
+      /** GET /api/data-storages */
+      dataStorages: (query?: DataStoragesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoragesRow, DataStoragesFacets>, DataStoragesCode>> => {
+        const r = requests.dataStorages(query);
+        return client.read<Page<DataStoragesRow, DataStoragesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoragesRow, DataStoragesFacets>, DataStoragesCode>>;
       },
       /** GET /api/data-store-contracts */
       dataStoreContracts: (query?: DataStoreContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoreContractsRow, DataStoreContractsFacets>, DataStoreContractsCode>> => {

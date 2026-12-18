@@ -508,6 +508,37 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   one, to any depth, stopping at a loop.
 * **Meanwhile:** the protection needs page follows the chain (`protection.ts`), from the server's rows.
 
+### 77. A finding can't ask whether another aggregate pairs two of its references
+
+* **Met in:** D-80 (GDPR).
+* **What happens:** "personal data an interface carries into a data store that doesn't declare storing it": for each
+  category in `i.data` that is personal, is there a `DataStorage` with `dataStore == i.toDataStore` and `category == d`?
+  Both ways are refused **[verified]** (`tarol check`, Tarol 0.1.0-preview.31):
+  `any(i.data, d => d.personal and not any(DataStorages where dataStore == i.toDataStore and category == d …))` reads a
+  reference in a list's element, and `not any(DataStorages where dataStore == i.toDataStore …)` ties no column to `i`.
+* **Suggestion:** a reverse question tied through a reference of the item (`where dataStore == i.toDataStore`), and over
+  the elements of a list of references (`for each d in i.data: …`), kept in step like a list's rollup.
+* **Meanwhile:** the GDPR page works it out from the lists and says so (`gdpr.ts`); it is not on the overview.
+
+### 78. `x == null or not x` on an optional Bool input generates C# that doesn't build
+
+* **Met in:** D-80 (`DefineDataCategory`'s optional `personal` and `special`).
+* **What happens:** `guard specialIsPersonal: input.special == null or not input.special or …` is clean in `tarol check`,
+  which reads `input.special` as present after the check, but the generated C# writes `!special` on a `bool?` (CS0019)
+  **[verified]** (Tarol 0.1.0-preview.31).
+* **Suggestion:** emit `.Value` after a null check joined by `or`, as for `if x != null then x else …`.
+* **Meanwhile:** the guards say it with `if input.special != null then … else true`, which builds.
+
+### 79. `tarol check` is clean, `tarol generate` throws on a test that misses a required list input
+
+* **Met in:** D-80 (`DefineDataCategory` gained `subjects: List<DataSubject>`).
+* **What happens:** 23 older tests call `DefineDataCategory` without `subjects`; `tarol check` reports no error, and
+  `tarol generate` stops with a JavaScript stack trace (`AnInterfaceConnectsAnApplicationToItsDataStore: DefineDataCategory
+  needs subjects`) **[verified]** (Tarol 0.1.0-preview.31). The seed and the HTTP entry take an absent list as empty.
+* **Suggestion:** report it in `tarol check` as a diagnostic at the test, or take an absent list input as empty in a test
+  too, as the seed does.
+* **Meanwhile:** the tests say `subjects <- []`.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

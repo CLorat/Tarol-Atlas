@@ -51,6 +51,14 @@ public enum Supply { Power, Network, Storage, OtherSupply }
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
 public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }
 
+/// <summary>Whose personal data it is (GDPR Art. 4 (1), Art. 30 (1) c).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<DataSubject>))]
+public enum DataSubject { Employees, Drivers, Customers, SuppliersStaff, OtherSubjects }
+
+/// <summary>The lawful basis of a processing (GDPR Art. 6 (1) a–f).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LegalBasis>))]
+public enum LegalBasis { Consent, Contract, LegalObligation, VitalInterests, PublicTask, LegitimateInterests }
+
 /// <summary>
 /// Where an item stands in GLPI after the last run. A field, not the lifecycle: a changed item is written again and stays
 /// in GLPI, a different difference stays a difference (a lifecycle refuses a step to the same state).

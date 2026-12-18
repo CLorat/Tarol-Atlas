@@ -427,7 +427,7 @@ screen DataCategoriesScreen {
   icon "data-category"
   shows DataCategories, DataCategoryDetails
   tab "active" DataCategories where state = Active en "In use" de "In Verwendung"
-  actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, RetireDataCategory
+  actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, ClassifyDataCategory, RetireDataCategory
 }
 
 screen TeamsScreen {
@@ -461,4 +461,25 @@ screen OverviewScreen {
     count Sites where state = Open by categories as sites en "Open sites by category" de "Standorte in Betrieb nach Kategorie"
     count Teams where state = Active as teams en "Teams" de "Teams"
   }
+}
+
+// D-80: what data stores store and applications process, beside the data categories
+screen DataStoragesScreen {
+  route "/data-storage"
+  title en "Data stored" de "Gespeicherte Daten"
+  navigation group "Assets"
+  icon "data-category"
+  shows DataStorages, DataStorageDetails
+  tab "stored" DataStorages where state = Stored en "Stored" de "Gespeichert"
+  actions RecordDataStorage, ChangeDataStorage, EndDataStorage
+}
+
+screen DataProcessingsScreen {
+  route "/data-processing"
+  title en "Data processed" de "Verarbeitete Daten"
+  navigation group "Assets"
+  icon "data-category"
+  shows DataProcessings, DataProcessingDetails
+  tab "processed" DataProcessings where state = Processed en "Processed" de "Verarbeitet"
+  actions RecordDataProcessing, ChangeDataProcessing, EndDataProcessing
 }

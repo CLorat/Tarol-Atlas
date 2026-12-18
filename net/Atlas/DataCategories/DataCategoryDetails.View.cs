@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/data-categories/{dataCategory}")]
-public sealed record DataCategoryDetails(Guid Id, DataCategoryName Name, Option<Description> Description, DataCategoryState State) : IView<DataCategory, DataCategoryDetails>
+public sealed record DataCategoryDetails(Guid Id, DataCategoryName Name, Option<Description> Description, bool Personal, bool Special, IReadOnlyList<DataSubject> Subjects, DataCategoryState State) : IView<DataCategory, DataCategoryDetails>
 {
-    public static DataCategoryDetails From(DataCategory dataCategory) => new(dataCategory.Id.Value, dataCategory.Name, dataCategory.Description, dataCategory.State);
+    public static DataCategoryDetails From(DataCategory dataCategory) => new(dataCategory.Id.Value, dataCategory.Name, dataCategory.Description, dataCategory.Personal, dataCategory.Special, dataCategory.Subjects, dataCategory.State);
 }
