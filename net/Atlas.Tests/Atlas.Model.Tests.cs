@@ -7882,4 +7882,162 @@ public sealed class AtlasModelTests
         Assert.NotNull(row1);
         Assert.Equal(LegalBasis.Contract, row1.Basis);
     }
+
+    [Fact]
+    public async Task ADeviceNamesItsManufacturerFromTheList()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, Option.None, new SystemName("Cold store monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDevice(monitoring, facility, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, new Manufacturer("Testo GmbH"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDevice: {outcome4.Result}");
+        var sensor = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineMaker(new MakerName("Testo"), Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineMaker: {outcome5.Result}");
+        var testo = (Id<Maker>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDeviceMaker(sensor, testo), Actor.User("ada"));
+        var devicesRows = ProjectionTest<DevicesRow>.Over(test.Store);
+        await devicesRows.CatchUp();
+        var row1 = devicesRows.Row(sensor.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(testo.Value, row1.Maker);
+        var rows1 = ProjectionTest<DeviceMakerAsTextFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DeviceMakerAsTextFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = sensor.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "device-maker-as-text");
+    }
+
+    [Fact]
+    public async Task ADeviceWithItsMakerOnlyAsTextIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, Option.None, new SystemName("Cold store monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDevice(monitoring, facility, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, new Manufacturer("Testo GmbH"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        var sensor = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<DeviceMakerAsTextFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DeviceMakerAsTextFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = sensor.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "device-maker-as-text");
+    }
+
+    [Fact]
+    public async Task ADeviceWithoutAMakerIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Facility"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var facility = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("Refrigeration"), Option.None, false), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var cooling = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(facility, cooling, Option.None, new SystemName("Cold store monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDevice(monitoring, facility, new ComponentName("Cold store 1 sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var sensor = (Id<Device>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<DeviceMakerAsTextFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DeviceMakerAsTextFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = sensor.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "device-maker-as-text");
+    }
+
+    [Fact]
+    public async Task EquipmentWithItsMakerOnlyAsTextIsAToDoUntilChosen()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, new Manufacturer("APC by Schneider"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var ups = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineMaker(new MakerName("APC"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineMaker: {outcome3.Result}");
+        var apc = (Id<Maker>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetEquipmentMaker(ups, apc), Actor.User("ada"));
+        var rows1 = ProjectionTest<EquipmentMakerAsTextFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(EquipmentMakerAsTextFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = ups.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "equipment-maker-as-text");
+    }
+
+    [Fact]
+    public async Task AnApplicationWithItsMakerOnlyAsTextIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(tms, itTeam, new ComponentName("TMS core"), new Manufacturer("Transporeon GmbH"), Option.None, Option.None), Actor.User("ada"));
+        var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<ApplicationMakerAsTextFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ApplicationMakerAsTextFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = core.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "application-maker-as-text");
+    }
+
+    [Fact]
+    public async Task AManufacturerNoLongerUsedCanNotBeChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var ops = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(ops, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var ups = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineMaker(new MakerName("APC"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineMaker: {outcome3.Result}");
+        var apc = (Id<Maker>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RetireMaker(apc), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given RetireMaker: {outcome4.Result}");
+        var outcome5 = await test.When(new SetEquipmentMaker(ups, apc), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error MakerNotInUse");
+        Assert.Equal(MakerErrors.MakerNotInUse, Assert.IsType<Error>(violation5).Code);
+    }
+
+    [Fact]
+    public async Task AManufacturerNameIsTakenOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineMaker(new MakerName("APC"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineMaker: {outcome1.Result}");
+        var maker = (Id<Maker>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineMaker(new MakerName("apc"), Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error MakerNameTaken");
+        Assert.Equal(MakerErrors.MakerNameTaken, Assert.IsType<Error>(violation2).Code);
+    }
 }

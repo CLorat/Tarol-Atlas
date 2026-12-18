@@ -32,6 +32,9 @@ public partial class Application
     public sealed record PutIntoUse : Event;
     private void On(PutIntoUse e) => State = ApplicationState.InUse;
 
+    public sealed record MakerSet(Option<Id<Maker>> Maker) : Event;
+    private void On(MakerSet e) => Maker = e.Maker;
+
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

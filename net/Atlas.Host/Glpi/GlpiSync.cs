@@ -315,7 +315,7 @@ public static class GlpiMappings
     /// D-75: its redundant partner (<paramref name="partner"/>, by name) is the comment's last line, <em>Redundant with: …</em>, on
     /// both of the pair: GLPI's impact analysis can't say that one of two is enough, as it can't for a cluster (D-70).
     /// </remarks>
-    public static GlpiItem Equipment(GlpiEquipmentRow equipment, string? partner = null, string? type = null)
+    public static GlpiItem Equipment(GlpiEquipmentRow equipment, string? partner = null, string? type = null, string? maker = null)
     {
         var key = Key("Equipment", equipment.Id);
         var kind = equipment.Kind switch
@@ -348,14 +348,14 @@ public static class GlpiMappings
         List<GlpiTerm> terms = [];
         if (typeRoute is not null)
             terms.Add(new("type", glpiType == EquipmentAsset ? "assets_assettypes_id" : "networkequipmenttypes_id", typeRoute, type ?? kind, "type"));
-        if (equipment.Vendor is { Length: > 0 } vendor)
+        if ((maker ?? equipment.Vendor) is { Length: > 0 } vendor)
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
         terms.Add(Status(equipment.State switch { EquipmentState.Planned => Planned, EquipmentState.Retired => Decommissioned, _ => Operational }, statusField));
         return new GlpiItem(key, equipment.Name, Option.None, Option.None, glpiType, route,
             new JsonObject { ["name"] = equipment.Name, ["comment"] = description ?? "" }, references, terms);
     }
 
-    public static GlpiItem Device(GlpiDevicesRow device)
+    public static GlpiItem Device(GlpiDevicesRow device, string? maker = null)
     {
         var key = Key("Device", device.Id);
         List<GlpiReference> references = [new("group_tech", "groups_id_tech", Key("Team", device.Owner), "team", Many: true)];
@@ -374,7 +374,7 @@ public static class GlpiMappings
                 _ => "Other",
             }, "type"),
         ];
-        if (device.Vendor is { Length: > 0 } vendor)
+        if ((maker ?? device.Vendor) is { Length: > 0 } vendor)
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
         if (device.Model is { Length: > 0 } model)
             terms.Add(new("model", "peripheralmodels_id", "Dropdowns/PeripheralModel", model, "model"));
@@ -393,13 +393,13 @@ public static class GlpiMappings
     /// D-73: the frameworks it is built on (<paramref name="frameworks"/>, by name) end its comment as <em>Built on: …</em>;
     /// GLPI has no field for them, and a Software per framework would stand beside what GLPI's inventory finds installed.
     /// </remarks>
-    public static GlpiItem Application(GlpiApplicationsRow application, IReadOnlyList<string>? frameworks = null)
+    public static GlpiItem Application(GlpiApplicationsRow application, IReadOnlyList<string>? frameworks = null, string? maker = null)
     {
         var description = frameworks is { Count: > 0 }
             ? (string.IsNullOrEmpty(application.Description) ? "" : application.Description + "\n\n") + "Built on: " + string.Join(", ", frameworks)
             : application.Description;
         List<GlpiTerm> terms = [];
-        if (application.Vendor is { Length: > 0 } vendor)
+        if ((maker ?? application.Vendor) is { Length: > 0 } vendor)
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
         return new GlpiItem(Key("Application", application.Id), application.Name, Option.None, Option.None, Software, "Assets/Software",
             new JsonObject
@@ -696,10 +696,12 @@ public static class GlpiMappings
         IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
         IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null,
         IEnumerable<GlpiInterfacesRow>? interfaces = null, IReadOnlyDictionary<Guid, string>? dataCategoryNames = null,
-        IReadOnlyDictionary<Guid, string>? typeNames = null)
+        IReadOnlyDictionary<Guid, string>? typeNames = null, IReadOnlyDictionary<Guid, string>? makerNames = null)
     {
         // D-83: an asset's type, by name, is GLPI's type (the class stays the kind's)
         string? TypeName(Guid? type) => type is { } t ? typeNames?.GetValueOrDefault(t) : null;
+        // D-91: the maker chosen from the list of manufacturers, by its name; the text noted before until one is chosen
+        string? MakerName(Guid? maker) => maker is { } m ? makerNames?.GetValueOrDefault(m) : null;
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
         // D-76: a rack is a GLPI Rack, after the Locations it stands in; what stands in it is at its room's Location
@@ -742,7 +744,7 @@ public static class GlpiMappings
         string? Partner(GlpiEquipmentRow e) =>
             e.RedundantWith is { } p && equipmentNames.TryGetValue(p, out var name) ? name
             : equipmentRows.FirstOrDefault(o => o.RedundantWith == e.Id)?.Name;
-        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e, Partner(e), TypeName(e.Type)) with { ImpactedBy = DependsOn(e.DependsOn) })]));
+        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e, Partner(e), TypeName(e.Type), MakerName(e.Maker)) with { ImpactedBy = DependsOn(e.DependsOn) })]));
         List<GlpiHostsRow> hostRows = [.. hosts ?? []];
         var clusters = hostRows.Where(h => h.Kind == HostKind.Cluster).Select(h => h.Id).ToHashSet();
         items.AddRange(hostRows.OrderBy(h => h.Kind == HostKind.Cluster ? 0 : 1).Select(h =>
@@ -759,12 +761,12 @@ public static class GlpiMappings
                 ClusterKey = memberOf,
             };
         }));
-        items.AddRange((devices ?? []).Select(d => Device(d) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
+        items.AddRange((devices ?? []).Select(d => Device(d, MakerName(d.Maker)) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
         // D-72: a vCenter affects the clusters it manages (they run on without it, but can't be managed); hosts come before
         var manages = hostRows.Where(h => h.Kind == HostKind.Cluster && h.ManagedBy is not null)
             .GroupBy(h => h.ManagedBy!.Value, h => Key("Host", h.Id))
             .ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
-        items.AddRange(apps.Select(a => Application(a, [.. a.Frameworks.Select(f => frameworkNames?.GetValueOrDefault(f)).OfType<string>().Order(StringComparer.Ordinal)]) with
+        items.AddRange(apps.Select(a => Application(a, [.. a.Frameworks.Select(f => frameworkNames?.GetValueOrDefault(f)).OfType<string>().Order(StringComparer.Ordinal)], MakerName(a.Maker)) with
         {
             Appliances = [Key("TechnicalSystem", a.System)],
             Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],

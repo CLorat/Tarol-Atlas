@@ -18,6 +18,8 @@ public partial class Application : AggregateRoot<Application>
     public IReadOnlyList<Id<Framework>> Frameworks { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>D-91: who makes it, from the list; the text above is kept as noted until it is chosen.</summary>
+    public Option<Id<Maker>> Maker { get; private set; }
     /// <summary>The characteristics it carries (D-83).</summary>
     public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public ApplicationState State { get; private set; }
@@ -99,6 +101,14 @@ public partial class Application : AggregateRoot<Application>
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         if (Frameworks == frameworks) return Result.Success();
         return Raise(new FrameworksAssigned(frameworks));
+    }
+
+    /// <summary>Who makes the application (D-91), from the manufacturers in use.</summary>
+    public Result SetApplicationMaker(Id<Maker> maker, Maker makerAggregate)
+    {
+        if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
+        if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
+        return Raise(new MakerSet(maker));
     }
 
     public Result AssignApplicationCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)

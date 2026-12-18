@@ -459,6 +459,9 @@ export const access = {
   defineHostType: {
     editor: "always"
   },
+  defineMaker: {
+    editor: "always"
+  },
   defineOperatingSystem: {
     editor: "always"
   },
@@ -499,6 +502,9 @@ export const access = {
     editor: "always"
   },
   describeHostType: {
+    editor: "always"
+  },
+  describeMaker: {
     editor: "always"
   },
   describeOrganisation: {
@@ -779,6 +785,14 @@ export const access = {
   locateTechnicalSystem: {
     editor: "always"
   },
+  makerDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  makers: {
+    viewer: "always",
+    editor: "always"
+  },
   managedClusters: {
     viewer: "always",
     editor: "always"
@@ -1011,6 +1025,9 @@ export const access = {
   renameInterface: {
     editor: "always"
   },
+  renameMaker: {
+    editor: "always"
+  },
   renameOperatingSystem: {
     editor: "always"
   },
@@ -1125,6 +1142,9 @@ export const access = {
   retireInterface: {
     editor: "always"
   },
+  retireMaker: {
+    editor: "always"
+  },
   retireOperatingSystem: {
     editor: "always"
   },
@@ -1197,6 +1217,9 @@ export const access = {
   setAccountType: {
     editor: "always"
   },
+  setApplicationMaker: {
+    editor: "always"
+  },
   setAreaDomains: {
     editor: "always"
   },
@@ -1207,6 +1230,12 @@ export const access = {
     editor: "always"
   },
   setDataStoreType: {
+    editor: "always"
+  },
+  setDeviceMaker: {
+    editor: "always"
+  },
+  setEquipmentMaker: {
     editor: "always"
   },
   setEquipmentType: {

@@ -33,6 +33,9 @@ public partial class Equipment
     public sealed record PutIntoUse : Event;
     private void On(PutIntoUse e) => State = EquipmentState.InUse;
 
+    public sealed record MakerSet(Option<Id<Maker>> Maker) : Event;
+    private void On(MakerSet e) => Maker = e.Maker;
+
     public sealed record Renamed(EquipmentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/applications/{application}")]
-public sealed record ApplicationDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, IReadOnlyList<Id<Host>> Hosts, IReadOnlyList<Id<Framework>> Frameworks, Id<Team> Owner, Option<Description> Description, IReadOnlyList<Id<Characteristic>> Characteristics, ApplicationState State) : IView<Application, ApplicationDetails>
+public sealed record ApplicationDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, Option<Manufacturer> Vendor, Option<ApplicationVersion> Release, IReadOnlyList<Id<Host>> Hosts, IReadOnlyList<Id<Framework>> Frameworks, Id<Team> Owner, Option<Description> Description, Option<Id<Maker>> Maker, IReadOnlyList<Id<Characteristic>> Characteristics, ApplicationState State) : IView<Application, ApplicationDetails>
 {
-    public static ApplicationDetails From(Application application) => new(application.Id.Value, application.System, application.Name, application.Vendor, application.Release, application.Hosts, application.Frameworks, application.Owner, application.Description, application.Characteristics, application.State);
+    public static ApplicationDetails From(Application application) => new(application.Id.Value, application.System, application.Name, application.Vendor, application.Release, application.Hosts, application.Frameworks, application.Owner, application.Description, application.Maker, application.Characteristics, application.State);
 }

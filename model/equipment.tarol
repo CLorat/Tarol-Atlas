@@ -44,6 +44,8 @@ aggregate Equipment {
     else if kind == SanStorage or kind == SanSwitch then Storage
     else if kind == EquipmentKind.Other then OtherSupply else Network
 
+  /// D-91: who makes it, from the list; the text above is kept as noted until it is chosen.
+  maker: Maker? en "Manufacturer" de "Hersteller"
   searchable title name
 
   /// Its configurable type (D-83), behaving as its kind; none until it is set.
@@ -67,6 +69,7 @@ aggregate Equipment {
     -> Planned
   }
   event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
+  event MakerSet en "Manufacturer set" de "Hersteller gesetzt" { maker: Maker? }
   event Renamed en "Renamed" de "Umbenannt" { name: EquipmentName }
   event Changed en "Changed" de "Geändert" { vendor: Manufacturer?  model: DeviceModel?  description: Description? }
   event Moved en "Moved" de "Verschoben" { space: Space? }
@@ -207,10 +210,11 @@ view EquipmentDetails of Equipment {
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.
-list EquipmentList of Equipment version 3 {
+list EquipmentList of Equipment version 4 {
+  // D-91: the manufacturer from the list instead of the text noted
   // D-75: its redundant partner, for the single points of failure on the overview
-  columns name sort default, type, type.name, characteristics, kind, supplies, vendor, model, space, space.name, dependsOn, redundantWith, owner, owner.name, state
-  filter kind, supplies, space, dependsOn, redundantWith, owner, state, type, characteristics
+  columns name sort default, type, type.name, characteristics, kind, supplies, maker, maker.name, model, space, space.name, dependsOn, redundantWith, owner, owner.name, state
+  filter kind, supplies, maker, space, dependsOn, redundantWith, owner, state, type, characteristics
   picker
 }
 

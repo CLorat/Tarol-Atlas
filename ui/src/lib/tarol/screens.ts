@@ -793,6 +793,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetDeviceMaker",
+        request: "setDeviceMaker",
+        label: "command.SetDeviceMaker",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
         operation: "ChangeDeviceOwner",
         request: "changeDeviceOwner",
         label: "command.ChangeDeviceOwner",
@@ -887,6 +894,13 @@ export const screens = [
         operation: "ChangeApplication",
         request: "changeApplication",
         label: "command.ChangeApplication",
+        aggregate: "Application",
+        kind: "change"
+      },
+      {
+        operation: "SetApplicationMaker",
+        request: "setApplicationMaker",
+        label: "command.SetApplicationMaker",
         aggregate: "Application",
         kind: "change"
       },
@@ -1279,6 +1293,13 @@ export const screens = [
         operation: "ChangeEquipment",
         request: "changeEquipment",
         label: "command.ChangeEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "SetEquipmentMaker",
+        request: "setEquipmentMaker",
+        label: "command.SetEquipmentMaker",
         aggregate: "Equipment",
         kind: "change"
       },
@@ -4025,6 +4046,76 @@ export const screens = [
     icon: "framework"
   },
   {
+    name: "ManufacturersScreen",
+    context: "Atlas",
+    route: "/manufacturers",
+    title: "screen.ManufacturersScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Makers",
+        request: "makers",
+        aggregate: "Maker",
+        route: "/manufacturers",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ManufacturersScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "MakerDetails",
+        request: "makerDetails",
+        aggregate: "Maker",
+        route: "/manufacturers/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineMaker",
+        request: "defineMaker",
+        label: "command.DefineMaker",
+        aggregate: "Maker",
+        kind: "create"
+      },
+      {
+        operation: "RenameMaker",
+        request: "renameMaker",
+        label: "command.RenameMaker",
+        aggregate: "Maker",
+        kind: "change"
+      },
+      {
+        operation: "DescribeMaker",
+        request: "describeMaker",
+        label: "command.DescribeMaker",
+        aggregate: "Maker",
+        kind: "change"
+      },
+      {
+        operation: "RetireMaker",
+        request: "retireMaker",
+        label: "command.RetireMaker",
+        aggregate: "Maker",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "vendor"
+  },
+  {
     name: "DataCategoriesScreen",
     context: "Atlas",
     route: "/data-categories",
@@ -4589,6 +4680,7 @@ export const reads = {
       characteristics: "Characteristic",
       frameworks: "Framework",
       hosts: "Host",
+      maker: "Maker",
       owner: "Team",
       system: "TechnicalSystem"
     },
@@ -4638,7 +4730,8 @@ export const reads = {
       "characteristics",
       "system",
       "systemName",
-      "vendor",
+      "maker",
+      "makerName",
       "release",
       "hosts",
       "frameworks",
@@ -4651,10 +4744,12 @@ export const reads = {
       characteristics: "Characteristic",
       frameworks: "Framework",
       hosts: "Host",
+      maker: "Maker",
       owner: "Team",
       system: "TechnicalSystem"
     },
     copies: {
+      makerName: "maker",
       ownerName: "owner",
       systemName: "system"
     }
@@ -5246,6 +5341,7 @@ export const reads = {
     aggregate: "Device",
     title: "name",
     references: {
+      maker: "Maker",
       owner: "Team",
       space: "Space",
       system: "TechnicalSystem"
@@ -5276,7 +5372,8 @@ export const reads = {
       "system",
       "systemName",
       "kind",
-      "vendor",
+      "maker",
+      "makerName",
       "model",
       "space",
       "spaceName",
@@ -5285,11 +5382,13 @@ export const reads = {
       "state"
     ],
     references: {
+      maker: "Maker",
       owner: "Team",
       space: "Space",
       system: "TechnicalSystem"
     },
     copies: {
+      makerName: "maker",
       ownerName: "owner",
       spaceName: "space",
       systemName: "system"
@@ -5302,6 +5401,7 @@ export const reads = {
     references: {
       characteristics: "Characteristic",
       dependsOn: "Equipment",
+      maker: "Maker",
       owner: "Team",
       redundantWith: "Equipment",
       space: "Space",
@@ -5335,7 +5435,8 @@ export const reads = {
       "characteristics",
       "kind",
       "supplies",
-      "vendor",
+      "maker",
+      "makerName",
       "model",
       "space",
       "spaceName",
@@ -5348,12 +5449,14 @@ export const reads = {
     references: {
       characteristics: "Characteristic",
       dependsOn: "Equipment",
+      maker: "Maker",
       owner: "Team",
       redundantWith: "Equipment",
       space: "Space",
       type: "EquipmentType"
     },
     copies: {
+      makerName: "maker",
       ownerName: "owner",
       spaceName: "space",
       typeName: "type"
@@ -5519,6 +5622,7 @@ export const reads = {
       "name",
       "system",
       "vendor",
+      "maker",
       "release",
       "hosts",
       "frameworks",
@@ -5529,6 +5633,7 @@ export const reads = {
     references: {
       frameworks: "Framework",
       hosts: "Host",
+      maker: "Maker",
       owner: "Team",
       system: "TechnicalSystem"
     }
@@ -5588,6 +5693,7 @@ export const reads = {
       "system",
       "kind",
       "vendor",
+      "maker",
       "model",
       "space",
       "owner",
@@ -5595,6 +5701,7 @@ export const reads = {
       "state"
     ],
     references: {
+      maker: "Maker",
       owner: "Team",
       space: "Space",
       system: "TechnicalSystem"
@@ -5608,6 +5715,7 @@ export const reads = {
       "type",
       "kind",
       "vendor",
+      "maker",
       "model",
       "space",
       "dependsOn",
@@ -5618,6 +5726,7 @@ export const reads = {
     ],
     references: {
       dependsOn: "Equipment",
+      maker: "Maker",
       owner: "Team",
       redundantWith: "Equipment",
       space: "Space",
@@ -6150,6 +6259,39 @@ export const reads = {
       ownerName: "owner",
       typeName: "type"
     }
+  },
+  makerDetails: {
+    kind: "view",
+    aggregate: "Maker",
+    title: "name",
+    related: [
+      {
+        request: "devices",
+        column: "maker",
+        label: "related.MakerDetails.Devices"
+      },
+      {
+        request: "equipmentList",
+        column: "maker",
+        label: "related.MakerDetails.EquipmentList"
+      },
+      {
+        request: "applications",
+        column: "maker",
+        label: "related.MakerDetails.Applications"
+      }
+    ]
+  },
+  makers: {
+    kind: "list",
+    aggregate: "Maker",
+    columns: [
+      "name",
+      "state",
+      "devices",
+      "equipment",
+      "applications"
+    ]
   },
   managedClusters: {
     kind: "list",
@@ -7615,6 +7757,10 @@ export const pickers = {
     list: "interestedParties",
     label: "name"
   },
+  Maker: {
+    list: "makers",
+    label: "name"
+  },
   ManagementReview: {
     list: "managementReviews",
     label: "title"
@@ -7876,6 +8022,9 @@ export const hints = {
   defineHostType: {
     description: "multiline"
   },
+  defineMaker: {
+    description: "multiline"
+  },
   defineProcess: {
     description: "multiline",
     inputs: "multiline",
@@ -7915,6 +8064,9 @@ export const hints = {
     description: "multiline"
   },
   describeHostType: {
+    description: "multiline"
+  },
+  describeMaker: {
     description: "multiline"
   },
   describeOrganisation: {
@@ -8118,6 +8270,9 @@ export const errorFields = {
   defineHostType: {
     "HostType.HostTypeNameTaken": "name"
   },
+  defineMaker: {
+    "Maker.MakerNameTaken": "name"
+  },
   defineOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
   },
@@ -8229,6 +8384,9 @@ export const errorFields = {
   renameInterface: {
     "Interface.InterfaceNameTaken": "name"
   },
+  renameMaker: {
+    "Maker.MakerNameTaken": "name"
+  },
   renameOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
   },
@@ -8291,6 +8449,7 @@ export const search: Readonly<Record<string, string>> = {
   host_type: "HostType",
   interested_party: "InterestedParty",
   interface: "Interface",
+  maker: "Maker",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
   objective: "Objective",

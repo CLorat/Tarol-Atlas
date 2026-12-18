@@ -293,4 +293,8 @@ export const appEn: Readonly<Record<string, string>> = {
     // D-89: a process that names itself among the processes it delivers to
     'todo.process-delivers-to-itself':
         'Remove {name} from the processes it delivers to: a process doesn’t deliver to itself',
+    // D-91: a maker noted only as text, not chosen from the list of manufacturers
+    'todo.device-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.equipment-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.application-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
 };

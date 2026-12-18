@@ -244,7 +244,7 @@ const application = (
     id: name,
     name,
     system,
-    vendor: null,
+    maker: null,
     release: null,
     hosts,
     owner: 'IT',
@@ -253,6 +253,7 @@ const application = (
     frameworks: [],
     characteristics: [],
     frameworksApplicationsWhere: state === 'InUse',
+    makersApplicationsWhere: true,
 });
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
     id: name,

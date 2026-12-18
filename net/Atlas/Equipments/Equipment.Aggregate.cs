@@ -19,6 +19,8 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Option<Id<Equipment>> RedundantWith { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>D-91: who makes it, from the list; the text above is kept as noted until it is chosen.</summary>
+    public Option<Id<Maker>> Maker { get; private set; }
     /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
     public Option<Id<EquipmentType>> Type { get; private set; }
     /// <summary>The characteristics it carries (D-83).</summary>
@@ -112,6 +114,14 @@ public partial class Equipment : AggregateRoot<Equipment>
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
         if (State.RequireTransitionTo(EquipmentState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>Who makes the equipment (D-91), from the manufacturers in use.</summary>
+    public Result SetEquipmentMaker(Id<Maker> maker, Maker makerAggregate)
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
+        return Raise(new MakerSet(maker));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the equipment's kind.</summary>
