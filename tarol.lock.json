@@ -1870,11 +1870,16 @@
       "fields": []
     },
     "Atlas/interface.added": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "name",
           "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "TransferKind",
           "pii": false
         },
         {
@@ -1893,6 +1898,11 @@
           "pii": false
         },
         {
+          "name": "fromExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
           "name": "toDevice",
           "type": "Device?",
           "pii": false
@@ -1908,8 +1918,13 @@
           "pii": false
         },
         {
+          "name": "toExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
           "name": "protocol",
-          "type": "Protocol",
+          "type": "Protocol?",
           "pii": false
         },
         {
@@ -1925,6 +1940,21 @@
         {
           "name": "data",
           "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "performedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "performedByRole",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "TransferFrequency?",
           "pii": false
         },
         {
@@ -1935,11 +1965,16 @@
       ]
     },
     "Atlas/interface.changed": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
+          "name": "kind",
+          "type": "TransferKind",
+          "pii": false
+        },
+        {
           "name": "protocol",
-          "type": "Protocol",
+          "type": "Protocol?",
           "pii": false
         },
         {
@@ -1955,6 +1990,21 @@
         {
           "name": "data",
           "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "performedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "performedByRole",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "TransferFrequency?",
           "pii": false
         }
       ]
@@ -6102,11 +6152,16 @@
       ]
     },
     "Atlas/Interfaces": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
           "type": "InterfaceName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "TransferKind",
           "pii": false
         },
         {
@@ -6125,6 +6180,11 @@
           "pii": false
         },
         {
+          "name": "fromExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
           "name": "toDevice",
           "type": "Device?",
           "pii": false
@@ -6140,8 +6200,13 @@
           "pii": false
         },
         {
+          "name": "toExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
           "name": "protocol",
-          "type": "Protocol",
+          "type": "Protocol?",
           "pii": false
         },
         {
@@ -6154,6 +6219,21 @@
           "type": "List<DataCategory>",
           "pii": false,
           "column": "uuid[]"
+        },
+        {
+          "name": "performedBy",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "performedByRole",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "frequency",
+          "type": "TransferFrequency?",
+          "pii": false
         },
         {
           "name": "owner",
@@ -6200,6 +6280,18 @@
           "type": "ComponentName",
           "pii": false,
           "copied": "toDataStore.name from DataStores"
+        },
+        {
+          "name": "performedByName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "performedBy.name from Teams"
+        },
+        {
+          "name": "performedByRoleName",
+          "type": "RoleName",
+          "pii": false,
+          "copied": "performedByRole.name from ManagementRoles"
         },
         {
           "name": "ownerName",

@@ -23,6 +23,14 @@ public enum ProtectionLevel { Public, Internal, Restricted, HighSecurity }
 [JsonConverter(typeof(JsonStringEnumConverter<ProtectionNeed>))]
 public enum ProtectionNeed { Normal, High, VeryHigh }
 
+/// <summary>How an interface moves its data (D-79): automatically, or by people. Named apart from the scope's InterfaceKind.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<TransferKind>))]
+public enum TransferKind { Automatic, FileTransfer, ManualEntry, Email, Paper }
+
+/// <summary>How often people carry out a manual interface (D-79).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<TransferFrequency>))]
+public enum TransferFrequency { Daily, Weekly, Monthly, Quarterly, Yearly, OnDemand }
+
 /// <summary>What kind of device it is (OT devices).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<DeviceKind>))]
 public enum DeviceKind { Sensor, Printer, Scale, Scanner, Controller, Terminal, Other }

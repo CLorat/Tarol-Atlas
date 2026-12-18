@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // D-20 … D-22 and D-26 on the seeded fictional company: 5 site categories, 12 space types, 23 spaces (HAM-2 divided into halls with cold
-// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 17 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 6 applications, 5 data stores and 11 interfaces carrying 7 data categories (D-27), 6 operating systems and 13 hosts, a virtualization cluster and its vCenter's appliance among them (D-28, D-70, D-72); requirements on spaces, systems and their types. The tests run in order on one server.
+// stores and a high-value cage inside), 19 + 3 space needs, 5 system types, 17 technical systems (5 of them parts of larger ones) and 26 system needs, 6 devices, 6 applications, 5 data stores and 13 interfaces carrying 7 data categories (D-27), two of them manual to an external system (D-79), 6 operating systems and 13 hosts, a virtualization cluster and its vCenter's appliance among them (D-28, D-70, D-72); requirements on spaces, systems and their types. The tests run in order on one server.
 const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-hidden])');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 // A space's row also links its site, parent and type, so open it by its own link.
@@ -227,6 +227,24 @@ test('a technical system holds its components, and interfaces connect them with 
 
 // D-28: applications and data stores run on hosts, a host on another host (a cluster, D-70) or in a space; a host earns the protection of
 // what runs on it, and its operating system's end of support makes it due
+// D-79: a manual interface says how it moves its data, who carries it out and how often; one end may be an external system
+test('a manual interface names who carries it out, how often, and the external system at its end', async ({ page }) => {
+    await page.goto('/#/interfaces');
+    const upload = row(page, 'Proof of delivery to the customer portal');
+    await expect(upload).toContainText('Manual file transfer (download, upload)');
+    await expect(upload).toContainText('Driver app backend');
+    await expect(upload).toContainText('Pharma customer portal');
+    await expect(upload).toContainText('Daily');
+    await expect(row(page, 'Temperature deviations by e-mail')).toContainText('On demand');
+    // an automatic interface stays as it was
+    await expect(row(page, 'Pallet scale to WMS')).toContainText('Automatic');
+    await upload.getByRole('link', { name: 'Proof of delivery to the customer portal', exact: true }).click();
+    await expect(
+        page.getByRole('heading', { name: 'Proof of delivery to the customer portal', level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('Transport');
+});
+
 test('hosts run applications and data stores, earn their protection and are due at their end of support', async ({
     page,
 }) => {

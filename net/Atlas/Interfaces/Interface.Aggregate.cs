@@ -3,37 +3,50 @@ namespace Atlas;
 
 /// <summary>
 /// An interface between two components (D-27): from a device, an application or a data store to another one, with the
-/// protocol, the ports, what it is for and the kinds of data it carries. Each end is one of three references, exactly one
-/// of them set, because a reference names one aggregate (Tarol-Language 41).
+/// protocol, the ports, what it is for and the kinds of data it carries. Each end is one of four: three references and an
+/// external system's name (D-79), exactly one of them set, because a reference names one aggregate (Tarol-Language 41); at
+/// most one end is external. Automatic or carried out by people (D-79): a manual interface names who does it and how often,
+/// its protocol is optional.
 /// </summary>
 [Searchable]
 [Unique(nameof(Name), Error = InterfaceErrors.InterfaceNameTaken, Comparison = UniqueComparison.OrdinalIgnoreCase, ReleasedIn = [nameof(InterfaceState.Retired)])]
 public partial class Interface : AggregateRoot<Interface>
 {
     [SearchTitle, Searchable(SearchWeight.A)] public InterfaceName Name { get; private set; }
+    public TransferKind Kind { get; private set; }
     public Option<Id<Device>> FromDevice { get; private set; }
     public Option<Id<Application>> FromApplication { get; private set; }
     public Option<Id<DataStore>> FromDataStore { get; private set; }
+    public Option<ExternalSystemName> FromExternal { get; private set; }
     public Option<Id<Device>> ToDevice { get; private set; }
     public Option<Id<Application>> ToApplication { get; private set; }
     public Option<Id<DataStore>> ToDataStore { get; private set; }
-    public Protocol Protocol { get; private set; }
+    public Option<ExternalSystemName> ToExternal { get; private set; }
+    public Option<Protocol> Protocol { get; private set; }
     public Option<Ports> Ports { get; private set; }
     public InterfacePurpose Purpose { get; private set; }
     public IReadOnlyList<Id<DataCategory>> Data { get; private set; } = [];
+    /// <summary>Who carries out a manual interface: a team, a role, or both (D-79); none for an automatic one.</summary>
+    public Option<Id<Team>> PerformedBy { get; private set; }
+    public Option<Id<ManagementRole>> PerformedByRole { get; private set; }
+    public Option<TransferFrequency> Frequency { get; private set; }
     public Id<Team> Owner { get; private set; }
     public InterfaceState State { get; private set; }
 
     /// <summary>An interface from one component to another, with what it carries.</summary>
-    public static Result<Interface> AddInterface(InterfaceName name, Option<Id<Device>> fromDevice, Option<Id<Application>> fromApplication, Option<Id<DataStore>> fromDataStore, Option<Id<Device>> toDevice, Option<Id<Application>> toApplication, Option<Id<DataStore>> toDataStore, Protocol protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data, Id<Team> owner, Team team, DateTimeOffset now)
+    public static Result<Interface> AddInterface(InterfaceName name, TransferKind? kind, Option<Id<Device>> fromDevice, Option<Id<Application>> fromApplication, Option<Id<DataStore>> fromDataStore, Option<ExternalSystemName> fromExternal, Option<Id<Device>> toDevice, Option<Id<Application>> toApplication, Option<Id<DataStore>> toDataStore, Option<ExternalSystemName> toExternal, Option<Protocol> protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data, Option<Id<Team>> performedBy, Option<Id<ManagementRole>> performedByRole, TransferFrequency? frequency, Id<Team> owner, Team team, DateTimeOffset now)
     {
-        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) != 1) return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
-        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) != 1) return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
+        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
+        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
+        if (!(fromExternal.IsNone || toExternal.IsNone)) return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
+        if (!(protocol.IsSome || kind is not null && kind != TransferKind.Automatic)) return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
+        if (!(kind is null || kind == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome)) return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
+        if (!(kind is null || kind == TransferKind.Automatic || frequency is not null)) return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
         if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true))) return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
         if (!data.Any()) return Invalid.Field("data", InterfaceErrors.NoData);
         if (team.State != TeamState.Active) return Error.Conflict(InterfaceErrors.InterfaceOwnerDisbanded);
         var @interface = new Interface(Id<Interface>.New(now));
-        @interface.Raise(new Added(name, fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, protocol, ports, purpose, data, owner));
+        @interface.Raise(new Added(name, kind is not null ? kind.Value : TransferKind.Automatic, fromDevice, fromApplication, fromDataStore, fromExternal, toDevice, toApplication, toDataStore, toExternal, protocol, ports, purpose, data, performedBy, performedByRole, frequency.ToOption(), owner));
         return @interface;
     }
 
@@ -44,12 +57,15 @@ public partial class Interface : AggregateRoot<Interface>
         return Raise(new Renamed(name));
     }
 
-    /// <summary>Its protocol, ports, purpose and the data it carries.</summary>
-    public Result ChangeInterface(Protocol protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data)
+    /// <summary>How it moves its data, its protocol, ports, purpose, the data it carries, and who carries it out how often (D-79).</summary>
+    public Result ChangeInterface(TransferKind? kind, Option<Protocol> protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data, Option<Id<Team>> performedBy, Option<Id<ManagementRole>> performedByRole, TransferFrequency? frequency)
     {
         if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
         if (!data.Any()) return Invalid.Field("data", InterfaceErrors.NoData);
-        return Raise(new Changed(protocol, ports, purpose, data));
+        if (!(protocol.IsSome || (kind is not null ? kind.Value : Kind) != TransferKind.Automatic)) return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
+        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome)) return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
+        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || frequency is not null)) return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
+        return Raise(new Changed(kind is not null ? kind.Value : Kind, protocol, ports, purpose, data, performedBy, performedByRole, frequency.ToOption()));
     }
 
     public Result ChangeInterfaceOwner(Id<Team> owner, Team team)

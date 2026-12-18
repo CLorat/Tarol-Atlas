@@ -36751,6 +36751,21 @@
         "operationId": "Interfaces",
         "parameters": [
           {
+            "name": "kind",
+            "in": "query",
+            "description": "Equal to the row\u0027s kind; absent: any",
+            "schema": {
+              "enum": [
+                "Automatic",
+                "FileTransfer",
+                "ManualEntry",
+                "Email",
+                "Paper"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "fromDevice",
             "in": "query",
             "description": "Equal to the row\u0027s from_device; absent: any",
@@ -36814,6 +36829,40 @@
                 "type": "string",
                 "format": "uuid"
               }
+            }
+          },
+          {
+            "name": "performedBy",
+            "in": "query",
+            "description": "Equal to the row\u0027s performed_by; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "performedByRole",
+            "in": "query",
+            "description": "Equal to the row\u0027s performed_by_role; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "frequency",
+            "in": "query",
+            "description": "Equal to the row\u0027s frequency; absent: any",
+            "schema": {
+              "enum": [
+                "Daily",
+                "Weekly",
+                "Monthly",
+                "Quarterly",
+                "Yearly",
+                "OnDemand"
+              ],
+              "type": "string"
             }
           },
           {
@@ -36891,6 +36940,7 @@
               "type": "array",
               "items": {
                 "enum": [
+                  "kind",
                   "fromDevice",
                   "fromApplication",
                   "fromDataStore",
@@ -36898,6 +36948,9 @@
                   "toApplication",
                   "toDataStore",
                   "data",
+                  "performedBy",
+                  "performedByRole",
+                  "frequency",
                   "owner",
                   "state"
                 ],
@@ -36973,6 +37026,39 @@
                     "facets": {
                       "type": "object",
                       "properties": {
+                        "kind": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "enum": [
+                                  "Automatic",
+                                  "FileTransfer",
+                                  "ManualEntry",
+                                  "Email",
+                                  "Paper",
+                                  null
+                                ],
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of kind (null: the rows without one)"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of kind held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "fromDevice": {
                           "type": "array",
                           "items": {
@@ -37155,6 +37241,92 @@
                           },
                           "description": "The values of data held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "performedBy": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of performedBy (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of performedBy held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "performedByRole": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of performedByRole (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of performedByRole held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "frequency": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "enum": [
+                                  "Daily",
+                                  "Weekly",
+                                  "Monthly",
+                                  "Quarterly",
+                                  "Yearly",
+                                  "OnDemand",
+                                  null
+                                ],
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of frequency (null: the rows without one)"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of frequency held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "owner": {
                           "type": "array",
                           "items": {
@@ -37218,6 +37390,7 @@
                       "type": "array",
                       "items": {
                         "enum": [
+                          "kind",
                           "fromDevice",
                           "fromApplication",
                           "fromDataStore",
@@ -37225,6 +37398,9 @@
                           "toApplication",
                           "toDataStore",
                           "data",
+                          "performedBy",
+                          "performedByRole",
+                          "frequency",
                           "owner",
                           "state"
                         ],
@@ -37572,9 +37748,13 @@
           "Auth.Forbidden",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
+          "Interface.BothExternal",
           "Interface.InterfaceNameTaken",
           "Interface.InterfaceOwnerDisbanded",
           "Interface.NoData",
+          "Interface.NoFrequency",
+          "Interface.NoPerformer",
+          "Interface.NoProtocol",
           "Interface.OneSource",
           "Interface.OneTarget",
           "Interface.SameComponent",
@@ -37924,6 +38104,9 @@
           "Interface.InterfaceNameTaken",
           "Interface.InterfaceRetired",
           "Interface.NoData",
+          "Interface.NoFrequency",
+          "Interface.NoPerformer",
+          "Interface.NoProtocol",
           "Interface.NotFound",
           "Stream.VersionConflict"
         ]
@@ -80663,16 +80846,22 @@
         "required": [
           "owner",
           "name",
+          "kind",
           "fromDevice",
           "fromApplication",
           "fromDataStore",
+          "fromExternal",
           "toDevice",
           "toApplication",
           "toDataStore",
+          "toExternal",
           "protocol",
           "ports",
           "purpose",
-          "data"
+          "data",
+          "performedBy",
+          "performedByRole",
+          "frequency"
         ],
         "type": "object",
         "properties": {
@@ -80681,6 +80870,16 @@
           },
           "name": {
             "$ref": "#/components/schemas/InterfaceName"
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferKind"
+              }
+            ]
           },
           "fromDevice": {
             "oneOf": [
@@ -80709,6 +80908,16 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfDataStore"
+              }
+            ]
+          },
+          "fromExternal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalSystemName"
               }
             ]
           },
@@ -80742,8 +80951,25 @@
               }
             ]
           },
+          "toExternal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalSystemName"
+              }
+            ]
+          },
           "protocol": {
-            "$ref": "#/components/schemas/Protocol"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Protocol"
+              }
+            ]
           },
           "ports": {
             "oneOf": [
@@ -80763,6 +80989,36 @@
             "items": {
               "$ref": "#/components/schemas/IdOfDataCategory"
             }
+          },
+          "performedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
+          "performedByRole": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfManagementRole"
+              }
+            ]
+          },
+          "frequency": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferFrequency"
+              }
+            ]
           }
         }
       },
@@ -82494,15 +82750,36 @@
       },
       "ChangeInterface": {
         "required": [
+          "kind",
           "protocol",
           "ports",
           "purpose",
-          "data"
+          "data",
+          "performedBy",
+          "performedByRole",
+          "frequency"
         ],
         "type": "object",
         "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferKind"
+              }
+            ]
+          },
           "protocol": {
-            "$ref": "#/components/schemas/Protocol"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Protocol"
+              }
+            ]
           },
           "ports": {
             "oneOf": [
@@ -82522,6 +82799,36 @@
             "items": {
               "$ref": "#/components/schemas/IdOfDataCategory"
             }
+          },
+          "performedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
+          "performedByRole": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfManagementRole"
+              }
+            ]
+          },
+          "frequency": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferFrequency"
+              }
+            ]
           }
         }
       },
@@ -85841,6 +86148,19 @@
           }
         ]
       },
+      "ExternalSystemName": {
+        "maxLength": 150,
+        "minLength": 1,
+        "type": "string",
+        "x-tarol-rules": [
+          {
+            "rule": "Length",
+            "code": "Length",
+            "min": 1,
+            "max": 150
+          }
+        ]
+      },
       "FormSubTeam": {
         "required": [
           "partOf",
@@ -88195,16 +88515,22 @@
         "required": [
           "id",
           "name",
+          "kind",
           "fromDevice",
           "fromApplication",
           "fromDataStore",
+          "fromExternal",
           "toDevice",
           "toApplication",
           "toDataStore",
+          "toExternal",
           "protocol",
           "ports",
           "purpose",
           "data",
+          "performedBy",
+          "performedByRole",
+          "frequency",
           "owner",
           "state"
         ],
@@ -88216,6 +88542,9 @@
           },
           "name": {
             "$ref": "#/components/schemas/InterfaceName"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TransferKind"
           },
           "fromDevice": {
             "oneOf": [
@@ -88244,6 +88573,16 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfDataStore"
+              }
+            ]
+          },
+          "fromExternal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalSystemName"
               }
             ]
           },
@@ -88277,8 +88616,25 @@
               }
             ]
           },
+          "toExternal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalSystemName"
+              }
+            ]
+          },
           "protocol": {
-            "$ref": "#/components/schemas/Protocol"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Protocol"
+              }
+            ]
           },
           "ports": {
             "oneOf": [
@@ -88298,6 +88654,36 @@
             "items": {
               "$ref": "#/components/schemas/IdOfDataCategory"
             }
+          },
+          "performedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfTeam"
+              }
+            ]
+          },
+          "performedByRole": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfManagementRole"
+              }
+            ]
+          },
+          "frequency": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferFrequency"
+              }
+            ]
           },
           "owner": {
             "$ref": "#/components/schemas/IdOfTeam"
@@ -88351,15 +88737,21 @@
         "required": [
           "id",
           "name",
+          "kind",
           "fromDevice",
           "fromApplication",
           "fromDataStore",
+          "fromExternal",
           "toDevice",
           "toApplication",
           "toDataStore",
+          "toExternal",
           "protocol",
           "ports",
           "data",
+          "performedBy",
+          "performedByRole",
+          "frequency",
           "owner",
           "state",
           "dataCategoriesInterfacesWhere"
@@ -88372,6 +88764,9 @@
           },
           "name": {
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TransferKind"
           },
           "fromDevice": {
             "type": [
@@ -88394,6 +88789,12 @@
             ],
             "format": "uuid"
           },
+          "fromExternal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "toDevice": {
             "type": [
               "null",
@@ -88415,8 +88816,17 @@
             ],
             "format": "uuid"
           },
+          "toExternal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "protocol": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "ports": {
             "type": [
@@ -88430,6 +88840,30 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "performedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "performedByRole": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "frequency": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferFrequency"
+              }
+            ]
           },
           "owner": {
             "type": "string",
@@ -88457,6 +88891,12 @@
             "type": "string"
           },
           "toDataStoreName": {
+            "type": "string"
+          },
+          "performedByName": {
+            "type": "string"
+          },
+          "performedByRoleName": {
             "type": "string"
           },
           "ownerName": {
@@ -94066,6 +94506,27 @@
             "max": 1000000
           }
         ]
+      },
+      "TransferFrequency": {
+        "enum": [
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Quarterly",
+          "Yearly",
+          "OnDemand"
+        ],
+        "type": "string"
+      },
+      "TransferKind": {
+        "enum": [
+          "Automatic",
+          "FileTransfer",
+          "ManualEntry",
+          "Email",
+          "Paper"
+        ],
+        "type": "string"
       },
       "Units": {
         "minimum": 1,

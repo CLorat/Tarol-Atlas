@@ -173,16 +173,22 @@ export interface AddInterestedParty {
 export interface AddInterface {
   owner: IdOfTeam;
   name: InterfaceName;
+  kind: TransferKind | null;
   fromDevice: IdOfDevice | null;
   fromApplication: IdOfApplication | null;
   fromDataStore: IdOfDataStore | null;
+  fromExternal: ExternalSystemName | null;
   toDevice: IdOfDevice | null;
   toApplication: IdOfApplication | null;
   toDataStore: IdOfDataStore | null;
-  protocol: Protocol;
+  toExternal: ExternalSystemName | null;
+  protocol: Protocol | null;
   ports: Ports | null;
   purpose: InterfacePurpose;
   data: IdOfDataCategory[];
+  performedBy: IdOfTeam | null;
+  performedByRole: IdOfManagementRole | null;
+  frequency: TransferFrequency | null;
 }
 
 export interface AddScopeInterface {
@@ -558,10 +564,14 @@ export interface ChangeInterestedPartyOwner {
 }
 
 export interface ChangeInterface {
-  protocol: Protocol;
+  kind: TransferKind | null;
+  protocol: Protocol | null;
   ports: Ports | null;
   purpose: InterfacePurpose;
   data: IdOfDataCategory[];
+  performedBy: IdOfTeam | null;
+  performedByRole: IdOfManagementRole | null;
+  frequency: TransferFrequency | null;
 }
 
 export interface ChangeInterfaceOwner {
@@ -1242,6 +1252,8 @@ export interface ExcludedSite {
 
 export type ExclusionReason = string;
 
+export type ExternalSystemName = string;
+
 export interface FormSubTeam {
   partOf: IdOfTeam;
   name: TeamName;
@@ -1715,16 +1727,22 @@ export type InterestedPartyState = "Active" | "Retired";
 export interface InterfaceDetails {
   id: string;
   name: InterfaceName;
+  kind: TransferKind;
   fromDevice: IdOfDevice | null;
   fromApplication: IdOfApplication | null;
   fromDataStore: IdOfDataStore | null;
+  fromExternal: ExternalSystemName | null;
   toDevice: IdOfDevice | null;
   toApplication: IdOfApplication | null;
   toDataStore: IdOfDataStore | null;
-  protocol: Protocol;
+  toExternal: ExternalSystemName | null;
+  protocol: Protocol | null;
   ports: Ports | null;
   purpose: InterfacePurpose;
   data: IdOfDataCategory[];
+  performedBy: IdOfTeam | null;
+  performedByRole: IdOfManagementRole | null;
+  frequency: TransferFrequency | null;
   owner: IdOfTeam;
   state: InterfaceState;
 }
@@ -1740,15 +1758,21 @@ export type InterfaceState = "Active" | "Retired";
 export interface InterfacesRow {
   id: string;
   name: string;
+  kind: TransferKind;
   fromDevice: string | null;
   fromApplication: string | null;
   fromDataStore: string | null;
+  fromExternal: string | null;
   toDevice: string | null;
   toApplication: string | null;
   toDataStore: string | null;
-  protocol: string;
+  toExternal: string | null;
+  protocol: string | null;
   ports: string | null;
   data: string[];
+  performedBy: string | null;
+  performedByRole: string | null;
+  frequency: TransferFrequency | null;
   owner: string;
   state: InterfaceState;
   dataCategoriesInterfacesWhere: boolean;
@@ -1758,6 +1782,8 @@ export interface InterfacesRow {
   toDeviceName?: string;
   toApplicationName?: string;
   toDataStoreName?: string;
+  performedByName?: string;
+  performedByRoleName?: string;
   ownerName?: string;
 }
 
@@ -2953,6 +2979,10 @@ export interface TechnicalSystemsRow {
 
 export type TicketCount = number;
 
+export type TransferFrequency = "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly" | "OnDemand";
+
+export type TransferKind = "Automatic" | "FileTransfer" | "ManualEntry" | "Email" | "Paper";
+
 export type Units = number;
 
 export type UnpairEquipment = object;
@@ -3090,7 +3120,7 @@ export type AddInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKe
 export type AddInterestedPartyInput = AddInterestedParty;
 
 /** The codes AddInterface answers with, as the backend declares them (x-tarol-errors). */
-export type AddInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceOwnerDisbanded" | "Interface.NoData" | "Interface.OneSource" | "Interface.OneTarget" | "Interface.SameComponent" | "Stream.VersionConflict" | "Team.NotFound";
+export type AddInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.BothExternal" | "Interface.InterfaceNameTaken" | "Interface.InterfaceOwnerDisbanded" | "Interface.NoData" | "Interface.NoFrequency" | "Interface.NoPerformer" | "Interface.NoProtocol" | "Interface.OneSource" | "Interface.OneTarget" | "Interface.SameComponent" | "Stream.VersionConflict" | "Team.NotFound";
 
 /** The input of AddInterface. */
 export type AddInterfaceInput = AddInterface;
@@ -3663,7 +3693,7 @@ export type ChangeInterestedPartyOwnerCode = "Auth.Forbidden" | "Idempotency.Dup
 export type ChangeInterestedPartyOwnerInput = { readonly interestedParty: InterestedPartyId } & ChangeInterestedPartyOwner;
 
 /** The codes ChangeInterface answers with, as the backend declares them (x-tarol-errors). */
-export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NoData" | "Interface.NotFound" | "Stream.VersionConflict";
+export type ChangeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NoData" | "Interface.NoFrequency" | "Interface.NoPerformer" | "Interface.NoProtocol" | "Interface.NotFound" | "Stream.VersionConflict";
 
 /** The input of ChangeInterface. */
 export type ChangeInterfaceInput = { readonly interface: InterfaceId } & ChangeInterface;
@@ -5249,6 +5279,8 @@ export type InterfacesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of Interfaces. */
 export type InterfacesQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Automatic" | "FileTransfer" | "ManualEntry" | "Email" | "Paper" | undefined;
   /** Equal to the row's from_device; absent: any */
   readonly fromDevice?: string | undefined;
   /** Equal to the row's from_application; absent: any */
@@ -5263,6 +5295,12 @@ export type InterfacesQuery = {
   readonly toDataStore?: string | undefined;
   /** A value (repeat the key for more) in the row's data; absent: any */
   readonly data?: readonly string[] | undefined;
+  /** Equal to the row's performed_by; absent: any */
+  readonly performedBy?: string | undefined;
+  /** Equal to the row's performed_by_role; absent: any */
+  readonly performedByRole?: string | undefined;
+  /** Equal to the row's frequency; absent: any */
+  readonly frequency?: "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly" | "OnDemand" | undefined;
   /** Equal to the row's owner; absent: any */
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
@@ -5276,11 +5314,18 @@ export type InterfacesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("fromDevice" | "fromApplication" | "fromDataStore" | "toDevice" | "toApplication" | "toDataStore" | "data" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "fromDevice" | "fromApplication" | "fromDataStore" | "toDevice" | "toApplication" | "toDataStore" | "data" | "performedBy" | "performedByRole" | "frequency" | "owner" | "state")[] | undefined;
 };
 
 /** The facet counts of Interfaces (`facets: [...]`): per facet the values held, the most frequent first. */
 export type InterfacesFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Automatic" | "FileTransfer" | "ManualEntry" | "Email" | "Paper" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
   /** The values of fromDevice held by the rows of the filters, the most frequent first (an array column: per element) */
   fromDevice?: ({
   /** A value of fromDevice (null: the rows without one) */
@@ -5327,6 +5372,27 @@ export type InterfacesFacets = {
   data?: ({
   /** A value of data (null: the rows without one) */
   value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of performedBy held by the rows of the filters, the most frequent first (an array column: per element) */
+  performedBy?: ({
+  /** A value of performedBy (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of performedByRole held by the rows of the filters, the most frequent first (an array column: per element) */
+  performedByRole?: ({
+  /** A value of performedByRole (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of frequency held by the rows of the filters, the most frequent first (an array column: per element) */
+  frequency?: ({
+  /** A value of frequency (null: the rows without one) */
+  value: "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly" | "OnDemand" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -7847,6 +7913,8 @@ export const shapes = {
     SystemTypeState: ["Active", "Retired"],
     TeamState: ["Active", "Disbanded"],
     TechnicalSystemState: ["InUse", "Planned", "Retired"],
+    TransferFrequency: ["Daily", "Weekly", "Monthly", "Quarterly", "Yearly", "OnDemand"],
+    TransferKind: ["Automatic", "FileTransfer", "ManualEntry", "Email", "Paper"],
     VendorKindState: ["Active", "Retired"],
     VendorState: ["Active", "Ended"],
   },
@@ -8109,6 +8177,11 @@ export const shapes = {
         name: {
           type: "text",
         },
+        kind: {
+          type: "enum",
+          enum: "TransferKind",
+          nullable: true,
+        },
         fromDevice: {
           type: "id",
           id: "Device",
@@ -8122,6 +8195,10 @@ export const shapes = {
         fromDataStore: {
           type: "id",
           id: "DataStore",
+          nullable: true,
+        },
+        fromExternal: {
+          type: "text",
           nullable: true,
         },
         toDevice: {
@@ -8139,8 +8216,13 @@ export const shapes = {
           id: "DataStore",
           nullable: true,
         },
+        toExternal: {
+          type: "text",
+          nullable: true,
+        },
         protocol: {
           type: "text",
+          nullable: true,
         },
         ports: {
           type: "text",
@@ -8155,6 +8237,21 @@ export const shapes = {
             type: "id",
             id: "DataCategory",
           },
+        },
+        performedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        performedByRole: {
+          type: "id",
+          id: "ManagementRole",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "TransferFrequency",
+          nullable: true,
         },
       },
     },
@@ -8909,8 +9006,14 @@ export const shapes = {
         },
       },
       fields: {
+        kind: {
+          type: "enum",
+          enum: "TransferKind",
+          nullable: true,
+        },
         protocol: {
           type: "text",
+          nullable: true,
         },
         ports: {
           type: "text",
@@ -8925,6 +9028,21 @@ export const shapes = {
             type: "id",
             id: "DataCategory",
           },
+        },
+        performedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        performedByRole: {
+          type: "id",
+          id: "ManagementRole",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "TransferFrequency",
+          nullable: true,
         },
       },
     },
@@ -15319,6 +15437,10 @@ export const shapes = {
         name: {
           type: "text",
         },
+        kind: {
+          type: "enum",
+          enum: "TransferKind",
+        },
         fromDevice: {
           type: "id",
           id: "Device",
@@ -15332,6 +15454,10 @@ export const shapes = {
         fromDataStore: {
           type: "id",
           id: "DataStore",
+          nullable: true,
+        },
+        fromExternal: {
+          type: "text",
           nullable: true,
         },
         toDevice: {
@@ -15349,8 +15475,13 @@ export const shapes = {
           id: "DataStore",
           nullable: true,
         },
+        toExternal: {
+          type: "text",
+          nullable: true,
+        },
         protocol: {
           type: "text",
+          nullable: true,
         },
         ports: {
           type: "text",
@@ -15365,6 +15496,21 @@ export const shapes = {
             type: "id",
             id: "DataCategory",
           },
+        },
+        performedBy: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        performedByRole: {
+          type: "id",
+          id: "ManagementRole",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "TransferFrequency",
+          nullable: true,
         },
         owner: {
           type: "id",
@@ -15386,6 +15532,10 @@ export const shapes = {
         name: {
           type: "text",
         },
+        kind: {
+          type: "enum",
+          enum: "TransferKind",
+        },
         fromDevice: {
           type: "uuid",
           nullable: true,
@@ -15396,6 +15546,10 @@ export const shapes = {
         },
         fromDataStore: {
           type: "uuid",
+          nullable: true,
+        },
+        fromExternal: {
+          type: "text",
           nullable: true,
         },
         toDevice: {
@@ -15410,8 +15564,13 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        toExternal: {
+          type: "text",
+          nullable: true,
+        },
         protocol: {
           type: "text",
+          nullable: true,
         },
         ports: {
           type: "text",
@@ -15422,6 +15581,19 @@ export const shapes = {
           of: {
             type: "uuid",
           },
+        },
+        performedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        performedByRole: {
+          type: "uuid",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "TransferFrequency",
+          nullable: true,
         },
         owner: {
           type: "uuid",
@@ -15457,12 +15629,25 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        performedByName: {
+          type: "text",
+          optional: true,
+        },
+        performedByRoleName: {
+          type: "text",
+          optional: true,
+        },
         ownerName: {
           type: "text",
           optional: true,
         },
       },
       filters: {
+        kind: {
+          type: "enum",
+          values: ["Automatic", "FileTransfer", "ManualEntry", "Email", "Paper"],
+          optional: true,
+        },
         fromDevice: {
           type: "uuid",
           optional: true,
@@ -15494,6 +15679,19 @@ export const shapes = {
           },
           optional: true,
         },
+        performedBy: {
+          type: "uuid",
+          optional: true,
+        },
+        performedByRole: {
+          type: "uuid",
+          optional: true,
+        },
+        frequency: {
+          type: "enum",
+          values: ["Daily", "Weekly", "Monthly", "Quarterly", "Yearly", "OnDemand"],
+          optional: true,
+        },
         owner: {
           type: "uuid",
           optional: true,
@@ -15505,7 +15703,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "data", "owner", "state"],
+      facets: ["kind", "fromDevice", "fromApplication", "fromDataStore", "toDevice", "toApplication", "toDataStore", "data", "performedBy", "performedByRole", "frequency", "owner", "state"],
     },
     locatedSystems: {
       kind: "list",
@@ -19661,7 +19859,9 @@ export const rules = {
   addInterface: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
-    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "fromExternal": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "toExternal": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "protocol": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "purpose": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":2000}],
     "data": [{"rule":"Required","code":"Required"}],
@@ -19823,7 +20023,7 @@ export const rules = {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   changeInterface: {
-    "protocol": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "protocol": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "purpose": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":2000}],
     "data": [{"rule":"Required","code":"Required"}],
@@ -20484,7 +20684,7 @@ export const errors = {
   addEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addHost: ["Auth.Forbidden", "Host.AlreadyExists", "Host.CloudIsNotPlaced", "Host.ClusterIsNotPlaced", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.NotFound", "Host.OnlyPhysicalStands", "Host.PhysicalRunsOnNothing", "Host.VirtualNeedsHost", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
-  addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
+  addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.BothExternal", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.NoFrequency", "Interface.NoPerformer", "Interface.NoProtocol", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.RackOutsideSpace", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.MobileInFixed", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
@@ -20531,7 +20731,7 @@ export const errors = {
   changeHostOwner: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
-  changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NotFound", "Stream.VersionConflict"],
+  changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NoFrequency", "Interface.NoPerformer", "Interface.NoProtocol", "Interface.NotFound", "Stream.VersionConflict"],
   changeInterfaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
