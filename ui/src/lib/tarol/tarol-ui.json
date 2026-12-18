@@ -1008,6 +1008,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetDataStoreEngine",
+          "request": "setDataStoreEngine",
+          "label": "command.SetDataStoreEngine",
+          "aggregate": "DataStore",
+          "kind": "change"
+        },
+        {
           "operation": "AssignDataStoreHosts",
           "request": "assignDataStoreHosts",
           "label": "command.AssignDataStoreHosts",
@@ -5122,6 +5129,7 @@
       "title": "name",
       "references": {
         "characteristics": "Characteristic",
+        "engine": "Framework",
         "hosts": "Host",
         "owner": "Team",
         "system": "TechnicalSystem",
@@ -5162,6 +5170,7 @@
         "systemName",
         "kind",
         "technology",
+        "engine",
         "hosts",
         "owner",
         "ownerName",
@@ -5169,6 +5178,7 @@
       ],
       "references": {
         "characteristics": "Characteristic",
+        "engine": "Framework",
         "hosts": "Host",
         "owner": "Team",
         "system": "TechnicalSystem",
@@ -5393,6 +5403,11 @@
           "request": "applications",
           "column": "frameworks",
           "label": "related.FrameworkDetails.Applications"
+        },
+        {
+          "request": "dataStores",
+          "column": "engine",
+          "label": "related.FrameworkDetails.DataStores"
         }
       ]
     },
@@ -5404,7 +5419,8 @@
         "family",
         "endOfSupport",
         "state",
-        "applications"
+        "applications",
+        "dataStores"
       ]
     },
     "fulfilmentDetails": {
@@ -5548,12 +5564,14 @@
         "system",
         "kind",
         "technology",
+        "engine",
         "hosts",
         "owner",
         "description",
         "state"
       ],
       "references": {
+        "engine": "Framework",
         "hosts": "Host",
         "owner": "Team",
         "system": "TechnicalSystem"
@@ -9442,6 +9460,9 @@
     "setContractCoverage": {
       "editor": "always"
     },
+    "setDataStoreEngine": {
+      "editor": "always"
+    },
     "setDataStoreType": {
       "editor": "always"
     },
@@ -9814,6 +9835,18 @@
       "values": [
         "name",
         "ends"
+      ]
+    },
+    {
+      "code": "data-store-without-engine",
+      "context": "Atlas",
+      "aggregate": "DataStore",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.data-store-without-engine",
+      "values": [
+        "name"
       ]
     },
     {

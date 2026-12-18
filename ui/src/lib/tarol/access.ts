@@ -1206,6 +1206,9 @@ export const access = {
   setContractCoverage: {
     editor: "always"
   },
+  setDataStoreEngine: {
+    editor: "always"
+  },
   setDataStoreType: {
     editor: "always"
   },

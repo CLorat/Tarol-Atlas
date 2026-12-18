@@ -6041,6 +6041,33 @@
         "purpose": "Delivering goods and proving the delivery to the customer",
         "basis": "Contract"
       }
+    },
+    {
+      "$comment": "The database engines the databases run on, as frameworks of the family Database (D-92); the temperature history's InfluxDB is noted only as text, a to-do",
+      "DefineFramework": {
+        "name": "PostgreSQL 16",
+        "family": "Database",
+        "endOfSupport": "2028-11-09"
+      }
+    },
+    {
+      "DefineFramework": {
+        "name": "Microsoft SQL Server 2022",
+        "family": "Database",
+        "endOfSupport": "2033-01-11"
+      }
+    },
+    {
+      "SetDataStoreEngine": {
+        "dataStore": "TMS database",
+        "engine": "PostgreSQL 16"
+      }
+    },
+    {
+      "SetDataStoreEngine": {
+        "dataStore": "WMS database",
+        "engine": "Microsoft SQL Server 2022"
+      }
     }
   ]
 }

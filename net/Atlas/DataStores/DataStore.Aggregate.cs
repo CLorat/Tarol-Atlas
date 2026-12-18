@@ -13,6 +13,8 @@ public partial class DataStore : AggregateRoot<DataStore>
     public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>D-92: the database engine it runs on, in its version, from the frameworks of family Database; due like a framework.</summary>
+    public Option<Id<Framework>> Engine { get; private set; }
     /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
     public Option<Id<DataStoreType>> Type { get; private set; }
     /// <summary>The characteristics it carries (D-83).</summary>
@@ -88,6 +90,18 @@ public partial class DataStore : AggregateRoot<DataStore>
         if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
         if (State.RequireTransitionTo(DataStoreState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>
+    /// The database engine a data store runs on (D-92): a framework of family Database in use; its end of support makes the
+    /// engine due (framework-out-of-support, framework-support-ending).
+    /// </summary>
+    public Result SetDataStoreEngine(Id<Framework> engine, Framework framework)
+    {
+        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (framework.State != FrameworkState.Active) return Error.Conflict(FrameworkErrors.EngineNotInUse);
+        if (framework.Family != FrameworkFamily.Database) return Invalid.Field("engine", FrameworkErrors.EngineNotADatabase);
+        return Raise(new EngineSet(engine));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the data store's kind.</summary>

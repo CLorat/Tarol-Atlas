@@ -7,6 +7,12 @@ public static class FrameworkErrors
     /// <summary>Another framework has this name.</summary>
     public const string FrameworkNameTaken = "Framework.FrameworkNameTaken";
 
+    /// <summary>That database engine is no longer used; choose one that is.</summary>
+    public const string EngineNotInUse = "Framework.EngineNotInUse";
+
+    /// <summary>Choose a framework of the family Database engine.</summary>
+    public const string EngineNotADatabase = "Framework.EngineNotADatabase";
+
     /// <summary>The framework is no longer used; it can't be changed.</summary>
     public const string FrameworkRetired = "Framework.FrameworkRetired";
 }

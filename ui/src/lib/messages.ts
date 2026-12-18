@@ -288,4 +288,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.role-without-owner': 'Name the team that answers for {name}',
     'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
     'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
+    // D-92: a database without its engine from the frameworks
+    'todo.data-store-without-engine': 'Choose the database engine of {name}, so its end of support comes due',
 };

@@ -257,6 +257,8 @@ const application = (
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
     id: name,
     name,
+    engine: null,
+    frameworksDataStoresWhere: true,
     system,
     kind: 'Database',
     technology: null,

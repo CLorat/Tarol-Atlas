@@ -7882,4 +7882,155 @@ public sealed class AtlasModelTests
         Assert.NotNull(row1);
         Assert.Equal(LegalBasis.Contract, row1.Basis);
     }
+
+    [Fact]
+    public async Task ADatabaseNamesItsEngine()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, itTeam, new ComponentName("TMS database"), StoreKind.Database, new StoreTechnology("Postgres"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineFramework(new FrameworkName("PostgreSQL 16"), FrameworkFamily.Database, new DateOnly(2028, 11, 9)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineFramework: {outcome5.Result}");
+        var pg16 = (Id<Framework>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDataStoreEngine(db, pg16), Actor.User("ada"));
+        var dataStoresRows = ProjectionTest<DataStoresRow>.Over(test.Store);
+        await dataStoresRows.CatchUp();
+        var row1 = dataStoresRows.Row(db.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(pg16.Value, row1.Engine);
+        var frameworksRows = ProjectionTest<FrameworksRow>.Over(test.Store);
+        await frameworksRows.CatchUp();
+        var row2 = frameworksRows.Row(pg16.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(1, row2.DataStores);
+        var rows1 = ProjectionTest<DataStoreWithoutEngineFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreWithoutEngineFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "data-store-without-engine");
+    }
+
+    [Fact]
+    public async Task ADatabaseWithoutItsEngineIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, itTeam, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<DataStoreWithoutEngineFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreWithoutEngineFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = db.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "data-store-without-engine");
+    }
+
+    [Fact]
+    public async Task AFileShareNeedsNoEngine()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("Office"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var office = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(office, itTeam, new ComponentName("Reports share"), StoreKind.FileShare, Option.None, Option.None), Actor.User("ada"));
+        var share = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<DataStoreWithoutEngineFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(DataStoreWithoutEngineFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = share.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "data-store-without-engine");
+    }
+
+    [Fact]
+    public async Task AnEngineIsAFrameworkOfTheFamilyDatabase()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, itTeam, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineFramework(new FrameworkName("Java 21"), FrameworkFamily.Java, null), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineFramework: {outcome5.Result}");
+        var java = (Id<Framework>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetDataStoreEngine(db, java), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error EngineNotADatabase");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == FrameworkErrors.EngineNotADatabase);
+    }
+
+    [Fact]
+    public async Task AnEngineNoLongerUsedCanNotBeChosen()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("TMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var tms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(tms, itTeam, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineFramework(new FrameworkName("PostgreSQL 12"), FrameworkFamily.Database, null), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineFramework: {outcome5.Result}");
+        var pg12 = (Id<Framework>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RetireFramework(pg12), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireFramework: {outcome6.Result}");
+        var outcome7 = await test.When(new SetDataStoreEngine(db, pg12), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error EngineNotInUse");
+        Assert.Equal(FrameworkErrors.EngineNotInUse, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ADatabaseEnginePastItsSupportIsDue()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineFramework(new FrameworkName("PostgreSQL 12"), FrameworkFamily.Database, new DateOnly(2024, 11, 21)), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineFramework: {outcome1.Result}");
+        var pg12 = (Id<Framework>)outcome1.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FrameworkOutOfSupportFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = pg12.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "framework-out-of-support");
+    }
 }

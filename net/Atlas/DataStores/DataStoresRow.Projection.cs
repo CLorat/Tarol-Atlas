@@ -2,20 +2,24 @@
 namespace Atlas;
 
 /// <summary>Every data store with its system, kind, technology and owner.</summary>
-[Projection("data-stores", Version = 4)]
-public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid? Type, Guid[] Characteristics, Guid System, StoreKind Kind, string? Technology, Guid[] Hosts, Guid Owner, DataStoreState State)
+[Projection("data-stores", Version = 5)]
+public sealed partial record DataStoresRow(Guid Id, [Sort] string Name, Guid? Type, Guid[] Characteristics, Guid System, StoreKind Kind, string? Technology, Guid? Engine, Guid[] Hosts, Guid Owner, DataStoreState State)
 {
-    public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], default, StoreKind.Database, null, [], default, DataStoreState.InUse);
+    public static DataStoresRow Empty(RecordedEvent r) => new(r.StreamId, "", null, [], default, StoreKind.Database, null, null, [], default, DataStoreState.InUse);
     public DataStoresRow When(DataStore.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DataStoreState.InUse };
     public DataStoresRow When(DataStore.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DataStoreState.Planned };
     public DataStoresRow When(DataStore.PutIntoUse e) => this with { State = DataStoreState.InUse };
     public DataStoresRow When(DataStore.Renamed e) => this with { Name = e.Name.Value };
+    public DataStoresRow When(DataStore.EngineSet e) => this with { Engine = e.Engine.Map(static v => v.Value).ToNullable() };
     public DataStoresRow When(DataStore.Changed e) => this with { Kind = e.Kind, Technology = e.Technology.Map(static v => v.Value).ToNullable() };
     public DataStoresRow When(DataStore.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };
     public DataStoresRow When(DataStore.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public DataStoresRow When(DataStore.Retired e) => this with { State = DataStoreState.Retired };
     public DataStoresRow When(DataStore.Typed e) => this with { Type = e.Type.Value };
     public DataStoresRow When(DataStore.CharacteristicsAssigned e) => this with { Characteristics = [.. e.Characteristics.Select(static v => v.Value)] };
+
+    /// <summary>Whether the row counts in Frameworks.dataStores (a rollup over DataStores): state != Retired.</summary>
+    public bool FrameworksDataStoresWhere => State != DataStoreState.Retired;
 
     /// <summary>Whether the row counts in SystemHosts.storeHosts (a rollup over DataStores): state == InUse.</summary>
     public bool SystemHostsStoreHostsWhere => State == DataStoreState.InUse;
@@ -32,4 +36,4 @@ public enum DataStoresSort { Name }
 
 /// <summary>Every data store with its system, kind, technology and owner.</summary>
 [Endpoint("GET /api/data-stores")]
-public sealed record DataStores(Guid? System, Guid[]? Hosts, StoreKind? Kind, Guid? Owner, DataStoreState? State, Guid? Type, Guid[]? Characteristics, DataStoresSort Sort = DataStoresSort.Name) : IQuery<DataStoresRow>;
+public sealed record DataStores(Guid? System, Guid[]? Hosts, StoreKind? Kind, Guid? Engine, Guid? Owner, DataStoreState? State, Guid? Type, Guid[]? Characteristics, DataStoresSort Sort = DataStoresSort.Name) : IQuery<DataStoresRow>;

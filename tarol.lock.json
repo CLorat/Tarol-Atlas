@@ -1368,6 +1368,16 @@
         }
       ]
     },
+    "Atlas/data_store.engine_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "engine",
+          "type": "Framework?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/data_store.hosts_assigned": {
       "version": 1,
       "fields": [
@@ -6221,7 +6231,7 @@
       ]
     },
     "Atlas/DataStores": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",
@@ -6252,6 +6262,11 @@
         {
           "name": "technology",
           "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "engine",
+          "type": "Framework?",
           "pii": false
         },
         {
@@ -6287,6 +6302,12 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "frameworksDataStoresWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
         },
         {
           "name": "systemHostsStoreHostsWhere",
@@ -6621,7 +6642,7 @@
       ]
     },
     "Atlas/Frameworks": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -6648,6 +6669,12 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Applications by frameworks where state == InUse"
+        },
+        {
+          "name": "dataStores",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count DataStores by engine where state != Retired"
         }
       ]
     },
@@ -6968,7 +6995,7 @@
       ]
     },
     "Atlas/GlpiDataStores": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -6988,6 +7015,11 @@
         {
           "name": "technology",
           "type": "StoreTechnology?",
+          "pii": false
+        },
+        {
+          "name": "engine",
+          "type": "Framework?",
           "pii": false
         },
         {
@@ -10902,6 +10934,37 @@
           "type": "Bool",
           "pii": false,
           "derived": "x.state != DataStore.Retired and x.type != null and x.type.behaviour != x.kind"
+        }
+      ]
+    },
+    "Atlas/data-store-without-engine": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "DataStoreState",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "StoreKind",
+          "pii": false
+        },
+        {
+          "name": "engine",
+          "type": "Framework?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "d.state != DataStore.Retired and d.kind == StoreKind.Database and d.engine == null"
         }
       ]
     },
