@@ -34,6 +34,9 @@ public partial class DataStore
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
+    public sealed record EngineSet(Option<Id<Framework>> Engine) : Event;
+    private void On(EngineSet e) => Engine = e.Engine;
+
     public sealed record Changed(StoreKind Kind, Option<StoreTechnology> Technology, Option<Description> Description) : Event;
     private void On(Changed e)
     {

@@ -14,6 +14,8 @@ enum FrameworkFamily:
   Java en "Java" de "Java",
   NodeJs en "Node.js" de "Node.js",
   Python en "Python" de "Python",
+  // D-92: a database engine in one version (PostgreSQL 16, Microsoft SQL Server 2022), named by data stores
+  Database en "Database engine" de "Datenbank-Engine",
   Other en "Other" de "Sonstiges"
 
 /// A framework or runtime in one version (D-73): its family and the day its maintainer's support ends.
@@ -37,6 +39,8 @@ aggregate Framework {
 
   frozen in Retired raises FrameworkRetired
   error FrameworkNameTaken conflict en "Another framework has this name." de "Ein anderes Framework hat diesen Namen."
+  error EngineNotInUse conflict en "That database engine is no longer used; choose one that is." de "Diese Datenbank-Engine wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error EngineNotADatabase invalid en "Choose a framework of the family Database engine." de "Bitte ein Framework der Familie Datenbank-Engine wählen."
   error FrameworkRetired conflict en "The framework is no longer used; it can't be changed." de "Das Framework wird nicht mehr verwendet und kann nicht mehr geändert werden."
 }
 
@@ -81,12 +85,15 @@ view FrameworkDetails of Framework {
   shows all
   title name
   related Applications by frameworks en "Applications" de "Anwendungen"
+  related DataStores by engine en "Data stores" de "Datenspeicher"
 }
 
-/// Every framework with its family, end of support and the number of applications in use built on it.
-list Frameworks of Framework version 1 {
+/// Every framework with its family, end of support and the number of applications in use built on it; D-92: and of data
+/// stores in use or planned that run on it.
+list Frameworks of Framework version 2 {
   columns name sort default, family, endOfSupport, state,
-    count Applications by frameworks where state == InUse as applications en "Applications" de "Anwendungen"
+    count Applications by frameworks where state == InUse as applications en "Applications" de "Anwendungen",
+    count DataStores by engine where state != Retired as dataStores en "Data stores" de "Datenspeicher"
   filter family, state
   picker
 }
@@ -106,3 +113,20 @@ finding framework-support-ending info about Framework f
   names f.name, f.endOfSupport as ends
   en "Plan the upgrade of what is built on {name}: its support ends on {ends}."
   de "Die Aktualisierung dessen planen, was auf {name} basiert: Der Support endet am {ends}."
+
+/// The database engine a data store runs on (D-92): a framework of family Database in use; its end of support makes the
+/// engine due (framework-out-of-support, framework-support-ending).
+command SetDataStoreEngine on DataStore {
+  label en "Database engine" de "Datenbank-Engine"
+  engine: Framework en "Database engine" de "Datenbank-Engine"
+  reads Framework at input.engine
+  guard engineInUse: Framework.state == Framework.Active raises EngineNotInUse
+  guard engineIsADatabase: Framework.family == FrameworkFamily.Database raises EngineNotADatabase at engine
+  emits EngineSet from input
+}
+
+/// A database in use or planned without its engine (D-92): its end of support can't come due.
+finding data-store-without-engine info about DataStore d
+  when d.state != Retired and d.kind == Database and d.engine == null
+  names d.name
+  en "Choose the database engine of {name}, so its end of support comes due." de "Die Datenbank-Engine von {name} wählen, damit ihr Supportende fällig wird."

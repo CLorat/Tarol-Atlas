@@ -153,6 +153,17 @@ export const findings = {
       "ends"
     ]
   },
+  "data-store-without-engine": {
+    context: "Atlas",
+    aggregate: "DataStore",
+    severities: [
+      "info"
+    ],
+    message: "finding.data-store-without-engine",
+    values: [
+      "name"
+    ]
+  },
   "fulfilment-review-due": {
     context: "Atlas",
     aggregate: "Fulfilment",

@@ -297,4 +297,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.device-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
     'todo.equipment-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
     'todo.application-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    // D-92: a database without its engine from the frameworks
+    'todo.data-store-without-engine': 'Choose the database engine of {name}, so its end of support comes due',
 };

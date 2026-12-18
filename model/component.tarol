@@ -504,6 +504,8 @@ aggregate DataStore {
   owner: Team
   description: Description?
 
+  /// D-92: the database engine it runs on, in its version, from the frameworks of family Database; due like a framework.
+  engine: Framework? en "Database engine" de "Datenbank-Engine"
   searchable title name
 
   /// Its configurable type (D-83), behaving as its kind; none until it is set.
@@ -538,6 +540,7 @@ aggregate DataStore {
   }
   event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
+  event EngineSet en "Database engine set" de "Datenbank-Engine gesetzt" { engine: Framework? }
   event Changed en "Changed" de "Geändert" { kind: StoreKind  technology: StoreTechnology?  description: Description? }
   event HostsAssigned en "Hosts assigned" de "Hosts zugeordnet" { hosts: List<Host> }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
@@ -645,9 +648,10 @@ view DataStoreDetails of DataStore {
 }
 
 /// Every data store with its system, kind, technology and owner.
-list DataStores of DataStore version 4 {
-  columns name sort default, type, type.name, characteristics, system, system.name, kind, technology, hosts, owner, owner.name, state
-  filter system, hosts, kind, owner, state, type, characteristics
+list DataStores of DataStore version 5 {
+  // D-92: the database engine from the frameworks
+  columns name sort default, type, type.name, characteristics, system, system.name, kind, technology, engine, hosts, owner, owner.name, state
+  filter system, hosts, kind, engine, owner, state, type, characteristics
   picker
 }
 

@@ -250,8 +250,9 @@ list GlpiApplications of Application version 4 {
 }
 
 /// What the sync reads of the data stores (D-51): a database is a GLPI database instance on each host it runs on.
-list GlpiDataStores of DataStore version 2 {
-  columns name sort default, system, kind, technology, hosts, owner, description, state
+list GlpiDataStores of DataStore version 3 {
+  // D-92: its database engine, the instance's version in GLPI
+  columns name sort default, system, kind, technology, engine, hosts, owner, description, state
 }
 
 /// What the sync reads of the vendors (D-53): a Supplier each, of the type its kind names.

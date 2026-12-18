@@ -177,6 +177,8 @@ public static class AtlasSeed
             { Members = ["framework"], Required = ["framework"], References = [new("framework", "Framework")] },
         new SeedCommand<AssignApplicationFrameworks>("AssignApplicationFrameworks", "Application", Json.GetTypeInfo<AssignApplicationFrameworks>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["application", "frameworks"], Required = ["application"], Lists = ["frameworks"], References = [new("application", "Application"), new("frameworks", "Framework")] },
+        new SeedCommand<SetDataStoreEngine>("SetDataStoreEngine", "DataStore", Json.GetTypeInfo<SetDataStoreEngine>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "engine"], Required = ["dataStore", "engine"], References = [new("dataStore", "DataStore"), new("engine", "Framework")] },
         new SeedCommand<RecordFulfilment>("RecordFulfilment", "Fulfilment", Json.GetTypeInfo<RecordFulfilment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["requirement", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "status", "reviewedOn", "note", "evidence", "reviewDays"], Required = ["requirement", "status", "reviewedOn", "reviewDays"], References = [new("requirement", "Requirement"), new("space", "Space"), new("technicalSystem", "TechnicalSystem"), new("application", "Application"), new("host", "Host"), new("equipment", "Equipment"), new("dataStore", "DataStore"), new("account", "Account")] },
         new SeedCommand<ReviewFulfilment>("ReviewFulfilment", "Fulfilment", Json.GetTypeInfo<ReviewFulfilment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

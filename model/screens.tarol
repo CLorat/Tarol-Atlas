@@ -254,7 +254,7 @@ screen DataStoresScreen {
   shows DataStores, DataStoreDetails
   tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
   tab "planned" DataStores where state = Planned en "Planned" de "Geplant"
-  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore, SetDataStoreType, AssignDataStoreCharacteristics
+  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, SetDataStoreEngine, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore, SetDataStoreType, AssignDataStoreCharacteristics
 }
 
 screen HostsScreen {

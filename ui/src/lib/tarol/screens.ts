@@ -1024,6 +1024,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetDataStoreEngine",
+        request: "setDataStoreEngine",
+        label: "command.SetDataStoreEngine",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
         operation: "AssignDataStoreHosts",
         request: "assignDataStoreHosts",
         label: "command.AssignDataStoreHosts",
@@ -5238,6 +5245,7 @@ export const reads = {
     title: "name",
     references: {
       characteristics: "Characteristic",
+      engine: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem",
@@ -5278,6 +5286,7 @@ export const reads = {
       "systemName",
       "kind",
       "technology",
+      "engine",
       "hosts",
       "owner",
       "ownerName",
@@ -5285,6 +5294,7 @@ export const reads = {
     ],
     references: {
       characteristics: "Characteristic",
+      engine: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem",
@@ -5517,6 +5527,11 @@ export const reads = {
         request: "applications",
         column: "frameworks",
         label: "related.FrameworkDetails.Applications"
+      },
+      {
+        request: "dataStores",
+        column: "engine",
+        label: "related.FrameworkDetails.DataStores"
       }
     ]
   },
@@ -5528,7 +5543,8 @@ export const reads = {
       "family",
       "endOfSupport",
       "state",
-      "applications"
+      "applications",
+      "dataStores"
     ]
   },
   fulfilmentDetails: {
@@ -5674,12 +5690,14 @@ export const reads = {
       "system",
       "kind",
       "technology",
+      "engine",
       "hosts",
       "owner",
       "description",
       "state"
     ],
     references: {
+      engine: "Framework",
       hosts: "Host",
       owner: "Team",
       system: "TechnicalSystem"

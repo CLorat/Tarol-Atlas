@@ -33,6 +33,8 @@ const application = (name: string, hosts: string[], state: ApplicationsRow['stat
 const store = (name: string, hosts: string[]): DataStoresRow => ({
     id: name,
     name,
+    engine: null,
+    frameworksDataStoresWhere: true,
     system: 'TMS',
     kind: 'Database',
     technology: null,

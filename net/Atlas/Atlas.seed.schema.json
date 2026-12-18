@@ -3873,6 +3873,7 @@
                       "Java",
                       "NodeJs",
                       "Python",
+                      "Database",
                       "Other"
                     ]
                   },
@@ -3960,6 +3961,7 @@
                       "Java",
                       "NodeJs",
                       "Python",
+                      "Database",
                       "Other"
                     ]
                   },
@@ -4059,6 +4061,44 @@
             },
             "required": [
               "AssignApplicationFrameworks"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The database engine a data store runs on (D-92): a framework of family Database in use; its end of support makes the engine due (framework-out-of-support, framework-support-ending).",
+            "type": "object",
+            "properties": {
+              "SetDataStoreEngine": {
+                "type": "object",
+                "properties": {
+                  "dataStore": {
+                    "description": "The name of a DataStore an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "engine": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Framework an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "dataStore",
+                  "engine"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the DataStore, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetDataStoreEngine"
             ],
             "additionalProperties": false
           },

@@ -419,10 +419,10 @@ public static class GlpiMappings
     /// <summary>
     /// A data store that is a database: a GLPI database instance on each host it runs on (a Computer, or a Cluster for a
     /// container platform), keyed by the data store and the host; on none, none (GLPI's instances run on an item, D-51). Its technology
-    /// is the instance's version text. File shares and object storage have no GLPI item and stay in Atlas. Its status:
+    /// is the instance's version text, its database engine's name once one is chosen (D-92). File shares and object storage have no GLPI item and stay in Atlas. Its status:
     /// Planned, Operational or Decommissioned (D-68).
     /// </summary>
-    public static IEnumerable<GlpiItem> DataStore(GlpiDataStoresRow store)
+    public static IEnumerable<GlpiItem> DataStore(GlpiDataStoresRow store, string? engine = null)
     {
         if (store.Kind != StoreKind.Database)
             yield break;
@@ -431,7 +431,8 @@ public static class GlpiMappings
         var fields = new JsonObject
         {
             ["name"] = store.Name,
-            ["version"] = store.Technology ?? "",
+            // D-92: the database engine chosen from the frameworks, the technology text until one is chosen
+            ["version"] = engine ?? store.Technology ?? "",
             ["comment"] = store.Description ?? "",
         };
         var key = Key("DataStore", store.Id);
@@ -771,7 +772,7 @@ public static class GlpiMappings
             Appliances = [Key("TechnicalSystem", a.System)],
             Impacts = [Key("TechnicalSystem", a.System), .. manages.GetValueOrDefault(a.Id) ?? []],
         }));
-        items.AddRange(stores.SelectMany(d => DataStore(d).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
+        items.AddRange(stores.SelectMany(d => DataStore(d, d.Engine is { } e ? frameworkNames?.GetValueOrDefault(e) : null).Select(i => i with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] })));
         // D-82: interfaces after the devices, applications and data stores at their ends: source end → interface → target end,
         // only between items the sync writes (a data store's are its database instances, one per host; a file share has none)
         var deviceRows = (devices ?? []).ToList();

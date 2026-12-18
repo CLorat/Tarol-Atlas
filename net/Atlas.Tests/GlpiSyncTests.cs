@@ -1045,6 +1045,22 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Equal(events, atlas.Events);
     }
 
+    // D-92: the database engine chosen from the frameworks is the instance's version; the technology text only until then
+    [Fact]
+    public void A_databases_engine_is_its_instances_version_in_GLPI()
+    {
+        var host = Guid.NewGuid();
+        var pg16 = Guid.NewGuid();
+        var db = new GlpiDataStoresRow(Guid.NewGuid(), "History", Guid.NewGuid(), StoreKind.Database, "Postgres", pg16, [host], Guid.NewGuid(), null, DataStoreState.InUse);
+        var noted = db with { Engine = null };
+
+        var named = Assert.Single(GlpiMappings.Items([], [], [], dataStores: [db], frameworkNames: new Dictionary<Guid, string> { [pg16] = "PostgreSQL 16" }),
+            i => i.Type == GlpiMappings.DatabaseInstance);
+        var asText = Assert.Single(GlpiMappings.Items([], [], [], dataStores: [noted]), i => i.Type == GlpiMappings.DatabaseInstance);
+
+        Assert.Equal(("PostgreSQL 16", "Postgres"), ((string?)named.Fields["version"], (string?)asText.Fields["version"]));
+    }
+
     [Fact]
     public void An_interface_names_its_ends_and_sits_in_the_impact_chain_between_them()
     {
@@ -1052,7 +1068,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var host = Guid.NewGuid();
         var sensor = new GlpiDevicesRow(Guid.NewGuid(), "Probe", Guid.NewGuid(), DeviceKind.Sensor, null, null, null, null, team, null, DeviceState.InUse);
         var app = new GlpiApplicationsRow(Guid.NewGuid(), "Monitoring", Guid.NewGuid(), null, null, null, [host], [], team, null, ApplicationState.InUse);
-        var db = new GlpiDataStoresRow(Guid.NewGuid(), "History", Guid.NewGuid(), StoreKind.Database, "PostgreSQL 16", [host], team, null, DataStoreState.InUse);
+        var db = new GlpiDataStoresRow(Guid.NewGuid(), "History", Guid.NewGuid(), StoreKind.Database, "PostgreSQL 16", null, [host], team, null, DataStoreState.InUse);
         var readings = Guid.NewGuid();
         GlpiInterfacesRow Row(string name, Guid? fromDevice, Guid? fromApp, Guid? toApp, Guid? toStore, string? toExternal,
             TransferKind kind = TransferKind.Automatic, InterfaceState state = InterfaceState.Active) =>

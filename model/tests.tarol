@@ -2915,3 +2915,59 @@ test AManufacturerNameIsTakenOnce {
   when DefineMaker { name <- "apc" } by ada
   then error MakerNameTaken
 }
+
+// D-92: a database names its engine from the frameworks of family Database
+
+test ADatabaseNamesItsEngine {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  technology <- "Postgres"  owner <- itTeam } by ada -> db
+  given DefineFramework { name <- "PostgreSQL 16"  family <- Database  endOfSupport <- 2028-11-09 } by ada -> pg16
+  when SetDataStoreEngine { engine <- pg16 } on db by ada
+  then list DataStores row db { engine <- pg16 }
+  then list Frameworks row pg16 { dataStores <- 1 }
+  then no finding data-store-without-engine on db at 2026-12-18T11:00
+}
+
+test ADatabaseWithoutItsEngineIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  when AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- itTeam } by ada -> db
+  then finding data-store-without-engine on db at 2026-12-18T11:00
+}
+
+test AFileShareNeedsNoEngine {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Office"  type <- itType  owner <- itTeam } by ada -> office
+  when AddDataStore { system <- office  name <- "Reports share"  kind <- FileShare  owner <- itTeam } by ada -> share
+  then no finding data-store-without-engine on share at 2026-12-18T11:00
+}
+
+test AnEngineIsAFrameworkOfTheFamilyDatabase {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- itTeam } by ada -> db
+  given DefineFramework { name <- "Java 21"  family <- Java } by ada -> java
+  when SetDataStoreEngine { engine <- java } on db by ada
+  then error EngineNotADatabase
+}
+
+test AnEngineNoLongerUsedCanNotBeChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-18T10:00 -> itTeam
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- itTeam } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- itTeam } by ada -> db
+  given DefineFramework { name <- "PostgreSQL 12"  family <- Database } by ada -> pg12
+  given RetireFramework on pg12 by ada
+  when SetDataStoreEngine { engine <- pg12 } on db by ada
+  then error EngineNotInUse
+}
+
+test ADatabaseEnginePastItsSupportIsDue {
+  given DefineFramework { name <- "PostgreSQL 12"  family <- Database  endOfSupport <- 2024-11-21 } by ada at 2026-12-18T10:00 -> pg12
+  then finding framework-out-of-support on pg12 at 2026-12-18T11:00
+}

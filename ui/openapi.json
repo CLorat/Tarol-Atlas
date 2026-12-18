@@ -27415,6 +27415,15 @@
             }
           },
           {
+            "name": "engine",
+            "in": "query",
+            "description": "Equal to the row\u0027s engine; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "owner",
             "in": "query",
             "description": "Equal to the row\u0027s owner; absent: any",
@@ -27514,6 +27523,7 @@
                   "system",
                   "hosts",
                   "kind",
+                  "engine",
                   "owner",
                   "state",
                   "type",
@@ -27675,6 +27685,32 @@
                           },
                           "description": "The values of kind held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "engine": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of engine (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of engine held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "owner": {
                           "type": "array",
                           "items": {
@@ -27794,6 +27830,7 @@
                           "system",
                           "hosts",
                           "kind",
+                          "engine",
                           "owner",
                           "state",
                           "type",
@@ -29997,6 +30034,221 @@
           "DataStore.DataStoreRetired",
           "DataStore.NotFound",
           "DataStoreState.NotAllowed",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/data-stores/{dataStore}/set-data-store-engine": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "SetDataStoreEngine",
+        "parameters": [
+          {
+            "name": "dataStore",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "DataStore"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDataStoreEngine"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "DataStore.DataStoreNameTaken",
+          "DataStore.DataStoreRetired",
+          "DataStore.NotFound",
+          "Framework.EngineNotADatabase",
+          "Framework.EngineNotInUse",
+          "Framework.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict"
@@ -38434,6 +38686,7 @@
                 "Java",
                 "NodeJs",
                 "Python",
+                "Database",
                 "Other"
               ],
               "type": "string"
@@ -38596,6 +38849,7 @@
                                   "Java",
                                   "NodeJs",
                                   "Python",
+                                  "Database",
                                   "Other",
                                   null
                                 ],
@@ -105574,6 +105828,7 @@
                   "contract-notice-due",
                   "contract-ran-out",
                   "data-store-type-mismatch",
+                  "data-store-without-engine",
                   "data-store-without-type",
                   "device-maker-as-text",
                   "equipment-maker-as-text",
@@ -105793,6 +106048,7 @@
                               "contract-notice-due",
                               "contract-ran-out",
                               "data-store-type-mismatch",
+                              "data-store-without-engine",
                               "data-store-without-type",
                               "device-maker-as-text",
                               "equipment-maker-as-text",
@@ -111879,6 +112135,7 @@
           "hosts",
           "owner",
           "description",
+          "engine",
           "type",
           "characteristics",
           "state"
@@ -111924,6 +112181,16 @@
               },
               {
                 "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "engine": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfFramework"
               }
             ]
           },
@@ -112044,9 +112311,11 @@
           "system",
           "kind",
           "technology",
+          "engine",
           "hosts",
           "owner",
           "state",
+          "frameworksDataStoresWhere",
           "systemHostsStoreHostsWhere"
         ],
         "type": "object",
@@ -112085,6 +112354,13 @@
               "string"
             ]
           },
+          "engine": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
           "hosts": {
             "type": "array",
             "items": {
@@ -112098,6 +112374,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/DataStoreState"
+          },
+          "frameworksDataStoresWhere": {
+            "type": "boolean"
           },
           "systemHostsStoreHostsWhere": {
             "type": "boolean"
@@ -114264,6 +114543,7 @@
           "Java",
           "NodeJs",
           "Python",
+          "Database",
           "Other"
         ],
         "type": "string"
@@ -114319,6 +114599,10 @@
             "$ref": "#/components/schemas/FrameworkState"
           },
           "applications": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dataStores": {
             "type": "integer",
             "format": "int32"
           }
@@ -114889,6 +115173,7 @@
           "system",
           "kind",
           "technology",
+          "engine",
           "hosts",
           "owner",
           "description",
@@ -114915,6 +115200,13 @@
               "null",
               "string"
             ]
+          },
+          "engine": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "hosts": {
             "type": "array",
@@ -123049,6 +123341,17 @@
             "items": {
               "$ref": "#/components/schemas/IdOfSpace"
             }
+          }
+        }
+      },
+      "SetDataStoreEngine": {
+        "required": [
+          "engine"
+        ],
+        "type": "object",
+        "properties": {
+          "engine": {
+            "$ref": "#/components/schemas/IdOfFramework"
           }
         }
       },

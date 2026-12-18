@@ -61,7 +61,7 @@ public enum FlowDirection { Input, Output }
 
 /// <summary>The family a framework belongs to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
-public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }
+public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Database, Other }
 
 /// <summary>How far a requirement is met on an asset (D-86).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FulfilmentStatus>))]

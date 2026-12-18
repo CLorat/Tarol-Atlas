@@ -14,6 +14,7 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'policy-review-due': 'due',
     'objective-due': 'due',
     'management-review-due': 'due',
+    'data-store-without-engine': 'todo',
     'process-delivers-to-itself': 'todo',
     'device-maker-as-text': 'todo',
     'equipment-maker-as-text': 'todo',
