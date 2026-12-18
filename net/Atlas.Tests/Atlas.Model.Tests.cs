@@ -7669,4 +7669,79 @@ public sealed class AtlasModelTests
         var assetsLinked1 = Assert.IsType<Requirement.AssetsLinked>(codec.Decode(Requirement.StreamType, new EventType("requirement.assets_linked", 1), """{"applications":[],"hosts":[],"dataStores":[],"equipment":[],"accounts":[],"clause":"01a28a5a-eb79-721c-8453-32bb7978c81b"}"""u8));
         Assert.Empty(assetsLinked1.Applications);
     }
+
+    [Fact]
+    public async Task AProcessDeliversToOthers()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineProcess: {outcome5.Result}");
+        var lineHaul = (Id<BusinessProcess>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineProcess(area, transport, new ProcessName("Regional distribution"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineProcess: {outcome6.Result}");
+        var distribution = (Id<BusinessProcess>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new SetProcessDeliveries(dispatch, new Id<BusinessProcess>[] { lineHaul, distribution }), Actor.User("ada"));
+        var deliveriesSet7 = Assert.Single(outcome7.Events.OfType<BusinessProcess.DeliveriesSet>());
+        Assert.Equal(new Id<BusinessProcess>[] { lineHaul, distribution }, deliveriesSet7.DeliversTo);
+        var businessProcessesRows = ProjectionTest<BusinessProcessesRow>.Over(test.Store);
+        await businessProcessesRows.CatchUp();
+        var row1 = businessProcessesRows.Row(dispatch.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(new Guid[] { lineHaul.Value, distribution.Value }, row1.DeliversTo);
+        await businessProcessesRows.CatchUp();
+        var row2 = businessProcessesRows.Row(lineHaul.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Empty(row2.DeliversTo);
+        var rows1 = ProjectionTest<ProcessDeliversToItselfFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ProcessDeliversToItselfFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = dispatch.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "process-delivers-to-itself");
+    }
+
+    [Fact]
+    public async Task AProcessDeliveringToItselfIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineProcess: {outcome5.Result}");
+        var lineHaul = (Id<BusinessProcess>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new SetProcessDeliveries(dispatch, new Id<BusinessProcess>[] { lineHaul, dispatch }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given SetProcessDeliveries: {outcome6.Result}");
+        var rows1 = ProjectionTest<ProcessDeliversToItselfFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ProcessDeliversToItselfFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = dispatch.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "process-delivers-to-itself");
+        var rows2 = ProjectionTest<ProcessDeliversToItselfFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(ProcessDeliversToItselfFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = lineHaul.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "process-delivers-to-itself");
+    }
 }

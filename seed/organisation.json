@@ -5889,6 +5889,73 @@
         "applicability": "NotApplicable",
         "justification": "Nordwind neither makes nor tests packagings or tanks; it carries approved ones."
       }
+    },
+    {
+      "$comment": "Which process hands its results to which (D-89), as their inputs and results say: Dispatch delivers tour plans to the transport processes, Picking and outbound loaded shipments to Line haul and Regional distribution, returns go back to Inbound goods, the supporting processes deliver drivers, vehicles, telematics and carriers",
+      "SetProcessDeliveries": {
+        "businessProcess": "Line haul",
+        "deliversTo": ["Regional distribution"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Regional distribution",
+        "deliversTo": ["Inbound goods"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Dispatch",
+        "deliversTo": ["Line haul", "Regional distribution", "Dangerous goods transport", "Carrier procurement"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Inbound goods",
+        "deliversTo": ["Storage and cold chain"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Storage and cold chain",
+        "deliversTo": ["Picking and outbound"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Picking and outbound",
+        "deliversTo": ["Line haul", "Regional distribution"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Inventory control",
+        "deliversTo": ["Picking and outbound"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Hiring and qualification",
+        "deliversTo": ["Dispatch", "Line haul", "Regional distribution", "Dangerous goods transport", "Picking and outbound"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Vehicle maintenance",
+        "deliversTo": ["Dispatch", "Dangerous goods transport"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "IT operations",
+        "deliversTo": ["Dispatch"]
+      }
+    },
+    {
+      "SetProcessDeliveries": {
+        "businessProcess": "Carrier procurement",
+        "deliversTo": ["Dispatch"]
+      }
     }
   ]
 }

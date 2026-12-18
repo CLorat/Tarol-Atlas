@@ -46,6 +46,17 @@ export const findings = {
       "name"
     ]
   },
+  "process-delivers-to-itself": {
+    context: "Atlas",
+    aggregate: "BusinessProcess",
+    severities: [
+      "info"
+    ],
+    message: "finding.process-delivers-to-itself",
+    values: [
+      "name"
+    ]
+  },
   "interface-from-retired-device": {
     context: "Atlas",
     aggregate: "Interface",

@@ -573,6 +573,16 @@
         }
       ]
     },
+    "Atlas/business_process.deliveries_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/business_process.described": {
       "version": 1,
       "fields": [
@@ -5474,7 +5484,7 @@
       ]
     },
     "Atlas/BusinessProcesses": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -5511,6 +5521,12 @@
         {
           "name": "regimes",
           "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -11509,6 +11525,33 @@
           "type": "Date",
           "pii": false,
           "derived": "p.approvedOn + days(p.reviewDays)"
+        }
+      ]
+    },
+    "Atlas/process-delivers-to-itself": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
+        },
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == BusinessProcess.Active and any(p.deliversTo, x => x == p)"
         }
       ]
     },

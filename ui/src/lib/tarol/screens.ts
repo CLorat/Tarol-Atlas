@@ -380,6 +380,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetProcessDeliveries",
+        request: "setProcessDeliveries",
+        label: "command.SetProcessDeliveries",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
         operation: "MoveProcess",
         request: "moveProcess",
         label: "command.MoveProcess",
@@ -4681,6 +4688,7 @@ export const reads = {
     title: "name",
     references: {
       area: "BusinessArea",
+      deliversTo: "BusinessProcess",
       domains: "BusinessDomain",
       owner: "Team",
       regimes: "Regime",
@@ -4711,6 +4719,11 @@ export const reads = {
         request: "communications",
         column: "processes",
         label: "related.BusinessProcessDetails.Communications"
+      },
+      {
+        request: "businessProcesses",
+        column: "deliversTo",
+        label: "related.BusinessProcessDetails.BusinessProcesses"
       }
     ]
   },
@@ -4727,10 +4740,12 @@ export const reads = {
       "ownerName",
       "sites",
       "regimes",
+      "deliversTo",
       "state"
     ],
     references: {
       area: "BusinessArea",
+      deliversTo: "BusinessProcess",
       domains: "BusinessDomain",
       owner: "Team",
       regimes: "Regime",

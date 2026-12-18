@@ -46,7 +46,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
-  can execute DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, MoveProcess, ChangeProcessOwner, RetireProcess
+  can execute DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, MoveProcess, ChangeProcessOwner, RetireProcess
   can execute AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
   can execute RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement, CoverClauses
   can execute AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime, RecordClause, ChangeClause, SetClauseApplicability, WithdrawClause

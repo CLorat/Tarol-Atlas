@@ -11749,6 +11749,18 @@
             }
           },
           {
+            "name": "deliversTo",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s delivers_to; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -11820,6 +11832,7 @@
                   "owner",
                   "sites",
                   "regimes",
+                  "deliversTo",
                   "state"
                 ],
                 "type": "string"
@@ -12055,6 +12068,32 @@
                           },
                           "description": "The values of regimes held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "deliversTo": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of deliversTo (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of deliversTo held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "state": {
                           "type": "array",
                           "items": {
@@ -12098,6 +12137,7 @@
                           "owner",
                           "sites",
                           "regimes",
+                          "deliversTo",
                           "state"
                         ],
                         "type": "string"
@@ -13850,6 +13890,217 @@
           "BusinessProcess.NotFound",
           "BusinessProcess.ProcessRetired",
           "BusinessProcessState.NotAllowed",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/business-processes/{businessProcess}/set-process-deliveries": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "SetProcessDeliveries",
+        "parameters": [
+          {
+            "name": "businessProcess",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "BusinessProcess"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProcessDeliveries"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "BusinessProcess.NotFound",
+          "BusinessProcess.ProcessRetired",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Stream.VersionConflict"
@@ -101353,6 +101604,7 @@
                   "part-of-retired-system",
                   "party-without-requirements",
                   "policy-review-due",
+                  "process-delivers-to-itself",
                   "processing-without-legal-basis",
                   "requirement-applies-nowhere",
                   "risk-reduced-by-nothing",
@@ -101399,6 +101651,7 @@
                 "enum": [
                   "Account",
                   "Application",
+                  "BusinessProcess",
                   "Contract",
                   "DataProcessing",
                   "DataStorage",
@@ -101566,6 +101819,7 @@
                               "part-of-retired-system",
                               "party-without-requirements",
                               "policy-review-due",
+                              "process-delivers-to-itself",
                               "processing-without-legal-basis",
                               "requirement-applies-nowhere",
                               "risk-reduced-by-nothing",
@@ -101598,6 +101852,7 @@
                             "enum": [
                               "Account",
                               "Application",
+                              "BusinessProcess",
                               "Contract",
                               "DataProcessing",
                               "DataStorage",
@@ -104295,6 +104550,7 @@
           "boundary",
           "sites",
           "regimes",
+          "deliversTo",
           "state"
         ],
         "type": "object",
@@ -104373,6 +104629,12 @@
               "$ref": "#/components/schemas/IdOfRegime"
             }
           },
+          "deliversTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfBusinessProcess"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/BusinessProcessState"
           }
@@ -104395,6 +104657,7 @@
           "owner",
           "sites",
           "regimes",
+          "deliversTo",
           "state",
           "businessDomainsProcessesWhere",
           "businessAreasProcessesWhere",
@@ -104437,6 +104700,13 @@
             }
           },
           "regimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "deliversTo": {
             "type": "array",
             "items": {
               "type": "string",
@@ -118221,6 +118491,20 @@
             }
           },
           "processes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfBusinessProcess"
+            }
+          }
+        }
+      },
+      "SetProcessDeliveries": {
+        "required": [
+          "deliversTo"
+        ],
+        "type": "object",
+        "properties": {
+          "deliversTo": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IdOfBusinessProcess"

@@ -259,6 +259,9 @@ aggregate BusinessProcess {
   boundary: ProcessBoundary?
   sites: List<Site>
   regimes: List<Regime> en "Falls under" de "Unterliegt"
+  /// The processes it hands its results to (D-89): `Dispatch` delivers tour plans to `Line haul`. Recorded on the giving
+  /// process only; the receiving process's page lists it under "Receives from". What is handed over stays in `outputs`.
+  deliversTo: List<BusinessProcess> en "Delivers to" de "Liefert an"
 
   searchable title name
 
@@ -292,6 +295,7 @@ aggregate BusinessProcess {
   }
   event SitesSet en "Sites set" de "Standorte gesetzt" { sites: List<Site> }
   event RegimesSet en "Regimes set" de "Regelwerke gesetzt" { regimes: List<Regime> }
+  event DeliveriesSet en "Deliveries set" de "Lieferungen gesetzt" { deliversTo: List<BusinessProcess> }
   /// Stored from D-21, when a process carried its own protection needs; the needs carry them now (D-23), so it sets nothing.
   event ProtectionSet version 2 en "Protection set" de "Schutzbedarf festgelegt" {
     upcast from 1 { }
@@ -377,6 +381,15 @@ command SetProcessRegimes on BusinessProcess {
   emits RegimesSet from input
 }
 
+/// The processes it hands its results to (D-89). That they are active is not checked (a list of references can't be read);
+/// a retired one shows its state on the process's page. That it isn't among them can't be refused (a guard can't name the
+/// process itself, upstream suggestion 43): the to-do `process-delivers-to-itself` reports it.
+command SetProcessDeliveries on BusinessProcess {
+  label en "Set deliveries" de "Lieferungen setzen"
+  deliversTo: List<BusinessProcess> en "Delivers to" de "Liefert an"
+  emits DeliveriesSet from input
+}
+
 /// Into another active business area.
 command MoveProcess on BusinessProcess {
   label en "Move to another area" de "In anderen Bereich verschieben"
@@ -410,12 +423,22 @@ view BusinessProcessDetails of BusinessProcess {
   related SystemNeeds by process en "Technical systems it needs" de "Benötigte technische Anlagen"
   related Objectives by processes en "Objectives" de "Ziele"
   related Communications by processes en "Communication" de "Kommunikation"
+  related BusinessProcesses by deliversTo en "Receives from" de "Erhält von"
 }
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
 /// Its needs carry what it requires of each space and technical system (D-23).
-list BusinessProcesses of BusinessProcess version 6 {
-  columns name sort default, kind, domains, area, area.name, owner, owner.name, sites, regimes, state
-  filter kind, domains, area, owner, sites, regimes, state
+list BusinessProcesses of BusinessProcess version 7 {
+  // D-89: deliversTo, for "Receives from" on a process's page
+  columns name sort default, kind, domains, area, area.name, owner, owner.name, sites, regimes, deliversTo, state
+  filter kind, domains, area, owner, sites, regimes, deliversTo, state
   picker
 }
+
+/// An active process that names itself among the processes it delivers to (D-89): a change can't refuse it yet (upstream
+/// suggestion 43). A to-do.
+finding process-delivers-to-itself info about BusinessProcess p
+  when p.state == Active and any(p.deliversTo, x => x == p)
+  names p.name
+  en "Remove {name} from the processes it delivers to: a process doesn't deliver to itself."
+  de "{name} aus den Prozessen entfernen, an die er liefert: Ein Prozess liefert nicht an sich selbst."
