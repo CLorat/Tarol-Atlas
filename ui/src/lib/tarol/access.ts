@@ -385,6 +385,9 @@ export const access = {
   countTechnicalSystemUnits: {
     editor: "always"
   },
+  coverClauses: {
+    editor: "always"
+  },
   dataCategories: {
     viewer: "always",
     editor: "always"
@@ -1195,6 +1198,9 @@ export const access = {
     editor: "always"
   },
   setAreaDomains: {
+    editor: "always"
+  },
+  setClauseApplicability: {
     editor: "always"
   },
   setContractCoverage: {

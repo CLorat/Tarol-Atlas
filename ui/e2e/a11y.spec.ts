@@ -71,6 +71,13 @@ test('the due list and a policy', async ({ page }) => {
     await audit(page, 'policies');
 });
 
+test('the statement of applicability', async ({ page }) => {
+    await page.goto('/#/soa');
+    await expect(page.getByRole('heading', { name: 'Statement of applicability', level: 1 })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Statement of applicability' })).toBeVisible();
+    await audit(page, 'statement of applicability');
+});
+
 test('the record of processing', async ({ page }) => {
     await page.goto('/#/processing-record');
     await expect(page.getByRole('heading', { name: 'Record of processing', level: 1 })).toBeVisible();

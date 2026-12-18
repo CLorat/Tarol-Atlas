@@ -23,6 +23,14 @@ public partial class Clause
         Description = e.Description;
     }
 
+    /// <summary>D-87: whether it applies, with the reason when it does not.</summary>
+    public sealed record ApplicabilitySet(ClauseApplicability Applicability, Option<Description> Justification) : Event;
+    private void On(ApplicabilitySet e)
+    {
+        Applicability = e.Applicability;
+        Justification = e.Justification;
+    }
+
     public sealed record Withdrawn : Event;
     private void On(Withdrawn e) => State = ClauseState.Withdrawn;
 }

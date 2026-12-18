@@ -2,8 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// A clause or control of a regime (D-17): its code, our own short title, a group, and a note. Policies, roles and later
-/// assets meet clauses (a later step); here they are the regime's contents as data.
+/// A clause or control of a regime (D-17): its code, our own short title, a group, and a note. D-87: whether it applies, and
+/// why not; requirements say which clauses they cover, and the statement of applicability shows both.
 /// </summary>
 [Searchable]
 public partial class Clause : AggregateRoot<Clause>
@@ -13,6 +13,8 @@ public partial class Clause : AggregateRoot<Clause>
     [SearchTitle, Searchable(SearchWeight.A)] public ClauseTitle Title { get; private set; }
     public Option<ClauseGroup> Group { get; private set; }
     public Option<Description> Description { get; private set; }
+    public Option<ClauseApplicability> Applicability { get; private set; }
+    public Option<Description> Justification { get; private set; }
     public ClauseState State { get; private set; }
 
     /// <summary>A clause of a regime that is followed.</summary>
@@ -28,6 +30,17 @@ public partial class Clause : AggregateRoot<Clause>
     {
         if (State is ClauseState.Withdrawn) return Error.Conflict(ClauseErrors.ClauseWithdrawn);
         return Raise(new Changed(code, title, group, description));
+    }
+
+    /// <summary>
+    /// Whether the clause applies (D-87); a clause that does not apply needs the reason, as the statement of applicability
+    /// asks (ISO/IEC 27001 6.1.3 d).
+    /// </summary>
+    public Result SetClauseApplicability(ClauseApplicability applicability, Option<Description> justification)
+    {
+        if (State is ClauseState.Withdrawn) return Error.Conflict(ClauseErrors.ClauseWithdrawn);
+        if (!(applicability == ClauseApplicability.Applicable || justification.IsSome)) return Invalid.Field("justification", ClauseErrors.JustificationNeeded);
+        return Raise(new ApplicabilitySet(applicability, justification));
     }
 
     public Result WithdrawClause()

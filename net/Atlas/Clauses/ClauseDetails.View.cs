@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/clauses/{clause}")]
-public sealed record ClauseDetails(Guid Id, Id<Regime> Regime, ClauseCode Code, ClauseTitle Title, Option<ClauseGroup> Group, Option<Description> Description, ClauseState State) : IView<Clause, ClauseDetails>
+public sealed record ClauseDetails(Guid Id, Id<Regime> Regime, ClauseCode Code, ClauseTitle Title, Option<ClauseGroup> Group, Option<Description> Description, Option<ClauseApplicability> Applicability, Option<Description> Justification, ClauseState State) : IView<Clause, ClauseDetails>
 {
-    public static ClauseDetails From(Clause clause) => new(clause.Id.Value, clause.Regime, clause.Code, clause.Title, clause.Group, clause.Description, clause.State);
+    public static ClauseDetails From(Clause clause) => new(clause.Id.Value, clause.Regime, clause.Code, clause.Title, clause.Group, clause.Description, clause.Applicability, clause.Justification, clause.State);
 }

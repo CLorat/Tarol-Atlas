@@ -19,6 +19,7 @@
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
+    import Soa from './lib/Soa.svelte';
     import ProcessingRecord from './lib/ProcessingRecord.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
@@ -72,6 +73,7 @@
 {#snippet gdprPage()}<Gdpr />{/snippet}
 {#snippet risksPage()}<Risks />{/snippet}
 {#snippet auditPage()}<Audit />{/snippet}
+{#snippet soaPage()}<Soa />{/snippet}
 {#snippet recordPage()}<ProcessingRecord />{/snippet}
 {#snippet assetsNav()}
     <li>
@@ -125,6 +127,13 @@
             </span>
         </a>
     </li>
+    <li>
+        <a href="#/soa" aria-current={current === '#/soa' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="clause" /></span><span class="t-nav-label">
+                {t('soa.title')}
+            </span>
+        </a>
+    </li>
 {/snippet}
 
 <ScreenApp
@@ -145,6 +154,7 @@
         '/gdpr': gdprPage,
         '/risks': risksPage,
         '/audit': auditPage,
+        '/soa': soaPage,
         '/processing-record': recordPage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,

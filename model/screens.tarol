@@ -62,7 +62,7 @@ screen RequirementsScreen {
   tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
   tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
   tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
-  actions RecordRequirement, RecordTreatmentRequirement, LinkRequirementAssets, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+  actions RecordRequirement, RecordTreatmentRequirement, LinkRequirementAssets, CoverClauses, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
 }
 
 // D-17: the standards, laws and schemes the integrated management system follows, with their clauses as data
@@ -86,7 +86,7 @@ screen ClausesScreen {
   icon "clause"
   shows Clauses, ClauseDetails
   tab "in-force" Clauses where state = InForce en "In force" de "Gültig"
-  actions RecordClause, ChangeClause, WithdrawClause
+  actions RecordClause, ChangeClause, SetClauseApplicability, WithdrawClause
 }
 
 screen ScopesScreen {

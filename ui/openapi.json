@@ -16030,6 +16030,18 @@
             }
           },
           {
+            "name": "applicability",
+            "in": "query",
+            "description": "Equal to the row\u0027s applicability; absent: any",
+            "schema": {
+              "enum": [
+                "Applicable",
+                "NotApplicable"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -16047,7 +16059,8 @@
             "description": "The order (default Code); the id breaks ties",
             "schema": {
               "enum": [
-                "Code"
+                "Code",
+                "CoveredBy"
               ],
               "type": "string"
             }
@@ -16096,6 +16109,7 @@
               "items": {
                 "enum": [
                   "regime",
+                  "applicability",
                   "state"
                 ],
                 "type": "string"
@@ -16196,6 +16210,36 @@
                           },
                           "description": "The values of regime held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "applicability": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "enum": [
+                                  "Applicable",
+                                  "NotApplicable",
+                                  null
+                                ],
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of applicability (null: the rows without one)"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of applicability held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "state": {
                           "type": "array",
                           "items": {
@@ -16234,6 +16278,7 @@
                       "items": {
                         "enum": [
                           "regime",
+                          "applicability",
                           "state"
                         ],
                         "type": "string"
@@ -16923,6 +16968,218 @@
         "x-tarol-errors": [
           "Auth.Forbidden",
           "Clause.ClauseWithdrawn",
+          "Clause.NotFound",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/clauses/{clause}/set-clause-applicability": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "SetClauseApplicability",
+        "parameters": [
+          {
+            "name": "clause",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Clause"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClauseApplicability"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Clause.ClauseWithdrawn",
+          "Clause.JustificationNeeded",
           "Clause.NotFound",
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
@@ -69502,12 +69759,15 @@
             }
           },
           {
-            "name": "clause",
+            "name": "clauses",
             "in": "query",
-            "description": "Equal to the row\u0027s clause; absent: any",
+            "description": "A value (repeat the key for more) in the row\u0027s clauses; absent: any",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -69722,7 +69982,7 @@
                   "source",
                   "addressed",
                   "regime",
-                  "clause",
+                  "clauses",
                   "owner",
                   "areas",
                   "sites",
@@ -69956,7 +70216,7 @@
                           },
                           "description": "The values of regime held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
-                        "clause": {
+                        "clauses": {
                           "type": "array",
                           "items": {
                             "required": [
@@ -69970,7 +70230,7 @@
                                   "null",
                                   "string"
                                 ],
-                                "description": "A value of clause (null: the rows without one)",
+                                "description": "A value of clauses (null: the rows without one)",
                                 "format": "uuid"
                               },
                               "count": {
@@ -69980,7 +70240,7 @@
                               }
                             }
                           },
-                          "description": "The values of clause held by the rows of the filters, the most frequent first (an array column: per element)"
+                          "description": "The values of clauses held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
                         "owner": {
                           "type": "array",
@@ -70336,7 +70596,7 @@
                           "source",
                           "addressed",
                           "regime",
-                          "clause",
+                          "clauses",
                           "owner",
                           "areas",
                           "sites",
@@ -71487,6 +71747,217 @@
           "Requirement.RequirementWithdrawn",
           "Stream.VersionConflict",
           "Team.NotFound"
+        ]
+      }
+    },
+    "/api/requirements/{requirement}/cover-clauses": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "CoverClauses",
+        "parameters": [
+          {
+            "name": "requirement",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Requirement"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverClauses"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Requirement.NotFound",
+          "Requirement.RequirementWithdrawn",
+          "Stream.VersionConflict"
         ]
       }
     },
@@ -107703,6 +108174,13 @@
           }
         }
       },
+      "ClauseApplicability": {
+        "enum": [
+          "Applicable",
+          "NotApplicable"
+        ],
+        "type": "string"
+      },
       "ClauseCode": {
         "maxLength": 30,
         "minLength": 1,
@@ -107724,6 +108202,8 @@
           "title",
           "group",
           "description",
+          "applicability",
+          "justification",
           "state"
         ],
         "type": "object",
@@ -107752,6 +108232,26 @@
             ]
           },
           "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "applicability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClauseApplicability"
+              }
+            ]
+          },
+          "justification": {
             "oneOf": [
               {
                 "type": "null"
@@ -107806,6 +108306,8 @@
           "title",
           "regime",
           "group",
+          "applicability",
+          "justification",
           "state",
           "regimesClausesWhere"
         ],
@@ -107831,6 +108333,22 @@
               "string"
             ]
           },
+          "applicability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClauseApplicability"
+              }
+            ]
+          },
+          "justification": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/ClauseState"
           },
@@ -107839,6 +108357,10 @@
           },
           "regimeName": {
             "type": "string"
+          },
+          "coveredBy": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -108575,6 +109097,20 @@
             "max": 150
           }
         ]
+      },
+      "CoverClauses": {
+        "required": [
+          "clauses"
+        ],
+        "type": "object",
+        "properties": {
+          "clauses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfClause"
+            }
+          }
+        }
       },
       "DataCategoriesRow": {
         "required": [
@@ -114790,8 +115326,7 @@
           "hosts",
           "dataStores",
           "equipment",
-          "accounts",
-          "clause"
+          "accounts"
         ],
         "type": "object",
         "properties": {
@@ -114824,16 +115359,6 @@
             "items": {
               "$ref": "#/components/schemas/IdOfAccount"
             }
-          },
-          "clause": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/IdOfClause"
-              }
-            ]
           }
         }
       },
@@ -118340,7 +118865,7 @@
           "dataStores",
           "equipment",
           "accounts",
-          "clause",
+          "clauses",
           "state"
         ],
         "type": "object",
@@ -118467,15 +118992,11 @@
               "$ref": "#/components/schemas/IdOfAccount"
             }
           },
-          "clause": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/IdOfClause"
-              }
-            ]
+          "clauses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfClause"
+            }
           },
           "state": {
             "$ref": "#/components/schemas/RequirementState"
@@ -118534,7 +119055,7 @@
           "reference",
           "addressed",
           "regime",
-          "clause",
+          "clauses",
           "owner",
           "areas",
           "sites",
@@ -118549,6 +119070,7 @@
           "accounts",
           "state",
           "interestedPartiesRequirementsWhere",
+          "clausesCoveredByWhere",
           "partyWithoutRequirementsFindingRequirementsCountWhere",
           "retireInterestedPartyNoActiveRequirementsWhere"
         ],
@@ -118587,12 +119109,12 @@
             ],
             "format": "uuid"
           },
-          "clause": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "owner": {
             "type": "string",
@@ -118681,6 +119203,9 @@
           "interestedPartiesRequirementsWhere": {
             "type": "boolean"
           },
+          "clausesCoveredByWhere": {
+            "type": "boolean"
+          },
           "partyWithoutRequirementsFindingRequirementsCountWhere": {
             "type": "boolean"
           },
@@ -118694,9 +119219,6 @@
             "$ref": "#/components/schemas/PartyKind"
           },
           "regimeName": {
-            "type": "string"
-          },
-          "clauseCode": {
             "type": "string"
           },
           "ownerName": {
@@ -119887,6 +120409,28 @@
             "items": {
               "$ref": "#/components/schemas/IdOfBusinessDomain"
             }
+          }
+        }
+      },
+      "SetClauseApplicability": {
+        "required": [
+          "applicability",
+          "justification"
+        ],
+        "type": "object",
+        "properties": {
+          "applicability": {
+            "$ref": "#/components/schemas/ClauseApplicability"
+          },
+          "justification": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
           }
         }
       },
