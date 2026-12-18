@@ -4545,6 +4545,11 @@ export const reads = {
         request: "managedClusters",
         column: "managedBy",
         label: "related.ApplicationDetails.ManagedClusters"
+      },
+      {
+        request: "applicationAccesses",
+        column: "application",
+        label: "related.ApplicationDetails.ApplicationAccesses"
       }
     ]
   },
@@ -4605,6 +4610,11 @@ export const reads = {
         request: "policies",
         column: "areas",
         label: "related.BusinessAreaDetails.Policies"
+      },
+      {
+        request: "vendors",
+        column: "areas",
+        label: "related.BusinessAreaDetails.Vendors"
       }
     ]
   },
@@ -4691,6 +4701,16 @@ export const reads = {
         request: "systemNeeds",
         column: "process",
         label: "related.BusinessProcessDetails.SystemNeeds"
+      },
+      {
+        request: "objectives",
+        column: "processes",
+        label: "related.BusinessProcessDetails.Objectives"
+      },
+      {
+        request: "communications",
+        column: "processes",
+        label: "related.BusinessProcessDetails.Communications"
       }
     ]
   },
@@ -6300,6 +6320,21 @@ export const reads = {
         request: "risks",
         column: "regimes",
         label: "related.RegimeDetails.Risks"
+      },
+      {
+        request: "objectives",
+        column: "regimes",
+        label: "related.RegimeDetails.Objectives"
+      },
+      {
+        request: "managementReviews",
+        column: "regimes",
+        label: "related.RegimeDetails.ManagementReviews"
+      },
+      {
+        request: "communications",
+        column: "regimes",
+        label: "related.RegimeDetails.Communications"
       }
     ]
   },
@@ -6664,6 +6699,11 @@ export const reads = {
         request: "scopes",
         column: "sites",
         label: "related.SiteDetails.Scopes"
+      },
+      {
+        request: "policies",
+        column: "sites",
+        label: "related.SiteDetails.Policies"
       }
     ]
   },
@@ -6781,6 +6821,26 @@ export const reads = {
         request: "spaceContracts",
         column: "spaces",
         label: "related.SpaceDetails.SpaceContracts"
+      },
+      {
+        request: "hosts",
+        column: "space",
+        label: "related.SpaceDetails.Hosts"
+      },
+      {
+        request: "equipmentList",
+        column: "space",
+        label: "related.SpaceDetails.EquipmentList"
+      },
+      {
+        request: "devices",
+        column: "space",
+        label: "related.SpaceDetails.Devices"
+      },
+      {
+        request: "spaceAccesses",
+        column: "space",
+        label: "related.SpaceDetails.SpaceAccesses"
       }
     ]
   },

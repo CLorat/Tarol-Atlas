@@ -320,6 +320,10 @@ view SpaceDetails of Space {
   related Needs by space en "Needed by" de "Benötigt von"
   related Requirements by spaces en "Requirements" de "Anforderungen"
   related SpaceContracts by spaces en "Contracts" de "Verträge"
+  related Hosts by space en "Hosts in it" de "Hosts darin"
+  related EquipmentList by space en "Equipment in it" de "Infrastrukturgeräte darin"
+  related Devices by space en "Devices in it" de "Geräte darin"
+  related SpaceAccesses by space en "Roles that may enter" de "Rollen mit Zutritt"
 }
 
 /// Every space with its site, the space it is part of, its type, owner and the number of processes that need it.

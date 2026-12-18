@@ -232,6 +232,7 @@ view BusinessAreaDetails of BusinessArea {
   related Requirements by areas en "Requirements" de "Anforderungen"
   related Scopes by areas en "In the scopes" de "In den Geltungsbereichen"
   related Policies by areas en "Policies" de "Leitlinien"
+  related Vendors by areas en "Vendors serving it" de "Lieferanten des Bereichs"
 }
 
 /// Every business area with the domains it serves, its owner and its number of active processes.
@@ -407,6 +408,8 @@ view BusinessProcessDetails of BusinessProcess {
   related Needs by process en "Spaces it needs" de "Benötigte Räume"
   related SpaceTypeNeeds by process en "Kinds of space it needs" de "Benötigte Raumarten"
   related SystemNeeds by process en "Technical systems it needs" de "Benötigte technische Anlagen"
+  related Objectives by processes en "Objectives" de "Ziele"
+  related Communications by processes en "Communication" de "Kommunikation"
 }
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
