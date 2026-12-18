@@ -6767,4 +6767,356 @@ public sealed class AtlasModelTests
         Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error CharacteristicNameTaken");
         Assert.Equal(CharacteristicErrors.CharacteristicNameTaken, Assert.IsType<Error>(violation2).Code);
     }
+
+    [Fact]
+    public async Task ARiskSitsOnExactlyOneThing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineHostType(new HostTypeName("VMware VM"), Option.None, HostKind.Virtual), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineHostType: {outcome4.Result}");
+        var vmware = (Id<HostType>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Two places"), Option.None, Option.None, Option.None, Option.None, vmware, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneRiskTarget");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == RiskErrors.OneRiskTarget);
+    }
+
+    [Fact]
+    public async Task ARiskSitsOnSomething()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Nowhere"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error OneRiskTarget");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == RiskErrors.OneRiskTarget);
+    }
+
+    [Fact]
+    public async Task ARiskBelongsToARegime()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("No regime"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NoRegime");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == RiskErrors.NoRegime);
+    }
+
+    [Fact]
+    public async Task ARiskKeepsARegime()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new ChangeRiskRegimes(risk, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error NoRegime");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == RiskErrors.NoRegime);
+    }
+
+    [Fact]
+    public async Task ARiskOfADisbandedTeamIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        var asked = ProjectionTest<SitesRow>.Over(test.Store);
+        test.WithServices(asked.Services);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new FormTeam(new TeamName("Old QA"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given FormTeam: {outcome4.Result}");
+        var old = (Id<Team>)outcome4.Result.GetValueOrThrow().StreamId;
+        await asked.CatchUp();
+        var outcome5 = await test.When(new DisbandTeam(old), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DisbandTeam: {outcome5.Result}");
+        var outcome6 = await test.When(new IdentifyRisk(old, new RiskTitle("Orphan"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error RiskOwnerDisbanded");
+        Assert.Equal(RiskErrors.RiskOwnerDisbanded, Assert.IsType<Error>(violation6).Code);
+    }
+
+    [Fact]
+    public async Task AnIdentifiedRiskNeedsADecision()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskWithoutDecisionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "risk-without-decision");
+    }
+
+    [Fact]
+    public async Task AReducedRiskHasADecision()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new TreatRisk(risk, RiskTreatment.Reduce, new RiskText("Alarming probes.")), Actor.User("ada"));
+        var rows1 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskWithoutDecisionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "risk-without-decision");
+    }
+
+    [Fact]
+    public async Task AcceptingIsNotATreatment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new TreatRisk(risk, RiskTreatment.Accept, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error AcceptWithAccept");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == RiskErrors.AcceptWithAccept);
+    }
+
+    [Fact]
+    public async Task AnAcceptanceIsJustified()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
+        var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
+        var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error AcceptanceUnjustified");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == RiskErrors.AcceptanceUnjustified);
+    }
+
+    [Fact]
+    public async Task AnAcceptedRiskHasADecision()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
+        var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
+        var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), new RiskText("Probes are read twice a day.")), Actor.User("ada"));
+        var accepted6 = Assert.Single(outcome6.Events.OfType<Risk.Accepted>());
+        Assert.Equal(RiskTreatment.Accept, accepted6.Treatment);
+        Assert.Equal(qp, accepted6.AcceptedBy);
+        var rows1 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskWithoutDecisionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "risk-without-decision");
+    }
+
+    [Fact]
+    public async Task AnAcceptanceIsNotRecordedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
+        var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
+        var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
+        var outcome6 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 20), new RiskText("Later.")), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error AcceptedAhead");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == RiskErrors.AcceptedAhead);
+    }
+
+    [Fact]
+    public async Task ARetiredRoleAcceptsNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new EstablishRole(new RoleName("Former QP"), new RoleText("Released."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
+        var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RetireRole(qp), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireRole: {outcome5.Result}");
+        var outcome6 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given IdentifyRisk: {outcome6.Result}");
+        var risk = (Id<Risk>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), new RiskText("Fine.")), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error AcceptorRetired");
+        Assert.Equal(RiskErrors.AcceptorRetired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task AClosedRiskNeedsNoDecision()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new CloseRisk(risk), Actor.User("ada"));
+        var rows1 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskWithoutDecisionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "risk-without-decision");
+    }
+
+    [Fact]
+    public async Task AnAcceptableResidualIsBelowTheActionThreshold()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetRegimeThresholds(gdp, new RpnThreshold(80), new RiskScore(8), new RpnThreshold(80)), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error AcceptableNotBelowAction");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == RegimeErrors.AcceptableNotBelowAction);
+    }
+
+    [Fact]
+    public async Task ARegimeSetsItsThresholds()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new SetRegimeThresholds(gdp, new RpnThreshold(80), new RiskScore(8), new RpnThreshold(40)), Actor.User("ada"));
+        var thresholdsSet4 = Assert.Single(outcome4.Events.OfType<Regime.ThresholdsSet>());
+        Assert.Equal(80, thresholdsSet4.ActionRpn.Value);
+        Assert.Equal(40, thresholdsSet4.AcceptableRpn.Value);
+    }
 }

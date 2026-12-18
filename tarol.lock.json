@@ -3348,6 +3348,26 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/regime.thresholds_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "actionRpn",
+          "type": "RpnThreshold",
+          "pii": false
+        },
+        {
+          "name": "actionSeverity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "acceptableRpn",
+          "type": "RpnThreshold",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/requirement.changed": {
       "version": 3,
       "fields": [
@@ -3501,6 +3521,225 @@
     "Atlas/requirement.withdrawn": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/risk.accepted": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "treatment",
+          "type": "RiskTreatment",
+          "pii": false
+        },
+        {
+          "name": "acceptedBy",
+          "type": "ManagementRole",
+          "pii": false
+        },
+        {
+          "name": "acceptedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "justification",
+          "type": "RiskText?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.closed": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/risk.described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "effect",
+          "type": "RiskText?",
+          "pii": false
+        },
+        {
+          "name": "cause",
+          "type": "RiskText?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.identified": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "effect",
+          "type": "RiskText?",
+          "pii": false
+        },
+        {
+          "name": "cause",
+          "type": "RiskText?",
+          "pii": false
+        },
+        {
+          "name": "spaceType",
+          "type": "SpaceType?",
+          "pii": false
+        },
+        {
+          "name": "systemType",
+          "type": "SystemType?",
+          "pii": false
+        },
+        {
+          "name": "hostType",
+          "type": "HostType?",
+          "pii": false
+        },
+        {
+          "name": "equipmentType",
+          "type": "EquipmentType?",
+          "pii": false
+        },
+        {
+          "name": "dataStoreType",
+          "type": "DataStoreType?",
+          "pii": false
+        },
+        {
+          "name": "accountType",
+          "type": "AccountType?",
+          "pii": false
+        },
+        {
+          "name": "characteristic",
+          "type": "Characteristic?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "technicalSystem",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "host",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "equipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "severity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "occurrence",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "detection",
+          "type": "RiskScore",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.regimes_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.scored": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "severity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "occurrence",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "detection",
+          "type": "RiskScore",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.treated": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "treatment",
+          "type": "RiskTreatment",
+          "pii": false
+        },
+        {
+          "name": "treatmentNote",
+          "type": "RiskText?",
+          "pii": false
+        }
+      ]
     },
     "Atlas/role_conflict.declared": {
       "version": 1,
@@ -7870,7 +8109,7 @@
       ]
     },
     "Atlas/Regimes": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -7895,6 +8134,21 @@
         {
           "name": "state",
           "type": "RegimeState",
+          "pii": false
+        },
+        {
+          "name": "actionRpn",
+          "type": "RpnThreshold?",
+          "pii": false
+        },
+        {
+          "name": "actionSeverity",
+          "type": "RiskScore?",
+          "pii": false
+        },
+        {
+          "name": "acceptableRpn",
+          "type": "RpnThreshold?",
           "pii": false
         },
         {
@@ -8074,6 +8328,228 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        }
+      ]
+    },
+    "Atlas/Risks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "spaceType",
+          "type": "SpaceType?",
+          "pii": false
+        },
+        {
+          "name": "systemType",
+          "type": "SystemType?",
+          "pii": false
+        },
+        {
+          "name": "hostType",
+          "type": "HostType?",
+          "pii": false
+        },
+        {
+          "name": "equipmentType",
+          "type": "EquipmentType?",
+          "pii": false
+        },
+        {
+          "name": "dataStoreType",
+          "type": "DataStoreType?",
+          "pii": false
+        },
+        {
+          "name": "accountType",
+          "type": "AccountType?",
+          "pii": false
+        },
+        {
+          "name": "characteristic",
+          "type": "Characteristic?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "technicalSystem",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "host",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "equipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "regimes",
+          "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "severity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "occurrence",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "detection",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "treatment",
+          "type": "RiskTreatment?",
+          "pii": false
+        },
+        {
+          "name": "acceptedBy",
+          "type": "ManagementRole?",
+          "pii": false
+        },
+        {
+          "name": "acceptedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "RiskState",
+          "pii": false
+        },
+        {
+          "name": "spaceTypeName",
+          "type": "SpaceTypeName",
+          "pii": false,
+          "copied": "spaceType.name from SpaceTypes"
+        },
+        {
+          "name": "systemTypeName",
+          "type": "SystemTypeName",
+          "pii": false,
+          "copied": "systemType.name from SystemTypes"
+        },
+        {
+          "name": "hostTypeName",
+          "type": "HostTypeName",
+          "pii": false,
+          "copied": "hostType.name from HostTypes"
+        },
+        {
+          "name": "equipmentTypeName",
+          "type": "EquipmentTypeName",
+          "pii": false,
+          "copied": "equipmentType.name from EquipmentTypes"
+        },
+        {
+          "name": "dataStoreTypeName",
+          "type": "DataStoreTypeName",
+          "pii": false,
+          "copied": "dataStoreType.name from DataStoreTypes"
+        },
+        {
+          "name": "accountTypeName",
+          "type": "AccountTypeName",
+          "pii": false,
+          "copied": "accountType.name from AccountTypes"
+        },
+        {
+          "name": "characteristicName",
+          "type": "CharacteristicName",
+          "pii": false,
+          "copied": "characteristic.name from Characteristics"
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        },
+        {
+          "name": "technicalSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "technicalSystem.name from TechnicalSystems"
+        },
+        {
+          "name": "applicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "application.name from Applications"
+        },
+        {
+          "name": "hostName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "host.name from Hosts"
+        },
+        {
+          "name": "equipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "equipment.name from EquipmentList"
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "accountName",
+          "type": "AccountName",
+          "pii": false,
+          "copied": "account.name from Accounts"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "acceptedByName",
+          "type": "RoleName",
+          "pii": false,
+          "copied": "acceptedBy.name from ManagementRoles"
         }
       ]
     },
@@ -10608,6 +11084,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0"
+        }
+      ]
+    },
+    "Atlas/risk-without-decision": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "RiskState",
+          "pii": false
+        },
+        {
+          "name": "treatment",
+          "type": "RiskTreatment?",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == Risk.Open and r.treatment == null"
         }
       ]
     },

@@ -2,14 +2,15 @@
 namespace Atlas;
 
 /// <summary>Every regime with its kind, owner, and how many clauses and active processes it has.</summary>
-[Projection("regimes", Version = 1)]
-public sealed partial record RegimesRow(Guid Id, [Sort] string Name, RegimeKind Kind, string? Reference, Guid Owner, RegimeState State)
+[Projection("regimes", Version = 2)]
+public sealed partial record RegimesRow(Guid Id, [Sort] string Name, RegimeKind Kind, string? Reference, Guid Owner, RegimeState State, int? ActionRpn, int? ActionSeverity, int? AcceptableRpn)
 {
-    public static RegimesRow Empty(RecordedEvent r) => new(r.StreamId, "", RegimeKind.Standard, null, default, RegimeState.Active);
+    public static RegimesRow Empty(RecordedEvent r) => new(r.StreamId, "", RegimeKind.Standard, null, default, RegimeState.Active, null, null, null);
     public RegimesRow When(Regime.Adopted e) => this with { Name = e.Name.Value, Kind = e.Kind, Reference = e.Reference.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = RegimeState.Active };
     public RegimesRow When(Regime.Renamed e) => this with { Name = e.Name.Value };
     public RegimesRow When(Regime.Changed e) => this with { Kind = e.Kind, Reference = e.Reference.Map(static v => v.Value).ToNullable() };
     public RegimesRow When(Regime.OwnerChanged e) => this with { Owner = e.Owner.Value };
+    public RegimesRow When(Regime.ThresholdsSet e) => this with { ActionRpn = e.ActionRpn.Value, ActionSeverity = e.ActionSeverity.Value, AcceptableRpn = e.AcceptableRpn.Value };
     public RegimesRow When(Regime.Retired e) => this with { State = RegimeState.Retired };
 
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]

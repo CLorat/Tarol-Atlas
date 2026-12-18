@@ -6745,6 +6745,56 @@
             "additionalProperties": false
           },
           {
+            "description": "The risk thresholds of the regime (D-84): an FMEA's priority number (severity × occurrence × detection) at or above the first, or a severity at or above the second, requires action, whatever the number (ICH Q9(R1) warns against the number alone); a residual priority number at or below the third counts as acceptable.",
+            "type": "object",
+            "properties": {
+              "SetRegimeThresholds": {
+                "type": "object",
+                "properties": {
+                  "regime": {
+                    "description": "The name of a Regime an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "actionRpn": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "actionSeverity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "acceptableRpn": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "regime",
+                  "actionRpn",
+                  "actionSeverity",
+                  "acceptableRpn"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Regime, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetRegimeThresholds"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "A clause of a regime that is followed.",
             "type": "object",
             "properties": {
@@ -6891,6 +6941,508 @@
             },
             "required": [
               "WithdrawClause"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "IdentifyRisk": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "effect": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "cause": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "spaceType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a SpaceType an earlier step created."
+                  },
+                  "systemType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a SystemType an earlier step created."
+                  },
+                  "hostType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a HostType an earlier step created."
+                  },
+                  "equipmentType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a EquipmentType an earlier step created."
+                  },
+                  "dataStoreType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a DataStoreType an earlier step created."
+                  },
+                  "accountType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a AccountType an earlier step created."
+                  },
+                  "characteristic": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Characteristic an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "technicalSystem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a TechnicalSystem an earlier step created."
+                  },
+                  "application": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "host": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Host an earlier step created."
+                  },
+                  "equipment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "dataStore": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a DataStore an earlier step created."
+                  },
+                  "account": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Account an earlier step created."
+                  },
+                  "regimes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Regime an earlier step created."
+                    }
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "severity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "occurrence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "detection": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "owner",
+                  "severity",
+                  "occurrence",
+                  "detection"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "IdentifyRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its failure mode, effect and cause.",
+            "type": "object",
+            "properties": {
+              "DescribeRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "effect": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "cause": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "title"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DescribeRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Severity, occurrence and detection before treatment.",
+            "type": "object",
+            "properties": {
+              "ScoreRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "severity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "occurrence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "detection": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "severity",
+                  "occurrence",
+                  "detection"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ScoreRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeRiskRegimes": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "regimes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Regime an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeRiskRegimes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeRiskOwner": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeRiskOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Reduce, transfer or avoid it; an acceptance is its own change (AcceptRisk). A treatment ends an earlier acceptance: the acceptance's fields stay as a record, and apply only while the treatment is Accept.",
+            "type": "object",
+            "properties": {
+              "TreatRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "treatment": {
+                    "enum": [
+                      "Reduce",
+                      "Accept",
+                      "Transfer",
+                      "Avoid"
+                    ]
+                  },
+                  "treatmentNote": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "treatment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "TreatRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Accept it (D-84): the role that accepts it, the day and why. Atlas keeps no names, so a role accepts (D-58 R-4).",
+            "type": "object",
+            "properties": {
+              "AcceptRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "acceptedBy": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "acceptedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "justification": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk",
+                  "acceptedBy",
+                  "acceptedOn"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AcceptRisk"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "CloseRisk": {
+                "type": "object",
+                "properties": {
+                  "risk": {
+                    "description": "The name of a Risk an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "risk"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Risk, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "CloseRisk"
             ],
             "additionalProperties": false
           },

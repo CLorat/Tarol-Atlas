@@ -2217,6 +2217,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetRegimeThresholds",
+          "request": "setRegimeThresholds",
+          "label": "command.SetRegimeThresholds",
+          "aggregate": "Regime",
+          "kind": "change"
+        },
+        {
           "operation": "RetireRegime",
           "request": "retireRegime",
           "label": "command.RetireRegime",
@@ -2415,6 +2422,104 @@
         "group": "Context"
       },
       "icon": "scope"
+    },
+    {
+      "name": "RisksScreen",
+      "context": "Atlas",
+      "route": "/risk-register",
+      "title": "screen.RisksScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Risks",
+          "request": "risks",
+          "aggregate": "Risk",
+          "route": "/risk-register",
+          "tabs": [
+            {
+              "key": "open",
+              "label": "tab.RisksScreen.open",
+              "query": {
+                "state": "Open"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "RiskDetails",
+          "request": "riskDetails",
+          "aggregate": "Risk",
+          "route": "/risk-register/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "IdentifyRisk",
+          "request": "identifyRisk",
+          "label": "command.IdentifyRisk",
+          "aggregate": "Risk",
+          "kind": "create"
+        },
+        {
+          "operation": "DescribeRisk",
+          "request": "describeRisk",
+          "label": "command.DescribeRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "ScoreRisk",
+          "request": "scoreRisk",
+          "label": "command.ScoreRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeRiskRegimes",
+          "request": "changeRiskRegimes",
+          "label": "command.ChangeRiskRegimes",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeRiskOwner",
+          "request": "changeRiskOwner",
+          "label": "command.ChangeRiskOwner",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "TreatRisk",
+          "request": "treatRisk",
+          "label": "command.TreatRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "AcceptRisk",
+          "request": "acceptRisk",
+          "label": "command.AcceptRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        },
+        {
+          "operation": "CloseRisk",
+          "request": "closeRisk",
+          "label": "command.CloseRisk",
+          "aggregate": "Risk",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Context"
+      },
+      "icon": "protection"
     },
     {
       "name": "PoliciesScreen",
@@ -6000,6 +6105,11 @@
           "request": "requirements",
           "column": "regime",
           "label": "related.RegimeDetails.Requirements"
+        },
+        {
+          "request": "risks",
+          "column": "regimes",
+          "label": "related.RegimeDetails.Risks"
         }
       ]
     },
@@ -6013,6 +6123,9 @@
         "owner",
         "ownerName",
         "state",
+        "actionRpn",
+        "actionSeverity",
+        "acceptableRpn",
         "clauses",
         "processes"
       ],
@@ -6114,6 +6227,113 @@
         "partyKind": "party",
         "partyName": "party",
         "regimeName": "regime"
+      }
+    },
+    "riskDetails": {
+      "kind": "view",
+      "aggregate": "Risk",
+      "title": "title",
+      "references": {
+        "acceptedBy": "ManagementRole",
+        "account": "Account",
+        "accountType": "AccountType",
+        "application": "Application",
+        "characteristic": "Characteristic",
+        "dataStore": "DataStore",
+        "dataStoreType": "DataStoreType",
+        "equipment": "Equipment",
+        "equipmentType": "EquipmentType",
+        "host": "Host",
+        "hostType": "HostType",
+        "owner": "Team",
+        "regimes": "Regime",
+        "space": "Space",
+        "spaceType": "SpaceType",
+        "systemType": "SystemType",
+        "technicalSystem": "TechnicalSystem"
+      }
+    },
+    "risks": {
+      "kind": "list",
+      "aggregate": "Risk",
+      "columns": [
+        "title",
+        "spaceType",
+        "spaceTypeName",
+        "systemType",
+        "systemTypeName",
+        "hostType",
+        "hostTypeName",
+        "equipmentType",
+        "equipmentTypeName",
+        "dataStoreType",
+        "dataStoreTypeName",
+        "accountType",
+        "accountTypeName",
+        "characteristic",
+        "characteristicName",
+        "space",
+        "spaceName",
+        "technicalSystem",
+        "technicalSystemName",
+        "application",
+        "applicationName",
+        "host",
+        "hostName",
+        "equipment",
+        "equipmentName",
+        "dataStore",
+        "dataStoreName",
+        "account",
+        "accountName",
+        "regimes",
+        "owner",
+        "ownerName",
+        "severity",
+        "occurrence",
+        "detection",
+        "treatment",
+        "acceptedBy",
+        "acceptedByName",
+        "acceptedOn",
+        "state"
+      ],
+      "references": {
+        "acceptedBy": "ManagementRole",
+        "account": "Account",
+        "accountType": "AccountType",
+        "application": "Application",
+        "characteristic": "Characteristic",
+        "dataStore": "DataStore",
+        "dataStoreType": "DataStoreType",
+        "equipment": "Equipment",
+        "equipmentType": "EquipmentType",
+        "host": "Host",
+        "hostType": "HostType",
+        "owner": "Team",
+        "regimes": "Regime",
+        "space": "Space",
+        "spaceType": "SpaceType",
+        "systemType": "SystemType",
+        "technicalSystem": "TechnicalSystem"
+      },
+      "copies": {
+        "acceptedByName": "acceptedBy",
+        "accountName": "account",
+        "accountTypeName": "accountType",
+        "applicationName": "application",
+        "characteristicName": "characteristic",
+        "dataStoreName": "dataStore",
+        "dataStoreTypeName": "dataStoreType",
+        "equipmentName": "equipment",
+        "equipmentTypeName": "equipmentType",
+        "hostName": "host",
+        "hostTypeName": "hostType",
+        "ownerName": "owner",
+        "spaceName": "space",
+        "spaceTypeName": "spaceType",
+        "systemTypeName": "systemType",
+        "technicalSystemName": "technicalSystem"
       }
     },
     "roleConflictDetails": {
@@ -6864,6 +7084,10 @@
     }
   },
   "pickers": {
+    "Account": {
+      "list": "accounts",
+      "label": "name"
+    },
     "AccountType": {
       "list": "accountTypes",
       "label": "name"
@@ -6988,6 +7212,10 @@
       "list": "requirements",
       "label": "title"
     },
+    "Risk": {
+      "list": "risks",
+      "label": "title"
+    },
     "RoleConflict": {
       "list": "roleConflicts",
       "label": "reason"
@@ -7042,6 +7270,9 @@
     }
   },
   "hints": {
+    "acceptRisk": {
+      "justification": "multiline"
+    },
     "achieveObjective": {
       "outcome": "multiline"
     },
@@ -7250,6 +7481,10 @@
       "inputs": "multiline",
       "outputs": "multiline"
     },
+    "describeRisk": {
+      "effect": "multiline",
+      "cause": "multiline"
+    },
     "describeSiteCategory": {
       "description": "multiline"
     },
@@ -7288,6 +7523,10 @@
       "inputs": "multiline",
       "decisions": "multiline",
       "actions": "multiline"
+    },
+    "identifyRisk": {
+      "effect": "multiline",
+      "cause": "multiline"
     },
     "missObjective": {
       "outcome": "multiline"
@@ -7340,6 +7579,9 @@
     },
     "setScope": {
       "statement": "multiline"
+    },
+    "treatRisk": {
+      "treatmentNote": "multiline"
     }
   },
   "errorFields": {
@@ -7558,6 +7800,9 @@
     }
   },
   "access": {
+    "acceptRisk": {
+      "editor": "always"
+    },
     "accountDetails": {
       "viewer": "always",
       "editor": "always"
@@ -7825,6 +8070,12 @@
     "changeRequirementOwner": {
       "editor": "always"
     },
+    "changeRiskOwner": {
+      "editor": "always"
+    },
+    "changeRiskRegimes": {
+      "editor": "always"
+    },
     "changeRole": {
       "editor": "always"
     },
@@ -7893,6 +8144,9 @@
     },
     "clauses": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "closeRisk": {
       "editor": "always"
     },
     "closeSite": {
@@ -8044,6 +8298,9 @@
       "editor": "always"
     },
     "describeProcess": {
+      "editor": "always"
+    },
+    "describeRisk": {
       "editor": "always"
     },
     "describeSiteCategory": {
@@ -8264,6 +8521,9 @@
     },
     "hostTypes": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "identifyRisk": {
       "editor": "always"
     },
     "interestedParties": {
@@ -8656,6 +8916,14 @@
     "reviewRoleAccess": {
       "editor": "always"
     },
+    "riskDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "risks": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "roleConflictDetails": {
       "viewer": "always",
       "editor": "always"
@@ -8670,6 +8938,9 @@
     },
     "scopes": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "scoreRisk": {
       "editor": "always"
     },
     "setAccountType": {
@@ -8700,6 +8971,9 @@
       "editor": "always"
     },
     "setProcessSites": {
+      "editor": "always"
+    },
+    "setRegimeThresholds": {
       "editor": "always"
     },
     "setScope": {
@@ -8833,6 +9107,9 @@
     },
     "technicalSystems": {
       "viewer": "always",
+      "editor": "always"
+    },
+    "treatRisk": {
       "editor": "always"
     },
     "unpairEquipment": {
@@ -9254,6 +9531,18 @@
       ]
     },
     {
+      "code": "risk-without-decision",
+      "context": "Atlas",
+      "aggregate": "Risk",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.risk-without-decision",
+      "values": [
+        "title"
+      ]
+    },
+    {
       "code": "role-without-owner",
       "context": "Atlas",
       "aggregate": "ManagementRole",
@@ -9525,6 +9814,7 @@
     "policy": "Policy",
     "regime": "Regime",
     "requirement": "Requirement",
+    "risk": "Risk",
     "scope": "Scope",
     "site": "Site",
     "site_category": "SiteCategory",

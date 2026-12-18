@@ -2425,3 +2425,142 @@ test ACharacteristicIsNamedOnce {
   when DefineCharacteristic { name <- "saas" } by ada
   then error CharacteristicNameTaken
 }
+
+// D-84 (R1): the risk register
+
+test ARiskSitsOnExactlyOneThing {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given DefineHostType { name <- "VMware VM"  behaviour <- Virtual } by ada -> vmware
+  when IdentifyRisk { title <- "Two places"  characteristic <- gxp  hostType <- vmware  regimes <- [gdp]  owner <- quality  severity <- 5  occurrence <- 5  detection <- 5 } by ada
+  then error OneRiskTarget
+}
+
+test ARiskSitsOnSomething {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  when IdentifyRisk { title <- "Nowhere"  regimes <- [gdp]  owner <- quality  severity <- 5  occurrence <- 5  detection <- 5 } by ada
+  then error OneRiskTarget
+}
+
+test ARiskBelongsToARegime {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  when IdentifyRisk { title <- "No regime"  characteristic <- gxp  regimes <- []  owner <- quality  severity <- 5  occurrence <- 5  detection <- 5 } by ada
+  then error NoRegime
+}
+
+test ARiskKeepsARegime {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when ChangeRiskRegimes { regimes <- [] } on risk by ada
+  then error NoRegime
+}
+
+test ARiskOfADisbandedTeamIsRefused {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given FormTeam { name <- "Old QA" } by ada -> old
+  given DisbandTeam on old by ada
+  when IdentifyRisk { title <- "Orphan"  characteristic <- gxp  regimes <- [gdp]  owner <- old  severity <- 5  occurrence <- 5  detection <- 5 } by ada
+  then error RiskOwnerDisbanded
+}
+
+test AnIdentifiedRiskNeedsADecision {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  when IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  then finding risk-without-decision on risk at 2026-12-15
+}
+
+test AReducedRiskHasADecision {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when TreatRisk { treatment <- Reduce  treatmentNote <- "Alarming probes." } on risk by ada
+  then no finding risk-without-decision on risk at 2026-12-15
+}
+
+test AcceptingIsNotATreatment {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when TreatRisk { treatment <- Accept } on risk by ada
+  then error AcceptWithAccept
+}
+
+test AnAcceptanceIsJustified {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given EstablishRole { name <- "Qualified person"  responsibilities <- "Releases."  requirements <- [] } by ada -> qp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when AcceptRisk { acceptedBy <- qp  acceptedOn <- 2026-12-14 } on risk by ada
+  then error AcceptanceUnjustified
+}
+
+test AnAcceptedRiskHasADecision {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given EstablishRole { name <- "Qualified person"  responsibilities <- "Releases."  requirements <- [] } by ada -> qp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when AcceptRisk { acceptedBy <- qp  acceptedOn <- 2026-12-14  justification <- "Probes are read twice a day." } on risk by ada
+  then emits Accepted { treatment <- Accept  acceptedBy <- qp }
+  then no finding risk-without-decision on risk at 2026-12-15
+}
+
+test AnAcceptanceIsNotRecordedAhead {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given EstablishRole { name <- "Qualified person"  responsibilities <- "Releases."  requirements <- [] } by ada -> qp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when AcceptRisk { acceptedBy <- qp  acceptedOn <- 2026-12-20  justification <- "Later." } on risk by ada at 2026-12-14T11:00
+  then error AcceptedAhead
+}
+
+test ARetiredRoleAcceptsNothing {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given EstablishRole { name <- "Former QP"  responsibilities <- "Released."  requirements <- [] } by ada -> qp
+  given RetireRole on qp by ada
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when AcceptRisk { acceptedBy <- qp  acceptedOn <- 2026-12-14  justification <- "Fine." } on risk by ada
+  then error AcceptorRetired
+}
+
+test AClosedRiskNeedsNoDecision {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  when CloseRisk on risk by ada
+  then no finding risk-without-decision on risk at 2026-12-15
+}
+
+test AnAcceptableResidualIsBelowTheActionThreshold {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  when SetRegimeThresholds { actionRpn <- 80  actionSeverity <- 8  acceptableRpn <- 80 } on gdp by ada
+  then error AcceptableNotBelowAction
+}
+
+test ARegimeSetsItsThresholds {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  when SetRegimeThresholds { actionRpn <- 80  actionSeverity <- 8  acceptableRpn <- 40 } on gdp by ada
+  then emits ThresholdsSet { actionRpn <- 80  acceptableRpn <- 40 }
+}

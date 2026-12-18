@@ -28,6 +28,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'account-rotation-due': 'due',
     'team-without-lead': 'todo',
     'account-without-owner': 'todo',
+    // D-84: a risk nobody has decided about
+    'risk-without-decision': 'todo',
     // D-83: assets without a type, or whose type behaves as another kind
     'host-without-type': 'todo',
     'equipment-without-type': 'todo',
@@ -99,6 +101,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     DataStorage: '/data-storage',
     DataProcessing: '/data-processing',
     Account: '/accounts',
+    Risk: '/risk-register',
     Equipment: '/equipment',
     DataStore: '/data-stores',
     Application: '/applications',

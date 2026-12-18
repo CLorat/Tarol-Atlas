@@ -2219,6 +2219,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "SetRegimeThresholds",
+        request: "setRegimeThresholds",
+        label: "command.SetRegimeThresholds",
+        aggregate: "Regime",
+        kind: "change"
+      },
+      {
         operation: "RetireRegime",
         request: "retireRegime",
         label: "command.RetireRegime",
@@ -2417,6 +2424,104 @@ export const screens = [
       group: "Context"
     },
     icon: "scope"
+  },
+  {
+    name: "RisksScreen",
+    context: "Atlas",
+    route: "/risk-register",
+    title: "screen.RisksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Risks",
+        request: "risks",
+        aggregate: "Risk",
+        route: "/risk-register",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.RisksScreen.open",
+            query: {
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "RiskDetails",
+        request: "riskDetails",
+        aggregate: "Risk",
+        route: "/risk-register/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "IdentifyRisk",
+        request: "identifyRisk",
+        label: "command.IdentifyRisk",
+        aggregate: "Risk",
+        kind: "create"
+      },
+      {
+        operation: "DescribeRisk",
+        request: "describeRisk",
+        label: "command.DescribeRisk",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "ScoreRisk",
+        request: "scoreRisk",
+        label: "command.ScoreRisk",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRiskRegimes",
+        request: "changeRiskRegimes",
+        label: "command.ChangeRiskRegimes",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "ChangeRiskOwner",
+        request: "changeRiskOwner",
+        label: "command.ChangeRiskOwner",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "TreatRisk",
+        request: "treatRisk",
+        label: "command.TreatRisk",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "AcceptRisk",
+        request: "acceptRisk",
+        label: "command.AcceptRisk",
+        aggregate: "Risk",
+        kind: "change"
+      },
+      {
+        operation: "CloseRisk",
+        request: "closeRisk",
+        label: "command.CloseRisk",
+        aggregate: "Risk",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    },
+    icon: "protection"
   },
   {
     name: "PoliciesScreen",
@@ -6021,6 +6126,11 @@ export const reads = {
         request: "requirements",
         column: "regime",
         label: "related.RegimeDetails.Requirements"
+      },
+      {
+        request: "risks",
+        column: "regimes",
+        label: "related.RegimeDetails.Risks"
       }
     ]
   },
@@ -6034,6 +6144,9 @@ export const reads = {
       "owner",
       "ownerName",
       "state",
+      "actionRpn",
+      "actionSeverity",
+      "acceptableRpn",
       "clauses",
       "processes"
     ],
@@ -6135,6 +6248,113 @@ export const reads = {
       partyKind: "party",
       partyName: "party",
       regimeName: "regime"
+    }
+  },
+  riskDetails: {
+    kind: "view",
+    aggregate: "Risk",
+    title: "title",
+    references: {
+      acceptedBy: "ManagementRole",
+      account: "Account",
+      accountType: "AccountType",
+      application: "Application",
+      characteristic: "Characteristic",
+      dataStore: "DataStore",
+      dataStoreType: "DataStoreType",
+      equipment: "Equipment",
+      equipmentType: "EquipmentType",
+      host: "Host",
+      hostType: "HostType",
+      owner: "Team",
+      regimes: "Regime",
+      space: "Space",
+      spaceType: "SpaceType",
+      systemType: "SystemType",
+      technicalSystem: "TechnicalSystem"
+    }
+  },
+  risks: {
+    kind: "list",
+    aggregate: "Risk",
+    columns: [
+      "title",
+      "spaceType",
+      "spaceTypeName",
+      "systemType",
+      "systemTypeName",
+      "hostType",
+      "hostTypeName",
+      "equipmentType",
+      "equipmentTypeName",
+      "dataStoreType",
+      "dataStoreTypeName",
+      "accountType",
+      "accountTypeName",
+      "characteristic",
+      "characteristicName",
+      "space",
+      "spaceName",
+      "technicalSystem",
+      "technicalSystemName",
+      "application",
+      "applicationName",
+      "host",
+      "hostName",
+      "equipment",
+      "equipmentName",
+      "dataStore",
+      "dataStoreName",
+      "account",
+      "accountName",
+      "regimes",
+      "owner",
+      "ownerName",
+      "severity",
+      "occurrence",
+      "detection",
+      "treatment",
+      "acceptedBy",
+      "acceptedByName",
+      "acceptedOn",
+      "state"
+    ],
+    references: {
+      acceptedBy: "ManagementRole",
+      account: "Account",
+      accountType: "AccountType",
+      application: "Application",
+      characteristic: "Characteristic",
+      dataStore: "DataStore",
+      dataStoreType: "DataStoreType",
+      equipment: "Equipment",
+      equipmentType: "EquipmentType",
+      host: "Host",
+      hostType: "HostType",
+      owner: "Team",
+      regimes: "Regime",
+      space: "Space",
+      spaceType: "SpaceType",
+      systemType: "SystemType",
+      technicalSystem: "TechnicalSystem"
+    },
+    copies: {
+      acceptedByName: "acceptedBy",
+      accountName: "account",
+      accountTypeName: "accountType",
+      applicationName: "application",
+      characteristicName: "characteristic",
+      dataStoreName: "dataStore",
+      dataStoreTypeName: "dataStoreType",
+      equipmentName: "equipment",
+      equipmentTypeName: "equipmentType",
+      hostName: "host",
+      hostTypeName: "hostType",
+      ownerName: "owner",
+      spaceName: "space",
+      spaceTypeName: "spaceType",
+      systemTypeName: "systemType",
+      technicalSystemName: "technicalSystem"
     }
   },
   roleConflictDetails: {
@@ -6887,6 +7107,10 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
+  Account: {
+    list: "accounts",
+    label: "name"
+  },
   AccountType: {
     list: "accountTypes",
     label: "name"
@@ -7011,6 +7235,10 @@ export const pickers = {
     list: "requirements",
     label: "title"
   },
+  Risk: {
+    list: "risks",
+    label: "title"
+  },
   RoleConflict: {
     list: "roleConflicts",
     label: "reason"
@@ -7067,6 +7295,9 @@ export const pickers = {
 
 /** Widget hints per command input that the OpenAPI document can't say (`multiline`: a long text). */
 export const hints = {
+  acceptRisk: {
+    justification: "multiline"
+  },
   achieveObjective: {
     outcome: "multiline"
   },
@@ -7275,6 +7506,10 @@ export const hints = {
     inputs: "multiline",
     outputs: "multiline"
   },
+  describeRisk: {
+    effect: "multiline",
+    cause: "multiline"
+  },
   describeSiteCategory: {
     description: "multiline"
   },
@@ -7313,6 +7548,10 @@ export const hints = {
     inputs: "multiline",
     decisions: "multiline",
     actions: "multiline"
+  },
+  identifyRisk: {
+    effect: "multiline",
+    cause: "multiline"
   },
   missObjective: {
     outcome: "multiline"
@@ -7365,6 +7604,9 @@ export const hints = {
   },
   setScope: {
     statement: "multiline"
+  },
+  treatRisk: {
+    treatmentNote: "multiline"
   }
 } as const;
 
@@ -7619,6 +7861,7 @@ export const search: Readonly<Record<string, string>> = {
   policy: "Policy",
   regime: "Regime",
   requirement: "Requirement",
+  risk: "Risk",
   scope: "Scope",
   site: "Site",
   site_category: "SiteCategory",

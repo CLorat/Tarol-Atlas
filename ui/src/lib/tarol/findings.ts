@@ -347,6 +347,17 @@ export const findings = {
       "approved"
     ]
   },
+  "risk-without-decision": {
+    context: "Atlas",
+    aggregate: "Risk",
+    severities: [
+      "info"
+    ],
+    message: "finding.risk-without-decision",
+    values: [
+      "title"
+    ]
+  },
   "role-without-owner": {
     context: "Atlas",
     aggregate: "ManagementRole",

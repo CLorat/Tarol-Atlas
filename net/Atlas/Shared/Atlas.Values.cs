@@ -97,6 +97,10 @@ public enum RequirementSource { Law, Contract, Standard, Other }
 [JsonConverter(typeof(JsonStringEnumConverter<RegimeKind>))]
 public enum RegimeKind { Standard, Law, Guideline, Scheme }
 
+/// <summary>What is done about a risk (D-84).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RiskTreatment>))]
+public enum RiskTreatment { Reduce, Accept, Transfer, Avoid }
+
 /// <summary>Management roles lead, approve and chair (D-24); operational roles are what access is granted to (D-58 R-1).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RoleKind>))]
 public enum RoleKind { Management, Operational }

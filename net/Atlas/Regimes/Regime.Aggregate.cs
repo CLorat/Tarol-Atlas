@@ -15,6 +15,13 @@ public partial class Regime : AggregateRoot<Regime>
     public RegimeKind Kind { get; private set; }
     public Option<RequirementReference> Reference { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>
+    /// D-84: when a risk under it requires action, and when its residual counts as acceptable; none: the defaults (RPN 100,
+    /// severity 9, residual RPN 60), which the web app applies.
+    /// </summary>
+    public Option<RpnThreshold> ActionRpn { get; private set; }
+    public Option<RiskScore> ActionSeverity { get; private set; }
+    public Option<RpnThreshold> AcceptableRpn { get; private set; }
     public RegimeState State { get; private set; }
 
     public static Result<Regime> AdoptRegime(Id<Team> owner, RegimeName name, RegimeKind kind, Option<RequirementReference> reference, Option<Description> description, Team team, DateTimeOffset now)
@@ -51,5 +58,17 @@ public partial class Regime : AggregateRoot<Regime>
         if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
         if (State.RequireTransitionTo(RegimeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>
+    /// The risk thresholds of the regime (D-84): an FMEA's priority number (severity × occurrence × detection) at or above the
+    /// first, or a severity at or above the second, requires action, whatever the number (ICH Q9(R1) warns against the number
+    /// alone); a residual priority number at or below the third counts as acceptable.
+    /// </summary>
+    public Result SetRegimeThresholds(RpnThreshold actionRpn, RiskScore actionSeverity, RpnThreshold acceptableRpn)
+    {
+        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (acceptableRpn >= actionRpn) return Invalid.Field("acceptableRpn", RegimeErrors.AcceptableNotBelowAction);
+        return Raise(new ThresholdsSet(actionRpn, actionSeverity, acceptableRpn));
     }
 }

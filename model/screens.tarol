@@ -76,7 +76,7 @@ screen RegimesScreen {
   tab "standards" Regimes where kind = Standard and state = Active en "Standards" de "Normen"
   tab "laws" Regimes where kind = Law and state = Active en "Laws" de "Gesetze"
   tab "schemes" Regimes where kind = Scheme and state = Active en "Industry schemes" de "Branchenstandards"
-  actions AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, RetireRegime
+  actions AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, SetRegimeThresholds, RetireRegime
 }
 
 screen ClausesScreen {
@@ -544,4 +544,15 @@ screen CharacteristicsScreen {
   shows Characteristics, CharacteristicDetails
   tab "active" Characteristics where state = Active en "In use" de "In Verwendung"
   actions DefineCharacteristic, RenameCharacteristic, DescribeCharacteristic, RetireCharacteristic
+}
+
+// D-84: the risk register (the page Risks shows each risk per regime and what each asset inherits)
+screen RisksScreen {
+  route "/risk-register"
+  title en "Risk register" de "Risikoregister"
+  navigation group "Context"
+  icon "protection"
+  shows Risks, RiskDetails
+  tab "open" Risks where state = Open en "Open" de "Offen"
+  actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, CloseRisk
 }
