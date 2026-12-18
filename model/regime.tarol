@@ -9,6 +9,12 @@ value ClauseTitle: String (length 1..200) en "Title" de "Titel"
 /// A group of clauses: for ISO/IEC 27001 the DQS whitepaper's management processes `K1` … `K4` (D-6).
 value ClauseGroup: String (length 1..30) en "Group" de "Gruppe"
 
+/// Whether a clause applies to the organisation (D-87): the statement of applicability's first column. A clause not set
+/// applies.
+enum ClauseApplicability:
+  Applicable en "Applies" de "Anwendbar",
+  NotApplicable en "Does not apply" de "Nicht anwendbar"
+
 /// What kind of rule set a regime is (D-17).
 enum RegimeKind:
   Standard en "Standard" de "Norm",
@@ -139,14 +145,16 @@ list Regimes of Regime version 2 {
   picker
 }
 
-/// A clause or control of a regime (D-17): its code, our own short title, a group, and a note. Policies, roles and later
-/// assets meet clauses (a later step); here they are the regime's contents as data.
+/// A clause or control of a regime (D-17): its code, our own short title, a group, and a note. D-87: whether it applies, and
+/// why not; requirements say which clauses they cover, and the statement of applicability shows both.
 aggregate Clause {
   regime: Regime
   code: ClauseCode
   title: ClauseTitle
   group: ClauseGroup?
   description: Description?
+  applicability: ClauseApplicability? en "Applicability" de "Anwendbarkeit"
+  justification: Description? en "Why it does not apply" de "Warum nicht anwendbar"
 
   searchable title title
 
@@ -168,9 +176,15 @@ aggregate Clause {
     group: ClauseGroup?
     description: Description?
   }
+  /// D-87: whether it applies, with the reason when it does not.
+  event ApplicabilitySet en "Applicability set" de "Anwendbarkeit festgelegt" {
+    applicability: ClauseApplicability
+    justification: Description?
+  }
   event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
 
   frozen in Withdrawn raises ClauseWithdrawn
+  error JustificationNeeded invalid en "Say why the clause does not apply." de "Bitte angeben, warum das Kapitel nicht anwendbar ist."
   error ClauseWithdrawn conflict en "The clause is withdrawn; it can't be changed." de "Das Kapitel ist zurückgezogen und kann nicht mehr geändert werden."
   error RegimeNotFollowed conflict en "That regime is no longer followed; choose one that is." de "Dieses Regelwerk wird nicht mehr befolgt; bitte ein befolgtes wählen."
 }
@@ -197,6 +211,16 @@ command ChangeClause on Clause {
   emits Changed from input
 }
 
+/// Whether the clause applies (D-87); a clause that does not apply needs the reason, as the statement of applicability
+/// asks (ISO/IEC 27001 6.1.3 d).
+command SetClauseApplicability on Clause {
+  label en "Applicability" de "Anwendbarkeit"
+  applicability: ClauseApplicability en "Applicability" de "Anwendbarkeit"
+  justification: Description? en "Why it does not apply" de "Warum nicht anwendbar"
+  guard justified: input.applicability == Applicable or input.justification != null raises JustificationNeeded at justification
+  emits ApplicabilitySet from input
+}
+
 command WithdrawClause on Clause {
   label en "Withdraw" de "Zurückziehen"
   transitions InForce -> Withdrawn
@@ -206,11 +230,13 @@ command WithdrawClause on Clause {
 view ClauseDetails of Clause {
   shows all
   title title
+  related Requirements by clauses en "Covered by" de "Abgedeckt durch"
 }
 
-/// Every clause with its regime and group.
-list Clauses of Clause version 1 {
-  columns code sort default, title, regime, regime.name, group, state
-  filter regime, group, state
+/// Every clause with its regime and group; D-87: whether it applies, and how many requirements in force cover it.
+list Clauses of Clause version 2 {
+  columns code sort default, title, regime, regime.name, group, applicability, justification,
+    count Requirements by clauses where state == InForce as coveredBy sort en "Covered by" de "Abgedeckt durch", state
+  filter regime, group, applicability, state
   picker
 }

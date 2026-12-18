@@ -32,3 +32,15 @@ public sealed class RequirementChangedV2ToV3 : IEventUpcaster
         payload["systemTypes"] = new System.Text.Json.Nodes.JsonArray();
     }
 }
+
+/// <summary>AssetsLinked as version 1 stored it, read as version 2.</summary>
+[Upcasts<Requirement>]
+public sealed class RequirementAssetsLinkedV1ToV2 : IEventUpcaster
+{
+    public EventType From => new("requirement.assets_linked", 1);
+    public EventType Into => new("requirement.assets_linked", 2);
+
+    public void Upcast(System.Text.Json.Nodes.JsonObject payload)
+    {
+    }
+}

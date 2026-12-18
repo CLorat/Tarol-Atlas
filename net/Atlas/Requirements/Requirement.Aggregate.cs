@@ -25,15 +25,19 @@ public partial class Requirement : AggregateRoot<Requirement>
     public IReadOnlyList<Id<TechnicalSystem>> Systems { get; private set; } = [];
     public IReadOnlyList<Id<SystemType>> SystemTypes { get; private set; } = [];
     /// <summary>
-    /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers;
-    /// set by a change of their own (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
+    /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, set by a change of their own
+    /// (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
     /// </summary>
     public IReadOnlyList<Id<Application>> Applications { get; private set; } = [];
     public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public IReadOnlyList<Id<DataStore>> DataStores { get; private set; } = [];
     public IReadOnlyList<Id<Equipment>> Equipment { get; private set; } = [];
     public IReadOnlyList<Id<Account>> Accounts { get; private set; } = [];
-    public Option<Id<Clause>> Clause { get; private set; }
+    /// <summary>
+    /// D-87: the clauses of the regimes it covers (ISO/IEC 27001 A.8.13, EU GDP chapter 9); the statement of applicability
+    /// reads which applicable clause is covered by which requirement in force.
+    /// </summary>
+    public IReadOnlyList<Id<Clause>> Clauses { get; private set; } = [];
     public RequirementState State { get; private set; }
 
     /// <summary>
@@ -69,11 +73,21 @@ public partial class Requirement : AggregateRoot<Requirement>
         return requirement;
     }
 
-    /// <summary>The applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers (D-85).</summary>
-    public Result LinkRequirementAssets(IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Equipment>> equipment, IReadOnlyList<Id<Account>> accounts, Option<Id<Clause>> clause)
+    /// <summary>The applications, hosts, data stores, equipment and service accounts it applies to (D-85).</summary>
+    public Result LinkRequirementAssets(IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Equipment>> equipment, IReadOnlyList<Id<Account>> accounts)
     {
         if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
-        return Raise(new AssetsLinked(applications, hosts, dataStores, equipment, accounts, clause));
+        return Raise(new AssetsLinked(applications, hosts, dataStores, equipment, accounts));
+    }
+
+    /// <summary>
+    /// The clauses of the regimes it covers (D-87). Clauses are not checked for being in force: a list of references can't be
+    /// read; a withdrawn clause is left out of the statement of applicability.
+    /// </summary>
+    public Result CoverClauses(IReadOnlyList<Id<Clause>> clauses)
+    {
+        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        return Raise(new ClausesCovered(clauses));
     }
 
     public Result ChangeRequirementOwner(Id<Team> owner, Team team)

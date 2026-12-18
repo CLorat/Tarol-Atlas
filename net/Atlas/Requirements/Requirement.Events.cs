@@ -62,8 +62,12 @@ public partial class Requirement
         State = RequirementState.InForce;
     }
 
-    /// <summary>D-85: the assets it applies to beyond spaces and systems, and the clause it answers.</summary>
-    public sealed record AssetsLinked(IReadOnlyList<Id<Application>> Applications, IReadOnlyList<Id<Host>> Hosts, IReadOnlyList<Id<DataStore>> DataStores, IReadOnlyList<Id<Equipment>> Equipment, IReadOnlyList<Id<Account>> Accounts, Option<Id<Clause>> Clause) : Event;
+    /// <summary>
+    /// D-85: the assets it applies to beyond spaces and systems. D-87: version 1 also held the one clause it answered; the
+    /// clauses are covered by an event of their own now, and an upcast can't turn the one into a list (upstream suggestion 81).
+    /// </summary>
+    [EventType("requirement.assets_linked", 2)]
+    public sealed record AssetsLinked(IReadOnlyList<Id<Application>> Applications, IReadOnlyList<Id<Host>> Hosts, IReadOnlyList<Id<DataStore>> DataStores, IReadOnlyList<Id<Equipment>> Equipment, IReadOnlyList<Id<Account>> Accounts) : Event;
     private void On(AssetsLinked e)
     {
         Applications = e.Applications;
@@ -71,8 +75,11 @@ public partial class Requirement
         DataStores = e.DataStores;
         Equipment = e.Equipment;
         Accounts = e.Accounts;
-        Clause = e.Clause;
     }
+
+    /// <summary>D-87: the clauses it covers, all of them each time.</summary>
+    public sealed record ClausesCovered(IReadOnlyList<Id<Clause>> Clauses) : Event;
+    private void On(ClausesCovered e) => Clauses = e.Clauses;
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
