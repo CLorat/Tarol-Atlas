@@ -490,7 +490,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   both of no redundant pair), D-81 (a service account in use that names a retired application: the finding is about the
   application, `implemented in code` over the Applications list's `count Accounts by usedByApplications`), D-84 (whether a
   risk requires action by each of its regimes' thresholds: the page Risks works it out; the server's to-do is a risk without a
-  decision).
+  decision), D-90 (a flow carrying personal data from or to a process without a legal basis: the page Record of processing
+  says it; not on the overview).
 * **What happens:** an application names the frameworks it is built on (`frameworks: List<Framework>`); "an application in
   use on a framework whose support has ended" is refused both ways **[verified]** (`tarol check`, Tarol 0.1.0-preview.29):
   `any(a.frameworks, f => f.endOfSupport < today)` reads a reference in a list's element, and

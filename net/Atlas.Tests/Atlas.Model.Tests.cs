@@ -7744,4 +7744,142 @@ public sealed class AtlasModelTests
         var found2 = (await rows2.Findings(ProcessDeliversToItselfFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = lineHaul.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.DoesNotContain(found2.Items, f => f.Code == "process-delivers-to-itself");
     }
+
+    [Fact]
+    public async Task AFlowNamesExactlyOneCounterpart()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineProcess(area, transport, new ProcessName("Line haul"), ProcessKind.ValueCreating, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineProcess: {outcome5.Result}");
+        var lineHaul = (Id<BusinessProcess>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddInterestedParty(transport, new PartyName("Retail customers"), PartyKind.Customer, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddInterestedParty: {outcome6.Result}");
+        var retail = (Id<InterestedParty>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordProcessFlow(dispatch, FlowDirection.Input, new FlowSubject("Transport orders"), retail, Option.None, lineHaul, new Id<DataCategory>[] { }, new Id<Application>[] { }, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error OneCounterpart");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == ProcessFlowErrors.OneCounterpart);
+    }
+
+    [Fact]
+    public async Task AFlowNeedsACounterpart()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordProcessFlow(dispatch, FlowDirection.Input, new FlowSubject("Transport orders"), Option.None, Option.None, Option.None, new Id<DataCategory>[] { }, new Id<Application>[] { }, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneCounterpart");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == ProcessFlowErrors.OneCounterpart);
+    }
+
+    [Fact]
+    public async Task AFlowOfARetiredProcessIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddInterestedParty(transport, new PartyName("Retail customers"), PartyKind.Customer, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddInterestedParty: {outcome5.Result}");
+        var retail = (Id<InterestedParty>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RetireProcess(dispatch), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireProcess: {outcome6.Result}");
+        var outcome7 = await test.When(new RecordProcessFlow(dispatch, FlowDirection.Input, new FlowSubject("Transport orders"), retail, Option.None, Option.None, new Id<DataCategory>[] { }, new Id<Application>[] { }, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error FlowProcessRetired");
+        Assert.Equal(ProcessFlowErrors.FlowProcessRetired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task AFlowIsListedWithItsCounterpart()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddInterestedParty(transport, new PartyName("Retail customers"), PartyKind.Customer, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddInterestedParty: {outcome5.Result}");
+        var retail = (Id<InterestedParty>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Delivery addresses"), Option.None, true, null, new DataSubject[] { DataSubject.Customers }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var addresses = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordProcessFlow(dispatch, FlowDirection.Input, new FlowSubject("Transport orders"), retail, Option.None, Option.None, new Id<DataCategory>[] { addresses }, new Id<Application>[] { }, Option.None), Actor.User("ada"));
+        var orders = (Id<ProcessFlow>)outcome7.Result.GetValueOrThrow().StreamId;
+        var processFlowsRows = ProjectionTest<ProcessFlowsRow>.Over(test.Store);
+        await processFlowsRows.CatchUp();
+        var row1 = processFlowsRows.Row(orders.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal("Transport orders", row1.Subject);
+        Assert.Equal(retail.Value, row1.Party);
+        Assert.Equal(new Guid[] { addresses.Value }, row1.Categories);
+    }
+
+    [Fact]
+    public async Task AProcessSaysWhyAndOnWhatBasisItProcesses()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineBusinessDomain(new BusinessDomainName("Transport"), Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineBusinessDomain: {outcome1.Result}");
+        var road = (Id<BusinessDomain>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given FormTeam: {outcome2.Result}");
+        var transport = (Id<Team>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishBusinessArea(transport, new BusinessAreaName("Transport"), new Id<BusinessDomain>[] { road }, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishBusinessArea: {outcome3.Result}");
+        var area = (Id<BusinessArea>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineProcess(area, transport, new ProcessName("Dispatch"), ProcessKind.Management, new Id<BusinessDomain>[] { road }, Option.None, Option.None, Option.None, Option.None, new Id<Site>[] { }, new Id<Regime>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineProcess: {outcome4.Result}");
+        var dispatch = (Id<BusinessProcess>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DescribeProcessing(dispatch, new UsePurpose("Delivering the customer's goods"), LegalBasis.Contract), Actor.User("ada"));
+        var processingActivitiesRows = ProjectionTest<ProcessingActivitiesRow>.Over(test.Store);
+        await processingActivitiesRows.CatchUp();
+        var row1 = processingActivitiesRows.Row(dispatch.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(LegalBasis.Contract, row1.Basis);
+    }
 }

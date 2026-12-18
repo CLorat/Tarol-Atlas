@@ -256,6 +256,9 @@ export const access = {
   changePolicyOwner: {
     editor: "always"
   },
+  changeProcessFlow: {
+    editor: "always"
+  },
   changeProcessOwner: {
     editor: "always"
   },
@@ -504,6 +507,9 @@ export const access = {
   describeProcess: {
     editor: "always"
   },
+  describeProcessing: {
+    editor: "always"
+  },
   describeRisk: {
     editor: "always"
   },
@@ -556,6 +562,9 @@ export const access = {
     editor: "always"
   },
   endDataStorage: {
+    editor: "always"
+  },
+  endProcessFlow: {
     editor: "always"
   },
   endVendor: {
@@ -868,6 +877,18 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  processFlowDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  processFlows: {
+    viewer: "always",
+    editor: "always"
+  },
+  processingActivities: {
+    viewer: "always",
+    editor: "always"
+  },
   putApplicationIntoUse: {
     editor: "always"
   },
@@ -902,6 +923,9 @@ export const access = {
     editor: "always"
   },
   recordNeed: {
+    editor: "always"
+  },
+  recordProcessFlow: {
     editor: "always"
   },
   recordRequirement: {

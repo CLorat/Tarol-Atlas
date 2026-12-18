@@ -387,6 +387,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "DescribeProcessing",
+        request: "describeProcessing",
+        label: "command.DescribeProcessing",
+        aggregate: "BusinessProcess",
+        kind: "change"
+      },
+      {
         operation: "MoveProcess",
         request: "moveProcess",
         label: "command.MoveProcess",
@@ -405,6 +412,69 @@ export const screens = [
         request: "retireProcess",
         label: "command.RetireProcess",
         aggregate: "BusinessProcess",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    },
+    icon: "process"
+  },
+  {
+    name: "ProcessFlowsScreen",
+    context: "Atlas",
+    route: "/process-flows",
+    title: "screen.ProcessFlowsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ProcessFlows",
+        request: "processFlows",
+        aggregate: "ProcessFlow",
+        route: "/process-flows",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.ProcessFlowsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ProcessFlowDetails",
+        request: "processFlowDetails",
+        aggregate: "ProcessFlow",
+        route: "/process-flows/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordProcessFlow",
+        request: "recordProcessFlow",
+        label: "command.RecordProcessFlow",
+        aggregate: "ProcessFlow",
+        kind: "create"
+      },
+      {
+        operation: "ChangeProcessFlow",
+        request: "changeProcessFlow",
+        label: "command.ChangeProcessFlow",
+        aggregate: "ProcessFlow",
+        kind: "change"
+      },
+      {
+        operation: "EndProcessFlow",
+        request: "endProcessFlow",
+        label: "command.EndProcessFlow",
+        aggregate: "ProcessFlow",
         kind: "change"
       }
     ],
@@ -4724,6 +4794,16 @@ export const reads = {
         request: "businessProcesses",
         column: "deliversTo",
         label: "related.BusinessProcessDetails.BusinessProcesses"
+      },
+      {
+        request: "processFlows",
+        column: "process",
+        label: "related.BusinessProcessDetails.ProcessFlows.process"
+      },
+      {
+        request: "processFlows",
+        column: "counterpart",
+        label: "related.BusinessProcessDetails.ProcessFlows.counterpart"
       }
     ]
   },
@@ -6308,6 +6388,60 @@ export const reads = {
       sites: "Site"
     }
   },
+  processFlowDetails: {
+    kind: "view",
+    aggregate: "ProcessFlow",
+    title: "subject",
+    references: {
+      applications: "Application",
+      categories: "DataCategory",
+      counterpart: "BusinessProcess",
+      party: "InterestedParty",
+      process: "BusinessProcess",
+      vendor: "Vendor"
+    }
+  },
+  processFlows: {
+    kind: "list",
+    aggregate: "ProcessFlow",
+    columns: [
+      "subject",
+      "process",
+      "processName",
+      "direction",
+      "party",
+      "partyName",
+      "vendor",
+      "vendorName",
+      "counterpart",
+      "categories",
+      "applications",
+      "state"
+    ],
+    references: {
+      applications: "Application",
+      categories: "DataCategory",
+      counterpart: "BusinessProcess",
+      party: "InterestedParty",
+      process: "BusinessProcess",
+      vendor: "Vendor"
+    },
+    copies: {
+      partyName: "party",
+      processName: "process",
+      vendorName: "vendor"
+    }
+  },
+  processingActivities: {
+    kind: "list",
+    aggregate: "BusinessProcess",
+    columns: [
+      "name",
+      "purpose",
+      "basis",
+      "state"
+    ]
+  },
   regimeDetails: {
     kind: "view",
     aggregate: "Regime",
@@ -7505,6 +7639,10 @@ export const pickers = {
     list: "policies",
     label: "title"
   },
+  ProcessFlow: {
+    list: "processFlows",
+    label: "subject"
+  },
   Regime: {
     list: "regimes",
     label: "name"
@@ -7673,6 +7811,9 @@ export const hints = {
   changePolicy: {
     description: "multiline"
   },
+  changeProcessFlow: {
+    description: "multiline"
+  },
   changeRegime: {
     description: "multiline"
   },
@@ -7784,6 +7925,9 @@ export const hints = {
     inputs: "multiline",
     outputs: "multiline"
   },
+  describeProcessing: {
+    purpose: "multiline"
+  },
   describeRisk: {
     effect: "multiline",
     cause: "multiline"
@@ -7869,6 +8013,9 @@ export const hints = {
   },
   recordNeed: {
     note: "multiline"
+  },
+  recordProcessFlow: {
+    description: "multiline"
   },
   recordRequirement: {
     description: "multiline"
@@ -8149,6 +8296,7 @@ export const search: Readonly<Record<string, string>> = {
   objective: "Objective",
   operating_system: "OperatingSystem",
   policy: "Policy",
+  process_flow: "ProcessFlow",
   regime: "Regime",
   requirement: "Requirement",
   risk: "Risk",

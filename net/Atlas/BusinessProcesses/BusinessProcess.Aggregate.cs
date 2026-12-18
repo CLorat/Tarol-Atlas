@@ -26,6 +26,9 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     /// process only; the receiving process's page lists it under "Receives from". What is handed over stays in `outputs`.
     /// </summary>
     public IReadOnlyList<Id<BusinessProcess>> DeliversTo { get; private set; } = [];
+    /// <summary>D-90: as a processing activity (GDPR Art. 30 (1) b, Art. 6): why it processes personal data, and on what basis.</summary>
+    public Option<UsePurpose> Purpose { get; private set; }
+    public Option<LegalBasis> Basis { get; private set; }
     public BusinessProcessState State { get; private set; }
 
     /// <summary>
@@ -95,6 +98,13 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     {
         if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new DeliveriesSet(deliversTo));
+    }
+
+    /// <summary>Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).</summary>
+    public Result DescribeProcessing(Option<UsePurpose> purpose, LegalBasis? basis)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        return Raise(new ProcessingDescribed(purpose, basis.ToOption()));
     }
 
     /// <summary>Into another active business area.</summary>

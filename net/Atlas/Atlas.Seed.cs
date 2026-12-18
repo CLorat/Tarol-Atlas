@@ -63,6 +63,8 @@ public static class AtlasSeed
             { Members = ["businessProcess", "regimes"], Required = ["businessProcess"], Lists = ["regimes"], References = [new("businessProcess", "BusinessProcess"), new("regimes", "Regime")] },
         new SeedCommand<SetProcessDeliveries>("SetProcessDeliveries", "BusinessProcess", Json.GetTypeInfo<SetProcessDeliveries>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["businessProcess", "deliversTo"], Required = ["businessProcess"], Lists = ["deliversTo"], References = [new("businessProcess", "BusinessProcess"), new("deliversTo", "BusinessProcess")] },
+        new SeedCommand<DescribeProcessing>("DescribeProcessing", "BusinessProcess", Json.GetTypeInfo<DescribeProcessing>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "purpose", "basis"], Required = ["businessProcess"], References = [new("businessProcess", "BusinessProcess")] },
         new SeedCommand<MoveProcess>("MoveProcess", "BusinessProcess", Json.GetTypeInfo<MoveProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["businessProcess", "area"], Required = ["businessProcess", "area"], References = [new("businessProcess", "BusinessProcess"), new("area", "BusinessArea")] },
         new SeedCommand<ChangeProcessOwner>("ChangeProcessOwner", "BusinessProcess", Json.GetTypeInfo<ChangeProcessOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -159,6 +161,12 @@ public static class AtlasSeed
             { Members = ["equipment"], Required = ["equipment"], References = [new("equipment", "Equipment")] },
         new SeedCommand<AssignHostDependencies>("AssignHostDependencies", "Host", Json.GetTypeInfo<AssignHostDependencies>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["host", "dependsOn"], Required = ["host"], Lists = ["dependsOn"], References = [new("host", "Host"), new("dependsOn", "Equipment")] },
+        new SeedCommand<RecordProcessFlow>("RecordProcessFlow", "ProcessFlow", Json.GetTypeInfo<RecordProcessFlow>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["process", "direction", "subject", "party", "vendor", "counterpart", "categories", "applications", "description"], Required = ["process", "direction", "subject"], Lists = ["categories", "applications"], References = [new("process", "BusinessProcess"), new("party", "InterestedParty"), new("vendor", "Vendor"), new("counterpart", "BusinessProcess"), new("categories", "DataCategory"), new("applications", "Application")], Title = "subject" },
+        new SeedCommand<ChangeProcessFlow>("ChangeProcessFlow", "ProcessFlow", Json.GetTypeInfo<ChangeProcessFlow>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["processFlow", "subject", "party", "vendor", "counterpart", "categories", "applications", "description"], Required = ["processFlow", "subject"], Lists = ["categories", "applications"], References = [new("processFlow", "ProcessFlow"), new("party", "InterestedParty"), new("vendor", "Vendor"), new("counterpart", "BusinessProcess"), new("categories", "DataCategory"), new("applications", "Application")] },
+        new SeedCommand<EndProcessFlow>("EndProcessFlow", "ProcessFlow", Json.GetTypeInfo<EndProcessFlow>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["processFlow"], Required = ["processFlow"], References = [new("processFlow", "ProcessFlow")] },
         new SeedCommand<DefineFramework>("DefineFramework", "Framework", Json.GetTypeInfo<DefineFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "family", "endOfSupport"], Required = ["name", "family"], Title = "name" },
         new SeedCommand<RenameFramework>("RenameFramework", "Framework", Json.GetTypeInfo<RenameFramework>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

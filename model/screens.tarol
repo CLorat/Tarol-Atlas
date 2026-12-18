@@ -35,7 +35,7 @@ screen ProcessesScreen {
   tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
   tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
   tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
-  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, MoveProcess, ChangeProcessOwner, RetireProcess
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, DescribeProcessing, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
 screen InterestedPartiesScreen {
@@ -472,6 +472,17 @@ screen DataStoragesScreen {
   shows DataStorages, DataStorageDetails
   tab "stored" DataStorages where state = Stored en "Stored" de "Gespeichert"
   actions RecordDataStorage, ChangeDataStorage, EndDataStorage
+}
+
+// D-90: what processes receive and deliver
+screen ProcessFlowsScreen {
+  route "/process-flows"
+  title en "Process inputs and outputs" de "Prozess-Ein- und Ausgaben"
+  navigation group "Business"
+  icon "process"
+  shows ProcessFlows, ProcessFlowDetails
+  tab "active" ProcessFlows where state = Active en "Active" de "Aktiv"
+  actions RecordProcessFlow, ChangeProcessFlow, EndProcessFlow
 }
 
 screen DataProcessingsScreen {

@@ -262,6 +262,9 @@ aggregate BusinessProcess {
   /// The processes it hands its results to (D-89): `Dispatch` delivers tour plans to `Line haul`. Recorded on the giving
   /// process only; the receiving process's page lists it under "Receives from". What is handed over stays in `outputs`.
   deliversTo: List<BusinessProcess> en "Delivers to" de "Liefert an"
+  /// D-90: as a processing activity (GDPR Art. 30 (1) b, Art. 6): why it processes personal data, and on what basis.
+  purpose: UsePurpose? en "Purpose of processing" de "Zweck der Verarbeitung"
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
 
   searchable title name
 
@@ -296,6 +299,8 @@ aggregate BusinessProcess {
   event SitesSet en "Sites set" de "Standorte gesetzt" { sites: List<Site> }
   event RegimesSet en "Regimes set" de "Regelwerke gesetzt" { regimes: List<Regime> }
   event DeliveriesSet en "Deliveries set" de "Lieferungen gesetzt" { deliversTo: List<BusinessProcess> }
+  /// D-90: the purpose and legal basis of what it does with personal data.
+  event ProcessingDescribed en "Processing described" de "Verarbeitung beschrieben" { purpose: UsePurpose?  basis: LegalBasis? }
   /// Stored from D-21, when a process carried its own protection needs; the needs carry them now (D-23), so it sets nothing.
   event ProtectionSet version 2 en "Protection set" de "Schutzbedarf festgelegt" {
     upcast from 1 { }
@@ -390,6 +395,14 @@ command SetProcessDeliveries on BusinessProcess {
   emits DeliveriesSet from input
 }
 
+/// Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).
+command DescribeProcessing on BusinessProcess {
+  label en "Purpose and legal basis" de "Zweck und Rechtsgrundlage"
+  purpose: UsePurpose? en "Purpose of processing" de "Zweck der Verarbeitung"
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  emits ProcessingDescribed from input
+}
+
 /// Into another active business area.
 command MoveProcess on BusinessProcess {
   label en "Move to another area" de "In anderen Bereich verschieben"
@@ -424,6 +437,8 @@ view BusinessProcessDetails of BusinessProcess {
   related Objectives by processes en "Objectives" de "Ziele"
   related Communications by processes en "Communication" de "Kommunikation"
   related BusinessProcesses by deliversTo en "Receives from" de "Erhält von"
+  related ProcessFlows by process en "Inputs and outputs" de "Ein- und Ausgaben"
+  related ProcessFlows by counterpart en "Flows from or to other processes" de "Flüsse von oder an andere Prozesse"
 }
 
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
@@ -442,3 +457,9 @@ finding process-delivers-to-itself info about BusinessProcess p
   names p.name
   en "Remove {name} from the processes it delivers to: a process doesn't deliver to itself."
   de "{name} aus den Prozessen entfernen, an die er liefert: Ein Prozess liefert nicht an sich selbst."
+/// Every process as a processing activity (D-90, GDPR Art. 30): its purpose and legal basis, for the page Record of
+/// processing.
+list ProcessingActivities of BusinessProcess version 1 {
+  columns name sort default, purpose, basis, state
+  filter basis, state
+}

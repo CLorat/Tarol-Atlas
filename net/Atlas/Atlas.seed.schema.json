@@ -1212,6 +1212,57 @@
             "additionalProperties": false
           },
           {
+            "description": "Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).",
+            "type": "object",
+            "properties": {
+              "DescribeProcessing": {
+                "type": "object",
+                "properties": {
+                  "businessProcess": {
+                    "description": "The name of a BusinessProcess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "basis": {
+                    "enum": [
+                      "Consent",
+                      "Contract",
+                      "LegalObligation",
+                      "VitalInterests",
+                      "PublicTask",
+                      "LegitimateInterests",
+                      null
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "businessProcess"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the BusinessProcess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DescribeProcessing"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "Into another active business area.",
             "type": "object",
             "properties": {
@@ -3592,6 +3643,215 @@
             },
             "required": [
               "AssignHostDependencies"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "What an active process receives or delivers, from or to exactly one counterpart. The data categories and applications are not checked for being in use (a list of references can't be read).",
+            "type": "object",
+            "properties": {
+              "RecordProcessFlow": {
+                "type": "object",
+                "properties": {
+                  "process": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a BusinessProcess an earlier step created."
+                  },
+                  "direction": {
+                    "enum": [
+                      "Input",
+                      "Output"
+                    ]
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "party": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a InterestedParty an earlier step created."
+                  },
+                  "vendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "counterpart": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a BusinessProcess an earlier step created."
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a DataCategory an earlier step created."
+                    }
+                  },
+                  "applications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "process",
+                  "direction",
+                  "subject"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ProcessFlow, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordProcessFlow"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeProcessFlow": {
+                "type": "object",
+                "properties": {
+                  "processFlow": {
+                    "description": "The name of a ProcessFlow an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "party": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a InterestedParty an earlier step created."
+                  },
+                  "vendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "counterpart": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a BusinessProcess an earlier step created."
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a DataCategory an earlier step created."
+                    }
+                  },
+                  "applications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "processFlow",
+                  "subject"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ProcessFlow, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeProcessFlow"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "EndProcessFlow": {
+                "type": "object",
+                "properties": {
+                  "processFlow": {
+                    "description": "The name of a ProcessFlow an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "processFlow"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the ProcessFlow, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "EndProcessFlow"
             ],
             "additionalProperties": false
           },

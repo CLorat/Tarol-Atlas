@@ -385,6 +385,13 @@
           "kind": "change"
         },
         {
+          "operation": "DescribeProcessing",
+          "request": "describeProcessing",
+          "label": "command.DescribeProcessing",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
           "operation": "MoveProcess",
           "request": "moveProcess",
           "label": "command.MoveProcess",
@@ -403,6 +410,69 @@
           "request": "retireProcess",
           "label": "command.RetireProcess",
           "aggregate": "BusinessProcess",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Business"
+      },
+      "icon": "process"
+    },
+    {
+      "name": "ProcessFlowsScreen",
+      "context": "Atlas",
+      "route": "/process-flows",
+      "title": "screen.ProcessFlowsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "ProcessFlows",
+          "request": "processFlows",
+          "aggregate": "ProcessFlow",
+          "route": "/process-flows",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.ProcessFlowsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "ProcessFlowDetails",
+          "request": "processFlowDetails",
+          "aggregate": "ProcessFlow",
+          "route": "/process-flows/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RecordProcessFlow",
+          "request": "recordProcessFlow",
+          "label": "command.RecordProcessFlow",
+          "aggregate": "ProcessFlow",
+          "kind": "create"
+        },
+        {
+          "operation": "ChangeProcessFlow",
+          "request": "changeProcessFlow",
+          "label": "command.ChangeProcessFlow",
+          "aggregate": "ProcessFlow",
+          "kind": "change"
+        },
+        {
+          "operation": "EndProcessFlow",
+          "request": "endProcessFlow",
+          "label": "command.EndProcessFlow",
+          "aggregate": "ProcessFlow",
           "kind": "change"
         }
       ],
@@ -4703,6 +4773,16 @@
           "request": "businessProcesses",
           "column": "deliversTo",
           "label": "related.BusinessProcessDetails.BusinessProcesses"
+        },
+        {
+          "request": "processFlows",
+          "column": "process",
+          "label": "related.BusinessProcessDetails.ProcessFlows.process"
+        },
+        {
+          "request": "processFlows",
+          "column": "counterpart",
+          "label": "related.BusinessProcessDetails.ProcessFlows.counterpart"
         }
       ]
     },
@@ -6287,6 +6367,60 @@
         "sites": "Site"
       }
     },
+    "processFlowDetails": {
+      "kind": "view",
+      "aggregate": "ProcessFlow",
+      "title": "subject",
+      "references": {
+        "applications": "Application",
+        "categories": "DataCategory",
+        "counterpart": "BusinessProcess",
+        "party": "InterestedParty",
+        "process": "BusinessProcess",
+        "vendor": "Vendor"
+      }
+    },
+    "processFlows": {
+      "kind": "list",
+      "aggregate": "ProcessFlow",
+      "columns": [
+        "subject",
+        "process",
+        "processName",
+        "direction",
+        "party",
+        "partyName",
+        "vendor",
+        "vendorName",
+        "counterpart",
+        "categories",
+        "applications",
+        "state"
+      ],
+      "references": {
+        "applications": "Application",
+        "categories": "DataCategory",
+        "counterpart": "BusinessProcess",
+        "party": "InterestedParty",
+        "process": "BusinessProcess",
+        "vendor": "Vendor"
+      },
+      "copies": {
+        "partyName": "party",
+        "processName": "process",
+        "vendorName": "vendor"
+      }
+    },
+    "processingActivities": {
+      "kind": "list",
+      "aggregate": "BusinessProcess",
+      "columns": [
+        "name",
+        "purpose",
+        "basis",
+        "state"
+      ]
+    },
     "regimeDetails": {
       "kind": "view",
       "aggregate": "Regime",
@@ -7482,6 +7616,10 @@
       "list": "policies",
       "label": "title"
     },
+    "ProcessFlow": {
+      "list": "processFlows",
+      "label": "subject"
+    },
     "Regime": {
       "list": "regimes",
       "label": "name"
@@ -7648,6 +7786,9 @@
     "changePolicy": {
       "description": "multiline"
     },
+    "changeProcessFlow": {
+      "description": "multiline"
+    },
     "changeRegime": {
       "description": "multiline"
     },
@@ -7759,6 +7900,9 @@
       "inputs": "multiline",
       "outputs": "multiline"
     },
+    "describeProcessing": {
+      "purpose": "multiline"
+    },
     "describeRisk": {
       "effect": "multiline",
       "cause": "multiline"
@@ -7844,6 +7988,9 @@
     },
     "recordNeed": {
       "note": "multiline"
+    },
+    "recordProcessFlow": {
+      "description": "multiline"
     },
     "recordRequirement": {
       "description": "multiline"
@@ -8345,6 +8492,9 @@
     "changePolicyOwner": {
       "editor": "always"
     },
+    "changeProcessFlow": {
+      "editor": "always"
+    },
     "changeProcessOwner": {
       "editor": "always"
     },
@@ -8593,6 +8743,9 @@
     "describeProcess": {
       "editor": "always"
     },
+    "describeProcessing": {
+      "editor": "always"
+    },
     "describeRisk": {
       "editor": "always"
     },
@@ -8645,6 +8798,9 @@
       "editor": "always"
     },
     "endDataStorage": {
+      "editor": "always"
+    },
+    "endProcessFlow": {
       "editor": "always"
     },
     "endVendor": {
@@ -8957,6 +9113,18 @@
       "viewer": "always",
       "editor": "always"
     },
+    "processFlowDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "processFlows": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "processingActivities": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "putApplicationIntoUse": {
       "editor": "always"
     },
@@ -8991,6 +9159,9 @@
       "editor": "always"
     },
     "recordNeed": {
+      "editor": "always"
+    },
+    "recordProcessFlow": {
       "editor": "always"
     },
     "recordRequirement": {
@@ -10186,6 +10357,7 @@
     "objective": "Objective",
     "operating_system": "OperatingSystem",
     "policy": "Policy",
+    "process_flow": "ProcessFlow",
     "regime": "Regime",
     "requirement": "Requirement",
     "risk": "Risk",

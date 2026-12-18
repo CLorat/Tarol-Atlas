@@ -1,0 +1,112 @@
+context Atlas
+
+// D-90 (audit readiness 3): what a process receives and delivers, as relations. A flow names what is handed over, the one
+// counterpart (an interested party, a vendor or another process), the data categories it carries and the applications it
+// goes through. With the process's purpose and legal basis it is the process's entry in the record of processing
+// activities (GDPR Art. 30): the web app's page Record of processing. The free text "Inputs and sources" and "Results and
+// recipients" stays as notes.
+
+/// Whether a flow comes into the process or goes out of it.
+enum FlowDirection:
+  Input en "Receives" de "Erhält",
+  Output en "Delivers" de "Liefert"
+
+/// What is handed over, in a few words: `Transport orders`, `Proof of delivery`, `Driver timesheets`.
+value FlowSubject: String (length 1..200) en "What" de "Was"
+
+/// One thing a process receives or delivers (D-90).
+aggregate ProcessFlow {
+  process: BusinessProcess en "Process" de "Prozess"
+  direction: FlowDirection en "Direction" de "Richtung"
+  subject: FlowSubject
+  party: InterestedParty? en "From or to the party" de "Von oder an die Partei"
+  vendor: Vendor? en "From or to the vendor" de "Von oder an den Lieferanten"
+  counterpart: BusinessProcess? en "From or to the process" de "Von oder an den Prozess"
+  categories: List<DataCategory> en "Data carried" de "Enthaltene Daten"
+  applications: List<Application> en "Through" de "Über"
+  description: Description?
+
+  searchable title subject
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Ended en "Ended" de "Beendet"
+
+  event Recorded en "Recorded" de "Erfasst" {
+    process: BusinessProcess
+    direction: FlowDirection
+    subject: FlowSubject
+    party: InterestedParty?
+    vendor: Vendor?
+    counterpart: BusinessProcess?
+    categories: List<DataCategory>
+    applications: List<Application>
+    description: Description?
+    -> Active
+  }
+  event Changed en "Changed" de "Geändert" {
+    subject: FlowSubject
+    party: InterestedParty?
+    vendor: Vendor?
+    counterpart: BusinessProcess?
+    categories: List<DataCategory>
+    applications: List<Application>
+    description: Description?
+  }
+  event Ended en "Ended" de "Beendet" { -> Ended }
+
+  frozen in Ended raises FlowEnded
+  error FlowEnded conflict en "The flow has ended; it can't be changed." de "Der Fluss ist beendet und kann nicht mehr geändert werden."
+  error OneCounterpart invalid en "Name exactly one: an interested party, a vendor or another process." de "Bitte genau eine Gegenstelle nennen: eine interessierte Partei, einen Lieferanten oder einen anderen Prozess."
+  error FlowProcessRetired conflict en "That process is retired; choose an active one." de "Dieser Prozess ist aufgegeben; bitte einen aktiven wählen."
+}
+
+/// What an active process receives or delivers, from or to exactly one counterpart. The data categories and applications
+/// are not checked for being in use (a list of references can't be read).
+command RecordProcessFlow creates ProcessFlow {
+  label en "Record what a process receives or delivers" de "Erfassen, was ein Prozess erhält oder liefert"
+  process: BusinessProcess en "Process" de "Prozess"
+  direction: FlowDirection en "Direction" de "Richtung"
+  subject: FlowSubject
+  party: InterestedParty? en "From or to the party" de "Von oder an die Partei"
+  vendor: Vendor? en "From or to the vendor" de "Von oder an den Lieferanten"
+  counterpart: BusinessProcess? en "From or to the process" de "Von oder an den Prozess"
+  categories: List<DataCategory> en "Data carried" de "Enthaltene Daten"
+  applications: List<Application> en "Through" de "Über"
+  description: Description?
+  reads BusinessProcess at input.process
+  guard oneCounterpart: (if input.party != null then 1 else 0) + (if input.vendor != null then 1 else 0) + (if input.counterpart != null then 1 else 0) == 1 raises OneCounterpart at party
+  guard activeProcess: BusinessProcess.state == BusinessProcess.Active raises FlowProcessRetired
+  emits Recorded from input
+}
+
+command ChangeProcessFlow on ProcessFlow {
+  label en "Change" de "Ändern"
+  subject: FlowSubject
+  party: InterestedParty? en "From or to the party" de "Von oder an die Partei"
+  vendor: Vendor? en "From or to the vendor" de "Von oder an den Lieferanten"
+  counterpart: BusinessProcess? en "From or to the process" de "Von oder an den Prozess"
+  categories: List<DataCategory> en "Data carried" de "Enthaltene Daten"
+  applications: List<Application> en "Through" de "Über"
+  description: Description?
+  guard oneCounterpart: (if input.party != null then 1 else 0) + (if input.vendor != null then 1 else 0) + (if input.counterpart != null then 1 else 0) == 1 raises OneCounterpart at party
+  emits Changed from input
+}
+
+command EndProcessFlow on ProcessFlow {
+  label en "End" de "Beenden"
+  transitions Active -> Ended
+  emits Ended { }
+}
+
+view ProcessFlowDetails of ProcessFlow {
+  shows all
+  title subject
+}
+
+/// Every flow with its process, direction, counterpart, data and applications.
+list ProcessFlows of ProcessFlow version 1 {
+  columns subject sort default, process, process.name, direction, party, party.name, vendor, vendor.name, counterpart,
+    categories, applications, state
+  filter process, direction, party, vendor, counterpart, categories, applications, state
+}
