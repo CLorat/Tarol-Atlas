@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PoliciesRow, TarolFindingsRow } from './api';
-import { drafts, due, dueCodes, toDos } from './leadership';
+import { drafts, due, dueCodes, textKeys, toDos } from './leadership';
+import { appEn } from './messages';
 
 const policy = (title: string, state: PoliciesRow['state'], approverName = 'Henrike'): PoliciesRow => ({
     id: title,
@@ -113,5 +114,12 @@ describe('drafts', () => {
             policy('Old', 'Retired'),
         ]);
         expect(d.map((x) => x.title)).toEqual(['Acceptable use', 'Supplier']);
+    });
+});
+
+// a finding without its text showed "Something went wrong" on the overview (process-delivers-to-itself, D-89)
+describe('texts', () => {
+    it('has a text for every due item and to-do the server reports', () => {
+        expect(textKeys.filter((key) => !(key in appEn))).toEqual([]);
     });
 });

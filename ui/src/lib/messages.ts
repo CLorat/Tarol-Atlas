@@ -270,4 +270,9 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.role-without-owner': 'Name the team that answers for {name}',
     'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
     'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
+    // D-69: the Change a planned item waited for is done in GLPI
+    'todo.glpi-change-done': 'Put {name} into use: its change {change} in GLPI is done',
+    // D-89: a process that names itself among the processes it delivers to
+    'todo.process-delivers-to-itself':
+        'Remove {name} from the processes it delivers to: a process doesn’t deliver to itself',
 };
