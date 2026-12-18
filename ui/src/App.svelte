@@ -18,6 +18,7 @@
     import Gdpr from './lib/Gdpr.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
+    import Audit from './lib/Audit.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import { app, search } from './lib/tarol/screens';
@@ -69,6 +70,7 @@
 {#snippet protectionPage()}<ProtectionNeeds />{/snippet}
 {#snippet gdprPage()}<Gdpr />{/snippet}
 {#snippet risksPage()}<Risks />{/snippet}
+{#snippet auditPage()}<Audit />{/snippet}
 {#snippet assetsNav()}
     <li>
         <a href="#/protection-needs" aria-current={current === '#/protection-needs' ? 'page' : undefined}>
@@ -105,6 +107,13 @@
             </span>
         </a>
     </li>
+    <li>
+        <a href="#/audit" aria-current={current === '#/audit' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="statement" /></span><span class="t-nav-label">
+                {t('audit.title')}
+            </span>
+        </a>
+    </li>
 {/snippet}
 
 <ScreenApp
@@ -124,6 +133,7 @@
         '/protection-needs': protectionPage,
         '/gdpr': gdprPage,
         '/risks': risksPage,
+        '/audit': auditPage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}

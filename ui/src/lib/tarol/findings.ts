@@ -142,6 +142,29 @@ export const findings = {
       "ends"
     ]
   },
+  "fulfilment-review-due": {
+    context: "Atlas",
+    aggregate: "Fulfilment",
+    severities: [
+      "warning"
+    ],
+    message: "finding.fulfilment-review-due",
+    values: [
+      "requirement",
+      "reviewed"
+    ]
+  },
+  "fulfilment-not-met": {
+    context: "Atlas",
+    aggregate: "Fulfilment",
+    severities: [
+      "info"
+    ],
+    message: "finding.fulfilment-not-met",
+    values: [
+      "requirement"
+    ]
+  },
   "storage-without-legal-basis": {
     context: "Atlas",
     aggregate: "DataStorage",

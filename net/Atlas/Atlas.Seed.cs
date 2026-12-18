@@ -167,6 +167,12 @@ public static class AtlasSeed
             { Members = ["framework"], Required = ["framework"], References = [new("framework", "Framework")] },
         new SeedCommand<AssignApplicationFrameworks>("AssignApplicationFrameworks", "Application", Json.GetTypeInfo<AssignApplicationFrameworks>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["application", "frameworks"], Required = ["application"], Lists = ["frameworks"], References = [new("application", "Application"), new("frameworks", "Framework")] },
+        new SeedCommand<RecordFulfilment>("RecordFulfilment", "Fulfilment", Json.GetTypeInfo<RecordFulfilment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["requirement", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "status", "reviewedOn", "note", "evidence", "reviewDays"], Required = ["requirement", "status", "reviewedOn", "reviewDays"], References = [new("requirement", "Requirement"), new("space", "Space"), new("technicalSystem", "TechnicalSystem"), new("application", "Application"), new("host", "Host"), new("equipment", "Equipment"), new("dataStore", "DataStore"), new("account", "Account")] },
+        new SeedCommand<ReviewFulfilment>("ReviewFulfilment", "Fulfilment", Json.GetTypeInfo<ReviewFulfilment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["fulfilment", "status", "reviewedOn", "note", "evidence", "reviewDays"], Required = ["fulfilment", "status", "reviewedOn", "reviewDays"], References = [new("fulfilment", "Fulfilment")] },
+        new SeedCommand<WithdrawFulfilment>("WithdrawFulfilment", "Fulfilment", Json.GetTypeInfo<WithdrawFulfilment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["fulfilment"], Required = ["fulfilment"], References = [new("fulfilment", "Fulfilment")] },
         new SeedCommand<RecordDataStorage>("RecordDataStorage", "DataStorage", Json.GetTypeInfo<RecordDataStorage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["dataStore", "category", "purpose", "basis", "keptFor"], Required = ["dataStore", "category"], References = [new("dataStore", "DataStore"), new("category", "DataCategory")] },
         new SeedCommand<ChangeDataStorage>("ChangeDataStorage", "DataStorage", Json.GetTypeInfo<ChangeDataStorage>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

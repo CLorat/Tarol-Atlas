@@ -2636,3 +2636,101 @@ test ARiskToBeReducedWithoutARequirementIsToDo {
   when TreatRisk { treatment <- Reduce } on risk by ada
   then finding risk-reduced-by-nothing on risk at 2026-12-15
 }
+
+// D-86 (R3): fulfilment reviewed per asset
+
+test AFulfilmentIsOnExactlyOneAsset {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when RecordFulfilment { requirement <- probes  application <- server  technicalSystem <- monitoring  status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } by ada
+  then error OneFulfilmentAsset
+}
+
+test AFulfilmentReviewIsNotRecordedAhead {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when RecordFulfilment { requirement <- probes  application <- server  status <- Fulfilled  reviewedOn <- 2026-12-20  reviewDays <- 365 } by ada at 2026-12-14T11:00
+  then error ReviewedAhead
+}
+
+test ALaterReviewIsNotRecordedAhead {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  given RecordFulfilment { requirement <- probes  application <- server  status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } by ada -> fulfilment
+  when ReviewFulfilment { status <- Fulfilled  reviewedOn <- 2026-12-31  reviewDays <- 365 } on fulfilment by ada at 2026-12-14T11:00
+  then error ReviewedAhead
+}
+
+test APartlyFulfilledRequirementSaysWhatIsMissing {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when RecordFulfilment { requirement <- probes  application <- server  status <- Partly  reviewedOn <- 2026-12-14  reviewDays <- 365 } by ada
+  then error PartlyWithoutNote
+}
+
+test ALaterReviewSaysWhatIsMissing {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  given RecordFulfilment { requirement <- probes  application <- server  status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } by ada -> fulfilment
+  when ReviewFulfilment { status <- NotFulfilled  reviewedOn <- 2026-12-14  reviewDays <- 182 } on fulfilment by ada
+  then error PartlyWithoutNote
+}
+
+test AWithdrawnRequirementIsNotReviewed {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  given WithdrawRequirement on probes by ada
+  when RecordFulfilment { requirement <- probes  application <- server  status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } by ada
+  then error FulfilmentRequirementWithdrawn
+}
+
+test AFulfilmentIsDueAfterItsReviewDays {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when RecordFulfilment { requirement <- probes  application <- server  status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 182 } by ada -> fulfilment
+  then no finding fulfilment-review-due on fulfilment at 2027-06-14
+  then finding fulfilment-review-due on fulfilment at 2027-06-15
+  then no finding fulfilment-not-met on fulfilment at 2026-12-15
+}
+
+test ARequirementNotFullyMetIsToDo {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when RecordFulfilment { requirement <- probes  application <- server  status <- Partly  reviewedOn <- 2026-12-14  note <- "No second channel yet."  reviewDays <- 182 } by ada -> fulfilment
+  then finding fulfilment-not-met on fulfilment at 2026-12-15
+}
+
+test ARequirementFoundMetLaterIsNoLongerToDo {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  given RecordFulfilment { requirement <- probes  application <- server  status <- NotFulfilled  reviewedOn <- 2026-12-14  note <- "No probes."  reviewDays <- 182 } by ada -> fulfilment
+  when ReviewFulfilment { status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } on fulfilment by ada
+  then no finding fulfilment-not-met on fulfilment at 2026-12-15
+}

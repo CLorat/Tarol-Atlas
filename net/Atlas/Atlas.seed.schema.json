@@ -3763,6 +3763,231 @@
             "additionalProperties": false
           },
           {
+            "description": "The first review of a requirement on an asset.",
+            "type": "object",
+            "properties": {
+              "RecordFulfilment": {
+                "type": "object",
+                "properties": {
+                  "requirement": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Requirement an earlier step created."
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Space an earlier step created."
+                  },
+                  "technicalSystem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a TechnicalSystem an earlier step created."
+                  },
+                  "application": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "host": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Host an earlier step created."
+                  },
+                  "equipment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "dataStore": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a DataStore an earlier step created."
+                  },
+                  "account": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Account an earlier step created."
+                  },
+                  "status": {
+                    "enum": [
+                      "Fulfilled",
+                      "Partly",
+                      "NotFulfilled",
+                      "NotApplicable"
+                    ]
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "evidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^https?://"
+                  },
+                  "reviewDays": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 1095
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "requirement",
+                  "status",
+                  "reviewedOn",
+                  "reviewDays"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Fulfilment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordFulfilment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A later review: the status found, the day, a note, the evidence and the days to the next one.",
+            "type": "object",
+            "properties": {
+              "ReviewFulfilment": {
+                "type": "object",
+                "properties": {
+                  "fulfilment": {
+                    "description": "The name of a Fulfilment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "enum": [
+                      "Fulfilled",
+                      "Partly",
+                      "NotFulfilled",
+                      "NotApplicable"
+                    ]
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "evidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^https?://"
+                  },
+                  "reviewDays": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 1095
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "fulfilment",
+                  "status",
+                  "reviewedOn",
+                  "reviewDays"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Fulfilment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReviewFulfilment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "WithdrawFulfilment": {
+                "type": "object",
+                "properties": {
+                  "fulfilment": {
+                    "description": "The name of a Fulfilment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "fulfilment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Fulfilment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "WithdrawFulfilment"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RecordDataStorage": {

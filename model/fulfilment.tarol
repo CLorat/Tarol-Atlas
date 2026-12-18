@@ -1,0 +1,130 @@
+context Atlas
+
+// D-86 (R3): whether a requirement is fulfilled on an asset, reviewed like a policy. One item per requirement and asset: its
+// status, the day it was reviewed, a note, a link to the evidence, and the days to the next review; due once that day has
+// passed. Together with a risk's residual scores it says whether the risk is reduced to an acceptable level on that asset
+// (the page Audit, per regime).
+
+/// How far a requirement is met on an asset (D-86).
+enum FulfilmentStatus:
+  Fulfilled en "Fulfilled" de "Erfüllt",
+  Partly en "Partly fulfilled" de "Teilweise erfüllt",
+  NotFulfilled en "Not fulfilled" de "Nicht erfüllt",
+  NotApplicable en "Not applicable" de "Nicht anwendbar"
+
+/// What was found at a review: what is in place, what is missing.
+value FulfilmentNote: Text (length 1..2000) en "Note" de "Notiz"
+
+/// A requirement on one asset (D-86): exactly one of the seven assets is set, as a risk's target.
+aggregate Fulfilment {
+  requirement: Requirement en "Requirement" de "Anforderung"
+  space: Space? en "On space" de "Auf Raum"
+  technicalSystem: TechnicalSystem? en "On technical system" de "Auf technisches System"
+  application: Application? en "On application" de "Auf Anwendung"
+  host: Host? en "On host" de "Auf Host"
+  equipment: Equipment? en "On equipment" de "Auf Ausstattung"
+  dataStore: DataStore? en "On data store" de "Auf Datenspeicher"
+  account: Account? en "On service account" de "Auf Dienstkonto"
+  status: FulfilmentStatus en "Status" de "Status"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  note: FulfilmentNote?
+  evidence: Url? en "Evidence" de "Nachweis"
+  reviewDays: ReviewDays en "Review every (days)" de "Überprüfen alle (Tage)"
+
+  states en "State" de "Status"
+    Active initial en "Reviewed" de "Überprüft",
+    Withdrawn en "No longer reviewed" de "Nicht mehr überprüft"
+
+  event Recorded en "Recorded" de "Erfasst" {
+    requirement: Requirement
+    space: Space?
+    technicalSystem: TechnicalSystem?
+    application: Application?
+    host: Host?
+    equipment: Equipment?
+    dataStore: DataStore?
+    account: Account?
+    status: FulfilmentStatus
+    reviewedOn: Date
+    note: FulfilmentNote?
+    evidence: Url?
+    reviewDays: ReviewDays
+    -> Active
+  }
+  event Reviewed en "Reviewed" de "Überprüft" { status: FulfilmentStatus  reviewedOn: Date  note: FulfilmentNote?  evidence: Url?  reviewDays: ReviewDays }
+  event Withdrawn en "No longer reviewed" de "Nicht mehr überprüft" { -> Withdrawn }
+
+  frozen in Withdrawn raises FulfilmentWithdrawn
+  error FulfilmentWithdrawn conflict en "The fulfilment is no longer reviewed." de "Die Erfüllung wird nicht mehr überprüft."
+  error OneFulfilmentAsset invalid en "Choose exactly one asset the requirement is reviewed on." de "Bitte genau ein Asset wählen, auf dem die Anforderung überprüft wird."
+  error ReviewedAhead invalid en "A review is recorded when it has happened." de "Eine Überprüfung wird festgehalten, wenn sie stattgefunden hat."
+  error FulfilmentRequirementWithdrawn conflict en "That requirement is withdrawn." de "Diese Anforderung ist zurückgezogen."
+  error PartlyWithoutNote invalid en "Say what is missing when a requirement is only partly fulfilled or not fulfilled." de "Bitte angeben, was fehlt, wenn eine Anforderung nur teilweise oder nicht erfüllt ist."
+}
+
+/// The first review of a requirement on an asset.
+command RecordFulfilment creates Fulfilment {
+  label en "Review a requirement on an asset" de "Anforderung auf einem Asset überprüfen"
+  requirement: Requirement en "Requirement" de "Anforderung"
+  space: Space? en "On space" de "Auf Raum"
+  technicalSystem: TechnicalSystem? en "On technical system" de "Auf technisches System"
+  application: Application? en "On application" de "Auf Anwendung"
+  host: Host? en "On host" de "Auf Host"
+  equipment: Equipment? en "On equipment" de "Auf Ausstattung"
+  dataStore: DataStore? en "On data store" de "Auf Datenspeicher"
+  account: Account? en "On service account" de "Auf Dienstkonto"
+  status: FulfilmentStatus en "Status" de "Status"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  note: FulfilmentNote?
+  evidence: Url? en "Evidence" de "Nachweis"
+  reviewDays: ReviewDays en "Review every (days)" de "Überprüfen alle (Tage)"
+  reads Requirement at input.requirement
+  guard oneAsset: (if input.space != null then 1 else 0) + (if input.technicalSystem != null then 1 else 0) + (if input.application != null then 1 else 0) + (if input.host != null then 1 else 0) + (if input.equipment != null then 1 else 0) + (if input.dataStore != null then 1 else 0) + (if input.account != null then 1 else 0) == 1 raises OneFulfilmentAsset at space
+  guard notAhead: input.reviewedOn <= today raises ReviewedAhead at reviewedOn
+  guard missingSaid: input.note != null or input.status == Fulfilled or input.status == NotApplicable raises PartlyWithoutNote at note
+  guard requirementInForce: Requirement.state == Requirement.InForce raises FulfilmentRequirementWithdrawn
+  emits Recorded from input
+}
+
+/// A later review: the status found, the day, a note, the evidence and the days to the next one.
+command ReviewFulfilment on Fulfilment {
+  label en "Record a review" de "Überprüfung festhalten"
+  status: FulfilmentStatus en "Status" de "Status"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  note: FulfilmentNote?
+  evidence: Url? en "Evidence" de "Nachweis"
+  reviewDays: ReviewDays en "Review every (days)" de "Überprüfen alle (Tage)"
+  guard notAhead: input.reviewedOn <= today raises ReviewedAhead at reviewedOn
+  guard missingSaid: input.note != null or input.status == Fulfilled or input.status == NotApplicable raises PartlyWithoutNote at note
+  emits Reviewed from input
+}
+
+command WithdrawFulfilment on Fulfilment {
+  label en "No longer review" de "Nicht mehr überprüfen"
+  transitions Active -> Withdrawn
+  emits Withdrawn { }
+}
+
+view FulfilmentDetails of Fulfilment {
+  shows all
+}
+
+/// Every requirement reviewed on an asset, with its status and when it was reviewed.
+list Fulfilments of Fulfilment version 1 {
+  columns requirement sort default, requirement.title, space, space.name, technicalSystem, technicalSystem.name, application,
+    application.name, host, host.name, equipment, equipment.name, dataStore, dataStore.name, account, account.name, status,
+    reviewedOn, reviewDays, evidence, state
+  filter requirement, space, technicalSystem, application, host, equipment, dataStore, account, status, state
+}
+
+/// A requirement's review on an asset past its next review day (D-86): the review day plus the days chosen at it. Due.
+finding fulfilment-review-due warning about Fulfilment f
+  when f.state == Active and f.reviewedOn + days(f.reviewDays) < today
+  names f.requirement.title as requirement, f.reviewedOn as reviewed
+  en "Review {requirement} again: last reviewed on {reviewed}, the review is due." de "{requirement} erneut überprüfen: zuletzt überprüft am {reviewed}, die Überprüfung ist fällig."
+
+/// A requirement found not or only partly fulfilled on an asset (D-86): what is missing is in the review's note.
+finding fulfilment-not-met info about Fulfilment f
+  when f.state == Active and (f.status == Partly or f.status == NotFulfilled)
+  names f.requirement.title as requirement
+  en "Meet {requirement}: its last review found it not fully met." de "{requirement} erfüllen: Die letzte Überprüfung fand sie nicht vollständig erfüllt."

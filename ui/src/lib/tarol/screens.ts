@@ -2545,6 +2545,69 @@ export const screens = [
     icon: "protection"
   },
   {
+    name: "FulfilmentsScreen",
+    context: "Atlas",
+    route: "/fulfilment",
+    title: "screen.FulfilmentsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Fulfilments",
+        request: "fulfilments",
+        aggregate: "Fulfilment",
+        route: "/fulfilment",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.FulfilmentsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "FulfilmentDetails",
+        request: "fulfilmentDetails",
+        aggregate: "Fulfilment",
+        route: "/fulfilment/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordFulfilment",
+        request: "recordFulfilment",
+        label: "command.RecordFulfilment",
+        aggregate: "Fulfilment",
+        kind: "create"
+      },
+      {
+        operation: "ReviewFulfilment",
+        request: "reviewFulfilment",
+        label: "command.ReviewFulfilment",
+        aggregate: "Fulfilment",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawFulfilment",
+        request: "withdrawFulfilment",
+        label: "command.WithdrawFulfilment",
+        aggregate: "Fulfilment",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Context"
+    },
+    icon: "requirement"
+  },
+  {
     name: "PoliciesScreen",
     context: "Atlas",
     route: "/policies",
@@ -5226,6 +5289,67 @@ export const reads = {
       "applications"
     ]
   },
+  fulfilmentDetails: {
+    kind: "view",
+    aggregate: "Fulfilment",
+    references: {
+      account: "Account",
+      application: "Application",
+      dataStore: "DataStore",
+      equipment: "Equipment",
+      host: "Host",
+      requirement: "Requirement",
+      space: "Space",
+      technicalSystem: "TechnicalSystem"
+    }
+  },
+  fulfilments: {
+    kind: "list",
+    aggregate: "Fulfilment",
+    columns: [
+      "requirement",
+      "requirementTitle",
+      "space",
+      "spaceName",
+      "technicalSystem",
+      "technicalSystemName",
+      "application",
+      "applicationName",
+      "host",
+      "hostName",
+      "equipment",
+      "equipmentName",
+      "dataStore",
+      "dataStoreName",
+      "account",
+      "accountName",
+      "status",
+      "reviewedOn",
+      "reviewDays",
+      "evidence",
+      "state"
+    ],
+    references: {
+      account: "Account",
+      application: "Application",
+      dataStore: "DataStore",
+      equipment: "Equipment",
+      host: "Host",
+      requirement: "Requirement",
+      space: "Space",
+      technicalSystem: "TechnicalSystem"
+    },
+    copies: {
+      accountName: "account",
+      applicationName: "application",
+      dataStoreName: "dataStore",
+      equipmentName: "equipment",
+      hostName: "host",
+      requirementTitle: "requirement",
+      spaceName: "space",
+      technicalSystemName: "technicalSystem"
+    }
+  },
   glpiAccounts: {
     kind: "list",
     aggregate: "Account",
@@ -6364,6 +6488,7 @@ export const reads = {
       "acceptedBy",
       "acceptedByName",
       "acceptedOn",
+      "justification",
       "reducedBy",
       "residualSeverity",
       "residualOccurrence",
@@ -7235,6 +7360,10 @@ export const pickers = {
     list: "frameworks",
     label: "name"
   },
+  Fulfilment: {
+    list: "fulfilments",
+    label: "requirementTitle"
+  },
   GlpiLink: {
     list: "glpiLinks",
     label: "name"
@@ -7638,6 +7767,9 @@ export const hints = {
   recordDataStorage: {
     purpose: "multiline"
   },
+  recordFulfilment: {
+    note: "multiline"
+  },
   recordNeed: {
     note: "multiline"
   },
@@ -7652,6 +7784,9 @@ export const hints = {
   },
   recordTreatmentRequirement: {
     description: "multiline"
+  },
+  reviewFulfilment: {
+    note: "multiline"
   },
   setObjective: {
     description: "multiline",

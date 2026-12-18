@@ -607,6 +607,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  fulfilmentDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  fulfilments: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiAccounts: {
     viewer: "always",
     editor: "always"
@@ -887,6 +895,9 @@ export const access = {
   recordDataStorage: {
     editor: "always"
   },
+  recordFulfilment: {
+    editor: "always"
+  },
   recordNeed: {
     editor: "always"
   },
@@ -1120,6 +1131,9 @@ export const access = {
   retireVendorKind: {
     editor: "always"
   },
+  reviewFulfilment: {
+    editor: "always"
+  },
   reviewPolicy: {
     editor: "always"
   },
@@ -1349,6 +1363,9 @@ export const access = {
     editor: "always"
   },
   withdrawClause: {
+    editor: "always"
+  },
+  withdrawFulfilment: {
     editor: "always"
   },
   withdrawRequirement: {

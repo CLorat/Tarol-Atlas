@@ -51,6 +51,8 @@ export type EquipmentId = Id<'Equipment'>;
 export type EquipmentTypeId = Id<'EquipmentType'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
+/** The id of a Fulfilment (a UUID string). */
+export type FulfilmentId = Id<'Fulfilment'>;
 /** The id of a GlpiLink (a UUID string). */
 export type GlpiLinkId = Id<'GlpiLink'>;
 /** The id of a GlpiSyncRun (a UUID string). */
@@ -1669,6 +1671,55 @@ export interface FrameworksRow {
   applications?: number;
 }
 
+export interface FulfilmentDetails {
+  id: string;
+  requirement: IdOfRequirement;
+  space: IdOfSpace | null;
+  technicalSystem: IdOfTechnicalSystem | null;
+  application: IdOfApplication | null;
+  host: IdOfHost | null;
+  equipment: IdOfEquipment | null;
+  dataStore: IdOfDataStore | null;
+  account: IdOfAccount | null;
+  status: FulfilmentStatus;
+  reviewedOn: string;
+  note: FulfilmentNote | null;
+  evidence: Url | null;
+  reviewDays: ReviewDays;
+  state: FulfilmentState;
+}
+
+export type FulfilmentNote = string;
+
+export type FulfilmentState = "Active" | "Withdrawn";
+
+export type FulfilmentStatus = "Fulfilled" | "Partly" | "NotFulfilled" | "NotApplicable";
+
+export interface FulfilmentsRow {
+  id: string;
+  requirement: string;
+  space: string | null;
+  technicalSystem: string | null;
+  application: string | null;
+  host: string | null;
+  equipment: string | null;
+  dataStore: string | null;
+  account: string | null;
+  status: FulfilmentStatus;
+  reviewedOn: string;
+  reviewDays: number;
+  evidence: string | null;
+  state: FulfilmentState;
+  requirementTitle?: string;
+  spaceName?: string;
+  technicalSystemName?: string;
+  applicationName?: string;
+  hostName?: string;
+  equipmentName?: string;
+  dataStoreName?: string;
+  accountName?: string;
+}
+
 export interface GlpiAccountsRow {
   id: string;
   name: string;
@@ -2679,6 +2730,22 @@ export interface RecordDataStorage {
   keptFor: RetentionPeriod | null;
 }
 
+export interface RecordFulfilment {
+  requirement: IdOfRequirement;
+  space: IdOfSpace | null;
+  technicalSystem: IdOfTechnicalSystem | null;
+  application: IdOfApplication | null;
+  host: IdOfHost | null;
+  equipment: IdOfEquipment | null;
+  dataStore: IdOfDataStore | null;
+  account: IdOfAccount | null;
+  status: FulfilmentStatus;
+  reviewedOn: string;
+  note: FulfilmentNote | null;
+  evidence: Url | null;
+  reviewDays: ReviewDays;
+}
+
 export interface RecordNeed {
   process: IdOfBusinessProcess;
   space: IdOfSpace;
@@ -3062,6 +3129,14 @@ export type RetireVendorKind = object;
 
 export type ReviewDays = number;
 
+export interface ReviewFulfilment {
+  status: FulfilmentStatus;
+  reviewedOn: string;
+  note: FulfilmentNote | null;
+  evidence: Url | null;
+  reviewDays: ReviewDays;
+}
+
 export interface ReviewPolicy {
   approvedVersion: PolicyVersion;
   approvedOn: string;
@@ -3145,6 +3220,7 @@ export interface RisksRow {
   treatment: RiskTreatment | null;
   acceptedBy: string | null;
   acceptedOn: string | null;
+  justification: string | null;
   reducedBy: string[];
   residualSeverity: number | null;
   residualOccurrence: number | null;
@@ -3798,6 +3874,8 @@ export interface VendorsRow {
 export type WithdrawApplicationAccess = object;
 
 export type WithdrawClause = object;
+
+export type WithdrawFulfilment = object;
 
 export type WithdrawRequirement = object;
 
@@ -6104,6 +6182,120 @@ export type FrameworksFacets = {
 })[];
 };
 
+/** The codes FulfilmentDetails answers with, as the backend declares them (x-tarol-errors). */
+export type FulfilmentDetailsCode = "Auth.Forbidden" | "Fulfilment.NotFound";
+
+/** The codes Fulfilments answers with, as the backend declares them (x-tarol-errors). */
+export type FulfilmentsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Fulfilments. */
+export type FulfilmentsQuery = {
+  /** Equal to the row's requirement; absent: any */
+  readonly requirement?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's technical_system; absent: any */
+  readonly technicalSystem?: string | undefined;
+  /** Equal to the row's application; absent: any */
+  readonly application?: string | undefined;
+  /** Equal to the row's host; absent: any */
+  readonly host?: string | undefined;
+  /** Equal to the row's equipment; absent: any */
+  readonly equipment?: string | undefined;
+  /** Equal to the row's data_store; absent: any */
+  readonly dataStore?: string | undefined;
+  /** Equal to the row's account; absent: any */
+  readonly account?: string | undefined;
+  /** Equal to the row's status; absent: any */
+  readonly status?: "Fulfilled" | "Partly" | "NotFulfilled" | "NotApplicable" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Withdrawn" | undefined;
+  /** The order (default Requirement); the id breaks ties */
+  readonly sort?: "Requirement" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("requirement" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "status" | "state")[] | undefined;
+};
+
+/** The facet counts of Fulfilments (`facets: [...]`): per facet the values held, the most frequent first. */
+export type FulfilmentsFacets = {
+  /** The values of requirement held by the rows of the filters, the most frequent first (an array column: per element) */
+  requirement?: ({
+  /** A value of requirement (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of technicalSystem held by the rows of the filters, the most frequent first (an array column: per element) */
+  technicalSystem?: ({
+  /** A value of technicalSystem (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of application held by the rows of the filters, the most frequent first (an array column: per element) */
+  application?: ({
+  /** A value of application (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of host held by the rows of the filters, the most frequent first (an array column: per element) */
+  host?: ({
+  /** A value of host (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of equipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  equipment?: ({
+  /** A value of equipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dataStore held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStore?: ({
+  /** A value of dataStore (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of account held by the rows of the filters, the most frequent first (an array column: per element) */
+  account?: ({
+  /** A value of account (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of status held by the rows of the filters, the most frequent first (an array column: per element) */
+  status?: ({
+  /** A value of status (null: the rows without one) */
+  value: "Fulfilled" | "Partly" | "NotFulfilled" | "NotApplicable" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes GlpiAccounts answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiAccountsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -7528,6 +7720,12 @@ export type RecordDataStorageCode = "Auth.Forbidden" | "DataCategory.NotFound" |
 /** The input of RecordDataStorage. */
 export type RecordDataStorageInput = RecordDataStorage;
 
+/** The codes RecordFulfilment answers with, as the backend declares them (x-tarol-errors). */
+export type RecordFulfilmentCode = "Auth.Forbidden" | "Fulfilment.FulfilmentRequirementWithdrawn" | "Fulfilment.OneFulfilmentAsset" | "Fulfilment.PartlyWithoutNote" | "Fulfilment.ReviewedAhead" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Stream.VersionConflict";
+
+/** The input of RecordFulfilment. */
+export type RecordFulfilmentInput = RecordFulfilment;
+
 /** The codes RecordNeed answers with, as the backend declares them (x-tarol-errors). */
 export type RecordNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedExists" | "Need.ProcessNotActive" | "Need.SpaceNotActive" | "Space.NotFound" | "Stream.VersionConflict";
 
@@ -8247,6 +8445,12 @@ export type RetireVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of RetireVendorKind. */
 export type RetireVendorKindInput = { readonly vendorKind: VendorKindId } & RetireVendorKind;
+
+/** The codes ReviewFulfilment answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewFulfilmentCode = "Auth.Forbidden" | "Fulfilment.FulfilmentWithdrawn" | "Fulfilment.NotFound" | "Fulfilment.PartlyWithoutNote" | "Fulfilment.ReviewedAhead" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ReviewFulfilment. */
+export type ReviewFulfilmentInput = { readonly fulfilment: FulfilmentId } & ReviewFulfilment;
 
 /** The codes ReviewPolicy answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewPolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Policy.ApprovedInTheFuture" | "Policy.NotFound" | "Policy.NotInForce" | "Policy.PolicyRetired" | "Policy.PolicyTitleTaken" | "Stream.VersionConflict";
@@ -9416,11 +9620,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -9434,11 +9638,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -9807,6 +10011,12 @@ export type WithdrawClauseCode = "Auth.Forbidden" | "Clause.ClauseWithdrawn" | "
 /** The input of WithdrawClause. */
 export type WithdrawClauseInput = { readonly clause: ClauseId } & WithdrawClause;
 
+/** The codes WithdrawFulfilment answers with, as the backend declares them (x-tarol-errors). */
+export type WithdrawFulfilmentCode = "Auth.Forbidden" | "Fulfilment.FulfilmentWithdrawn" | "Fulfilment.NotFound" | "FulfilmentState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of WithdrawFulfilment. */
+export type WithdrawFulfilmentInput = { readonly fulfilment: FulfilmentId } & WithdrawFulfilment;
+
 /** The codes WithdrawRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Requirement.RequirementWithdrawn" | "RequirementState.NotAllowed" | "Stream.VersionConflict";
 
@@ -9866,6 +10076,8 @@ export const shapes = {
     EquipmentTypeState: ["Active", "Retired"],
     FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
     FrameworkState: ["Active", "Retired"],
+    FulfilmentState: ["Active", "Withdrawn"],
+    FulfilmentStatus: ["Fulfilled", "Partly", "NotFulfilled", "NotApplicable"],
     GlpiLinkState: ["Active"],
     GlpiStatus: ["InSync", "Differs", "Refused"],
     GlpiSyncRunState: ["Requested", "Finished", "Failed"],
@@ -13901,6 +14113,69 @@ export const shapes = {
         },
       },
     },
+    recordFulfilment: {
+      kind: "creation",
+      params: {},
+      fields: {
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+          nullable: true,
+        },
+        application: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        host: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        equipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        status: {
+          type: "enum",
+          enum: "FulfilmentStatus",
+        },
+        reviewedOn: {
+          type: "date",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        evidence: {
+          type: "text",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+        },
+      },
+    },
     recordNeed: {
       kind: "creation",
       params: {},
@@ -14968,6 +15243,35 @@ export const shapes = {
       },
       fields: {},
     },
+    reviewFulfilment: {
+      kind: "change",
+      params: {
+        fulfilment: {
+          type: "id",
+          id: "Fulfilment",
+        },
+      },
+      fields: {
+        status: {
+          type: "enum",
+          enum: "FulfilmentStatus",
+        },
+        reviewedOn: {
+          type: "date",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        evidence: {
+          type: "text",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+        },
+      },
+    },
     reviewPolicy: {
       kind: "change",
       params: {
@@ -15430,6 +15734,16 @@ export const shapes = {
         clause: {
           type: "id",
           id: "Clause",
+        },
+      },
+      fields: {},
+    },
+    withdrawFulfilment: {
+      kind: "change",
+      params: {
+        fulfilment: {
+          type: "id",
+          id: "Fulfilment",
         },
       },
       fields: {},
@@ -18142,6 +18456,217 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["family", "state"],
+    },
+    fulfilmentDetails: {
+      kind: "view",
+      params: {
+        fulfilment: {
+          type: "id",
+          id: "Fulfilment",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        requirement: {
+          type: "id",
+          id: "Requirement",
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+          nullable: true,
+        },
+        application: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        host: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        equipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        status: {
+          type: "enum",
+          enum: "FulfilmentStatus",
+        },
+        reviewedOn: {
+          type: "date",
+        },
+        note: {
+          type: "text",
+          nullable: true,
+        },
+        evidence: {
+          type: "text",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+        },
+        state: {
+          type: "enum",
+          enum: "FulfilmentState",
+        },
+      },
+    },
+    fulfilments: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        requirement: {
+          type: "uuid",
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        application: {
+          type: "uuid",
+          nullable: true,
+        },
+        host: {
+          type: "uuid",
+          nullable: true,
+        },
+        equipment: {
+          type: "uuid",
+          nullable: true,
+        },
+        dataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        account: {
+          type: "uuid",
+          nullable: true,
+        },
+        status: {
+          type: "enum",
+          enum: "FulfilmentStatus",
+        },
+        reviewedOn: {
+          type: "date",
+        },
+        reviewDays: {
+          type: "integer",
+        },
+        evidence: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "FulfilmentState",
+        },
+        requirementTitle: {
+          type: "text",
+          optional: true,
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+        technicalSystemName: {
+          type: "text",
+          optional: true,
+        },
+        applicationName: {
+          type: "text",
+          optional: true,
+        },
+        hostName: {
+          type: "text",
+          optional: true,
+        },
+        equipmentName: {
+          type: "text",
+          optional: true,
+        },
+        dataStoreName: {
+          type: "text",
+          optional: true,
+        },
+        accountName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        requirement: {
+          type: "uuid",
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        technicalSystem: {
+          type: "uuid",
+          optional: true,
+        },
+        application: {
+          type: "uuid",
+          optional: true,
+        },
+        host: {
+          type: "uuid",
+          optional: true,
+        },
+        equipment: {
+          type: "uuid",
+          optional: true,
+        },
+        dataStore: {
+          type: "uuid",
+          optional: true,
+        },
+        account: {
+          type: "uuid",
+          optional: true,
+        },
+        status: {
+          type: "enum",
+          values: ["Fulfilled", "Partly", "NotFulfilled", "NotApplicable"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Withdrawn"],
+          optional: true,
+        },
+      },
+      sort: ["Requirement"],
+      facets: ["requirement", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "status", "state"],
     },
     glpiAccounts: {
       kind: "list",
@@ -21647,6 +22172,10 @@ export const shapes = {
           type: "date",
           nullable: true,
         },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
         reducedBy: {
           type: "list",
           of: {
@@ -23382,7 +23911,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -23390,7 +23919,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -23404,7 +23933,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -23420,7 +23949,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -24453,6 +24982,10 @@ export const requests = {
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
   frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
+  /** GET /api/fulfilments/{fulfilment} */
+  fulfilmentDetails: ({ fulfilment }: { readonly fulfilment: FulfilmentId }): ReadRequest => ({ path: `/api/fulfilments/${enc(fulfilment)}`, subject: fulfilment, stream: "Fulfilment" }),
+  /** GET /api/fulfilments */
+  fulfilments: (query: FulfilmentsQuery = {}): ReadRequest => ({ path: `/api/fulfilments`, query }),
   /** GET /api/glpi-accounts */
   glpiAccounts: (query: GlpiAccountsQuery = {}): ReadRequest => ({ path: `/api/glpi-accounts`, query }),
   /** GET /api/glpi-applications */
@@ -24609,6 +25142,8 @@ export const requests = {
   recordDataProcessing: (body: RecordDataProcessingInput): ChangeRequest<Created<DataProcessingId>> => ({ method: 'POST', path: `/api/data-processings`, body }),
   /** POST /api/data-storages */
   recordDataStorage: (body: RecordDataStorageInput): ChangeRequest<Created<DataStorageId>> => ({ method: 'POST', path: `/api/data-storages`, body }),
+  /** POST /api/fulfilments */
+  recordFulfilment: (body: RecordFulfilmentInput): ChangeRequest<Created<FulfilmentId>> => ({ method: 'POST', path: `/api/fulfilments`, body }),
   /** POST /api/needs */
   recordNeed: (body: RecordNeedInput): ChangeRequest<Created<NeedId>> => ({ method: 'POST', path: `/api/needs`, body }),
   /** POST /api/requirements */
@@ -24761,6 +25296,8 @@ export const requests = {
   retireTechnicalSystem: ({ technicalSystem, ...body }: RetireTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/retire-technical-system`, body }),
   /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
   retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
+  /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
+  reviewFulfilment: ({ fulfilment, ...body }: ReviewFulfilmentInput): ChangeRequest => ({ method: 'POST', path: `/api/fulfilments/${enc(fulfilment)}/review-fulfilment`, body }),
   /** POST /api/policies/{policy}/review-policy */
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
   /** POST /api/management-roles/{managementRole}/review-role-access */
@@ -24895,6 +25432,8 @@ export const requests = {
   withdrawApplicationAccess: ({ applicationAccess, ...body }: WithdrawApplicationAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/application-accesses/${enc(applicationAccess)}/withdraw-application-access`, body }),
   /** POST /api/clauses/{clause}/withdraw-clause */
   withdrawClause: ({ clause, ...body }: WithdrawClauseInput): ChangeRequest => ({ method: 'POST', path: `/api/clauses/${enc(clause)}/withdraw-clause`, body }),
+  /** POST /api/fulfilments/{fulfilment}/withdraw-fulfilment */
+  withdrawFulfilment: ({ fulfilment, ...body }: WithdrawFulfilmentInput): ChangeRequest => ({ method: 'POST', path: `/api/fulfilments/${enc(fulfilment)}/withdraw-fulfilment`, body }),
   /** POST /api/requirements/{requirement}/withdraw-requirement */
   withdrawRequirement: ({ requirement, ...body }: WithdrawRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/withdraw-requirement`, body }),
   /** POST /api/role-conflicts/{roleConflict}/withdraw-role-conflict */
@@ -25688,6 +26227,14 @@ export const rules = {
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
     "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
+  recordFulfilment: {
+    "requirement": [{"rule":"Required","code":"Required"}],
+    "status": [{"rule":"Required","code":"Required"}],
+    "reviewedOn": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "evidence": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+    "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
+  },
   recordNeed: {
     "process": [{"rule":"Required","code":"Required"}],
     "space": [{"rule":"Required","code":"Required"}],
@@ -25848,6 +26395,13 @@ export const rules = {
   requestGlpiSync: {
     "dryRun": [{"rule":"Required","code":"Required"}],
   },
+  reviewFulfilment: {
+    "status": [{"rule":"Required","code":"Required"}],
+    "reviewedOn": [{"rule":"Required","code":"Required"}],
+    "note": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "evidence": [{"rule":"Length","code":"Length","min":1,"max":500}, {"rule":"Pattern","code":"Pattern","pattern":"^https?://"}],
+    "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
+  },
   reviewPolicy: {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
@@ -25962,6 +26516,7 @@ export const limits = {
   equipmentList: { facets: { maxItems: 8 } },
   equipmentTypes: { facets: { maxItems: 8 } },
   frameworks: { facets: { maxItems: 8 } },
+  fulfilments: { facets: { maxItems: 8 } },
   glpiLinks: { facets: { maxItems: 8 } },
   glpiSyncRuns: { facets: { maxItems: 8 } },
   hostCharacteristics: { facets: { maxItems: 8 } },
@@ -26194,6 +26749,8 @@ export const errors = {
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
+  fulfilmentDetails: ["Auth.Forbidden", "Fulfilment.NotFound"],
+  fulfilments: ["Auth.Forbidden", "Projection.Building"],
   glpiAccounts: ["Auth.Forbidden", "Projection.Building"],
   glpiApplications: ["Auth.Forbidden", "Projection.Building"],
   glpiContracts: ["Auth.Forbidden", "Projection.Building"],
@@ -26272,6 +26829,7 @@ export const errors = {
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  recordFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentRequirementWithdrawn", "Fulfilment.OneFulfilmentAsset", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyForTreatment", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
@@ -26348,6 +26906,7 @@ export const errors = {
   retireSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired", "SystemTypeState.NotAllowed"],
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
+  reviewFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
   riskDetails: ["Auth.Forbidden", "Risk.NotFound"],
@@ -26415,6 +26974,7 @@ export const errors = {
   vendors: ["Auth.Forbidden", "Projection.Building"],
   withdrawApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "ApplicationAccessState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  withdrawFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "FulfilmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "RequirementState.NotAllowed", "Stream.VersionConflict"],
   withdrawRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "RoleConflict.NotFound", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithdrawn", "RoleConflictState.NotAllowed", "Stream.VersionConflict"],
   withdrawScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "ScopeState.NotAllowed", "Stream.VersionConflict"],
@@ -26947,6 +27507,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-storages */
       recordDataStorage: (input: RecordDataStorageInput, options?: ChangeOptions): Promise<Result<Created<DataStorageId>, RecordDataStorageCode>> =>
         client.change<Created<DataStorageId>>(requests.recordDataStorage(input), options) as Promise<Result<Created<DataStorageId>, RecordDataStorageCode>>,
+      /** POST /api/fulfilments */
+      recordFulfilment: (input: RecordFulfilmentInput, options?: ChangeOptions): Promise<Result<Created<FulfilmentId>, RecordFulfilmentCode>> =>
+        client.change<Created<FulfilmentId>>(requests.recordFulfilment(input), options) as Promise<Result<Created<FulfilmentId>, RecordFulfilmentCode>>,
       /** POST /api/needs */
       recordNeed: (input: RecordNeedInput, options?: ChangeOptions): Promise<Result<Created<NeedId>, RecordNeedCode>> =>
         client.change<Created<NeedId>>(requests.recordNeed(input), options) as Promise<Result<Created<NeedId>, RecordNeedCode>>,
@@ -27160,6 +27723,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
       retireVendorKind: (input: RetireVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RetireVendorKindCode>> =>
         client.change(requests.retireVendorKind(input), options) as Promise<Result<undefined, RetireVendorKindCode>>,
+      /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
+      reviewFulfilment: (input: ReviewFulfilmentInput, options?: ChangeOptions): Promise<Result<undefined, ReviewFulfilmentCode>> =>
+        client.change(requests.reviewFulfilment(input), options) as Promise<Result<undefined, ReviewFulfilmentCode>>,
       /** POST /api/policies/{policy}/review-policy */
       reviewPolicy: (input: ReviewPolicyInput, options?: ChangeOptions): Promise<Result<undefined, ReviewPolicyCode>> =>
         client.change(requests.reviewPolicy(input), options) as Promise<Result<undefined, ReviewPolicyCode>>,
@@ -27235,6 +27801,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/clauses/{clause}/withdraw-clause */
       withdrawClause: (input: WithdrawClauseInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawClauseCode>> =>
         client.change(requests.withdrawClause(input), options) as Promise<Result<undefined, WithdrawClauseCode>>,
+      /** POST /api/fulfilments/{fulfilment}/withdraw-fulfilment */
+      withdrawFulfilment: (input: WithdrawFulfilmentInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawFulfilmentCode>> =>
+        client.change(requests.withdrawFulfilment(input), options) as Promise<Result<undefined, WithdrawFulfilmentCode>>,
       /** POST /api/requirements/{requirement}/withdraw-requirement */
       withdrawRequirement: (input: WithdrawRequirementInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawRequirementCode>> =>
         client.change(requests.withdrawRequirement(input), options) as Promise<Result<undefined, WithdrawRequirementCode>>,
@@ -27473,6 +28042,16 @@ export function tarol(client: TarolClient) {
       frameworks: (query?: FrameworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>> => {
         const r = requests.frameworks(query);
         return client.read<Page<FrameworksRow, FrameworksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>>;
+      },
+      /** GET /api/fulfilments/{fulfilment} */
+      fulfilmentDetails: (p: { readonly fulfilment: FulfilmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FulfilmentDetails, FulfilmentDetailsCode>> => {
+        const r = requests.fulfilmentDetails(p);
+        return client.read<FulfilmentDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<FulfilmentDetails, FulfilmentDetailsCode>>;
+      },
+      /** GET /api/fulfilments */
+      fulfilments: (query?: FulfilmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FulfilmentsRow, FulfilmentsFacets>, FulfilmentsCode>> => {
+        const r = requests.fulfilments(query);
+        return client.read<Page<FulfilmentsRow, FulfilmentsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FulfilmentsRow, FulfilmentsFacets>, FulfilmentsCode>>;
       },
       /** GET /api/glpi-accounts */
       glpiAccounts: (query?: GlpiAccountsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiAccountsRow>, GlpiAccountsCode>> => {
