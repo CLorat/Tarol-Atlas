@@ -210,7 +210,7 @@ screen SpacesScreen {
   icon "space"
   shows Spaces, SpaceDetails
   tab "active" Spaces where state = Active en "Active" de "Aktiv"
-  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace
+  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace, AssignSpaceCharacteristics
 }
 
 screen TechnicalSystemsScreen {
@@ -221,7 +221,7 @@ screen TechnicalSystemsScreen {
   shows TechnicalSystems, TechnicalSystemDetails
   tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
   tab "planned" TechnicalSystems where state = Planned en "Planned" de "Geplant"
-  actions AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem
+  actions AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem, AssignTechnicalSystemCharacteristics
 }
 
 screen DevicesScreen {
@@ -243,7 +243,7 @@ screen ApplicationsScreen {
   shows Applications, ApplicationDetails
   tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
   tab "planned" Applications where state = Planned en "Planned" de "Geplant"
-  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, AssignApplicationHosts, AssignApplicationFrameworks, ChangeApplicationOwner, RetireApplication
+  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, AssignApplicationHosts, AssignApplicationFrameworks, ChangeApplicationOwner, RetireApplication, AssignApplicationCharacteristics
 }
 
 screen DataStoresScreen {
@@ -254,7 +254,7 @@ screen DataStoresScreen {
   shows DataStores, DataStoreDetails
   tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
   tab "planned" DataStores where state = Planned en "Planned" de "Geplant"
-  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore
+  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore, SetDataStoreType, AssignDataStoreCharacteristics
 }
 
 screen HostsScreen {
@@ -265,7 +265,7 @@ screen HostsScreen {
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
   tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
-  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies, SetHostType, AssignHostCharacteristics
 }
 screen EquipmentScreen {
   route "/equipment"
@@ -275,7 +275,7 @@ screen EquipmentScreen {
   shows EquipmentList, EquipmentDetails
   tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
   tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
-  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, ChangeEquipmentOwner, RetireEquipment
+  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, ChangeEquipmentOwner, RetireEquipment, SetEquipmentType, AssignEquipmentCharacteristics
 }
 screen InterfacesScreen {
   route "/interfaces"
@@ -492,5 +492,56 @@ screen AccountsScreen {
   icon "role"
   shows Accounts, AccountDetails
   tab "active" Accounts where state = Active en "In use" de "In Verwendung"
-  actions AddAccount, RenameAccount, ChangeAccount, ChangeAccountOwner, RecordAccountRotation, RetireAccount
+  actions AddAccount, RenameAccount, ChangeAccount, ChangeAccountOwner, RecordAccountRotation, RetireAccount, SetAccountType, AssignAccountCharacteristics
+}
+
+screen HostTypesScreen {
+  route "/host-types"
+  title en "Host types" de "Host-Typen"
+  navigation group "Configuration"
+  icon "system-type"
+  shows HostTypes, HostTypeDetails
+  tab "active" HostTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineHostType, RenameHostType, DescribeHostType, RetireHostType
+}
+
+screen EquipmentTypesScreen {
+  route "/equipment-types"
+  title en "Equipment types" de "Ausstattungstypen"
+  navigation group "Configuration"
+  icon "system-type"
+  shows EquipmentTypes, EquipmentTypeDetails
+  tab "active" EquipmentTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineEquipmentType, RenameEquipmentType, DescribeEquipmentType, RetireEquipmentType
+}
+
+screen DataStoreTypesScreen {
+  route "/data-store-types"
+  title en "Data store types" de "Datenspeichertypen"
+  navigation group "Configuration"
+  icon "system-type"
+  shows DataStoreTypes, DataStoreTypeDetails
+  tab "active" DataStoreTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineDataStoreType, RenameDataStoreType, DescribeDataStoreType, RetireDataStoreType
+}
+
+screen AccountTypesScreen {
+  route "/account-types"
+  title en "Service account types" de "Dienstkontotypen"
+  navigation group "Configuration"
+  icon "system-type"
+  shows AccountTypes, AccountTypeDetails
+  tab "active" AccountTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineAccountType, RenameAccountType, DescribeAccountType, RetireAccountType
+}
+
+// D-83: the characteristics an asset carries (risks will sit on them, R1)
+screen CharacteristicsScreen {
+  route "/characteristics"
+  title en "Characteristics" de "Merkmale"
+  navigation group "Configuration"
+  icon "data-category"
+  shows Characteristics, CharacteristicDetails
+  tab "active" Characteristics where state = Active en "In use" de "In Verwendung"
+  actions DefineCharacteristic, RenameCharacteristic, DescribeCharacteristic, RetireCharacteristic
 }

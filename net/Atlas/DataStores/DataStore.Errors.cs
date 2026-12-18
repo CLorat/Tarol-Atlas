@@ -15,4 +15,10 @@ public static class DataStoreErrors
 
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string DataStoreOwnerDisbanded = "DataStore.DataStoreOwnerDisbanded";
+
+    /// <summary>That type is no longer used; choose a type in use.</summary>
+    public const string DataStoreTypeNotInUse = "DataStore.DataStoreTypeNotInUse";
+
+    /// <summary>That type behaves as another kind; choose one of this kind.</summary>
+    public const string DataStoreTypeBehaviour = "DataStore.DataStoreTypeBehaviour";
 }

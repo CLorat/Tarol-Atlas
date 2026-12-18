@@ -5,16 +5,17 @@ namespace Atlas;
 /// What the sync reads of the service accounts (D-81): an item of the asset type Account each, affecting the applications that
 /// run as it.
 /// </summary>
-[Projection("glpi-accounts", Version = 1)]
-public sealed partial record GlpiAccountsRow(Guid Id, [Sort] string Name, AccountKind Kind, AccountDirectory Directory, string? System, Guid? Owner, Guid[] UsedByApplications, bool RotatesItself, int? RotationDays, DateOnly? RotatedOn, string? Description, AccountState State)
+[Projection("glpi-accounts", Version = 2)]
+public sealed partial record GlpiAccountsRow(Guid Id, [Sort] string Name, Guid? Type, AccountKind Kind, AccountDirectory Directory, string? System, Guid? Owner, Guid[] UsedByApplications, bool RotatesItself, int? RotationDays, DateOnly? RotatedOn, string? Description, AccountState State)
 {
-    public static GlpiAccountsRow Empty(RecordedEvent r) => new(r.StreamId, "", AccountKind.Gmsa, AccountDirectory.ActiveDirectory, null, null, [], default, null, null, null, AccountState.Active);
+    public static GlpiAccountsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, AccountKind.Gmsa, AccountDirectory.ActiveDirectory, null, null, [], default, null, null, null, AccountState.Active);
     public GlpiAccountsRow When(Account.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, Directory = e.Directory, System = e.System.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Map(static v => v.Value).ToNullable(), UsedByApplications = [.. e.UsedByApplications.Select(static v => v.Value)], RotatesItself = e.RotatesItself, RotationDays = e.RotationDays.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable(), State = AccountState.Active };
     public GlpiAccountsRow When(Account.Renamed e) => this with { Name = e.Name.Value };
     public GlpiAccountsRow When(Account.Changed e) => this with { Kind = e.Kind, Directory = e.Directory, System = e.System.Map(static v => v.Value).ToNullable(), UsedByApplications = [.. e.UsedByApplications.Select(static v => v.Value)], RotatesItself = e.RotatesItself, RotationDays = e.RotationDays.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiAccountsRow When(Account.OwnerChanged e) => this with { Owner = e.Owner.Map(static v => v.Value).ToNullable() };
     public GlpiAccountsRow When(Account.Rotated e) => this with { RotatedOn = e.RotatedOn };
     public GlpiAccountsRow When(Account.Retired e) => this with { State = AccountState.Retired };
+    public GlpiAccountsRow When(Account.Typed e) => this with { Type = e.Type.Value };
 }
 
 public enum GlpiAccountsSort { Name }

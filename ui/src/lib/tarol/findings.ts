@@ -463,6 +463,74 @@ export const findings = {
       "name"
     ]
   },
+  "host-without-type": {
+    context: "Atlas",
+    aggregate: "Host",
+    severities: [
+      "info"
+    ],
+    message: "finding.host-without-type",
+    values: [
+      "name"
+    ]
+  },
+  "equipment-without-type": {
+    context: "Atlas",
+    aggregate: "Equipment",
+    severities: [
+      "info"
+    ],
+    message: "finding.equipment-without-type",
+    values: [
+      "name"
+    ]
+  },
+  "data-store-without-type": {
+    context: "Atlas",
+    aggregate: "DataStore",
+    severities: [
+      "info"
+    ],
+    message: "finding.data-store-without-type",
+    values: [
+      "name"
+    ]
+  },
+  "data-store-type-mismatch": {
+    context: "Atlas",
+    aggregate: "DataStore",
+    severities: [
+      "info"
+    ],
+    message: "finding.data-store-type-mismatch",
+    values: [
+      "name",
+      "type"
+    ]
+  },
+  "account-without-type": {
+    context: "Atlas",
+    aggregate: "Account",
+    severities: [
+      "info"
+    ],
+    message: "finding.account-without-type",
+    values: [
+      "name"
+    ]
+  },
+  "account-type-mismatch": {
+    context: "Atlas",
+    aggregate: "Account",
+    severities: [
+      "info"
+    ],
+    message: "finding.account-type-mismatch",
+    values: [
+      "name",
+      "type"
+    ]
+  },
   "contract-notice-due": {
     context: "Atlas",
     aggregate: "Contract",

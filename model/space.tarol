@@ -188,6 +188,8 @@ aggregate Space {
 
   searchable title name
 
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Active initial en "Active" de "Aktiv",
     Retired en "Retired" de "Aufgegeben"
@@ -216,6 +218,7 @@ aggregate Space {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises SpaceRetired
   error SpaceNameTaken conflict en "Another space at this site has this name." de "Ein anderer Raum an diesem Standort hat diesen Namen."
   error SpaceRetired conflict en "The space is retired; it can't be changed." de "Der Raum ist aufgegeben und kann nicht mehr geändert werden."

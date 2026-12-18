@@ -46,6 +46,10 @@ aggregate Equipment {
 
   searchable title name
 
+  /// Its configurable type (D-83), behaving as its kind; none until it is set.
+  type: EquipmentType? en "Type" de "Typ"
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -72,12 +76,16 @@ aggregate Equipment {
   event Unpaired en "Unpaired" de "Paar aufgelöst" { redundantWith: Equipment? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event Typed en "Type set" de "Typ festgelegt" { type: EquipmentType }
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises EquipmentRetired
   error EquipmentNameTaken conflict en "Other equipment has this name." de "Ein anderes Gerät hat diesen Namen."
   error EquipmentRetired conflict en "The equipment is no longer used; it can't be changed." de "Das Gerät wird nicht mehr verwendet und kann nicht mehr geändert werden."
   error PartnerOtherKind invalid en "A redundant partner is of the same kind: a PDU with a PDU, a switch with a switch." de "Ein redundanter Partner ist von derselben Art: ein PDU mit einem PDU, ein Switch mit einem Switch."
   error PartnerRetired conflict en "That equipment is no longer used; choose one in use." de "Dieses Gerät wird nicht mehr verwendet; bitte eines in Verwendung wählen."
   error EquipmentOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error EquipmentTypeNotInUse conflict en "That type is no longer used; choose a type in use." de "Dieser Typ wird nicht mehr verwendet; bitte einen Typ in Verwendung wählen."
+  error EquipmentTypeBehaviour invalid en "That type behaves as another kind; choose one of this kind." de "Dieser Typ verhält sich wie eine andere Art; bitte einen dieser Art wählen."
 }
 
 command AddEquipment creates Equipment {
@@ -199,10 +207,10 @@ view EquipmentDetails of Equipment {
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.
-list EquipmentList of Equipment version 2 {
+list EquipmentList of Equipment version 3 {
   // D-75: its redundant partner, for the single points of failure on the overview
-  columns name sort default, kind, supplies, vendor, model, space, space.name, dependsOn, redundantWith, owner, owner.name, state
-  filter kind, supplies, space, dependsOn, redundantWith, owner, state
+  columns name sort default, type, type.name, characteristics, kind, supplies, vendor, model, space, space.name, dependsOn, redundantWith, owner, owner.name, state
+  filter kind, supplies, space, dependsOn, redundantWith, owner, state, type, characteristics
   picker
 }
 

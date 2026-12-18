@@ -61,4 +61,10 @@ public partial class Equipment
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = EquipmentState.Retired;
+
+    public sealed record Typed(Id<EquipmentType> Type) : Event;
+    private void On(Typed e) => Type = e.Type;
+
+    public sealed record CharacteristicsAssigned(IReadOnlyList<Id<Characteristic>> Characteristics) : Event;
+    private void On(CharacteristicsAssigned e) => Characteristics = e.Characteristics;
 }

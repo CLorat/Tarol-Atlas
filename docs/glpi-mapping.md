@@ -313,3 +313,11 @@ editing the id means a profile of its own for `atlas-sync`.
 shows the id on the form; the sync already uses the older API for three writes (D-45), so it adds no new kind of access. A
 plugin of our own would also remove the older API, but it is PHP code to keep working with every GLPI release; worth it only
 if the older API goes away.
+
+### Types (D-83)
+
+| Atlas | GLPI | | |
+|---|---|---|---|
+| a host's, equipment's or service account's **type** | its name is GLPI's type (`Dropdowns/ComputerType`, `Dropdowns/ClusterType`, `Dropdowns/NetworkEquipmentType`, `Assets/Custom/EquipmentType`, `Assets/Custom/AccountType`), added by name like every term; without a type, the kind's name as before | the GLPI class (Computer, Cluster, network device, PDU, Equipment, Account) stays the kind's: the type behaves as it | [verified] (a host's computer type on GLPI 12.0.3) |
+| a data store's type | nothing: a database instance has no type in Atlas's mapping | | [verified by reading] |
+| characteristics | nothing yet | | |

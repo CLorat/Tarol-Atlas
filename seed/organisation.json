@@ -3793,6 +3793,423 @@
       }
     },
     {
+      "$comment": "Configurable types (D-83): one per kind, and VMware VM for the machines on the vSAN cluster; every seeded asset gets its type.",
+      "DefineHostType": {
+        "name": "Physical server",
+        "behaviour": "Physical"
+      }
+    },
+    {
+      "DefineHostType": {
+        "name": "Virtual machine",
+        "behaviour": "Virtual"
+      }
+    },
+    {
+      "DefineHostType": {
+        "name": "VMware VM",
+        "behaviour": "Virtual",
+        "description": "A virtual machine on the VMware vSAN cluster."
+      }
+    },
+    {
+      "DefineHostType": {
+        "name": "Cloud instance",
+        "behaviour": "Cloud"
+      }
+    },
+    {
+      "DefineHostType": {
+        "name": "Container platform",
+        "behaviour": "Container"
+      }
+    },
+    {
+      "DefineHostType": {
+        "name": "Virtualization cluster",
+        "behaviour": "Cluster"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "UPS",
+        "behaviour": "Ups"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "PDU",
+        "behaviour": "Pdu"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "Network switch",
+        "behaviour": "Switch"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "Firewall",
+        "behaviour": "Firewall"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "Router",
+        "behaviour": "Router"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "Load balancer",
+        "behaviour": "LoadBalancer"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "SAN storage",
+        "behaviour": "SanStorage"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "SAN switch",
+        "behaviour": "SanSwitch"
+      }
+    },
+    {
+      "DefineEquipmentType": {
+        "name": "Other equipment",
+        "behaviour": "Other"
+      }
+    },
+    {
+      "DefineDataStoreType": {
+        "name": "Database",
+        "behaviour": "Database"
+      }
+    },
+    {
+      "DefineDataStoreType": {
+        "name": "File share",
+        "behaviour": "FileShare"
+      }
+    },
+    {
+      "DefineDataStoreType": {
+        "name": "Object storage",
+        "behaviour": "ObjectStorage"
+      }
+    },
+    {
+      "DefineDataStoreType": {
+        "name": "Other data store",
+        "behaviour": "Other"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "gMSA",
+        "behaviour": "Gmsa"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "AD service account",
+        "behaviour": "AdService"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "Entra managed identity",
+        "behaviour": "EntraIdentity"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "Local service account",
+        "behaviour": "LocalService"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "Technical API user",
+        "behaviour": "ApiUser"
+      }
+    },
+    {
+      "DefineAccountType": {
+        "name": "Other account",
+        "behaviour": "OtherAccount"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "ham-esx-01",
+        "type": "Physical server"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "ham-esx-02",
+        "type": "Physical server"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "ham-vsan-01",
+        "type": "Virtualization cluster"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-ups-01",
+        "type": "UPS"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-pdu-a",
+        "type": "PDU"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-pdu-b",
+        "type": "PDU"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-core-sw-01",
+        "type": "Network switch"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-core-sw-02",
+        "type": "Network switch"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-fw-01",
+        "type": "Firewall"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-san-sw-01",
+        "type": "SAN switch"
+      }
+    },
+    {
+      "SetEquipmentType": {
+        "equipment": "ham-san-01",
+        "type": "SAN storage"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "ham-vcsa-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "tms-app-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "tms-app-02",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "tms-db-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "wms-app-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "wms-db-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "mon-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "ham-fs-01",
+        "type": "VMware VM"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "driver-app-k8s",
+        "type": "Container platform"
+      }
+    },
+    {
+      "SetHostType": {
+        "host": "webfleet-eu",
+        "type": "Cloud instance"
+      }
+    },
+    {
+      "SetDataStoreType": {
+        "dataStore": "TMS database",
+        "type": "Database"
+      }
+    },
+    {
+      "SetDataStoreType": {
+        "dataStore": "Proof-of-delivery archive",
+        "type": "Object storage"
+      }
+    },
+    {
+      "SetDataStoreType": {
+        "dataStore": "WMS database",
+        "type": "Database"
+      }
+    },
+    {
+      "SetDataStoreType": {
+        "dataStore": "Temperature history",
+        "type": "Database"
+      }
+    },
+    {
+      "SetDataStoreType": {
+        "dataStore": "GDP reports share",
+        "type": "File share"
+      }
+    },
+    {
+      "SetAccountType": {
+        "account": "gmsa-tms$",
+        "type": "gMSA"
+      }
+    },
+    {
+      "SetAccountType": {
+        "account": "svc-wms",
+        "type": "AD service account"
+      }
+    },
+    {
+      "SetAccountType": {
+        "account": "id-telematics-portal",
+        "type": "Entra managed identity"
+      }
+    },
+    {
+      "SetAccountType": {
+        "account": "svc-vcenter-backup",
+        "type": "Local service account"
+      }
+    },
+    {
+      "$comment": "Characteristics (D-83): what an asset is, more than one each; risks will sit on them (R1).",
+      "DefineCharacteristic": {
+        "name": "On-premises",
+        "description": "Runs in our own data centre."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "SaaS",
+        "description": "Run by its vendor as a service."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "Custom-built",
+        "description": "Built for us, by us or for us."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "Standard software",
+        "description": "Bought, configured, not built."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "Internet-facing",
+        "description": "Reachable from the internet."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "GxP-relevant",
+        "description": "Supports a process under GDP or GMP."
+      }
+    },
+    {
+      "DefineCharacteristic": {
+        "name": "Handles payment data",
+        "description": "Processes payment card or bank data."
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "TMS core",
+        "characteristics": ["On-premises", "Standard software", "GxP-relevant"]
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "Driver app backend",
+        "characteristics": ["Custom-built", "Internet-facing"]
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "WMS core",
+        "characteristics": ["On-premises", "Standard software", "GxP-relevant"]
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "Monitoring server",
+        "characteristics": ["On-premises", "GxP-relevant"]
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "Telematics portal",
+        "characteristics": ["SaaS", "Internet-facing"]
+      }
+    },
+    {
+      "AssignApplicationCharacteristics": {
+        "application": "VMware vCenter Server",
+        "characteristics": ["On-premises", "Standard software"]
+      }
+    },
+    {
+      "AssignHostCharacteristics": {
+        "host": "webfleet-eu",
+        "characteristics": ["SaaS", "Internet-facing"]
+      }
+    },
+    {
       "$comment": "The interested parties and their requirements, the standards among them (D-11, D-14, D-22)",
       "AddInterestedParty": {
         "name": "Pharma customers",

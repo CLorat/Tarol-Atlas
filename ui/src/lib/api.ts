@@ -13,6 +13,8 @@ export interface ReadRequest {
 
 /** The id of a Account (a UUID string). */
 export type AccountId = Id<'Account'>;
+/** The id of a AccountType (a UUID string). */
+export type AccountTypeId = Id<'AccountType'>;
 /** The id of a Application (a UUID string). */
 export type ApplicationId = Id<'Application'>;
 /** The id of a ApplicationAccess (a UUID string). */
@@ -23,6 +25,8 @@ export type BusinessAreaId = Id<'BusinessArea'>;
 export type BusinessDomainId = Id<'BusinessDomain'>;
 /** The id of a BusinessProcess (a UUID string). */
 export type BusinessProcessId = Id<'BusinessProcess'>;
+/** The id of a Characteristic (a UUID string). */
+export type CharacteristicId = Id<'Characteristic'>;
 /** The id of a Clause (a UUID string). */
 export type ClauseId = Id<'Clause'>;
 /** The id of a Communication (a UUID string). */
@@ -37,10 +41,14 @@ export type DataProcessingId = Id<'DataProcessing'>;
 export type DataStorageId = Id<'DataStorage'>;
 /** The id of a DataStore (a UUID string). */
 export type DataStoreId = Id<'DataStore'>;
+/** The id of a DataStoreType (a UUID string). */
+export type DataStoreTypeId = Id<'DataStoreType'>;
 /** The id of a Device (a UUID string). */
 export type DeviceId = Id<'Device'>;
 /** The id of a Equipment (a UUID string). */
 export type EquipmentId = Id<'Equipment'>;
+/** The id of a EquipmentType (a UUID string). */
+export type EquipmentTypeId = Id<'EquipmentType'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a GlpiLink (a UUID string). */
@@ -49,6 +57,8 @@ export type GlpiLinkId = Id<'GlpiLink'>;
 export type GlpiSyncRunId = Id<'GlpiSyncRun'>;
 /** The id of a Host (a UUID string). */
 export type HostId = Id<'Host'>;
+/** The id of a HostType (a UUID string). */
+export type HostTypeId = Id<'HostType'>;
 /** The id of a InterestedParty (a UUID string). */
 export type InterestedPartyId = Id<'InterestedParty'>;
 /** The id of a Interface (a UUID string). */
@@ -118,6 +128,8 @@ export interface AccountDetails {
   rotationDays: RotationDays | null;
   rotatedOn: string | null;
   description: Description | null;
+  type: IdOfAccountType | null;
+  characteristics: IdOfCharacteristic[];
   state: AccountState;
 }
 
@@ -131,9 +143,30 @@ export type AccountState = "Active" | "Retired";
 
 export type AccountSystem = string;
 
+export interface AccountTypeDetails {
+  id: string;
+  name: AccountTypeName;
+  description: Description | null;
+  behaviour: AccountKind;
+  state: AccountTypeState;
+}
+
+export type AccountTypeName = string;
+
+export type AccountTypeState = "Active" | "Retired";
+
+export interface AccountTypesRow {
+  id: string;
+  name: string;
+  behaviour: AccountKind;
+  state: AccountTypeState;
+}
+
 export interface AccountsRow {
   id: string;
   name: string;
+  type: string | null;
+  characteristics: string[];
   kind: AccountKind;
   directory: AccountDirectory;
   system: string | null;
@@ -146,6 +179,7 @@ export interface AccountsRow {
   rotatedOn: string | null;
   state: AccountState;
   applicationsAccountsWhere: boolean;
+  typeName?: string;
   ownerName?: string;
 }
 
@@ -356,6 +390,7 @@ export interface ApplicationDetails {
   frameworks: IdOfFramework[];
   owner: IdOfTeam;
   description: Description | null;
+  characteristics: IdOfCharacteristic[];
   state: ApplicationState;
 }
 
@@ -366,6 +401,7 @@ export type ApplicationVersion = string;
 export interface ApplicationsRow {
   id: string;
   name: string;
+  characteristics: string[];
   system: string;
   vendor: string | null;
   release: string | null;
@@ -385,6 +421,14 @@ export interface ApprovePolicy {
   approvedOn: string;
 }
 
+export interface AssignAccountCharacteristics {
+  characteristics: IdOfCharacteristic[];
+}
+
+export interface AssignApplicationCharacteristics {
+  characteristics: IdOfCharacteristic[];
+}
+
 export interface AssignApplicationFrameworks {
   frameworks: IdOfFramework[];
 }
@@ -393,16 +437,36 @@ export interface AssignApplicationHosts {
   hosts: IdOfHost[];
 }
 
+export interface AssignDataStoreCharacteristics {
+  characteristics: IdOfCharacteristic[];
+}
+
 export interface AssignDataStoreHosts {
   hosts: IdOfHost[];
+}
+
+export interface AssignEquipmentCharacteristics {
+  characteristics: IdOfCharacteristic[];
 }
 
 export interface AssignEquipmentDependencies {
   dependsOn: IdOfEquipment[];
 }
 
+export interface AssignHostCharacteristics {
+  characteristics: IdOfCharacteristic[];
+}
+
 export interface AssignHostDependencies {
   dependsOn: IdOfEquipment[];
+}
+
+export interface AssignSpaceCharacteristics {
+  characteristics: IdOfCharacteristic[];
+}
+
+export interface AssignTechnicalSystemCharacteristics {
+  characteristics: IdOfCharacteristic[];
 }
 
 export type AtlasItem = string;
@@ -833,6 +897,23 @@ export interface ChangeVendorOwner {
   owner: IdOfTeam;
 }
 
+export interface CharacteristicDetails {
+  id: string;
+  name: CharacteristicName;
+  description: Description | null;
+  state: CharacteristicState;
+}
+
+export type CharacteristicName = string;
+
+export type CharacteristicState = "Active" | "Retired";
+
+export interface CharacteristicsRow {
+  id: string;
+  name: string;
+  state: CharacteristicState;
+}
+
 export type ChatChannel = string;
 
 export interface ClassifyDataCategory {
@@ -1110,14 +1191,37 @@ export interface DataStoreDetails {
   hosts: IdOfHost[];
   owner: IdOfTeam;
   description: Description | null;
+  type: IdOfDataStoreType | null;
+  characteristics: IdOfCharacteristic[];
   state: DataStoreState;
 }
 
 export type DataStoreState = "InUse" | "Planned" | "Retired";
 
+export interface DataStoreTypeDetails {
+  id: string;
+  name: DataStoreTypeName;
+  description: Description | null;
+  behaviour: StoreKind;
+  state: DataStoreTypeState;
+}
+
+export type DataStoreTypeName = string;
+
+export type DataStoreTypeState = "Active" | "Retired";
+
+export interface DataStoreTypesRow {
+  id: string;
+  name: string;
+  behaviour: StoreKind;
+  state: DataStoreTypeState;
+}
+
 export interface DataStoresRow {
   id: string;
   name: string;
+  type: string | null;
+  characteristics: string[];
   system: string;
   kind: StoreKind;
   technology: string | null;
@@ -1125,6 +1229,7 @@ export interface DataStoresRow {
   owner: string;
   state: DataStoreState;
   systemHostsStoreHostsWhere: boolean;
+  typeName?: string;
   systemName?: string;
   ownerName?: string;
 }
@@ -1137,8 +1242,19 @@ export interface DeclareRoleConflict {
   reason: RoleText;
 }
 
+export interface DefineAccountType {
+  name: AccountTypeName;
+  description: Description | null;
+  behaviour: AccountKind;
+}
+
 export interface DefineBusinessDomain {
   name: BusinessDomainName;
+  description: Description | null;
+}
+
+export interface DefineCharacteristic {
+  name: CharacteristicName;
   description: Description | null;
 }
 
@@ -1150,10 +1266,28 @@ export interface DefineDataCategory {
   subjects: DataSubject[];
 }
 
+export interface DefineDataStoreType {
+  name: DataStoreTypeName;
+  description: Description | null;
+  behaviour: StoreKind;
+}
+
+export interface DefineEquipmentType {
+  name: EquipmentTypeName;
+  description: Description | null;
+  behaviour: EquipmentKind;
+}
+
 export interface DefineFramework {
   name: FrameworkName;
   family: FrameworkFamily;
   endOfSupport: string | null;
+}
+
+export interface DefineHostType {
+  name: HostTypeName;
+  description: Description | null;
+  behaviour: HostKind;
 }
 
 export interface DefineOperatingSystem {
@@ -1204,11 +1338,31 @@ export interface DefineVendorKind {
   description: Description | null;
 }
 
+export interface DescribeAccountType {
+  description: Description | null;
+}
+
 export interface DescribeBusinessDomain {
   description: Description | null;
 }
 
+export interface DescribeCharacteristic {
+  description: Description | null;
+}
+
 export interface DescribeDataCategory {
+  description: Description | null;
+}
+
+export interface DescribeDataStoreType {
+  description: Description | null;
+}
+
+export interface DescribeEquipmentType {
+  description: Description | null;
+}
+
+export interface DescribeHostType {
   description: Description | null;
 }
 
@@ -1330,6 +1484,8 @@ export interface EquipmentDetails {
   redundantWith: IdOfEquipment | null;
   owner: IdOfTeam;
   description: Description | null;
+  type: IdOfEquipmentType | null;
+  characteristics: IdOfCharacteristic[];
   state: EquipmentState;
 }
 
@@ -1338,6 +1494,8 @@ export type EquipmentKind = "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "
 export interface EquipmentListRow {
   id: string;
   name: string;
+  type: string | null;
+  characteristics: string[];
   kind: EquipmentKind;
   vendor: string | null;
   model: string | null;
@@ -1347,6 +1505,7 @@ export interface EquipmentListRow {
   owner: string;
   state: EquipmentState;
   supplies: Supply;
+  typeName?: string;
   spaceName?: string;
   ownerName?: string;
 }
@@ -1374,6 +1533,25 @@ export interface EquipmentProtectionRow {
 }
 
 export type EquipmentState = "InUse" | "Planned" | "Retired";
+
+export interface EquipmentTypeDetails {
+  id: string;
+  name: EquipmentTypeName;
+  description: Description | null;
+  behaviour: EquipmentKind;
+  state: EquipmentTypeState;
+}
+
+export type EquipmentTypeName = string;
+
+export type EquipmentTypeState = "Active" | "Retired";
+
+export interface EquipmentTypesRow {
+  id: string;
+  name: string;
+  behaviour: EquipmentKind;
+  state: EquipmentTypeState;
+}
 
 export interface EstablishBusinessArea {
   owner: IdOfTeam;
@@ -1470,6 +1648,7 @@ export interface FrameworksRow {
 export interface GlpiAccountsRow {
   id: string;
   name: string;
+  type: string | null;
   kind: AccountKind;
   directory: AccountDirectory;
   system: string | null;
@@ -1543,6 +1722,7 @@ export interface GlpiDevicesRow {
 export interface GlpiEquipmentRow {
   id: string;
   name: string;
+  type: string | null;
   kind: EquipmentKind;
   vendor: string | null;
   model: string | null;
@@ -1559,6 +1739,7 @@ export type GlpiFingerprint = string;
 export interface GlpiHostsRow {
   id: string;
   name: string;
+  type: string | null;
   kind: HostKind;
   space: string | null;
   runsOn: string | null;
@@ -1759,6 +1940,13 @@ export interface HoldManagementReview {
 
 export type HolderCount = number;
 
+export interface HostCharacteristicsRow {
+  id: string;
+  name: string;
+  characteristics: string[];
+  state: HostState;
+}
+
 export interface HostContractsRow {
   id: string;
   subject: string;
@@ -1794,6 +1982,8 @@ export interface HostDetails {
   memberOf: IdOfHost | null;
   managedBy: IdOfApplication | null;
   dependsOn: IdOfEquipment[];
+  type: IdOfHostType | null;
+  characteristics: IdOfCharacteristic[];
   state: HostState;
 }
 
@@ -1842,23 +2032,45 @@ export interface HostProtectionRow {
 
 export type HostState = "InUse" | "Planned" | "Retired";
 
+export interface HostTypeDetails {
+  id: string;
+  name: HostTypeName;
+  description: Description | null;
+  behaviour: HostKind;
+  state: HostTypeState;
+}
+
+export type HostTypeName = string;
+
+export type HostTypeState = "Active" | "Retired";
+
+export interface HostTypesRow {
+  id: string;
+  name: string;
+  behaviour: HostKind;
+  state: HostTypeState;
+}
+
 export interface HostsRow {
   id: string;
   name: string;
+  type: string | null;
   kind: HostKind;
   operatingSystem: string | null;
   runsOn: string | null;
   space: string | null;
   provider: string | null;
-  region: string | null;
   owner: string;
   state: HostState;
   operatingSystemsHostsWhere: boolean;
+  typeName?: string;
   operatingSystemName?: string;
   spaceName?: string;
   providerName?: string;
   ownerName?: string;
 }
+
+export type IdOfAccountType = AccountTypeId;
 
 export type IdOfApplication = ApplicationId;
 
@@ -1868,17 +2080,25 @@ export type IdOfBusinessDomain = BusinessDomainId;
 
 export type IdOfBusinessProcess = BusinessProcessId;
 
+export type IdOfCharacteristic = CharacteristicId;
+
 export type IdOfDataCategory = DataCategoryId;
 
 export type IdOfDataStore = DataStoreId;
+
+export type IdOfDataStoreType = DataStoreTypeId;
 
 export type IdOfDevice = DeviceId;
 
 export type IdOfEquipment = EquipmentId;
 
+export type IdOfEquipmentType = EquipmentTypeId;
+
 export type IdOfFramework = FrameworkId;
 
 export type IdOfHost = HostId;
+
+export type IdOfHostType = HostTypeId;
 
 export type IdOfInterestedParty = InterestedPartyId;
 
@@ -2486,6 +2706,10 @@ export interface RenameAccount {
   name: AccountName;
 }
 
+export interface RenameAccountType {
+  name: AccountTypeName;
+}
+
 export interface RenameApplication {
   name: ComponentName;
 }
@@ -2498,12 +2722,20 @@ export interface RenameBusinessDomain {
   name: BusinessDomainName;
 }
 
+export interface RenameCharacteristic {
+  name: CharacteristicName;
+}
+
 export interface RenameDataCategory {
   name: DataCategoryName;
 }
 
 export interface RenameDataStore {
   name: ComponentName;
+}
+
+export interface RenameDataStoreType {
+  name: DataStoreTypeName;
 }
 
 export interface RenameDevice {
@@ -2514,12 +2746,20 @@ export interface RenameEquipment {
   name: EquipmentName;
 }
 
+export interface RenameEquipmentType {
+  name: EquipmentTypeName;
+}
+
 export interface RenameFramework {
   name: FrameworkName;
 }
 
 export interface RenameHost {
   name: HostName;
+}
+
+export interface RenameHostType {
+  name: HostTypeName;
 }
 
 export interface RenameInterestedParty {
@@ -2662,11 +2902,15 @@ export type RetentionPeriod = string;
 
 export type RetireAccount = object;
 
+export type RetireAccountType = object;
+
 export type RetireApplication = object;
 
 export type RetireBusinessArea = object;
 
 export type RetireBusinessDomain = object;
+
+export type RetireCharacteristic = object;
 
 export type RetireCommunication = object;
 
@@ -2674,13 +2918,19 @@ export type RetireDataCategory = object;
 
 export type RetireDataStore = object;
 
+export type RetireDataStoreType = object;
+
 export type RetireDevice = object;
 
 export type RetireEquipment = object;
 
+export type RetireEquipmentType = object;
+
 export type RetireFramework = object;
 
 export type RetireHost = object;
+
+export type RetireHostType = object;
 
 export type RetireInterestedParty = object;
 
@@ -2783,6 +3033,10 @@ export interface ScopesRow {
   ownerName?: string;
 }
 
+export interface SetAccountType {
+  type: IdOfAccountType;
+}
+
 export interface SetAreaDomains {
   domains: IdOfBusinessDomain[];
 }
@@ -2794,6 +3048,18 @@ export interface SetContractCoverage {
   devices: IdOfDevice[];
   hosts: IdOfHost[];
   spaces: IdOfSpace[];
+}
+
+export interface SetDataStoreType {
+  type: IdOfDataStoreType;
+}
+
+export interface SetEquipmentType {
+  type: IdOfEquipmentType;
+}
+
+export interface SetHostType {
+  type: IdOfHostType;
 }
 
 export interface SetObjective {
@@ -2911,6 +3177,13 @@ export interface SpaceAccessesRow {
   state: SpaceAccessState;
 }
 
+export interface SpaceCharacteristicsRow {
+  id: string;
+  name: string;
+  characteristics: string[];
+  state: SpaceState;
+}
+
 export interface SpaceContractsRow {
   id: string;
   subject: string;
@@ -2932,6 +3205,7 @@ export interface SpaceDetails {
   description: Description | null;
   mobility: Mobility;
   units: Units | null;
+  characteristics: IdOfCharacteristic[];
   state: SpaceState;
 }
 
@@ -3177,6 +3451,13 @@ export interface TeamsRow {
   sites?: number;
 }
 
+export interface TechnicalSystemCharacteristicsRow {
+  id: string;
+  name: string;
+  characteristics: string[];
+  state: TechnicalSystemState;
+}
+
 export interface TechnicalSystemDetails {
   id: string;
   name: SystemName;
@@ -3189,6 +3470,7 @@ export interface TechnicalSystemDetails {
   location: IdOfSpace | null;
   units: Units | null;
   isoRelevant: boolean;
+  characteristics: IdOfCharacteristic[];
   state: TechnicalSystemState;
 }
 
@@ -3313,6 +3595,48 @@ export type WithdrawSpaceAccess = object;
 /** The codes AccountDetails answers with, as the backend declares them (x-tarol-errors). */
 export type AccountDetailsCode = "Account.NotFound" | "Auth.Forbidden";
 
+/** The codes AccountTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type AccountTypeDetailsCode = "AccountType.NotFound" | "Auth.Forbidden";
+
+/** The codes AccountTypes answers with, as the backend declares them (x-tarol-errors). */
+export type AccountTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of AccountTypes. */
+export type AccountTypesQuery = {
+  /** Equal to the row's behaviour; absent: any */
+  readonly behaviour?: "Gmsa" | "AdService" | "EntraIdentity" | "LocalService" | "ApiUser" | "OtherAccount" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("behaviour" | "state")[] | undefined;
+};
+
+/** The facet counts of AccountTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type AccountTypesFacets = {
+  /** The values of behaviour held by the rows of the filters, the most frequent first (an array column: per element) */
+  behaviour?: ({
+  /** A value of behaviour (null: the rows without one) */
+  value: "Gmsa" | "AdService" | "EntraIdentity" | "LocalService" | "ApiUser" | "OtherAccount" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes Accounts answers with, as the backend declares them (x-tarol-errors). */
 export type AccountsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -3334,6 +3658,10 @@ export type AccountsQuery = {
   readonly rotatesItself?: boolean | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -3343,7 +3671,7 @@ export type AccountsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "directory" | "owner" | "usedByApplications" | "usedByHosts" | "roles" | "rotatesItself" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "directory" | "owner" | "usedByApplications" | "usedByHosts" | "roles" | "rotatesItself" | "state" | "type" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of Accounts (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -3401,6 +3729,20 @@ export type AccountsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -3634,6 +3976,8 @@ export type ApplicationsQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -3643,7 +3987,7 @@ export type ApplicationsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("system" | "hosts" | "frameworks" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("system" | "hosts" | "frameworks" | "owner" | "state" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of Applications (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -3683,6 +4027,13 @@ export type ApplicationsFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes ApprovePolicy answers with, as the backend declares them (x-tarol-errors). */
@@ -3690,6 +4041,18 @@ export type ApprovePolicyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | 
 
 /** The input of ApprovePolicy. */
 export type ApprovePolicyInput = { readonly policy: PolicyId } & ApprovePolicy;
+
+/** The codes AssignAccountCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignAccountCharacteristicsCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignAccountCharacteristics. */
+export type AssignAccountCharacteristicsInput = { readonly account: AccountId } & AssignAccountCharacteristics;
+
+/** The codes AssignApplicationCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignApplicationCharacteristicsCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignApplicationCharacteristics. */
+export type AssignApplicationCharacteristicsInput = { readonly application: ApplicationId } & AssignApplicationCharacteristics;
 
 /** The codes AssignApplicationFrameworks answers with, as the backend declares them (x-tarol-errors). */
 export type AssignApplicationFrameworksCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3703,11 +4066,23 @@ export type AssignApplicationHostsCode = "Application.ApplicationNameTaken" | "A
 /** The input of AssignApplicationHosts. */
 export type AssignApplicationHostsInput = { readonly application: ApplicationId } & AssignApplicationHosts;
 
+/** The codes AssignDataStoreCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDataStoreCharacteristicsCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignDataStoreCharacteristics. */
+export type AssignDataStoreCharacteristicsInput = { readonly dataStore: DataStoreId } & AssignDataStoreCharacteristics;
+
 /** The codes AssignDataStoreHosts answers with, as the backend declares them (x-tarol-errors). */
 export type AssignDataStoreHostsCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of AssignDataStoreHosts. */
 export type AssignDataStoreHostsInput = { readonly dataStore: DataStoreId } & AssignDataStoreHosts;
+
+/** The codes AssignEquipmentCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignEquipmentCharacteristicsCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignEquipmentCharacteristics. */
+export type AssignEquipmentCharacteristicsInput = { readonly equipment: EquipmentId } & AssignEquipmentCharacteristics;
 
 /** The codes AssignEquipmentDependencies answers with, as the backend declares them (x-tarol-errors). */
 export type AssignEquipmentDependenciesCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -3715,11 +4090,29 @@ export type AssignEquipmentDependenciesCode = "Auth.Forbidden" | "Equipment.Equi
 /** The input of AssignEquipmentDependencies. */
 export type AssignEquipmentDependenciesInput = { readonly equipment: EquipmentId } & AssignEquipmentDependencies;
 
+/** The codes AssignHostCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostCharacteristicsCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignHostCharacteristics. */
+export type AssignHostCharacteristicsInput = { readonly host: HostId } & AssignHostCharacteristics;
+
 /** The codes AssignHostDependencies answers with, as the backend declares them (x-tarol-errors). */
 export type AssignHostDependenciesCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of AssignHostDependencies. */
 export type AssignHostDependenciesInput = { readonly host: HostId } & AssignHostDependencies;
+
+/** The codes AssignSpaceCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignSpaceCharacteristicsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
+
+/** The input of AssignSpaceCharacteristics. */
+export type AssignSpaceCharacteristicsInput = { readonly space: SpaceId } & AssignSpaceCharacteristics;
+
+/** The codes AssignTechnicalSystemCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type AssignTechnicalSystemCharacteristicsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "TechnicalSystem.NotFound" | "TechnicalSystem.SystemNameTaken" | "TechnicalSystem.SystemRetired";
+
+/** The input of AssignTechnicalSystemCharacteristics. */
+export type AssignTechnicalSystemCharacteristicsInput = { readonly technicalSystem: TechnicalSystemId } & AssignTechnicalSystemCharacteristics;
 
 /** The codes BusinessAreaDetails answers with, as the backend declares them (x-tarol-errors). */
 export type BusinessAreaDetailsCode = "Auth.Forbidden" | "BusinessArea.NotFound";
@@ -4231,6 +4624,39 @@ export type ChangeVendorOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 /** The input of ChangeVendorOwner. */
 export type ChangeVendorOwnerInput = { readonly vendor: VendorId } & ChangeVendorOwner;
 
+/** The codes CharacteristicDetails answers with, as the backend declares them (x-tarol-errors). */
+export type CharacteristicDetailsCode = "Auth.Forbidden" | "Characteristic.NotFound";
+
+/** The codes Characteristics answers with, as the backend declares them (x-tarol-errors). */
+export type CharacteristicsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Characteristics. */
+export type CharacteristicsQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of Characteristics (`facets: [...]`): per facet the values held, the most frequent first. */
+export type CharacteristicsFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes ClassifyDataCategory answers with, as the backend declares them (x-tarol-errors). */
 export type ClassifyDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NoSubjects" | "DataCategory.NotFound" | "DataCategory.SpecialIsPersonal" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -4710,6 +5136,48 @@ export type DataStoreContractsFacets = {
 /** The codes DataStoreDetails answers with, as the backend declares them (x-tarol-errors). */
 export type DataStoreDetailsCode = "Auth.Forbidden" | "DataStore.NotFound";
 
+/** The codes DataStoreTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoreTypeDetailsCode = "Auth.Forbidden" | "DataStoreType.NotFound";
+
+/** The codes DataStoreTypes answers with, as the backend declares them (x-tarol-errors). */
+export type DataStoreTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of DataStoreTypes. */
+export type DataStoreTypesQuery = {
+  /** Equal to the row's behaviour; absent: any */
+  readonly behaviour?: "Database" | "FileShare" | "ObjectStorage" | "Other" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("behaviour" | "state")[] | undefined;
+};
+
+/** The facet counts of DataStoreTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type DataStoreTypesFacets = {
+  /** The values of behaviour held by the rows of the filters, the most frequent first (an array column: per element) */
+  behaviour?: ({
+  /** A value of behaviour (null: the rows without one) */
+  value: "Database" | "FileShare" | "ObjectStorage" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes DataStores answers with, as the backend declares them (x-tarol-errors). */
 export type DataStoresCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -4725,6 +5193,10 @@ export type DataStoresQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -4734,7 +5206,7 @@ export type DataStoresQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("system" | "hosts" | "kind" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("system" | "hosts" | "kind" | "owner" | "state" | "type" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of DataStores (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4774,6 +5246,20 @@ export type DataStoresFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes DeclareRoleConflict answers with, as the backend declares them (x-tarol-errors). */
@@ -4782,11 +5268,23 @@ export type DeclareRoleConflictCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of DeclareRoleConflict. */
 export type DeclareRoleConflictInput = DeclareRoleConflict;
 
+/** The codes DefineAccountType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineAccountTypeCode = "AccountType.AccountTypeNameTaken" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineAccountType. */
+export type DefineAccountTypeInput = DefineAccountType;
+
 /** The codes DefineBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DefineBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DefineBusinessDomain. */
 export type DefineBusinessDomainInput = DefineBusinessDomain;
+
+/** The codes DefineCharacteristic answers with, as the backend declares them (x-tarol-errors). */
+export type DefineCharacteristicCode = "Auth.Forbidden" | "Characteristic.CharacteristicNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineCharacteristic. */
+export type DefineCharacteristicInput = DefineCharacteristic;
 
 /** The codes DefineDataCategory answers with, as the backend declares them (x-tarol-errors). */
 export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.NoSubjects" | "DataCategory.SpecialIsPersonal" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -4794,11 +5292,29 @@ export type DefineDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCatego
 /** The input of DefineDataCategory. */
 export type DefineDataCategoryInput = DefineDataCategory;
 
+/** The codes DefineDataStoreType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineDataStoreTypeCode = "Auth.Forbidden" | "DataStoreType.DataStoreTypeNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineDataStoreType. */
+export type DefineDataStoreTypeInput = DefineDataStoreType;
+
+/** The codes DefineEquipmentType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineEquipmentTypeCode = "Auth.Forbidden" | "EquipmentType.EquipmentTypeNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineEquipmentType. */
+export type DefineEquipmentTypeInput = DefineEquipmentType;
+
 /** The codes DefineFramework answers with, as the backend declares them (x-tarol-errors). */
 export type DefineFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DefineFramework. */
 export type DefineFrameworkInput = DefineFramework;
+
+/** The codes DefineHostType answers with, as the backend declares them (x-tarol-errors). */
+export type DefineHostTypeCode = "Auth.Forbidden" | "HostType.HostTypeNameTaken" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DefineHostType. */
+export type DefineHostTypeInput = DefineHostType;
 
 /** The codes DefineOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type DefineOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.OperatingSystemNameTaken" | "Stream.VersionConflict";
@@ -4842,17 +5358,47 @@ export type DefineVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of DefineVendorKind. */
 export type DefineVendorKindInput = DefineVendorKind;
 
+/** The codes DescribeAccountType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeAccountTypeCode = "Account.AccountTypeNotInUse" | "AccountType.AccountTypeNameTaken" | "AccountType.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeAccountType. */
+export type DescribeAccountTypeInput = { readonly accountType: AccountTypeId } & DescribeAccountType;
+
 /** The codes DescribeBusinessDomain answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.DomainNameTaken" | "BusinessDomain.DomainRetired" | "BusinessDomain.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DescribeBusinessDomain. */
 export type DescribeBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & DescribeBusinessDomain;
 
+/** The codes DescribeCharacteristic answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeCharacteristicCode = "Auth.Forbidden" | "Characteristic.CharacteristicNameTaken" | "Characteristic.CharacteristicRetired" | "Characteristic.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeCharacteristic. */
+export type DescribeCharacteristicInput = { readonly characteristic: CharacteristicId } & DescribeCharacteristic;
+
 /** The codes DescribeDataCategory answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
 /** The input of DescribeDataCategory. */
 export type DescribeDataCategoryInput = { readonly dataCategory: DataCategoryId } & DescribeDataCategory;
+
+/** The codes DescribeDataStoreType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeDataStoreTypeCode = "Auth.Forbidden" | "DataStore.DataStoreTypeNotInUse" | "DataStoreType.DataStoreTypeNameTaken" | "DataStoreType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeDataStoreType. */
+export type DescribeDataStoreTypeInput = { readonly dataStoreType: DataStoreTypeId } & DescribeDataStoreType;
+
+/** The codes DescribeEquipmentType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentTypeNotInUse" | "EquipmentType.EquipmentTypeNameTaken" | "EquipmentType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeEquipmentType. */
+export type DescribeEquipmentTypeInput = { readonly equipmentType: EquipmentTypeId } & DescribeEquipmentType;
+
+/** The codes DescribeHostType answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeHostTypeCode = "Auth.Forbidden" | "Host.HostTypeNotInUse" | "HostType.HostTypeNameTaken" | "HostType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeHostType. */
+export type DescribeHostTypeInput = { readonly hostType: HostTypeId } & DescribeHostType;
 
 /** The codes DescribeOrganisation answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeOrganisationCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Tenant.Required";
@@ -5089,6 +5635,10 @@ export type EquipmentListQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -5098,7 +5648,7 @@ export type EquipmentListQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "redundantWith" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "supplies" | "space" | "dependsOn" | "redundantWith" | "owner" | "state" | "type" | "characteristics")[] | undefined;
 };
 
 /** The facet counts of EquipmentList (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -5152,6 +5702,20 @@ export type EquipmentListFacets = {
   /** The rows that hold the value */
   count: number;
 })[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes EquipmentProtection answers with, as the backend declares them (x-tarol-errors). */
@@ -5167,6 +5731,48 @@ export type EquipmentProtectionQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+};
+
+/** The codes EquipmentTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type EquipmentTypeDetailsCode = "Auth.Forbidden" | "EquipmentType.NotFound";
+
+/** The codes EquipmentTypes answers with, as the backend declares them (x-tarol-errors). */
+export type EquipmentTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of EquipmentTypes. */
+export type EquipmentTypesQuery = {
+  /** Equal to the row's behaviour; absent: any */
+  readonly behaviour?: "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("behaviour" | "state")[] | undefined;
+};
+
+/** The facet counts of EquipmentTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type EquipmentTypesFacets = {
+  /** The values of behaviour held by the rows of the filters, the most frequent first (an array column: per element) */
+  behaviour?: ({
+  /** A value of behaviour (null: the rows without one) */
+  value: "Ups" | "Pdu" | "Switch" | "Firewall" | "Router" | "LoadBalancer" | "SanStorage" | "SanSwitch" | "Other" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes EstablishBusinessArea answers with, as the backend declares them (x-tarol-errors). */
@@ -5591,6 +6197,45 @@ export type HoldManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplicate
 /** The input of HoldManagementReview. */
 export type HoldManagementReviewInput = { readonly managementReview: ManagementReviewId } & HoldManagementReview;
 
+/** The codes HostCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type HostCharacteristicsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostCharacteristics. */
+export type HostCharacteristicsQuery = {
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("characteristics" | "state")[] | undefined;
+};
+
+/** The facet counts of HostCharacteristics (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostCharacteristicsFacets = {
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes HostContracts answers with, as the backend declares them (x-tarol-errors). */
 export type HostContractsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -5696,6 +6341,48 @@ export type HostProtectionQuery = {
   readonly count?: boolean | undefined;
 };
 
+/** The codes HostTypeDetails answers with, as the backend declares them (x-tarol-errors). */
+export type HostTypeDetailsCode = "Auth.Forbidden" | "HostType.NotFound";
+
+/** The codes HostTypes answers with, as the backend declares them (x-tarol-errors). */
+export type HostTypesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostTypes. */
+export type HostTypesQuery = {
+  /** Equal to the row's behaviour; absent: any */
+  readonly behaviour?: "Physical" | "Virtual" | "Cloud" | "Container" | "Cluster" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("behaviour" | "state")[] | undefined;
+};
+
+/** The facet counts of HostTypes (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostTypesFacets = {
+  /** The values of behaviour held by the rows of the filters, the most frequent first (an array column: per element) */
+  behaviour?: ({
+  /** A value of behaviour (null: the rows without one) */
+  value: "Physical" | "Virtual" | "Cloud" | "Container" | "Cluster" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes Hosts answers with, as the backend declares them (x-tarol-errors). */
 export type HostsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -5715,6 +6402,8 @@ export type HostsQuery = {
   readonly owner?: string | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** Equal to the row's type; absent: any */
+  readonly type?: string | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -5724,7 +6413,7 @@ export type HostsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "operatingSystem" | "runsOn" | "space" | "provider" | "owner" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "operatingSystem" | "runsOn" | "space" | "provider" | "owner" | "state" | "type")[] | undefined;
 };
 
 /** The facet counts of Hosts (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -5775,6 +6464,13 @@ export type HostsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of type held by the rows of the filters, the most frequent first (an array column: per element) */
+  type?: ({
+  /** A value of type (null: the rows without one) */
+  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -6674,6 +7370,12 @@ export type RenameAccountCode = "Account.AccountNameTaken" | "Account.AccountRet
 /** The input of RenameAccount. */
 export type RenameAccountInput = { readonly account: AccountId } & RenameAccount;
 
+/** The codes RenameAccountType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameAccountTypeCode = "Account.AccountTypeNotInUse" | "AccountType.AccountTypeNameTaken" | "AccountType.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameAccountType. */
+export type RenameAccountTypeInput = { readonly accountType: AccountTypeId } & RenameAccountType;
+
 /** The codes RenameApplication answers with, as the backend declares them (x-tarol-errors). */
 export type RenameApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -6692,6 +7394,12 @@ export type RenameBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.Domain
 /** The input of RenameBusinessDomain. */
 export type RenameBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RenameBusinessDomain;
 
+/** The codes RenameCharacteristic answers with, as the backend declares them (x-tarol-errors). */
+export type RenameCharacteristicCode = "Auth.Forbidden" | "Characteristic.CharacteristicNameTaken" | "Characteristic.CharacteristicRetired" | "Characteristic.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameCharacteristic. */
+export type RenameCharacteristicInput = { readonly characteristic: CharacteristicId } & RenameCharacteristic;
+
 /** The codes RenameDataCategory answers with, as the backend declares them (x-tarol-errors). */
 export type RenameDataCategoryCode = "Auth.Forbidden" | "DataCategory.DataCategoryNameTaken" | "DataCategory.DataCategoryRetired" | "DataCategory.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -6703,6 +7411,12 @@ export type RenameDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTak
 
 /** The input of RenameDataStore. */
 export type RenameDataStoreInput = { readonly dataStore: DataStoreId } & RenameDataStore;
+
+/** The codes RenameDataStoreType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameDataStoreTypeCode = "Auth.Forbidden" | "DataStore.DataStoreTypeNotInUse" | "DataStoreType.DataStoreTypeNameTaken" | "DataStoreType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameDataStoreType. */
+export type RenameDataStoreTypeInput = { readonly dataStoreType: DataStoreTypeId } & RenameDataStoreType;
 
 /** The codes RenameDevice answers with, as the backend declares them (x-tarol-errors). */
 export type RenameDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -6716,6 +7430,12 @@ export type RenameEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTak
 /** The input of RenameEquipment. */
 export type RenameEquipmentInput = { readonly equipment: EquipmentId } & RenameEquipment;
 
+/** The codes RenameEquipmentType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentTypeNotInUse" | "EquipmentType.EquipmentTypeNameTaken" | "EquipmentType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameEquipmentType. */
+export type RenameEquipmentTypeInput = { readonly equipmentType: EquipmentTypeId } & RenameEquipmentType;
+
 /** The codes RenameFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -6727,6 +7447,12 @@ export type RenameHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.Hos
 
 /** The input of RenameHost. */
 export type RenameHostInput = { readonly host: HostId } & RenameHost;
+
+/** The codes RenameHostType answers with, as the backend declares them (x-tarol-errors). */
+export type RenameHostTypeCode = "Auth.Forbidden" | "Host.HostTypeNotInUse" | "HostType.HostTypeNameTaken" | "HostType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameHostType. */
+export type RenameHostTypeInput = { readonly hostType: HostTypeId } & RenameHostType;
 
 /** The codes RenameInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RenameInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "Stream.VersionConflict";
@@ -7031,6 +7757,12 @@ export type RetireAccountCode = "Account.AccountNameTaken" | "Account.AccountRet
 /** The input of RetireAccount. */
 export type RetireAccountInput = { readonly account: AccountId } & RetireAccount;
 
+/** The codes RetireAccountType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireAccountTypeCode = "Account.AccountTypeNotInUse" | "AccountType.AccountTypeNameTaken" | "AccountType.NotFound" | "AccountTypeState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireAccountType. */
+export type RetireAccountTypeInput = { readonly accountType: AccountTypeId } & RetireAccountType;
+
 /** The codes RetireApplication answers with, as the backend declares them (x-tarol-errors). */
 export type RetireApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -7048,6 +7780,12 @@ export type RetireBusinessDomainCode = "Auth.Forbidden" | "BusinessDomain.Domain
 
 /** The input of RetireBusinessDomain. */
 export type RetireBusinessDomainInput = { readonly businessDomain: BusinessDomainId } & RetireBusinessDomain;
+
+/** The codes RetireCharacteristic answers with, as the backend declares them (x-tarol-errors). */
+export type RetireCharacteristicCode = "Auth.Forbidden" | "Characteristic.CharacteristicNameTaken" | "Characteristic.CharacteristicRetired" | "Characteristic.NotFound" | "CharacteristicState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireCharacteristic. */
+export type RetireCharacteristicInput = { readonly characteristic: CharacteristicId } & RetireCharacteristic;
 
 /** The codes RetireCommunication answers with, as the backend declares them (x-tarol-errors). */
 export type RetireCommunicationCode = "Auth.Forbidden" | "Communication.CommunicationRetired" | "Communication.NotFound" | "CommunicationState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -7067,6 +7805,12 @@ export type RetireDataStoreCode = "Auth.Forbidden" | "DataStore.DataStoreNameTak
 /** The input of RetireDataStore. */
 export type RetireDataStoreInput = { readonly dataStore: DataStoreId } & RetireDataStore;
 
+/** The codes RetireDataStoreType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireDataStoreTypeCode = "Auth.Forbidden" | "DataStore.DataStoreTypeNotInUse" | "DataStoreType.DataStoreTypeNameTaken" | "DataStoreType.NotFound" | "DataStoreTypeState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireDataStoreType. */
+export type RetireDataStoreTypeInput = { readonly dataStoreType: DataStoreTypeId } & RetireDataStoreType;
+
 /** The codes RetireDevice answers with, as the backend declares them (x-tarol-errors). */
 export type RetireDeviceCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "DeviceState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -7079,6 +7823,12 @@ export type RetireEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTak
 /** The input of RetireEquipment. */
 export type RetireEquipmentInput = { readonly equipment: EquipmentId } & RetireEquipment;
 
+/** The codes RetireEquipmentType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentTypeNotInUse" | "EquipmentType.EquipmentTypeNameTaken" | "EquipmentType.NotFound" | "EquipmentTypeState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireEquipmentType. */
+export type RetireEquipmentTypeInput = { readonly equipmentType: EquipmentTypeId } & RetireEquipmentType;
+
 /** The codes RetireFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RetireFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "FrameworkState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -7090,6 +7840,12 @@ export type RetireHostCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.Hos
 
 /** The input of RetireHost. */
 export type RetireHostInput = { readonly host: HostId } & RetireHost;
+
+/** The codes RetireHostType answers with, as the backend declares them (x-tarol-errors). */
+export type RetireHostTypeCode = "Auth.Forbidden" | "Host.HostTypeNotInUse" | "HostType.HostTypeNameTaken" | "HostType.NotFound" | "HostTypeState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireHostType. */
+export type RetireHostTypeInput = { readonly hostType: HostTypeId } & RetireHostType;
 
 /** The codes RetireInterestedParty answers with, as the backend declares them (x-tarol-errors). */
 export type RetireInterestedPartyCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.HasActiveRequirements" | "InterestedParty.NotFound" | "InterestedParty.PartyNameTaken" | "InterestedParty.PartyRetired" | "InterestedPartyState.NotAllowed" | "Projection.Building" | "Stream.VersionConflict";
@@ -7292,6 +8048,12 @@ export type ScopesFacets = {
 })[];
 };
 
+/** The codes SetAccountType answers with, as the backend declares them (x-tarol-errors). */
+export type SetAccountTypeCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.AccountTypeBehaviour" | "Account.AccountTypeNotInUse" | "Account.NotFound" | "AccountType.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetAccountType. */
+export type SetAccountTypeInput = { readonly account: AccountId } & SetAccountType;
+
 /** The codes SetAreaDomains answers with, as the backend declares them (x-tarol-errors). */
 export type SetAreaDomainsCode = "Auth.Forbidden" | "BusinessArea.AreaNameTaken" | "BusinessArea.AreaRetired" | "BusinessArea.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -7303,6 +8065,24 @@ export type SetContractCoverageCode = "Auth.Forbidden" | "Contract.ContractEnded
 
 /** The input of SetContractCoverage. */
 export type SetContractCoverageInput = { readonly contract: ContractId } & SetContractCoverage;
+
+/** The codes SetDataStoreType answers with, as the backend declares them (x-tarol-errors). */
+export type SetDataStoreTypeCode = "Auth.Forbidden" | "DataStore.DataStoreNameTaken" | "DataStore.DataStoreRetired" | "DataStore.DataStoreTypeBehaviour" | "DataStore.DataStoreTypeNotInUse" | "DataStore.NotFound" | "DataStoreType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetDataStoreType. */
+export type SetDataStoreTypeInput = { readonly dataStore: DataStoreId } & SetDataStoreType;
+
+/** The codes SetEquipmentType answers with, as the backend declares them (x-tarol-errors). */
+export type SetEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.EquipmentTypeBehaviour" | "Equipment.EquipmentTypeNotInUse" | "Equipment.NotFound" | "EquipmentType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetEquipmentType. */
+export type SetEquipmentTypeInput = { readonly equipment: EquipmentId } & SetEquipmentType;
+
+/** The codes SetHostType answers with, as the backend declares them (x-tarol-errors). */
+export type SetHostTypeCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.HostTypeBehaviour" | "Host.HostTypeNotInUse" | "Host.NotFound" | "HostType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetHostType. */
+export type SetHostTypeInput = { readonly host: HostId } & SetHostType;
 
 /** The codes SetObjective answers with, as the backend declares them (x-tarol-errors). */
 export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.ObjectiveOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -7503,6 +8283,45 @@ export type SpaceAccessesFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Granted" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SpaceCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type SpaceCharacteristicsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SpaceCharacteristics. */
+export type SpaceCharacteristicsQuery = {
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("characteristics" | "state")[] | undefined;
+};
+
+/** The facet counts of SpaceCharacteristics (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SpaceCharacteristicsFacets = {
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -8067,11 +8886,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-without-owner" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -8085,11 +8904,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-without-owner" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -8177,6 +8996,45 @@ export type TeamsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Active" | "Disbanded" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes TechnicalSystemCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type TechnicalSystemCharacteristicsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of TechnicalSystemCharacteristics. */
+export type TechnicalSystemCharacteristicsQuery = {
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("characteristics" | "state")[] | undefined;
+};
+
+/** The facet counts of TechnicalSystemCharacteristics (`facets: [...]`): per facet the values held, the most frequent first. */
+export type TechnicalSystemCharacteristicsFacets = {
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -8448,12 +9306,14 @@ export const shapes = {
     AccountDirectory: ["ActiveDirectory", "EntraId", "InSystem"],
     AccountKind: ["Gmsa", "AdService", "EntraIdentity", "LocalService", "ApiUser", "OtherAccount"],
     AccountState: ["Active", "Retired"],
+    AccountTypeState: ["Active", "Retired"],
     ApplicationAccessState: ["Granted", "Withdrawn"],
     ApplicationState: ["InUse", "Planned", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
     BusinessAreaState: ["Active", "Retired"],
     BusinessDomainState: ["Active", "Retired"],
     BusinessProcessState: ["Active", "Retired"],
+    CharacteristicState: ["Active", "Retired"],
     ClauseState: ["InForce", "Withdrawn"],
     CommunicationState: ["Active", "Retired"],
     ContractState: ["Active", "Ended"],
@@ -8461,11 +9321,13 @@ export const shapes = {
     DataProcessingState: ["Processed", "Ended"],
     DataStorageState: ["Stored", "Ended"],
     DataStoreState: ["InUse", "Planned", "Retired"],
+    DataStoreTypeState: ["Active", "Retired"],
     DataSubject: ["Employees", "Drivers", "Customers", "SuppliersStaff", "OtherSubjects"],
     DeviceKind: ["Sensor", "Printer", "Scale", "Scanner", "Controller", "Terminal", "Other"],
     DeviceState: ["InUse", "Planned", "Retired"],
     EquipmentKind: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
     EquipmentState: ["InUse", "Planned", "Retired"],
+    EquipmentTypeState: ["Active", "Retired"],
     FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
     FrameworkState: ["Active", "Retired"],
     GlpiLinkState: ["Active"],
@@ -8473,6 +9335,7 @@ export const shapes = {
     GlpiSyncRunState: ["Requested", "Finished", "Failed"],
     HostKind: ["Physical", "Virtual", "Cloud", "Container", "Cluster"],
     HostState: ["InUse", "Planned", "Retired"],
+    HostTypeState: ["Active", "Retired"],
     InterestedPartyState: ["Active", "Retired"],
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
@@ -9127,6 +9990,42 @@ export const shapes = {
         },
       },
     },
+    assignAccountCharacteristics: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
+      },
+    },
+    assignApplicationCharacteristics: {
+      kind: "change",
+      params: {
+        application: {
+          type: "id",
+          id: "Application",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
+      },
+    },
     assignApplicationFrameworks: {
       kind: "change",
       params: {
@@ -9163,6 +10062,24 @@ export const shapes = {
         },
       },
     },
+    assignDataStoreCharacteristics: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
+      },
+    },
     assignDataStoreHosts: {
       kind: "change",
       params: {
@@ -9177,6 +10094,24 @@ export const shapes = {
           of: {
             type: "id",
             id: "Host",
+          },
+        },
+      },
+    },
+    assignEquipmentCharacteristics: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
           },
         },
       },
@@ -9199,6 +10134,24 @@ export const shapes = {
         },
       },
     },
+    assignHostCharacteristics: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
+      },
+    },
     assignHostDependencies: {
       kind: "change",
       params: {
@@ -9213,6 +10166,42 @@ export const shapes = {
           of: {
             type: "id",
             id: "Equipment",
+          },
+        },
+      },
+    },
+    assignSpaceCharacteristics: {
+      kind: "change",
+      params: {
+        space: {
+          type: "id",
+          id: "Space",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
+      },
+    },
+    assignTechnicalSystemCharacteristics: {
+      kind: "change",
+      params: {
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+        },
+      },
+      fields: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
           },
         },
       },
@@ -10669,7 +11658,37 @@ export const shapes = {
         },
       },
     },
+    defineAccountType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+      },
+    },
     defineBusinessDomain: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    defineCharacteristic: {
       kind: "creation",
       params: {},
       fields: {
@@ -10710,6 +11729,40 @@ export const shapes = {
         },
       },
     },
+    defineDataStoreType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+      },
+    },
+    defineEquipmentType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+      },
+    },
     defineFramework: {
       kind: "creation",
       params: {},
@@ -10724,6 +11777,23 @@ export const shapes = {
         endOfSupport: {
           type: "date",
           nullable: true,
+        },
+      },
+    },
+    defineHostType: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "HostKind",
         },
       },
     },
@@ -10878,6 +11948,21 @@ export const shapes = {
         },
       },
     },
+    describeAccountType: {
+      kind: "change",
+      params: {
+        accountType: {
+          type: "id",
+          id: "AccountType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeBusinessDomain: {
       kind: "change",
       params: {
@@ -10893,12 +11978,72 @@ export const shapes = {
         },
       },
     },
+    describeCharacteristic: {
+      kind: "change",
+      params: {
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeDataCategory: {
       kind: "change",
       params: {
         dataCategory: {
           type: "id",
           id: "DataCategory",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeDataStoreType: {
+      kind: "change",
+      params: {
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeEquipmentType: {
+      kind: "change",
+      params: {
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+        },
+      },
+      fields: {
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    describeHostType: {
+      kind: "change",
+      params: {
+        hostType: {
+          type: "id",
+          id: "HostType",
         },
       },
       fields: {
@@ -12199,6 +13344,20 @@ export const shapes = {
         },
       },
     },
+    renameAccountType: {
+      kind: "change",
+      params: {
+        accountType: {
+          type: "id",
+          id: "AccountType",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameApplication: {
       kind: "change",
       params: {
@@ -12241,6 +13400,20 @@ export const shapes = {
         },
       },
     },
+    renameCharacteristic: {
+      kind: "change",
+      params: {
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameDataCategory: {
       kind: "change",
       params: {
@@ -12261,6 +13434,20 @@ export const shapes = {
         dataStore: {
           type: "id",
           id: "DataStore",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameDataStoreType: {
+      kind: "change",
+      params: {
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
         },
       },
       fields: {
@@ -12297,6 +13484,20 @@ export const shapes = {
         },
       },
     },
+    renameEquipmentType: {
+      kind: "change",
+      params: {
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameFramework: {
       kind: "change",
       params: {
@@ -12317,6 +13518,20 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameHostType: {
+      kind: "change",
+      params: {
+        hostType: {
+          type: "id",
+          id: "HostType",
         },
       },
       fields: {
@@ -12595,6 +13810,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireAccountType: {
+      kind: "change",
+      params: {
+        accountType: {
+          type: "id",
+          id: "AccountType",
+        },
+      },
+      fields: {},
+    },
     retireApplication: {
       kind: "change",
       params: {
@@ -12621,6 +13846,16 @@ export const shapes = {
         businessDomain: {
           type: "id",
           id: "BusinessDomain",
+        },
+      },
+      fields: {},
+    },
+    retireCharacteristic: {
+      kind: "change",
+      params: {
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
         },
       },
       fields: {},
@@ -12655,6 +13890,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireDataStoreType: {
+      kind: "change",
+      params: {
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
+        },
+      },
+      fields: {},
+    },
     retireDevice: {
       kind: "change",
       params: {
@@ -12675,6 +13920,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireEquipmentType: {
+      kind: "change",
+      params: {
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+        },
+      },
+      fields: {},
+    },
     retireFramework: {
       kind: "change",
       params: {
@@ -12691,6 +13946,16 @@ export const shapes = {
         host: {
           type: "id",
           id: "Host",
+        },
+      },
+      fields: {},
+    },
+    retireHostType: {
+      kind: "change",
+      params: {
+        hostType: {
+          type: "id",
+          id: "HostType",
         },
       },
       fields: {},
@@ -12859,6 +14124,21 @@ export const shapes = {
         },
       },
     },
+    setAccountType: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "AccountType",
+        },
+      },
+    },
     setAreaDomains: {
       kind: "change",
       params: {
@@ -12927,6 +14207,51 @@ export const shapes = {
             type: "id",
             id: "Space",
           },
+        },
+      },
+    },
+    setDataStoreType: {
+      kind: "change",
+      params: {
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "DataStoreType",
+        },
+      },
+    },
+    setEquipmentType: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "EquipmentType",
+        },
+      },
+    },
+    setHostType: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        type: {
+          type: "id",
+          id: "HostType",
         },
       },
     },
@@ -13282,11 +14607,86 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        type: {
+          type: "id",
+          id: "AccountType",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
         state: {
           type: "enum",
           enum: "AccountState",
         },
       },
+    },
+    accountTypeDetails: {
+      kind: "view",
+      params: {
+        accountType: {
+          type: "id",
+          id: "AccountType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        state: {
+          type: "enum",
+          enum: "AccountTypeState",
+        },
+      },
+    },
+    accountTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        behaviour: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        state: {
+          type: "enum",
+          enum: "AccountTypeState",
+        },
+      },
+      filters: {
+        behaviour: {
+          type: "enum",
+          values: ["Gmsa", "AdService", "EntraIdentity", "LocalService", "ApiUser", "OtherAccount"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["behaviour", "state"],
     },
     accounts: {
       kind: "list",
@@ -13297,6 +14697,16 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         kind: {
           type: "enum",
@@ -13350,6 +14760,10 @@ export const shapes = {
         applicationsAccountsWhere: {
           type: "boolean",
         },
+        typeName: {
+          type: "text",
+          optional: true,
+        },
         ownerName: {
           type: "text",
           optional: true,
@@ -13400,9 +14814,20 @@ export const shapes = {
           values: ["Active", "Retired"],
           optional: true,
         },
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       sort: ["Name"],
-      facets: ["kind", "directory", "owner", "usedByApplications", "usedByHosts", "roles", "rotatesItself", "state"],
+      facets: ["kind", "directory", "owner", "usedByApplications", "usedByHosts", "roles", "rotatesItself", "state", "type", "characteristics"],
     },
     applicationAccessDetails: {
       kind: "view",
@@ -13581,6 +15006,13 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
         state: {
           type: "enum",
           enum: "ApplicationState",
@@ -13596,6 +15028,12 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         system: {
           type: "uuid",
@@ -13674,9 +15112,16 @@ export const shapes = {
           values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       sort: ["Name"],
-      facets: ["system", "hosts", "frameworks", "owner", "state"],
+      facets: ["system", "hosts", "frameworks", "owner", "state", "characteristics"],
     },
     businessAreaDetails: {
       kind: "view",
@@ -14016,6 +15461,56 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["kind", "domains", "area", "owner", "sites", "regimes", "state"],
+    },
+    characteristicDetails: {
+      kind: "view",
+      params: {
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "CharacteristicState",
+        },
+      },
+    },
+    characteristics: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        state: {
+          type: "enum",
+          enum: "CharacteristicState",
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["state"],
     },
     clauseDetails: {
       kind: "view",
@@ -14926,11 +16421,86 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        type: {
+          type: "id",
+          id: "DataStoreType",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
         state: {
           type: "enum",
           enum: "DataStoreState",
         },
       },
+    },
+    dataStoreTypeDetails: {
+      kind: "view",
+      params: {
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        state: {
+          type: "enum",
+          enum: "DataStoreTypeState",
+        },
+      },
+    },
+    dataStoreTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        behaviour: {
+          type: "enum",
+          enum: "StoreKind",
+        },
+        state: {
+          type: "enum",
+          enum: "DataStoreTypeState",
+        },
+      },
+      filters: {
+        behaviour: {
+          type: "enum",
+          values: ["Database", "FileShare", "ObjectStorage", "Other"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["behaviour", "state"],
     },
     dataStores: {
       kind: "list",
@@ -14941,6 +16511,16 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         system: {
           type: "uuid",
@@ -14968,6 +16548,10 @@ export const shapes = {
         },
         systemHostsStoreHostsWhere: {
           type: "boolean",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
         },
         systemName: {
           type: "text",
@@ -15004,9 +16588,20 @@ export const shapes = {
           values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       sort: ["Name"],
-      facets: ["system", "hosts", "kind", "owner", "state"],
+      facets: ["system", "hosts", "kind", "owner", "state", "type", "characteristics"],
     },
     deviceContracts: {
       kind: "list",
@@ -15239,6 +16834,18 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        type: {
+          type: "id",
+          id: "EquipmentType",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
         state: {
           type: "enum",
           enum: "EquipmentState",
@@ -15254,6 +16861,16 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         kind: {
           type: "enum",
@@ -15291,6 +16908,10 @@ export const shapes = {
         supplies: {
           type: "enum",
           enum: "Supply",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
         },
         spaceName: {
           type: "text",
@@ -15336,9 +16957,20 @@ export const shapes = {
           values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
+        type: {
+          type: "uuid",
+          optional: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
       },
       sort: ["Name"],
-      facets: ["kind", "supplies", "space", "dependsOn", "redundantWith", "owner", "state"],
+      facets: ["kind", "supplies", "space", "dependsOn", "redundantWith", "owner", "state", "type", "characteristics"],
     },
     equipmentProtection: {
       kind: "list",
@@ -15440,6 +17072,69 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    equipmentTypeDetails: {
+      kind: "view",
+      params: {
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentTypeState",
+        },
+      },
+    },
+    equipmentTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        behaviour: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentTypeState",
+        },
+      },
+      filters: {
+        behaviour: {
+          type: "enum",
+          values: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["behaviour", "state"],
+    },
     frameworkDetails: {
       kind: "view",
       params: {
@@ -15520,6 +17215,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
         },
         kind: {
           type: "enum",
@@ -15782,6 +17481,10 @@ export const shapes = {
         name: {
           type: "text",
         },
+        type: {
+          type: "uuid",
+          nullable: true,
+        },
         kind: {
           type: "enum",
           enum: "EquipmentKind",
@@ -15832,6 +17535,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
         },
         kind: {
           type: "enum",
@@ -16442,6 +18149,44 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    hostCharacteristics: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+      filters: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["characteristics", "state"],
+    },
     hostContracts: {
       kind: "list",
       params: {},
@@ -16615,6 +18360,18 @@ export const shapes = {
             id: "Equipment",
           },
         },
+        type: {
+          type: "id",
+          id: "HostType",
+          nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
+        },
         state: {
           type: "enum",
           enum: "HostState",
@@ -16764,6 +18521,69 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    hostTypeDetails: {
+      kind: "view",
+      params: {
+        hostType: {
+          type: "id",
+          id: "HostType",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        behaviour: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        state: {
+          type: "enum",
+          enum: "HostTypeState",
+        },
+      },
+    },
+    hostTypes: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        behaviour: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        state: {
+          type: "enum",
+          enum: "HostTypeState",
+        },
+      },
+      filters: {
+        behaviour: {
+          type: "enum",
+          values: ["Physical", "Virtual", "Cloud", "Container", "Cluster"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["behaviour", "state"],
+    },
     hosts: {
       kind: "list",
       params: {},
@@ -16773,6 +18593,10 @@ export const shapes = {
         },
         name: {
           type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
         },
         kind: {
           type: "enum",
@@ -16794,10 +18618,6 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        region: {
-          type: "text",
-          nullable: true,
-        },
         owner: {
           type: "uuid",
         },
@@ -16807,6 +18627,10 @@ export const shapes = {
         },
         operatingSystemsHostsWhere: {
           type: "boolean",
+        },
+        typeName: {
+          type: "text",
+          optional: true,
         },
         operatingSystemName: {
           type: "text",
@@ -16856,9 +18680,13 @@ export const shapes = {
           values: ["InUse", "Planned", "Retired"],
           optional: true,
         },
+        type: {
+          type: "uuid",
+          optional: true,
+        },
       },
       sort: ["Name"],
-      facets: ["kind", "operatingSystem", "runsOn", "space", "provider", "owner", "state"],
+      facets: ["kind", "operatingSystem", "runsOn", "space", "provider", "owner", "state", "type"],
     },
     interestedParties: {
       kind: "list",
@@ -18974,6 +20802,44 @@ export const shapes = {
       sort: ["Role"],
       facets: ["role", "space", "admission", "state"],
     },
+    spaceCharacteristics: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "SpaceState",
+        },
+      },
+      filters: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["characteristics", "state"],
+    },
     spaceContracts: {
       kind: "list",
       params: {},
@@ -19073,6 +20939,13 @@ export const shapes = {
         units: {
           type: "integer",
           nullable: true,
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
         },
         state: {
           type: "enum",
@@ -19996,7 +21869,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-without-owner", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -20004,7 +21877,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -20018,7 +21891,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-without-owner", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -20034,7 +21907,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -20182,6 +22055,44 @@ export const shapes = {
       sort: ["Name"],
       facets: ["partOf", "reportsTo", "lead", "state"],
     },
+    technicalSystemCharacteristics: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+      },
+      filters: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["characteristics", "state"],
+    },
     technicalSystemDetails: {
       kind: "view",
       params: {
@@ -20234,6 +22145,13 @@ export const shapes = {
         },
         isoRelevant: {
           type: "boolean",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Characteristic",
+          },
         },
         state: {
           type: "enum",
@@ -20650,6 +22568,10 @@ export const shapes = {
 export const requests = {
   /** GET /api/accounts/{account} */
   accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
+  /** GET /api/account-types/{accountType} */
+  accountTypeDetails: ({ accountType }: { readonly accountType: AccountTypeId }): ReadRequest => ({ path: `/api/account-types/${enc(accountType)}`, subject: accountType, stream: "AccountType" }),
+  /** GET /api/account-types */
+  accountTypes: (query: AccountTypesQuery = {}): ReadRequest => ({ path: `/api/account-types`, query }),
   /** GET /api/accounts */
   accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
   /** POST /api/objectives/{objective}/achieve-objective */
@@ -20698,16 +22620,30 @@ export const requests = {
   applications: (query: ApplicationsQuery = {}): ReadRequest => ({ path: `/api/applications`, query }),
   /** POST /api/policies/{policy}/approve-policy */
   approvePolicy: ({ policy, ...body }: ApprovePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/approve-policy`, body }),
+  /** POST /api/accounts/{account}/assign-account-characteristics */
+  assignAccountCharacteristics: ({ account, ...body }: AssignAccountCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/assign-account-characteristics`, body }),
+  /** POST /api/applications/{application}/assign-application-characteristics */
+  assignApplicationCharacteristics: ({ application, ...body }: AssignApplicationCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-characteristics`, body }),
   /** POST /api/applications/{application}/assign-application-frameworks */
   assignApplicationFrameworks: ({ application, ...body }: AssignApplicationFrameworksInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-frameworks`, body }),
   /** POST /api/applications/{application}/assign-application-hosts */
   assignApplicationHosts: ({ application, ...body }: AssignApplicationHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/assign-application-hosts`, body }),
+  /** POST /api/data-stores/{dataStore}/assign-data-store-characteristics */
+  assignDataStoreCharacteristics: ({ dataStore, ...body }: AssignDataStoreCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-characteristics`, body }),
   /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
   assignDataStoreHosts: ({ dataStore, ...body }: AssignDataStoreHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-hosts`, body }),
+  /** POST /api/equipments/{equipment}/assign-equipment-characteristics */
+  assignEquipmentCharacteristics: ({ equipment, ...body }: AssignEquipmentCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-characteristics`, body }),
   /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
   assignEquipmentDependencies: ({ equipment, ...body }: AssignEquipmentDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-dependencies`, body }),
+  /** POST /api/hosts/{host}/assign-host-characteristics */
+  assignHostCharacteristics: ({ host, ...body }: AssignHostCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-characteristics`, body }),
   /** POST /api/hosts/{host}/assign-host-dependencies */
   assignHostDependencies: ({ host, ...body }: AssignHostDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-dependencies`, body }),
+  /** POST /api/spaces/{space}/assign-space-characteristics */
+  assignSpaceCharacteristics: ({ space, ...body }: AssignSpaceCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/assign-space-characteristics`, body }),
+  /** POST /api/technical-systems/{technicalSystem}/assign-technical-system-characteristics */
+  assignTechnicalSystemCharacteristics: ({ technicalSystem, ...body }: AssignTechnicalSystemCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/assign-technical-system-characteristics`, body }),
   /** GET /api/business-areas/{businessArea} */
   businessAreaDetails: ({ businessArea }: { readonly businessArea: BusinessAreaId }): ReadRequest => ({ path: `/api/business-areas/${enc(businessArea)}`, subject: businessArea, stream: "BusinessArea" }),
   /** GET /api/business-areas */
@@ -20830,6 +22766,10 @@ export const requests = {
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/vendors/{vendor}/change-vendor-owner */
   changeVendorOwner: ({ vendor, ...body }: ChangeVendorOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor-owner`, body }),
+  /** GET /api/characteristics/{characteristic} */
+  characteristicDetails: ({ characteristic }: { readonly characteristic: CharacteristicId }): ReadRequest => ({ path: `/api/characteristics/${enc(characteristic)}`, subject: characteristic, stream: "Characteristic" }),
+  /** GET /api/characteristics */
+  characteristics: (query: CharacteristicsQuery = {}): ReadRequest => ({ path: `/api/characteristics`, query }),
   /** POST /api/data-categories/{dataCategory}/classify-data-category */
   classifyDataCategory: ({ dataCategory, ...body }: ClassifyDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/classify-data-category`, body }),
   /** POST /api/business-processes/{businessProcess}/classify-process */
@@ -20872,16 +22812,30 @@ export const requests = {
   dataStoreContracts: (query: DataStoreContractsQuery = {}): ReadRequest => ({ path: `/api/data-store-contracts`, query }),
   /** GET /api/data-stores/{dataStore} */
   dataStoreDetails: ({ dataStore }: { readonly dataStore: DataStoreId }): ReadRequest => ({ path: `/api/data-stores/${enc(dataStore)}`, subject: dataStore, stream: "DataStore" }),
+  /** GET /api/data-store-types/{dataStoreType} */
+  dataStoreTypeDetails: ({ dataStoreType }: { readonly dataStoreType: DataStoreTypeId }): ReadRequest => ({ path: `/api/data-store-types/${enc(dataStoreType)}`, subject: dataStoreType, stream: "DataStoreType" }),
+  /** GET /api/data-store-types */
+  dataStoreTypes: (query: DataStoreTypesQuery = {}): ReadRequest => ({ path: `/api/data-store-types`, query }),
   /** GET /api/data-stores */
   dataStores: (query: DataStoresQuery = {}): ReadRequest => ({ path: `/api/data-stores`, query }),
   /** POST /api/role-conflicts */
   declareRoleConflict: (body: DeclareRoleConflictInput): ChangeRequest<Created<RoleConflictId>> => ({ method: 'POST', path: `/api/role-conflicts`, body }),
+  /** POST /api/account-types */
+  defineAccountType: (body: DefineAccountTypeInput): ChangeRequest<Created<AccountTypeId>> => ({ method: 'POST', path: `/api/account-types`, body }),
   /** POST /api/business-domains */
   defineBusinessDomain: (body: DefineBusinessDomainInput): ChangeRequest<Created<BusinessDomainId>> => ({ method: 'POST', path: `/api/business-domains`, body }),
+  /** POST /api/characteristics */
+  defineCharacteristic: (body: DefineCharacteristicInput): ChangeRequest<Created<CharacteristicId>> => ({ method: 'POST', path: `/api/characteristics`, body }),
   /** POST /api/data-categories */
   defineDataCategory: (body: DefineDataCategoryInput): ChangeRequest<Created<DataCategoryId>> => ({ method: 'POST', path: `/api/data-categories`, body }),
+  /** POST /api/data-store-types */
+  defineDataStoreType: (body: DefineDataStoreTypeInput): ChangeRequest<Created<DataStoreTypeId>> => ({ method: 'POST', path: `/api/data-store-types`, body }),
+  /** POST /api/equipment-types */
+  defineEquipmentType: (body: DefineEquipmentTypeInput): ChangeRequest<Created<EquipmentTypeId>> => ({ method: 'POST', path: `/api/equipment-types`, body }),
   /** POST /api/frameworks */
   defineFramework: (body: DefineFrameworkInput): ChangeRequest<Created<FrameworkId>> => ({ method: 'POST', path: `/api/frameworks`, body }),
+  /** POST /api/host-types */
+  defineHostType: (body: DefineHostTypeInput): ChangeRequest<Created<HostTypeId>> => ({ method: 'POST', path: `/api/host-types`, body }),
   /** POST /api/operating-systems */
   defineOperatingSystem: (body: DefineOperatingSystemInput): ChangeRequest<Created<OperatingSystemId>> => ({ method: 'POST', path: `/api/operating-systems`, body }),
   /** POST /api/business-processes */
@@ -20896,10 +22850,20 @@ export const requests = {
   defineSystemType: (body: DefineSystemTypeInput): ChangeRequest<Created<SystemTypeId>> => ({ method: 'POST', path: `/api/system-types`, body }),
   /** POST /api/vendor-kinds */
   defineVendorKind: (body: DefineVendorKindInput): ChangeRequest<Created<VendorKindId>> => ({ method: 'POST', path: `/api/vendor-kinds`, body }),
+  /** POST /api/account-types/{accountType}/describe-account-type */
+  describeAccountType: ({ accountType, ...body }: DescribeAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/account-types/${enc(accountType)}/describe-account-type`, body }),
   /** POST /api/business-domains/{businessDomain}/describe-business-domain */
   describeBusinessDomain: ({ businessDomain, ...body }: DescribeBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/describe-business-domain`, body }),
+  /** POST /api/characteristics/{characteristic}/describe-characteristic */
+  describeCharacteristic: ({ characteristic, ...body }: DescribeCharacteristicInput): ChangeRequest => ({ method: 'POST', path: `/api/characteristics/${enc(characteristic)}/describe-characteristic`, body }),
   /** POST /api/data-categories/{dataCategory}/describe-data-category */
   describeDataCategory: ({ dataCategory, ...body }: DescribeDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/describe-data-category`, body }),
+  /** POST /api/data-store-types/{dataStoreType}/describe-data-store-type */
+  describeDataStoreType: ({ dataStoreType, ...body }: DescribeDataStoreTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/data-store-types/${enc(dataStoreType)}/describe-data-store-type`, body }),
+  /** POST /api/equipment-types/{equipmentType}/describe-equipment-type */
+  describeEquipmentType: ({ equipmentType, ...body }: DescribeEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipment-types/${enc(equipmentType)}/describe-equipment-type`, body }),
+  /** POST /api/host-types/{hostType}/describe-host-type */
+  describeHostType: ({ hostType, ...body }: DescribeHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/host-types/${enc(hostType)}/describe-host-type`, body }),
   /** PUT /api/organisation */
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
@@ -20944,6 +22908,10 @@ export const requests = {
   equipmentList: (query: EquipmentListQuery = {}): ReadRequest => ({ path: `/api/equipment-list`, query }),
   /** GET /api/equipment-protection */
   equipmentProtection: (query: EquipmentProtectionQuery = {}): ReadRequest => ({ path: `/api/equipment-protection`, query }),
+  /** GET /api/equipment-types/{equipmentType} */
+  equipmentTypeDetails: ({ equipmentType }: { readonly equipmentType: EquipmentTypeId }): ReadRequest => ({ path: `/api/equipment-types/${enc(equipmentType)}`, subject: equipmentType, stream: "EquipmentType" }),
+  /** GET /api/equipment-types */
+  equipmentTypes: (query: EquipmentTypesQuery = {}): ReadRequest => ({ path: `/api/equipment-types`, query }),
   /** POST /api/business-areas */
   establishBusinessArea: (body: EstablishBusinessAreaInput): ChangeRequest<Created<BusinessAreaId>> => ({ method: 'POST', path: `/api/business-areas`, body }),
   /** POST /api/management-roles/operational */
@@ -21006,6 +22974,8 @@ export const requests = {
   grantSpaceAccess: (body: GrantSpaceAccessInput): ChangeRequest<Created<SpaceAccessId>> => ({ method: 'POST', path: `/api/space-accesses`, body }),
   /** POST /api/management-reviews/{managementReview}/hold-management-review */
   holdManagementReview: ({ managementReview, ...body }: HoldManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/hold-management-review`, body }),
+  /** GET /api/host-characteristics */
+  hostCharacteristics: (query: HostCharacteristicsQuery = {}): ReadRequest => ({ path: `/api/host-characteristics`, query }),
   /** GET /api/host-contracts */
   hostContracts: (query: HostContractsQuery = {}): ReadRequest => ({ path: `/api/host-contracts`, query }),
   /** GET /api/host-dependencies */
@@ -21014,6 +22984,10 @@ export const requests = {
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/host-protection */
   hostProtection: (query: HostProtectionQuery = {}): ReadRequest => ({ path: `/api/host-protection`, query }),
+  /** GET /api/host-types/{hostType} */
+  hostTypeDetails: ({ hostType }: { readonly hostType: HostTypeId }): ReadRequest => ({ path: `/api/host-types/${enc(hostType)}`, subject: hostType, stream: "HostType" }),
+  /** GET /api/host-types */
+  hostTypes: (query: HostTypesQuery = {}): ReadRequest => ({ path: `/api/host-types`, query }),
   /** GET /api/hosts */
   hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
   /** GET /api/interested-parties */
@@ -21128,24 +23102,34 @@ export const requests = {
   removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
   /** POST /api/accounts/{account}/rename-account */
   renameAccount: ({ account, ...body }: RenameAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rename-account`, body }),
+  /** POST /api/account-types/{accountType}/rename-account-type */
+  renameAccountType: ({ accountType, ...body }: RenameAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/account-types/${enc(accountType)}/rename-account-type`, body }),
   /** POST /api/applications/{application}/rename-application */
   renameApplication: ({ application, ...body }: RenameApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/rename-application`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
   renameBusinessArea: ({ businessArea, ...body }: RenameBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/rename-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/rename-business-domain */
   renameBusinessDomain: ({ businessDomain, ...body }: RenameBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/rename-business-domain`, body }),
+  /** POST /api/characteristics/{characteristic}/rename-characteristic */
+  renameCharacteristic: ({ characteristic, ...body }: RenameCharacteristicInput): ChangeRequest => ({ method: 'POST', path: `/api/characteristics/${enc(characteristic)}/rename-characteristic`, body }),
   /** POST /api/data-categories/{dataCategory}/rename-data-category */
   renameDataCategory: ({ dataCategory, ...body }: RenameDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/rename-data-category`, body }),
   /** POST /api/data-stores/{dataStore}/rename-data-store */
   renameDataStore: ({ dataStore, ...body }: RenameDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/rename-data-store`, body }),
+  /** POST /api/data-store-types/{dataStoreType}/rename-data-store-type */
+  renameDataStoreType: ({ dataStoreType, ...body }: RenameDataStoreTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/data-store-types/${enc(dataStoreType)}/rename-data-store-type`, body }),
   /** POST /api/devices/{device}/rename-device */
   renameDevice: ({ device, ...body }: RenameDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/rename-device`, body }),
   /** POST /api/equipments/{equipment}/rename-equipment */
   renameEquipment: ({ equipment, ...body }: RenameEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/rename-equipment`, body }),
+  /** POST /api/equipment-types/{equipmentType}/rename-equipment-type */
+  renameEquipmentType: ({ equipmentType, ...body }: RenameEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipment-types/${enc(equipmentType)}/rename-equipment-type`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
   renameHost: ({ host, ...body }: RenameHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/rename-host`, body }),
+  /** POST /api/host-types/{hostType}/rename-host-type */
+  renameHostType: ({ hostType, ...body }: RenameHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/host-types/${enc(hostType)}/rename-host-type`, body }),
   /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/interfaces/{interface}/rename-interface */
@@ -21190,26 +23174,36 @@ export const requests = {
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
   /** POST /api/accounts/{account}/retire-account */
   retireAccount: ({ account, ...body }: RetireAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/retire-account`, body }),
+  /** POST /api/account-types/{accountType}/retire-account-type */
+  retireAccountType: ({ accountType, ...body }: RetireAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/account-types/${enc(accountType)}/retire-account-type`, body }),
   /** POST /api/applications/{application}/retire-application */
   retireApplication: ({ application, ...body }: RetireApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/retire-application`, body }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
   retireBusinessArea: ({ businessArea, ...body }: RetireBusinessAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/retire-business-area`, body }),
   /** POST /api/business-domains/{businessDomain}/retire-business-domain */
   retireBusinessDomain: ({ businessDomain, ...body }: RetireBusinessDomainInput): ChangeRequest => ({ method: 'POST', path: `/api/business-domains/${enc(businessDomain)}/retire-business-domain`, body }),
+  /** POST /api/characteristics/{characteristic}/retire-characteristic */
+  retireCharacteristic: ({ characteristic, ...body }: RetireCharacteristicInput): ChangeRequest => ({ method: 'POST', path: `/api/characteristics/${enc(characteristic)}/retire-characteristic`, body }),
   /** POST /api/communications/{communication}/retire-communication */
   retireCommunication: ({ communication, ...body }: RetireCommunicationInput): ChangeRequest => ({ method: 'POST', path: `/api/communications/${enc(communication)}/retire-communication`, body }),
   /** POST /api/data-categories/{dataCategory}/retire-data-category */
   retireDataCategory: ({ dataCategory, ...body }: RetireDataCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/data-categories/${enc(dataCategory)}/retire-data-category`, body }),
   /** POST /api/data-stores/{dataStore}/retire-data-store */
   retireDataStore: ({ dataStore, ...body }: RetireDataStoreInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/retire-data-store`, body }),
+  /** POST /api/data-store-types/{dataStoreType}/retire-data-store-type */
+  retireDataStoreType: ({ dataStoreType, ...body }: RetireDataStoreTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/data-store-types/${enc(dataStoreType)}/retire-data-store-type`, body }),
   /** POST /api/devices/{device}/retire-device */
   retireDevice: ({ device, ...body }: RetireDeviceInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/retire-device`, body }),
   /** POST /api/equipments/{equipment}/retire-equipment */
   retireEquipment: ({ equipment, ...body }: RetireEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/retire-equipment`, body }),
+  /** POST /api/equipment-types/{equipmentType}/retire-equipment-type */
+  retireEquipmentType: ({ equipmentType, ...body }: RetireEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipment-types/${enc(equipmentType)}/retire-equipment-type`, body }),
   /** POST /api/frameworks/{framework}/retire-framework */
   retireFramework: ({ framework, ...body }: RetireFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/retire-framework`, body }),
   /** POST /api/hosts/{host}/retire-host */
   retireHost: ({ host, ...body }: RetireHostInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/retire-host`, body }),
+  /** POST /api/host-types/{hostType}/retire-host-type */
+  retireHostType: ({ hostType, ...body }: RetireHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/host-types/${enc(hostType)}/retire-host-type`, body }),
   /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
   retireInterestedParty: ({ interestedParty, ...body }: RetireInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/retire-interested-party`, body }),
   /** POST /api/interfaces/{interface}/retire-interface */
@@ -21248,10 +23242,18 @@ export const requests = {
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
+  /** POST /api/accounts/{account}/set-account-type */
+  setAccountType: ({ account, ...body }: SetAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-type`, body }),
   /** POST /api/business-areas/{businessArea}/set-area-domains */
   setAreaDomains: ({ businessArea, ...body }: SetAreaDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-areas/${enc(businessArea)}/set-area-domains`, body }),
   /** POST /api/contracts/{contract}/set-contract-coverage */
   setContractCoverage: ({ contract, ...body }: SetContractCoverageInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/set-contract-coverage`, body }),
+  /** POST /api/data-stores/{dataStore}/set-data-store-type */
+  setDataStoreType: ({ dataStore, ...body }: SetDataStoreTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/set-data-store-type`, body }),
+  /** POST /api/equipments/{equipment}/set-equipment-type */
+  setEquipmentType: ({ equipment, ...body }: SetEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/set-equipment-type`, body }),
+  /** POST /api/hosts/{host}/set-host-type */
+  setHostType: ({ host, ...body }: SetHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/set-host-type`, body }),
   /** POST /api/objectives */
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
@@ -21284,6 +23286,8 @@ export const requests = {
   spaceAccessDetails: ({ spaceAccess }: { readonly spaceAccess: SpaceAccessId }): ReadRequest => ({ path: `/api/space-accesses/${enc(spaceAccess)}`, subject: spaceAccess, stream: "SpaceAccess" }),
   /** GET /api/space-accesses */
   spaceAccesses: (query: SpaceAccessesQuery = {}): ReadRequest => ({ path: `/api/space-accesses`, query }),
+  /** GET /api/space-characteristics */
+  spaceCharacteristics: (query: SpaceCharacteristicsQuery = {}): ReadRequest => ({ path: `/api/space-characteristics`, query }),
   /** GET /api/space-contracts */
   spaceContracts: (query: SpaceContractsQuery = {}): ReadRequest => ({ path: `/api/space-contracts`, query }),
   /** GET /api/spaces/{space} */
@@ -21328,6 +23332,8 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** GET /api/technical-system-characteristics */
+  technicalSystemCharacteristics: (query: TechnicalSystemCharacteristicsQuery = {}): ReadRequest => ({ path: `/api/technical-system-characteristics`, query }),
   /** GET /api/technical-systems/{technicalSystem} */
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
@@ -21495,20 +23501,41 @@ export const rules = {
     "approvedVersion": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":20}],
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
+  assignAccountCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
+  },
+  assignApplicationCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
+  },
   assignApplicationFrameworks: {
     "frameworks": [{"rule":"Required","code":"Required"}],
   },
   assignApplicationHosts: {
     "hosts": [{"rule":"Required","code":"Required"}],
   },
+  assignDataStoreCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
+  },
   assignDataStoreHosts: {
     "hosts": [{"rule":"Required","code":"Required"}],
+  },
+  assignEquipmentCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
   },
   assignEquipmentDependencies: {
     "dependsOn": [{"rule":"Required","code":"Required"}],
   },
+  assignHostCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
+  },
   assignHostDependencies: {
     "dependsOn": [{"rule":"Required","code":"Required"}],
+  },
+  assignSpaceCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
+  },
+  assignTechnicalSystemCharacteristics: {
+    "characteristics": [{"rule":"Required","code":"Required"}],
   },
   changeAccount: {
     "kind": [{"rule":"Required","code":"Required"}],
@@ -21790,7 +23817,16 @@ export const rules = {
     "other": [{"rule":"Required","code":"Required"}],
     "reason": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  defineAccountType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "behaviour": [{"rule":"Required","code":"Required"}],
+  },
   defineBusinessDomain: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  defineCharacteristic: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -21799,9 +23835,24 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "subjects": [{"rule":"Required","code":"Required"}],
   },
+  defineDataStoreType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "behaviour": [{"rule":"Required","code":"Required"}],
+  },
+  defineEquipmentType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "behaviour": [{"rule":"Required","code":"Required"}],
+  },
   defineFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "family": [{"rule":"Required","code":"Required"}],
+  },
+  defineHostType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+    "behaviour": [{"rule":"Required","code":"Required"}],
   },
   defineOperatingSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
@@ -21843,10 +23894,25 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  describeAccountType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   describeBusinessDomain: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  describeCharacteristic: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   describeDataCategory: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeDataStoreType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeEquipmentType: {
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  describeHostType: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   describeOrganisation: {
@@ -22095,6 +24161,9 @@ export const rules = {
   renameAccount: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameAccountType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameApplication: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
@@ -22104,11 +24173,17 @@ export const rules = {
   renameBusinessDomain: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameCharacteristic: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameDataCategory: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameDataStore: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameDataStoreType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameDevice: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -22116,11 +24191,17 @@ export const rules = {
   renameEquipment: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
   },
+  renameEquipmentType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameHost: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":253}, {"rule":"Pattern","code":"Pattern","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"}],
+  },
+  renameHostType: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameInterestedParty: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -22183,6 +24264,9 @@ export const rules = {
     "reviewedOn": [{"rule":"Required","code":"Required"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
   },
+  setAccountType: {
+    "type": [{"rule":"Required","code":"Required"}],
+  },
   setAreaDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
@@ -22193,6 +24277,15 @@ export const rules = {
     "devices": [{"rule":"Required","code":"Required"}],
     "hosts": [{"rule":"Required","code":"Required"}],
     "spaces": [{"rule":"Required","code":"Required"}],
+  },
+  setDataStoreType: {
+    "type": [{"rule":"Required","code":"Required"}],
+  },
+  setEquipmentType: {
+    "type": [{"rule":"Required","code":"Required"}],
+  },
+  setHostType: {
+    "type": [{"rule":"Required","code":"Required"}],
   },
   setObjective: {
     "owner": [{"rule":"Required","code":"Required"}],
@@ -22239,6 +24332,7 @@ export const rules = {
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
 export const limits = {
+  accountTypes: { facets: { maxItems: 8 } },
   accounts: { facets: { maxItems: 8 } },
   applicationAccesses: { facets: { maxItems: 8 } },
   applicationContracts: { facets: { maxItems: 8 } },
@@ -22246,6 +24340,7 @@ export const limits = {
   businessAreas: { facets: { maxItems: 8 } },
   businessDomains: { facets: { maxItems: 8 } },
   businessProcesses: { facets: { maxItems: 8 } },
+  characteristics: { facets: { maxItems: 8 } },
   clauses: { facets: { maxItems: 8 } },
   clusterMembers: { facets: { maxItems: 8 } },
   communications: { facets: { maxItems: 8 } },
@@ -22254,15 +24349,19 @@ export const limits = {
   dataProcessings: { facets: { maxItems: 8 } },
   dataStorages: { facets: { maxItems: 8 } },
   dataStoreContracts: { facets: { maxItems: 8 } },
+  dataStoreTypes: { facets: { maxItems: 8 } },
   dataStores: { facets: { maxItems: 8 } },
   deviceContracts: { facets: { maxItems: 8 } },
   devices: { facets: { maxItems: 8 } },
   equipmentList: { facets: { maxItems: 8 } },
+  equipmentTypes: { facets: { maxItems: 8 } },
   frameworks: { facets: { maxItems: 8 } },
   glpiLinks: { facets: { maxItems: 8 } },
   glpiSyncRuns: { facets: { maxItems: 8 } },
+  hostCharacteristics: { facets: { maxItems: 8 } },
   hostContracts: { facets: { maxItems: 8 } },
   hostDependencies: { facets: { maxItems: 8 } },
+  hostTypes: { facets: { maxItems: 8 } },
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
   interfaces: { facets: { maxItems: 8 } },
@@ -22282,6 +24381,7 @@ export const limits = {
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
   spaceAccesses: { facets: { maxItems: 8 } },
+  spaceCharacteristics: { facets: { maxItems: 8 } },
   spaceContracts: { facets: { maxItems: 8 } },
   spaceTypeNeeds: { facets: { maxItems: 8 } },
   spaceTypes: { facets: { maxItems: 8 } },
@@ -22292,6 +24392,7 @@ export const limits = {
   systemVendors: { facets: { maxItems: 8 } },
   tarolAudit: { target: { maxItems: 100 }, limit: { minimum: 1, maximum: 200 } },
   teams: { facets: { maxItems: 8 } },
+  technicalSystemCharacteristics: { facets: { maxItems: 8 } },
   technicalSystems: { facets: { maxItems: 8 } },
   vendorKinds: { facets: { maxItems: 8 } },
   vendors: { facets: { maxItems: 8 } },
@@ -22300,6 +24401,8 @@ export const limits = {
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
+  accountTypeDetails: ["AccountType.NotFound", "Auth.Forbidden"],
+  accountTypes: ["Auth.Forbidden", "Projection.Building"],
   accounts: ["Auth.Forbidden", "Projection.Building"],
   achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
   addAccount: ["Account.AccountNameTaken", "Account.NoAccountSystem", "Account.NoRotation", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -22324,11 +24427,18 @@ export const errors = {
   applicationDetails: ["Application.NotFound", "Auth.Forbidden"],
   applications: ["Auth.Forbidden", "Projection.Building"],
   approvePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
+  assignAccountCharacteristics: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignApplicationCharacteristics: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignApplicationFrameworks: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignApplicationHosts: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignDataStoreCharacteristics: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignDataStoreHosts: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignEquipmentCharacteristics: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignEquipmentDependencies: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostCharacteristics: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostDependencies: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignSpaceCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
+  assignTechnicalSystemCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
   businessAreas: ["Auth.Forbidden", "Projection.Building"],
   businessDomainDetails: ["Auth.Forbidden", "BusinessDomain.NotFound"],
@@ -22390,6 +24500,8 @@ export const errors = {
   changeTechnicalSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemRetired"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "VendorKind.NotFound"],
   changeVendorOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded"],
+  characteristicDetails: ["Auth.Forbidden", "Characteristic.NotFound"],
+  characteristics: ["Auth.Forbidden", "Projection.Building"],
   classifyDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NoSubjects", "DataCategory.NotFound", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
@@ -22411,11 +24523,18 @@ export const errors = {
   dataStorages: ["Auth.Forbidden", "Projection.Building"],
   dataStoreContracts: ["Auth.Forbidden", "Projection.Building"],
   dataStoreDetails: ["Auth.Forbidden", "DataStore.NotFound"],
+  dataStoreTypeDetails: ["Auth.Forbidden", "DataStoreType.NotFound"],
+  dataStoreTypes: ["Auth.Forbidden", "Projection.Building"],
   dataStores: ["Auth.Forbidden", "Projection.Building"],
   declareRoleConflict: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "RoleConflict.ConflictRoleRetired", "RoleConflict.RoleConflictExists", "RoleConflict.RoleConflictWithItself", "Stream.VersionConflict"],
+  defineAccountType: ["AccountType.AccountTypeNameTaken", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineCharacteristic: ["Auth.Forbidden", "Characteristic.CharacteristicNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.NoSubjects", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineDataStoreType: ["Auth.Forbidden", "DataStoreType.DataStoreTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineEquipmentType: ["Auth.Forbidden", "EquipmentType.EquipmentTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  defineHostType: ["Auth.Forbidden", "HostType.HostTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
@@ -22423,8 +24542,13 @@ export const errors = {
   defineSubdomain: ["Auth.Forbidden", "BusinessDomain.AlreadyExists", "BusinessDomain.DomainNameTaken", "BusinessDomain.NotFound", "BusinessDomain.ParentDomainRetired", "BusinessDomain.ParentIsSubdomain", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.SystemTypeNameTaken"],
   defineVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.VendorKindNameTaken"],
+  describeAccountType: ["Account.AccountTypeNotInUse", "AccountType.AccountTypeNameTaken", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeCharacteristic: ["Auth.Forbidden", "Characteristic.CharacteristicNameTaken", "Characteristic.CharacteristicRetired", "Characteristic.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreTypeNotInUse", "DataStoreType.DataStoreTypeNameTaken", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentTypeNotInUse", "EquipmentType.EquipmentTypeNameTaken", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
@@ -22447,6 +24571,8 @@ export const errors = {
   equipmentDetails: ["Auth.Forbidden", "Equipment.NotFound"],
   equipmentList: ["Auth.Forbidden", "Projection.Building"],
   equipmentProtection: ["Auth.Forbidden", "Projection.Building"],
+  equipmentTypeDetails: ["Auth.Forbidden", "EquipmentType.NotFound"],
+  equipmentTypes: ["Auth.Forbidden", "Projection.Building"],
   establishBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   establishOperationalRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
@@ -22478,10 +24604,13 @@ export const errors = {
   grantApplicationAccess: ["Application.NotFound", "ApplicationAccess.AccessApplicationRetired", "ApplicationAccess.AccessRoleRetired", "ApplicationAccess.ApplicationAccessExists", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Stream.VersionConflict"],
   grantSpaceAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Space.NotFound", "SpaceAccess.EntryRoleRetired", "SpaceAccess.EntrySpaceRetired", "SpaceAccess.SpaceAccessExists", "Stream.VersionConflict"],
   holdManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.HeldInTheFuture", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  hostCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   hostContracts: ["Auth.Forbidden", "Projection.Building"],
   hostDependencies: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hostProtection: ["Auth.Forbidden", "Projection.Building"],
+  hostTypeDetails: ["Auth.Forbidden", "HostType.NotFound"],
+  hostTypes: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
@@ -22539,15 +24668,20 @@ export const errors = {
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   renameAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameAccountType: ["Account.AccountTypeNotInUse", "AccountType.AccountTypeNameTaken", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameCharacteristic: ["Auth.Forbidden", "Characteristic.CharacteristicNameTaken", "Characteristic.CharacteristicRetired", "Characteristic.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreTypeNotInUse", "DataStoreType.DataStoreTypeNameTaken", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentTypeNotInUse", "EquipmentType.EquipmentTypeNameTaken", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
   renameOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
@@ -22570,16 +24704,21 @@ export const errors = {
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
   retireAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireAccountType: ["Account.AccountTypeNotInUse", "AccountType.AccountTypeNameTaken", "AccountType.NotFound", "AccountTypeState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.HasActiveSubdomains", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
+  retireCharacteristic: ["Auth.Forbidden", "Characteristic.CharacteristicNameTaken", "Characteristic.CharacteristicRetired", "Characteristic.NotFound", "CharacteristicState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireCommunication: ["Auth.Forbidden", "Communication.CommunicationRetired", "Communication.NotFound", "CommunicationState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NotFound", "DataCategoryState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreTypeNotInUse", "DataStoreType.DataStoreTypeNameTaken", "DataStoreType.NotFound", "DataStoreTypeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "EquipmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentTypeNotInUse", "EquipmentType.EquipmentTypeNameTaken", "EquipmentType.NotFound", "EquipmentTypeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "FrameworkState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  retireHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "HostTypeState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   retireOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "OperatingSystemState.NotAllowed", "Stream.VersionConflict"],
@@ -22599,8 +24738,12 @@ export const errors = {
   roleConflicts: ["Auth.Forbidden", "Projection.Building"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
+  setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setContractCoverage: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setDataStoreType: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.DataStoreTypeBehaviour", "DataStore.DataStoreTypeNotInUse", "DataStore.NotFound", "DataStoreType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setHostType: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.HostTypeBehaviour", "Host.HostTypeNotInUse", "Host.NotFound", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -22617,6 +24760,7 @@ export const errors = {
   sites: ["Auth.Forbidden", "Projection.Building"],
   spaceAccessDetails: ["Auth.Forbidden", "SpaceAccess.NotFound"],
   spaceAccesses: ["Auth.Forbidden", "Projection.Building"],
+  spaceCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   spaceContracts: ["Auth.Forbidden", "Projection.Building"],
   spaceDetails: ["Auth.Forbidden", "Space.NotFound"],
   spaceTypeDetails: ["Auth.Forbidden", "SpaceType.NotFound"],
@@ -22639,6 +24783,7 @@ export const errors = {
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  technicalSystemCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
   unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -22713,21 +24858,42 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/approve-policy */
       approvePolicy: (input: ApprovePolicyInput, options?: ChangeOptions): Promise<Result<undefined, ApprovePolicyCode>> =>
         client.change(requests.approvePolicy(input), options) as Promise<Result<undefined, ApprovePolicyCode>>,
+      /** POST /api/accounts/{account}/assign-account-characteristics */
+      assignAccountCharacteristics: (input: AssignAccountCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignAccountCharacteristicsCode>> =>
+        client.change(requests.assignAccountCharacteristics(input), options) as Promise<Result<undefined, AssignAccountCharacteristicsCode>>,
+      /** POST /api/applications/{application}/assign-application-characteristics */
+      assignApplicationCharacteristics: (input: AssignApplicationCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationCharacteristicsCode>> =>
+        client.change(requests.assignApplicationCharacteristics(input), options) as Promise<Result<undefined, AssignApplicationCharacteristicsCode>>,
       /** POST /api/applications/{application}/assign-application-frameworks */
       assignApplicationFrameworks: (input: AssignApplicationFrameworksInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationFrameworksCode>> =>
         client.change(requests.assignApplicationFrameworks(input), options) as Promise<Result<undefined, AssignApplicationFrameworksCode>>,
       /** POST /api/applications/{application}/assign-application-hosts */
       assignApplicationHosts: (input: AssignApplicationHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignApplicationHostsCode>> =>
         client.change(requests.assignApplicationHosts(input), options) as Promise<Result<undefined, AssignApplicationHostsCode>>,
+      /** POST /api/data-stores/{dataStore}/assign-data-store-characteristics */
+      assignDataStoreCharacteristics: (input: AssignDataStoreCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDataStoreCharacteristicsCode>> =>
+        client.change(requests.assignDataStoreCharacteristics(input), options) as Promise<Result<undefined, AssignDataStoreCharacteristicsCode>>,
       /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
       assignDataStoreHosts: (input: AssignDataStoreHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDataStoreHostsCode>> =>
         client.change(requests.assignDataStoreHosts(input), options) as Promise<Result<undefined, AssignDataStoreHostsCode>>,
+      /** POST /api/equipments/{equipment}/assign-equipment-characteristics */
+      assignEquipmentCharacteristics: (input: AssignEquipmentCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentCharacteristicsCode>> =>
+        client.change(requests.assignEquipmentCharacteristics(input), options) as Promise<Result<undefined, AssignEquipmentCharacteristicsCode>>,
       /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
       assignEquipmentDependencies: (input: AssignEquipmentDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentDependenciesCode>> =>
         client.change(requests.assignEquipmentDependencies(input), options) as Promise<Result<undefined, AssignEquipmentDependenciesCode>>,
+      /** POST /api/hosts/{host}/assign-host-characteristics */
+      assignHostCharacteristics: (input: AssignHostCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostCharacteristicsCode>> =>
+        client.change(requests.assignHostCharacteristics(input), options) as Promise<Result<undefined, AssignHostCharacteristicsCode>>,
       /** POST /api/hosts/{host}/assign-host-dependencies */
       assignHostDependencies: (input: AssignHostDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostDependenciesCode>> =>
         client.change(requests.assignHostDependencies(input), options) as Promise<Result<undefined, AssignHostDependenciesCode>>,
+      /** POST /api/spaces/{space}/assign-space-characteristics */
+      assignSpaceCharacteristics: (input: AssignSpaceCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignSpaceCharacteristicsCode>> =>
+        client.change(requests.assignSpaceCharacteristics(input), options) as Promise<Result<undefined, AssignSpaceCharacteristicsCode>>,
+      /** POST /api/technical-systems/{technicalSystem}/assign-technical-system-characteristics */
+      assignTechnicalSystemCharacteristics: (input: AssignTechnicalSystemCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignTechnicalSystemCharacteristicsCode>> =>
+        client.change(requests.assignTechnicalSystemCharacteristics(input), options) as Promise<Result<undefined, AssignTechnicalSystemCharacteristicsCode>>,
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
@@ -22914,15 +25080,30 @@ export function tarol(client: TarolClient) {
       /** POST /api/role-conflicts */
       declareRoleConflict: (input: DeclareRoleConflictInput, options?: ChangeOptions): Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>> =>
         client.change<Created<RoleConflictId>>(requests.declareRoleConflict(input), options) as Promise<Result<Created<RoleConflictId>, DeclareRoleConflictCode>>,
+      /** POST /api/account-types */
+      defineAccountType: (input: DefineAccountTypeInput, options?: ChangeOptions): Promise<Result<Created<AccountTypeId>, DefineAccountTypeCode>> =>
+        client.change<Created<AccountTypeId>>(requests.defineAccountType(input), options) as Promise<Result<Created<AccountTypeId>, DefineAccountTypeCode>>,
       /** POST /api/business-domains */
       defineBusinessDomain: (input: DefineBusinessDomainInput, options?: ChangeOptions): Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>> =>
         client.change<Created<BusinessDomainId>>(requests.defineBusinessDomain(input), options) as Promise<Result<Created<BusinessDomainId>, DefineBusinessDomainCode>>,
+      /** POST /api/characteristics */
+      defineCharacteristic: (input: DefineCharacteristicInput, options?: ChangeOptions): Promise<Result<Created<CharacteristicId>, DefineCharacteristicCode>> =>
+        client.change<Created<CharacteristicId>>(requests.defineCharacteristic(input), options) as Promise<Result<Created<CharacteristicId>, DefineCharacteristicCode>>,
       /** POST /api/data-categories */
       defineDataCategory: (input: DefineDataCategoryInput, options?: ChangeOptions): Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>> =>
         client.change<Created<DataCategoryId>>(requests.defineDataCategory(input), options) as Promise<Result<Created<DataCategoryId>, DefineDataCategoryCode>>,
+      /** POST /api/data-store-types */
+      defineDataStoreType: (input: DefineDataStoreTypeInput, options?: ChangeOptions): Promise<Result<Created<DataStoreTypeId>, DefineDataStoreTypeCode>> =>
+        client.change<Created<DataStoreTypeId>>(requests.defineDataStoreType(input), options) as Promise<Result<Created<DataStoreTypeId>, DefineDataStoreTypeCode>>,
+      /** POST /api/equipment-types */
+      defineEquipmentType: (input: DefineEquipmentTypeInput, options?: ChangeOptions): Promise<Result<Created<EquipmentTypeId>, DefineEquipmentTypeCode>> =>
+        client.change<Created<EquipmentTypeId>>(requests.defineEquipmentType(input), options) as Promise<Result<Created<EquipmentTypeId>, DefineEquipmentTypeCode>>,
       /** POST /api/frameworks */
       defineFramework: (input: DefineFrameworkInput, options?: ChangeOptions): Promise<Result<Created<FrameworkId>, DefineFrameworkCode>> =>
         client.change<Created<FrameworkId>>(requests.defineFramework(input), options) as Promise<Result<Created<FrameworkId>, DefineFrameworkCode>>,
+      /** POST /api/host-types */
+      defineHostType: (input: DefineHostTypeInput, options?: ChangeOptions): Promise<Result<Created<HostTypeId>, DefineHostTypeCode>> =>
+        client.change<Created<HostTypeId>>(requests.defineHostType(input), options) as Promise<Result<Created<HostTypeId>, DefineHostTypeCode>>,
       /** POST /api/operating-systems */
       defineOperatingSystem: (input: DefineOperatingSystemInput, options?: ChangeOptions): Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>> =>
         client.change<Created<OperatingSystemId>>(requests.defineOperatingSystem(input), options) as Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>>,
@@ -22944,12 +25125,27 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendor-kinds */
       defineVendorKind: (input: DefineVendorKindInput, options?: ChangeOptions): Promise<Result<Created<VendorKindId>, DefineVendorKindCode>> =>
         client.change<Created<VendorKindId>>(requests.defineVendorKind(input), options) as Promise<Result<Created<VendorKindId>, DefineVendorKindCode>>,
+      /** POST /api/account-types/{accountType}/describe-account-type */
+      describeAccountType: (input: DescribeAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeAccountTypeCode>> =>
+        client.change(requests.describeAccountType(input), options) as Promise<Result<undefined, DescribeAccountTypeCode>>,
       /** POST /api/business-domains/{businessDomain}/describe-business-domain */
       describeBusinessDomain: (input: DescribeBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, DescribeBusinessDomainCode>> =>
         client.change(requests.describeBusinessDomain(input), options) as Promise<Result<undefined, DescribeBusinessDomainCode>>,
+      /** POST /api/characteristics/{characteristic}/describe-characteristic */
+      describeCharacteristic: (input: DescribeCharacteristicInput, options?: ChangeOptions): Promise<Result<undefined, DescribeCharacteristicCode>> =>
+        client.change(requests.describeCharacteristic(input), options) as Promise<Result<undefined, DescribeCharacteristicCode>>,
       /** POST /api/data-categories/{dataCategory}/describe-data-category */
       describeDataCategory: (input: DescribeDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, DescribeDataCategoryCode>> =>
         client.change(requests.describeDataCategory(input), options) as Promise<Result<undefined, DescribeDataCategoryCode>>,
+      /** POST /api/data-store-types/{dataStoreType}/describe-data-store-type */
+      describeDataStoreType: (input: DescribeDataStoreTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeDataStoreTypeCode>> =>
+        client.change(requests.describeDataStoreType(input), options) as Promise<Result<undefined, DescribeDataStoreTypeCode>>,
+      /** POST /api/equipment-types/{equipmentType}/describe-equipment-type */
+      describeEquipmentType: (input: DescribeEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeEquipmentTypeCode>> =>
+        client.change(requests.describeEquipmentType(input), options) as Promise<Result<undefined, DescribeEquipmentTypeCode>>,
+      /** POST /api/host-types/{hostType}/describe-host-type */
+      describeHostType: (input: DescribeHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, DescribeHostTypeCode>> =>
+        client.change(requests.describeHostType(input), options) as Promise<Result<undefined, DescribeHostTypeCode>>,
       /** PUT /api/organisation */
       describeOrganisation: (input: DescribeOrganisationInput, options?: ChangeOptions): Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>> =>
         client.change<Created<OrganisationId> | undefined>(requests.describeOrganisation(input), options) as Promise<Result<Created<OrganisationId> | undefined, DescribeOrganisationCode>>,
@@ -23133,6 +25329,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/rename-account */
       renameAccount: (input: RenameAccountInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountCode>> =>
         client.change(requests.renameAccount(input), options) as Promise<Result<undefined, RenameAccountCode>>,
+      /** POST /api/account-types/{accountType}/rename-account-type */
+      renameAccountType: (input: RenameAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountTypeCode>> =>
+        client.change(requests.renameAccountType(input), options) as Promise<Result<undefined, RenameAccountTypeCode>>,
       /** POST /api/applications/{application}/rename-application */
       renameApplication: (input: RenameApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RenameApplicationCode>> =>
         client.change(requests.renameApplication(input), options) as Promise<Result<undefined, RenameApplicationCode>>,
@@ -23142,24 +25341,36 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-domains/{businessDomain}/rename-business-domain */
       renameBusinessDomain: (input: RenameBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, RenameBusinessDomainCode>> =>
         client.change(requests.renameBusinessDomain(input), options) as Promise<Result<undefined, RenameBusinessDomainCode>>,
+      /** POST /api/characteristics/{characteristic}/rename-characteristic */
+      renameCharacteristic: (input: RenameCharacteristicInput, options?: ChangeOptions): Promise<Result<undefined, RenameCharacteristicCode>> =>
+        client.change(requests.renameCharacteristic(input), options) as Promise<Result<undefined, RenameCharacteristicCode>>,
       /** POST /api/data-categories/{dataCategory}/rename-data-category */
       renameDataCategory: (input: RenameDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RenameDataCategoryCode>> =>
         client.change(requests.renameDataCategory(input), options) as Promise<Result<undefined, RenameDataCategoryCode>>,
       /** POST /api/data-stores/{dataStore}/rename-data-store */
       renameDataStore: (input: RenameDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, RenameDataStoreCode>> =>
         client.change(requests.renameDataStore(input), options) as Promise<Result<undefined, RenameDataStoreCode>>,
+      /** POST /api/data-store-types/{dataStoreType}/rename-data-store-type */
+      renameDataStoreType: (input: RenameDataStoreTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameDataStoreTypeCode>> =>
+        client.change(requests.renameDataStoreType(input), options) as Promise<Result<undefined, RenameDataStoreTypeCode>>,
       /** POST /api/devices/{device}/rename-device */
       renameDevice: (input: RenameDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RenameDeviceCode>> =>
         client.change(requests.renameDevice(input), options) as Promise<Result<undefined, RenameDeviceCode>>,
       /** POST /api/equipments/{equipment}/rename-equipment */
       renameEquipment: (input: RenameEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameEquipmentCode>> =>
         client.change(requests.renameEquipment(input), options) as Promise<Result<undefined, RenameEquipmentCode>>,
+      /** POST /api/equipment-types/{equipmentType}/rename-equipment-type */
+      renameEquipmentType: (input: RenameEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameEquipmentTypeCode>> =>
+        client.change(requests.renameEquipmentType(input), options) as Promise<Result<undefined, RenameEquipmentTypeCode>>,
       /** POST /api/frameworks/{framework}/rename-framework */
       renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
         client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
       /** POST /api/hosts/{host}/rename-host */
       renameHost: (input: RenameHostInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostCode>> =>
         client.change(requests.renameHost(input), options) as Promise<Result<undefined, RenameHostCode>>,
+      /** POST /api/host-types/{hostType}/rename-host-type */
+      renameHostType: (input: RenameHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameHostTypeCode>> =>
+        client.change(requests.renameHostType(input), options) as Promise<Result<undefined, RenameHostTypeCode>>,
       /** POST /api/interested-parties/{interestedParty}/rename-interested-party */
       renameInterestedParty: (input: RenameInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterestedPartyCode>> =>
         client.change(requests.renameInterestedParty(input), options) as Promise<Result<undefined, RenameInterestedPartyCode>>,
@@ -23217,6 +25428,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/accounts/{account}/retire-account */
       retireAccount: (input: RetireAccountInput, options?: ChangeOptions): Promise<Result<undefined, RetireAccountCode>> =>
         client.change(requests.retireAccount(input), options) as Promise<Result<undefined, RetireAccountCode>>,
+      /** POST /api/account-types/{accountType}/retire-account-type */
+      retireAccountType: (input: RetireAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireAccountTypeCode>> =>
+        client.change(requests.retireAccountType(input), options) as Promise<Result<undefined, RetireAccountTypeCode>>,
       /** POST /api/applications/{application}/retire-application */
       retireApplication: (input: RetireApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireApplicationCode>> =>
         client.change(requests.retireApplication(input), options) as Promise<Result<undefined, RetireApplicationCode>>,
@@ -23226,6 +25440,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-domains/{businessDomain}/retire-business-domain */
       retireBusinessDomain: (input: RetireBusinessDomainInput, options?: ChangeOptions): Promise<Result<undefined, RetireBusinessDomainCode>> =>
         client.change(requests.retireBusinessDomain(input), options) as Promise<Result<undefined, RetireBusinessDomainCode>>,
+      /** POST /api/characteristics/{characteristic}/retire-characteristic */
+      retireCharacteristic: (input: RetireCharacteristicInput, options?: ChangeOptions): Promise<Result<undefined, RetireCharacteristicCode>> =>
+        client.change(requests.retireCharacteristic(input), options) as Promise<Result<undefined, RetireCharacteristicCode>>,
       /** POST /api/communications/{communication}/retire-communication */
       retireCommunication: (input: RetireCommunicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireCommunicationCode>> =>
         client.change(requests.retireCommunication(input), options) as Promise<Result<undefined, RetireCommunicationCode>>,
@@ -23235,18 +25452,27 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-stores/{dataStore}/retire-data-store */
       retireDataStore: (input: RetireDataStoreInput, options?: ChangeOptions): Promise<Result<undefined, RetireDataStoreCode>> =>
         client.change(requests.retireDataStore(input), options) as Promise<Result<undefined, RetireDataStoreCode>>,
+      /** POST /api/data-store-types/{dataStoreType}/retire-data-store-type */
+      retireDataStoreType: (input: RetireDataStoreTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireDataStoreTypeCode>> =>
+        client.change(requests.retireDataStoreType(input), options) as Promise<Result<undefined, RetireDataStoreTypeCode>>,
       /** POST /api/devices/{device}/retire-device */
       retireDevice: (input: RetireDeviceInput, options?: ChangeOptions): Promise<Result<undefined, RetireDeviceCode>> =>
         client.change(requests.retireDevice(input), options) as Promise<Result<undefined, RetireDeviceCode>>,
       /** POST /api/equipments/{equipment}/retire-equipment */
       retireEquipment: (input: RetireEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireEquipmentCode>> =>
         client.change(requests.retireEquipment(input), options) as Promise<Result<undefined, RetireEquipmentCode>>,
+      /** POST /api/equipment-types/{equipmentType}/retire-equipment-type */
+      retireEquipmentType: (input: RetireEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireEquipmentTypeCode>> =>
+        client.change(requests.retireEquipmentType(input), options) as Promise<Result<undefined, RetireEquipmentTypeCode>>,
       /** POST /api/frameworks/{framework}/retire-framework */
       retireFramework: (input: RetireFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RetireFrameworkCode>> =>
         client.change(requests.retireFramework(input), options) as Promise<Result<undefined, RetireFrameworkCode>>,
       /** POST /api/hosts/{host}/retire-host */
       retireHost: (input: RetireHostInput, options?: ChangeOptions): Promise<Result<undefined, RetireHostCode>> =>
         client.change(requests.retireHost(input), options) as Promise<Result<undefined, RetireHostCode>>,
+      /** POST /api/host-types/{hostType}/retire-host-type */
+      retireHostType: (input: RetireHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, RetireHostTypeCode>> =>
+        client.change(requests.retireHostType(input), options) as Promise<Result<undefined, RetireHostTypeCode>>,
       /** POST /api/interested-parties/{interestedParty}/retire-interested-party */
       retireInterestedParty: (input: RetireInterestedPartyInput, options?: ChangeOptions): Promise<Result<undefined, RetireInterestedPartyCode>> =>
         client.change(requests.retireInterestedParty(input), options) as Promise<Result<undefined, RetireInterestedPartyCode>>,
@@ -23292,12 +25518,24 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/review-role-access */
       reviewRoleAccess: (input: ReviewRoleAccessInput, options?: ChangeOptions): Promise<Result<undefined, ReviewRoleAccessCode>> =>
         client.change(requests.reviewRoleAccess(input), options) as Promise<Result<undefined, ReviewRoleAccessCode>>,
+      /** POST /api/accounts/{account}/set-account-type */
+      setAccountType: (input: SetAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetAccountTypeCode>> =>
+        client.change(requests.setAccountType(input), options) as Promise<Result<undefined, SetAccountTypeCode>>,
       /** POST /api/business-areas/{businessArea}/set-area-domains */
       setAreaDomains: (input: SetAreaDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetAreaDomainsCode>> =>
         client.change(requests.setAreaDomains(input), options) as Promise<Result<undefined, SetAreaDomainsCode>>,
       /** POST /api/contracts/{contract}/set-contract-coverage */
       setContractCoverage: (input: SetContractCoverageInput, options?: ChangeOptions): Promise<Result<undefined, SetContractCoverageCode>> =>
         client.change(requests.setContractCoverage(input), options) as Promise<Result<undefined, SetContractCoverageCode>>,
+      /** POST /api/data-stores/{dataStore}/set-data-store-type */
+      setDataStoreType: (input: SetDataStoreTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetDataStoreTypeCode>> =>
+        client.change(requests.setDataStoreType(input), options) as Promise<Result<undefined, SetDataStoreTypeCode>>,
+      /** POST /api/equipments/{equipment}/set-equipment-type */
+      setEquipmentType: (input: SetEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetEquipmentTypeCode>> =>
+        client.change(requests.setEquipmentType(input), options) as Promise<Result<undefined, SetEquipmentTypeCode>>,
+      /** POST /api/hosts/{host}/set-host-type */
+      setHostType: (input: SetHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetHostTypeCode>> =>
+        client.change(requests.setHostType(input), options) as Promise<Result<undefined, SetHostTypeCode>>,
       /** POST /api/objectives */
       setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
         client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
@@ -23359,6 +25597,16 @@ export function tarol(client: TarolClient) {
         const r = requests.accountDetails(p);
         return client.read<AccountDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<AccountDetails, AccountDetailsCode>>;
       },
+      /** GET /api/account-types/{accountType} */
+      accountTypeDetails: (p: { readonly accountType: AccountTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<AccountTypeDetails, AccountTypeDetailsCode>> => {
+        const r = requests.accountTypeDetails(p);
+        return client.read<AccountTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<AccountTypeDetails, AccountTypeDetailsCode>>;
+      },
+      /** GET /api/account-types */
+      accountTypes: (query?: AccountTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<AccountTypesRow, AccountTypesFacets>, AccountTypesCode>> => {
+        const r = requests.accountTypes(query);
+        return client.read<Page<AccountTypesRow, AccountTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<AccountTypesRow, AccountTypesFacets>, AccountTypesCode>>;
+      },
       /** GET /api/accounts */
       accounts: (query?: AccountsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<AccountsRow, AccountsFacets>, AccountsCode>> => {
         const r = requests.accounts(query);
@@ -23418,6 +25666,16 @@ export function tarol(client: TarolClient) {
       businessProcesses: (query?: BusinessProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<BusinessProcessesRow, BusinessProcessesFacets>, BusinessProcessesCode>> => {
         const r = requests.businessProcesses(query);
         return client.read<Page<BusinessProcessesRow, BusinessProcessesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<BusinessProcessesRow, BusinessProcessesFacets>, BusinessProcessesCode>>;
+      },
+      /** GET /api/characteristics/{characteristic} */
+      characteristicDetails: (p: { readonly characteristic: CharacteristicId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<CharacteristicDetails, CharacteristicDetailsCode>> => {
+        const r = requests.characteristicDetails(p);
+        return client.read<CharacteristicDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<CharacteristicDetails, CharacteristicDetailsCode>>;
+      },
+      /** GET /api/characteristics */
+      characteristics: (query?: CharacteristicsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<CharacteristicsRow, CharacteristicsFacets>, CharacteristicsCode>> => {
+        const r = requests.characteristics(query);
+        return client.read<Page<CharacteristicsRow, CharacteristicsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<CharacteristicsRow, CharacteristicsFacets>, CharacteristicsCode>>;
       },
       /** GET /api/clauses/{clause} */
       clauseDetails: (p: { readonly clause: ClauseId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ClauseDetails, ClauseDetailsCode>> => {
@@ -23494,6 +25752,16 @@ export function tarol(client: TarolClient) {
         const r = requests.dataStoreDetails(p);
         return client.read<DataStoreDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataStoreDetails, DataStoreDetailsCode>>;
       },
+      /** GET /api/data-store-types/{dataStoreType} */
+      dataStoreTypeDetails: (p: { readonly dataStoreType: DataStoreTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<DataStoreTypeDetails, DataStoreTypeDetailsCode>> => {
+        const r = requests.dataStoreTypeDetails(p);
+        return client.read<DataStoreTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<DataStoreTypeDetails, DataStoreTypeDetailsCode>>;
+      },
+      /** GET /api/data-store-types */
+      dataStoreTypes: (query?: DataStoreTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoreTypesRow, DataStoreTypesFacets>, DataStoreTypesCode>> => {
+        const r = requests.dataStoreTypes(query);
+        return client.read<Page<DataStoreTypesRow, DataStoreTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<DataStoreTypesRow, DataStoreTypesFacets>, DataStoreTypesCode>>;
+      },
       /** GET /api/data-stores */
       dataStores: (query?: DataStoresQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<DataStoresRow, DataStoresFacets>, DataStoresCode>> => {
         const r = requests.dataStores(query);
@@ -23528,6 +25796,16 @@ export function tarol(client: TarolClient) {
       equipmentProtection: (query?: EquipmentProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<EquipmentProtectionRow>, EquipmentProtectionCode>> => {
         const r = requests.equipmentProtection(query);
         return client.read<Page<EquipmentProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<EquipmentProtectionRow>, EquipmentProtectionCode>>;
+      },
+      /** GET /api/equipment-types/{equipmentType} */
+      equipmentTypeDetails: (p: { readonly equipmentType: EquipmentTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<EquipmentTypeDetails, EquipmentTypeDetailsCode>> => {
+        const r = requests.equipmentTypeDetails(p);
+        return client.read<EquipmentTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<EquipmentTypeDetails, EquipmentTypeDetailsCode>>;
+      },
+      /** GET /api/equipment-types */
+      equipmentTypes: (query?: EquipmentTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<EquipmentTypesRow, EquipmentTypesFacets>, EquipmentTypesCode>> => {
+        const r = requests.equipmentTypes(query);
+        return client.read<Page<EquipmentTypesRow, EquipmentTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<EquipmentTypesRow, EquipmentTypesFacets>, EquipmentTypesCode>>;
       },
       /** GET /api/frameworks/{framework} */
       frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {
@@ -23634,6 +25912,11 @@ export function tarol(client: TarolClient) {
         const r = requests.glpiVendors(query);
         return client.read<Page<GlpiVendorsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiVendorsRow>, GlpiVendorsCode>>;
       },
+      /** GET /api/host-characteristics */
+      hostCharacteristics: (query?: HostCharacteristicsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostCharacteristicsRow, HostCharacteristicsFacets>, HostCharacteristicsCode>> => {
+        const r = requests.hostCharacteristics(query);
+        return client.read<Page<HostCharacteristicsRow, HostCharacteristicsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostCharacteristicsRow, HostCharacteristicsFacets>, HostCharacteristicsCode>>;
+      },
       /** GET /api/host-contracts */
       hostContracts: (query?: HostContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostContractsRow, HostContractsFacets>, HostContractsCode>> => {
         const r = requests.hostContracts(query);
@@ -23653,6 +25936,16 @@ export function tarol(client: TarolClient) {
       hostProtection: (query?: HostProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostProtectionRow>, HostProtectionCode>> => {
         const r = requests.hostProtection(query);
         return client.read<Page<HostProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostProtectionRow>, HostProtectionCode>>;
+      },
+      /** GET /api/host-types/{hostType} */
+      hostTypeDetails: (p: { readonly hostType: HostTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostTypeDetails, HostTypeDetailsCode>> => {
+        const r = requests.hostTypeDetails(p);
+        return client.read<HostTypeDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<HostTypeDetails, HostTypeDetailsCode>>;
+      },
+      /** GET /api/host-types */
+      hostTypes: (query?: HostTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostTypesRow, HostTypesFacets>, HostTypesCode>> => {
+        const r = requests.hostTypes(query);
+        return client.read<Page<HostTypesRow, HostTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostTypesRow, HostTypesFacets>, HostTypesCode>>;
       },
       /** GET /api/hosts */
       hosts: (query?: HostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostsRow, HostsFacets>, HostsCode>> => {
@@ -23828,6 +26121,11 @@ export function tarol(client: TarolClient) {
       spaceAccesses: (query?: SpaceAccessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceAccessesRow, SpaceAccessesFacets>, SpaceAccessesCode>> => {
         const r = requests.spaceAccesses(query);
         return client.read<Page<SpaceAccessesRow, SpaceAccessesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceAccessesRow, SpaceAccessesFacets>, SpaceAccessesCode>>;
+      },
+      /** GET /api/space-characteristics */
+      spaceCharacteristics: (query?: SpaceCharacteristicsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceCharacteristicsRow, SpaceCharacteristicsFacets>, SpaceCharacteristicsCode>> => {
+        const r = requests.spaceCharacteristics(query);
+        return client.read<Page<SpaceCharacteristicsRow, SpaceCharacteristicsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SpaceCharacteristicsRow, SpaceCharacteristicsFacets>, SpaceCharacteristicsCode>>;
       },
       /** GET /api/space-contracts */
       spaceContracts: (query?: SpaceContractsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SpaceContractsRow, SpaceContractsFacets>, SpaceContractsCode>> => {
@@ -24041,6 +26339,11 @@ export function tarol(client: TarolClient) {
       teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>> => {
         const r = requests.teams(query);
         return client.read<Page<TeamsRow, TeamsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>>;
+      },
+      /** GET /api/technical-system-characteristics */
+      technicalSystemCharacteristics: (query?: TechnicalSystemCharacteristicsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>, TechnicalSystemCharacteristicsCode>> => {
+        const r = requests.technicalSystemCharacteristics(query);
+        return client.read<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>, TechnicalSystemCharacteristicsCode>>;
       },
       /** GET /api/technical-systems/{technicalSystem} */
       technicalSystemDetails: (p: { readonly technicalSystem: TechnicalSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>> => {

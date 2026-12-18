@@ -266,7 +266,7 @@ public static class GlpiMappings
     /// Operational or Decommissioned (D-68).
     /// </summary>
     /// <remarks>D-72: a virtualization cluster's comment names the application that manages it (<paramref name="manager"/>).</remarks>
-    public static GlpiItem Host(GlpiHostsRow host, string? manager = null)
+    public static GlpiItem Host(GlpiHostsRow host, string? manager = null, string? type = null)
     {
         var key = Key("Host", host.Id);
         var comment = host.Region is { Length: > 0 } region
@@ -280,12 +280,13 @@ public static class GlpiMappings
         var cluster = host.Kind is HostKind.Container or HostKind.Cluster;
         if (cluster)
             terms.Add(new("type", "clustertypes_id", "Dropdowns/ClusterType",
-                host.Kind == HostKind.Cluster ? "Virtualization cluster" : "Container platform", "type"));
+                type ?? (host.Kind == HostKind.Cluster ? "Virtualization cluster" : "Container platform"), "type"));
         else
         {
             if (host.Space is { } space)
                 references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
-            terms.Add(new("type", "computertypes_id", "Dropdowns/ComputerType", host.Kind switch
+            // D-83: its type's name when it has one, else its kind's
+            terms.Add(new("type", "computertypes_id", "Dropdowns/ComputerType", type ?? host.Kind switch
             {
                 HostKind.Physical => "Physical server",
                 HostKind.Virtual => "Virtual machine",
@@ -314,7 +315,7 @@ public static class GlpiMappings
     /// D-75: its redundant partner (<paramref name="partner"/>, by name) is the comment's last line, <em>Redundant with: …</em>, on
     /// both of the pair: GLPI's impact analysis can't say that one of two is enough, as it can't for a cluster (D-70).
     /// </remarks>
-    public static GlpiItem Equipment(GlpiEquipmentRow equipment, string? partner = null)
+    public static GlpiItem Equipment(GlpiEquipmentRow equipment, string? partner = null, string? type = null)
     {
         var key = Key("Equipment", equipment.Id);
         var kind = equipment.Kind switch
@@ -329,7 +330,7 @@ public static class GlpiMappings
             EquipmentKind.SanSwitch => "SAN switch",
             _ => "Other",
         };
-        var (type, route, typeRoute, statusField) = equipment.Kind switch
+        var (glpiType, route, typeRoute, statusField) = equipment.Kind switch
         {
             EquipmentKind.Pdu => (Pdu, "Assets/PDU", null, "state"),
             EquipmentKind.Switch or EquipmentKind.Firewall or EquipmentKind.Router or EquipmentKind.LoadBalancer or EquipmentKind.SanSwitch
@@ -346,11 +347,11 @@ public static class GlpiMappings
             references.Insert(0, new("location", "locations_id", Key("Space", space), "location"));
         List<GlpiTerm> terms = [];
         if (typeRoute is not null)
-            terms.Add(new("type", type == EquipmentAsset ? "assets_assettypes_id" : "networkequipmenttypes_id", typeRoute, kind, "type"));
+            terms.Add(new("type", glpiType == EquipmentAsset ? "assets_assettypes_id" : "networkequipmenttypes_id", typeRoute, type ?? kind, "type"));
         if (equipment.Vendor is { Length: > 0 } vendor)
             terms.Add(new("manufacturer", "manufacturers_id", "Dropdowns/Manufacturer", vendor, "manufacturer"));
         terms.Add(Status(equipment.State switch { EquipmentState.Planned => Planned, EquipmentState.Retired => Decommissioned, _ => Operational }, statusField));
-        return new GlpiItem(key, equipment.Name, Option.None, Option.None, type, route,
+        return new GlpiItem(key, equipment.Name, Option.None, Option.None, glpiType, route,
             new JsonObject { ["name"] = equipment.Name, ["comment"] = description ?? "" }, references, terms);
     }
 
@@ -542,7 +543,7 @@ public static class GlpiMappings
     /// group, where it lives and how it is rotated as the comment's last lines; it affects the applications that run as it (if
     /// it is locked or its secret runs out, they stop). Retired: <em>Decommissioned</em>, and it affects nothing.
     /// </summary>
-    public static GlpiItem Account(GlpiAccountsRow account)
+    public static GlpiItem Account(GlpiAccountsRow account, string? type = null)
     {
         var kind = account.Kind switch
         {
@@ -569,7 +570,7 @@ public static class GlpiMappings
         var retired = account.State == AccountState.Retired;
         return new GlpiItem(Key("Account", account.Id), account.Name, Option.None, Option.None, AccountAsset, "Assets/Custom/Account",
             new JsonObject { ["name"] = account.Name, ["comment"] = comment }, references,
-            [new("type", "assets_assettypes_id", "Assets/Custom/AccountType", kind, "type"), Status(retired ? Decommissioned : Operational)],
+            [new("type", "assets_assettypes_id", "Assets/Custom/AccountType", type ?? kind, "type"), Status(retired ? Decommissioned : Operational)],
             Impacts: retired ? null : account.UsedByApplications.Select(a => Key("Application", a)).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } apps ? apps : null);
     }
 
@@ -694,8 +695,11 @@ public static class GlpiMappings
         IEnumerable<GlpiProcessesRow>? processes = null, IReadOnlyDictionary<Guid, string>? areas = null,
         IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
         IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null,
-        IEnumerable<GlpiInterfacesRow>? interfaces = null, IReadOnlyDictionary<Guid, string>? dataCategoryNames = null)
+        IEnumerable<GlpiInterfacesRow>? interfaces = null, IReadOnlyDictionary<Guid, string>? dataCategoryNames = null,
+        IReadOnlyDictionary<Guid, string>? typeNames = null)
     {
+        // D-83: an asset's type, by name, is GLPI's type (the class stays the kind's)
+        string? TypeName(Guid? type) => type is { } t ? typeNames?.GetValueOrDefault(t) : null;
         List<GlpiApplicationsRow> apps = [.. applications ?? []];
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
         // D-76: a rack is a GLPI Rack, after the Locations it stands in; what stands in it is at its room's Location
@@ -738,7 +742,7 @@ public static class GlpiMappings
         string? Partner(GlpiEquipmentRow e) =>
             e.RedundantWith is { } p && equipmentNames.TryGetValue(p, out var name) ? name
             : equipmentRows.FirstOrDefault(o => o.RedundantWith == e.Id)?.Name;
-        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e, Partner(e)) with { ImpactedBy = DependsOn(e.DependsOn) })]));
+        items.AddRange(DependenciesFirst([.. equipmentRows.Select(e => Equipment(e, Partner(e), TypeName(e.Type)) with { ImpactedBy = DependsOn(e.DependsOn) })]));
         List<GlpiHostsRow> hostRows = [.. hosts ?? []];
         var clusters = hostRows.Where(h => h.Kind == HostKind.Cluster).Select(h => h.Id).ToHashSet();
         items.AddRange(hostRows.OrderBy(h => h.Kind == HostKind.Cluster ? 0 : 1).Select(h =>
@@ -746,7 +750,7 @@ public static class GlpiMappings
             var systemsOn = hostSystems.GetValueOrDefault(h.Id);
             var memberOf = h.Kind == HostKind.Physical && h.MemberOf is { } c && clusters.Contains(c) ? Key("Host", c) : null;
             var manager = h.Kind == HostKind.Cluster && h.ManagedBy is { } m ? apps.FirstOrDefault(a => a.Id == m)?.Name : null;
-            return Host(h, manager) with
+            return Host(h, manager, TypeName(h.Type)) with
             {
                 Appliances = systemsOn,
                 Impacts = memberOf is null ? systemsOn : [memberOf, .. systemsOn ?? []],
@@ -804,7 +808,7 @@ public static class GlpiMappings
         }
         // D-81: service accounts after the applications they affect; only applications the sync writes
         var appKeys = apps.Select(a => Key("Application", a.Id)).ToHashSet(StringComparer.Ordinal);
-        items.AddRange((accounts ?? []).Select(Account).Select(a => a with
+        items.AddRange((accounts ?? []).Select(a => Account(a, TypeName(a.Type))).Select(a => a with
         {
             Impacts = a.Impacts?.Where(appKeys.Contains).ToList() is { Count: > 0 } affected ? affected : null,
         }));

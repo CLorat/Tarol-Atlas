@@ -467,6 +467,68 @@ public static class AtlasSeed
             { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance"], References = [new("systemNeed", "SystemNeed")] },
         new SeedCommand<DropSystemNeed>("DropSystemNeed", "SystemNeed", Json.GetTypeInfo<DropSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemNeed"], Required = ["systemNeed"], References = [new("systemNeed", "SystemNeed")] },
+        new SeedCommand<DefineHostType>("DefineHostType", "HostType", Json.GetTypeInfo<DefineHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description", "behaviour"], Required = ["name", "behaviour"], Title = "name" },
+        new SeedCommand<RenameHostType>("RenameHostType", "HostType", Json.GetTypeInfo<RenameHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["hostType", "name"], Required = ["hostType", "name"], References = [new("hostType", "HostType")] },
+        new SeedCommand<DescribeHostType>("DescribeHostType", "HostType", Json.GetTypeInfo<DescribeHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["hostType", "description"], Required = ["hostType"], References = [new("hostType", "HostType")] },
+        new SeedCommand<RetireHostType>("RetireHostType", "HostType", Json.GetTypeInfo<RetireHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["hostType"], Required = ["hostType"], References = [new("hostType", "HostType")] },
+        new SeedCommand<SetHostType>("SetHostType", "Host", Json.GetTypeInfo<SetHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "type"], Required = ["host", "type"], References = [new("host", "Host"), new("type", "HostType")] },
+        new SeedCommand<DefineEquipmentType>("DefineEquipmentType", "EquipmentType", Json.GetTypeInfo<DefineEquipmentType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description", "behaviour"], Required = ["name", "behaviour"], Title = "name" },
+        new SeedCommand<RenameEquipmentType>("RenameEquipmentType", "EquipmentType", Json.GetTypeInfo<RenameEquipmentType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipmentType", "name"], Required = ["equipmentType", "name"], References = [new("equipmentType", "EquipmentType")] },
+        new SeedCommand<DescribeEquipmentType>("DescribeEquipmentType", "EquipmentType", Json.GetTypeInfo<DescribeEquipmentType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipmentType", "description"], Required = ["equipmentType"], References = [new("equipmentType", "EquipmentType")] },
+        new SeedCommand<RetireEquipmentType>("RetireEquipmentType", "EquipmentType", Json.GetTypeInfo<RetireEquipmentType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipmentType"], Required = ["equipmentType"], References = [new("equipmentType", "EquipmentType")] },
+        new SeedCommand<SetEquipmentType>("SetEquipmentType", "Equipment", Json.GetTypeInfo<SetEquipmentType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "type"], Required = ["equipment", "type"], References = [new("equipment", "Equipment"), new("type", "EquipmentType")] },
+        new SeedCommand<DefineDataStoreType>("DefineDataStoreType", "DataStoreType", Json.GetTypeInfo<DefineDataStoreType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description", "behaviour"], Required = ["name", "behaviour"], Title = "name" },
+        new SeedCommand<RenameDataStoreType>("RenameDataStoreType", "DataStoreType", Json.GetTypeInfo<RenameDataStoreType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStoreType", "name"], Required = ["dataStoreType", "name"], References = [new("dataStoreType", "DataStoreType")] },
+        new SeedCommand<DescribeDataStoreType>("DescribeDataStoreType", "DataStoreType", Json.GetTypeInfo<DescribeDataStoreType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStoreType", "description"], Required = ["dataStoreType"], References = [new("dataStoreType", "DataStoreType")] },
+        new SeedCommand<RetireDataStoreType>("RetireDataStoreType", "DataStoreType", Json.GetTypeInfo<RetireDataStoreType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStoreType"], Required = ["dataStoreType"], References = [new("dataStoreType", "DataStoreType")] },
+        new SeedCommand<SetDataStoreType>("SetDataStoreType", "DataStore", Json.GetTypeInfo<SetDataStoreType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "type"], Required = ["dataStore", "type"], References = [new("dataStore", "DataStore"), new("type", "DataStoreType")] },
+        new SeedCommand<DefineAccountType>("DefineAccountType", "AccountType", Json.GetTypeInfo<DefineAccountType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description", "behaviour"], Required = ["name", "behaviour"], Title = "name" },
+        new SeedCommand<RenameAccountType>("RenameAccountType", "AccountType", Json.GetTypeInfo<RenameAccountType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["accountType", "name"], Required = ["accountType", "name"], References = [new("accountType", "AccountType")] },
+        new SeedCommand<DescribeAccountType>("DescribeAccountType", "AccountType", Json.GetTypeInfo<DescribeAccountType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["accountType", "description"], Required = ["accountType"], References = [new("accountType", "AccountType")] },
+        new SeedCommand<RetireAccountType>("RetireAccountType", "AccountType", Json.GetTypeInfo<RetireAccountType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["accountType"], Required = ["accountType"], References = [new("accountType", "AccountType")] },
+        new SeedCommand<SetAccountType>("SetAccountType", "Account", Json.GetTypeInfo<SetAccountType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "type"], Required = ["account", "type"], References = [new("account", "Account"), new("type", "AccountType")] },
+        new SeedCommand<DefineCharacteristic>("DefineCharacteristic", "Characteristic", Json.GetTypeInfo<DefineCharacteristic>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "description"], Required = ["name"], Title = "name" },
+        new SeedCommand<RenameCharacteristic>("RenameCharacteristic", "Characteristic", Json.GetTypeInfo<RenameCharacteristic>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["characteristic", "name"], Required = ["characteristic", "name"], References = [new("characteristic", "Characteristic")] },
+        new SeedCommand<DescribeCharacteristic>("DescribeCharacteristic", "Characteristic", Json.GetTypeInfo<DescribeCharacteristic>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["characteristic", "description"], Required = ["characteristic"], References = [new("characteristic", "Characteristic")] },
+        new SeedCommand<RetireCharacteristic>("RetireCharacteristic", "Characteristic", Json.GetTypeInfo<RetireCharacteristic>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["characteristic"], Required = ["characteristic"], References = [new("characteristic", "Characteristic")] },
+        new SeedCommand<AssignApplicationCharacteristics>("AssignApplicationCharacteristics", "Application", Json.GetTypeInfo<AssignApplicationCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["application", "characteristics"], Required = ["application"], Lists = ["characteristics"], References = [new("application", "Application"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignHostCharacteristics>("AssignHostCharacteristics", "Host", Json.GetTypeInfo<AssignHostCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "characteristics"], Required = ["host"], Lists = ["characteristics"], References = [new("host", "Host"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignEquipmentCharacteristics>("AssignEquipmentCharacteristics", "Equipment", Json.GetTypeInfo<AssignEquipmentCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "characteristics"], Required = ["equipment"], Lists = ["characteristics"], References = [new("equipment", "Equipment"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignDataStoreCharacteristics>("AssignDataStoreCharacteristics", "DataStore", Json.GetTypeInfo<AssignDataStoreCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["dataStore", "characteristics"], Required = ["dataStore"], Lists = ["characteristics"], References = [new("dataStore", "DataStore"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignAccountCharacteristics>("AssignAccountCharacteristics", "Account", Json.GetTypeInfo<AssignAccountCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "characteristics"], Required = ["account"], Lists = ["characteristics"], References = [new("account", "Account"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignSpaceCharacteristics>("AssignSpaceCharacteristics", "Space", Json.GetTypeInfo<AssignSpaceCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["space", "characteristics"], Required = ["space"], Lists = ["characteristics"], References = [new("space", "Space"), new("characteristics", "Characteristic")] },
+        new SeedCommand<AssignTechnicalSystemCharacteristics>("AssignTechnicalSystemCharacteristics", "TechnicalSystem", Json.GetTypeInfo<AssignTechnicalSystemCharacteristics>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["technicalSystem", "characteristics"], Required = ["technicalSystem"], Lists = ["characteristics"], References = [new("technicalSystem", "TechnicalSystem"), new("characteristics", "Characteristic")] },
         new SeedCommand<DefineVendorKind>("DefineVendorKind", "VendorKind", Json.GetTypeInfo<DefineVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "description"], Required = ["name"], Title = "name" },
         new SeedCommand<RenameVendorKind>("RenameVendorKind", "VendorKind", Json.GetTypeInfo<RenameVendorKind>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

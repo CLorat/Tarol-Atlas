@@ -2269,3 +2269,159 @@ test AnOwnerIsAnActiveTeam {
   when ChangeAccountOwner { owner <- old } on account by ada
   then error AccountOwnerDisbanded
 }
+
+// D-83: configurable types and characteristics
+
+test AHostTypeBehavesAsTheHostsKind {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  given DefineHostType { name <- "VMware VM"  behaviour <- Virtual } by ada -> vmware
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when SetHostType { type <- vmware } on esx by ada
+  then error HostTypeBehaviour
+}
+
+test AHostGetsATypeOfItsKind {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  given DefineHostType { name <- "Rack server"  behaviour <- Physical } by ada -> rack
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when SetHostType { type <- rack } on esx by ada
+  then emits Typed { type <- rack }
+  then no finding host-without-type on esx at 2026-12-15
+}
+
+test ARetiredHostTypeIsNotChosen {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  given DefineHostType { name <- "Old blade"  behaviour <- Physical } by ada -> blade
+  given RetireHostType on blade by ada
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  when SetHostType { type <- blade } on esx by ada
+  then error HostTypeNotInUse
+}
+
+test AHostWithoutATypeIsToDo {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  when AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- ops } by ada -> esx
+  then finding host-without-type on esx at 2026-12-15
+}
+
+test AnEquipmentTypeBehavesAsItsKind {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  given DefineEquipmentType { name <- "Core switch"  behaviour <- Switch } by ada -> core
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  when SetEquipmentType { type <- core } on ups by ada
+  then error EquipmentTypeBehaviour
+}
+
+test ARetiredEquipmentTypeIsNotChosen {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  given DefineEquipmentType { name <- "Old UPS"  behaviour <- Ups } by ada -> old
+  given RetireEquipmentType on old by ada
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  when SetEquipmentType { type <- old } on ups by ada
+  then error EquipmentTypeNotInUse
+}
+
+test EquipmentWithoutATypeIsToDo {
+  given FormTeam { name <- "Operations" } by ada at 2026-12-14T10:00 -> ops
+  when AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- ops } by ada -> ups
+  then finding equipment-without-type on ups at 2026-12-15
+}
+
+test ADataStoreTypeBehavesAsItsKind {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataStoreType { name <- "SMB share"  behaviour <- FileShare } by ada -> smb
+  when SetDataStoreType { type <- smb } on db by ada
+  then error DataStoreTypeBehaviour
+}
+
+test ARetiredDataStoreTypeIsNotChosen {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataStoreType { name <- "Oracle 11"  behaviour <- Database } by ada -> oracle
+  given RetireDataStoreType on oracle by ada
+  when SetDataStoreType { type <- oracle } on db by ada
+  then error DataStoreTypeNotInUse
+}
+
+test ADataStoreWithoutATypeIsToDo {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  when AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  then finding data-store-without-type on db at 2026-12-15
+}
+
+test ADataStoreWhoseKindChangedAwayFromItsTypeIsToDo {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataStoreType { name <- "PostgreSQL"  behaviour <- Database } by ada -> postgres
+  given SetDataStoreType { type <- postgres } on db by ada
+  when ChangeDataStore { kind <- FileShare } on db by ada
+  then finding data-store-type-mismatch on db at 2026-12-15
+}
+
+test ADataStoreOfItsTypesKindIsNoMismatch {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given DefineDataStoreType { name <- "PostgreSQL"  behaviour <- Database } by ada -> postgres
+  when SetDataStoreType { type <- postgres } on db by ada
+  then no finding data-store-type-mismatch on db at 2026-12-15
+}
+
+test AnAccountTypeBehavesAsItsKind {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given DefineAccountType { name <- "Azure managed identity"  behaviour <- EntraIdentity } by ada -> mi
+  given AddAccount { name <- "gmsa-tms$"  kind <- Gmsa  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada -> account
+  when SetAccountType { type <- mi } on account by ada
+  then error AccountTypeBehaviour
+}
+
+test ARetiredAccountTypeIsNotChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given DefineAccountType { name <- "Old gMSA"  behaviour <- Gmsa } by ada -> old
+  given RetireAccountType on old by ada
+  given AddAccount { name <- "gmsa-tms$"  kind <- Gmsa  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada -> account
+  when SetAccountType { type <- old } on account by ada
+  then error AccountTypeNotInUse
+}
+
+test AnAccountWithoutATypeIsToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  when AddAccount { name <- "gmsa-tms$"  kind <- Gmsa  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada -> account
+  then finding account-without-type on account at 2026-12-15
+}
+
+test AnAccountWhoseKindChangedAwayFromItsTypeIsToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-14T10:00 -> itTeam
+  given DefineAccountType { name <- "gMSA"  behaviour <- Gmsa } by ada -> gmsa
+  given AddAccount { name <- "svc-tms"  kind <- Gmsa  directory <- ActiveDirectory  owner <- itTeam  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- true } by ada -> account
+  given SetAccountType { type <- gmsa } on account by ada
+  when ChangeAccount { kind <- AdService  directory <- ActiveDirectory  usedByApplications <- []  usedByHosts <- []  roles <- []  rotatesItself <- false  rotationDays <- 180 } on account by ada
+  then finding account-type-mismatch on account at 2026-12-15
+}
+
+test AnApplicationCarriesCharacteristics {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineCharacteristic { name <- "On-premises" } by ada -> onPrem
+  given DefineCharacteristic { name <- "Custom-built" } by ada -> custom
+  when AssignApplicationCharacteristics { characteristics <- [onPrem, custom] } on core by ada
+  then emits CharacteristicsAssigned { characteristics <- [onPrem, custom] }
+}
+
+test ACharacteristicIsNamedOnce {
+  given DefineCharacteristic { name <- "SaaS" } by ada at 2026-12-14T10:00
+  when DefineCharacteristic { name <- "saas" } by ada
+  then error CharacteristicNameTaken
+}

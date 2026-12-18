@@ -28,6 +28,13 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'account-rotation-due': 'due',
     'team-without-lead': 'todo',
     'account-without-owner': 'todo',
+    // D-83: assets without a type, or whose type behaves as another kind
+    'host-without-type': 'todo',
+    'equipment-without-type': 'todo',
+    'data-store-without-type': 'todo',
+    'account-without-type': 'todo',
+    'data-store-type-mismatch': 'todo',
+    'account-type-mismatch': 'todo',
     'application-used-by-account': 'todo',
     'role-without-owner': 'todo',
     'party-without-requirements': 'todo',
@@ -92,6 +99,8 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     DataStorage: '/data-storage',
     DataProcessing: '/data-processing',
     Account: '/accounts',
+    Equipment: '/equipment',
+    DataStore: '/data-stores',
     Application: '/applications',
 };
 

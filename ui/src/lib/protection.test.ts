@@ -229,10 +229,10 @@ const host = (
     runsOn,
     space: null,
     provider: null,
-    region: null,
     owner: 'IT',
     state,
     operatingSystemsHostsWhere: false,
+    type: null,
 });
 const application = (
     name: string,
@@ -250,6 +250,7 @@ const application = (
     state,
     systemHostsApplicationHostsWhere: state === 'InUse',
     frameworks: [],
+    characteristics: [],
     frameworksApplicationsWhere: state === 'InUse',
 });
 const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow => ({
@@ -262,6 +263,8 @@ const dataStore = (name: string, system: string, hosts: string[]): DataStoresRow
     owner: 'IT',
     state: 'InUse',
     systemHostsStoreHostsWhere: true,
+    type: null,
+    characteristics: [],
 });
 
 describe('protection needs', () => {

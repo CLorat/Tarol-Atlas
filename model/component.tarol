@@ -334,6 +334,8 @@ aggregate Application {
 
   searchable title name
 
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -375,6 +377,7 @@ aggregate Application {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises ApplicationRetired
   error ApplicationNameTaken conflict en "Another application has this name." de "Eine andere Anwendung hat diesen Namen."
   error ApplicationRetired conflict en "The application is no longer used; it can't be changed." de "Die Anwendung wird nicht mehr verwendet und kann nicht mehr geändert werden."
@@ -475,10 +478,10 @@ view ApplicationDetails of Application {
 }
 
 /// Every application with its system, vendor, release and owner.
-list Applications of Application version 6 {
-  columns name sort default, system, system.name, vendor, release, hosts, frameworks, owner, owner.name, state,
+list Applications of Application version 7 {
+  columns name sort default, characteristics, system, system.name, vendor, release, hosts, frameworks, owner, owner.name, state,
     count Accounts by usedByApplications where state == Active as accounts en "Service accounts" de "Dienstkonten"
-  filter system, hosts, frameworks, owner, state
+  filter system, hosts, frameworks, owner, state, characteristics
   picker
 }
 
@@ -494,6 +497,10 @@ aggregate DataStore {
 
   searchable title name
 
+  /// Its configurable type (D-83), behaving as its kind; none until it is set.
+  type: DataStoreType? en "Type" de "Typ"
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -527,11 +534,15 @@ aggregate DataStore {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event Typed en "Type set" de "Typ festgelegt" { type: DataStoreType }
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises DataStoreRetired
   error DataStoreNameTaken conflict en "Another data store has this name." de "Ein anderer Datenspeicher hat diesen Namen."
   error DataStoreRetired conflict en "The data store is no longer used; it can't be changed." de "Der Datenspeicher wird nicht mehr verwendet und kann nicht mehr geändert werden."
   error DataStoreSystemRetired conflict en "That technical system is no longer used; choose one in use." de "Diese technische Anlage wird nicht mehr verwendet; bitte eine verwendete wählen."
   error DataStoreOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error DataStoreTypeNotInUse conflict en "That type is no longer used; choose a type in use." de "Dieser Typ wird nicht mehr verwendet; bitte einen Typ in Verwendung wählen."
+  error DataStoreTypeBehaviour invalid en "That type behaves as another kind; choose one of this kind." de "Dieser Typ verhält sich wie eine andere Art; bitte einen dieser Art wählen."
 }
 
 command AddDataStore creates DataStore {
@@ -625,9 +636,9 @@ view DataStoreDetails of DataStore {
 }
 
 /// Every data store with its system, kind, technology and owner.
-list DataStores of DataStore version 3 {
-  columns name sort default, system, system.name, kind, technology, hosts, owner, owner.name, state
-  filter system, hosts, kind, owner, state
+list DataStores of DataStore version 4 {
+  columns name sort default, type, type.name, characteristics, system, system.name, kind, technology, hosts, owner, owner.name, state
+  filter system, hosts, kind, owner, state, type, characteristics
   picker
 }
 

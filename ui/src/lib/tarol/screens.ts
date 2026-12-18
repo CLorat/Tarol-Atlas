@@ -490,6 +490,13 @@ export const screens = [
         label: "command.RetireSpace",
         aggregate: "Space",
         kind: "change"
+      },
+      {
+        operation: "AssignSpaceCharacteristics",
+        request: "assignSpaceCharacteristics",
+        label: "command.AssignSpaceCharacteristics",
+        aggregate: "Space",
+        kind: "change"
       }
     ],
     roles: [
@@ -614,6 +621,13 @@ export const screens = [
         operation: "RetireTechnicalSystem",
         request: "retireTechnicalSystem",
         label: "command.RetireTechnicalSystem",
+        aggregate: "TechnicalSystem",
+        kind: "change"
+      },
+      {
+        operation: "AssignTechnicalSystemCharacteristics",
+        request: "assignTechnicalSystemCharacteristics",
+        label: "command.AssignTechnicalSystemCharacteristics",
         aggregate: "TechnicalSystem",
         kind: "change"
       }
@@ -826,6 +840,13 @@ export const screens = [
         label: "command.RetireApplication",
         aggregate: "Application",
         kind: "change"
+      },
+      {
+        operation: "AssignApplicationCharacteristics",
+        request: "assignApplicationCharacteristics",
+        label: "command.AssignApplicationCharacteristics",
+        aggregate: "Application",
+        kind: "change"
       }
     ],
     roles: [
@@ -929,6 +950,20 @@ export const screens = [
         operation: "RetireDataStore",
         request: "retireDataStore",
         label: "command.RetireDataStore",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
+        operation: "SetDataStoreType",
+        request: "setDataStoreType",
+        label: "command.SetDataStoreType",
+        aggregate: "DataStore",
+        kind: "change"
+      },
+      {
+        operation: "AssignDataStoreCharacteristics",
+        request: "assignDataStoreCharacteristics",
+        label: "command.AssignDataStoreCharacteristics",
         aggregate: "DataStore",
         kind: "change"
       }
@@ -1071,6 +1106,20 @@ export const screens = [
         label: "command.AssignHostDependencies",
         aggregate: "Host",
         kind: "change"
+      },
+      {
+        operation: "SetHostType",
+        request: "setHostType",
+        label: "command.SetHostType",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "AssignHostCharacteristics",
+        request: "assignHostCharacteristics",
+        label: "command.AssignHostCharacteristics",
+        aggregate: "Host",
+        kind: "change"
       }
     ],
     roles: [
@@ -1195,6 +1244,20 @@ export const screens = [
         operation: "RetireEquipment",
         request: "retireEquipment",
         label: "command.RetireEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "SetEquipmentType",
+        request: "setEquipmentType",
+        label: "command.SetEquipmentType",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "AssignEquipmentCharacteristics",
+        request: "assignEquipmentCharacteristics",
+        label: "command.AssignEquipmentCharacteristics",
         aggregate: "Equipment",
         kind: "change"
       }
@@ -1687,6 +1750,20 @@ export const screens = [
         operation: "RetireAccount",
         request: "retireAccount",
         label: "command.RetireAccount",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "SetAccountType",
+        request: "setAccountType",
+        label: "command.SetAccountType",
+        aggregate: "Account",
+        kind: "change"
+      },
+      {
+        operation: "AssignAccountCharacteristics",
+        request: "assignAccountCharacteristics",
+        label: "command.AssignAccountCharacteristics",
         aggregate: "Account",
         kind: "change"
       }
@@ -3743,6 +3820,356 @@ export const screens = [
       group: "Configuration"
     },
     icon: "data-category"
+  },
+  {
+    name: "HostTypesScreen",
+    context: "Atlas",
+    route: "/host-types",
+    title: "screen.HostTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "HostTypes",
+        request: "hostTypes",
+        aggregate: "HostType",
+        route: "/host-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.HostTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "HostTypeDetails",
+        request: "hostTypeDetails",
+        aggregate: "HostType",
+        route: "/host-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineHostType",
+        request: "defineHostType",
+        label: "command.DefineHostType",
+        aggregate: "HostType",
+        kind: "create"
+      },
+      {
+        operation: "RenameHostType",
+        request: "renameHostType",
+        label: "command.RenameHostType",
+        aggregate: "HostType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeHostType",
+        request: "describeHostType",
+        label: "command.DescribeHostType",
+        aggregate: "HostType",
+        kind: "change"
+      },
+      {
+        operation: "RetireHostType",
+        request: "retireHostType",
+        label: "command.RetireHostType",
+        aggregate: "HostType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "EquipmentTypesScreen",
+    context: "Atlas",
+    route: "/equipment-types",
+    title: "screen.EquipmentTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "EquipmentTypes",
+        request: "equipmentTypes",
+        aggregate: "EquipmentType",
+        route: "/equipment-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.EquipmentTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "EquipmentTypeDetails",
+        request: "equipmentTypeDetails",
+        aggregate: "EquipmentType",
+        route: "/equipment-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineEquipmentType",
+        request: "defineEquipmentType",
+        label: "command.DefineEquipmentType",
+        aggregate: "EquipmentType",
+        kind: "create"
+      },
+      {
+        operation: "RenameEquipmentType",
+        request: "renameEquipmentType",
+        label: "command.RenameEquipmentType",
+        aggregate: "EquipmentType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeEquipmentType",
+        request: "describeEquipmentType",
+        label: "command.DescribeEquipmentType",
+        aggregate: "EquipmentType",
+        kind: "change"
+      },
+      {
+        operation: "RetireEquipmentType",
+        request: "retireEquipmentType",
+        label: "command.RetireEquipmentType",
+        aggregate: "EquipmentType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "DataStoreTypesScreen",
+    context: "Atlas",
+    route: "/data-store-types",
+    title: "screen.DataStoreTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataStoreTypes",
+        request: "dataStoreTypes",
+        aggregate: "DataStoreType",
+        route: "/data-store-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.DataStoreTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataStoreTypeDetails",
+        request: "dataStoreTypeDetails",
+        aggregate: "DataStoreType",
+        route: "/data-store-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineDataStoreType",
+        request: "defineDataStoreType",
+        label: "command.DefineDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "create"
+      },
+      {
+        operation: "RenameDataStoreType",
+        request: "renameDataStoreType",
+        label: "command.RenameDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeDataStoreType",
+        request: "describeDataStoreType",
+        label: "command.DescribeDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      },
+      {
+        operation: "RetireDataStoreType",
+        request: "retireDataStoreType",
+        label: "command.RetireDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "AccountTypesScreen",
+    context: "Atlas",
+    route: "/account-types",
+    title: "screen.AccountTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "AccountTypes",
+        request: "accountTypes",
+        aggregate: "AccountType",
+        route: "/account-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.AccountTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "AccountTypeDetails",
+        request: "accountTypeDetails",
+        aggregate: "AccountType",
+        route: "/account-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineAccountType",
+        request: "defineAccountType",
+        label: "command.DefineAccountType",
+        aggregate: "AccountType",
+        kind: "create"
+      },
+      {
+        operation: "RenameAccountType",
+        request: "renameAccountType",
+        label: "command.RenameAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeAccountType",
+        request: "describeAccountType",
+        label: "command.DescribeAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      },
+      {
+        operation: "RetireAccountType",
+        request: "retireAccountType",
+        label: "command.RetireAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "CharacteristicsScreen",
+    context: "Atlas",
+    route: "/characteristics",
+    title: "screen.CharacteristicsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Characteristics",
+        request: "characteristics",
+        aggregate: "Characteristic",
+        route: "/characteristics",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.CharacteristicsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "CharacteristicDetails",
+        request: "characteristicDetails",
+        aggregate: "Characteristic",
+        route: "/characteristics/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineCharacteristic",
+        request: "defineCharacteristic",
+        label: "command.DefineCharacteristic",
+        aggregate: "Characteristic",
+        kind: "create"
+      },
+      {
+        operation: "RenameCharacteristic",
+        request: "renameCharacteristic",
+        label: "command.RenameCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      },
+      {
+        operation: "DescribeCharacteristic",
+        request: "describeCharacteristic",
+        label: "command.DescribeCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      },
+      {
+        operation: "RetireCharacteristic",
+        request: "retireCharacteristic",
+        label: "command.RetireCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Configuration"
+    },
+    icon: "data-category"
   }
 ] as const;
 
@@ -3770,8 +4197,10 @@ export const reads = {
     aggregate: "Account",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       owner: "Team",
       roles: "ManagementRole",
+      type: "AccountType",
       usedByApplications: "Application",
       usedByHosts: "Host"
     }
@@ -3781,6 +4210,9 @@ export const reads = {
     aggregate: "Account",
     columns: [
       "name",
+      "type",
+      "typeName",
+      "characteristics",
       "kind",
       "directory",
       "system",
@@ -3795,14 +4227,38 @@ export const reads = {
       "state"
     ],
     references: {
+      characteristics: "Characteristic",
       owner: "Team",
       roles: "ManagementRole",
+      type: "AccountType",
       usedByApplications: "Application",
       usedByHosts: "Host"
     },
     copies: {
-      ownerName: "owner"
+      ownerName: "owner",
+      typeName: "type"
     }
+  },
+  accountTypeDetails: {
+    kind: "view",
+    aggregate: "AccountType",
+    title: "name",
+    related: [
+      {
+        request: "accounts",
+        column: "type",
+        label: "related.AccountTypeDetails.Accounts"
+      }
+    ]
+  },
+  accountTypes: {
+    kind: "list",
+    aggregate: "AccountType",
+    columns: [
+      "name",
+      "behaviour",
+      "state"
+    ]
   },
   applicationAccessDetails: {
     kind: "view",
@@ -3850,6 +4306,7 @@ export const reads = {
     aggregate: "Application",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       frameworks: "Framework",
       hosts: "Host",
       owner: "Team",
@@ -3893,6 +4350,7 @@ export const reads = {
     aggregate: "Application",
     columns: [
       "name",
+      "characteristics",
       "system",
       "systemName",
       "vendor",
@@ -3905,6 +4363,7 @@ export const reads = {
       "accounts"
     ],
     references: {
+      characteristics: "Characteristic",
       frameworks: "Framework",
       hosts: "Host",
       owner: "Team",
@@ -4058,6 +4517,56 @@ export const reads = {
       areaName: "area",
       ownerName: "owner"
     }
+  },
+  characteristicDetails: {
+    kind: "view",
+    aggregate: "Characteristic",
+    title: "name",
+    related: [
+      {
+        request: "applications",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.Applications"
+      },
+      {
+        request: "hostCharacteristics",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.HostCharacteristics"
+      },
+      {
+        request: "equipmentList",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.EquipmentList"
+      },
+      {
+        request: "dataStores",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.DataStores"
+      },
+      {
+        request: "accounts",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.Accounts"
+      },
+      {
+        request: "spaceCharacteristics",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.SpaceCharacteristics"
+      },
+      {
+        request: "technicalSystemCharacteristics",
+        column: "characteristics",
+        label: "related.CharacteristicDetails.TechnicalSystemCharacteristics"
+      }
+    ]
+  },
+  characteristics: {
+    kind: "list",
+    aggregate: "Characteristic",
+    columns: [
+      "name",
+      "state"
+    ]
   },
   clauseDetails: {
     kind: "view",
@@ -4305,9 +4814,11 @@ export const reads = {
     aggregate: "DataStore",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       hosts: "Host",
       owner: "Team",
-      system: "TechnicalSystem"
+      system: "TechnicalSystem",
+      type: "DataStoreType"
     },
     related: [
       {
@@ -4337,6 +4848,9 @@ export const reads = {
     aggregate: "DataStore",
     columns: [
       "name",
+      "type",
+      "typeName",
+      "characteristics",
       "system",
       "systemName",
       "kind",
@@ -4347,14 +4861,38 @@ export const reads = {
       "state"
     ],
     references: {
+      characteristics: "Characteristic",
       hosts: "Host",
       owner: "Team",
-      system: "TechnicalSystem"
+      system: "TechnicalSystem",
+      type: "DataStoreType"
     },
     copies: {
       ownerName: "owner",
-      systemName: "system"
+      systemName: "system",
+      typeName: "type"
     }
+  },
+  dataStoreTypeDetails: {
+    kind: "view",
+    aggregate: "DataStoreType",
+    title: "name",
+    related: [
+      {
+        request: "dataStores",
+        column: "type",
+        label: "related.DataStoreTypeDetails.DataStores"
+      }
+    ]
+  },
+  dataStoreTypes: {
+    kind: "list",
+    aggregate: "DataStoreType",
+    columns: [
+      "name",
+      "behaviour",
+      "state"
+    ]
   },
   deviceContracts: {
     kind: "list",
@@ -4434,10 +4972,12 @@ export const reads = {
     aggregate: "Equipment",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       dependsOn: "Equipment",
       owner: "Team",
       redundantWith: "Equipment",
-      space: "Space"
+      space: "Space",
+      type: "EquipmentType"
     },
     related: [
       {
@@ -4462,6 +5002,9 @@ export const reads = {
     aggregate: "Equipment",
     columns: [
       "name",
+      "type",
+      "typeName",
+      "characteristics",
       "kind",
       "supplies",
       "vendor",
@@ -4475,14 +5018,17 @@ export const reads = {
       "state"
     ],
     references: {
+      characteristics: "Characteristic",
       dependsOn: "Equipment",
       owner: "Team",
       redundantWith: "Equipment",
-      space: "Space"
+      space: "Space",
+      type: "EquipmentType"
     },
     copies: {
       ownerName: "owner",
-      spaceName: "space"
+      spaceName: "space",
+      typeName: "type"
     }
   },
   equipmentProtection: {
@@ -4509,6 +5055,27 @@ export const reads = {
     references: {
       dependsOn: "Equipment"
     }
+  },
+  equipmentTypeDetails: {
+    kind: "view",
+    aggregate: "EquipmentType",
+    title: "name",
+    related: [
+      {
+        request: "equipmentList",
+        column: "type",
+        label: "related.EquipmentTypeDetails.EquipmentList"
+      }
+    ]
+  },
+  equipmentTypes: {
+    kind: "list",
+    aggregate: "EquipmentType",
+    columns: [
+      "name",
+      "behaviour",
+      "state"
+    ]
   },
   frameworkDetails: {
     kind: "view",
@@ -4538,6 +5105,7 @@ export const reads = {
     aggregate: "Account",
     columns: [
       "name",
+      "type",
       "kind",
       "directory",
       "system",
@@ -4551,6 +5119,7 @@ export const reads = {
     ],
     references: {
       owner: "Team",
+      type: "AccountType",
       usedByApplications: "Application"
     }
   },
@@ -4647,6 +5216,7 @@ export const reads = {
     aggregate: "Equipment",
     columns: [
       "name",
+      "type",
       "kind",
       "vendor",
       "model",
@@ -4661,7 +5231,8 @@ export const reads = {
       dependsOn: "Equipment",
       owner: "Team",
       redundantWith: "Equipment",
-      space: "Space"
+      space: "Space",
+      type: "EquipmentType"
     }
   },
   glpiHosts: {
@@ -4669,6 +5240,7 @@ export const reads = {
     aggregate: "Host",
     columns: [
       "name",
+      "type",
       "kind",
       "space",
       "runsOn",
@@ -4686,7 +5258,8 @@ export const reads = {
       memberOf: "Host",
       owner: "Team",
       runsOn: "Host",
-      space: "Space"
+      space: "Space",
+      type: "HostType"
     }
   },
   glpiInterfaces: {
@@ -4888,6 +5461,18 @@ export const reads = {
       kind: "VendorKind"
     }
   },
+  hostCharacteristics: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "characteristics",
+      "state"
+    ],
+    references: {
+      characteristics: "Characteristic"
+    }
+  },
   hostContracts: {
     kind: "list",
     aggregate: "Contract",
@@ -4925,6 +5510,7 @@ export const reads = {
     aggregate: "Host",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       dependsOn: "Equipment",
       managedBy: "Application",
       memberOf: "Host",
@@ -4932,7 +5518,8 @@ export const reads = {
       owner: "Team",
       provider: "Vendor",
       runsOn: "Host",
-      space: "Space"
+      space: "Space",
+      type: "HostType"
     },
     related: [
       {
@@ -4994,6 +5581,8 @@ export const reads = {
     aggregate: "Host",
     columns: [
       "name",
+      "type",
+      "typeName",
       "kind",
       "operatingSystem",
       "operatingSystemName",
@@ -5002,7 +5591,6 @@ export const reads = {
       "spaceName",
       "provider",
       "providerName",
-      "region",
       "owner",
       "ownerName",
       "state"
@@ -5012,14 +5600,37 @@ export const reads = {
       owner: "Team",
       provider: "Vendor",
       runsOn: "Host",
-      space: "Space"
+      space: "Space",
+      type: "HostType"
     },
     copies: {
       operatingSystemName: "operatingSystem",
       ownerName: "owner",
       providerName: "provider",
-      spaceName: "space"
+      spaceName: "space",
+      typeName: "type"
     }
+  },
+  hostTypeDetails: {
+    kind: "view",
+    aggregate: "HostType",
+    title: "name",
+    related: [
+      {
+        request: "hosts",
+        column: "type",
+        label: "related.HostTypeDetails.Hosts"
+      }
+    ]
+  },
+  hostTypes: {
+    kind: "list",
+    aggregate: "HostType",
+    columns: [
+      "name",
+      "behaviour",
+      "state"
+    ]
   },
   interestedParties: {
     kind: "list",
@@ -5679,6 +6290,18 @@ export const reads = {
       space: "Space"
     }
   },
+  spaceCharacteristics: {
+    kind: "list",
+    aggregate: "Space",
+    columns: [
+      "name",
+      "characteristics",
+      "state"
+    ],
+    references: {
+      characteristics: "Characteristic"
+    }
+  },
   spaceContracts: {
     kind: "list",
     aggregate: "Contract",
@@ -5703,6 +6326,7 @@ export const reads = {
     aggregate: "Space",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       owner: "Team",
       parent: "Space",
       site: "Site",
@@ -6073,11 +6697,24 @@ export const reads = {
       leadName: "lead"
     }
   },
+  technicalSystemCharacteristics: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "characteristics",
+      "state"
+    ],
+    references: {
+      characteristics: "Characteristic"
+    }
+  },
   technicalSystemDetails: {
     kind: "view",
     aggregate: "TechnicalSystem",
     title: "name",
     references: {
+      characteristics: "Characteristic",
       location: "Space",
       owner: "Team",
       parent: "TechnicalSystem",
@@ -6250,6 +6887,10 @@ export const reads = {
 
 /** Per aggregate: the list a form's reference picker searches, the column that names its rows, and (`labelRef`) the aggregate that column refers to. */
 export const pickers = {
+  AccountType: {
+    list: "accountTypes",
+    label: "name"
+  },
   Application: {
     list: "applications",
     label: "name"
@@ -6264,6 +6905,10 @@ export const pickers = {
   },
   BusinessProcess: {
     list: "businessProcesses",
+    label: "name"
+  },
+  Characteristic: {
+    list: "characteristics",
     label: "name"
   },
   Clause: {
@@ -6294,12 +6939,20 @@ export const pickers = {
     list: "dataStores",
     label: "name"
   },
+  DataStoreType: {
+    list: "dataStoreTypes",
+    label: "name"
+  },
   Device: {
     list: "devices",
     label: "name"
   },
   Equipment: {
     list: "equipmentList",
+    label: "name"
+  },
+  EquipmentType: {
+    list: "equipmentTypes",
     label: "name"
   },
   Framework: {
@@ -6316,6 +6969,10 @@ export const pickers = {
   },
   Host: {
     list: "hosts",
+    label: "name"
+  },
+  HostType: {
+    list: "hostTypes",
     label: "name"
   },
   InterestedParty: {
@@ -6548,10 +7205,25 @@ export const hints = {
   declareRoleConflict: {
     reason: "multiline"
   },
+  defineAccountType: {
+    description: "multiline"
+  },
   defineBusinessDomain: {
     description: "multiline"
   },
+  defineCharacteristic: {
+    description: "multiline"
+  },
   defineDataCategory: {
+    description: "multiline"
+  },
+  defineDataStoreType: {
+    description: "multiline"
+  },
+  defineEquipmentType: {
+    description: "multiline"
+  },
+  defineHostType: {
     description: "multiline"
   },
   defineProcess: {
@@ -6574,10 +7246,25 @@ export const hints = {
   defineVendorKind: {
     description: "multiline"
   },
+  describeAccountType: {
+    description: "multiline"
+  },
   describeBusinessDomain: {
     description: "multiline"
   },
+  describeCharacteristic: {
+    description: "multiline"
+  },
   describeDataCategory: {
+    description: "multiline"
+  },
+  describeDataStoreType: {
+    description: "multiline"
+  },
+  describeEquipmentType: {
+    description: "multiline"
+  },
+  describeHostType: {
     description: "multiline"
   },
   describeOrganisation: {
@@ -6728,14 +7415,29 @@ export const errorFields = {
   changeScope: {
     "Scope.ScopeNameTaken": "name"
   },
+  defineAccountType: {
+    "AccountType.AccountTypeNameTaken": "name"
+  },
   defineBusinessDomain: {
     "BusinessDomain.DomainNameTaken": "name"
+  },
+  defineCharacteristic: {
+    "Characteristic.CharacteristicNameTaken": "name"
   },
   defineDataCategory: {
     "DataCategory.DataCategoryNameTaken": "name"
   },
+  defineDataStoreType: {
+    "DataStoreType.DataStoreTypeNameTaken": "name"
+  },
+  defineEquipmentType: {
+    "EquipmentType.EquipmentTypeNameTaken": "name"
+  },
   defineFramework: {
     "Framework.FrameworkNameTaken": "name"
+  },
+  defineHostType: {
+    "HostType.HostTypeNameTaken": "name"
   },
   defineOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
@@ -6800,6 +7502,9 @@ export const errorFields = {
   renameAccount: {
     "Account.AccountNameTaken": "name"
   },
+  renameAccountType: {
+    "AccountType.AccountTypeNameTaken": "name"
+  },
   renameApplication: {
     "Application.ApplicationNameTaken": "name"
   },
@@ -6809,11 +7514,17 @@ export const errorFields = {
   renameBusinessDomain: {
     "BusinessDomain.DomainNameTaken": "name"
   },
+  renameCharacteristic: {
+    "Characteristic.CharacteristicNameTaken": "name"
+  },
   renameDataCategory: {
     "DataCategory.DataCategoryNameTaken": "name"
   },
   renameDataStore: {
     "DataStore.DataStoreNameTaken": "name"
+  },
+  renameDataStoreType: {
+    "DataStoreType.DataStoreTypeNameTaken": "name"
   },
   renameDevice: {
     "Device.DeviceNameTaken": "name"
@@ -6821,11 +7532,17 @@ export const errorFields = {
   renameEquipment: {
     "Equipment.EquipmentNameTaken": "name"
   },
+  renameEquipmentType: {
+    "EquipmentType.EquipmentTypeNameTaken": "name"
+  },
   renameFramework: {
     "Framework.FrameworkNameTaken": "name"
   },
   renameHost: {
     "Host.HostNameTaken": "name"
+  },
+  renameHostType: {
+    "HostType.HostTypeNameTaken": "name"
   },
   renameInterestedParty: {
     "InterestedParty.PartyNameTaken": "name"
@@ -6874,20 +7591,25 @@ export const app = { screens, reads, pickers, hints, errorFields, navigation, ac
 /** Per search document type (a hit's `type` from GET /search): the aggregate whose detail opens it, at the route of its view in `screens`. */
 export const search: Readonly<Record<string, string>> = {
   account: "Account",
+  account_type: "AccountType",
   application: "Application",
   business_area: "BusinessArea",
   business_domain: "BusinessDomain",
   business_process: "BusinessProcess",
+  characteristic: "Characteristic",
   clause: "Clause",
   communication: "Communication",
   contract: "Contract",
   data_category: "DataCategory",
   data_store: "DataStore",
+  data_store_type: "DataStoreType",
   device: "Device",
   equipment: "Equipment",
+  equipment_type: "EquipmentType",
   framework: "Framework",
   glpi_link: "GlpiLink",
   host: "Host",
+  host_type: "HostType",
   interested_party: "InterestedParty",
   interface: "Interface",
   management_review: "ManagementReview",

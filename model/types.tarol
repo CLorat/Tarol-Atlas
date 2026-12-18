@@ -1,0 +1,480 @@
+context Atlas
+
+// D-83: configurable types for hosts, equipment, data stores and service accounts. A type is data the owner keeps (a name,
+// a description, its state) with a fixed behaviour, the kind the asset already has: the rules and the GLPI class keep reading
+// the asset's kind, so names and finer types are free ("VMware VM" and "Hyper-V VM" both behave as a virtual machine). The
+// stored events keep their kind; an asset gets its type by a change of its own (an upcast assigns literals only, upstream
+// suggestion 81).
+
+/// A host type's name: what the organisation calls this kind of host.
+value HostTypeName: String (length 1..100) en "Name" de "Name"
+
+/// A type of host (D-83), with the kind it behaves as.
+aggregate HostType {
+  name: HostTypeName
+  description: Description?
+  behaviour: HostKind en "Behaves as" de "Verhält sich wie"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises HostTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: HostTypeName  description: Description?  behaviour: HostKind  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: HostTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises HostTypeNotInUse
+  error HostTypeNameTaken conflict en "Another type has this name." de "Ein anderer Typ hat diesen Namen."
+  error HostTypeRetired conflict en "The type is no longer used." de "Der Typ wird nicht mehr verwendet."
+}
+
+command DefineHostType creates HostType {
+  label en "Add a type" de "Typ anlegen"
+  name: HostTypeName
+  description: Description?
+  behaviour: HostKind en "Behaves as" de "Verhält sich wie"
+  emits Defined from input
+}
+
+command RenameHostType on HostType {
+  label en "Rename" de "Umbenennen"
+  name: HostTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeHostType on HostType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireHostType on HostType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view HostTypeDetails of HostType {
+  shows all
+  title name
+  related Hosts by type en "Of this type" de "Von diesem Typ"
+}
+
+list HostTypes of HostType version 1 {
+  columns name sort default, behaviour, state
+  filter behaviour, state
+  picker
+}
+
+/// Its type (D-83): one whose behaviour is the host's kind.
+command SetHostType on Host {
+  label en "Set the type" de "Typ festlegen"
+  type: HostType en "Type" de "Typ"
+  reads HostType at input.type
+  guard activeType: HostType.state == HostType.Active raises HostTypeNotInUse
+  guard sameBehaviour: HostType.behaviour == kind raises HostTypeBehaviour at type
+  emits Typed from input
+}
+
+/// A host in use without a type (D-83): it shows its kind until it has one.
+finding host-without-type info about Host x
+  when x.state != Retired and x.type == null
+  names x.name
+  en "Choose the type of {name}." de "Den Typ von {name} wählen."
+
+/// A equipment type's name: what the organisation calls this kind of equipment.
+value EquipmentTypeName: String (length 1..100) en "Name" de "Name"
+
+/// A type of equipment (D-83), with the kind it behaves as.
+aggregate EquipmentType {
+  name: EquipmentTypeName
+  description: Description?
+  behaviour: EquipmentKind en "Behaves as" de "Verhält sich wie"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises EquipmentTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: EquipmentTypeName  description: Description?  behaviour: EquipmentKind  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: EquipmentTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises EquipmentTypeNotInUse
+  error EquipmentTypeNameTaken conflict en "Another type has this name." de "Ein anderer Typ hat diesen Namen."
+  error EquipmentTypeRetired conflict en "The type is no longer used." de "Der Typ wird nicht mehr verwendet."
+}
+
+command DefineEquipmentType creates EquipmentType {
+  label en "Add a type" de "Typ anlegen"
+  name: EquipmentTypeName
+  description: Description?
+  behaviour: EquipmentKind en "Behaves as" de "Verhält sich wie"
+  emits Defined from input
+}
+
+command RenameEquipmentType on EquipmentType {
+  label en "Rename" de "Umbenennen"
+  name: EquipmentTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeEquipmentType on EquipmentType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireEquipmentType on EquipmentType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view EquipmentTypeDetails of EquipmentType {
+  shows all
+  title name
+  related EquipmentList by type en "Of this type" de "Von diesem Typ"
+}
+
+list EquipmentTypes of EquipmentType version 1 {
+  columns name sort default, behaviour, state
+  filter behaviour, state
+  picker
+}
+
+/// Its type (D-83): one whose behaviour is the equipment's kind.
+command SetEquipmentType on Equipment {
+  label en "Set the type" de "Typ festlegen"
+  type: EquipmentType en "Type" de "Typ"
+  reads EquipmentType at input.type
+  guard activeType: EquipmentType.state == EquipmentType.Active raises EquipmentTypeNotInUse
+  guard sameBehaviour: EquipmentType.behaviour == kind raises EquipmentTypeBehaviour at type
+  emits Typed from input
+}
+
+/// A equipment in use without a type (D-83): it shows its kind until it has one.
+finding equipment-without-type info about Equipment x
+  when x.state != Retired and x.type == null
+  names x.name
+  en "Choose the type of {name}." de "Den Typ von {name} wählen."
+
+/// A data store type's name: what the organisation calls this kind of data store.
+value DataStoreTypeName: String (length 1..100) en "Name" de "Name"
+
+/// A type of data store (D-83), with the kind it behaves as.
+aggregate DataStoreType {
+  name: DataStoreTypeName
+  description: Description?
+  behaviour: StoreKind en "Behaves as" de "Verhält sich wie"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises DataStoreTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: DataStoreTypeName  description: Description?  behaviour: StoreKind  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: DataStoreTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises DataStoreTypeNotInUse
+  error DataStoreTypeNameTaken conflict en "Another type has this name." de "Ein anderer Typ hat diesen Namen."
+  error DataStoreTypeRetired conflict en "The type is no longer used." de "Der Typ wird nicht mehr verwendet."
+}
+
+command DefineDataStoreType creates DataStoreType {
+  label en "Add a type" de "Typ anlegen"
+  name: DataStoreTypeName
+  description: Description?
+  behaviour: StoreKind en "Behaves as" de "Verhält sich wie"
+  emits Defined from input
+}
+
+command RenameDataStoreType on DataStoreType {
+  label en "Rename" de "Umbenennen"
+  name: DataStoreTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeDataStoreType on DataStoreType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireDataStoreType on DataStoreType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view DataStoreTypeDetails of DataStoreType {
+  shows all
+  title name
+  related DataStores by type en "Of this type" de "Von diesem Typ"
+}
+
+list DataStoreTypes of DataStoreType version 1 {
+  columns name sort default, behaviour, state
+  filter behaviour, state
+  picker
+}
+
+/// Its type (D-83): one whose behaviour is the data store's kind.
+command SetDataStoreType on DataStore {
+  label en "Set the type" de "Typ festlegen"
+  type: DataStoreType en "Type" de "Typ"
+  reads DataStoreType at input.type
+  guard activeType: DataStoreType.state == DataStoreType.Active raises DataStoreTypeNotInUse
+  guard sameBehaviour: DataStoreType.behaviour == kind raises DataStoreTypeBehaviour at type
+  emits Typed from input
+}
+
+/// A data store in use without a type (D-83): it shows its kind until it has one.
+finding data-store-without-type info about DataStore x
+  when x.state != Retired and x.type == null
+  names x.name
+  en "Choose the type of {name}." de "Den Typ von {name} wählen."
+
+/// A data store whose kind changed after its type was set (D-83): the type behaves as another kind.
+finding data-store-type-mismatch info about DataStore x
+  when x.state != Retired and x.type != null and x.type.behaviour != x.kind
+  names x.name, x.type.name as type
+  en "Choose another type for {name}: {type} behaves as another kind." de "Einen anderen Typ für {name} wählen: {type} verhält sich wie eine andere Art."
+
+/// A service account type's name: what the organisation calls this kind of service account.
+value AccountTypeName: String (length 1..100) en "Name" de "Name"
+
+/// A type of service account (D-83), with the kind it behaves as.
+aggregate AccountType {
+  name: AccountTypeName
+  description: Description?
+  behaviour: AccountKind en "Behaves as" de "Verhält sich wie"
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises AccountTypeNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: AccountTypeName  description: Description?  behaviour: AccountKind  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: AccountTypeName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises AccountTypeNotInUse
+  error AccountTypeNameTaken conflict en "Another type has this name." de "Ein anderer Typ hat diesen Namen."
+  error AccountTypeRetired conflict en "The type is no longer used." de "Der Typ wird nicht mehr verwendet."
+}
+
+command DefineAccountType creates AccountType {
+  label en "Add a type" de "Typ anlegen"
+  name: AccountTypeName
+  description: Description?
+  behaviour: AccountKind en "Behaves as" de "Verhält sich wie"
+  emits Defined from input
+}
+
+command RenameAccountType on AccountType {
+  label en "Rename" de "Umbenennen"
+  name: AccountTypeName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeAccountType on AccountType {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireAccountType on AccountType {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view AccountTypeDetails of AccountType {
+  shows all
+  title name
+  related Accounts by type en "Of this type" de "Von diesem Typ"
+}
+
+list AccountTypes of AccountType version 1 {
+  columns name sort default, behaviour, state
+  filter behaviour, state
+  picker
+}
+
+/// Its type (D-83): one whose behaviour is the service account's kind.
+command SetAccountType on Account {
+  label en "Set the type" de "Typ festlegen"
+  type: AccountType en "Type" de "Typ"
+  reads AccountType at input.type
+  guard activeType: AccountType.state == AccountType.Active raises AccountTypeNotInUse
+  guard sameBehaviour: AccountType.behaviour == kind raises AccountTypeBehaviour at type
+  emits Typed from input
+}
+
+/// A service account in use without a type (D-83): it shows its kind until it has one.
+finding account-without-type info about Account x
+  when x.state != Retired and x.type == null
+  names x.name
+  en "Choose the type of {name}." de "Den Typ von {name} wählen."
+
+/// A service account whose kind changed after its type was set (D-83): the type behaves as another kind.
+finding account-type-mismatch info about Account x
+  when x.state != Retired and x.type != null and x.type.behaviour != x.kind
+  names x.name, x.type.name as type
+  en "Choose another type for {name}: {type} behaves as another kind." de "Einen anderen Typ für {name} wählen: {type} verhält sich wie eine andere Art."
+
+
+// D-83: characteristics, tags the owner keeps that an asset carries any number of: On-premises, SaaS, Custom-built,
+// Internet-facing, GxP-relevant. Risks will sit on them (R1); deriving them from other data is a follow-up.
+
+/// A characteristic's name: `On-premises`, `SaaS`, `Internet-facing`.
+value CharacteristicName: String (length 1..100) en "Name" de "Name"
+
+/// A characteristic an asset can carry (D-83).
+aggregate Characteristic {
+  name: CharacteristicName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises CharacteristicNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: CharacteristicName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: CharacteristicName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises CharacteristicRetired
+  error CharacteristicNameTaken conflict en "Another characteristic has this name." de "Ein anderes Merkmal hat diesen Namen."
+  error CharacteristicRetired conflict en "The characteristic is no longer used." de "Das Merkmal wird nicht mehr verwendet."
+}
+
+command DefineCharacteristic creates Characteristic {
+  label en "Add a characteristic" de "Merkmal anlegen"
+  name: CharacteristicName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameCharacteristic on Characteristic {
+  label en "Rename" de "Umbenennen"
+  name: CharacteristicName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeCharacteristic on Characteristic {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireCharacteristic on Characteristic {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view CharacteristicDetails of Characteristic {
+  shows all
+  title name
+  related Applications by characteristics en "Applications" de "Anwendungen"
+  related HostCharacteristics by characteristics en "Hosts" de "Hosts"
+  related EquipmentList by characteristics en "Equipment" de "Ausstattung"
+  related DataStores by characteristics en "Data stores" de "Datenspeicher"
+  related Accounts by characteristics en "Service accounts" de "Dienstkonten"
+  related SpaceCharacteristics by characteristics en "Spaces" de "Räume"
+  related TechnicalSystemCharacteristics by characteristics en "Technical systems" de "Technische Systeme"
+}
+
+list Characteristics of Characteristic version 1 {
+  columns name sort default, state
+  filter state
+  picker
+}
+
+command AssignApplicationCharacteristics on Application {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignHostCharacteristics on Host {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignEquipmentCharacteristics on Equipment {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignDataStoreCharacteristics on DataStore {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignAccountCharacteristics on Account {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignSpaceCharacteristics on Space {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+command AssignTechnicalSystemCharacteristics on TechnicalSystem {
+  label en "Assign characteristics" de "Merkmale zuordnen"
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  emits CharacteristicsAssigned from input
+}
+
+/// The characteristics of the hosts, spaces and technical systems (D-83): lists of their own, since those lists are as wide as a
+/// screen allows and a list filters only by a column it shows (upstream suggestions 50, 82).
+list HostCharacteristics of Host version 1 {
+  columns name sort default, characteristics, state
+  filter characteristics, state
+}
+
+list SpaceCharacteristics of Space version 1 {
+  columns name sort default, characteristics, state
+  filter characteristics, state
+}
+
+list TechnicalSystemCharacteristics of TechnicalSystem version 1 {
+  columns name sort default, characteristics, state
+  filter characteristics, state
+}

@@ -10,10 +10,10 @@ const host = (name: string, runsOn: string | null = null, state: HostsRow['state
     runsOn,
     space: null,
     provider: null,
-    region: null,
     owner: 'IT',
     state,
     operatingSystemsHostsWhere: false,
+    type: null,
 });
 const application = (name: string, hosts: string[], state: ApplicationsRow['state'] = 'InUse'): ApplicationsRow => ({
     id: name,
@@ -26,6 +26,7 @@ const application = (name: string, hosts: string[], state: ApplicationsRow['stat
     state,
     systemHostsApplicationHostsWhere: state === 'InUse',
     frameworks: [],
+    characteristics: [],
     frameworksApplicationsWhere: state === 'InUse',
 });
 const store = (name: string, hosts: string[]): DataStoresRow => ({
@@ -38,6 +39,8 @@ const store = (name: string, hosts: string[]): DataStoresRow => ({
     owner: 'IT',
     state: 'InUse',
     systemHostsStoreHostsWhere: true,
+    type: null,
+    characteristics: [],
 });
 
 describe('on retired hosts', () => {

@@ -29,6 +29,10 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<Application>> ManagedBy { get; private set; }
     /// <summary>The equipment it depends on for power, network and storage (D-74).</summary>
     public IReadOnlyList<Id<Equipment>> DependsOn { get; private set; } = [];
+    /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
+    public Option<Id<HostType>> Type { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public HostState State { get; private set; }
 
     /// <summary>The equipment a host depends on (D-74): its PDUs, the switches it is connected to, the SAN it stores on.</summary>
@@ -167,5 +171,20 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (State.RequireTransitionTo(HostState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>Its type (D-83): one whose behaviour is the host's kind.</summary>
+    public Result SetHostType(Id<HostType> type, HostType hostType)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (hostType.State != HostTypeState.Active) return Error.Conflict(HostErrors.HostTypeNotInUse);
+        if (hostType.Behaviour != Kind) return Invalid.Field("type", HostErrors.HostTypeBehaviour);
+        return Raise(new Typed(type));
+    }
+
+    public Result AssignHostCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

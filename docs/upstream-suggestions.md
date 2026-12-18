@@ -551,6 +551,26 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** read the holes when `Rules` is first used (a getter, or a `Lazy`), and say in the comment how to write one.
 * **Meanwhile:** the rule sits in a nested holder class, initialised on first use (`AtlasFindings.ApplicationUsedByAccount.cs`).
 
+### 81. An upcast can only assign literals
+
+* **Met in:** D-83 (a host's, equipment's, data store's and account's enum kind was to become a configurable type).
+* **What happens:** `upcast from 1 { kind <- if ports != null then "Automatic" else "Paper" }` is a parse error
+  **[verified]** (Tarol 0.1.0-preview.31): an upcast assigns a literal or renames a field. So a stored event can't be read
+  with a value derived from its own fields, and an enum can't become a reference to the configured item that stands for it.
+* **Suggestion:** expressions over the old event's fields in an upcast (`if`, a `rule`), and a way to name a configured
+  item by its key (`HostType key "Virtual"`), so an enum can turn into a reference without touching the store.
+* **Meanwhile:** the asset keeps its kind as the type's behaviour; its type is a reference of its own, set by a change.
+
+### 82. A list filters only by a column it shows
+
+* **Met in:** D-83 (the hosts' and spaces' characteristics).
+* **What happens:** `filter characteristics` without the column is refused ("filter characteristics is no column"
+  **[verified]**), and a page's `related … by characteristics` needs that filter. The Hosts and Spaces lists are as wide
+  as 1440 px allow (their e2e width checks), so a column more doesn't fit (upstream suggestion 50).
+* **Suggestion:** a filter by a field the list keeps but doesn't show (a hidden column).
+* **Meanwhile:** narrow lists of their own, HostCharacteristics, SpaceCharacteristics and TechnicalSystemCharacteristics, for the
+  characteristic's page; the Hosts list gave up its region column for the type.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

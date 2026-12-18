@@ -118,6 +118,8 @@ aggregate TechnicalSystem {
 
   searchable title name
 
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -167,6 +169,7 @@ aggregate TechnicalSystem {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises SystemRetired
   error SystemNameTaken conflict en "Another technical system has this name." de "Eine andere technische Anlage hat diesen Namen."
   error SystemRetired conflict en "The technical system is no longer used; it can't be changed." de "Die technische Anlage wird nicht mehr verwendet und kann nicht mehr geändert werden."

@@ -120,6 +120,10 @@ aggregate Host {
 
   searchable title name
 
+  /// Its configurable type (D-83), behaving as its kind; none until it is set.
+  type: HostType? en "Type" de "Typ"
+  /// The characteristics it carries (D-83).
+  characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -177,6 +181,8 @@ aggregate Host {
   event DependenciesAssigned en "Dependencies assigned" de "Abhängigkeiten zugeordnet" { dependsOn: List<Equipment> }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
+  event Typed en "Type set" de "Typ festgelegt" { type: HostType }
+  event CharacteristicsAssigned en "Characteristics assigned" de "Merkmale zugeordnet" { characteristics: List<Characteristic> }
   frozen in Retired raises HostRetired
   error HostNameTaken conflict en "Another host has this name." de "Ein anderer Host hat diesen Namen."
   error HostRetired conflict en "The host is no longer used; it can't be changed." de "Der Host wird nicht mehr verwendet und kann nicht mehr geändert werden."
@@ -191,6 +197,8 @@ aggregate Host {
   error ManagerRetired conflict en "That application is no longer used; choose one in use." de "Diese Anwendung wird nicht mehr verwendet; bitte eine verwendete wählen."
   error ClusterRetired conflict en "The cluster is no longer used; choose one in use." de "Der Cluster wird nicht mehr verwendet; bitte einen verwendeten wählen."
   error HostOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error HostTypeNotInUse conflict en "That type is no longer used; choose a type in use." de "Dieser Typ wird nicht mehr verwendet; bitte einen Typ in Verwendung wählen."
+  error HostTypeBehaviour invalid en "That type behaves as another kind; choose one of this kind." de "Dieser Typ verhält sich wie eine andere Art; bitte einen dieser Art wählen."
 }
 
 /// A new host of its kind, placed as its kind says. The host it runs on and its operating system must exist; that they are
@@ -356,12 +364,13 @@ view HostDetails of Host {
 }
 
 /// Every host with its kind, operating system, where it runs and its owner.
-list Hosts of Host version 2 {
+list Hosts of Host version 3 {
+  // D-83: the type in, the region out (it is on the host's page), so the list still fits 1440 px;
   // runsOn.name is refused for a list of its own aggregate (Tarol-Language 35); the end of support is on the operating
   // system's page, since a copied column is labelled with its reference's label (Tarol-Language 44)
-  columns name sort default, kind, operatingSystem, operatingSystem.name, runsOn,
-    space, space.name, provider, provider.name, region, owner, owner.name, state
-  filter kind, operatingSystem, runsOn, space, provider, owner, state
+  columns name sort default, type, type.name, kind, operatingSystem, operatingSystem.name, runsOn,
+    space, space.name, provider, provider.name, owner, owner.name, state
+  filter kind, operatingSystem, runsOn, space, provider, owner, state, type
   picker
 }
 

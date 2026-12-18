@@ -29,6 +29,8 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     public Option<Id<Space>> Location { get; private set; }
     public Option<Units> Units { get; private set; }
     public bool IsoRelevant { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public TechnicalSystemState State { get; private set; }
 
     public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
@@ -122,5 +124,11 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
         if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
         if (State.RequireTransitionTo(TechnicalSystemState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    public Result AssignTechnicalSystemCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

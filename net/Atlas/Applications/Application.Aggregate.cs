@@ -18,6 +18,8 @@ public partial class Application : AggregateRoot<Application>
     public IReadOnlyList<Id<Framework>> Frameworks { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public ApplicationState State { get; private set; }
 
     public static Result<Application> AddApplication(Id<TechnicalSystem> system, ComponentName name, Option<Manufacturer> vendor, Option<ApplicationVersion> release, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
@@ -97,5 +99,11 @@ public partial class Application : AggregateRoot<Application>
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
         if (Frameworks == frameworks) return Result.Success();
         return Raise(new FrameworksAssigned(frameworks));
+    }
+
+    public Result AssignApplicationCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

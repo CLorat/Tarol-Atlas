@@ -13,6 +13,10 @@ public partial class DataStore : AggregateRoot<DataStore>
     public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
+    public Option<Id<DataStoreType>> Type { get; private set; }
+    /// <summary>The characteristics it carries (D-83).</summary>
+    public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
     public DataStoreState State { get; private set; }
 
     public static Result<DataStore> AddDataStore(Id<TechnicalSystem> system, ComponentName name, StoreKind kind, Option<StoreTechnology> technology, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
@@ -84,5 +88,20 @@ public partial class DataStore : AggregateRoot<DataStore>
         if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
         if (State.RequireTransitionTo(DataStoreState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>Its type (D-83): one whose behaviour is the data store's kind.</summary>
+    public Result SetDataStoreType(Id<DataStoreType> type, DataStoreType dataStoreType)
+    {
+        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (dataStoreType.State != DataStoreTypeState.Active) return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
+        if (dataStoreType.Behaviour != Kind) return Invalid.Field("type", DataStoreErrors.DataStoreTypeBehaviour);
+        return Raise(new Typed(type));
+    }
+
+    public Result AssignDataStoreCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
+    {
+        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        return Raise(new CharacteristicsAssigned(characteristics));
     }
 }
