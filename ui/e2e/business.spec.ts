@@ -160,3 +160,30 @@ test('a process says which regimes it falls under', async ({ page }) => {
     await expect(page.getByText('ISO 9001:2015')).toBeVisible();
     await expect(page.getByText('TAPA FSR 2023')).toHaveCount(0);
 });
+
+// D-79: a page shows what refers to it, not only what it refers to
+test('an area shows its vendors, a process and a regime their objectives and communication, a site its policies', async ({
+    page,
+}) => {
+    await page.goto('/#/business-areas');
+    await page.getByRole('link', { name: 'Fleet garage', exact: true }).first().click();
+    const vendors = page.getByRole('region', { name: 'Vendors serving it' });
+    await expect(vendors).toContainText('Carrier Transicold');
+    await expect(vendors).not.toContainText('Transporeon');
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Line haul', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Objectives' })).toContainText('On-time delivery of at least 97 %');
+    await expect(page.getByRole('region', { name: 'Communication' })).toContainText('Quality and GDP deviations');
+    await page.goto('/#/regimes');
+    await page.getByRole('link', { name: 'NIS2', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Objectives' })).toContainText('Phishing reports instead of clicks');
+    await expect(page.getByRole('region', { name: 'Communication' })).toContainText('Significant security incidents');
+    await page.goto('/#/regimes');
+    await page.getByRole('link', { name: 'ISO 9001:2015', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Management reviews' })).toContainText('Management review 2027');
+    await page.goto('/#/sites');
+    await page.getByRole('link', { name: 'HAM-W', exact: true }).first().click();
+    const policies = page.getByRole('region', { name: 'Policies' });
+    await expect(policies).toContainText('Site security policy');
+    await expect(policies).not.toContainText('GDP quality policy');
+});
