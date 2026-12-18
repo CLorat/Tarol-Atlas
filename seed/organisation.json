@@ -3625,6 +3625,37 @@
       }
     },
     {
+      "$comment": "Manual interfaces and external ends (D-79)",
+      "AddInterface": {
+        "name": "Proof of delivery to the customer portal",
+        "kind": "FileTransfer",
+        "fromApplication": "Driver app backend",
+        "toExternal": "Pharma customer portal",
+        "purpose": "Signed delivery notes, exported as PDF and uploaded to the customer's portal.",
+        "data": [
+          "Proof of delivery"
+        ],
+        "performedBy": "Transport",
+        "frequency": "Daily",
+        "owner": "Transport"
+      }
+    },
+    {
+      "AddInterface": {
+        "name": "Temperature deviations by e-mail",
+        "kind": "Email",
+        "fromApplication": "Monitoring server",
+        "toExternal": "Pharma customer quality team",
+        "purpose": "A temperature deviation report, sent to the customer within a day.",
+        "data": [
+          "Temperature readings"
+        ],
+        "performedBy": "Warehousing",
+        "frequency": "OnDemand",
+        "owner": "Warehousing"
+      }
+    },
+    {
       "$comment": "The interested parties and their requirements, the standards among them (D-11, D-14, D-22)",
       "AddInterestedParty": {
         "name": "Pharma customers",

@@ -10,11 +10,23 @@ public static class InterfaceErrors
     /// <summary>The interface is no longer used; it can't be changed.</summary>
     public const string InterfaceRetired = "Interface.InterfaceRetired";
 
-    /// <summary>Choose exactly one component it comes from: a device, an application or a data store.</summary>
+    /// <summary>Choose exactly one end it comes from: a device, an application, a data store or an external system.</summary>
     public const string OneSource = "Interface.OneSource";
 
-    /// <summary>Choose exactly one component it goes to: a device, an application or a data store.</summary>
+    /// <summary>Choose exactly one end it goes to: a device, an application, a data store or an external system.</summary>
     public const string OneTarget = "Interface.OneTarget";
+
+    /// <summary>At least one end is a component in Atlas; both can't be external systems.</summary>
+    public const string BothExternal = "Interface.BothExternal";
+
+    /// <summary>An automatic interface names its protocol.</summary>
+    public const string NoProtocol = "Interface.NoProtocol";
+
+    /// <summary>A manual interface names who carries it out: a team or a role.</summary>
+    public const string NoPerformer = "Interface.NoPerformer";
+
+    /// <summary>A manual interface says how often it is carried out.</summary>
+    public const string NoFrequency = "Interface.NoFrequency";
 
     /// <summary>An interface connects two different components.</summary>
     public const string SameComponent = "Interface.SameComponent";

@@ -3,20 +3,27 @@ namespace Atlas;
 
 public partial class Interface
 {
-    public sealed record Added(InterfaceName Name, Option<Id<Device>> FromDevice, Option<Id<Application>> FromApplication, Option<Id<DataStore>> FromDataStore, Option<Id<Device>> ToDevice, Option<Id<Application>> ToApplication, Option<Id<DataStore>> ToDataStore, Protocol Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data, Id<Team> Owner) : Event;
+    [EventType("interface.added", 2)]
+    public sealed record Added(InterfaceName Name, TransferKind Kind, Option<Id<Device>> FromDevice, Option<Id<Application>> FromApplication, Option<Id<DataStore>> FromDataStore, Option<ExternalSystemName> FromExternal, Option<Id<Device>> ToDevice, Option<Id<Application>> ToApplication, Option<Id<DataStore>> ToDataStore, Option<ExternalSystemName> ToExternal, Option<Protocol> Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data, Option<Id<Team>> PerformedBy, Option<Id<ManagementRole>> PerformedByRole, Option<TransferFrequency> Frequency, Id<Team> Owner) : Event;
     private void On(Added e)
     {
         Name = e.Name;
+        Kind = e.Kind;
         FromDevice = e.FromDevice;
         FromApplication = e.FromApplication;
         FromDataStore = e.FromDataStore;
+        FromExternal = e.FromExternal;
         ToDevice = e.ToDevice;
         ToApplication = e.ToApplication;
         ToDataStore = e.ToDataStore;
+        ToExternal = e.ToExternal;
         Protocol = e.Protocol;
         Ports = e.Ports;
         Purpose = e.Purpose;
         Data = e.Data;
+        PerformedBy = e.PerformedBy;
+        PerformedByRole = e.PerformedByRole;
+        Frequency = e.Frequency;
         Owner = e.Owner;
         State = InterfaceState.Active;
     }
@@ -24,13 +31,18 @@ public partial class Interface
     public sealed record Renamed(InterfaceName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 
-    public sealed record Changed(Protocol Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data) : Event;
+    [EventType("interface.changed", 2)]
+    public sealed record Changed(TransferKind Kind, Option<Protocol> Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data, Option<Id<Team>> PerformedBy, Option<Id<ManagementRole>> PerformedByRole, Option<TransferFrequency> Frequency) : Event;
     private void On(Changed e)
     {
+        Kind = e.Kind;
         Protocol = e.Protocol;
         Ports = e.Ports;
         Purpose = e.Purpose;
         Data = e.Data;
+        PerformedBy = e.PerformedBy;
+        PerformedByRole = e.PerformedByRole;
+        Frequency = e.Frequency;
     }
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;

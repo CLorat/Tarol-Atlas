@@ -2,13 +2,13 @@
 namespace Atlas;
 
 /// <summary>Every interface with both ends, its protocol, ports, the data it carries and its owner.</summary>
-[Projection("interfaces", Version = 2)]
-public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Guid? FromDevice, Guid? FromApplication, Guid? FromDataStore, Guid? ToDevice, Guid? ToApplication, Guid? ToDataStore, string Protocol, string? Ports, Guid[] Data, Guid Owner, InterfaceState State)
+[Projection("interfaces", Version = 3)]
+public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, TransferKind Kind, Guid? FromDevice, Guid? FromApplication, Guid? FromDataStore, string? FromExternal, Guid? ToDevice, Guid? ToApplication, Guid? ToDataStore, string? ToExternal, string? Protocol, string? Ports, Guid[] Data, Guid? PerformedBy, Guid? PerformedByRole, TransferFrequency? Frequency, Guid Owner, InterfaceState State)
 {
-    public static InterfacesRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, "", null, [], default, InterfaceState.Active);
-    public InterfacesRow When(Interface.Added e) => this with { Name = e.Name.Value, FromDevice = e.FromDevice.Map(static v => v.Value).ToNullable(), FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable(), FromDataStore = e.FromDataStore.Map(static v => v.Value).ToNullable(), ToDevice = e.ToDevice.Map(static v => v.Value).ToNullable(), ToApplication = e.ToApplication.Map(static v => v.Value).ToNullable(), ToDataStore = e.ToDataStore.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Value, Ports = e.Ports.Map(static v => v.Value).ToNullable(), Data = [.. e.Data.Select(static v => v.Value)], Owner = e.Owner.Value, State = InterfaceState.Active };
+    public static InterfacesRow Empty(RecordedEvent r) => new(r.StreamId, "", TransferKind.Automatic, null, null, null, null, null, null, null, null, null, null, [], null, null, null, default, InterfaceState.Active);
+    public InterfacesRow When(Interface.Added e) => this with { Name = e.Name.Value, Kind = e.Kind, FromDevice = e.FromDevice.Map(static v => v.Value).ToNullable(), FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable(), FromDataStore = e.FromDataStore.Map(static v => v.Value).ToNullable(), FromExternal = e.FromExternal.Map(static v => v.Value).ToNullable(), ToDevice = e.ToDevice.Map(static v => v.Value).ToNullable(), ToApplication = e.ToApplication.Map(static v => v.Value).ToNullable(), ToDataStore = e.ToDataStore.Map(static v => v.Value).ToNullable(), ToExternal = e.ToExternal.Map(static v => v.Value).ToNullable(), Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Ports = e.Ports.Map(static v => v.Value).ToNullable(), Data = [.. e.Data.Select(static v => v.Value)], PerformedBy = e.PerformedBy.Map(static v => v.Value).ToNullable(), PerformedByRole = e.PerformedByRole.Map(static v => v.Value).ToNullable(), Frequency = e.Frequency.ToNullable(), Owner = e.Owner.Value, State = InterfaceState.Active };
     public InterfacesRow When(Interface.Renamed e) => this with { Name = e.Name.Value };
-    public InterfacesRow When(Interface.Changed e) => this with { Protocol = e.Protocol.Value, Ports = e.Ports.Map(static v => v.Value).ToNullable(), Data = [.. e.Data.Select(static v => v.Value)] };
+    public InterfacesRow When(Interface.Changed e) => this with { Kind = e.Kind, Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Ports = e.Ports.Map(static v => v.Value).ToNullable(), Data = [.. e.Data.Select(static v => v.Value)], PerformedBy = e.PerformedBy.Map(static v => v.Value).ToNullable(), PerformedByRole = e.PerformedByRole.Map(static v => v.Value).ToNullable(), Frequency = e.Frequency.ToNullable() };
     public InterfacesRow When(Interface.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public InterfacesRow When(Interface.Retired e) => this with { State = InterfaceState.Retired };
 
@@ -27,6 +27,10 @@ public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Guid? Fr
     public string ToApplicationName { get; init; } = "";
     [From<DataStoresRow>(nameof(ToDataStore), nameof(DataStoresRow.Name))]
     public string ToDataStoreName { get; init; } = "";
+    [From<TeamsRow>(nameof(PerformedBy), nameof(TeamsRow.Name))]
+    public string PerformedByName { get; init; } = "";
+    [From<ManagementRolesRow>(nameof(PerformedByRole), nameof(ManagementRolesRow.Name))]
+    public string PerformedByRoleName { get; init; } = "";
     [From<TeamsRow>(nameof(Owner), nameof(TeamsRow.Name))]
     public string OwnerName { get; init; } = "";
 }
@@ -35,4 +39,4 @@ public enum InterfacesSort { Name }
 
 /// <summary>Every interface with both ends, its protocol, ports, the data it carries and its owner.</summary>
 [Endpoint("GET /api/interfaces")]
-public sealed record Interfaces(Guid? FromDevice, Guid? FromApplication, Guid? FromDataStore, Guid? ToDevice, Guid? ToApplication, Guid? ToDataStore, Guid[]? Data, Guid? Owner, InterfaceState? State, InterfacesSort Sort = InterfacesSort.Name) : IQuery<InterfacesRow>;
+public sealed record Interfaces(TransferKind? Kind, Guid? FromDevice, Guid? FromApplication, Guid? FromDataStore, Guid? ToDevice, Guid? ToApplication, Guid? ToDataStore, Guid[]? Data, Guid? PerformedBy, Guid? PerformedByRole, TransferFrequency? Frequency, Guid? Owner, InterfaceState? State, InterfacesSort Sort = InterfacesSort.Name) : IQuery<InterfacesRow>;

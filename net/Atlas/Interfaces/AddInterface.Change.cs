@@ -3,7 +3,7 @@ namespace Atlas;
 
 /// <summary>An interface from one component to another, with what it carries.</summary>
 [Endpoint("POST /api/interfaces")]
-public sealed partial record AddInterface([Read] Id<Team> Owner, InterfaceName Name, Option<Id<Device>> FromDevice, Option<Id<Application>> FromApplication, Option<Id<DataStore>> FromDataStore, Option<Id<Device>> ToDevice, Option<Id<Application>> ToApplication, Option<Id<DataStore>> ToDataStore, Protocol Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data) : ICreation<Interface>, IValidatable
+public sealed partial record AddInterface([Read] Id<Team> Owner, InterfaceName Name, TransferKind? Kind, Option<Id<Device>> FromDevice, Option<Id<Application>> FromApplication, Option<Id<DataStore>> FromDataStore, Option<ExternalSystemName> FromExternal, Option<Id<Device>> ToDevice, Option<Id<Application>> ToApplication, Option<Id<DataStore>> ToDataStore, Option<ExternalSystemName> ToExternal, Option<Protocol> Protocol, Option<Ports> Ports, InterfacePurpose Purpose, IReadOnlyList<Id<DataCategory>> Data, Option<Id<Team>> PerformedBy, Option<Id<ManagementRole>> PerformedByRole, TransferFrequency? Frequency) : ICreation<Interface>, IValidatable
 {
-    public Result<Interface> Execute(ChangeContext context) => Interface.AddInterface(Name, FromDevice, FromApplication, FromDataStore, ToDevice, ToApplication, ToDataStore, Protocol, Ports, Purpose, Data, Owner, context.Read<Team>(), context.Now);
+    public Result<Interface> Execute(ChangeContext context) => Interface.AddInterface(Name, Kind, FromDevice, FromApplication, FromDataStore, FromExternal, ToDevice, ToApplication, ToDataStore, ToExternal, Protocol, Ports, Purpose, Data, PerformedBy, PerformedByRole, Frequency, Owner, context.Read<Team>(), context.Now);
 }

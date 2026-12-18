@@ -2211,6 +2211,17 @@
                     "minLength": 1,
                     "maxLength": 150
                   },
+                  "kind": {
+                    "description": "None: automatic, as every interface before D-79.",
+                    "enum": [
+                      "Automatic",
+                      "FileTransfer",
+                      "ManualEntry",
+                      "Email",
+                      "Paper",
+                      null
+                    ]
+                  },
                   "fromDevice": {
                     "type": [
                       "string",
@@ -2234,6 +2245,14 @@
                     ],
                     "minLength": 1,
                     "description": "The name of a DataStore an earlier step created."
+                  },
+                  "fromExternal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
                   },
                   "toDevice": {
                     "type": [
@@ -2259,8 +2278,19 @@
                     "minLength": 1,
                     "description": "The name of a DataStore an earlier step created."
                   },
+                  "toExternal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
                   "protocol": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "minLength": 1,
                     "maxLength": 100
                   },
@@ -2285,6 +2315,33 @@
                       "description": "The name of a DataCategory an earlier step created."
                     }
                   },
+                  "performedBy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "performedByRole": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "frequency": {
+                    "enum": [
+                      "Daily",
+                      "Weekly",
+                      "Monthly",
+                      "Quarterly",
+                      "Yearly",
+                      "OnDemand",
+                      null
+                    ]
+                  },
                   "owner": {
                     "type": "string",
                     "minLength": 1,
@@ -2294,7 +2351,6 @@
                 "additionalProperties": false,
                 "required": [
                   "name",
-                  "protocol",
                   "purpose",
                   "owner"
                 ]
@@ -2351,7 +2407,7 @@
             "additionalProperties": false
           },
           {
-            "description": "Its protocol, ports, purpose and the data it carries.",
+            "description": "How it moves its data, its protocol, ports, purpose, the data it carries, and who carries it out how often (D-79).",
             "type": "object",
             "properties": {
               "ChangeInterface": {
@@ -2362,8 +2418,22 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "kind": {
+                    "description": "None: as it is.",
+                    "enum": [
+                      "Automatic",
+                      "FileTransfer",
+                      "ManualEntry",
+                      "Email",
+                      "Paper",
+                      null
+                    ]
+                  },
                   "protocol": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "minLength": 1,
                     "maxLength": 100
                   },
@@ -2387,12 +2457,38 @@
                       "minLength": 1,
                       "description": "The name of a DataCategory an earlier step created."
                     }
+                  },
+                  "performedBy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "performedByRole": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a ManagementRole an earlier step created."
+                  },
+                  "frequency": {
+                    "enum": [
+                      "Daily",
+                      "Weekly",
+                      "Monthly",
+                      "Quarterly",
+                      "Yearly",
+                      "OnDemand",
+                      null
+                    ]
                   }
                 },
                 "additionalProperties": false,
                 "required": [
                   "interface",
-                  "protocol",
                   "purpose"
                 ]
               },

@@ -1936,3 +1936,105 @@ test ARackInAServerRoomHoldsServersAndEquipment {
   given AddEquipment { name <- "ham-pdu-a"  kind <- Pdu  space <- rack  owner <- ops } by ada -> pdu
   then list EquipmentList row pdu { space <- rack }
 }
+
+// D-79: manual interfaces and external ends
+
+test AnInterfaceStoredBeforeKindsIsAutomatic {
+  when upcast Interface.Added from 1 { name <- "TMS core to its database"  fromApplication <- "00000000-0000-0000-0000-000000000001"  toDataStore <- "00000000-0000-0000-0000-000000000002"  protocol <- "HTTPS"  purpose <- "Orders."  data <- []  owner <- "00000000-0000-0000-0000-000000000003" }
+  then reads { kind <- Automatic  fromExternal <- null  toExternal <- null  frequency <- null }
+}
+
+test AChangeStoredBeforeKindsKeepsItAutomatic {
+  when upcast Interface.Changed from 1 { protocol <- "HTTPS"  purpose <- "Orders."  data <- [] }
+  then reads { kind <- Automatic  performedBy <- null  frequency <- null }
+}
+
+test AnInterfaceWithoutAKindIsAutomatic {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "Orders to the customer portal"  fromApplication <- core  toExternal <- "Customer portal"  protocol <- "HTTPS"  purpose <- "Sends tour status."  data <- [orders]  owner <- transport } by ada
+  then emits Added { kind <- Automatic  toExternal <- "Customer portal" }
+}
+
+test AnAutomaticInterfaceNamesItsProtocol {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "Orders to the customer portal"  fromApplication <- core  toExternal <- "Customer portal"  purpose <- "Sends tour status."  data <- [orders]  owner <- transport } by ada
+  then error NoProtocol
+}
+
+test AManualUploadNeedsNoProtocol {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  when AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report, exported and uploaded."  data <- [toll]  performedBy <- transport  frequency <- Monthly  owner <- transport } by ada
+  then emits Added { kind <- FileTransfer  performedBy <- transport  frequency <- Monthly }
+}
+
+test AManualInterfaceNamesWhoCarriesItOut {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  when AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report."  data <- [toll]  frequency <- Monthly  owner <- transport } by ada
+  then error NoPerformer
+}
+
+test AManualInterfaceSaysHowOften {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  when AddInterface { name <- "Toll report to the authority"  kind <- ManualEntry  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report."  data <- [toll]  performedBy <- transport  owner <- transport } by ada
+  then error NoFrequency
+}
+
+test BothEndsCannotBeExternal {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  when AddInterface { name <- "Between strangers"  kind <- Email  fromExternal <- "Customer portal"  toExternal <- "Toll authority website"  purpose <- "Nothing of ours."  data <- [toll]  performedBy <- transport  frequency <- OnDemand  owner <- transport } by ada
+  then error BothExternal
+}
+
+test AnEndIsAComponentOrAnExternalSystemNotBoth {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddApplication { system <- tms  name <- "TMS planning"  owner <- transport } by ada -> planning
+  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  when AddInterface { name <- "Two targets"  fromApplication <- core  toApplication <- planning  toExternal <- "Customer portal"  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
+  then error OneTarget
+}
+
+test TurningAnInterfaceManualAsksWhoAndHowOften {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given AddInterface { name <- "Toll report to the authority"  fromApplication <- core  toExternal <- "Toll authority website"  protocol <- "HTTPS"  purpose <- "Toll report."  data <- [toll]  owner <- transport } by ada -> report
+  when ChangeInterface { kind <- FileTransfer  purpose <- "Toll report, uploaded by hand."  data <- [toll]  frequency <- Monthly } on report by ada
+  then error NoPerformer
+}
+
+test AChangeWithoutAKindKeepsIt {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Toll report."  data <- [toll]  performedBy <- transport  frequency <- Monthly  owner <- transport } by ada -> report
+  when ChangeInterface { purpose <- "Toll report, uploaded by hand."  data <- [toll]  performedBy <- transport  frequency <- Weekly } on report by ada
+  then emits Changed { kind <- FileTransfer  frequency <- Weekly }
+}

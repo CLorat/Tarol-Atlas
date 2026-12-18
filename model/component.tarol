@@ -21,6 +21,26 @@ value Protocol: String (length 1..100) en "Protocol" de "Protokoll"
 value Ports: String (length 1..100) en "Ports" de "Ports"
 /// What an interface is for.
 value InterfacePurpose: Text (length 1..2000) en "Purpose" de "Zweck"
+/// A system outside Atlas at one end of an interface (D-79): `Customer portal of Müller GmbH`, `Federal Office for Goods
+/// Transport website`.
+value ExternalSystemName: String (length 1..150) en "External system" de "Externes System"
+
+/// How an interface moves its data (D-79): automatically, or by people. Named apart from the scope's InterfaceKind.
+enum TransferKind:
+  Automatic en "Automatic" de "Automatisch",
+  FileTransfer en "Manual file transfer (download, upload)" de "Manuelle Dateiübergabe (Download, Upload)",
+  ManualEntry en "Manual entry (retyping, copy and paste)" de "Manuelle Eingabe (Abtippen, Kopieren)",
+  Email en "E-mail" de "E-Mail",
+  Paper en "Paper" de "Papier"
+
+/// How often people carry out a manual interface (D-79).
+enum TransferFrequency:
+  Daily en "Daily" de "Täglich",
+  Weekly en "Weekly" de "Wöchentlich",
+  Monthly en "Monthly" de "Monatlich",
+  Quarterly en "Quarterly" de "Vierteljährlich",
+  Yearly en "Yearly" de "Jährlich",
+  OnDemand en "On demand" de "Bei Bedarf"
 
 /// What kind of device it is (OT devices).
 enum DeviceKind:
@@ -570,20 +590,29 @@ list DataStores of DataStore version 3 {
 }
 
 /// An interface between two components (D-27): from a device, an application or a data store to another one, with the
-/// protocol, the ports, what it is for and the kinds of data it carries. Each end is one of three references, exactly one
-/// of them set, because a reference names one aggregate (Tarol-Language 41).
+/// protocol, the ports, what it is for and the kinds of data it carries. Each end is one of four: three references and an
+/// external system's name (D-79), exactly one of them set, because a reference names one aggregate (Tarol-Language 41); at
+/// most one end is external. Automatic or carried out by people (D-79): a manual interface names who does it and how often,
+/// its protocol is optional.
 aggregate Interface {
   name: InterfaceName
+  kind: TransferKind en "How" de "Wie"
   fromDevice: Device? en "From device" de "Von Gerät"
   fromApplication: Application? en "From application" de "Von Anwendung"
   fromDataStore: DataStore? en "From data store" de "Von Datenspeicher"
+  fromExternal: ExternalSystemName? en "From external system" de "Von externem System"
   toDevice: Device? en "To device" de "Zu Gerät"
   toApplication: Application? en "To application" de "Zu Anwendung"
   toDataStore: DataStore? en "To data store" de "Zu Datenspeicher"
-  protocol: Protocol
+  toExternal: ExternalSystemName? en "To external system" de "Zu externem System"
+  protocol: Protocol?
   ports: Ports?
   purpose: InterfacePurpose
   data: List<DataCategory> en "Data" de "Daten"
+  /// Who carries out a manual interface: a team, a role, or both (D-79); none for an automatic one.
+  performedBy: Team? en "Performed by (team)" de "Ausgeführt von (Team)"
+  performedByRole: ManagementRole? en "Performed by (role)" de "Ausgeführt von (Rolle)"
+  frequency: TransferFrequency? en "How often" de "Wie oft"
   owner: Team
 
   searchable title name
@@ -594,31 +623,54 @@ aggregate Interface {
 
   unique name ignoring case raises InterfaceNameTaken released in Retired
 
-  event Added en "Added" de "Angelegt" {
+  event Added version 2 en "Added" de "Angelegt" {
     name: InterfaceName
+    kind: TransferKind
     fromDevice: Device?
     fromApplication: Application?
     fromDataStore: DataStore?
+    fromExternal: ExternalSystemName?
     toDevice: Device?
     toApplication: Application?
     toDataStore: DataStore?
-    protocol: Protocol
+    toExternal: ExternalSystemName?
+    protocol: Protocol?
     ports: Ports?
     purpose: InterfacePurpose
     data: List<DataCategory>
+    performedBy: Team?
+    performedByRole: ManagementRole?
+    frequency: TransferFrequency?
     owner: Team
+    // D-79: every interface added before was automatic, between two components in Atlas
+    upcast from 1 { kind <- "Automatic"  fromExternal <- null  toExternal <- null  performedBy <- null  performedByRole <- null  frequency <- null }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: InterfaceName }
-  event Changed en "Changed" de "Geändert" { protocol: Protocol  ports: Ports?  purpose: InterfacePurpose  data: List<DataCategory> }
+  event Changed version 2 en "Changed" de "Geändert" {
+    kind: TransferKind
+    protocol: Protocol?
+    ports: Ports?
+    purpose: InterfacePurpose
+    data: List<DataCategory>
+    performedBy: Team?
+    performedByRole: ManagementRole?
+    frequency: TransferFrequency?
+    // D-79: a change before kept the interface automatic
+    upcast from 1 { kind <- "Automatic"  performedBy <- null  performedByRole <- null  frequency <- null }
+  }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises InterfaceRetired
   error InterfaceNameTaken conflict en "Another interface has this name." de "Eine andere Schnittstelle hat diesen Namen."
   error InterfaceRetired conflict en "The interface is no longer used; it can't be changed." de "Die Schnittstelle wird nicht mehr verwendet und kann nicht mehr geändert werden."
-  error OneSource invalid en "Choose exactly one component it comes from: a device, an application or a data store." de "Bitte genau eine Komponente wählen, von der sie kommt: ein Gerät, eine Anwendung oder einen Datenspeicher."
-  error OneTarget invalid en "Choose exactly one component it goes to: a device, an application or a data store." de "Bitte genau eine Komponente wählen, zu der sie führt: ein Gerät, eine Anwendung oder einen Datenspeicher."
+  error OneSource invalid en "Choose exactly one end it comes from: a device, an application, a data store or an external system." de "Bitte genau ein Ende wählen, von dem sie kommt: ein Gerät, eine Anwendung, einen Datenspeicher oder ein externes System."
+  error OneTarget invalid en "Choose exactly one end it goes to: a device, an application, a data store or an external system." de "Bitte genau ein Ende wählen, zu dem sie führt: ein Gerät, eine Anwendung, einen Datenspeicher oder ein externes System."
+  error BothExternal invalid en "At least one end is a component in Atlas; both can't be external systems." de "Mindestens ein Ende ist eine Komponente in Atlas; beide können keine externen Systeme sein."
+  error NoProtocol invalid en "An automatic interface names its protocol." de "Eine automatische Schnittstelle nennt ihr Protokoll."
+  error NoPerformer invalid en "A manual interface names who carries it out: a team or a role." de "Eine manuelle Schnittstelle nennt, wer sie ausführt: ein Team oder eine Rolle."
+  error NoFrequency invalid en "A manual interface says how often it is carried out." de "Eine manuelle Schnittstelle sagt, wie oft sie ausgeführt wird."
   error SameComponent invalid en "An interface connects two different components." de "Eine Schnittstelle verbindet zwei verschiedene Komponenten."
   error NoData invalid en "Name at least one kind of data it carries." de "Bitte mindestens eine Art Daten nennen, die sie überträgt."
   error InterfaceOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
@@ -628,24 +680,35 @@ aggregate Interface {
 command AddInterface creates Interface {
   label en "Add an interface" de "Schnittstelle anlegen"
   name: InterfaceName
+  /// None: automatic, as every interface before D-79.
+  kind: TransferKind? en "How" de "Wie"
   fromDevice: Device? en "From device" de "Von Gerät"
   fromApplication: Application? en "From application" de "Von Anwendung"
   fromDataStore: DataStore? en "From data store" de "Von Datenspeicher"
+  fromExternal: ExternalSystemName? en "From external system" de "Von externem System"
   toDevice: Device? en "To device" de "Zu Gerät"
   toApplication: Application? en "To application" de "Zu Anwendung"
   toDataStore: DataStore? en "To data store" de "Zu Datenspeicher"
-  protocol: Protocol
+  toExternal: ExternalSystemName? en "To external system" de "Zu externem System"
+  protocol: Protocol?
   ports: Ports?
   purpose: InterfacePurpose
   data: List<DataCategory> en "Data" de "Daten"
+  performedBy: Team? en "Performed by (team)" de "Ausgeführt von (Team)"
+  performedByRole: ManagementRole? en "Performed by (role)" de "Ausgeführt von (Rolle)"
+  frequency: TransferFrequency? en "How often" de "Wie oft"
   owner: Team
   reads Team at input.owner
-  guard oneSource: (if input.fromDevice != null then 1 else 0) + (if input.fromApplication != null then 1 else 0) + (if input.fromDataStore != null then 1 else 0) == 1 raises OneSource at fromDevice
-  guard oneTarget: (if input.toDevice != null then 1 else 0) + (if input.toApplication != null then 1 else 0) + (if input.toDataStore != null then 1 else 0) == 1 raises OneTarget at toDevice
+  guard oneSource: (if input.fromDevice != null then 1 else 0) + (if input.fromApplication != null then 1 else 0) + (if input.fromDataStore != null then 1 else 0) + (if input.fromExternal != null then 1 else 0) == 1 raises OneSource at fromDevice
+  guard oneTarget: (if input.toDevice != null then 1 else 0) + (if input.toApplication != null then 1 else 0) + (if input.toDataStore != null then 1 else 0) + (if input.toExternal != null then 1 else 0) == 1 raises OneTarget at toDevice
+  guard oneInAtlas: input.fromExternal == null or input.toExternal == null raises BothExternal at toExternal
+  guard protocolWhenAutomatic: input.protocol != null or (input.kind != null and input.kind != Automatic) raises NoProtocol at protocol
+  guard performerWhenManual: input.kind == null or input.kind == Automatic or input.performedBy != null or input.performedByRole != null raises NoPerformer at performedBy
+  guard frequencyWhenManual: input.kind == null or input.kind == Automatic or input.frequency != null raises NoFrequency at frequency
   guard twoComponents: (if input.fromDevice != null and input.toDevice != null then input.fromDevice != input.toDevice else true) and (if input.fromApplication != null and input.toApplication != null then input.fromApplication != input.toApplication else true) and (if input.fromDataStore != null and input.toDataStore != null then input.fromDataStore != input.toDataStore else true) raises SameComponent at toDevice
   guard someData: any(input.data) raises NoData at data
   guard activeOwner: Team.state == Team.Active raises InterfaceOwnerDisbanded
-  emits Added from input
+  emits Added from input { kind <- if input.kind != null then input.kind else Automatic }
 }
 
 command RenameInterface on Interface {
@@ -655,15 +718,23 @@ command RenameInterface on Interface {
   emits Renamed from input
 }
 
-/// Its protocol, ports, purpose and the data it carries.
+/// How it moves its data, its protocol, ports, purpose, the data it carries, and who carries it out how often (D-79).
 command ChangeInterface on Interface {
   label en "Change" de "Ändern"
-  protocol: Protocol
+  /// None: as it is.
+  kind: TransferKind? en "How" de "Wie"
+  protocol: Protocol?
   ports: Ports?
   purpose: InterfacePurpose
   data: List<DataCategory> en "Data" de "Daten"
+  performedBy: Team? en "Performed by (team)" de "Ausgeführt von (Team)"
+  performedByRole: ManagementRole? en "Performed by (role)" de "Ausgeführt von (Rolle)"
+  frequency: TransferFrequency? en "How often" de "Wie oft"
   guard someData: any(input.data) raises NoData at data
-  emits Changed from input
+  guard protocolWhenAutomatic: input.protocol != null or (if input.kind != null then input.kind else kind) != Automatic raises NoProtocol at protocol
+  guard performerWhenManual: (if input.kind != null then input.kind else kind) == Automatic or input.performedBy != null or input.performedByRole != null raises NoPerformer at performedBy
+  guard frequencyWhenManual: (if input.kind != null then input.kind else kind) == Automatic or input.frequency != null raises NoFrequency at frequency
+  emits Changed from input { kind <- if input.kind != null then input.kind else kind }
 }
 
 command ChangeInterfaceOwner on Interface {
@@ -687,10 +758,12 @@ view InterfaceDetails of Interface {
 }
 
 /// Every interface with both ends, its protocol, ports, the data it carries and its owner.
-list Interfaces of Interface version 2 {
-  columns name sort default, fromDevice, fromDevice.name, fromApplication, fromApplication.name, fromDataStore, fromDataStore.name,
-    toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, protocol, ports, data, owner, owner.name, state
-  filter fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, owner, state
+list Interfaces of Interface version 3 {
+  columns name sort default, kind, fromDevice, fromDevice.name, fromApplication, fromApplication.name, fromDataStore, fromDataStore.name,
+    fromExternal, toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, toExternal, protocol, ports,
+    data, performedBy, performedBy.name, performedByRole, performedByRole.name, frequency, owner, owner.name, state
+  filter kind, fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, performedBy, performedByRole, frequency,
+    owner, state
 }
 
 /// An active interface whose end is no longer used (D-27): retiring a component can't ask the interfaces, which name it in
