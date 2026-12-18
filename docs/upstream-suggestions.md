@@ -581,7 +581,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** emit `Option.None` for `null` on an optional field.
 * **Meanwhile:** a treatment leaves the acceptance's fields as a record; they apply only while the treatment is *Accept*.
 
-### 84. `tarol check` and `generate` take minutes: every reference walks the whole model
+### 84. `tarol check` and `generate` take minutes: every reference walks the whole model (done, Tarol 0.1.0-preview.32)
 
 * **Met in:** after D-86 (28 model files, 10 700 lines, 2 700 of them tests).
 * **What happens:** `tarol check` takes 2 min 41 s, `tarol generate` as long **[verified]** (Tarol 0.1.0-preview.31). A CPU
@@ -591,7 +591,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   type and characteristic references, still 2 min 30 s **[verified]**: no part of the model is the cause, its size is.
 * **Suggestion:** build the scope once per build and reference type (an index of named declarations per file, kept by
   Langium's index manager or cached on the workspace), and filter that per reference; then the check should take seconds.
-* **Meanwhile:** nothing in the model; every model change waits the two minutes.
+* **Meanwhile:** nothing in the model; every model change waited the two minutes.
+* **Done:** Tarol 0.1.0-preview.32 (Tarol-Language #47): `tarol check` on Atlas's model takes 1.5 s instead of 2 min 26 s,
+  `tarol generate` 1.6 s, and generates the same files (no diff) **[verified]**.
 
 ## Tarol-Svelte
 
