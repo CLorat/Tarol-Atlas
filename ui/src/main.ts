@@ -3,6 +3,9 @@ import './atlas-theme.css';
 import './app.css';
 import { mount } from 'svelte';
 import Root from './Root.svelte';
+import { readSignIn, signIn } from './lib/signin';
 
+// Entra ID when the host names it (D-78), else no sign-in in the browser: the host signs the requests in itself
+const signedIn = await signIn(await readSignIn(), new URL(location.href));
 const target = document.getElementById('app');
-if (target) mount(Root, { target });
+if (target) mount(Root, { target, props: { tokens: signedIn?.tokens } });

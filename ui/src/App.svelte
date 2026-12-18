@@ -5,7 +5,7 @@
   (#/sites, #/sites/<id>). Taken over from legacy/v1's catalogue shell, without its computed lists.
 -->
 <script lang="ts">
-    import { createClient } from '@clorat/tarol-client';
+    import { createClient, type TokenProvider } from '@clorat/tarol-client';
     import { detailRoute, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol } from '@clorat/tarol-svelte';
@@ -21,8 +21,11 @@
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
-    // Same origin: the generated paths start with /api. Development: Atlas.Host signs every request in.
-    const client = createClient({ baseUrl: '' });
+    // Same origin: the generated paths start with /api. With Entra ID the login's tokens (D-78); without them Atlas.Host
+    // signs every request in (Development, the test site).
+    const { tokens }: { tokens?: TokenProvider | undefined } = $props();
+    // svelte-ignore state_referenced_locally
+    const client = createClient({ baseUrl: '', ...(tokens ? { tokens } : {}) });
     setTarol(client);
     const t = getMessages();
     // values on the generated pages: English, dates as yyyy-mm-dd (en-CA writes them so), times on a 24-hour clock
