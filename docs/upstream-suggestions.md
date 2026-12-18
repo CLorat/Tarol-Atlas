@@ -487,7 +487,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 * **Met in:** D-73 (frameworks), D-75 (a host single-homed for power or the network: it depends on equipment, but on
   both of no redundant pair), D-81 (a service account in use that names a retired application: the finding is about the
-  application, `implemented in code` over the Applications list's `count Accounts by usedByApplications`).
+  application, `implemented in code` over the Applications list's `count Accounts by usedByApplications`), D-84 (whether a
+  risk requires action by each of its regimes' thresholds: the page Risks works it out; the server's to-do is a risk without a
+  decision).
 * **What happens:** an application names the frameworks it is built on (`frameworks: List<Framework>`); "an application in
   use on a framework whose support has ended" is refused both ways **[verified]** (`tarol check`, Tarol 0.1.0-preview.29):
   `any(a.frameworks, f => f.endOfSupport < today)` reads a reference in a list's element, and
@@ -570,6 +572,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a filter by a field the list keeps but doesn't show (a hidden column).
 * **Meanwhile:** narrow lists of their own, HostCharacteristics, SpaceCharacteristics and TechnicalSystemCharacteristics, for the
   characteristic's page; the Hosts list gave up its region column for the type.
+
+### 83. `f <- null` on an optional value field in `emits` generates C# that doesn't build
+
+* **Met in:** D-84 (`TreatRisk` was to clear an earlier acceptance: `emits Treated from input { justification <- null }`).
+* **What happens:** `tarol check` is clean; the generated C# writes `RiskText.Create(default)` for the `null` (CS8625)
+  **[verified]** (Tarol 0.1.0-preview.31).
+* **Suggestion:** emit `Option.None` for `null` on an optional field.
+* **Meanwhile:** a treatment leaves the acceptance's fields as a record; they apply only while the treatment is *Accept*.
 
 ## Tarol-Svelte
 
