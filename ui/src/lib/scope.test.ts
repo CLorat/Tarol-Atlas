@@ -56,6 +56,7 @@ const process = (
     owner: 'o',
     sites: [],
     regimes: regimes.map(uuid),
+    deliversTo: [],
     state,
     businessDomainsProcessesWhere: state !== 'Retired',
     businessAreasProcessesWhere: state !== 'Retired',

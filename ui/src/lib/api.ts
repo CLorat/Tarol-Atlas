@@ -566,6 +566,7 @@ export interface BusinessProcessDetails {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
+  deliversTo: IdOfBusinessProcess[];
   state: BusinessProcessState;
 }
 
@@ -580,6 +581,7 @@ export interface BusinessProcessesRow {
   owner: string;
   sites: string[];
   regimes: string[];
+  deliversTo: string[];
   state: BusinessProcessState;
   businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
@@ -3354,6 +3356,10 @@ export interface SetObjective {
   processes: IdOfBusinessProcess[];
 }
 
+export interface SetProcessDeliveries {
+  deliversTo: IdOfBusinessProcess[];
+}
+
 export interface SetProcessDomains {
   domains: IdOfBusinessDomain[];
 }
@@ -4526,6 +4532,8 @@ export type BusinessProcessesQuery = {
   readonly sites?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's regimes; absent: any */
   readonly regimes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's delivers_to; absent: any */
+  readonly deliversTo?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -4537,7 +4545,7 @@ export type BusinessProcessesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "domains" | "area" | "owner" | "sites" | "regimes" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "domains" | "area" | "owner" | "sites" | "regimes" | "deliversTo" | "state")[] | undefined;
 };
 
 /** The facet counts of BusinessProcesses (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4580,6 +4588,13 @@ export type BusinessProcessesFacets = {
   /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
   regimes?: ({
   /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of deliversTo held by the rows of the filters, the most frequent first (an array column: per element) */
+  deliversTo?: ({
+  /** A value of deliversTo (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -8818,6 +8833,12 @@ export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of SetObjective. */
 export type SetObjectiveInput = SetObjective;
 
+/** The codes SetProcessDeliveries answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessDeliveriesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessDeliveries. */
+export type SetProcessDeliveriesInput = { readonly businessProcess: BusinessProcessId } & SetProcessDeliveries;
+
 /** The codes SetProcessDomains answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessDomainsCode = "Auth.Forbidden" | "BusinessProcess.NoDomain" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9620,11 +9641,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -9638,11 +9659,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -15503,6 +15524,24 @@ export const shapes = {
         },
       },
     },
+    setProcessDeliveries: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+      },
+    },
     setProcessDomains: {
       kind: "change",
       params: {
@@ -16597,6 +16636,13 @@ export const shapes = {
             id: "Regime",
           },
         },
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
@@ -16636,6 +16682,12 @@ export const shapes = {
           },
         },
         regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        deliversTo: {
           type: "list",
           of: {
             type: "uuid",
@@ -16704,6 +16756,13 @@ export const shapes = {
           },
           optional: true,
         },
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -16711,7 +16770,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["kind", "domains", "area", "owner", "sites", "regimes", "state"],
+      facets: ["kind", "domains", "area", "owner", "sites", "regimes", "deliversTo", "state"],
     },
     characteristicDetails: {
       kind: "view",
@@ -23911,7 +23970,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -23919,7 +23978,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -23933,7 +23992,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -23949,7 +24008,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -25330,6 +25389,8 @@ export const requests = {
   setHostType: ({ host, ...body }: SetHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/set-host-type`, body }),
   /** POST /api/objectives */
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
+  /** POST /api/business-processes/{businessProcess}/set-process-deliveries */
+  setProcessDeliveries: ({ businessProcess, ...body }: SetProcessDeliveriesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-deliveries`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
   setProcessDomains: ({ businessProcess, ...body }: SetProcessDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-domains`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
@@ -26449,6 +26510,9 @@ export const rules = {
     "regimes": [{"rule":"Required","code":"Required"}],
     "processes": [{"rule":"Required","code":"Required"}],
   },
+  setProcessDeliveries: {
+    "deliversTo": [{"rule":"Required","code":"Required"}],
+  },
   setProcessDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
@@ -26923,6 +26987,7 @@ export const errors = {
   setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setHostType: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.HostTypeBehaviour", "Host.HostTypeNotInUse", "Host.NotFound", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  setProcessDeliveries: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -27756,6 +27821,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives */
       setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
         client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-deliveries */
+      setProcessDeliveries: (input: SetProcessDeliveriesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDeliveriesCode>> =>
+        client.change(requests.setProcessDeliveries(input), options) as Promise<Result<undefined, SetProcessDeliveriesCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-domains */
       setProcessDomains: (input: SetProcessDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDomainsCode>> =>
         client.change(requests.setProcessDomains(input), options) as Promise<Result<undefined, SetProcessDomainsCode>>,

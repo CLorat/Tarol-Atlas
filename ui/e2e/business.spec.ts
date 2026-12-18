@@ -97,7 +97,8 @@ test('a business domain shows its subdomains, the areas that serve it and its pr
     const processes = page.getByRole('region', { name: 'Processes' });
     await expect(processes).toContainText('Inventory control');
     await expect(processes).toContainText('IT operations');
-    await expect(processes).not.toContainText('Line haul');
+    // by the first cell: Picking and outbound delivers to Line haul (D-89), so the name shows in its row
+    await expect(processes.locator('tbody tr td:first-child', { hasText: /^Line haul$/ })).toHaveCount(0);
     const areas = page.getByRole('region', { name: 'Business areas' });
     await expect(areas).toContainText('Warehousing');
     await expect(areas).not.toContainText('Fleet garage');
@@ -159,4 +160,20 @@ test('a process says which regimes it falls under', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Vehicle maintenance', level: 1 })).toBeVisible();
     await expect(page.getByText('ISO 9001:2015')).toBeVisible();
     await expect(page.getByText('TAPA FSR 2023')).toHaveCount(0);
+});
+
+// D-89: a process names the processes it delivers to; the receiving process lists it under "Receives from"
+test('a process delivers to other processes, and the receiving one lists where its inputs come from', async ({
+    page,
+}) => {
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Dispatch', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Dispatch', level: 1 })).toBeVisible();
+    const receives = page.getByRole('region', { name: 'Receives from' });
+    for (const giver of ['Hiring and qualification', 'Vehicle maintenance', 'IT operations', 'Carrier procurement'])
+        await expect(receives).toContainText(giver);
+    await expect(receives).not.toContainText('Inbound goods');
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Inbound goods', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Receives from' })).toContainText('Regional distribution');
 });

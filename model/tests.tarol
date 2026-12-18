@@ -2734,3 +2734,29 @@ test ARequirementFoundMetLaterIsNoLongerToDo {
   when ReviewFulfilment { status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } on fulfilment by ada
   then no finding fulfilment-not-met on fulfilment at 2026-12-15
 }
+
+// D-89: a process names the processes it delivers to; the receiving one lists it
+test AProcessDeliversToOthers {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> lineHaul
+  given DefineProcess { area <- area  owner <- transport  name <- "Regional distribution"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> distribution
+  when SetProcessDeliveries { deliversTo <- [lineHaul, distribution] } on dispatch by ada
+  then emits DeliveriesSet { deliversTo <- [lineHaul, distribution] }
+  then list BusinessProcesses row dispatch { deliversTo <- [lineHaul, distribution] }
+  then list BusinessProcesses row lineHaul { deliversTo <- [] }
+  then no finding process-delivers-to-itself on dispatch at 2026-12-18T10:00
+}
+
+test AProcessDeliveringToItselfIsAToDo {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> lineHaul
+  given SetProcessDeliveries { deliversTo <- [lineHaul, dispatch] } on dispatch by ada
+  then finding process-delivers-to-itself on dispatch at 2026-12-18T10:00
+  then no finding process-delivers-to-itself on lineHaul at 2026-12-18T10:00
+}

@@ -378,6 +378,13 @@
           "kind": "change"
         },
         {
+          "operation": "SetProcessDeliveries",
+          "request": "setProcessDeliveries",
+          "label": "command.SetProcessDeliveries",
+          "aggregate": "BusinessProcess",
+          "kind": "change"
+        },
+        {
           "operation": "MoveProcess",
           "request": "moveProcess",
           "label": "command.MoveProcess",
@@ -4636,6 +4643,7 @@
       "title": "name",
       "references": {
         "area": "BusinessArea",
+        "deliversTo": "BusinessProcess",
         "domains": "BusinessDomain",
         "owner": "Team",
         "regimes": "Regime",
@@ -4656,6 +4664,11 @@
           "request": "systemNeeds",
           "column": "process",
           "label": "related.BusinessProcessDetails.SystemNeeds"
+        },
+        {
+          "request": "businessProcesses",
+          "column": "deliversTo",
+          "label": "related.BusinessProcessDetails.BusinessProcesses"
         }
       ]
     },
@@ -4672,10 +4685,12 @@
         "ownerName",
         "sites",
         "regimes",
+        "deliversTo",
         "state"
       ],
       "references": {
         "area": "BusinessArea",
+        "deliversTo": "BusinessProcess",
         "domains": "BusinessDomain",
         "owner": "Team",
         "regimes": "Regime",
@@ -9177,6 +9192,9 @@
     "setObjective": {
       "editor": "always"
     },
+    "setProcessDeliveries": {
+      "editor": "always"
+    },
     "setProcessDomains": {
       "editor": "always"
     },
@@ -9416,6 +9434,18 @@
         "info"
       ],
       "message": "finding.application-used-by-account",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "process-delivers-to-itself",
+      "context": "Atlas",
+      "aggregate": "BusinessProcess",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.process-delivers-to-itself",
       "values": [
         "name"
       ]
