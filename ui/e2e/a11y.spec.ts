@@ -70,3 +70,10 @@ test('the due list and a policy', async ({ page }) => {
     await expect(page.locator('tbody tr').first()).toBeVisible();
     await audit(page, 'policies');
 });
+
+test('the record of processing', async ({ page }) => {
+    await page.goto('/#/processing-record');
+    await expect(page.getByRole('heading', { name: 'Record of processing', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Dispatch' })).toBeVisible();
+    await audit(page, 'record of processing');
+});

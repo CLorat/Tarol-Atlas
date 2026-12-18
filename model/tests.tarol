@@ -2734,3 +2734,56 @@ test ARequirementFoundMetLaterIsNoLongerToDo {
   when ReviewFulfilment { status <- Fulfilled  reviewedOn <- 2026-12-14  reviewDays <- 365 } on fulfilment by ada
   then no finding fulfilment-not-met on fulfilment at 2026-12-15
 }
+
+// D-90: what a process receives and delivers; its purpose and legal basis
+
+test AFlowNamesExactlyOneCounterpart {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given DefineProcess { area <- area  owner <- transport  name <- "Line haul"  kind <- ValueCreating  domains <- [road]  sites <- []  regimes <- [] } by ada -> lineHaul
+  given AddInterestedParty { name <- "Retail customers"  kind <- Customer  owner <- transport } by ada -> retail
+  when RecordProcessFlow { process <- dispatch  direction <- Input  subject <- "Transport orders"  party <- retail  counterpart <- lineHaul  categories <- []  applications <- [] } by ada
+  then error OneCounterpart
+}
+
+test AFlowNeedsACounterpart {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  when RecordProcessFlow { process <- dispatch  direction <- Input  subject <- "Transport orders"  categories <- []  applications <- [] } by ada
+  then error OneCounterpart
+}
+
+test AFlowOfARetiredProcessIsRefused {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given AddInterestedParty { name <- "Retail customers"  kind <- Customer  owner <- transport } by ada -> retail
+  given RetireProcess on dispatch by ada
+  when RecordProcessFlow { process <- dispatch  direction <- Input  subject <- "Transport orders"  party <- retail  categories <- []  applications <- [] } by ada
+  then error FlowProcessRetired
+}
+
+test AFlowIsListedWithItsCounterpart {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  given AddInterestedParty { name <- "Retail customers"  kind <- Customer  owner <- transport } by ada -> retail
+  given DefineDataCategory { name <- "Delivery addresses"  personal <- true  subjects <- [Customers] } by ada -> addresses
+  when RecordProcessFlow { process <- dispatch  direction <- Input  subject <- "Transport orders"  party <- retail  categories <- [addresses]  applications <- [] } by ada -> orders
+  then list ProcessFlows row orders { subject <- "Transport orders"  party <- retail  categories <- [addresses] }
+}
+
+test AProcessSaysWhyAndOnWhatBasisItProcesses {
+  given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
+  given FormTeam { name <- "Transport" } by ada -> transport
+  given EstablishBusinessArea { owner <- transport  name <- "Transport"  domains <- [road] } by ada -> area
+  given DefineProcess { area <- area  owner <- transport  name <- "Dispatch"  kind <- Management  domains <- [road]  sites <- []  regimes <- [] } by ada -> dispatch
+  when DescribeProcessing { purpose <- "Delivering the customer's goods"  basis <- Contract } on dispatch by ada
+  then list ProcessingActivities row dispatch { basis <- Contract }
+}

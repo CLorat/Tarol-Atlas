@@ -55,6 +55,10 @@ public enum EquipmentKind { Ups, Pdu, Switch, Firewall, Router, LoadBalancer, Sa
 [JsonConverter(typeof(JsonStringEnumConverter<Supply>))]
 public enum Supply { Power, Network, Storage, OtherSupply }
 
+/// <summary>Whether a flow comes into the process or goes out of it.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<FlowDirection>))]
+public enum FlowDirection { Input, Output }
+
 /// <summary>The family a framework belongs to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
 public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }

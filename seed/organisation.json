@@ -5827,6 +5827,91 @@
         "reviewedOn": "2026-12-10",
         "reviewDays": 182
       }
+    },
+    {
+      "$comment": "What processes receive and deliver, with the data they carry and the applications they go through (D-90); Dispatch and Regional distribution say why and on what basis they process personal data, Hiring and qualification does not yet (marked missing on the page Record of processing)",
+      "RecordProcessFlow": {
+        "process": "Dispatch",
+        "direction": "Input",
+        "subject": "Transport orders",
+        "party": "Retail customers",
+        "categories": ["Orders and tours"],
+        "applications": ["TMS core"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Dispatch",
+        "direction": "Input",
+        "subject": "Vehicle positions and driving times",
+        "vendor": "Webfleet",
+        "categories": ["Positions and driving times"],
+        "applications": ["Telematics portal"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Dispatch",
+        "direction": "Output",
+        "subject": "Tour plans",
+        "counterpart": "Regional distribution",
+        "categories": ["Orders and tours"],
+        "applications": ["TMS core", "Driver app backend"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Dispatch",
+        "direction": "Output",
+        "subject": "Freight offers to carriers",
+        "vendor": "Transporeon",
+        "categories": ["Orders and tours"],
+        "applications": ["TMS core"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Regional distribution",
+        "direction": "Output",
+        "subject": "Proof of delivery",
+        "party": "Retail customers",
+        "categories": ["Proof of delivery"],
+        "applications": ["Driver app backend"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Storage and cold chain",
+        "direction": "Output",
+        "subject": "Temperature records",
+        "party": "Pharma customers",
+        "categories": ["Temperature readings"],
+        "applications": ["Monitoring server"]
+      }
+    },
+    {
+      "RecordProcessFlow": {
+        "process": "Hiring and qualification",
+        "direction": "Input",
+        "subject": "Driver records",
+        "vendor": "HR Cloud GmbH",
+        "categories": ["Driver master data"],
+        "applications": []
+      }
+    },
+    {
+      "DescribeProcessing": {
+        "businessProcess": "Dispatch",
+        "purpose": "Planning tours and telling customers when their goods arrive",
+        "basis": "Contract"
+      }
+    },
+    {
+      "DescribeProcessing": {
+        "businessProcess": "Regional distribution",
+        "purpose": "Delivering goods and proving the delivery to the customer",
+        "basis": "Contract"
+      }
     }
   ]
 }
