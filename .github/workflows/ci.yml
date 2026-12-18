@@ -76,12 +76,13 @@ jobs:
 
   backend:
     name: model and backend
-    needs: mirror
+    # starts at once, without waiting for the job "image mirror": only the tests need its images, and they wait for it below
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
       packages: read # @clorat/tarol and the Tarol NuGet packages on GitHub Packages
+      actions: read # whether the job "image mirror" of this run has passed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,16 +99,44 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run model:verify
-      - name: Build with warnings as errors and run the tests
+      - name: Pull the test containers once the image mirror passed (in the background, while the build runs)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: |
-          # the test containers (PostgreSQL, GLPI, MariaDB, Ryuk) come from the mirror on GHCR
+          # the test containers (PostgreSQL, GLPI, MariaDB, Ryuk) come from the mirror on GHCR, which the job "image mirror"
+          # fills first; the result is in pull.status, which the test step waits for
           printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          cat > "$RUNNER_TEMP/pull.sh" <<'SCRIPT'
+          set -uo pipefail
+          for _ in $(seq 180); do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+              --jq '.jobs[] | select(.name == "image mirror") | .conclusion // "pending"') || conclusion=pending
+            case "$conclusion" in
+              success) break ;;
+              pending|"") sleep 5 ;;
+              *) echo "the job image mirror ended: $conclusion"; exit 1 ;;
+            esac
+          done
+          [[ "$conclusion" == success ]] || { echo "the job image mirror did not pass within 15 minutes"; exit 1; }
+          { grep -hoE 'ghcr\.io/clorat/mirror/[^"]+' net/Atlas.Tests/TestImages.cs
+            sed -nE 's/^[[:space:]]*image:[[:space:]]*//p' deploy/glpi/compose.yml; } | sort -u | while read -r image; do
+            docker pull --quiet "$image" || exit 1
+          done
+          SCRIPT
+          (bash "$RUNNER_TEMP/pull.sh" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.status") &
+      - name: Build with warnings as errors
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
           dotnet nuget update source github --configfile nuget.config --username github-actions \
             --password "$GITHUB_TOKEN" --store-password-in-clear-text
           dotnet build net/Atlas.slnx -c Release
+      - name: Run the tests
+        run: |
+          until [[ -f "$RUNNER_TEMP/pull.status" ]]; do sleep 2; done
+          cat "$RUNNER_TEMP/pull.log"
+          [[ "$(cat "$RUNNER_TEMP/pull.status")" == 0 ]] || { echo "::error::the test containers could not be pulled"; exit 1; }
           dotnet test --solution net/Atlas.slnx -c Release --no-build
 
   ui:
@@ -127,13 +156,15 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - name: Build the host (Tarol packages from GitHub Packages)
+      - name: Build the host in the background (Tarol packages from GitHub Packages)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # the steps up to the typed client's check don't need the host, so they run while it builds; the result is in
+          # host.status, which that check waits for
           dotnet nuget update source github --configfile nuget.config --username github-actions \
             --password "$GITHUB_TOKEN" --store-password-in-clear-text
-          dotnet build net/Atlas.Host
+          (dotnet build net/Atlas.Host > "$RUNNER_TEMP/host.log" 2>&1; echo $? > "$RUNNER_TEMP/host.status") &
       - name: Install the web app and a browser
         working-directory: ui
         env:
@@ -142,12 +173,17 @@ jobs:
           corepack enable
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
-      - name: The typed client is what the host's OpenAPI document gives
-        working-directory: ui
-        run: pnpm api:verify
       - name: Format, lint, typecheck, unit tests, build (500 kB chunk budget)
         working-directory: ui
         run: pnpm verify
+      - name: The host builds with warnings as errors
+        run: |
+          until [[ -f "$RUNNER_TEMP/host.status" ]]; do sleep 2; done
+          cat "$RUNNER_TEMP/host.log"
+          [[ "$(cat "$RUNNER_TEMP/host.status")" == 0 ]] || { echo "::error::the host did not build"; exit 1; }
+      - name: The typed client is what the host's OpenAPI document gives
+        working-directory: ui
+        run: pnpm api:verify
       - name: End-to-end and accessibility tests (seeded host, built app)
         working-directory: ui
         run: pnpm e2e
