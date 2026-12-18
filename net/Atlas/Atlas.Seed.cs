@@ -13,6 +13,18 @@ public static class AtlasSeed
 
     /// <summary>Atlas's commands as Tarol-Net's seed runner reads and runs them (N-40).</summary>
     public static SeedRunner Runner { get; } = new("Atlas", [
+        new SeedCommand<AddAccount>("AddAccount", "Account", Json.GetTypeInfo<AddAccount>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "directory", "system", "owner", "usedByApplications", "usedByHosts", "roles", "rotatesItself", "rotationDays", "description"], Required = ["name", "kind", "directory", "rotatesItself"], Lists = ["usedByApplications", "usedByHosts", "roles"], References = [new("owner", "Team"), new("usedByApplications", "Application"), new("usedByHosts", "Host"), new("roles", "ManagementRole")], Title = "name" },
+        new SeedCommand<RenameAccount>("RenameAccount", "Account", Json.GetTypeInfo<RenameAccount>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "name"], Required = ["account", "name"], References = [new("account", "Account")] },
+        new SeedCommand<ChangeAccount>("ChangeAccount", "Account", Json.GetTypeInfo<ChangeAccount>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "kind", "directory", "system", "usedByApplications", "usedByHosts", "roles", "rotatesItself", "rotationDays", "description"], Required = ["account", "kind", "directory", "rotatesItself"], Lists = ["usedByApplications", "usedByHosts", "roles"], References = [new("account", "Account"), new("usedByApplications", "Application"), new("usedByHosts", "Host"), new("roles", "ManagementRole")] },
+        new SeedCommand<ChangeAccountOwner>("ChangeAccountOwner", "Account", Json.GetTypeInfo<ChangeAccountOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "owner"], Required = ["account", "owner"], References = [new("account", "Account"), new("owner", "Team")] },
+        new SeedCommand<RecordAccountRotation>("RecordAccountRotation", "Account", Json.GetTypeInfo<RecordAccountRotation>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account", "rotatedOn"], Required = ["account", "rotatedOn"], References = [new("account", "Account")] },
+        new SeedCommand<RetireAccount>("RetireAccount", "Account", Json.GetTypeInfo<RetireAccount>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["account"], Required = ["account"], References = [new("account", "Account")] },
         new SeedCommand<DefineBusinessDomain>("DefineBusinessDomain", "BusinessDomain", Json.GetTypeInfo<DefineBusinessDomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "description"], Required = ["name"], Title = "name" },
         new SeedCommand<DefineSubdomain>("DefineSubdomain", "BusinessDomain", Json.GetTypeInfo<DefineSubdomain>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

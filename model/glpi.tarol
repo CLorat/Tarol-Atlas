@@ -221,6 +221,13 @@ list GlpiEquipment of Equipment version 2 {
   columns name sort default, kind, vendor, model, space, dependsOn, redundantWith, owner, description, state
 }
 
+/// What the sync reads of the service accounts (D-81): an item of the asset type Account each, affecting the applications that
+/// run as it.
+list GlpiAccounts of Account version 1 {
+  columns name sort default, kind, directory, system, owner, usedByApplications, rotatesItself, rotationDays, rotatedOn, description,
+    state
+}
+
 /// What the sync reads of the devices (D-50): a Peripheral each.
 list GlpiDevices of Device version 2 {
   columns name sort default, system, kind, vendor, model, space, owner, description, state

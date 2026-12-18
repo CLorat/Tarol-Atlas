@@ -3738,6 +3738,61 @@
       }
     },
     {
+      "$comment": "Service accounts (D-81): the WMS's account was never rotated (due), the vCenter backup account has no owner (to do).",
+      "AddAccount": {
+        "name": "gmsa-tms$",
+        "kind": "Gmsa",
+        "directory": "ActiveDirectory",
+        "owner": "IT",
+        "usedByApplications": ["TMS core"],
+        "usedByHosts": ["tms-app-01", "tms-app-02"],
+        "rotatesItself": true,
+        "description": "The TMS services and their database connection run as it."
+      }
+    },
+    {
+      "AddAccount": {
+        "name": "svc-wms",
+        "kind": "AdService",
+        "directory": "ActiveDirectory",
+        "owner": "Warehousing",
+        "usedByApplications": ["WMS core"],
+        "usedByHosts": ["wms-app-01"],
+        "rotatesItself": false,
+        "rotationDays": 365,
+        "description": "The WMS's interface jobs run as it; its password is changed by hand."
+      }
+    },
+    {
+      "AddAccount": {
+        "name": "id-telematics-portal",
+        "kind": "EntraIdentity",
+        "directory": "EntraId",
+        "owner": "Transport",
+        "usedByApplications": ["Telematics portal"],
+        "rotatesItself": true
+      }
+    },
+    {
+      "AddAccount": {
+        "name": "svc-vcenter-backup",
+        "kind": "LocalService",
+        "directory": "InSystem",
+        "system": "VMware vCenter Server",
+        "usedByApplications": ["VMware vCenter Server"],
+        "usedByHosts": ["ham-vcsa-01"],
+        "rotatesItself": false,
+        "rotationDays": 180,
+        "description": "The backup software reads the virtual machines through it."
+      }
+    },
+    {
+      "RecordAccountRotation": {
+        "account": "svc-vcenter-backup",
+        "rotatedOn": "2026-11-02"
+      }
+    },
+    {
       "$comment": "The interested parties and their requirements, the standards among them (D-11, D-14, D-22)",
       "AddInterestedParty": {
         "name": "Pharma customers",

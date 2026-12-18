@@ -23,7 +23,12 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     // D-58 R-7: a role's access review
     'role-never-reviewed': 'due',
     'role-review-due': 'due',
+    // D-81: a service account's rotation
+    'account-never-rotated': 'due',
+    'account-rotation-due': 'due',
     'team-without-lead': 'todo',
+    'account-without-owner': 'todo',
+    'application-used-by-account': 'todo',
     'role-without-owner': 'todo',
     'party-without-requirements': 'todo',
     'requirement-applies-nowhere': 'todo',
@@ -86,6 +91,8 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Framework: '/frameworks',
     DataStorage: '/data-storage',
     DataProcessing: '/data-processing',
+    Account: '/accounts',
+    Application: '/applications',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

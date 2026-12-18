@@ -11,6 +11,8 @@ export interface ReadRequest {
   readonly stream?: string;
 }
 
+/** The id of a Account (a UUID string). */
+export type AccountId = Id<'Account'>;
 /** The id of a Application (a UUID string). */
 export type ApplicationId = Id<'Application'>;
 /** The id of a ApplicationAccess (a UUID string). */
@@ -102,8 +104,67 @@ const enc = encodeURIComponent;
 
 export type AccessLevel = "Use" | "Administer";
 
+export interface AccountDetails {
+  id: string;
+  name: AccountName;
+  kind: AccountKind;
+  directory: AccountDirectory;
+  system: AccountSystem | null;
+  owner: IdOfTeam | null;
+  usedByApplications: IdOfApplication[];
+  usedByHosts: IdOfHost[];
+  roles: IdOfManagementRole[];
+  rotatesItself: boolean;
+  rotationDays: RotationDays | null;
+  rotatedOn: string | null;
+  description: Description | null;
+  state: AccountState;
+}
+
+export type AccountDirectory = "ActiveDirectory" | "EntraId" | "InSystem";
+
+export type AccountKind = "Gmsa" | "AdService" | "EntraIdentity" | "LocalService" | "ApiUser" | "OtherAccount";
+
+export type AccountName = string;
+
+export type AccountState = "Active" | "Retired";
+
+export type AccountSystem = string;
+
+export interface AccountsRow {
+  id: string;
+  name: string;
+  kind: AccountKind;
+  directory: AccountDirectory;
+  system: string | null;
+  owner: string | null;
+  usedByApplications: string[];
+  usedByHosts: string[];
+  roles: string[];
+  rotatesItself: boolean;
+  rotationDays: number | null;
+  rotatedOn: string | null;
+  state: AccountState;
+  applicationsAccountsWhere: boolean;
+  ownerName?: string;
+}
+
 export interface AchieveObjective {
   outcome: Description | null;
+}
+
+export interface AddAccount {
+  name: AccountName;
+  kind: AccountKind;
+  directory: AccountDirectory;
+  system: AccountSystem | null;
+  owner: IdOfTeam | null;
+  usedByApplications: IdOfApplication[];
+  usedByHosts: IdOfHost[];
+  roles: IdOfManagementRole[];
+  rotatesItself: boolean;
+  rotationDays: RotationDays | null;
+  description: Description | null;
 }
 
 export interface AddApplication {
@@ -316,6 +377,7 @@ export interface ApplicationsRow {
   systemHostsApplicationHostsWhere: boolean;
   systemName?: string;
   ownerName?: string;
+  accounts?: number;
 }
 
 export interface ApprovePolicy {
@@ -455,6 +517,22 @@ export interface BusinessProcessesRow {
 }
 
 export type CancelManagementReview = object;
+
+export interface ChangeAccount {
+  kind: AccountKind;
+  directory: AccountDirectory;
+  system: AccountSystem | null;
+  usedByApplications: IdOfApplication[];
+  usedByHosts: IdOfHost[];
+  roles: IdOfManagementRole[];
+  rotatesItself: boolean;
+  rotationDays: RotationDays | null;
+  description: Description | null;
+}
+
+export interface ChangeAccountOwner {
+  owner: IdOfTeam;
+}
 
 export interface ChangeApplication {
   vendor: Manufacturer | null;
@@ -1389,6 +1467,21 @@ export interface FrameworksRow {
   applications?: number;
 }
 
+export interface GlpiAccountsRow {
+  id: string;
+  name: string;
+  kind: AccountKind;
+  directory: AccountDirectory;
+  system: string | null;
+  owner: string | null;
+  usedByApplications: string[];
+  rotatesItself: boolean;
+  rotationDays: number | null;
+  rotatedOn: string | null;
+  description: string | null;
+  state: AccountState;
+}
+
 export interface GlpiApplicationsRow {
   id: string;
   name: string;
@@ -2253,6 +2346,10 @@ export type PutHostIntoUse = object;
 
 export type PutTechnicalSystemIntoUse = object;
 
+export interface RecordAccountRotation {
+  rotatedOn: string;
+}
+
 export interface RecordClause {
   regime: IdOfRegime;
   code: ClauseCode;
@@ -2360,6 +2457,10 @@ export interface RemoveScopeInterface {
 
 export interface RemoveSiteExclusion {
   site: IdOfSite;
+}
+
+export interface RenameAccount {
+  name: AccountName;
 }
 
 export interface RenameApplication {
@@ -2536,6 +2637,8 @@ export interface RequirementsRow {
 
 export type RetentionPeriod = string;
 
+export type RetireAccount = object;
+
 export type RetireApplication = object;
 
 export type RetireBusinessArea = object;
@@ -2619,6 +2722,8 @@ export type RoleKind = "Management" | "Operational";
 export type RoleName = string;
 
 export type RoleText = string;
+
+export type RotationDays = number;
 
 export interface ScopeDetails {
   id: string;
@@ -3182,11 +3287,113 @@ export type WithdrawScope = object;
 
 export type WithdrawSpaceAccess = object;
 
+/** The codes AccountDetails answers with, as the backend declares them (x-tarol-errors). */
+export type AccountDetailsCode = "Account.NotFound" | "Auth.Forbidden";
+
+/** The codes Accounts answers with, as the backend declares them (x-tarol-errors). */
+export type AccountsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Accounts. */
+export type AccountsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Gmsa" | "AdService" | "EntraIdentity" | "LocalService" | "ApiUser" | "OtherAccount" | undefined;
+  /** Equal to the row's directory; absent: any */
+  readonly directory?: "ActiveDirectory" | "EntraId" | "InSystem" | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** A value (repeat the key for more) in the row's used_by_applications; absent: any */
+  readonly usedByApplications?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's used_by_hosts; absent: any */
+  readonly usedByHosts?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's roles; absent: any */
+  readonly roles?: readonly string[] | undefined;
+  /** Equal to the row's rotates_itself; absent: any */
+  readonly rotatesItself?: boolean | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "directory" | "owner" | "usedByApplications" | "usedByHosts" | "roles" | "rotatesItself" | "state")[] | undefined;
+};
+
+/** The facet counts of Accounts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type AccountsFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Gmsa" | "AdService" | "EntraIdentity" | "LocalService" | "ApiUser" | "OtherAccount" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of directory held by the rows of the filters, the most frequent first (an array column: per element) */
+  directory?: ({
+  /** A value of directory (null: the rows without one) */
+  value: "ActiveDirectory" | "EntraId" | "InSystem" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of usedByApplications held by the rows of the filters, the most frequent first (an array column: per element) */
+  usedByApplications?: ({
+  /** A value of usedByApplications (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of usedByHosts held by the rows of the filters, the most frequent first (an array column: per element) */
+  usedByHosts?: ({
+  /** A value of usedByHosts (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of roles held by the rows of the filters, the most frequent first (an array column: per element) */
+  roles?: ({
+  /** A value of roles (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of rotatesItself held by the rows of the filters, the most frequent first (an array column: per element) */
+  rotatesItself?: ({
+  /** A value of rotatesItself (null: the rows without one) */
+  value: boolean | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes AchieveObjective answers with, as the backend declares them (x-tarol-errors). */
 export type AchieveObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "ObjectiveState.NotAllowed" | "Stream.VersionConflict";
 
 /** The input of AchieveObjective. */
 export type AchieveObjectiveInput = { readonly objective: ObjectiveId } & AchieveObjective;
+
+/** The codes AddAccount answers with, as the backend declares them (x-tarol-errors). */
+export type AddAccountCode = "Account.AccountNameTaken" | "Account.NoAccountSystem" | "Account.NoRotation" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AddAccount. */
+export type AddAccountInput = AddAccount;
 
 /** The codes AddApplication answers with, as the backend declares them (x-tarol-errors). */
 export type AddApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
@@ -3676,6 +3883,18 @@ export type CancelManagementReviewCode = "Auth.Forbidden" | "Idempotency.Duplica
 
 /** The input of CancelManagementReview. */
 export type CancelManagementReviewInput = { readonly managementReview: ManagementReviewId } & CancelManagementReview;
+
+/** The codes ChangeAccount answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeAccountCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NoAccountSystem" | "Account.NoRotation" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeAccount. */
+export type ChangeAccountInput = { readonly account: AccountId } & ChangeAccount;
+
+/** The codes ChangeAccountOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeAccountOwnerCode = "Account.AccountNameTaken" | "Account.AccountOwnerDisbanded" | "Account.AccountRetired" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeAccountOwner. */
+export type ChangeAccountOwnerInput = { readonly account: AccountId } & ChangeAccountOwner;
 
 /** The codes ChangeApplication answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -5011,6 +5230,21 @@ export type FrameworksFacets = {
 })[];
 };
 
+/** The codes GlpiAccounts answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiAccountsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiAccounts. */
+export type GlpiAccountsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes GlpiApplications answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiApplicationsCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -6279,6 +6513,12 @@ export type PutTechnicalSystemIntoUseCode = "Auth.Forbidden" | "Idempotency.Dupl
 /** The input of PutTechnicalSystemIntoUse. */
 export type PutTechnicalSystemIntoUseInput = { readonly technicalSystem: TechnicalSystemId } & PutTechnicalSystemIntoUse;
 
+/** The codes RecordAccountRotation answers with, as the backend declares them (x-tarol-errors). */
+export type RecordAccountRotationCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NotFound" | "Account.RotatedInTheFuture" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordAccountRotation. */
+export type RecordAccountRotationInput = { readonly account: AccountId } & RecordAccountRotation;
+
 /** The codes RecordClause answers with, as the backend declares them (x-tarol-errors). */
 export type RecordClauseCode = "Auth.Forbidden" | "Clause.RegimeNotFollowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.NotFound" | "Stream.VersionConflict";
 
@@ -6389,6 +6629,12 @@ export type RemoveSiteExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 
 /** The input of RemoveSiteExclusion. */
 export type RemoveSiteExclusionInput = { readonly scope: ScopeId } & RemoveSiteExclusion;
+
+/** The codes RenameAccount answers with, as the backend declares them (x-tarol-errors). */
+export type RenameAccountCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameAccount. */
+export type RenameAccountInput = { readonly account: AccountId } & RenameAccount;
 
 /** The codes RenameApplication answers with, as the backend declares them (x-tarol-errors). */
 export type RenameApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -6740,6 +6986,12 @@ export type RequirementsFacets = {
   count: number;
 })[];
 };
+
+/** The codes RetireAccount answers with, as the backend declares them (x-tarol-errors). */
+export type RetireAccountCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NotFound" | "AccountState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RetireAccount. */
+export type RetireAccountInput = { readonly account: AccountId } & RetireAccount;
 
 /** The codes RetireApplication answers with, as the backend declares them (x-tarol-errors). */
 export type RetireApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -7777,11 +8029,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-without-owner" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -7795,11 +8047,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-without-owner" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -8155,6 +8407,9 @@ export type WithdrawSpaceAccessInput = { readonly spaceAccess: SpaceAccessId } &
 export const shapes = {
   enums: {
     AccessLevel: ["Use", "Administer"],
+    AccountDirectory: ["ActiveDirectory", "EntraId", "InSystem"],
+    AccountKind: ["Gmsa", "AdService", "EntraIdentity", "LocalService", "ApiUser", "OtherAccount"],
+    AccountState: ["Active", "Retired"],
     ApplicationAccessState: ["Granted", "Withdrawn"],
     ApplicationState: ["InUse", "Planned", "Retired"],
     AuditKind: ["Created", "Changed", "Removed", "Read", "Denied"],
@@ -8233,6 +8488,64 @@ export const shapes = {
       },
       fields: {
         outcome: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addAccount: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "enum",
+          enum: "AccountDirectory",
+        },
+        system: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        usedByHosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        rotatesItself: {
+          type: "boolean",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -8875,6 +9188,76 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    changeAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "enum",
+          enum: "AccountDirectory",
+        },
+        system: {
+          type: "text",
+          nullable: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        usedByHosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        rotatesItself: {
+          type: "boolean",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeAccountOwner: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
     },
     changeApplication: {
       kind: "change",
@@ -11460,6 +11843,20 @@ export const shapes = {
       },
       fields: {},
     },
+    recordAccountRotation: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        rotatedOn: {
+          type: "date",
+        },
+      },
+    },
     recordClause: {
       kind: "creation",
       params: {},
@@ -11747,6 +12144,20 @@ export const shapes = {
         site: {
           type: "id",
           id: "Site",
+        },
+      },
+    },
+    renameAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
         },
       },
     },
@@ -12135,6 +12546,16 @@ export const shapes = {
           type: "boolean",
         },
       },
+    },
+    retireAccount: {
+      kind: "change",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {},
     },
     retireApplication: {
       kind: "change",
@@ -12755,6 +13176,196 @@ export const shapes = {
     },
   },
   reads: {
+    accountDetails: {
+      kind: "view",
+      params: {
+        account: {
+          type: "id",
+          id: "Account",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "enum",
+          enum: "AccountDirectory",
+        },
+        system: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+          nullable: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        usedByHosts: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Host",
+          },
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        rotatesItself: {
+          type: "boolean",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        rotatedOn: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "AccountState",
+        },
+      },
+    },
+    accounts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "enum",
+          enum: "AccountDirectory",
+        },
+        system: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+          nullable: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        usedByHosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        rotatesItself: {
+          type: "boolean",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        rotatedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "AccountState",
+        },
+        applicationsAccountsWhere: {
+          type: "boolean",
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["Gmsa", "AdService", "EntraIdentity", "LocalService", "ApiUser", "OtherAccount"],
+          optional: true,
+        },
+        directory: {
+          type: "enum",
+          values: ["ActiveDirectory", "EntraId", "InSystem"],
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        usedByHosts: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        rotatesItself: {
+          type: "boolean",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["kind", "directory", "owner", "usedByApplications", "usedByHosts", "roles", "rotatesItself", "state"],
+    },
     applicationAccessDetails: {
       kind: "view",
       params: {
@@ -12990,6 +13601,10 @@ export const shapes = {
         },
         ownerName: {
           type: "text",
+          optional: true,
+        },
+        accounts: {
+          type: "integer",
           optional: true,
         },
       },
@@ -14857,6 +15472,61 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["family", "state"],
+    },
+    glpiAccounts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "AccountKind",
+        },
+        directory: {
+          type: "enum",
+          enum: "AccountDirectory",
+        },
+        system: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+          nullable: true,
+        },
+        usedByApplications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        rotatesItself: {
+          type: "boolean",
+        },
+        rotationDays: {
+          type: "integer",
+          nullable: true,
+        },
+        rotatedOn: {
+          type: "date",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "AccountState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
     },
     glpiApplications: {
       kind: "list",
@@ -19201,7 +19871,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-without-owner", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -19209,7 +19879,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -19223,7 +19893,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-without-owner", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -19239,7 +19909,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -19853,8 +20523,14 @@ export const shapes = {
 
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
+  /** GET /api/accounts/{account} */
+  accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
+  /** GET /api/accounts */
+  accounts: (query: AccountsQuery = {}): ReadRequest => ({ path: `/api/accounts`, query }),
   /** POST /api/objectives/{objective}/achieve-objective */
   achieveObjective: ({ objective, ...body }: AchieveObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/achieve-objective`, body }),
+  /** POST /api/accounts */
+  addAccount: (body: AddAccountInput): ChangeRequest<Created<AccountId>> => ({ method: 'POST', path: `/api/accounts`, body }),
   /** POST /api/applications */
   addApplication: (body: AddApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications`, body }),
   /** POST /api/communications */
@@ -19921,6 +20597,10 @@ export const requests = {
   businessProcesses: (query: BusinessProcessesQuery = {}): ReadRequest => ({ path: `/api/business-processes`, query }),
   /** POST /api/management-reviews/{managementReview}/cancel-management-review */
   cancelManagementReview: ({ managementReview, ...body }: CancelManagementReviewInput): ChangeRequest => ({ method: 'POST', path: `/api/management-reviews/${enc(managementReview)}/cancel-management-review`, body }),
+  /** POST /api/accounts/{account}/change-account */
+  changeAccount: ({ account, ...body }: ChangeAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/change-account`, body }),
+  /** POST /api/accounts/{account}/change-account-owner */
+  changeAccountOwner: ({ account, ...body }: ChangeAccountOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/change-account-owner`, body }),
   /** POST /api/applications/{application}/change-application */
   changeApplication: ({ application, ...body }: ChangeApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/change-application`, body }),
   /** POST /api/application-accesses/{applicationAccess}/change-application-access */
@@ -20157,6 +20837,8 @@ export const requests = {
   frameworkDetails: ({ framework }: { readonly framework: FrameworkId }): ReadRequest => ({ path: `/api/frameworks/${enc(framework)}`, subject: framework, stream: "Framework" }),
   /** GET /api/frameworks */
   frameworks: (query: FrameworksQuery = {}): ReadRequest => ({ path: `/api/frameworks`, query }),
+  /** GET /api/glpi-accounts */
+  glpiAccounts: (query: GlpiAccountsQuery = {}): ReadRequest => ({ path: `/api/glpi-accounts`, query }),
   /** GET /api/glpi-applications */
   glpiApplications: (query: GlpiApplicationsQuery = {}): ReadRequest => ({ path: `/api/glpi-applications`, query }),
   /** GET /api/glpi-contracts */
@@ -20291,6 +20973,8 @@ export const requests = {
   putHostIntoUse: ({ host, ...body }: PutHostIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/put-host-into-use`, body }),
   /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
   putTechnicalSystemIntoUse: ({ technicalSystem, ...body }: PutTechnicalSystemIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/put-technical-system-into-use`, body }),
+  /** POST /api/accounts/{account}/record-account-rotation */
+  recordAccountRotation: ({ account, ...body }: RecordAccountRotationInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/record-account-rotation`, body }),
   /** POST /api/clauses */
   recordClause: (body: RecordClauseInput): ChangeRequest<Created<ClauseId>> => ({ method: 'POST', path: `/api/clauses`, body }),
   /** POST /api/data-processings */
@@ -20315,6 +20999,8 @@ export const requests = {
   removeScopeInterface: ({ scope, ...body }: RemoveScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-scope-interface`, body }),
   /** POST /api/scopes/{scope}/remove-site-exclusion */
   removeSiteExclusion: ({ scope, ...body }: RemoveSiteExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-site-exclusion`, body }),
+  /** POST /api/accounts/{account}/rename-account */
+  renameAccount: ({ account, ...body }: RenameAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/rename-account`, body }),
   /** POST /api/applications/{application}/rename-application */
   renameApplication: ({ application, ...body }: RenameApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/rename-application`, body }),
   /** POST /api/business-areas/{businessArea}/rename-business-area */
@@ -20375,6 +21061,8 @@ export const requests = {
   requirementDetails: ({ requirement }: { readonly requirement: RequirementId }): ReadRequest => ({ path: `/api/requirements/${enc(requirement)}`, subject: requirement, stream: "Requirement" }),
   /** GET /api/requirements */
   requirements: (query: RequirementsQuery = {}): ReadRequest => ({ path: `/api/requirements`, query }),
+  /** POST /api/accounts/{account}/retire-account */
+  retireAccount: ({ account, ...body }: RetireAccountInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/retire-account`, body }),
   /** POST /api/applications/{application}/retire-application */
   retireApplication: ({ application, ...body }: RetireApplicationInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/retire-application`, body }),
   /** POST /api/business-areas/{businessArea}/retire-business-area */
@@ -20548,6 +21236,18 @@ export const rules = {
   achieveObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addAccount: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "directory": [{"rule":"Required","code":"Required"}],
+    "system": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "usedByApplications": [{"rule":"Required","code":"Required"}],
+    "usedByHosts": [{"rule":"Required","code":"Required"}],
+    "roles": [{"rule":"Required","code":"Required"}],
+    "rotatesItself": [{"rule":"Required","code":"Required"}],
+    "rotationDays": [{"rule":"Range","code":"Range","min":1,"max":1095}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addApplication: {
     "system": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -20682,6 +21382,20 @@ export const rules = {
   },
   assignHostDependencies: {
     "dependsOn": [{"rule":"Required","code":"Required"}],
+  },
+  changeAccount: {
+    "kind": [{"rule":"Required","code":"Required"}],
+    "directory": [{"rule":"Required","code":"Required"}],
+    "system": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "usedByApplications": [{"rule":"Required","code":"Required"}],
+    "usedByHosts": [{"rule":"Required","code":"Required"}],
+    "roles": [{"rule":"Required","code":"Required"}],
+    "rotatesItself": [{"rule":"Required","code":"Required"}],
+    "rotationDays": [{"rule":"Range","code":"Range","min":1,"max":1095}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeAccountOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
   },
   changeApplication: {
     "vendor": [{"rule":"Length","code":"Length","min":1,"max":150}],
@@ -21185,6 +21899,9 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "units": [{"rule":"Range","code":"Range","min":1}],
   },
+  recordAccountRotation: {
+    "rotatedOn": [{"rule":"Required","code":"Required"}],
+  },
   recordClause: {
     "regime": [{"rule":"Required","code":"Required"}],
     "code": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":30}],
@@ -21247,6 +21964,9 @@ export const rules = {
   },
   removeSiteExclusion: {
     "site": [{"rule":"Required","code":"Required"}],
+  },
+  renameAccount: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameApplication: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -21392,6 +22112,7 @@ export const rules = {
 
 /** The bounds of each read's query values (minItems, maxItems, minimum, maximum), e.g. `changeHistory(…, { limits: limits.tarolAudit })`. */
 export const limits = {
+  accounts: { facets: { maxItems: 8 } },
   applicationAccesses: { facets: { maxItems: 8 } },
   applicationContracts: { facets: { maxItems: 8 } },
   applications: { facets: { maxItems: 8 } },
@@ -21451,7 +22172,10 @@ export const limits = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
+  accountDetails: ["Account.NotFound", "Auth.Forbidden"],
+  accounts: ["Auth.Forbidden", "Projection.Building"],
   achieveObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "ObjectiveState.NotAllowed", "Stream.VersionConflict"],
+  addAccount: ["Account.AccountNameTaken", "Account.NoAccountSystem", "Account.NoRotation", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   addApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   addCommunication: ["Auth.Forbidden", "Communication.CommunicationOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   addDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
@@ -21485,6 +22209,8 @@ export const errors = {
   businessProcessDetails: ["Auth.Forbidden", "BusinessProcess.NotFound"],
   businessProcesses: ["Auth.Forbidden", "Projection.Building"],
   cancelManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementReviewState.NotAllowed", "Stream.VersionConflict"],
+  changeAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NoAccountSystem", "Account.NoRotation", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  changeAccountOwner: ["Account.AccountNameTaken", "Account.AccountOwnerDisbanded", "Account.AccountRetired", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeApplicationOwner: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -21603,6 +22329,7 @@ export const errors = {
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
   frameworks: ["Auth.Forbidden", "Projection.Building"],
+  glpiAccounts: ["Auth.Forbidden", "Projection.Building"],
   glpiApplications: ["Auth.Forbidden", "Projection.Building"],
   glpiContracts: ["Auth.Forbidden", "Projection.Building"],
   glpiDataStores: ["Auth.Forbidden", "Projection.Building"],
@@ -21670,6 +22397,7 @@ export const errors = {
   putEquipmentIntoUse: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "EquipmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putHostIntoUse: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putTechnicalSystemIntoUse: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
+  recordAccountRotation: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Account.RotatedInTheFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -21682,6 +22410,7 @@ export const errors = {
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  renameAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -21712,6 +22441,7 @@ export const errors = {
   requirementContracts: ["Auth.Forbidden", "Projection.Building"],
   requirementDetails: ["Auth.Forbidden", "Requirement.NotFound"],
   requirements: ["Auth.Forbidden", "Projection.Building"],
+  retireAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "AccountState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireApplication: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireBusinessArea: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.HasActiveProcesses", "BusinessArea.NotFound", "BusinessAreaState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
   retireBusinessDomain: ["Auth.Forbidden", "BusinessDomain.DomainNameTaken", "BusinessDomain.DomainRetired", "BusinessDomain.HasActiveSubdomains", "BusinessDomain.NotFound", "BusinessDomainState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict"],
@@ -21804,6 +22534,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives/{objective}/achieve-objective */
       achieveObjective: (input: AchieveObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, AchieveObjectiveCode>> =>
         client.change(requests.achieveObjective(input), options) as Promise<Result<undefined, AchieveObjectiveCode>>,
+      /** POST /api/accounts */
+      addAccount: (input: AddAccountInput, options?: ChangeOptions): Promise<Result<Created<AccountId>, AddAccountCode>> =>
+        client.change<Created<AccountId>>(requests.addAccount(input), options) as Promise<Result<Created<AccountId>, AddAccountCode>>,
       /** POST /api/applications */
       addApplication: (input: AddApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, AddApplicationCode>> =>
         client.change<Created<ApplicationId>>(requests.addApplication(input), options) as Promise<Result<Created<ApplicationId>, AddApplicationCode>>,
@@ -21870,6 +22603,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/cancel-management-review */
       cancelManagementReview: (input: CancelManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, CancelManagementReviewCode>> =>
         client.change(requests.cancelManagementReview(input), options) as Promise<Result<undefined, CancelManagementReviewCode>>,
+      /** POST /api/accounts/{account}/change-account */
+      changeAccount: (input: ChangeAccountInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountCode>> =>
+        client.change(requests.changeAccount(input), options) as Promise<Result<undefined, ChangeAccountCode>>,
+      /** POST /api/accounts/{account}/change-account-owner */
+      changeAccountOwner: (input: ChangeAccountOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeAccountOwnerCode>> =>
+        client.change(requests.changeAccountOwner(input), options) as Promise<Result<undefined, ChangeAccountOwnerCode>>,
       /** POST /api/applications/{application}/change-application */
       changeApplication: (input: ChangeApplicationInput, options?: ChangeOptions): Promise<Result<undefined, ChangeApplicationCode>> =>
         client.change(requests.changeApplication(input), options) as Promise<Result<undefined, ChangeApplicationCode>>,
@@ -22230,6 +22969,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
       putTechnicalSystemIntoUse: (input: PutTechnicalSystemIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutTechnicalSystemIntoUseCode>> =>
         client.change(requests.putTechnicalSystemIntoUse(input), options) as Promise<Result<undefined, PutTechnicalSystemIntoUseCode>>,
+      /** POST /api/accounts/{account}/record-account-rotation */
+      recordAccountRotation: (input: RecordAccountRotationInput, options?: ChangeOptions): Promise<Result<undefined, RecordAccountRotationCode>> =>
+        client.change(requests.recordAccountRotation(input), options) as Promise<Result<undefined, RecordAccountRotationCode>>,
       /** POST /api/clauses */
       recordClause: (input: RecordClauseInput, options?: ChangeOptions): Promise<Result<Created<ClauseId>, RecordClauseCode>> =>
         client.change<Created<ClauseId>>(requests.recordClause(input), options) as Promise<Result<Created<ClauseId>, RecordClauseCode>>,
@@ -22260,6 +23002,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/remove-site-exclusion */
       removeSiteExclusion: (input: RemoveSiteExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveSiteExclusionCode>> =>
         client.change(requests.removeSiteExclusion(input), options) as Promise<Result<undefined, RemoveSiteExclusionCode>>,
+      /** POST /api/accounts/{account}/rename-account */
+      renameAccount: (input: RenameAccountInput, options?: ChangeOptions): Promise<Result<undefined, RenameAccountCode>> =>
+        client.change(requests.renameAccount(input), options) as Promise<Result<undefined, RenameAccountCode>>,
       /** POST /api/applications/{application}/rename-application */
       renameApplication: (input: RenameApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RenameApplicationCode>> =>
         client.change(requests.renameApplication(input), options) as Promise<Result<undefined, RenameApplicationCode>>,
@@ -22341,6 +23086,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/glpi-sync-runs */
       requestGlpiSync: (input: RequestGlpiSyncInput, options?: ChangeOptions): Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>> =>
         client.change<Created<GlpiSyncRunId>>(requests.requestGlpiSync(input), options) as Promise<Result<Created<GlpiSyncRunId>, RequestGlpiSyncCode>>,
+      /** POST /api/accounts/{account}/retire-account */
+      retireAccount: (input: RetireAccountInput, options?: ChangeOptions): Promise<Result<undefined, RetireAccountCode>> =>
+        client.change(requests.retireAccount(input), options) as Promise<Result<undefined, RetireAccountCode>>,
       /** POST /api/applications/{application}/retire-application */
       retireApplication: (input: RetireApplicationInput, options?: ChangeOptions): Promise<Result<undefined, RetireApplicationCode>> =>
         client.change(requests.retireApplication(input), options) as Promise<Result<undefined, RetireApplicationCode>>,
@@ -22478,6 +23226,16 @@ export function tarol(client: TarolClient) {
         client.change(requests.withdrawSpaceAccess(input), options) as Promise<Result<undefined, WithdrawSpaceAccessCode>>,
     },
     queries: {
+      /** GET /api/accounts/{account} */
+      accountDetails: (p: { readonly account: AccountId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<AccountDetails, AccountDetailsCode>> => {
+        const r = requests.accountDetails(p);
+        return client.read<AccountDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<AccountDetails, AccountDetailsCode>>;
+      },
+      /** GET /api/accounts */
+      accounts: (query?: AccountsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<AccountsRow, AccountsFacets>, AccountsCode>> => {
+        const r = requests.accounts(query);
+        return client.read<Page<AccountsRow, AccountsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<AccountsRow, AccountsFacets>, AccountsCode>>;
+      },
       /** GET /api/application-accesses/{applicationAccess} */
       applicationAccessDetails: (p: { readonly applicationAccess: ApplicationAccessId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ApplicationAccessDetails, ApplicationAccessDetailsCode>> => {
         const r = requests.applicationAccessDetails(p);
@@ -22652,6 +23410,11 @@ export function tarol(client: TarolClient) {
       frameworks: (query?: FrameworksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>> => {
         const r = requests.frameworks(query);
         return client.read<Page<FrameworksRow, FrameworksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FrameworksRow, FrameworksFacets>, FrameworksCode>>;
+      },
+      /** GET /api/glpi-accounts */
+      glpiAccounts: (query?: GlpiAccountsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiAccountsRow>, GlpiAccountsCode>> => {
+        const r = requests.glpiAccounts(query);
+        return client.read<Page<GlpiAccountsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiAccountsRow>, GlpiAccountsCode>>;
       },
       /** GET /api/glpi-applications */
       glpiApplications: (query?: GlpiApplicationsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiApplicationsRow>, GlpiApplicationsCode>> => {

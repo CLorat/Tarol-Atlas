@@ -18,6 +18,360 @@
           {
             "type": "object",
             "properties": {
+              "AddAccount": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "kind": {
+                    "enum": [
+                      "Gmsa",
+                      "AdService",
+                      "EntraIdentity",
+                      "LocalService",
+                      "ApiUser",
+                      "OtherAccount"
+                    ]
+                  },
+                  "directory": {
+                    "enum": [
+                      "ActiveDirectory",
+                      "EntraId",
+                      "InSystem"
+                    ]
+                  },
+                  "system": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "owner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "usedByApplications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "usedByHosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Host an earlier step created."
+                    }
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a ManagementRole an earlier step created."
+                    }
+                  },
+                  "rotatesItself": {
+                    "type": "boolean"
+                  },
+                  "rotationDays": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1095
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "directory",
+                  "rotatesItself"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AddAccount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameAccount": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The name of a Account an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameAccount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its kind, where it lives, what uses it, the roles it holds and how it is rotated.",
+            "type": "object",
+            "properties": {
+              "ChangeAccount": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The name of a Account an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "enum": [
+                      "Gmsa",
+                      "AdService",
+                      "EntraIdentity",
+                      "LocalService",
+                      "ApiUser",
+                      "OtherAccount"
+                    ]
+                  },
+                  "directory": {
+                    "enum": [
+                      "ActiveDirectory",
+                      "EntraId",
+                      "InSystem"
+                    ]
+                  },
+                  "system": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "usedByApplications": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Application an earlier step created."
+                    }
+                  },
+                  "usedByHosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Host an earlier step created."
+                    }
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a ManagementRole an earlier step created."
+                    }
+                  },
+                  "rotatesItself": {
+                    "type": "boolean"
+                  },
+                  "rotationDays": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1095
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "kind",
+                  "directory",
+                  "rotatesItself"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeAccount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeAccountOwner": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The name of a Account an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeAccountOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RecordAccountRotation": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The name of a Account an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rotatedOn": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "rotatedOn"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordAccountRotation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireAccount": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The name of a Account an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "account"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Account, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireAccount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "DefineBusinessDomain": {
                 "type": "object",
                 "properties": {

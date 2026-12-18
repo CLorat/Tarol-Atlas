@@ -350,6 +350,7 @@ view HostDetails of Host {
   related ClusterMembers by memberOf en "Members (GLPI's impact analysis knows no HA or vMotion: there, each affects every machine on the cluster)"
     de "Mitglieder (GLPIs Auswirkungsanalyse kennt weder HA noch vMotion: dort wirkt jedes auf jede Maschine im Cluster)"
   related Applications by hosts en "Applications" de "Anwendungen"
+  related Accounts by usedByHosts en "Service accounts" de "Dienstkonten"
   related DataStores by hosts en "Data stores" de "Datenspeicher"
   related HostContracts by hosts en "Contracts" de "Verträge"
 }

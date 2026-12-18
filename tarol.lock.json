@@ -1,5 +1,149 @@
 {
   "events": {
+    "Atlas/account.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "AccountDirectory",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "AccountSystem?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "usedByApplications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "usedByHosts",
+          "type": "List<Host>",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "AccountDirectory",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "AccountSystem?",
+          "pii": false
+        },
+        {
+          "name": "usedByApplications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "usedByHosts",
+          "type": "List<Host>",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/account.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/account.rotated": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "rotatedOn",
+          "type": "Date",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/application_access.granted": {
       "version": 1,
       "fields": [
@@ -4174,6 +4318,86 @@
     }
   },
   "lists": {
+    "Atlas/Accounts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "AccountDirectory",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "AccountSystem?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "usedByApplications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "usedByHosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "rotatedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "applicationsAccountsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
+        }
+      ]
+    },
     "Atlas/ApplicationAccesses": {
       "version": 1,
       "columns": [
@@ -4237,7 +4461,7 @@
       ]
     },
     "Atlas/Applications": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "name",
@@ -4292,6 +4516,12 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        },
+        {
+          "name": "accounts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Accounts by usedByApplications where state == Active"
         },
         {
           "name": "frameworksApplicationsWhere",
@@ -5322,6 +5552,67 @@
           "type": "Int",
           "pii": false,
           "rollup": "count Applications by frameworks where state == InUse"
+        }
+      ]
+    },
+    "Atlas/GlpiAccounts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "AccountKind",
+          "pii": false
+        },
+        {
+          "name": "directory",
+          "type": "AccountDirectory",
+          "pii": false
+        },
+        {
+          "name": "system",
+          "type": "AccountSystem?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "usedByApplications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "rotatedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
         }
       ]
     },
@@ -8365,6 +8656,105 @@
     }
   },
   "findings": {
+    "Atlas/account-never-rotated": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotatedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "a.state == Account.Active and not a.rotatesItself and a.rotatedOn == null"
+        }
+      ]
+    },
+    "Atlas/account-rotation-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "rotatesItself",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "rotatedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "rotationDays",
+          "type": "RotationDays?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "a.state == Account.Active and not a.rotatesItself and a.rotatedOn != null and a.rotationDays != null"
+        },
+        {
+          "name": "accountRotationDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "a.rotatedOn + days(a.rotationDays)"
+        }
+      ]
+    },
+    "Atlas/account-without-owner": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "AccountState",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "AccountName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "a.state == Account.Active and a.owner == null"
+        }
+      ]
+    },
     "Atlas/cia-missing": {
       "version": 1,
       "columns": [

@@ -28,6 +28,9 @@
  *      profile may read it
  *   5c. the custom asset type "Equipment" (D-74) for the infrastructure GLPI has no type for (UPS, SAN storage, other), in
  *      impact analysis like GLPI's network devices and PDUs, which get the statuses of step 5 and the Atlas id too
+ *   5d. the custom asset type "Account" (D-81) for service accounts: technical accounts an application runs as (a gMSA, an
+ *      AD service account, an Entra managed identity, a local account, an API user), in impact analysis so an account's page
+ *      shows the applications that stop without it; no secret is ever written
  *   5b. the custom asset type "Process" (an asset definition, docs/glpi-processes.md) with impact analysis and history, so a
  *      host's impact analysis reaches the processes that need its system; Admin, Super-Admin and "Atlas sync" may write it,
  *      every other profile may read it. Only a Super-Admin may create a definition, and the newer API has no route for it
@@ -66,7 +69,8 @@ $apiNetwork = getenv('ATLAS_API_NETWORK') ?: '172.16.0.0-172.31.255.255';
 $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
 $keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
-    'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset', 'Rack'];
+    'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset', 'Rack',
+    'Glpi\\CustomAsset\\AccountAsset'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();
@@ -252,6 +256,29 @@ if (!$equipment->getFromDBByCrit(['system_name' => 'Equipment'])) {
     exit(4);
 }
 echo "provision: the asset type \"Equipment\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
+
+// 5d. the asset type Account (D-81): service accounts, affecting the applications that run as them
+$account = new Glpi\Asset\AssetDefinition();
+$accountDefinition = [
+    'label' => 'Account',
+    'comment' => 'A service account from Tarol Atlas (gMSA, AD service account, managed identity, API user): what runs as it.',
+    'is_active' => 1,
+    'capacities' => [
+        ['name' => Glpi\Asset\Capacity\HasImpactCapacity::class],
+        ['name' => Glpi\Asset\Capacity\HasHistoryCapacity::class],
+    ],
+    'profiles' => $processRights,
+];
+if (!$account->getFromDBByCrit(['system_name' => 'Account'])) {
+    if ($account->add(['system_name' => 'Account'] + $accountDefinition) === false) {
+        fwrite(STDERR, "provision: the asset type Account could not be created\n");
+        exit(4);
+    }
+} elseif (!$account->update(['id' => $account->getID()] + $accountDefinition)) {
+    fwrite(STDERR, "provision: the asset type Account could not be updated\n");
+    exit(4);
+}
+echo "provision: the asset type \"Account\" with impact analysis; Admin, Super-Admin and \"$syncProfileName\" write it\n";
 
 // 6. the Atlas id in the Fields plugin
 if (!Plugin::isPluginActive('fields')) {
