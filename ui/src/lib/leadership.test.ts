@@ -92,6 +92,7 @@ describe('to-dos', () => {
             'contract-ran-out',
             'framework-out-of-support',
             'framework-support-ending',
+            'fulfilment-review-due',
             'host-out-of-support',
             'host-support-ending',
             'management-review-due',

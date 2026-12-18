@@ -1840,6 +1840,110 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/fulfilment.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "requirement",
+          "type": "Requirement",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "technicalSystem",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "host",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "equipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "FulfilmentStatus",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "FulfilmentNote?",
+          "pii": false
+        },
+        {
+          "name": "evidence",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/fulfilment.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "status",
+          "type": "FulfilmentStatus",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "note",
+          "type": "FulfilmentNote?",
+          "pii": false
+        },
+        {
+          "name": "evidence",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/fulfilment.withdrawn": {
+      "version": 1,
+      "fields": []
+    },
     "Atlas/glpi_link.change_checked": {
       "version": 1,
       "fields": [
@@ -6386,6 +6490,124 @@
         }
       ]
     },
+    "Atlas/Fulfilments": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "requirement",
+          "type": "Requirement",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "technicalSystem",
+          "type": "TechnicalSystem?",
+          "pii": false
+        },
+        {
+          "name": "application",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "host",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "equipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "dataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "account",
+          "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "FulfilmentStatus",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "evidence",
+          "type": "Url?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "FulfilmentState",
+          "pii": false
+        },
+        {
+          "name": "requirementTitle",
+          "type": "RequirementTitle",
+          "pii": false,
+          "copied": "requirement.title from Requirements"
+        },
+        {
+          "name": "spaceName",
+          "type": "SpaceName",
+          "pii": false,
+          "copied": "space.name from Spaces"
+        },
+        {
+          "name": "technicalSystemName",
+          "type": "SystemName",
+          "pii": false,
+          "copied": "technicalSystem.name from TechnicalSystems"
+        },
+        {
+          "name": "applicationName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "application.name from Applications"
+        },
+        {
+          "name": "hostName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "host.name from Hosts"
+        },
+        {
+          "name": "equipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "equipment.name from EquipmentList"
+        },
+        {
+          "name": "dataStoreName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "dataStore.name from DataStores"
+        },
+        {
+          "name": "accountName",
+          "type": "AccountName",
+          "pii": false,
+          "copied": "account.name from Accounts"
+        }
+      ]
+    },
     "Atlas/GlpiAccounts": {
       "version": 2,
       "columns": [
@@ -8508,7 +8730,7 @@
       ]
     },
     "Atlas/Risks": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "title",
@@ -8624,6 +8846,11 @@
         {
           "name": "acceptedOn",
           "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "justification",
+          "type": "RiskText?",
           "pii": false
         },
         {
@@ -10522,6 +10749,81 @@
           "type": "Bool",
           "pii": false,
           "derived": "f.state == Framework.Active and f.endOfSupport != null"
+        }
+      ]
+    },
+    "Atlas/fulfilment-not-met": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FulfilmentState",
+          "pii": false
+        },
+        {
+          "name": "status",
+          "type": "FulfilmentStatus",
+          "pii": false
+        },
+        {
+          "name": "requirement",
+          "type": "Requirement",
+          "pii": false
+        },
+        {
+          "name": "requirementTitle",
+          "type": "RequirementTitle",
+          "pii": false,
+          "copied": "requirement.title from Requirements"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "f.state == Fulfilment.Active and (f.status == FulfilmentStatus.Partly) or (f.status == FulfilmentStatus.NotFulfilled)"
+        }
+      ]
+    },
+    "Atlas/fulfilment-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FulfilmentState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays",
+          "pii": false
+        },
+        {
+          "name": "requirement",
+          "type": "Requirement",
+          "pii": false
+        },
+        {
+          "name": "requirementTitle",
+          "type": "RequirementTitle",
+          "pii": false,
+          "copied": "requirement.title from Requirements"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "f.state == Fulfilment.Active"
+        },
+        {
+          "name": "fulfilmentReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "f.reviewedOn + days(f.reviewDays)"
         }
       ]
     },

@@ -115,7 +115,7 @@ export interface RegisterRow {
     readonly actionRequired: boolean;
     readonly treatment: RiskTreatment | null;
     /** Who accepted it and when, while the treatment is Accept. */
-    readonly accepted: { readonly by: string; readonly on: string | null } | null;
+    readonly accepted: { readonly by: string; readonly on: string | null; readonly why: string | null } | null;
     /** The protection the asset earns (a hint for its severity), when the risk is on a technical system or space. */
     readonly hint: string | null;
     /** D-85: the requirements that reduce it, by title, and its residual scores. */
@@ -184,7 +184,7 @@ export function register(
                 treatment: r.treatment,
                 accepted:
                     r.treatment === 'Accept' && r.acceptedBy !== null
-                        ? { by: r.acceptedByName ?? '', on: r.acceptedOn }
+                        ? { by: r.acceptedByName ?? '', on: r.acceptedOn, why: r.justification }
                         : null,
                 hint: hint(r, hints),
                 reducedBy: r.reducedBy.map((id) => ({ id, title: titles.get(id) ?? '' })),
@@ -292,7 +292,7 @@ function assets(a: AssetLists): Asset[] {
 
 /** One risk on one asset: its own, or inherited through its type or a characteristic. */
 export interface AssetRisk {
-    readonly asset: { readonly kind: string; readonly name: string; readonly href: string };
+    readonly asset: { readonly kind: string; readonly id: string; readonly name: string; readonly href: string };
     readonly risk: RegisterRow;
     /** `own`, or the type or characteristic it comes through. */
     readonly via: { readonly kind: 'own' | 'type' | 'characteristic'; readonly name: string };
@@ -305,7 +305,7 @@ export function inherited(rows: readonly RegisterRow[], lists: AssetLists): Asse
         for (const risk of rows) {
             const t = risk.target;
             if (!t) continue;
-            const where = { kind: asset.kind, name: asset.name, href: asset.href };
+            const where = { kind: asset.kind, id: asset.id, name: asset.name, href: asset.href };
             if (t.asset && t.id === asset.id) out.push({ asset: where, risk, via: { kind: 'own', name: '' } });
             else if (!t.asset && t.kind !== 'Characteristic' && t.id === asset.type)
                 out.push({ asset: where, risk, via: { kind: 'type', name: t.name } });

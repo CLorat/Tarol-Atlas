@@ -5788,6 +5788,45 @@
         "residualOccurrence": 3,
         "residualDetection": 2
       }
+    },
+    {
+      "$comment": "Fulfilment reviewed per asset (D-86): cold store 1 has both of the door risk's requirements in place (reduced to an acceptable level for ISO/IEC 27001), cold store 2's door alarm is only partly in place (open).",
+      "RecordFulfilment": {
+        "requirement": "Cold room doors alarm after 60 seconds",
+        "space": "HAM-2/Cold store 1",
+        "status": "Fulfilled",
+        "reviewedOn": "2026-12-10",
+        "reviewDays": 365,
+        "evidence": "https://intranet.example/qa/door-alarm-test-cs1"
+      }
+    },
+    {
+      "RecordFulfilment": {
+        "requirement": "Probe alarms reach the on-call phone",
+        "space": "HAM-2/Cold store 1",
+        "status": "Fulfilled",
+        "reviewedOn": "2026-12-10",
+        "reviewDays": 182
+      }
+    },
+    {
+      "RecordFulfilment": {
+        "requirement": "Cold room doors alarm after 60 seconds",
+        "space": "HAM-2/Cold store 2",
+        "status": "Partly",
+        "reviewedOn": "2026-12-10",
+        "note": "The alarm sounds, but only at the door, not in the office.",
+        "reviewDays": 182
+      }
+    },
+    {
+      "RecordFulfilment": {
+        "requirement": "Probe alarms reach the on-call phone",
+        "space": "HAM-2/Cold store 2",
+        "status": "Fulfilled",
+        "reviewedOn": "2026-12-10",
+        "reviewDays": 182
+      }
     }
   ]
 }

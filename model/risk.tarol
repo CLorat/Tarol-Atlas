@@ -241,12 +241,12 @@ view RiskDetails of Risk {
 }
 
 /// Every risk with what it is on, its regimes, its scores, its priority number and what is done about it.
-list Risks of Risk version 2 {
+list Risks of Risk version 3 {
   columns title sort default, spaceType, spaceType.name, systemType, systemType.name, hostType, hostType.name, equipmentType,
     equipmentType.name, dataStoreType, dataStoreType.name, accountType, accountType.name, characteristic, characteristic.name,
     space, space.name, technicalSystem, technicalSystem.name, application, application.name, host, host.name, equipment,
     equipment.name, dataStore, dataStore.name, account, account.name, regimes, owner, owner.name, severity, occurrence, detection,
-    treatment, acceptedBy, acceptedBy.name, acceptedOn, reducedBy, residualSeverity, residualOccurrence, residualDetection, state
+    treatment, acceptedBy, acceptedBy.name, acceptedOn, justification, reducedBy, residualSeverity, residualOccurrence, residualDetection, state
   filter spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem,
     application, host, equipment, dataStore, account, regimes, owner, treatment, reducedBy, state
 }

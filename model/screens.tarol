@@ -556,3 +556,14 @@ screen RisksScreen {
   tab "open" Risks where state = Open en "Open" de "Offen"
   actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, ReduceRisk, CloseRisk
 }
+
+// D-86: whether each requirement is fulfilled on each asset (the page Audit groups the risks per regime)
+screen FulfilmentsScreen {
+  route "/fulfilment"
+  title en "Fulfilment" de "Erfüllung"
+  navigation group "Context"
+  icon "requirement"
+  shows Fulfilments, FulfilmentDetails
+  tab "active" Fulfilments where state = Active en "Reviewed" de "Überprüft"
+  actions RecordFulfilment, ReviewFulfilment, WithdrawFulfilment
+}

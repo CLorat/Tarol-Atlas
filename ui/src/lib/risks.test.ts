@@ -46,6 +46,7 @@ const risk = (
     treatment: null,
     acceptedBy: null,
     acceptedOn: null,
+    justification: null,
     reducedBy: [],
     residualSeverity: null,
     residualOccurrence: null,

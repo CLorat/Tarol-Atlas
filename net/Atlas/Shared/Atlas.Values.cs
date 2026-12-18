@@ -59,6 +59,10 @@ public enum Supply { Power, Network, Storage, OtherSupply }
 [JsonConverter(typeof(JsonStringEnumConverter<FrameworkFamily>))]
 public enum FrameworkFamily { DotNet, Php, Java, NodeJs, Python, Other }
 
+/// <summary>How far a requirement is met on an asset (D-86).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<FulfilmentStatus>))]
+public enum FulfilmentStatus { Fulfilled, Partly, NotFulfilled, NotApplicable }
+
 /// <summary>Whose personal data it is (GDPR Art. 4 (1), Art. 30 (1) c).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<DataSubject>))]
 public enum DataSubject { Employees, Drivers, Customers, SuppliersStaff, OtherSubjects }

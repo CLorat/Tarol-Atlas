@@ -7307,4 +7307,261 @@ public sealed class AtlasModelTests
         var found1 = (await rows1.Findings(RiskReducedByNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.Contains(found1.Items, f => f.Code == "risk-reduced-by-nothing");
     }
+
+    [Fact]
+    public async Task AFulfilmentIsOnExactlyOneAsset()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, monitoring, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error OneFulfilmentAsset");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == FulfilmentErrors.OneFulfilmentAsset);
+    }
+
+    [Fact]
+    public async Task AFulfilmentReviewIsNotRecordedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 20), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ReviewedAhead");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == FulfilmentErrors.ReviewedAhead);
+    }
+
+    [Fact]
+    public async Task ALaterReviewIsNotRecordedAhead()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordFulfilment: {outcome6.Result}");
+        var fulfilment = (Id<Fulfilment>)outcome6.Result.GetValueOrThrow().StreamId;
+        test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
+        var outcome7 = await test.When(new ReviewFulfilment(fulfilment, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 31), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error ReviewedAhead");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == FulfilmentErrors.ReviewedAhead);
+    }
+
+    [Fact]
+    public async Task APartlyFulfilledRequirementSaysWhatIsMissing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Partly, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error PartlyWithoutNote");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == FulfilmentErrors.PartlyWithoutNote);
+    }
+
+    [Fact]
+    public async Task ALaterReviewSaysWhatIsMissing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordFulfilment: {outcome6.Result}");
+        var fulfilment = (Id<Fulfilment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new ReviewFulfilment(fulfilment, FulfilmentStatus.NotFulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(182)), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error PartlyWithoutNote");
+        Assert.Contains(Assert.IsType<Invalid>(violation7).Errors, error => error.Code == FulfilmentErrors.PartlyWithoutNote);
+    }
+
+    [Fact]
+    public async Task AWithdrawnRequirementIsNotReviewed()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new WithdrawRequirement(probes), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given WithdrawRequirement: {outcome6.Result}");
+        var outcome7 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error FulfilmentRequirementWithdrawn");
+        Assert.Equal(FulfilmentErrors.FulfilmentRequirementWithdrawn, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task AFulfilmentIsDueAfterItsReviewDays()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(182)), Actor.User("ada"));
+        var fulfilment = (Id<Fulfilment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FulfilmentReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FulfilmentReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 14, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "fulfilment-review-due");
+        var rows2 = ProjectionTest<FulfilmentReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FulfilmentReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2027, 6, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "fulfilment-review-due");
+        var rows3 = ProjectionTest<FulfilmentNotMetFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(FulfilmentNotMetFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "fulfilment-not-met");
+    }
+
+    [Fact]
+    public async Task ARequirementNotFullyMetIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.Partly, new DateOnly(2026, 12, 14), new FulfilmentNote("No second channel yet."), Option.None, new ReviewDays(182)), Actor.User("ada"));
+        var fulfilment = (Id<Fulfilment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FulfilmentNotMetFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FulfilmentNotMetFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "fulfilment-not-met");
+    }
+
+    [Fact]
+    public async Task ARequirementFoundMetLaterIsNoLongerToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordFulfilment(probes, Option.None, Option.None, server, Option.None, Option.None, Option.None, Option.None, FulfilmentStatus.NotFulfilled, new DateOnly(2026, 12, 14), new FulfilmentNote("No probes."), Option.None, new ReviewDays(182)), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordFulfilment: {outcome6.Result}");
+        var fulfilment = (Id<Fulfilment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new ReviewFulfilment(fulfilment, FulfilmentStatus.Fulfilled, new DateOnly(2026, 12, 14), Option.None, Option.None, new ReviewDays(365)), Actor.User("ada"));
+        var rows1 = ProjectionTest<FulfilmentNotMetFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FulfilmentNotMetFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fulfilment.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "fulfilment-not-met");
+    }
 }
