@@ -2564,3 +2564,75 @@ test ARegimeSetsItsThresholds {
   when SetRegimeThresholds { actionRpn <- 80  actionSeverity <- 8  acceptableRpn <- 40 } on gdp by ada
   then emits ThresholdsSet { actionRpn <- 80  acceptableRpn <- 40 }
 }
+
+// D-85 (R2): risks reduced by requirements
+
+test ARequirementFromRiskTreatmentHasNoParty {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  when RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
+  then emits RecordedFromTreatment { source <- Treatment }
+}
+
+test APartysRequirementIsNotFromRiskTreatment {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AddInterestedParty { name <- "Pharma customers"  kind <- Customer  owner <- quality } by ada -> pharma
+  when RecordRequirement { party <- pharma  owner <- quality  title <- "Alarming probes"  source <- Treatment  addressed <- true  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada
+  then error PartyForTreatment
+}
+
+test ARequirementLinkedToAnApplicationAppliesSomewhere {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- quality } by ada -> monitoring
+  given AddApplication { system <- monitoring  name <- "Monitoring server"  owner <- quality } by ada -> server
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when LinkRequirementAssets { applications <- [server]  hosts <- []  dataStores <- []  equipment <- []  accounts <- [] } on probes by ada
+  then no finding requirement-applies-nowhere on probes at 2026-12-15
+}
+
+test ARequirementFromRiskTreatmentAppliesNowhereUntilLinked {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  when RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  then finding requirement-applies-nowhere on probes at 2026-12-15
+}
+test ARiskIsReducedByRequirements {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes in every cold room"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when ReduceRisk { reducedBy <- [probes]  residualSeverity <- 9  residualOccurrence <- 2  residualDetection <- 2 } on risk by ada
+  then emits Reduced { treatment <- Reduce  reducedBy <- [probes] }
+  then no finding risk-reduced-by-nothing on risk at 2026-12-15
+  then no finding risk-without-decision on risk at 2026-12-15
+}
+
+test ARiskIsReducedBySomething {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes in every cold room"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when ReduceRisk { reducedBy <- []  residualSeverity <- 9  residualOccurrence <- 2  residualDetection <- 2 } on risk by ada
+  then error NoReducingRequirement
+}
+
+test AReductionMakesNothingWorse {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes in every cold room"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when ReduceRisk { reducedBy <- [probes]  residualSeverity <- 9  residualOccurrence <- 4  residualDetection <- 2 } on risk by ada
+  then error ResidualWorse
+}
+
+test ARiskToBeReducedWithoutARequirementIsToDo {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given DefineCharacteristic { name <- "GxP-relevant" } by ada -> gxp
+  given IdentifyRisk { title <- "Temperature excursion unnoticed"  characteristic <- gxp  regimes <- [gdp]  owner <- quality  severity <- 9  occurrence <- 3  detection <- 4 } by ada -> risk
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes in every cold room"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when TreatRisk { treatment <- Reduce } on risk by ada
+  then finding risk-reduced-by-nothing on risk at 2026-12-15
+}

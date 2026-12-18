@@ -7119,4 +7119,192 @@ public sealed class AtlasModelTests
         Assert.Equal(80, thresholdsSet4.ActionRpn.Value);
         Assert.Equal(40, thresholdsSet4.AcceptableRpn.Value);
     }
+
+    [Fact]
+    public async Task ARequirementFromRiskTreatmentHasNoParty()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        var requirement = (Id<Requirement>)outcome2.Result.GetValueOrThrow().StreamId;
+        var recordedFromTreatment2 = Assert.Single(outcome2.Events.OfType<Requirement.RecordedFromTreatment>());
+        Assert.Equal(RequirementSource.Treatment, recordedFromTreatment2.Source);
+    }
+
+    [Fact]
+    public async Task APartysRequirementIsNotFromRiskTreatment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddInterestedParty(quality, new PartyName("Pharma customers"), PartyKind.Customer, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddInterestedParty: {outcome2.Result}");
+        var pharma = (Id<InterestedParty>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordRequirement(pharma, quality, new RequirementTitle("Alarming probes"), Option.None, RequirementSource.Treatment, Option.None, true, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error PartyForTreatment");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == RequirementErrors.PartyForTreatment);
+    }
+
+    [Fact]
+    public async Task ARequirementLinkedToAnApplicationAppliesSomewhere()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(quality, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(monitoring, quality, new ComponentName("Monitoring server"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var server = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new LinkRequirementAssets(probes, new Id<Application>[] { server }, new Id<Host>[] { }, new Id<DataStore>[] { }, new Id<Equipment>[] { }, new Id<Account>[] { }, Option.None), Actor.User("ada"));
+        var rows1 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = probes.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "requirement-applies-nowhere");
+    }
+
+    [Fact]
+    public async Task ARequirementFromRiskTreatmentAppliesNowhereUntilLinked()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        var probes = (Id<Requirement>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<RequirementAppliesNowhereFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RequirementAppliesNowhereFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = probes.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "requirement-applies-nowhere");
+    }
+
+    [Fact]
+    public async Task ARiskIsReducedByRequirements()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ReduceRisk(risk, new Id<Requirement>[] { probes }, new RiskScore(9), new RiskScore(2), new RiskScore(2)), Actor.User("ada"));
+        var reduced6 = Assert.Single(outcome6.Events.OfType<Risk.Reduced>());
+        Assert.Equal(RiskTreatment.Reduce, reduced6.Treatment);
+        Assert.Equal(new Id<Requirement>[] { probes }, reduced6.ReducedBy);
+        var rows1 = ProjectionTest<RiskReducedByNothingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskReducedByNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "risk-reduced-by-nothing");
+        var rows2 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(RiskWithoutDecisionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "risk-without-decision");
+    }
+
+    [Fact]
+    public async Task ARiskIsReducedBySomething()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ReduceRisk(risk, new Id<Requirement>[] { }, new RiskScore(9), new RiskScore(2), new RiskScore(2)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error NoReducingRequirement");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == RiskErrors.NoReducingRequirement);
+    }
+
+    [Fact]
+    public async Task AReductionMakesNothingWorse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ReduceRisk(risk, new Id<Requirement>[] { probes }, new RiskScore(9), new RiskScore(4), new RiskScore(2)), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error ResidualWorse");
+        Assert.Contains(Assert.IsType<Invalid>(violation6).Errors, error => error.Code == RiskErrors.ResidualWorse);
+    }
+
+    [Fact]
+    public async Task ARiskToBeReducedWithoutARequirementIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Quality"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var quality = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AdoptRegime(quality, new RegimeName("EU GDP"), RegimeKind.Law, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AdoptRegime: {outcome2.Result}");
+        var gdp = (Id<Regime>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
+        var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
+        var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RecordTreatmentRequirement: {outcome5.Result}");
+        var probes = (Id<Requirement>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new TreatRisk(risk, RiskTreatment.Reduce, Option.None), Actor.User("ada"));
+        var rows1 = ProjectionTest<RiskReducedByNothingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(RiskReducedByNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = risk.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "risk-reduced-by-nothing");
+    }
 }

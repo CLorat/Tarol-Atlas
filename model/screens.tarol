@@ -62,7 +62,7 @@ screen RequirementsScreen {
   tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
   tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
   tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
-  actions RecordRequirement, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+  actions RecordRequirement, RecordTreatmentRequirement, LinkRequirementAssets, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
 }
 
 // D-17: the standards, laws and schemes the integrated management system follows, with their clauses as data
@@ -554,5 +554,5 @@ screen RisksScreen {
   icon "protection"
   shows Risks, RiskDetails
   tab "open" Risks where state = Open en "Open" de "Offen"
-  actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, CloseRisk
+  actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, ReduceRisk, CloseRisk
 }

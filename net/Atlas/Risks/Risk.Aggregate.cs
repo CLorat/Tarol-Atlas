@@ -35,6 +35,11 @@ public partial class Risk : AggregateRoot<Risk>
     public Option<Id<ManagementRole>> AcceptedBy { get; private set; }
     public Option<DateOnly> AcceptedOn { get; private set; }
     public Option<RiskText> Justification { get; private set; }
+    /// <summary>D-85 (R2): the requirements that reduce it, and its scores once they are met.</summary>
+    public IReadOnlyList<Id<Requirement>> ReducedBy { get; private set; } = [];
+    public Option<RiskScore> ResidualSeverity { get; private set; }
+    public Option<RiskScore> ResidualOccurrence { get; private set; }
+    public Option<RiskScore> ResidualDetection { get; private set; }
     public RiskState State { get; private set; }
 
     public static Result<Risk> IdentifyRisk(RiskTitle title, Option<RiskText> effect, Option<RiskText> cause, Option<Id<SpaceType>> spaceType, Option<Id<SystemType>> systemType, Option<Id<HostType>> hostType, Option<Id<EquipmentType>> equipmentType, Option<Id<DataStoreType>> dataStoreType, Option<Id<AccountType>> accountType, Option<Id<Characteristic>> characteristic, Option<Id<Space>> space, Option<Id<TechnicalSystem>> technicalSystem, Option<Id<Application>> application, Option<Id<Host>> host, Option<Id<Equipment>> equipment, Option<Id<DataStore>> dataStore, Option<Id<Account>> account, IReadOnlyList<Id<Regime>> regimes, Id<Team> owner, RiskScore severity, RiskScore occurrence, RiskScore detection, Team team, DateTimeOffset now)
@@ -95,6 +100,18 @@ public partial class Risk : AggregateRoot<Risk>
         if (acceptedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("acceptedOn", RiskErrors.AcceptedAhead);
         if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(RiskErrors.AcceptorRetired);
         return Raise(new Accepted(RiskTreatment.Accept, acceptedBy, acceptedOn, justification));
+    }
+
+    /// <summary>
+    /// Reduce it by requirements (D-85, R2): the requirements whose fulfilment reduces it, and its severity, occurrence and
+    /// detection once they are met, none worse than before. Its treatment becomes Reduce.
+    /// </summary>
+    public Result ReduceRisk(IReadOnlyList<Id<Requirement>> reducedBy, RiskScore residualSeverity, RiskScore residualOccurrence, RiskScore residualDetection)
+    {
+        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
+        if (!reducedBy.Any()) return Invalid.Field("reducedBy", RiskErrors.NoReducingRequirement);
+        if (!(residualSeverity <= Severity && residualOccurrence <= Occurrence && residualDetection <= Detection)) return Invalid.Field("residualSeverity", RiskErrors.ResidualWorse);
+        return Raise(new Reduced(RiskTreatment.Reduce, reducedBy, residualSeverity, residualOccurrence, residualDetection));
     }
 
     public Result CloseRisk()

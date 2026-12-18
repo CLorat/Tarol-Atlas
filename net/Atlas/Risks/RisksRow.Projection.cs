@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>Every risk with what it is on, its regimes, its scores, its priority number and what is done about it.</summary>
-[Projection("risks", Version = 1)]
-public sealed partial record RisksRow(Guid Id, [Sort] string Title, Guid? SpaceType, Guid? SystemType, Guid? HostType, Guid? EquipmentType, Guid? DataStoreType, Guid? AccountType, Guid? Characteristic, Guid? Space, Guid? TechnicalSystem, Guid? Application, Guid? Host, Guid? Equipment, Guid? DataStore, Guid? Account, Guid[] Regimes, Guid Owner, int Severity, int Occurrence, int Detection, RiskTreatment? Treatment, Guid? AcceptedBy, DateOnly? AcceptedOn, RiskState State)
+[Projection("risks", Version = 2)]
+public sealed partial record RisksRow(Guid Id, [Sort] string Title, Guid? SpaceType, Guid? SystemType, Guid? HostType, Guid? EquipmentType, Guid? DataStoreType, Guid? AccountType, Guid? Characteristic, Guid? Space, Guid? TechnicalSystem, Guid? Application, Guid? Host, Guid? Equipment, Guid? DataStore, Guid? Account, Guid[] Regimes, Guid Owner, int Severity, int Occurrence, int Detection, RiskTreatment? Treatment, Guid? AcceptedBy, DateOnly? AcceptedOn, Guid[] ReducedBy, int? ResidualSeverity, int? ResidualOccurrence, int? ResidualDetection, RiskState State)
 {
-    public static RisksRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, null, null, null, null, null, null, null, null, [], default, default, default, default, null, null, null, RiskState.Open);
+    public static RisksRow Empty(RecordedEvent r) => new(r.StreamId, "", null, null, null, null, null, null, null, null, null, null, null, null, null, null, [], default, default, default, default, null, null, null, [], null, null, null, RiskState.Open);
     public RisksRow When(Risk.Identified e) => this with { Title = e.Title.Value, SpaceType = e.SpaceType.Map(static v => v.Value).ToNullable(), SystemType = e.SystemType.Map(static v => v.Value).ToNullable(), HostType = e.HostType.Map(static v => v.Value).ToNullable(), EquipmentType = e.EquipmentType.Map(static v => v.Value).ToNullable(), DataStoreType = e.DataStoreType.Map(static v => v.Value).ToNullable(), AccountType = e.AccountType.Map(static v => v.Value).ToNullable(), Characteristic = e.Characteristic.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), TechnicalSystem = e.TechnicalSystem.Map(static v => v.Value).ToNullable(), Application = e.Application.Map(static v => v.Value).ToNullable(), Host = e.Host.Map(static v => v.Value).ToNullable(), Equipment = e.Equipment.Map(static v => v.Value).ToNullable(), DataStore = e.DataStore.Map(static v => v.Value).ToNullable(), Account = e.Account.Map(static v => v.Value).ToNullable(), Regimes = [.. e.Regimes.Select(static v => v.Value)], Owner = e.Owner.Value, Severity = e.Severity.Value, Occurrence = e.Occurrence.Value, Detection = e.Detection.Value, State = RiskState.Open };
     public RisksRow When(Risk.Described e) => this with { Title = e.Title.Value };
     public RisksRow When(Risk.Scored e) => this with { Severity = e.Severity.Value, Occurrence = e.Occurrence.Value, Detection = e.Detection.Value };
@@ -13,6 +13,7 @@ public sealed partial record RisksRow(Guid Id, [Sort] string Title, Guid? SpaceT
     public RisksRow When(Risk.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public RisksRow When(Risk.Treated e) => this with { Treatment = e.Treatment };
     public RisksRow When(Risk.Accepted e) => this with { Treatment = e.Treatment, AcceptedBy = e.AcceptedBy.Value, AcceptedOn = e.AcceptedOn };
+    public RisksRow When(Risk.Reduced e) => this with { Treatment = e.Treatment, ReducedBy = [.. e.ReducedBy.Select(static v => v.Value)], ResidualSeverity = e.ResidualSeverity.Value, ResidualOccurrence = e.ResidualOccurrence.Value, ResidualDetection = e.ResidualDetection.Value };
     public RisksRow When(Risk.Closed e) => this with { State = RiskState.Closed };
 
     [From<SpaceTypesRow>(nameof(SpaceType), nameof(SpaceTypesRow.Name))]
@@ -53,4 +54,4 @@ public enum RisksSort { Title }
 
 /// <summary>Every risk with what it is on, its regimes, its scores, its priority number and what is done about it.</summary>
 [Endpoint("GET /api/risks")]
-public sealed record Risks(Guid? SpaceType, Guid? SystemType, Guid? HostType, Guid? EquipmentType, Guid? DataStoreType, Guid? AccountType, Guid? Characteristic, Guid? Space, Guid? TechnicalSystem, Guid? Application, Guid? Host, Guid? Equipment, Guid? DataStore, Guid? Account, Guid[]? Regimes, Guid? Owner, RiskTreatment? Treatment, RiskState? State, RisksSort Sort = RisksSort.Title) : IQuery<RisksRow>;
+public sealed record Risks(Guid? SpaceType, Guid? SystemType, Guid? HostType, Guid? EquipmentType, Guid? DataStoreType, Guid? AccountType, Guid? Characteristic, Guid? Space, Guid? TechnicalSystem, Guid? Application, Guid? Host, Guid? Equipment, Guid? DataStore, Guid? Account, Guid[]? Regimes, Guid? Owner, RiskTreatment? Treatment, Guid[]? ReducedBy, RiskState? State, RisksSort Sort = RisksSort.Title) : IQuery<RisksRow>;

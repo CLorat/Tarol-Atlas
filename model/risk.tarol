@@ -54,6 +54,11 @@ aggregate Risk {
   acceptedBy: ManagementRole? en "Accepted by" de "Akzeptiert von"
   acceptedOn: Date? en "Accepted on" de "Akzeptiert am"
   justification: RiskText? en "Justification" de "Begründung"
+  /// D-85 (R2): the requirements that reduce it, and its scores once they are met.
+  reducedBy: List<Requirement> en "Reduced by" de "Gemindert durch"
+  residualSeverity: RiskScore? en "Residual severity" de "Rest-Bedeutung"
+  residualOccurrence: RiskScore? en "Residual occurrence" de "Rest-Auftreten"
+  residualDetection: RiskScore? en "Residual detection" de "Rest-Entdeckung"
 
   searchable title title
 
@@ -100,6 +105,14 @@ aggregate Risk {
     // optional in the event, never empty: the guard justified refuses an acceptance without it
     justification: RiskText?
   }
+  /// D-85: reduced by requirements, with the scores once they are met.
+  event Reduced en "Reduced" de "Gemindert" {
+    treatment: RiskTreatment
+    reducedBy: List<Requirement>
+    residualSeverity: RiskScore
+    residualOccurrence: RiskScore
+    residualDetection: RiskScore
+  }
   event Closed en "Closed" de "Geschlossen" { -> Closed }
 
   frozen in Closed raises RiskClosed
@@ -110,6 +123,8 @@ aggregate Risk {
   error AcceptanceUnjustified invalid en "Say why the risk is accepted." de "Bitte begründen, warum das Risiko akzeptiert wird."
   error AcceptedAhead invalid en "An acceptance is recorded when it was given." de "Eine Akzeptanz wird festgehalten, wenn sie erteilt wurde."
   error AcceptorRetired conflict en "That role is retired; choose an active role." de "Diese Rolle ist aufgehoben; bitte eine aktive Rolle wählen."
+  error NoReducingRequirement invalid en "Name at least one requirement that reduces the risk." de "Bitte mindestens eine Anforderung nennen, die das Risiko mindert."
+  error ResidualWorse invalid en "A residual score is no worse than the score before treatment." de "Ein Rest-Wert ist nicht schlechter als der Wert vor der Behandlung."
   error RiskOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 
@@ -201,6 +216,19 @@ command AcceptRisk on Risk {
   emits Accepted from input { treatment <- Accept }
 }
 
+/// Reduce it by requirements (D-85, R2): the requirements whose fulfilment reduces it, and its severity, occurrence and
+/// detection once they are met, none worse than before. Its treatment becomes Reduce.
+command ReduceRisk on Risk {
+  label en "Reduce by requirements" de "Durch Anforderungen mindern"
+  reducedBy: List<Requirement> en "Reduced by" de "Gemindert durch"
+  residualSeverity: RiskScore en "Residual severity" de "Rest-Bedeutung"
+  residualOccurrence: RiskScore en "Residual occurrence" de "Rest-Auftreten"
+  residualDetection: RiskScore en "Residual detection" de "Rest-Entdeckung"
+  guard someRequirement: any(input.reducedBy) raises NoReducingRequirement at reducedBy
+  guard notWorse: input.residualSeverity <= severity and input.residualOccurrence <= occurrence and input.residualDetection <= detection raises ResidualWorse at residualSeverity
+  emits Reduced from input { treatment <- Reduce }
+}
+
 command CloseRisk on Risk {
   label en "Close" de "Schließen"
   transitions Open -> Closed
@@ -213,14 +241,14 @@ view RiskDetails of Risk {
 }
 
 /// Every risk with what it is on, its regimes, its scores, its priority number and what is done about it.
-list Risks of Risk version 1 {
+list Risks of Risk version 2 {
   columns title sort default, spaceType, spaceType.name, systemType, systemType.name, hostType, hostType.name, equipmentType,
     equipmentType.name, dataStoreType, dataStoreType.name, accountType, accountType.name, characteristic, characteristic.name,
     space, space.name, technicalSystem, technicalSystem.name, application, application.name, host, host.name, equipment,
     equipment.name, dataStore, dataStore.name, account, account.name, regimes, owner, owner.name, severity, occurrence, detection,
-    treatment, acceptedBy, acceptedBy.name, acceptedOn, state
+    treatment, acceptedBy, acceptedBy.name, acceptedOn, reducedBy, residualSeverity, residualOccurrence, residualDetection, state
   filter spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem,
-    application, host, equipment, dataStore, account, regimes, owner, treatment, state
+    application, host, equipment, dataStore, account, regimes, owner, treatment, reducedBy, state
 }
 
 /// An open risk nobody has decided about (D-84): reduce, transfer, avoid or accept. Whether it requires action depends on each
@@ -230,3 +258,9 @@ finding risk-without-decision info about Risk r
   when r.state == Open and r.treatment == null
   names r.title
   en "Decide what to do about {title}: reduce, transfer, avoid or accept." de "Entscheiden, was mit {title} geschieht: mindern, übertragen, vermeiden oder akzeptieren."
+
+/// A risk to be reduced that names no requirement reducing it (D-85): its residual scores stand on nothing.
+finding risk-reduced-by-nothing info about Risk r
+  when r.state == Open and r.treatment != null and r.treatment == Reduce and count(r.reducedBy) == 0
+  names r.title
+  en "Name the requirements that reduce {title}." de "Die Anforderungen nennen, die {title} mindern."

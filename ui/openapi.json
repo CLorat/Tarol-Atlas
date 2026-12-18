@@ -66101,6 +66101,7 @@
                 "Law",
                 "Contract",
                 "Standard",
+                "Treatment",
                 "Other"
               ],
               "type": "string"
@@ -66118,6 +66119,15 @@
             "name": "regime",
             "in": "query",
             "description": "Equal to the row\u0027s regime; absent: any",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "clause",
+            "in": "query",
+            "description": "Equal to the row\u0027s clause; absent: any",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -66205,6 +66215,66 @@
             }
           },
           {
+            "name": "applications",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s applications; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "hosts",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s hosts; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "dataStores",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s data_stores; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s equipment; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "accounts",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s accounts; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -66275,6 +66345,7 @@
                   "source",
                   "addressed",
                   "regime",
+                  "clause",
                   "owner",
                   "areas",
                   "sites",
@@ -66282,6 +66353,11 @@
                   "spaceTypes",
                   "systems",
                   "systemTypes",
+                  "applications",
+                  "hosts",
+                  "dataStores",
+                  "equipment",
+                  "accounts",
                   "state"
                 ],
                 "type": "string"
@@ -66433,6 +66509,7 @@
                                   "Law",
                                   "Contract",
                                   "Standard",
+                                  "Treatment",
                                   "Other",
                                   null
                                 ],
@@ -66501,6 +66578,32 @@
                             }
                           },
                           "description": "The values of regime held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "clause": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of clause (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of clause held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
                         "owner": {
                           "type": "array",
@@ -66684,6 +66787,136 @@
                           },
                           "description": "The values of systemTypes held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "applications": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of applications (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of applications held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "hosts": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of hosts (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of hosts held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "dataStores": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of dataStores (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of dataStores held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "equipment": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of equipment (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of equipment held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
+                        "accounts": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of accounts (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of accounts held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "state": {
                           "type": "array",
                           "items": {
@@ -66726,6 +66959,7 @@
                           "source",
                           "addressed",
                           "regime",
+                          "clause",
                           "owner",
                           "areas",
                           "sites",
@@ -66733,6 +66967,11 @@
                           "spaceTypes",
                           "systems",
                           "systemTypes",
+                          "applications",
+                          "hosts",
+                          "dataStores",
+                          "equipment",
+                          "accounts",
                           "state"
                         ],
                         "type": "string"
@@ -67080,7 +67319,237 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "InterestedParty.NotFound",
+          "Requirement.PartyForTreatment",
           "Requirement.PartyNotActive",
+          "Requirement.RequirementOwnerDisbanded",
+          "Stream.VersionConflict",
+          "Team.NotFound"
+        ]
+      }
+    },
+    "/api/requirements/treatment": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "RecordTreatmentRequirement",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordTreatmentRequirement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created (200 for a replayed Idempotency-Key); Location is the new aggregate",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "The new aggregate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "x-tarol-id": "Requirement"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "creation",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
           "Requirement.RequirementOwnerDisbanded",
           "Stream.VersionConflict",
           "Team.NotFound"
@@ -67644,6 +68113,217 @@
         ]
       }
     },
+    "/api/requirements/{requirement}/link-requirement-assets": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "LinkRequirementAssets",
+        "parameters": [
+          {
+            "name": "requirement",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Requirement"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkRequirementAssets"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Requirement.NotFound",
+          "Requirement.RequirementWithdrawn",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
     "/api/requirements/{requirement}/withdraw-requirement": {
       "post": {
         "tags": [
@@ -68024,6 +68704,18 @@
             }
           },
           {
+            "name": "reducedBy",
+            "in": "query",
+            "description": "A value (repeat the key for more) in the row\u0027s reduced_by; absent: any",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "description": "Equal to the row\u0027s state; absent: any",
@@ -68106,6 +68798,7 @@
                   "regimes",
                   "owner",
                   "treatment",
+                  "reducedBy",
                   "state"
                 ],
                 "type": "string"
@@ -68628,6 +69321,32 @@
                           },
                           "description": "The values of treatment held by the rows of the filters, the most frequent first (an array column: per element)"
                         },
+                        "reducedBy": {
+                          "type": "array",
+                          "items": {
+                            "required": [
+                              "value",
+                              "count"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "A value of reducedBy (null: the rows without one)",
+                                "format": "uuid"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "description": "The rows that hold the value",
+                                "format": "int64"
+                              }
+                            }
+                          },
+                          "description": "The values of reducedBy held by the rows of the filters, the most frequent first (an array column: per element)"
+                        },
                         "state": {
                           "type": "array",
                           "items": {
@@ -68682,6 +69401,7 @@
                           "regimes",
                           "owner",
                           "treatment",
+                          "reducedBy",
                           "state"
                         ],
                         "type": "string"
@@ -70226,6 +70946,219 @@
           "Idempotency.DuplicateKey",
           "Idempotency.KeyReused",
           "Risk.NotFound",
+          "Risk.RiskClosed",
+          "Stream.VersionConflict"
+        ]
+      }
+    },
+    "/api/risks/{risk}/reduce-risk": {
+      "post": {
+        "tags": [
+          "GeneratedEndpoints"
+        ],
+        "operationId": "ReduceRisk",
+        "parameters": [
+          {
+            "name": "risk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-tarol-id": "Risk"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change expects (409 when stale)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry return the first outcome",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReduceRisk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Committed",
+            "headers": {
+              "ETag": {
+                "description": "The aggregate\u0027s version, for If-Match / If-None-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Position": {
+                "description": "The commit\u0027s position, for Tarol-Read-After on a list or search",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "true when the answer is the first outcome of a repeated Idempotency-Key",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input: problem details with errors keyed by JSON paths",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "The scheme\u0027s challenge",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the endpoint policy or the change\u0027s authorization (problem details with code)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also another tenant\u0027s)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A guard, a lifecycle step or a stale If-Match (Stream.VersionConflict)",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A read aggregate is missing, or the Idempotency-Key was used for another request",
+            "headers": {
+              "Tarol-Request-Id": {
+                "description": "The request\u0027s id (the problem\u0027s traceId): quote it when reporting an error",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarolProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-tarol-kind": "change",
+        "x-tarol-errors": [
+          "Auth.Forbidden",
+          "Idempotency.DuplicateKey",
+          "Idempotency.KeyReused",
+          "Risk.NoReducingRequirement",
+          "Risk.NotFound",
+          "Risk.ResidualWorse",
           "Risk.RiskClosed",
           "Stream.VersionConflict"
         ]
@@ -98509,6 +99442,7 @@
                   "policy-review-due",
                   "processing-without-legal-basis",
                   "requirement-applies-nowhere",
+                  "risk-reduced-by-nothing",
                   "risk-without-decision",
                   "role-never-reviewed",
                   "role-review-due",
@@ -98718,6 +99652,7 @@
                               "policy-review-due",
                               "processing-without-legal-basis",
                               "requirement-applies-nowhere",
+                              "risk-reduced-by-nothing",
                               "risk-without-decision",
                               "role-never-reviewed",
                               "role-review-due",
@@ -109174,6 +110109,11 @@
         "format": "uuid",
         "x-tarol-id": "Characteristic"
       },
+      "IdOfClause": {
+        "type": "string",
+        "format": "uuid",
+        "x-tarol-id": "Clause"
+      },
       "IdOfDataCategory": {
         "type": "string",
         "format": "uuid",
@@ -110034,6 +110974,59 @@
             "max": 300
           }
         ]
+      },
+      "LinkRequirementAssets": {
+        "required": [
+          "applications",
+          "hosts",
+          "dataStores",
+          "equipment",
+          "accounts",
+          "clause"
+        ],
+        "type": "object",
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfApplication"
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfHost"
+            }
+          },
+          "dataStores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfDataStore"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfEquipment"
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfAccount"
+            }
+          },
+          "clause": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfClause"
+              }
+            ]
+          }
+        }
       },
       "LocateTechnicalSystem": {
         "required": [
@@ -112339,6 +113332,122 @@
           }
         }
       },
+      "RecordTreatmentRequirement": {
+        "required": [
+          "owner",
+          "title",
+          "description",
+          "reference",
+          "regime",
+          "areas",
+          "sites",
+          "spaces",
+          "spaceTypes",
+          "systems",
+          "systemTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/IdOfTeam"
+          },
+          "title": {
+            "$ref": "#/components/schemas/RequirementTitle"
+          },
+          "description": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Description"
+              }
+            ]
+          },
+          "reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RequirementReference"
+              }
+            ]
+          },
+          "regime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfRegime"
+              }
+            ]
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfBusinessArea"
+            }
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSite"
+            }
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpace"
+            }
+          },
+          "spaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSpaceType"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfTechnicalSystem"
+            }
+          },
+          "systemTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfSystemType"
+            }
+          }
+        }
+      },
+      "ReduceRisk": {
+        "required": [
+          "reducedBy",
+          "residualSeverity",
+          "residualOccurrence",
+          "residualDetection"
+        ],
+        "type": "object",
+        "properties": {
+          "reducedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfRequirement"
+            }
+          },
+          "residualSeverity": {
+            "$ref": "#/components/schemas/RiskScore"
+          },
+          "residualOccurrence": {
+            "$ref": "#/components/schemas/RiskScore"
+          },
+          "residualDetection": {
+            "$ref": "#/components/schemas/RiskScore"
+          }
+        }
+      },
       "RegimeDetails": {
         "required": [
           "id",
@@ -113008,6 +114117,12 @@
           "spaceTypes",
           "systems",
           "systemTypes",
+          "applications",
+          "hosts",
+          "dataStores",
+          "equipment",
+          "accounts",
+          "clause",
           "state"
         ],
         "type": "object",
@@ -113017,7 +114132,14 @@
             "format": "uuid"
           },
           "party": {
-            "$ref": "#/components/schemas/IdOfInterestedParty"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfInterestedParty"
+              }
+            ]
           },
           "owner": {
             "$ref": "#/components/schemas/IdOfTeam"
@@ -113097,6 +114219,46 @@
               "$ref": "#/components/schemas/IdOfSystemType"
             }
           },
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfApplication"
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfHost"
+            }
+          },
+          "dataStores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfDataStore"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfEquipment"
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfAccount"
+            }
+          },
+          "clause": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdOfClause"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/RequirementState"
           }
@@ -113120,6 +114282,7 @@
           "Law",
           "Contract",
           "Standard",
+          "Treatment",
           "Other"
         ],
         "type": "string"
@@ -113153,6 +114316,7 @@
           "reference",
           "addressed",
           "regime",
+          "clause",
           "owner",
           "areas",
           "sites",
@@ -113160,6 +114324,11 @@
           "spaceTypes",
           "systems",
           "systemTypes",
+          "applications",
+          "hosts",
+          "dataStores",
+          "equipment",
+          "accounts",
           "state",
           "interestedPartiesRequirementsWhere",
           "partyWithoutRequirementsFindingRequirementsCountWhere",
@@ -113175,7 +114344,10 @@
             "type": "string"
           },
           "party": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "uuid"
           },
           "source": {
@@ -113191,6 +114363,13 @@
             "type": "boolean"
           },
           "regime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "clause": {
             "type": [
               "null",
               "string"
@@ -113243,6 +114422,41 @@
               "format": "uuid"
             }
           },
+          "applications": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "dataStores": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/RequirementState"
           },
@@ -113262,6 +114476,9 @@
             "$ref": "#/components/schemas/PartyKind"
           },
           "regimeName": {
+            "type": "string"
+          },
+          "clauseCode": {
             "type": "string"
           },
           "ownerName": {
@@ -113458,6 +114675,10 @@
           "acceptedBy",
           "acceptedOn",
           "justification",
+          "reducedBy",
+          "residualSeverity",
+          "residualOccurrence",
+          "residualDetection",
           "state"
         ],
         "type": "object",
@@ -113694,6 +114915,42 @@
               }
             ]
           },
+          "reducedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdOfRequirement"
+            }
+          },
+          "residualSeverity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RiskScore"
+              }
+            ]
+          },
+          "residualOccurrence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RiskScore"
+              }
+            ]
+          },
+          "residualDetection": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RiskScore"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/RiskState"
           }
@@ -113781,6 +115038,10 @@
           "treatment",
           "acceptedBy",
           "acceptedOn",
+          "reducedBy",
+          "residualSeverity",
+          "residualOccurrence",
+          "residualDetection",
           "state"
         ],
         "type": "object",
@@ -113936,6 +115197,34 @@
               "string"
             ],
             "format": "date"
+          },
+          "reducedBy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "residualSeverity": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "residualOccurrence": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "residualDetection": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "state": {
             "$ref": "#/components/schemas/RiskState"

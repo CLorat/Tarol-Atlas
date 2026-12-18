@@ -9,7 +9,8 @@ namespace Atlas;
 [Searchable]
 public partial class Requirement : AggregateRoot<Requirement>
 {
-    public Id<InterestedParty> Party { get; private set; }
+    /// <summary>None for a requirement from risk treatment (D-85): the organisation asks it of itself.</summary>
+    public Option<Id<InterestedParty>> Party { get; private set; }
     public Id<Team> Owner { get; private set; }
     [SearchTitle, Searchable(SearchWeight.A)] public RequirementTitle Title { get; private set; }
     public Option<Description> Description { get; private set; }
@@ -23,6 +24,16 @@ public partial class Requirement : AggregateRoot<Requirement>
     public IReadOnlyList<Id<SpaceType>> SpaceTypes { get; private set; } = [];
     public IReadOnlyList<Id<TechnicalSystem>> Systems { get; private set; } = [];
     public IReadOnlyList<Id<SystemType>> SystemTypes { get; private set; } = [];
+    /// <summary>
+    /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers;
+    /// set by a change of their own (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
+    /// </summary>
+    public IReadOnlyList<Id<Application>> Applications { get; private set; } = [];
+    public IReadOnlyList<Id<Host>> Hosts { get; private set; } = [];
+    public IReadOnlyList<Id<DataStore>> DataStores { get; private set; } = [];
+    public IReadOnlyList<Id<Equipment>> Equipment { get; private set; } = [];
+    public IReadOnlyList<Id<Account>> Accounts { get; private set; } = [];
+    public Option<Id<Clause>> Clause { get; private set; }
     public RequirementState State { get; private set; }
 
     /// <summary>
@@ -32,6 +43,7 @@ public partial class Requirement : AggregateRoot<Requirement>
     /// </summary>
     public static Result<Requirement> RecordRequirement(Id<InterestedParty> party, Id<Team> owner, RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes, InterestedParty interestedParty, Team team, DateTimeOffset now)
     {
+        if (source == RequirementSource.Treatment) return Invalid.Field("source", RequirementErrors.PartyForTreatment);
         if (interestedParty.State != InterestedPartyState.Active) return Error.Conflict(RequirementErrors.PartyNotActive);
         if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
         var requirement = new Requirement(Id<Requirement>.New(now));
@@ -43,6 +55,25 @@ public partial class Requirement : AggregateRoot<Requirement>
     {
         if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
         return Raise(new Changed(title, description, source, reference, addressed, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
+    }
+
+    /// <summary>
+    /// A requirement the organisation asks of itself to reduce a risk (D-85): no interested party, the source risk treatment,
+    /// addressed by the management system.
+    /// </summary>
+    public static Result<Requirement> RecordTreatmentRequirement(Id<Team> owner, RequirementTitle title, Option<Description> description, Option<RequirementReference> reference, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes, Team team, DateTimeOffset now)
+    {
+        if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
+        var requirement = new Requirement(Id<Requirement>.New(now));
+        requirement.Raise(new RecordedFromTreatment(owner, title, description, RequirementSource.Treatment, reference, true, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
+        return requirement;
+    }
+
+    /// <summary>The applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers (D-85).</summary>
+    public Result LinkRequirementAssets(IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Equipment>> equipment, IReadOnlyList<Id<Account>> accounts, Option<Id<Clause>> clause)
+    {
+        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        return Raise(new AssetsLinked(applications, hosts, dataStores, equipment, accounts, clause));
     }
 
     public Result ChangeRequirementOwner(Id<Team> owner, Team team)

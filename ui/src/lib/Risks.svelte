@@ -20,6 +20,7 @@
         type HostCharacteristicsRow,
         type HostsRow,
         type RegimesRow,
+        type RequirementsRow,
         type RisksRow,
         type SpaceCharacteristicsRow,
         type SpacesRow,
@@ -32,6 +33,7 @@
     const t = getMessages();
     const risks = query<Page<RisksRow>>(() => requests.risks({ limit: 200 }));
     const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
+    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const spaceCharacteristics = query<Page<SpaceCharacteristicsRow>>(() =>
         requests.spaceCharacteristics({ limit: 200 }),
@@ -49,6 +51,7 @@
     const lists = [
         risks,
         regimes,
+        requirements,
         spaces,
         spaceCharacteristics,
         systems,
@@ -63,10 +66,12 @@
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const rows = $derived(
-        register(risks.value?.items ?? [], regimes.value?.items ?? [], {
-            systems: systems.value?.items ?? [],
-            spaces: spaces.value?.items ?? [],
-        }),
+        register(
+            risks.value?.items ?? [],
+            regimes.value?.items ?? [],
+            { systems: systems.value?.items ?? [], spaces: spaces.value?.items ?? [] },
+            requirements.value?.items ?? [],
+        ),
     );
     const carried = $derived(
         inherited(rows, {
@@ -107,6 +112,7 @@
                             <th scope="col">{t('risks.on')}</th>
                             <th scope="col">{t('risks.sod')}</th>
                             <th scope="col">{t('risks.rpn')}</th>
+                            <th scope="col">{t('risks.residual')}</th>
                             <th scope="col">{t('risks.regimes')}</th>
                             <th scope="col">{t('risks.treatment')}</th>
                         </tr>
@@ -125,10 +131,25 @@
                                 <td>{r.severity} · {r.occurrence} · {r.detection}</td>
                                 <td>{r.rpn}</td>
                                 <td>
+                                    {#if r.residual}
+                                        {r.residual.severity} · {r.residual.occurrence} · {r.residual.detection} = {r
+                                            .residual.rpn}
+                                    {:else}<span class="muted">{t('risks.noResidual')}</span>{/if}
+                                    {#each r.reducedBy as q (q.id)}
+                                        <div class="muted">
+                                            {t('risks.reducedBy')} <a href="#/requirements/{q.id}">{q.title}</a>
+                                        </div>
+                                    {/each}
+                                </td>
+                                <td>
                                     {#each r.regimes as g (g.id)}
                                         <div>
                                             {g.name}:
-                                            {g.actionRequired ? t('risks.actionRequired') : t('risks.noAction')}
+                                            {g.actionRequired
+                                                ? t('risks.actionRequired')
+                                                : t('risks.noAction')}{#if g.residualAcceptable !== null}; {g.residualAcceptable
+                                                    ? t('risks.residualAcceptable')
+                                                    : t('risks.residualNotAcceptable')}{/if}
                                         </div>
                                     {/each}
                                 </td>

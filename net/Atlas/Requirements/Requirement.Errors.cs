@@ -10,6 +10,9 @@ public static class RequirementErrors
     /// <summary>That interested party is no longer relevant; choose an active one.</summary>
     public const string PartyNotActive = "Requirement.PartyNotActive";
 
+    /// <summary>A requirement from risk treatment is recorded without a party: use Record a requirement from risk treatment.</summary>
+    public const string PartyForTreatment = "Requirement.PartyForTreatment";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string RequirementOwnerDisbanded = "Requirement.RequirementOwnerDisbanded";
 }

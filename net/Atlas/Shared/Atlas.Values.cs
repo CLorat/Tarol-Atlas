@@ -91,7 +91,7 @@ public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, 
 /// the organisation follows, or something else (an expectation not written down).
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
-public enum RequirementSource { Law, Contract, Standard, Other }
+public enum RequirementSource { Law, Contract, Standard, Treatment, Other }
 
 /// <summary>What kind of rule set a regime is (D-17).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RegimeKind>))]

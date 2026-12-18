@@ -3368,6 +3368,41 @@
         }
       ]
     },
+    "Atlas/requirement.assets_linked": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false
+        },
+        {
+          "name": "equipment",
+          "type": "List<Equipment>",
+          "pii": false
+        },
+        {
+          "name": "accounts",
+          "type": "List<Account>",
+          "pii": false
+        },
+        {
+          "name": "clause",
+          "type": "Clause?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/requirement.changed": {
       "version": 3,
       "fields": [
@@ -3451,6 +3486,76 @@
           "type": "InterestedParty",
           "pii": false
         },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "title",
+          "type": "RequirementTitle",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "source",
+          "type": "RequirementSource",
+          "pii": false
+        },
+        {
+          "name": "reference",
+          "type": "RequirementReference?",
+          "pii": false
+        },
+        {
+          "name": "addressed",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "regime",
+          "type": "Regime?",
+          "pii": false
+        },
+        {
+          "name": "areas",
+          "type": "List<BusinessArea>",
+          "pii": false
+        },
+        {
+          "name": "sites",
+          "type": "List<Site>",
+          "pii": false
+        },
+        {
+          "name": "spaces",
+          "type": "List<Space>",
+          "pii": false
+        },
+        {
+          "name": "spaceTypes",
+          "type": "List<SpaceType>",
+          "pii": false
+        },
+        {
+          "name": "systems",
+          "type": "List<TechnicalSystem>",
+          "pii": false
+        },
+        {
+          "name": "systemTypes",
+          "type": "List<SystemType>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.recorded_from_treatment": {
+      "version": 1,
+      "fields": [
         {
           "name": "owner",
           "type": "Team",
@@ -3692,6 +3797,36 @@
         {
           "name": "owner",
           "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/risk.reduced": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "treatment",
+          "type": "RiskTreatment",
+          "pii": false
+        },
+        {
+          "name": "reducedBy",
+          "type": "List<Requirement>",
+          "pii": false
+        },
+        {
+          "name": "residualSeverity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "residualOccurrence",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "residualDetection",
+          "type": "RiskScore",
           "pii": false
         }
       ]
@@ -8209,7 +8344,7 @@
       ]
     },
     "Atlas/Requirements": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "title",
@@ -8218,7 +8353,7 @@
         },
         {
           "name": "party",
-          "type": "InterestedParty",
+          "type": "InterestedParty?",
           "pii": false
         },
         {
@@ -8239,6 +8374,11 @@
         {
           "name": "regime",
           "type": "Regime?",
+          "pii": false
+        },
+        {
+          "name": "clause",
+          "type": "Clause?",
           "pii": false
         },
         {
@@ -8283,6 +8423,36 @@
           "column": "uuid[]"
         },
         {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "equipment",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "accounts",
+          "type": "List<Account>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
           "name": "state",
           "type": "RequirementState",
           "pii": false
@@ -8304,6 +8474,12 @@
           "type": "RegimeName",
           "pii": false,
           "copied": "regime.name from Regimes"
+        },
+        {
+          "name": "clauseCode",
+          "type": "ClauseCode",
+          "pii": false,
+          "copied": "clause.code from Clauses"
         },
         {
           "name": "ownerName",
@@ -8332,7 +8508,7 @@
       ]
     },
     "Atlas/Risks": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "title",
@@ -8448,6 +8624,27 @@
         {
           "name": "acceptedOn",
           "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reducedBy",
+          "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "residualSeverity",
+          "type": "RiskScore?",
+          "pii": false
+        },
+        {
+          "name": "residualOccurrence",
+          "type": "RiskScore?",
+          "pii": false
+        },
+        {
+          "name": "residualDetection",
+          "type": "RiskScore?",
           "pii": false
         },
         {
@@ -11026,7 +11223,7 @@
       ]
     },
     "Atlas/requirement-applies-nowhere": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "state",
@@ -11075,6 +11272,36 @@
           "column": "uuid[]"
         },
         {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "hosts",
+          "type": "List<Host>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "dataStores",
+          "type": "List<DataStore>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "equipment",
+          "type": "List<Equipment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "accounts",
+          "type": "List<Account>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
           "name": "title",
           "type": "RequirementTitle",
           "pii": false
@@ -11083,7 +11310,39 @@
           "name": "holds",
           "type": "Bool",
           "pii": false,
-          "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0"
+          "derived": "r.state == Requirement.InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0 and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0 and count(r.applications) == 0 and count(r.hosts) == 0 and count(r.dataStores) == 0 and count(r.equipment) == 0 and count(r.accounts) == 0"
+        }
+      ]
+    },
+    "Atlas/risk-reduced-by-nothing": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "RiskState",
+          "pii": false
+        },
+        {
+          "name": "treatment",
+          "type": "RiskTreatment?",
+          "pii": false
+        },
+        {
+          "name": "reducedBy",
+          "type": "List<Requirement>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == Risk.Open and r.treatment != null and r.treatment == RiskTreatment.Reduce and count(r.reducedBy) == 0"
         }
       ]
     },

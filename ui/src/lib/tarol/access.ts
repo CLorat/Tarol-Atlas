@@ -749,6 +749,9 @@ export const access = {
   leaveCluster: {
     editor: "always"
   },
+  linkRequirementAssets: {
+    editor: "always"
+  },
   locatedSystems: {
     viewer: "always",
     editor: "always"
@@ -894,6 +897,12 @@ export const access = {
     editor: "always"
   },
   recordSystemNeed: {
+    editor: "always"
+  },
+  recordTreatmentRequirement: {
+    editor: "always"
+  },
+  reduceRisk: {
     editor: "always"
   },
   regimeDetails: {

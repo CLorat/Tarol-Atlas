@@ -27,7 +27,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute DefineHostType, RenameHostType, DescribeHostType, RetireHostType, DefineEquipmentType, RenameEquipmentType, DescribeEquipmentType, RetireEquipmentType, DefineDataStoreType, RenameDataStoreType, DescribeDataStoreType, RetireDataStoreType, DefineAccountType, RenameAccountType, DescribeAccountType, RetireAccountType
   can execute SetHostType, SetEquipmentType, SetDataStoreType, SetAccountType
   can execute DefineCharacteristic, RenameCharacteristic, DescribeCharacteristic, RetireCharacteristic
-  can execute IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, CloseRisk, SetRegimeThresholds
+  can execute IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, ReduceRisk, CloseRisk, RecordTreatmentRequirement, LinkRequirementAssets, SetRegimeThresholds
   can execute AssignApplicationCharacteristics, AssignHostCharacteristics, AssignEquipmentCharacteristics, AssignDataStoreCharacteristics, AssignAccountCharacteristics, AssignSpaceCharacteristics, AssignTechnicalSystemCharacteristics
   can execute AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, ChangeDeviceOwner, RetireDevice
   can execute AssignApplicationHosts, AssignDataStoreHosts

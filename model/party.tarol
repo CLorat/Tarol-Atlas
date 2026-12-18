@@ -25,6 +25,7 @@ enum RequirementSource:
   Law en "Law or regulation" de "Gesetz oder Verordnung",
   Contract en "Contract" de "Vertrag",
   Standard en "Standard or guideline" de "Norm oder Leitlinie",
+  Treatment en "Risk treatment" de "Risikobehandlung",
   Other en "Other" de "Sonstige"
 
 /// An interested party (D-11, ISO/IEC 27001 4.2): a group whose requirements matter to the organisation. Its owner team
@@ -124,7 +125,8 @@ list InterestedParties of InterestedParty version 1 {
 /// management system addresses it, the business areas and sites it applies to (a scope, step 4, is chosen from those), and the team that
 /// meets it.
 aggregate Requirement {
-  party: InterestedParty
+  /// None for a requirement from risk treatment (D-85): the organisation asks it of itself.
+  party: InterestedParty?
   owner: Team
   title: RequirementTitle
   description: Description?
@@ -138,6 +140,14 @@ aggregate Requirement {
   spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
   systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
   systemTypes: List<SystemType> en "System types" de "Anlagentypen"
+  /// D-85: the applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers;
+  /// set by a change of their own (a version 4 of Recorded and Changed would drop the upcasts from 2, Tarol-Language 32).
+  applications: List<Application> en "Applications" de "Anwendungen"
+  hosts: List<Host> en "Hosts" de "Hosts"
+  dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
+  equipment: List<Equipment> en "Equipment" de "Ausstattung"
+  accounts: List<Account> en "Service accounts" de "Dienstkonten"
+  clause: Clause? en "Answers the clause" de "Beantwortet das Kapitel"
 
   searchable title title
 
@@ -178,12 +188,39 @@ aggregate Requirement {
     systemTypes: List<SystemType>
     upcast from 2 { spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
   }
+  /// D-85: a requirement the organisation asks of itself to reduce a risk, without an interested party.
+  event RecordedFromTreatment en "Recorded from risk treatment" de "Aus Risikobehandlung aufgenommen" {
+    owner: Team
+    title: RequirementTitle
+    description: Description?
+    source: RequirementSource
+    reference: RequirementReference?
+    addressed: Bool
+    regime: Regime?
+    areas: List<BusinessArea>
+    sites: List<Site>
+    spaces: List<Space>
+    spaceTypes: List<SpaceType>
+    systems: List<TechnicalSystem>
+    systemTypes: List<SystemType>
+    -> InForce
+  }
+  /// D-85: the assets it applies to beyond spaces and systems, and the clause it answers.
+  event AssetsLinked en "Assets linked" de "Assets verknüpft" {
+    applications: List<Application>
+    hosts: List<Host>
+    dataStores: List<DataStore>
+    equipment: List<Equipment>
+    accounts: List<Account>
+    clause: Clause?
+  }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Withdrawn en "Withdrawn" de "Zurückgezogen" { -> Withdrawn }
 
   frozen in Withdrawn raises RequirementWithdrawn
   error RequirementWithdrawn conflict en "The requirement is withdrawn; it can't be changed." de "Die Anforderung ist zurückgezogen und kann nicht mehr geändert werden."
   error PartyNotActive conflict en "That interested party is no longer relevant; choose an active one." de "Diese interessierte Partei ist nicht mehr relevant; bitte eine aktive wählen."
+  error PartyForTreatment invalid en "A requirement from risk treatment is recorded without a party: use Record a requirement from risk treatment." de "Eine Anforderung aus der Risikobehandlung wird ohne Partei aufgenommen: bitte Anforderung aus Risikobehandlung aufnehmen verwenden."
   error RequirementOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 
@@ -208,6 +245,7 @@ command RecordRequirement creates Requirement {
   systemTypes: List<SystemType> en "System types" de "Anlagentypen"
   reads InterestedParty at input.party
   reads Team at input.owner
+  guard notTreatment: input.source != Treatment raises PartyForTreatment at source
   guard activeParty: InterestedParty.state == InterestedParty.Active raises PartyNotActive
   guard activeOwner: Team.state == Team.Active raises RequirementOwnerDisbanded
   emits Recorded from input
@@ -228,6 +266,40 @@ command ChangeRequirement on Requirement {
   systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
   systemTypes: List<SystemType> en "System types" de "Anlagentypen"
   emits Changed from input
+}
+
+/// A requirement the organisation asks of itself to reduce a risk (D-85): no interested party, the source risk treatment,
+/// addressed by the management system.
+command RecordTreatmentRequirement creates Requirement {
+  label en "Record a requirement from risk treatment" de "Anforderung aus Risikobehandlung aufnehmen"
+  // RecordRequirement already maps POST /api/requirements (Tarol-Language 34)
+  route POST "/api/requirements/treatment"
+  owner: Team
+  title: RequirementTitle
+  description: Description?
+  reference: RequirementReference?
+  regime: Regime?
+  areas: List<BusinessArea>
+  sites: List<Site>
+  spaces: List<Space>
+  spaceTypes: List<SpaceType> en "Space types" de "Raumtypen"
+  systems: List<TechnicalSystem> en "Technical systems" de "Technische Anlagen"
+  systemTypes: List<SystemType> en "System types" de "Anlagentypen"
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises RequirementOwnerDisbanded
+  emits RecordedFromTreatment from input { source <- Treatment  addressed <- true }
+}
+
+/// The applications, hosts, data stores, equipment and service accounts it applies to, and the clause it answers (D-85).
+command LinkRequirementAssets on Requirement {
+  label en "Applies to assets" de "Gilt für Assets"
+  applications: List<Application> en "Applications" de "Anwendungen"
+  hosts: List<Host> en "Hosts" de "Hosts"
+  dataStores: List<DataStore> en "Data stores" de "Datenspeicher"
+  equipment: List<Equipment> en "Equipment" de "Ausstattung"
+  accounts: List<Account> en "Service accounts" de "Dienstkonten"
+  clause: Clause? en "Answers the clause" de "Beantwortet das Kapitel"
+  emits AssetsLinked from input
 }
 
 command ChangeRequirementOwner on Requirement {
@@ -251,13 +323,16 @@ view RequirementDetails of Requirement {
   related Policies by requirements en "Policies" de "Leitlinien"
   related ManagementRoles by requirements en "Roles" de "Rollen"
   related RequirementContracts by requirements en "Contracts" de "Verträge"
+  related Risks by reducedBy en "Reduces the risks" de "Mindert die Risiken"
 }
 
 /// Every requirement with its party, source, whether the management system addresses it, and where it applies.
-list Requirements of Requirement version 4 {
-  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, owner, owner.name,
-    areas, sites, spaces, spaceTypes, systems, systemTypes, state
-  filter party, partyKind, source, addressed, regime, owner, areas, sites, spaces, spaceTypes, systems, systemTypes, state
+list Requirements of Requirement version 5 {
+  columns title sort default, party, party.name, party.kind, source, reference, addressed, regime, regime.name, clause, clause.code,
+    owner, owner.name, areas, sites, spaces, spaceTypes, systems, systemTypes, applications, hosts, dataStores, equipment, accounts,
+    state
+  filter party, partyKind, source, addressed, regime, clause, owner, areas, sites, spaces, spaceTypes, systems, systemTypes,
+    applications, hosts, dataStores, equipment, accounts, state
   picker
 }
 
@@ -270,9 +345,10 @@ finding party-without-requirements info about InterestedParty p
 
 /// A requirement in force that the management system addresses but that names no business area, site, space, space type,
 /// technical system or system type (D-22): no scope can take it in until it says where it applies. A to-do (D-31).
-finding requirement-applies-nowhere info about Requirement r version 2
+finding requirement-applies-nowhere info about Requirement r version 3
   when r.state == InForce and r.addressed and count(r.areas) == 0 and count(r.sites) == 0 and count(r.spaces) == 0
-    and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0
+    and count(r.spaceTypes) == 0 and count(r.systems) == 0 and count(r.systemTypes) == 0 and count(r.applications) == 0
+    and count(r.hosts) == 0 and count(r.dataStores) == 0 and count(r.equipment) == 0 and count(r.accounts) == 0
   names r.title
-  en "Say where {title} applies (business areas, sites, spaces or technical systems, or their types)."
-  de "Angeben, wo {title} gilt (Geschäftsbereiche, Standorte, Räume oder technische Anlagen, oder deren Typen)."
+  en "Say where {title} applies (business areas, sites, spaces, technical systems or their types, applications, hosts, data stores, equipment or service accounts)."
+  de "Angeben, wo {title} gilt (Geschäftsbereiche, Standorte, Räume, technische Anlagen oder deren Typen, Anwendungen, Hosts, Datenspeicher, Ausstattung oder Dienstkonten)."

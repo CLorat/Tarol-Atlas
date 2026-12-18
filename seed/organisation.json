@@ -5733,6 +5733,61 @@
         "occurrence": 3,
         "detection": 2
       }
+    },
+    {
+      "$comment": "Risks reduced by requirements (D-85): two requirements from risk treatment, with the residual scores once they are met.",
+      "RecordTreatmentRequirement": {
+        "owner": "Compliance",
+        "title": "Probe alarms reach the on-call phone",
+        "description": "Every temperature alarm goes to the monitoring server and, by a second channel, to the on-call phone.",
+        "regime": "EU GDP guidelines 2013/C 343/01",
+        "areas": [],
+        "sites": [],
+        "spaces": [],
+        "spaceTypes": ["Cold room"],
+        "systems": [],
+        "systemTypes": []
+      }
+    },
+    {
+      "LinkRequirementAssets": {
+        "requirement": "Probe alarms reach the on-call phone",
+        "applications": ["Monitoring server"],
+        "hosts": [],
+        "dataStores": [],
+        "equipment": [],
+        "accounts": []
+      }
+    },
+    {
+      "RecordTreatmentRequirement": {
+        "owner": "Warehousing",
+        "title": "Cold room doors alarm after 60 seconds",
+        "areas": [],
+        "sites": [],
+        "spaces": [],
+        "spaceTypes": ["Cold room"],
+        "systems": [],
+        "systemTypes": []
+      }
+    },
+    {
+      "ReduceRisk": {
+        "risk": "Temperature excursion goes unnoticed",
+        "reducedBy": ["Probe alarms reach the on-call phone"],
+        "residualSeverity": 9,
+        "residualOccurrence": 2,
+        "residualDetection": 2
+      }
+    },
+    {
+      "ReduceRisk": {
+        "risk": "Cold room door left open",
+        "reducedBy": ["Cold room doors alarm after 60 seconds", "Probe alarms reach the on-call phone"],
+        "residualSeverity": 7,
+        "residualOccurrence": 3,
+        "residualDetection": 2
+      }
     }
   ]
 }

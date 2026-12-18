@@ -40,3 +40,18 @@ test('a risk nobody has decided about is to do on the overview', async ({ page }
     await expect(todo).toContainText('Decide what to do about Vendor outage stops tour tracking');
     await expect(todo).not.toContainText('Decide what to do about Snapshots fill the datastore');
 });
+
+// D-85: reduced by requirements from risk treatment; the residual judged per regime (GDP acceptable up to 40, ISO up to 60)
+test('a reduced risk shows its requirements and whether each regime accepts its residual', async ({ page }) => {
+    await page.goto('/#/risks');
+    const register = page.getByRole('region', { name: 'Risk register' });
+    const door = register.getByRole('row').filter({ hasText: 'Cold room door left open' });
+    await expect(door).toContainText('7 · 3 · 2 = 42');
+    await expect(door).toContainText('Cold room doors alarm after 60 seconds');
+    await expect(door).toContainText('EU GDP guidelines 2013/C 343/01: action required; residual not acceptable');
+    await expect(door).toContainText('ISO/IEC 27001:2022: action required; residual acceptable');
+    await page.getByRole('link', { name: 'Probe alarms reach the on-call phone' }).first().click();
+    await expect(page.getByRole('region', { name: 'Reduces the risks' })).toContainText(
+        'Temperature excursion goes unnoticed',
+    );
+});

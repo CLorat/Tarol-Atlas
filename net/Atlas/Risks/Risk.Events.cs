@@ -73,6 +73,17 @@ public partial class Risk
         Justification = e.Justification;
     }
 
+    /// <summary>D-85: reduced by requirements, with the scores once they are met.</summary>
+    public sealed record Reduced(RiskTreatment Treatment, IReadOnlyList<Id<Requirement>> ReducedBy, RiskScore ResidualSeverity, RiskScore ResidualOccurrence, RiskScore ResidualDetection) : Event;
+    private void On(Reduced e)
+    {
+        Treatment = e.Treatment;
+        ReducedBy = e.ReducedBy;
+        ResidualSeverity = e.ResidualSeverity;
+        ResidualOccurrence = e.ResidualOccurrence;
+        ResidualDetection = e.ResidualDetection;
+    }
+
     public sealed record Closed : Event;
     private void On(Closed e) => State = RiskState.Closed;
 }
