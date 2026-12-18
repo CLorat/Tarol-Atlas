@@ -76,6 +76,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'glpi-change-done': 'todo',
 };
 
+/** The app's text key of every finding the server reports: `due.<code>` or `todo.<code>` (each needs a text in messages.ts). */
+export const textKeys: readonly string[] = (Object.keys(kinds) as Code[]).map((c) => `${kinds[c]}.${c}`);
+
 /** The codes the Due list asks the server for: only what is due, no to-dos. */
 export const dueCodes: readonly Code[] = (Object.keys(kinds) as Code[]).filter((c) => kinds[c] === 'due');
 
