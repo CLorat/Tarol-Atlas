@@ -285,12 +285,30 @@ public static class AtlasSeed
             { Members = ["regime", "owner"], Required = ["regime", "owner"], References = [new("regime", "Regime"), new("owner", "Team")] },
         new SeedCommand<RetireRegime>("RetireRegime", "Regime", Json.GetTypeInfo<RetireRegime>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["regime"], Required = ["regime"], References = [new("regime", "Regime")] },
+        new SeedCommand<SetRegimeThresholds>("SetRegimeThresholds", "Regime", Json.GetTypeInfo<SetRegimeThresholds>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["regime", "actionRpn", "actionSeverity", "acceptableRpn"], Required = ["regime", "actionRpn", "actionSeverity", "acceptableRpn"], References = [new("regime", "Regime")] },
         new SeedCommand<RecordClause>("RecordClause", "Clause", Json.GetTypeInfo<RecordClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["regime", "code", "title", "group", "description"], Required = ["regime", "code", "title"], References = [new("regime", "Regime")], Title = "title" },
         new SeedCommand<ChangeClause>("ChangeClause", "Clause", Json.GetTypeInfo<ChangeClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause", "code", "title", "group", "description"], Required = ["clause", "code", "title"], References = [new("clause", "Clause")] },
         new SeedCommand<WithdrawClause>("WithdrawClause", "Clause", Json.GetTypeInfo<WithdrawClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause"], Required = ["clause"], References = [new("clause", "Clause")] },
+        new SeedCommand<IdentifyRisk>("IdentifyRisk", "Risk", Json.GetTypeInfo<IdentifyRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["title", "effect", "cause", "spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "severity", "occurrence", "detection"], Required = ["title", "owner", "severity", "occurrence", "detection"], Lists = ["regimes"], References = [new("spaceType", "SpaceType"), new("systemType", "SystemType"), new("hostType", "HostType"), new("equipmentType", "EquipmentType"), new("dataStoreType", "DataStoreType"), new("accountType", "AccountType"), new("characteristic", "Characteristic"), new("space", "Space"), new("technicalSystem", "TechnicalSystem"), new("application", "Application"), new("host", "Host"), new("equipment", "Equipment"), new("dataStore", "DataStore"), new("account", "Account"), new("regimes", "Regime"), new("owner", "Team")], Title = "title" },
+        new SeedCommand<DescribeRisk>("DescribeRisk", "Risk", Json.GetTypeInfo<DescribeRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "title", "effect", "cause"], Required = ["risk", "title"], References = [new("risk", "Risk")] },
+        new SeedCommand<ScoreRisk>("ScoreRisk", "Risk", Json.GetTypeInfo<ScoreRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "severity", "occurrence", "detection"], Required = ["risk", "severity", "occurrence", "detection"], References = [new("risk", "Risk")] },
+        new SeedCommand<ChangeRiskRegimes>("ChangeRiskRegimes", "Risk", Json.GetTypeInfo<ChangeRiskRegimes>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "regimes"], Required = ["risk"], Lists = ["regimes"], References = [new("risk", "Risk"), new("regimes", "Regime")] },
+        new SeedCommand<ChangeRiskOwner>("ChangeRiskOwner", "Risk", Json.GetTypeInfo<ChangeRiskOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "owner"], Required = ["risk", "owner"], References = [new("risk", "Risk"), new("owner", "Team")] },
+        new SeedCommand<TreatRisk>("TreatRisk", "Risk", Json.GetTypeInfo<TreatRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "treatment", "treatmentNote"], Required = ["risk", "treatment"], References = [new("risk", "Risk")] },
+        new SeedCommand<AcceptRisk>("AcceptRisk", "Risk", Json.GetTypeInfo<AcceptRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk", "acceptedBy", "acceptedOn", "justification"], Required = ["risk", "acceptedBy", "acceptedOn"], References = [new("risk", "Risk"), new("acceptedBy", "ManagementRole")] },
+        new SeedCommand<CloseRisk>("CloseRisk", "Risk", Json.GetTypeInfo<CloseRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["risk"], Required = ["risk"], References = [new("risk", "Risk")] },
         new SeedCommand<GrantApplicationAccess>("GrantApplicationAccess", "ApplicationAccess", Json.GetTypeInfo<GrantApplicationAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["role", "application", "level"], Required = ["role", "application", "level"], References = [new("role", "ManagementRole"), new("application", "Application")] },
         new SeedCommand<ChangeApplicationAccess>("ChangeApplicationAccess", "ApplicationAccess", Json.GetTypeInfo<ChangeApplicationAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

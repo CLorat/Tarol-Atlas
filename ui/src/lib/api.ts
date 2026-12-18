@@ -81,6 +81,8 @@ export type PolicyId = Id<'Policy'>;
 export type RegimeId = Id<'Regime'>;
 /** The id of a Requirement (a UUID string). */
 export type RequirementId = Id<'Requirement'>;
+/** The id of a Risk (a UUID string). */
+export type RiskId = Id<'Risk'>;
 /** The id of a RoleConflict (a UUID string). */
 export type RoleConflictId = Id<'RoleConflict'>;
 /** The id of a Scope (a UUID string). */
@@ -111,6 +113,12 @@ export type VendorId = Id<'Vendor'>;
 export type VendorKindId = Id<'VendorKind'>;
 
 const enc = encodeURIComponent;
+
+export interface AcceptRisk {
+  acceptedBy: IdOfManagementRole;
+  acceptedOn: string;
+  justification: RiskText | null;
+}
 
 export type AccessLevel = "Use" | "Administer";
 
@@ -810,6 +818,14 @@ export interface ChangeRequirementOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeRiskOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeRiskRegimes {
+  regimes: IdOfRegime[];
+}
+
 export interface ChangeRole {
   name: RoleName;
   responsibilities: RoleText;
@@ -954,6 +970,8 @@ export interface ClausesRow {
   regimesClausesWhere: boolean;
   regimeName?: string;
 }
+
+export type CloseRisk = object;
 
 export type CloseSite = object;
 
@@ -1379,6 +1397,12 @@ export interface DescribeProcess {
   inputs: ProcessInputs | null;
   outputs: ProcessOutputs | null;
   boundary: ProcessBoundary | null;
+}
+
+export interface DescribeRisk {
+  title: RiskTitle;
+  effect: RiskText | null;
+  cause: RiskText | null;
 }
 
 export interface DescribeSiteCategory {
@@ -2070,6 +2094,8 @@ export interface HostsRow {
   ownerName?: string;
 }
 
+export type IdOfAccount = AccountId;
+
 export type IdOfAccountType = AccountTypeId;
 
 export type IdOfApplication = ApplicationId;
@@ -2127,6 +2153,31 @@ export type IdOfTechnicalSystem = TechnicalSystemId;
 export type IdOfVendor = VendorId;
 
 export type IdOfVendorKind = VendorKindId;
+
+export interface IdentifyRisk {
+  owner: IdOfTeam;
+  title: RiskTitle;
+  effect: RiskText | null;
+  cause: RiskText | null;
+  spaceType: IdOfSpaceType | null;
+  systemType: IdOfSystemType | null;
+  hostType: IdOfHostType | null;
+  equipmentType: IdOfEquipmentType | null;
+  dataStoreType: IdOfDataStoreType | null;
+  accountType: IdOfAccountType | null;
+  characteristic: IdOfCharacteristic | null;
+  space: IdOfSpace | null;
+  technicalSystem: IdOfTechnicalSystem | null;
+  application: IdOfApplication | null;
+  host: IdOfHost | null;
+  equipment: IdOfEquipment | null;
+  dataStore: IdOfDataStore | null;
+  account: IdOfAccount | null;
+  regimes: IdOfRegime[];
+  severity: RiskScore;
+  occurrence: RiskScore;
+  detection: RiskScore;
+}
 
 export interface InterestedPartiesRow {
   id: string;
@@ -2667,6 +2718,9 @@ export interface RegimeDetails {
   kind: RegimeKind;
   reference: RequirementReference | null;
   description: Description | null;
+  actionRpn: RpnThreshold | null;
+  actionSeverity: RiskScore | null;
+  acceptableRpn: RpnThreshold | null;
   state: RegimeState;
 }
 
@@ -2683,6 +2737,9 @@ export interface RegimesRow {
   reference: string | null;
   owner: string;
   state: RegimeState;
+  actionRpn: number | null;
+  actionSeverity: number | null;
+  acceptableRpn: number | null;
   ownerName?: string;
   clauses?: number;
   processes?: number;
@@ -2972,6 +3029,92 @@ export interface ReviewRoleAccess {
 
 export type ReviewTitle = string;
 
+export interface RiskDetails {
+  id: string;
+  title: RiskTitle;
+  effect: RiskText | null;
+  cause: RiskText | null;
+  spaceType: IdOfSpaceType | null;
+  systemType: IdOfSystemType | null;
+  hostType: IdOfHostType | null;
+  equipmentType: IdOfEquipmentType | null;
+  dataStoreType: IdOfDataStoreType | null;
+  accountType: IdOfAccountType | null;
+  characteristic: IdOfCharacteristic | null;
+  space: IdOfSpace | null;
+  technicalSystem: IdOfTechnicalSystem | null;
+  application: IdOfApplication | null;
+  host: IdOfHost | null;
+  equipment: IdOfEquipment | null;
+  dataStore: IdOfDataStore | null;
+  account: IdOfAccount | null;
+  regimes: IdOfRegime[];
+  owner: IdOfTeam;
+  severity: RiskScore;
+  occurrence: RiskScore;
+  detection: RiskScore;
+  treatment: RiskTreatment | null;
+  treatmentNote: RiskText | null;
+  acceptedBy: IdOfManagementRole | null;
+  acceptedOn: string | null;
+  justification: RiskText | null;
+  state: RiskState;
+}
+
+export type RiskScore = number;
+
+export type RiskState = "Open" | "Closed";
+
+export type RiskText = string;
+
+export type RiskTitle = string;
+
+export type RiskTreatment = "Reduce" | "Accept" | "Transfer" | "Avoid";
+
+export interface RisksRow {
+  id: string;
+  title: string;
+  spaceType: string | null;
+  systemType: string | null;
+  hostType: string | null;
+  equipmentType: string | null;
+  dataStoreType: string | null;
+  accountType: string | null;
+  characteristic: string | null;
+  space: string | null;
+  technicalSystem: string | null;
+  application: string | null;
+  host: string | null;
+  equipment: string | null;
+  dataStore: string | null;
+  account: string | null;
+  regimes: string[];
+  owner: string;
+  severity: number;
+  occurrence: number;
+  detection: number;
+  treatment: RiskTreatment | null;
+  acceptedBy: string | null;
+  acceptedOn: string | null;
+  state: RiskState;
+  spaceTypeName?: string;
+  systemTypeName?: string;
+  hostTypeName?: string;
+  equipmentTypeName?: string;
+  dataStoreTypeName?: string;
+  accountTypeName?: string;
+  characteristicName?: string;
+  spaceName?: string;
+  technicalSystemName?: string;
+  applicationName?: string;
+  hostName?: string;
+  equipmentName?: string;
+  dataStoreName?: string;
+  accountName?: string;
+  ownerName?: string;
+  acceptedByName?: string;
+}
+
 export interface RoleConflictDetails {
   id: string;
   role: IdOfManagementRole;
@@ -2997,6 +3140,8 @@ export type RoleName = string;
 export type RoleText = string;
 
 export type RotationDays = number;
+
+export type RpnThreshold = number;
 
 export interface ScopeDetails {
   id: string;
@@ -3031,6 +3176,12 @@ export interface ScopesRow {
   excludedSites: ExcludedSite[];
   state: ScopeState;
   ownerName?: string;
+}
+
+export interface ScoreRisk {
+  severity: RiskScore;
+  occurrence: RiskScore;
+  detection: RiskScore;
 }
 
 export interface SetAccountType {
@@ -3084,6 +3235,12 @@ export interface SetProcessRegimes {
 
 export interface SetProcessSites {
   sites: IdOfSite[];
+}
+
+export interface SetRegimeThresholds {
+  actionRpn: RpnThreshold;
+  actionSeverity: RiskScore;
+  acceptableRpn: RpnThreshold;
 }
 
 export interface SetScope {
@@ -3502,6 +3659,11 @@ export type TransferFrequency = "Daily" | "Weekly" | "Monthly" | "Quarterly" | "
 
 export type TransferKind = "Automatic" | "FileTransfer" | "ManualEntry" | "Email" | "Paper";
 
+export interface TreatRisk {
+  treatment: RiskTreatment;
+  treatmentNote: RiskText | null;
+}
+
 export type Units = number;
 
 export type UnpairEquipment = object;
@@ -3591,6 +3753,12 @@ export type WithdrawRoleConflict = object;
 export type WithdrawScope = object;
 
 export type WithdrawSpaceAccess = object;
+
+/** The codes AcceptRisk answers with, as the backend declares them (x-tarol-errors). */
+export type AcceptRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Risk.AcceptanceUnjustified" | "Risk.AcceptedAhead" | "Risk.AcceptorRetired" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of AcceptRisk. */
+export type AcceptRiskInput = { readonly risk: RiskId } & AcceptRisk;
 
 /** The codes AccountDetails answers with, as the backend declares them (x-tarol-errors). */
 export type AccountDetailsCode = "Account.NotFound" | "Auth.Forbidden";
@@ -4528,6 +4696,18 @@ export type ChangeRequirementOwnerCode = "Auth.Forbidden" | "Idempotency.Duplica
 /** The input of ChangeRequirementOwner. */
 export type ChangeRequirementOwnerInput = { readonly requirement: RequirementId } & ChangeRequirementOwner;
 
+/** The codes ChangeRiskOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRiskOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NotFound" | "Risk.RiskClosed" | "Risk.RiskOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeRiskOwner. */
+export type ChangeRiskOwnerInput = { readonly risk: RiskId } & ChangeRiskOwner;
+
+/** The codes ChangeRiskRegimes answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeRiskRegimesCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NoRegime" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of ChangeRiskRegimes. */
+export type ChangeRiskRegimesInput = { readonly risk: RiskId } & ChangeRiskRegimes;
+
 /** The codes ChangeRole answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "ManagementRole.RoleNameTaken" | "ManagementRole.RoleRetired" | "Stream.VersionConflict";
 
@@ -4712,6 +4892,12 @@ export type ClausesFacets = {
   count: number;
 })[];
 };
+
+/** The codes CloseRisk answers with, as the backend declares them (x-tarol-errors). */
+export type CloseRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NotFound" | "Risk.RiskClosed" | "RiskState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of CloseRisk. */
+export type CloseRiskInput = { readonly risk: RiskId } & CloseRisk;
 
 /** The codes CloseSite answers with, as the backend declares them (x-tarol-errors). */
 export type CloseSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "SiteState.NotAllowed" | "Stream.VersionConflict";
@@ -5411,6 +5597,12 @@ export type DescribeProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" 
 
 /** The input of DescribeProcess. */
 export type DescribeProcessInput = { readonly businessProcess: BusinessProcessId } & DescribeProcess;
+
+/** The codes DescribeRisk answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of DescribeRisk. */
+export type DescribeRiskInput = { readonly risk: RiskId } & DescribeRisk;
 
 /** The codes DescribeSiteCategory answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.NotFound" | "SiteCategory.SiteCategoryNameTaken" | "SiteCategory.SiteCategoryRetired" | "Stream.VersionConflict";
@@ -6475,6 +6667,12 @@ export type HostsFacets = {
   count: number;
 })[];
 };
+
+/** The codes IdentifyRisk answers with, as the backend declares them (x-tarol-errors). */
+export type IdentifyRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NoRegime" | "Risk.OneRiskTarget" | "Risk.RiskOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of IdentifyRisk. */
+export type IdentifyRiskInput = IdentifyRisk;
 
 /** The codes InterestedParties answers with, as the backend declares them (x-tarol-errors). */
 export type InterestedPartiesCode = "Auth.Forbidden" | "Projection.Building";
@@ -7937,6 +8135,192 @@ export type ReviewRoleAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of ReviewRoleAccess. */
 export type ReviewRoleAccessInput = { readonly managementRole: ManagementRoleId } & ReviewRoleAccess;
 
+/** The codes RiskDetails answers with, as the backend declares them (x-tarol-errors). */
+export type RiskDetailsCode = "Auth.Forbidden" | "Risk.NotFound";
+
+/** The codes Risks answers with, as the backend declares them (x-tarol-errors). */
+export type RisksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Risks. */
+export type RisksQuery = {
+  /** Equal to the row's space_type; absent: any */
+  readonly spaceType?: string | undefined;
+  /** Equal to the row's system_type; absent: any */
+  readonly systemType?: string | undefined;
+  /** Equal to the row's host_type; absent: any */
+  readonly hostType?: string | undefined;
+  /** Equal to the row's equipment_type; absent: any */
+  readonly equipmentType?: string | undefined;
+  /** Equal to the row's data_store_type; absent: any */
+  readonly dataStoreType?: string | undefined;
+  /** Equal to the row's account_type; absent: any */
+  readonly accountType?: string | undefined;
+  /** Equal to the row's characteristic; absent: any */
+  readonly characteristic?: string | undefined;
+  /** Equal to the row's space; absent: any */
+  readonly space?: string | undefined;
+  /** Equal to the row's technical_system; absent: any */
+  readonly technicalSystem?: string | undefined;
+  /** Equal to the row's application; absent: any */
+  readonly application?: string | undefined;
+  /** Equal to the row's host; absent: any */
+  readonly host?: string | undefined;
+  /** Equal to the row's equipment; absent: any */
+  readonly equipment?: string | undefined;
+  /** Equal to the row's data_store; absent: any */
+  readonly dataStore?: string | undefined;
+  /** Equal to the row's account; absent: any */
+  readonly account?: string | undefined;
+  /** A value (repeat the key for more) in the row's regimes; absent: any */
+  readonly regimes?: readonly string[] | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's treatment; absent: any */
+  readonly treatment?: "Reduce" | "Accept" | "Transfer" | "Avoid" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Open" | "Closed" | undefined;
+  /** The order (default Title); the id breaks ties */
+  readonly sort?: "Title" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("spaceType" | "systemType" | "hostType" | "equipmentType" | "dataStoreType" | "accountType" | "characteristic" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "regimes" | "owner" | "treatment" | "state")[] | undefined;
+};
+
+/** The facet counts of Risks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RisksFacets = {
+  /** The values of spaceType held by the rows of the filters, the most frequent first (an array column: per element) */
+  spaceType?: ({
+  /** A value of spaceType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of systemType held by the rows of the filters, the most frequent first (an array column: per element) */
+  systemType?: ({
+  /** A value of systemType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of hostType held by the rows of the filters, the most frequent first (an array column: per element) */
+  hostType?: ({
+  /** A value of hostType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of equipmentType held by the rows of the filters, the most frequent first (an array column: per element) */
+  equipmentType?: ({
+  /** A value of equipmentType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dataStoreType held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStoreType?: ({
+  /** A value of dataStoreType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of accountType held by the rows of the filters, the most frequent first (an array column: per element) */
+  accountType?: ({
+  /** A value of accountType (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of characteristic held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristic?: ({
+  /** A value of characteristic (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of space held by the rows of the filters, the most frequent first (an array column: per element) */
+  space?: ({
+  /** A value of space (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of technicalSystem held by the rows of the filters, the most frequent first (an array column: per element) */
+  technicalSystem?: ({
+  /** A value of technicalSystem (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of application held by the rows of the filters, the most frequent first (an array column: per element) */
+  application?: ({
+  /** A value of application (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of host held by the rows of the filters, the most frequent first (an array column: per element) */
+  host?: ({
+  /** A value of host (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of equipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  equipment?: ({
+  /** A value of equipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of dataStore held by the rows of the filters, the most frequent first (an array column: per element) */
+  dataStore?: ({
+  /** A value of dataStore (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of account held by the rows of the filters, the most frequent first (an array column: per element) */
+  account?: ({
+  /** A value of account (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
+  regimes?: ({
+  /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of treatment held by the rows of the filters, the most frequent first (an array column: per element) */
+  treatment?: ({
+  /** A value of treatment (null: the rows without one) */
+  value: "Reduce" | "Accept" | "Transfer" | "Avoid" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Open" | "Closed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes RoleConflictDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RoleConflictDetailsCode = "Auth.Forbidden" | "RoleConflict.NotFound";
 
@@ -8048,6 +8432,12 @@ export type ScopesFacets = {
 })[];
 };
 
+/** The codes ScoreRisk answers with, as the backend declares them (x-tarol-errors). */
+export type ScoreRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of ScoreRisk. */
+export type ScoreRiskInput = { readonly risk: RiskId } & ScoreRisk;
+
 /** The codes SetAccountType answers with, as the backend declares them (x-tarol-errors). */
 export type SetAccountTypeCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.AccountTypeBehaviour" | "Account.AccountTypeNotInUse" | "Account.NotFound" | "AccountType.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -8107,6 +8497,12 @@ export type SetProcessSitesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" 
 
 /** The input of SetProcessSites. */
 export type SetProcessSitesInput = { readonly businessProcess: BusinessProcessId } & SetProcessSites;
+
+/** The codes SetRegimeThresholds answers with, as the backend declares them (x-tarol-errors). */
+export type SetRegimeThresholdsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.AcceptableNotBelowAction" | "Regime.NotFound" | "Regime.RegimeNameTaken" | "Regime.RegimeRetired" | "Stream.VersionConflict";
+
+/** The input of SetRegimeThresholds. */
+export type SetRegimeThresholdsInput = { readonly regime: RegimeId } & SetRegimeThresholds;
 
 /** The codes SetScope answers with, as the backend declares them (x-tarol-errors). */
 export type SetScopeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.ScopeNameTaken" | "Scope.ScopeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -8886,11 +9282,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -8904,11 +9300,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Equipment" | "Framework" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -9136,6 +9532,12 @@ export type TechnicalSystemsFacets = {
 })[];
 };
 
+/** The codes TreatRisk answers with, as the backend declares them (x-tarol-errors). */
+export type TreatRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.AcceptWithAccept" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
+
+/** The input of TreatRisk. */
+export type TreatRiskInput = { readonly risk: RiskId } & TreatRisk;
+
 /** The codes UnpairEquipment answers with, as the backend declares them (x-tarol-errors). */
 export type UnpairEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9357,6 +9759,8 @@ export const shapes = {
     RegimeState: ["Active", "Retired"],
     RequirementSource: ["Law", "Contract", "Standard", "Other"],
     RequirementState: ["InForce", "Withdrawn"],
+    RiskState: ["Open", "Closed"],
+    RiskTreatment: ["Reduce", "Accept", "Transfer", "Avoid"],
     RoleConflictState: ["Declared", "Withdrawn"],
     RoleKind: ["Management", "Operational"],
     ScopeState: ["Active", "Withdrawn"],
@@ -9379,6 +9783,28 @@ export const shapes = {
     VendorState: ["Active", "Ended"],
   },
   changes: {
+    acceptRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        acceptedBy: {
+          type: "id",
+          id: "ManagementRole",
+        },
+        acceptedOn: {
+          type: "date",
+        },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     achieveObjective: {
       kind: "change",
       params: {
@@ -11136,6 +11562,39 @@ export const shapes = {
         },
       },
     },
+    changeRiskOwner: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeRiskRegimes: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+      },
+    },
     changeRole: {
       kind: "change",
       params: {
@@ -11513,6 +11972,16 @@ export const shapes = {
           enum: "ProcessKind",
         },
       },
+    },
+    closeRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {},
     },
     closeSite: {
       kind: "change",
@@ -12105,6 +12574,28 @@ export const shapes = {
         },
       },
     },
+    describeRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        title: {
+          type: "text",
+        },
+        effect: {
+          type: "text",
+          nullable: true,
+        },
+        cause: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     describeSiteCategory: {
       kind: "change",
       params: {
@@ -12560,6 +13051,113 @@ export const shapes = {
         actions: {
           type: "text",
           nullable: true,
+        },
+      },
+    },
+    identifyRisk: {
+      kind: "creation",
+      params: {},
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        title: {
+          type: "text",
+        },
+        effect: {
+          type: "text",
+          nullable: true,
+        },
+        cause: {
+          type: "text",
+          nullable: true,
+        },
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+          nullable: true,
+        },
+        systemType: {
+          type: "id",
+          id: "SystemType",
+          nullable: true,
+        },
+        hostType: {
+          type: "id",
+          id: "HostType",
+          nullable: true,
+        },
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+          nullable: true,
+        },
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
+          nullable: true,
+        },
+        accountType: {
+          type: "id",
+          id: "AccountType",
+          nullable: true,
+        },
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+          nullable: true,
+        },
+        application: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        host: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        equipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        severity: {
+          type: "integer",
+        },
+        occurrence: {
+          type: "integer",
+        },
+        detection: {
+          type: "integer",
         },
       },
     },
@@ -14124,6 +14722,26 @@ export const shapes = {
         },
       },
     },
+    scoreRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        severity: {
+          type: "integer",
+        },
+        occurrence: {
+          type: "integer",
+        },
+        detection: {
+          type: "integer",
+        },
+      },
+    },
     setAccountType: {
       kind: "change",
       params: {
@@ -14355,6 +14973,26 @@ export const shapes = {
         },
       },
     },
+    setRegimeThresholds: {
+      kind: "change",
+      params: {
+        regime: {
+          type: "id",
+          id: "Regime",
+        },
+      },
+      fields: {
+        actionRpn: {
+          type: "integer",
+        },
+        actionSeverity: {
+          type: "integer",
+        },
+        acceptableRpn: {
+          type: "integer",
+        },
+      },
+    },
     setScope: {
       kind: "creation",
       params: {},
@@ -14466,6 +15104,25 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    treatRisk: {
+      kind: "change",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        treatment: {
+          type: "enum",
+          enum: "RiskTreatment",
+        },
+        treatmentNote: {
+          type: "text",
+          nullable: true,
+        },
+      },
     },
     unpairEquipment: {
       kind: "change",
@@ -19927,6 +20584,18 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        actionRpn: {
+          type: "integer",
+          nullable: true,
+        },
+        actionSeverity: {
+          type: "integer",
+          nullable: true,
+        },
+        acceptableRpn: {
+          type: "integer",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "RegimeState",
@@ -19957,6 +20626,18 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "RegimeState",
+        },
+        actionRpn: {
+          type: "integer",
+          nullable: true,
+        },
+        actionSeverity: {
+          type: "integer",
+          nullable: true,
+        },
+        acceptableRpn: {
+          type: "integer",
+          nullable: true,
         },
         ownerName: {
           type: "text",
@@ -20309,6 +20990,395 @@ export const shapes = {
       },
       sort: ["Title"],
       facets: ["party", "partyKind", "source", "addressed", "regime", "owner", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes", "state"],
+    },
+    riskDetails: {
+      kind: "view",
+      params: {
+        risk: {
+          type: "id",
+          id: "Risk",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        effect: {
+          type: "text",
+          nullable: true,
+        },
+        cause: {
+          type: "text",
+          nullable: true,
+        },
+        spaceType: {
+          type: "id",
+          id: "SpaceType",
+          nullable: true,
+        },
+        systemType: {
+          type: "id",
+          id: "SystemType",
+          nullable: true,
+        },
+        hostType: {
+          type: "id",
+          id: "HostType",
+          nullable: true,
+        },
+        equipmentType: {
+          type: "id",
+          id: "EquipmentType",
+          nullable: true,
+        },
+        dataStoreType: {
+          type: "id",
+          id: "DataStoreType",
+          nullable: true,
+        },
+        accountType: {
+          type: "id",
+          id: "AccountType",
+          nullable: true,
+        },
+        characteristic: {
+          type: "id",
+          id: "Characteristic",
+          nullable: true,
+        },
+        space: {
+          type: "id",
+          id: "Space",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "id",
+          id: "TechnicalSystem",
+          nullable: true,
+        },
+        application: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        host: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        equipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        dataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        account: {
+          type: "id",
+          id: "Account",
+          nullable: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Regime",
+          },
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        severity: {
+          type: "integer",
+        },
+        occurrence: {
+          type: "integer",
+        },
+        detection: {
+          type: "integer",
+        },
+        treatment: {
+          type: "enum",
+          enum: "RiskTreatment",
+          nullable: true,
+        },
+        treatmentNote: {
+          type: "text",
+          nullable: true,
+        },
+        acceptedBy: {
+          type: "id",
+          id: "ManagementRole",
+          nullable: true,
+        },
+        acceptedOn: {
+          type: "date",
+          nullable: true,
+        },
+        justification: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "RiskState",
+        },
+      },
+    },
+    risks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        spaceType: {
+          type: "uuid",
+          nullable: true,
+        },
+        systemType: {
+          type: "uuid",
+          nullable: true,
+        },
+        hostType: {
+          type: "uuid",
+          nullable: true,
+        },
+        equipmentType: {
+          type: "uuid",
+          nullable: true,
+        },
+        dataStoreType: {
+          type: "uuid",
+          nullable: true,
+        },
+        accountType: {
+          type: "uuid",
+          nullable: true,
+        },
+        characteristic: {
+          type: "uuid",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        technicalSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        application: {
+          type: "uuid",
+          nullable: true,
+        },
+        host: {
+          type: "uuid",
+          nullable: true,
+        },
+        equipment: {
+          type: "uuid",
+          nullable: true,
+        },
+        dataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        account: {
+          type: "uuid",
+          nullable: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        owner: {
+          type: "uuid",
+        },
+        severity: {
+          type: "integer",
+        },
+        occurrence: {
+          type: "integer",
+        },
+        detection: {
+          type: "integer",
+        },
+        treatment: {
+          type: "enum",
+          enum: "RiskTreatment",
+          nullable: true,
+        },
+        acceptedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        acceptedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "RiskState",
+        },
+        spaceTypeName: {
+          type: "text",
+          optional: true,
+        },
+        systemTypeName: {
+          type: "text",
+          optional: true,
+        },
+        hostTypeName: {
+          type: "text",
+          optional: true,
+        },
+        equipmentTypeName: {
+          type: "text",
+          optional: true,
+        },
+        dataStoreTypeName: {
+          type: "text",
+          optional: true,
+        },
+        accountTypeName: {
+          type: "text",
+          optional: true,
+        },
+        characteristicName: {
+          type: "text",
+          optional: true,
+        },
+        spaceName: {
+          type: "text",
+          optional: true,
+        },
+        technicalSystemName: {
+          type: "text",
+          optional: true,
+        },
+        applicationName: {
+          type: "text",
+          optional: true,
+        },
+        hostName: {
+          type: "text",
+          optional: true,
+        },
+        equipmentName: {
+          type: "text",
+          optional: true,
+        },
+        dataStoreName: {
+          type: "text",
+          optional: true,
+        },
+        accountName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        acceptedByName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        spaceType: {
+          type: "uuid",
+          optional: true,
+        },
+        systemType: {
+          type: "uuid",
+          optional: true,
+        },
+        hostType: {
+          type: "uuid",
+          optional: true,
+        },
+        equipmentType: {
+          type: "uuid",
+          optional: true,
+        },
+        dataStoreType: {
+          type: "uuid",
+          optional: true,
+        },
+        accountType: {
+          type: "uuid",
+          optional: true,
+        },
+        characteristic: {
+          type: "uuid",
+          optional: true,
+        },
+        space: {
+          type: "uuid",
+          optional: true,
+        },
+        technicalSystem: {
+          type: "uuid",
+          optional: true,
+        },
+        application: {
+          type: "uuid",
+          optional: true,
+        },
+        host: {
+          type: "uuid",
+          optional: true,
+        },
+        equipment: {
+          type: "uuid",
+          optional: true,
+        },
+        dataStore: {
+          type: "uuid",
+          optional: true,
+        },
+        account: {
+          type: "uuid",
+          optional: true,
+        },
+        regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        treatment: {
+          type: "enum",
+          values: ["Reduce", "Accept", "Transfer", "Avoid"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Open", "Closed"],
+          optional: true,
+        },
+      },
+      sort: ["Title"],
+      facets: ["spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "treatment", "state"],
     },
     roleConflictDetails: {
       kind: "view",
@@ -21869,7 +22939,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -21877,7 +22947,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -21891,7 +22961,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -21907,7 +22977,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Equipment", "Framework", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -22566,6 +23636,8 @@ export const shapes = {
 
 /** Request builders: pass them to the runes (`list(() => requests.x(...))`, `changeForm(requests.y, …)`) or to the client. */
 export const requests = {
+  /** POST /api/risks/{risk}/accept-risk */
+  acceptRisk: ({ risk, ...body }: AcceptRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/accept-risk`, body }),
   /** GET /api/accounts/{account} */
   accountDetails: ({ account }: { readonly account: AccountId }): ReadRequest => ({ path: `/api/accounts/${enc(account)}`, subject: account, stream: "Account" }),
   /** GET /api/account-types/{accountType} */
@@ -22734,6 +23806,10 @@ export const requests = {
   changeRequirement: ({ requirement, ...body }: ChangeRequirementInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement`, body }),
   /** POST /api/requirements/{requirement}/change-requirement-owner */
   changeRequirementOwner: ({ requirement, ...body }: ChangeRequirementOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/requirements/${enc(requirement)}/change-requirement-owner`, body }),
+  /** POST /api/risks/{risk}/change-risk-owner */
+  changeRiskOwner: ({ risk, ...body }: ChangeRiskOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/change-risk-owner`, body }),
+  /** POST /api/risks/{risk}/change-risk-regimes */
+  changeRiskRegimes: ({ risk, ...body }: ChangeRiskRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/change-risk-regimes`, body }),
   /** POST /api/management-roles/{managementRole}/change-role */
   changeRole: ({ managementRole, ...body }: ChangeRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/change-role`, body }),
   /** POST /api/management-roles/{managementRole}/change-role-owner */
@@ -22778,6 +23854,8 @@ export const requests = {
   clauseDetails: ({ clause }: { readonly clause: ClauseId }): ReadRequest => ({ path: `/api/clauses/${enc(clause)}`, subject: clause, stream: "Clause" }),
   /** GET /api/clauses */
   clauses: (query: ClausesQuery = {}): ReadRequest => ({ path: `/api/clauses`, query }),
+  /** POST /api/risks/{risk}/close-risk */
+  closeRisk: ({ risk, ...body }: CloseRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/close-risk`, body }),
   /** POST /api/sites/{site}/close-site */
   closeSite: ({ site, ...body }: CloseSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/close-site`, body }),
   /** GET /api/cluster-members */
@@ -22868,6 +23946,8 @@ export const requests = {
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
   describeProcess: ({ businessProcess, ...body }: DescribeProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/describe-process`, body }),
+  /** POST /api/risks/{risk}/describe-risk */
+  describeRisk: ({ risk, ...body }: DescribeRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/describe-risk`, body }),
   /** POST /api/site-categories/{siteCategory}/describe-site-category */
   describeSiteCategory: ({ siteCategory, ...body }: DescribeSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/describe-site-category`, body }),
   /** POST /api/space-types/{spaceType}/describe-space-type */
@@ -22990,6 +24070,8 @@ export const requests = {
   hostTypes: (query: HostTypesQuery = {}): ReadRequest => ({ path: `/api/host-types`, query }),
   /** GET /api/hosts */
   hosts: (query: HostsQuery = {}): ReadRequest => ({ path: `/api/hosts`, query }),
+  /** POST /api/risks */
+  identifyRisk: (body: IdentifyRiskInput): ChangeRequest<Created<RiskId>> => ({ method: 'POST', path: `/api/risks`, body }),
   /** GET /api/interested-parties */
   interestedParties: (query: InterestedPartiesQuery = {}): ReadRequest => ({ path: `/api/interested-parties`, query }),
   /** GET /api/interested-parties/{interestedParty} */
@@ -23234,6 +24316,10 @@ export const requests = {
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
   /** POST /api/management-roles/{managementRole}/review-role-access */
   reviewRoleAccess: ({ managementRole, ...body }: ReviewRoleAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/review-role-access`, body }),
+  /** GET /api/risks/{risk} */
+  riskDetails: ({ risk }: { readonly risk: RiskId }): ReadRequest => ({ path: `/api/risks/${enc(risk)}`, subject: risk, stream: "Risk" }),
+  /** GET /api/risks */
+  risks: (query: RisksQuery = {}): ReadRequest => ({ path: `/api/risks`, query }),
   /** GET /api/role-conflicts/{roleConflict} */
   roleConflictDetails: ({ roleConflict }: { readonly roleConflict: RoleConflictId }): ReadRequest => ({ path: `/api/role-conflicts/${enc(roleConflict)}`, subject: roleConflict, stream: "RoleConflict" }),
   /** GET /api/role-conflicts */
@@ -23242,6 +24328,8 @@ export const requests = {
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
+  /** POST /api/risks/{risk}/score-risk */
+  scoreRisk: ({ risk, ...body }: ScoreRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/score-risk`, body }),
   /** POST /api/accounts/{account}/set-account-type */
   setAccountType: ({ account, ...body }: SetAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-type`, body }),
   /** POST /api/business-areas/{businessArea}/set-area-domains */
@@ -23262,6 +24350,8 @@ export const requests = {
   setProcessRegimes: ({ businessProcess, ...body }: SetProcessRegimesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-regimes`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-sites */
   setProcessSites: ({ businessProcess, ...body }: SetProcessSitesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-sites`, body }),
+  /** POST /api/regimes/{regime}/set-regime-thresholds */
+  setRegimeThresholds: ({ regime, ...body }: SetRegimeThresholdsInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/set-regime-thresholds`, body }),
   /** POST /api/scopes */
   setScope: (body: SetScopeInput): ChangeRequest<Created<ScopeId>> => ({ method: 'POST', path: `/api/scopes`, body }),
   /** POST /api/scopes/{scope}/set-scope-boundary */
@@ -23338,6 +24428,8 @@ export const requests = {
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
   technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
+  /** POST /api/risks/{risk}/treat-risk */
+  treatRisk: ({ risk, ...body }: TreatRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/treat-risk`, body }),
   /** POST /api/equipments/{equipment}/unpair-equipment */
   unpairEquipment: ({ equipment, ...body }: UnpairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/unpair-equipment`, body }),
   /** GET /api/vendors/{vendor} */
@@ -23366,6 +24458,11 @@ export const requests = {
 
 /** Validation rules per change and field path (`lines[].quantity`), with the backend's codes: `changeForm(…, { rules })`. */
 export const rules = {
+  acceptRisk: {
+    "acceptedBy": [{"rule":"Required","code":"Required"}],
+    "acceptedOn": [{"rule":"Required","code":"Required"}],
+    "justification": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+  },
   achieveObjective: {
     "outcome": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -23715,6 +24812,12 @@ export const rules = {
   changeRequirementOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeRiskOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeRiskRegimes: {
+    "regimes": [{"rule":"Required","code":"Required"}],
+  },
   changeRole: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "responsibilities": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -23928,6 +25031,11 @@ export const rules = {
     "outputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
   },
+  describeRisk: {
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "effect": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "cause": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+  },
   describeSiteCategory: {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
@@ -24013,6 +25121,16 @@ export const rules = {
     "inputs": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "decisions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "actions": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  identifyRisk: {
+    "owner": [{"rule":"Required","code":"Required"}],
+    "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "effect": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "cause": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "regimes": [{"rule":"Required","code":"Required"}],
+    "severity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "occurrence": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "detection": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
   },
   joinCluster: {
     "cluster": [{"rule":"Required","code":"Required"}],
@@ -24264,6 +25382,11 @@ export const rules = {
     "reviewedOn": [{"rule":"Required","code":"Required"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
   },
+  scoreRisk: {
+    "severity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "occurrence": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "detection": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+  },
   setAccountType: {
     "type": [{"rule":"Required","code":"Required"}],
   },
@@ -24307,6 +25430,11 @@ export const rules = {
   setProcessSites: {
     "sites": [{"rule":"Required","code":"Required"}],
   },
+  setRegimeThresholds: {
+    "actionRpn": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":1000}],
+    "actionSeverity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
+    "acceptableRpn": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":1000}],
+  },
   setScope: {
     "owner": [{"rule":"Required","code":"Required"}],
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
@@ -24327,6 +25455,10 @@ export const rules = {
   },
   setTechnicalSystemIsoRelevance: {
     "isoRelevant": [{"rule":"Required","code":"Required"}],
+  },
+  treatRisk: {
+    "treatment": [{"rule":"Required","code":"Required"}],
+    "treatmentNote": [{"rule":"Length","code":"Length","min":1,"max":2000}],
   },
 } as const;
 
@@ -24376,6 +25508,7 @@ export const limits = {
   regimes: { facets: { maxItems: 8 } },
   requirementContracts: { facets: { maxItems: 8 } },
   requirements: { facets: { maxItems: 8 } },
+  risks: { facets: { maxItems: 8 } },
   roleConflicts: { facets: { maxItems: 8 } },
   scopes: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
@@ -24400,6 +25533,7 @@ export const limits = {
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
 export const errors = {
+  acceptRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Risk.AcceptanceUnjustified", "Risk.AcceptedAhead", "Risk.AcceptorRetired", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   accountDetails: ["Account.NotFound", "Auth.Forbidden"],
   accountTypeDetails: ["AccountType.NotFound", "Auth.Forbidden"],
   accountTypes: ["Auth.Forbidden", "Projection.Building"],
@@ -24484,6 +25618,8 @@ export const errors = {
   changeRegimeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Regime.RegimeRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementWithdrawn", "Stream.VersionConflict"],
   changeRequirementOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Requirement.RequirementOwnerDisbanded", "Requirement.RequirementWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
+  changeRiskOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Risk.RiskOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  changeRiskRegimes: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NoRegime", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   changeRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
   changeRoleOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "ManagementRole.RoleRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -24506,6 +25642,7 @@ export const errors = {
   classifyProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   clauseDetails: ["Auth.Forbidden", "Clause.NotFound"],
   clauses: ["Auth.Forbidden", "Projection.Building"],
+  closeRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "RiskState.NotAllowed", "Stream.VersionConflict"],
   closeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "SiteState.NotAllowed", "Stream.VersionConflict"],
   clusterMembers: ["Auth.Forbidden", "Projection.Building"],
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
@@ -24551,6 +25688,7 @@ export const errors = {
   describeHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
   describeSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired"],
@@ -24612,6 +25750,7 @@ export const errors = {
   hostTypeDetails: ["Auth.Forbidden", "HostType.NotFound"],
   hostTypes: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
+  identifyRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NoRegime", "Risk.OneRiskTarget", "Risk.RiskOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   interestedParties: ["Auth.Forbidden", "Projection.Building"],
   interestedPartyDetails: ["Auth.Forbidden", "InterestedParty.NotFound"],
   interfaceDetails: ["Auth.Forbidden", "Interface.NotFound"],
@@ -24734,10 +25873,13 @@ export const errors = {
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
+  riskDetails: ["Auth.Forbidden", "Risk.NotFound"],
+  risks: ["Auth.Forbidden", "Projection.Building"],
   roleConflictDetails: ["Auth.Forbidden", "RoleConflict.NotFound"],
   roleConflicts: ["Auth.Forbidden", "Projection.Building"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
+  scoreRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setContractCoverage: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -24748,6 +25890,7 @@ export const errors = {
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setRegimeThresholds: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.AcceptableNotBelowAction", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   setScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setScopeBoundary: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyLeftOut", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   setSiteCategories: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
@@ -24786,6 +25929,7 @@ export const errors = {
   technicalSystemCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
+  treatRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.AcceptWithAccept", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendorKindDetails: ["Auth.Forbidden", "VendorKind.NotFound"],
@@ -24804,6 +25948,9 @@ export const errors = {
 export function tarol(client: TarolClient) {
   return {
     changes: {
+      /** POST /api/risks/{risk}/accept-risk */
+      acceptRisk: (input: AcceptRiskInput, options?: ChangeOptions): Promise<Result<undefined, AcceptRiskCode>> =>
+        client.change(requests.acceptRisk(input), options) as Promise<Result<undefined, AcceptRiskCode>>,
       /** POST /api/objectives/{objective}/achieve-objective */
       achieveObjective: (input: AchieveObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, AchieveObjectiveCode>> =>
         client.change(requests.achieveObjective(input), options) as Promise<Result<undefined, AchieveObjectiveCode>>,
@@ -25011,6 +26158,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/requirements/{requirement}/change-requirement-owner */
       changeRequirementOwner: (input: ChangeRequirementOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRequirementOwnerCode>> =>
         client.change(requests.changeRequirementOwner(input), options) as Promise<Result<undefined, ChangeRequirementOwnerCode>>,
+      /** POST /api/risks/{risk}/change-risk-owner */
+      changeRiskOwner: (input: ChangeRiskOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRiskOwnerCode>> =>
+        client.change(requests.changeRiskOwner(input), options) as Promise<Result<undefined, ChangeRiskOwnerCode>>,
+      /** POST /api/risks/{risk}/change-risk-regimes */
+      changeRiskRegimes: (input: ChangeRiskRegimesInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRiskRegimesCode>> =>
+        client.change(requests.changeRiskRegimes(input), options) as Promise<Result<undefined, ChangeRiskRegimesCode>>,
       /** POST /api/management-roles/{managementRole}/change-role */
       changeRole: (input: ChangeRoleInput, options?: ChangeOptions): Promise<Result<undefined, ChangeRoleCode>> =>
         client.change(requests.changeRole(input), options) as Promise<Result<undefined, ChangeRoleCode>>,
@@ -25065,6 +26218,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/classify-process */
       classifyProcess: (input: ClassifyProcessInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyProcessCode>> =>
         client.change(requests.classifyProcess(input), options) as Promise<Result<undefined, ClassifyProcessCode>>,
+      /** POST /api/risks/{risk}/close-risk */
+      closeRisk: (input: CloseRiskInput, options?: ChangeOptions): Promise<Result<undefined, CloseRiskCode>> =>
+        client.change(requests.closeRisk(input), options) as Promise<Result<undefined, CloseRiskCode>>,
       /** POST /api/sites/{site}/close-site */
       closeSite: (input: CloseSiteInput, options?: ChangeOptions): Promise<Result<undefined, CloseSiteCode>> =>
         client.change(requests.closeSite(input), options) as Promise<Result<undefined, CloseSiteCode>>,
@@ -25152,6 +26308,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/describe-process */
       describeProcess: (input: DescribeProcessInput, options?: ChangeOptions): Promise<Result<undefined, DescribeProcessCode>> =>
         client.change(requests.describeProcess(input), options) as Promise<Result<undefined, DescribeProcessCode>>,
+      /** POST /api/risks/{risk}/describe-risk */
+      describeRisk: (input: DescribeRiskInput, options?: ChangeOptions): Promise<Result<undefined, DescribeRiskCode>> =>
+        client.change(requests.describeRisk(input), options) as Promise<Result<undefined, DescribeRiskCode>>,
       /** POST /api/site-categories/{siteCategory}/describe-site-category */
       describeSiteCategory: (input: DescribeSiteCategoryInput, options?: ChangeOptions): Promise<Result<undefined, DescribeSiteCategoryCode>> =>
         client.change(requests.describeSiteCategory(input), options) as Promise<Result<undefined, DescribeSiteCategoryCode>>,
@@ -25224,6 +26383,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-reviews/{managementReview}/hold-management-review */
       holdManagementReview: (input: HoldManagementReviewInput, options?: ChangeOptions): Promise<Result<undefined, HoldManagementReviewCode>> =>
         client.change(requests.holdManagementReview(input), options) as Promise<Result<undefined, HoldManagementReviewCode>>,
+      /** POST /api/risks */
+      identifyRisk: (input: IdentifyRiskInput, options?: ChangeOptions): Promise<Result<Created<RiskId>, IdentifyRiskCode>> =>
+        client.change<Created<RiskId>>(requests.identifyRisk(input), options) as Promise<Result<Created<RiskId>, IdentifyRiskCode>>,
       /** POST /api/hosts/{host}/join-cluster */
       joinCluster: (input: JoinClusterInput, options?: ChangeOptions): Promise<Result<undefined, JoinClusterCode>> =>
         client.change(requests.joinCluster(input), options) as Promise<Result<undefined, JoinClusterCode>>,
@@ -25518,6 +26680,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/review-role-access */
       reviewRoleAccess: (input: ReviewRoleAccessInput, options?: ChangeOptions): Promise<Result<undefined, ReviewRoleAccessCode>> =>
         client.change(requests.reviewRoleAccess(input), options) as Promise<Result<undefined, ReviewRoleAccessCode>>,
+      /** POST /api/risks/{risk}/score-risk */
+      scoreRisk: (input: ScoreRiskInput, options?: ChangeOptions): Promise<Result<undefined, ScoreRiskCode>> =>
+        client.change(requests.scoreRisk(input), options) as Promise<Result<undefined, ScoreRiskCode>>,
       /** POST /api/accounts/{account}/set-account-type */
       setAccountType: (input: SetAccountTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetAccountTypeCode>> =>
         client.change(requests.setAccountType(input), options) as Promise<Result<undefined, SetAccountTypeCode>>,
@@ -25548,6 +26713,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/set-process-sites */
       setProcessSites: (input: SetProcessSitesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessSitesCode>> =>
         client.change(requests.setProcessSites(input), options) as Promise<Result<undefined, SetProcessSitesCode>>,
+      /** POST /api/regimes/{regime}/set-regime-thresholds */
+      setRegimeThresholds: (input: SetRegimeThresholdsInput, options?: ChangeOptions): Promise<Result<undefined, SetRegimeThresholdsCode>> =>
+        client.change(requests.setRegimeThresholds(input), options) as Promise<Result<undefined, SetRegimeThresholdsCode>>,
       /** POST /api/scopes */
       setScope: (input: SetScopeInput, options?: ChangeOptions): Promise<Result<Created<ScopeId>, SetScopeCode>> =>
         client.change<Created<ScopeId>>(requests.setScope(input), options) as Promise<Result<Created<ScopeId>, SetScopeCode>>,
@@ -25569,6 +26737,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/stop-team-reporting */
       stopTeamReporting: (input: StopTeamReportingInput, options?: ChangeOptions): Promise<Result<undefined, StopTeamReportingCode>> =>
         client.change(requests.stopTeamReporting(input), options) as Promise<Result<undefined, StopTeamReportingCode>>,
+      /** POST /api/risks/{risk}/treat-risk */
+      treatRisk: (input: TreatRiskInput, options?: ChangeOptions): Promise<Result<undefined, TreatRiskCode>> =>
+        client.change(requests.treatRisk(input), options) as Promise<Result<undefined, TreatRiskCode>>,
       /** POST /api/equipments/{equipment}/unpair-equipment */
       unpairEquipment: (input: UnpairEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, UnpairEquipmentCode>> =>
         client.change(requests.unpairEquipment(input), options) as Promise<Result<undefined, UnpairEquipmentCode>>,
@@ -26071,6 +27242,16 @@ export function tarol(client: TarolClient) {
       requirements: (query?: RequirementsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>> => {
         const r = requests.requirements(query);
         return client.read<Page<RequirementsRow, RequirementsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RequirementsRow, RequirementsFacets>, RequirementsCode>>;
+      },
+      /** GET /api/risks/{risk} */
+      riskDetails: (p: { readonly risk: RiskId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RiskDetails, RiskDetailsCode>> => {
+        const r = requests.riskDetails(p);
+        return client.read<RiskDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<RiskDetails, RiskDetailsCode>>;
+      },
+      /** GET /api/risks */
+      risks: (query?: RisksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RisksRow, RisksFacets>, RisksCode>> => {
+        const r = requests.risks(query);
+        return client.read<Page<RisksRow, RisksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RisksRow, RisksFacets>, RisksCode>>;
       },
       /** GET /api/role-conflicts/{roleConflict} */
       roleConflictDetails: (p: { readonly roleConflict: RoleConflictId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RoleConflictDetails, RoleConflictDetailsCode>> => {

@@ -172,6 +172,7 @@ list Accounts of Account version 2 {
   columns name sort default, type, type.name, characteristics, kind, directory, system, owner, owner.name, usedByApplications, usedByHosts, roles, rotatesItself,
     rotationDays, rotatedOn, state
   filter kind, directory, owner, usedByApplications, usedByHosts, roles, rotatesItself, state, type, characteristics
+  picker
 }
 
 // D-81: to do (D-31) and due (the rotation, like a role's access review)

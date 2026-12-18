@@ -28,6 +28,14 @@ public partial class Regime
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 
+    public sealed record ThresholdsSet(RpnThreshold ActionRpn, RiskScore ActionSeverity, RpnThreshold AcceptableRpn) : Event;
+    private void On(ThresholdsSet e)
+    {
+        ActionRpn = e.ActionRpn;
+        ActionSeverity = e.ActionSeverity;
+        AcceptableRpn = e.AcceptableRpn;
+    }
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = RegimeState.Retired;
 }

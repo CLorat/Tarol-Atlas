@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/regimes/{regime}")]
-public sealed record RegimeDetails(Guid Id, Id<Team> Owner, RegimeName Name, RegimeKind Kind, Option<RequirementReference> Reference, Option<Description> Description, RegimeState State) : IView<Regime, RegimeDetails>
+public sealed record RegimeDetails(Guid Id, Id<Team> Owner, RegimeName Name, RegimeKind Kind, Option<RequirementReference> Reference, Option<Description> Description, Option<RpnThreshold> ActionRpn, Option<RiskScore> ActionSeverity, Option<RpnThreshold> AcceptableRpn, RegimeState State) : IView<Regime, RegimeDetails>
 {
-    public static RegimeDetails From(Regime regime) => new(regime.Id.Value, regime.Owner, regime.Name, regime.Kind, regime.Reference, regime.Description, regime.State);
+    public static RegimeDetails From(Regime regime) => new(regime.Id.Value, regime.Owner, regime.Name, regime.Kind, regime.Reference, regime.Description, regime.ActionRpn, regime.ActionSeverity, regime.AcceptableRpn, regime.State);
 }

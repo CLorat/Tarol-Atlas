@@ -228,6 +228,9 @@ describe('scope statement', () => {
         const regime = (name: string, kind: RegimesRow['kind']): RegimesRow => ({
             id: uuid(name),
             name,
+            actionRpn: null,
+            actionSeverity: null,
+            acceptableRpn: null,
             kind,
             reference: null,
             owner: 'o',

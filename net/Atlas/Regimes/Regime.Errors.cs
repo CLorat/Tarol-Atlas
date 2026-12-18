@@ -10,6 +10,9 @@ public static class RegimeErrors
     /// <summary>The regime is no longer followed; it can't be changed.</summary>
     public const string RegimeRetired = "Regime.RegimeRetired";
 
+    /// <summary>The acceptable residual RPN is below the RPN from which action is required.</summary>
+    public const string AcceptableNotBelowAction = "Regime.AcceptableNotBelowAction";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string RegimeOwnerDisbanded = "Regime.RegimeOwnerDisbanded";
 }

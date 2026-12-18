@@ -5650,6 +5650,89 @@
         "space": "Hub office",
         "admission": "Alone"
       }
+    },
+    {
+      "$comment": "The risk register (D-84): GDP judges stricter than the defaults; four risks, on a characteristic, a kind of space, a host type and an application. The telematics portal's vendor outage has no decision yet (to do).",
+      "SetRegimeThresholds": {
+        "regime": "EU GDP guidelines 2013/C 343/01",
+        "actionRpn": 80,
+        "actionSeverity": 8,
+        "acceptableRpn": 40
+      }
+    },
+    {
+      "IdentifyRisk": {
+        "title": "Temperature excursion goes unnoticed",
+        "effect": "Medicines stored or shipped outside 2–8 °C are released.",
+        "cause": "A probe fails or an alarm isn't seen at night.",
+        "characteristic": "GxP-relevant",
+        "regimes": ["EU GDP guidelines 2013/C 343/01"],
+        "owner": "Compliance",
+        "severity": 9,
+        "occurrence": 3,
+        "detection": 4
+      }
+    },
+    {
+      "TreatRisk": {
+        "risk": "Temperature excursion goes unnoticed",
+        "treatment": "Reduce",
+        "treatmentNote": "Alarming probes with a second channel to the on-call phone."
+      }
+    },
+    {
+      "IdentifyRisk": {
+        "title": "Cold room door left open",
+        "effect": "The room warms past its limit within an hour.",
+        "cause": "Forklift traffic at peak times.",
+        "spaceType": "Cold room",
+        "regimes": ["EU GDP guidelines 2013/C 343/01", "ISO/IEC 27001:2022"],
+        "owner": "Warehousing",
+        "severity": 8,
+        "occurrence": 4,
+        "detection": 5
+      }
+    },
+    {
+      "TreatRisk": {
+        "risk": "Cold room door left open",
+        "treatment": "Reduce",
+        "treatmentNote": "Door alarm after 60 seconds."
+      }
+    },
+    {
+      "IdentifyRisk": {
+        "title": "Snapshots fill the datastore",
+        "effect": "Virtual machines stop when the datastore is full.",
+        "cause": "Backup snapshots left behind.",
+        "hostType": "VMware VM",
+        "regimes": ["ISO/IEC 27001:2022"],
+        "owner": "IT",
+        "severity": 6,
+        "occurrence": 4,
+        "detection": 3
+      }
+    },
+    {
+      "AcceptRisk": {
+        "risk": "Snapshots fill the datastore",
+        "acceptedBy": "Head of IT",
+        "acceptedOn": "2026-12-01",
+        "justification": "vCenter alarms at 80 % and the datastore has 40 % headroom; below the action threshold."
+      }
+    },
+    {
+      "IdentifyRisk": {
+        "title": "Vendor outage stops tour tracking",
+        "effect": "Dispatch loses positions and driving times for the outage.",
+        "cause": "The telematics vendor's service fails.",
+        "application": "Telematics portal",
+        "regimes": ["ISO/IEC 27001:2022"],
+        "owner": "Transport",
+        "severity": 7,
+        "occurrence": 3,
+        "detection": 2
+      }
     }
   ]
 }
