@@ -81,6 +81,8 @@ export type OperatingSystemId = Id<'OperatingSystem'>;
 export type OrganisationId = Id<'Organisation'>;
 /** The id of a Policy (a UUID string). */
 export type PolicyId = Id<'Policy'>;
+/** The id of a ProcessFlow (a UUID string). */
+export type ProcessFlowId = Id<'ProcessFlow'>;
 /** The id of a Regime (a UUID string). */
 export type RegimeId = Id<'Regime'>;
 /** The id of a Requirement (a UUID string). */
@@ -571,6 +573,9 @@ export interface BusinessProcessDetails {
   boundary: ProcessBoundary | null;
   sites: IdOfSite[];
   regimes: IdOfRegime[];
+  deliversTo: IdOfBusinessProcess[];
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
   state: BusinessProcessState;
 }
 
@@ -585,6 +590,7 @@ export interface BusinessProcessesRow {
   owner: string;
   sites: string[];
   regimes: string[];
+  deliversTo: string[];
   state: BusinessProcessState;
   businessDomainsProcessesWhere: boolean;
   businessAreasProcessesWhere: boolean;
@@ -790,6 +796,16 @@ export interface ChangePolicy {
 
 export interface ChangePolicyOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeProcessFlow {
+  subject: FlowSubject;
+  party: IdOfInterestedParty | null;
+  vendor: IdOfVendor | null;
+  counterpart: IdOfBusinessProcess | null;
+  categories: IdOfDataCategory[];
+  applications: IdOfApplication[];
+  description: Description | null;
 }
 
 export interface ChangeProcessOwner {
@@ -1426,6 +1442,11 @@ export interface DescribeProcess {
   boundary: ProcessBoundary | null;
 }
 
+export interface DescribeProcessing {
+  purpose: UsePurpose | null;
+  basis: LegalBasis | null;
+}
+
 export interface DescribeRisk {
   title: RiskTitle;
   effect: RiskText | null;
@@ -1524,6 +1545,8 @@ export type EndContract = object;
 export type EndDataProcessing = object;
 
 export type EndDataStorage = object;
+
+export type EndProcessFlow = object;
 
 export type EndVendor = object;
 
@@ -1655,6 +1678,10 @@ export interface ExcludedSite {
 export type ExclusionReason = string;
 
 export type ExternalSystemName = string;
+
+export type FlowDirection = "Input" | "Output";
+
+export type FlowSubject = string;
 
 export interface FormSubTeam {
   partOf: IdOfTeam;
@@ -2731,6 +2758,38 @@ export type Ports = string;
 
 export type ProcessBoundary = string;
 
+export interface ProcessFlowDetails {
+  id: string;
+  process: IdOfBusinessProcess;
+  direction: FlowDirection;
+  subject: FlowSubject;
+  party: IdOfInterestedParty | null;
+  vendor: IdOfVendor | null;
+  counterpart: IdOfBusinessProcess | null;
+  categories: IdOfDataCategory[];
+  applications: IdOfApplication[];
+  description: Description | null;
+  state: ProcessFlowState;
+}
+
+export type ProcessFlowState = "Active" | "Ended";
+
+export interface ProcessFlowsRow {
+  id: string;
+  subject: string;
+  process: string;
+  direction: FlowDirection;
+  party: string | null;
+  vendor: string | null;
+  counterpart: string | null;
+  categories: string[];
+  applications: string[];
+  state: ProcessFlowState;
+  processName?: string;
+  partyName?: string;
+  vendorName?: string;
+}
+
 export type ProcessInputs = string;
 
 export type ProcessKind = "ValueCreating" | "Management" | "Supporting";
@@ -2738,6 +2797,14 @@ export type ProcessKind = "ValueCreating" | "Management" | "Supporting";
 export type ProcessName = string;
 
 export type ProcessOutputs = string;
+
+export interface ProcessingActivitiesRow {
+  id: string;
+  name: string;
+  purpose: string | null;
+  basis: LegalBasis | null;
+  state: BusinessProcessState;
+}
 
 export type ProtectionLevel = "Public" | "Internal" | "Restricted" | "HighSecurity";
 
@@ -2807,6 +2874,18 @@ export interface RecordNeed {
   importance: NeedImportance;
   protection: ProtectionLevel;
   note: Description | null;
+}
+
+export interface RecordProcessFlow {
+  process: IdOfBusinessProcess;
+  direction: FlowDirection;
+  subject: FlowSubject;
+  party: IdOfInterestedParty | null;
+  vendor: IdOfVendor | null;
+  counterpart: IdOfBusinessProcess | null;
+  categories: IdOfDataCategory[];
+  applications: IdOfApplication[];
+  description: Description | null;
 }
 
 export interface RecordRequirement {
@@ -3430,6 +3509,10 @@ export interface SetObjective {
   dueOn: string;
   regimes: IdOfRegime[];
   processes: IdOfBusinessProcess[];
+}
+
+export interface SetProcessDeliveries {
+  deliversTo: IdOfBusinessProcess[];
 }
 
 export interface SetProcessDomains {
@@ -4613,6 +4696,8 @@ export type BusinessProcessesQuery = {
   readonly sites?: readonly string[] | undefined;
   /** A value (repeat the key for more) in the row's regimes; absent: any */
   readonly regimes?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's delivers_to; absent: any */
+  readonly deliversTo?: readonly string[] | undefined;
   /** Equal to the row's state; absent: any */
   readonly state?: "Active" | "Retired" | undefined;
   /** The order (default Name); the id breaks ties */
@@ -4624,7 +4709,7 @@ export type BusinessProcessesQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("kind" | "domains" | "area" | "owner" | "sites" | "regimes" | "state")[] | undefined;
+  readonly facets?: readonly ("kind" | "domains" | "area" | "owner" | "sites" | "regimes" | "deliversTo" | "state")[] | undefined;
 };
 
 /** The facet counts of BusinessProcesses (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -4667,6 +4752,13 @@ export type BusinessProcessesFacets = {
   /** The values of regimes held by the rows of the filters, the most frequent first (an array column: per element) */
   regimes?: ({
   /** A value of regimes (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of deliversTo held by the rows of the filters, the most frequent first (an array column: per element) */
+  deliversTo?: ({
+  /** A value of deliversTo (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -4883,6 +4975,12 @@ export type ChangePolicyOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of ChangePolicyOwner. */
 export type ChangePolicyOwnerInput = { readonly policy: PolicyId } & ChangePolicyOwner;
+
+/** The codes ChangeProcessFlow answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeProcessFlowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ProcessFlow.FlowEnded" | "ProcessFlow.NotFound" | "ProcessFlow.OneCounterpart" | "Stream.VersionConflict";
+
+/** The input of ChangeProcessFlow. */
+export type ChangeProcessFlowInput = { readonly processFlow: ProcessFlowId } & ChangeProcessFlow;
 
 /** The codes ChangeProcessOwner answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeProcessOwnerCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessOwnerDisbanded" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound";
@@ -5843,6 +5941,12 @@ export type DescribeProcessCode = "Auth.Forbidden" | "BusinessProcess.NotFound" 
 /** The input of DescribeProcess. */
 export type DescribeProcessInput = { readonly businessProcess: BusinessProcessId } & DescribeProcess;
 
+/** The codes DescribeProcessing answers with, as the backend declares them (x-tarol-errors). */
+export type DescribeProcessingCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of DescribeProcessing. */
+export type DescribeProcessingInput = { readonly businessProcess: BusinessProcessId } & DescribeProcessing;
+
 /** The codes DescribeRisk answers with, as the backend declares them (x-tarol-errors). */
 export type DescribeRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
 
@@ -6052,6 +6156,12 @@ export type EndDataStorageCode = "Auth.Forbidden" | "DataStorage.DataStorageEnde
 
 /** The input of EndDataStorage. */
 export type EndDataStorageInput = { readonly dataStorage: DataStorageId } & EndDataStorage;
+
+/** The codes EndProcessFlow answers with, as the backend declares them (x-tarol-errors). */
+export type EndProcessFlowCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ProcessFlow.FlowEnded" | "ProcessFlow.NotFound" | "ProcessFlowState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of EndProcessFlow. */
+export type EndProcessFlowInput = { readonly processFlow: ProcessFlowId } & EndProcessFlow;
 
 /** The codes EndVendor answers with, as the backend declares them (x-tarol-errors). */
 export type EndVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Projection.Building" | "Stream.VersionConflict" | "Vendor.NotFound" | "Vendor.StillUnderContract" | "Vendor.VendorEnded" | "Vendor.VendorNameTaken" | "VendorState.NotAllowed";
@@ -7825,6 +7935,141 @@ export type PoliciesFacets = {
 /** The codes PolicyDetails answers with, as the backend declares them (x-tarol-errors). */
 export type PolicyDetailsCode = "Auth.Forbidden" | "Policy.NotFound";
 
+/** The codes ProcessFlowDetails answers with, as the backend declares them (x-tarol-errors). */
+export type ProcessFlowDetailsCode = "Auth.Forbidden" | "ProcessFlow.NotFound";
+
+/** The codes ProcessFlows answers with, as the backend declares them (x-tarol-errors). */
+export type ProcessFlowsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ProcessFlows. */
+export type ProcessFlowsQuery = {
+  /** Equal to the row's process; absent: any */
+  readonly process?: string | undefined;
+  /** Equal to the row's direction; absent: any */
+  readonly direction?: "Input" | "Output" | undefined;
+  /** Equal to the row's party; absent: any */
+  readonly party?: string | undefined;
+  /** Equal to the row's vendor; absent: any */
+  readonly vendor?: string | undefined;
+  /** Equal to the row's counterpart; absent: any */
+  readonly counterpart?: string | undefined;
+  /** A value (repeat the key for more) in the row's categories; absent: any */
+  readonly categories?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's applications; absent: any */
+  readonly applications?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Ended" | undefined;
+  /** The order (default Subject); the id breaks ties */
+  readonly sort?: "Subject" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("process" | "direction" | "party" | "vendor" | "counterpart" | "categories" | "applications" | "state")[] | undefined;
+};
+
+/** The facet counts of ProcessFlows (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ProcessFlowsFacets = {
+  /** The values of process held by the rows of the filters, the most frequent first (an array column: per element) */
+  process?: ({
+  /** A value of process (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of direction held by the rows of the filters, the most frequent first (an array column: per element) */
+  direction?: ({
+  /** A value of direction (null: the rows without one) */
+  value: "Input" | "Output" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of party held by the rows of the filters, the most frequent first (an array column: per element) */
+  party?: ({
+  /** A value of party (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of vendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  vendor?: ({
+  /** A value of vendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of counterpart held by the rows of the filters, the most frequent first (an array column: per element) */
+  counterpart?: ({
+  /** A value of counterpart (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of categories held by the rows of the filters, the most frequent first (an array column: per element) */
+  categories?: ({
+  /** A value of categories (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of applications held by the rows of the filters, the most frequent first (an array column: per element) */
+  applications?: ({
+  /** A value of applications (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Ended" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes ProcessingActivities answers with, as the backend declares them (x-tarol-errors). */
+export type ProcessingActivitiesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of ProcessingActivities. */
+export type ProcessingActivitiesQuery = {
+  /** Equal to the row's basis; absent: any */
+  readonly basis?: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("basis" | "state")[] | undefined;
+};
+
+/** The facet counts of ProcessingActivities (`facets: [...]`): per facet the values held, the most frequent first. */
+export type ProcessingActivitiesFacets = {
+  /** The values of basis held by the rows of the filters, the most frequent first (an array column: per element) */
+  basis?: ({
+  /** A value of basis (null: the rows without one) */
+  value: "Consent" | "Contract" | "LegalObligation" | "VitalInterests" | "PublicTask" | "LegitimateInterests" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes PutApplicationIntoUse answers with, as the backend declares them (x-tarol-errors). */
 export type PutApplicationIntoUseCode = "Application.ApplicationNameTaken" | "Application.ApplicationRetired" | "Application.NotFound" | "ApplicationState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -7896,6 +8141,12 @@ export type RecordNeedCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Id
 
 /** The input of RecordNeed. */
 export type RecordNeedInput = RecordNeed;
+
+/** The codes RecordProcessFlow answers with, as the backend declares them (x-tarol-errors). */
+export type RecordProcessFlowCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ProcessFlow.FlowProcessRetired" | "ProcessFlow.OneCounterpart" | "Stream.VersionConflict";
+
+/** The input of RecordProcessFlow. */
+export type RecordProcessFlowInput = RecordProcessFlow;
 
 /** The codes RecordRequirement answers with, as the backend declares them (x-tarol-errors). */
 export type RecordRequirementCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "InterestedParty.NotFound" | "Requirement.PartyForTreatment" | "Requirement.PartyNotActive" | "Requirement.RequirementOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -9019,6 +9270,12 @@ export type SetObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 /** The input of SetObjective. */
 export type SetObjectiveInput = SetObjective;
 
+/** The codes SetProcessDeliveries answers with, as the backend declares them (x-tarol-errors). */
+export type SetProcessDeliveriesCode = "Auth.Forbidden" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetProcessDeliveries. */
+export type SetProcessDeliveriesInput = { readonly businessProcess: BusinessProcessId } & SetProcessDeliveries;
+
 /** The codes SetProcessDomains answers with, as the backend declares them (x-tarol-errors). */
 export type SetProcessDomainsCode = "Auth.Forbidden" | "BusinessProcess.NoDomain" | "BusinessProcess.NotFound" | "BusinessProcess.ProcessRetired" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9821,11 +10078,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -9839,11 +10096,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -10276,6 +10533,7 @@ export const shapes = {
     EquipmentKind: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
     EquipmentState: ["InUse", "Planned", "Retired"],
     EquipmentTypeState: ["Active", "Retired"],
+    FlowDirection: ["Input", "Output"],
     FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Other"],
     FrameworkState: ["Active", "Retired"],
     FulfilmentState: ["Active", "Withdrawn"],
@@ -10301,6 +10559,7 @@ export const shapes = {
     OsFamily: ["Windows", "Linux", "Other"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PolicyState: ["Draft", "InForce", "Retired"],
+    ProcessFlowState: ["Active", "Ended"],
     ProcessKind: ["ValueCreating", "Management", "Supporting"],
     ProtectionLevel: ["Public", "Internal", "Restricted", "HighSecurity"],
     ProtectionNeed: ["Normal", "High", "VeryHigh"],
@@ -11967,6 +12226,53 @@ export const shapes = {
         },
       },
     },
+    changeProcessFlow: {
+      kind: "change",
+      params: {
+        processFlow: {
+          type: "id",
+          id: "ProcessFlow",
+        },
+      },
+      fields: {
+        subject: {
+          type: "text",
+        },
+        party: {
+          type: "id",
+          id: "InterestedParty",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        counterpart: {
+          type: "id",
+          id: "BusinessProcess",
+          nullable: true,
+        },
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeProcessOwner: {
       kind: "change",
       params: {
@@ -13169,6 +13475,26 @@ export const shapes = {
         },
       },
     },
+    describeProcessing: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+      },
+    },
     describeRisk: {
       kind: "change",
       params: {
@@ -13376,6 +13702,16 @@ export const shapes = {
         dataStorage: {
           type: "id",
           id: "DataStorage",
+        },
+      },
+      fields: {},
+    },
+    endProcessFlow: {
+      kind: "change",
+      params: {
+        processFlow: {
+          type: "id",
+          id: "ProcessFlow",
         },
       },
       fields: {},
@@ -14441,6 +14777,56 @@ export const shapes = {
           enum: "ProtectionLevel",
         },
         note: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    recordProcessFlow: {
+      kind: "creation",
+      params: {},
+      fields: {
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        direction: {
+          type: "enum",
+          enum: "FlowDirection",
+        },
+        subject: {
+          type: "text",
+        },
+        party: {
+          type: "id",
+          id: "InterestedParty",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        counterpart: {
+          type: "id",
+          id: "BusinessProcess",
+          nullable: true,
+        },
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        description: {
           type: "text",
           nullable: true,
         },
@@ -15835,6 +16221,24 @@ export const shapes = {
         },
       },
     },
+    setProcessDeliveries: {
+      kind: "change",
+      params: {
+        businessProcess: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+      },
+      fields: {
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+      },
+    },
     setProcessDomains: {
       kind: "change",
       params: {
@@ -16945,6 +17349,22 @@ export const shapes = {
             id: "Regime",
           },
         },
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "BusinessProcess",
+          },
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "BusinessProcessState",
@@ -16984,6 +17404,12 @@ export const shapes = {
           },
         },
         regimes: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        deliversTo: {
           type: "list",
           of: {
             type: "uuid",
@@ -17052,6 +17478,13 @@ export const shapes = {
           },
           optional: true,
         },
+        deliversTo: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
         state: {
           type: "enum",
           values: ["Active", "Retired"],
@@ -17059,7 +17492,7 @@ export const shapes = {
         },
       },
       sort: ["Name"],
-      facets: ["kind", "domains", "area", "owner", "sites", "regimes", "state"],
+      facets: ["kind", "domains", "area", "owner", "sites", "regimes", "deliversTo", "state"],
     },
     characteristicDetails: {
       kind: "view",
@@ -21839,6 +22272,210 @@ export const shapes = {
         },
       },
     },
+    processFlowDetails: {
+      kind: "view",
+      params: {
+        processFlow: {
+          type: "id",
+          id: "ProcessFlow",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        process: {
+          type: "id",
+          id: "BusinessProcess",
+        },
+        direction: {
+          type: "enum",
+          enum: "FlowDirection",
+        },
+        subject: {
+          type: "text",
+        },
+        party: {
+          type: "id",
+          id: "InterestedParty",
+          nullable: true,
+        },
+        vendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        counterpart: {
+          type: "id",
+          id: "BusinessProcess",
+          nullable: true,
+        },
+        categories: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "DataCategory",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Application",
+          },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "ProcessFlowState",
+        },
+      },
+    },
+    processFlows: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        subject: {
+          type: "text",
+        },
+        process: {
+          type: "uuid",
+        },
+        direction: {
+          type: "enum",
+          enum: "FlowDirection",
+        },
+        party: {
+          type: "uuid",
+          nullable: true,
+        },
+        vendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        counterpart: {
+          type: "uuid",
+          nullable: true,
+        },
+        categories: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "ProcessFlowState",
+        },
+        processName: {
+          type: "text",
+          optional: true,
+        },
+        partyName: {
+          type: "text",
+          optional: true,
+        },
+        vendorName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        process: {
+          type: "uuid",
+          optional: true,
+        },
+        direction: {
+          type: "enum",
+          values: ["Input", "Output"],
+          optional: true,
+        },
+        party: {
+          type: "uuid",
+          optional: true,
+        },
+        vendor: {
+          type: "uuid",
+          optional: true,
+        },
+        counterpart: {
+          type: "uuid",
+          optional: true,
+        },
+        categories: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        applications: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Ended"],
+          optional: true,
+        },
+      },
+      sort: ["Subject"],
+      facets: ["process", "direction", "party", "vendor", "counterpart", "categories", "applications", "state"],
+    },
+    processingActivities: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        basis: {
+          type: "enum",
+          enum: "LegalBasis",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "BusinessProcessState",
+        },
+      },
+      filters: {
+        basis: {
+          type: "enum",
+          values: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["basis", "state"],
+    },
     regimeDetails: {
       kind: "view",
       params: {
@@ -24398,7 +25035,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -24406,7 +25043,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -24420,7 +25057,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -24436,7 +25073,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -25255,6 +25892,8 @@ export const requests = {
   changePolicy: ({ policy, ...body }: ChangePolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/change-policy`, body }),
   /** POST /api/policies/{policy}/change-policy-owner */
   changePolicyOwner: ({ policy, ...body }: ChangePolicyOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/change-policy-owner`, body }),
+  /** POST /api/process-flows/{processFlow}/change-process-flow */
+  changeProcessFlow: ({ processFlow, ...body }: ChangeProcessFlowInput): ChangeRequest => ({ method: 'POST', path: `/api/process-flows/${enc(processFlow)}/change-process-flow`, body }),
   /** POST /api/business-processes/{businessProcess}/change-process-owner */
   changeProcessOwner: ({ businessProcess, ...body }: ChangeProcessOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/change-process-owner`, body }),
   /** POST /api/regimes/{regime}/change-regime */
@@ -25411,6 +26050,8 @@ export const requests = {
   describeOrganisation: (body: DescribeOrganisationInput): ChangeRequest<Created<OrganisationId> | undefined> => ({ method: 'PUT', path: `/api/organisation`, body }),
   /** POST /api/business-processes/{businessProcess}/describe-process */
   describeProcess: ({ businessProcess, ...body }: DescribeProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/describe-process`, body }),
+  /** POST /api/business-processes/{businessProcess}/describe-processing */
+  describeProcessing: ({ businessProcess, ...body }: DescribeProcessingInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/describe-processing`, body }),
   /** POST /api/risks/{risk}/describe-risk */
   describeRisk: ({ risk, ...body }: DescribeRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/describe-risk`, body }),
   /** POST /api/site-categories/{siteCategory}/describe-site-category */
@@ -25445,6 +26086,8 @@ export const requests = {
   endDataProcessing: ({ dataProcessing, ...body }: EndDataProcessingInput): ChangeRequest => ({ method: 'POST', path: `/api/data-processings/${enc(dataProcessing)}/end-data-processing`, body }),
   /** POST /api/data-storages/{dataStorage}/end-data-storage */
   endDataStorage: ({ dataStorage, ...body }: EndDataStorageInput): ChangeRequest => ({ method: 'POST', path: `/api/data-storages/${enc(dataStorage)}/end-data-storage`, body }),
+  /** POST /api/process-flows/{processFlow}/end-process-flow */
+  endProcessFlow: ({ processFlow, ...body }: EndProcessFlowInput): ChangeRequest => ({ method: 'POST', path: `/api/process-flows/${enc(processFlow)}/end-process-flow`, body }),
   /** POST /api/vendors/{vendor}/end-vendor */
   endVendor: ({ vendor, ...body }: EndVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/end-vendor`, body }),
   /** GET /api/equipments/{equipment} */
@@ -25619,6 +26262,12 @@ export const requests = {
   policies: (query: PoliciesQuery = {}): ReadRequest => ({ path: `/api/policies`, query }),
   /** GET /api/policies/{policy} */
   policyDetails: ({ policy }: { readonly policy: PolicyId }): ReadRequest => ({ path: `/api/policies/${enc(policy)}`, subject: policy, stream: "Policy" }),
+  /** GET /api/process-flows/{processFlow} */
+  processFlowDetails: ({ processFlow }: { readonly processFlow: ProcessFlowId }): ReadRequest => ({ path: `/api/process-flows/${enc(processFlow)}`, subject: processFlow, stream: "ProcessFlow" }),
+  /** GET /api/process-flows */
+  processFlows: (query: ProcessFlowsQuery = {}): ReadRequest => ({ path: `/api/process-flows`, query }),
+  /** GET /api/processing-activities */
+  processingActivities: (query: ProcessingActivitiesQuery = {}): ReadRequest => ({ path: `/api/processing-activities`, query }),
   /** POST /api/applications/{application}/put-application-into-use */
   putApplicationIntoUse: ({ application, ...body }: PutApplicationIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/applications/${enc(application)}/put-application-into-use`, body }),
   /** POST /api/data-stores/{dataStore}/put-data-store-into-use */
@@ -25643,6 +26292,8 @@ export const requests = {
   recordFulfilment: (body: RecordFulfilmentInput): ChangeRequest<Created<FulfilmentId>> => ({ method: 'POST', path: `/api/fulfilments`, body }),
   /** POST /api/needs */
   recordNeed: (body: RecordNeedInput): ChangeRequest<Created<NeedId>> => ({ method: 'POST', path: `/api/needs`, body }),
+  /** POST /api/process-flows */
+  recordProcessFlow: (body: RecordProcessFlowInput): ChangeRequest<Created<ProcessFlowId>> => ({ method: 'POST', path: `/api/process-flows`, body }),
   /** POST /api/requirements */
   recordRequirement: (body: RecordRequirementInput): ChangeRequest<Created<RequirementId>> => ({ method: 'POST', path: `/api/requirements`, body }),
   /** POST /api/space-type-needs */
@@ -25839,6 +26490,8 @@ export const requests = {
   setHostType: ({ host, ...body }: SetHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/set-host-type`, body }),
   /** POST /api/objectives */
   setObjective: (body: SetObjectiveInput): ChangeRequest<Created<ObjectiveId>> => ({ method: 'POST', path: `/api/objectives`, body }),
+  /** POST /api/business-processes/{businessProcess}/set-process-deliveries */
+  setProcessDeliveries: ({ businessProcess, ...body }: SetProcessDeliveriesInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-deliveries`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-domains */
   setProcessDomains: ({ businessProcess, ...body }: SetProcessDomainsInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/set-process-domains`, body }),
   /** POST /api/business-processes/{businessProcess}/set-process-regimes */
@@ -26282,6 +26935,12 @@ export const rules = {
   changePolicyOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeProcessFlow: {
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "categories": [{"rule":"Required","code":"Required"}],
+    "applications": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeProcessOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
@@ -26538,6 +27197,9 @@ export const rules = {
     "outputs": [{"rule":"Length","code":"Length","min":1,"max":2000}],
     "boundary": [{"rule":"Length","code":"Length","min":1,"max":300}],
   },
+  describeProcessing: {
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
+  },
   describeRisk: {
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "effect": [{"rule":"Length","code":"Length","min":1,"max":2000}],
@@ -26760,6 +27422,14 @@ export const rules = {
     "importance": [{"rule":"Required","code":"Required"}],
     "protection": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  recordProcessFlow: {
+    "process": [{"rule":"Required","code":"Required"}],
+    "direction": [{"rule":"Required","code":"Required"}],
+    "subject": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
+    "categories": [{"rule":"Required","code":"Required"}],
+    "applications": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   recordRequirement: {
     "party": [{"rule":"Required","code":"Required"}],
@@ -26984,6 +27654,9 @@ export const rules = {
     "regimes": [{"rule":"Required","code":"Required"}],
     "processes": [{"rule":"Required","code":"Required"}],
   },
+  setProcessDeliveries: {
+    "deliversTo": [{"rule":"Required","code":"Required"}],
+  },
   setProcessDomains: {
     "domains": [{"rule":"Required","code":"Required"}],
   },
@@ -27070,6 +27743,8 @@ export const limits = {
   objectives: { facets: { maxItems: 8 } },
   operatingSystems: { facets: { maxItems: 8 } },
   policies: { facets: { maxItems: 8 } },
+  processFlows: { facets: { maxItems: 8 } },
+  processingActivities: { facets: { maxItems: 8 } },
   regimes: { facets: { maxItems: 8 } },
   requirementContracts: { facets: { maxItems: 8 } },
   requirements: { facets: { maxItems: 8 } },
@@ -27178,6 +27853,7 @@ export const errors = {
   changeOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
   changePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "Policy.ApproverNotManagement", "Policy.ApproverRetired", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   changePolicyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyOwnerDisbanded", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict", "Team.NotFound"],
+  changeProcessFlow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ProcessFlow.FlowEnded", "ProcessFlow.NotFound", "ProcessFlow.OneCounterpart", "Stream.VersionConflict"],
   changeProcessOwner: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessOwnerDisbanded", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
   changeRegimeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Regime.RegimeRetired", "Stream.VersionConflict", "Team.NotFound"],
@@ -27256,6 +27932,7 @@ export const errors = {
   describeMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "Stream.VersionConflict"],
   describeOrganisation: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Tenant.Required"],
   describeProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  describeProcessing: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   describeRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   describeSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   describeSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "Stream.VersionConflict"],
@@ -27273,6 +27950,7 @@ export const errors = {
   endContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "ContractState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endDataProcessing: ["Auth.Forbidden", "DataProcessing.DataProcessingEnded", "DataProcessing.DataProcessingExists", "DataProcessing.NotFound", "DataProcessingState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   endDataStorage: ["Auth.Forbidden", "DataStorage.DataStorageEnded", "DataStorage.DataStorageExists", "DataStorage.NotFound", "DataStorageState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  endProcessFlow: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ProcessFlow.FlowEnded", "ProcessFlow.NotFound", "ProcessFlowState.NotAllowed", "Stream.VersionConflict"],
   endVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.StillUnderContract", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "VendorState.NotAllowed"],
   equipmentDetails: ["Auth.Forbidden", "Equipment.NotFound"],
   equipmentList: ["Auth.Forbidden", "Projection.Building"],
@@ -27360,6 +28038,9 @@ export const errors = {
   planTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   policies: ["Auth.Forbidden", "Projection.Building"],
   policyDetails: ["Auth.Forbidden", "Policy.NotFound"],
+  processFlowDetails: ["Auth.Forbidden", "ProcessFlow.NotFound"],
+  processFlows: ["Auth.Forbidden", "Projection.Building"],
+  processingActivities: ["Auth.Forbidden", "Projection.Building"],
   putApplicationIntoUse: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "ApplicationState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putDataStoreIntoUse: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "DataStoreState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putDeviceIntoUse: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "DeviceState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -27372,6 +28053,7 @@ export const errors = {
   recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentRequirementWithdrawn", "Fulfilment.OneFulfilmentAsset", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
+  recordProcessFlow: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ProcessFlow.FlowProcessRetired", "ProcessFlow.OneCounterpart", "Stream.VersionConflict"],
   recordRequirement: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "Requirement.PartyForTreatment", "Requirement.PartyNotActive", "Requirement.RequirementOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   recordSpaceTypeNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceTypeNeed.NeededSpaceTypeRetired", "SpaceTypeNeed.SpaceTypeNeedExists", "SpaceTypeNeed.TypeNeedProcessNotActive", "Stream.VersionConflict"],
   recordSystemNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemNeed.CiaRequired", "SystemNeed.NeedingProcessNotActive", "SystemNeed.NotIsoRelevant", "SystemNeed.SystemNeedExists", "SystemNeed.SystemNotInUse", "TechnicalSystem.NotFound"],
@@ -27470,6 +28152,7 @@ export const errors = {
   setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setHostType: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.HostTypeBehaviour", "Host.HostTypeNotInUse", "Host.NotFound", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
+  setProcessDeliveries: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessDomains: ["Auth.Forbidden", "BusinessProcess.NoDomain", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessRegimes: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setProcessSites: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -27727,6 +28410,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/policies/{policy}/change-policy-owner */
       changePolicyOwner: (input: ChangePolicyOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangePolicyOwnerCode>> =>
         client.change(requests.changePolicyOwner(input), options) as Promise<Result<undefined, ChangePolicyOwnerCode>>,
+      /** POST /api/process-flows/{processFlow}/change-process-flow */
+      changeProcessFlow: (input: ChangeProcessFlowInput, options?: ChangeOptions): Promise<Result<undefined, ChangeProcessFlowCode>> =>
+        client.change(requests.changeProcessFlow(input), options) as Promise<Result<undefined, ChangeProcessFlowCode>>,
       /** POST /api/business-processes/{businessProcess}/change-process-owner */
       changeProcessOwner: (input: ChangeProcessOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeProcessOwnerCode>> =>
         client.change(requests.changeProcessOwner(input), options) as Promise<Result<undefined, ChangeProcessOwnerCode>>,
@@ -27901,6 +28587,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/business-processes/{businessProcess}/describe-process */
       describeProcess: (input: DescribeProcessInput, options?: ChangeOptions): Promise<Result<undefined, DescribeProcessCode>> =>
         client.change(requests.describeProcess(input), options) as Promise<Result<undefined, DescribeProcessCode>>,
+      /** POST /api/business-processes/{businessProcess}/describe-processing */
+      describeProcessing: (input: DescribeProcessingInput, options?: ChangeOptions): Promise<Result<undefined, DescribeProcessingCode>> =>
+        client.change(requests.describeProcessing(input), options) as Promise<Result<undefined, DescribeProcessingCode>>,
       /** POST /api/risks/{risk}/describe-risk */
       describeRisk: (input: DescribeRiskInput, options?: ChangeOptions): Promise<Result<undefined, DescribeRiskCode>> =>
         client.change(requests.describeRisk(input), options) as Promise<Result<undefined, DescribeRiskCode>>,
@@ -27943,6 +28632,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-storages/{dataStorage}/end-data-storage */
       endDataStorage: (input: EndDataStorageInput, options?: ChangeOptions): Promise<Result<undefined, EndDataStorageCode>> =>
         client.change(requests.endDataStorage(input), options) as Promise<Result<undefined, EndDataStorageCode>>,
+      /** POST /api/process-flows/{processFlow}/end-process-flow */
+      endProcessFlow: (input: EndProcessFlowInput, options?: ChangeOptions): Promise<Result<undefined, EndProcessFlowCode>> =>
+        client.change(requests.endProcessFlow(input), options) as Promise<Result<undefined, EndProcessFlowCode>>,
       /** POST /api/vendors/{vendor}/end-vendor */
       endVendor: (input: EndVendorInput, options?: ChangeOptions): Promise<Result<undefined, EndVendorCode>> =>
         client.change(requests.endVendor(input), options) as Promise<Result<undefined, EndVendorCode>>,
@@ -28069,6 +28761,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/needs */
       recordNeed: (input: RecordNeedInput, options?: ChangeOptions): Promise<Result<Created<NeedId>, RecordNeedCode>> =>
         client.change<Created<NeedId>>(requests.recordNeed(input), options) as Promise<Result<Created<NeedId>, RecordNeedCode>>,
+      /** POST /api/process-flows */
+      recordProcessFlow: (input: RecordProcessFlowInput, options?: ChangeOptions): Promise<Result<Created<ProcessFlowId>, RecordProcessFlowCode>> =>
+        client.change<Created<ProcessFlowId>>(requests.recordProcessFlow(input), options) as Promise<Result<Created<ProcessFlowId>, RecordProcessFlowCode>>,
       /** POST /api/requirements */
       recordRequirement: (input: RecordRequirementInput, options?: ChangeOptions): Promise<Result<Created<RequirementId>, RecordRequirementCode>> =>
         client.change<Created<RequirementId>>(requests.recordRequirement(input), options) as Promise<Result<Created<RequirementId>, RecordRequirementCode>>,
@@ -28330,6 +29025,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/objectives */
       setObjective: (input: SetObjectiveInput, options?: ChangeOptions): Promise<Result<Created<ObjectiveId>, SetObjectiveCode>> =>
         client.change<Created<ObjectiveId>>(requests.setObjective(input), options) as Promise<Result<Created<ObjectiveId>, SetObjectiveCode>>,
+      /** POST /api/business-processes/{businessProcess}/set-process-deliveries */
+      setProcessDeliveries: (input: SetProcessDeliveriesInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDeliveriesCode>> =>
+        client.change(requests.setProcessDeliveries(input), options) as Promise<Result<undefined, SetProcessDeliveriesCode>>,
       /** POST /api/business-processes/{businessProcess}/set-process-domains */
       setProcessDomains: (input: SetProcessDomainsInput, options?: ChangeOptions): Promise<Result<undefined, SetProcessDomainsCode>> =>
         client.change(requests.setProcessDomains(input), options) as Promise<Result<undefined, SetProcessDomainsCode>>,
@@ -28866,6 +29564,21 @@ export function tarol(client: TarolClient) {
       policyDetails: (p: { readonly policy: PolicyId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<PolicyDetails, PolicyDetailsCode>> => {
         const r = requests.policyDetails(p);
         return client.read<PolicyDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<PolicyDetails, PolicyDetailsCode>>;
+      },
+      /** GET /api/process-flows/{processFlow} */
+      processFlowDetails: (p: { readonly processFlow: ProcessFlowId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ProcessFlowDetails, ProcessFlowDetailsCode>> => {
+        const r = requests.processFlowDetails(p);
+        return client.read<ProcessFlowDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<ProcessFlowDetails, ProcessFlowDetailsCode>>;
+      },
+      /** GET /api/process-flows */
+      processFlows: (query?: ProcessFlowsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ProcessFlowsRow, ProcessFlowsFacets>, ProcessFlowsCode>> => {
+        const r = requests.processFlows(query);
+        return client.read<Page<ProcessFlowsRow, ProcessFlowsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ProcessFlowsRow, ProcessFlowsFacets>, ProcessFlowsCode>>;
+      },
+      /** GET /api/processing-activities */
+      processingActivities: (query?: ProcessingActivitiesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ProcessingActivitiesRow, ProcessingActivitiesFacets>, ProcessingActivitiesCode>> => {
+        const r = requests.processingActivities(query);
+        return client.read<Page<ProcessingActivitiesRow, ProcessingActivitiesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ProcessingActivitiesRow, ProcessingActivitiesFacets>, ProcessingActivitiesCode>>;
       },
       /** GET /api/regimes/{regime} */
       regimeDetails: (p: { readonly regime: RegimeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<RegimeDetails, RegimeDetailsCode>> => {

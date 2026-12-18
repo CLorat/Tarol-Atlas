@@ -20,6 +20,7 @@
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
     import Soa from './lib/Soa.svelte';
+    import ProcessingRecord from './lib/ProcessingRecord.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import { app, search } from './lib/tarol/screens';
@@ -73,6 +74,7 @@
 {#snippet risksPage()}<Risks />{/snippet}
 {#snippet auditPage()}<Audit />{/snippet}
 {#snippet soaPage()}<Soa />{/snippet}
+{#snippet recordPage()}<ProcessingRecord />{/snippet}
 {#snippet assetsNav()}
     <li>
         <a href="#/protection-needs" aria-current={current === '#/protection-needs' ? 'page' : undefined}>
@@ -87,6 +89,15 @@
                 class="t-nav-label"
             >
                 {t('gdpr.title')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="#/processing-record" aria-current={current === '#/processing-record' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
+                class="t-nav-label"
+            >
+                {t('record.title')}
             </span>
         </a>
     </li>
@@ -144,6 +155,7 @@
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
+        '/processing-record': recordPage,
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}

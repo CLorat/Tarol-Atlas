@@ -45,6 +45,17 @@ public partial class BusinessProcess
     public sealed record RegimesSet(IReadOnlyList<Id<Regime>> Regimes) : Event;
     private void On(RegimesSet e) => Regimes = e.Regimes;
 
+    public sealed record DeliveriesSet(IReadOnlyList<Id<BusinessProcess>> DeliversTo) : Event;
+    private void On(DeliveriesSet e) => DeliversTo = e.DeliversTo;
+
+    /// <summary>D-90: the purpose and legal basis of what it does with personal data.</summary>
+    public sealed record ProcessingDescribed(Option<UsePurpose> Purpose, Option<LegalBasis> Basis) : Event;
+    private void On(ProcessingDescribed e)
+    {
+        Purpose = e.Purpose;
+        Basis = e.Basis;
+    }
+
     /// <summary>Stored from D-21, when a process carried its own protection needs; the needs carry them now (D-23), so it sets nothing.</summary>
     [EventType("business_process.protection_set", 2)]
     public sealed record ProtectionSet : Event;

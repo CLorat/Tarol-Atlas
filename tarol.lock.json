@@ -583,6 +583,16 @@
         }
       ]
     },
+    "Atlas/business_process.deliveries_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/business_process.described": {
       "version": 1,
       "fields": [
@@ -634,6 +644,21 @@
         {
           "name": "owner",
           "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/business_process.processing_described": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
           "pii": false
         }
       ]
@@ -3462,6 +3487,100 @@
         }
       ]
     },
+    "Atlas/process_flow.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "subject",
+          "type": "FlowSubject",
+          "pii": false
+        },
+        {
+          "name": "party",
+          "type": "InterestedParty?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "counterpart",
+          "type": "BusinessProcess?",
+          "pii": false
+        },
+        {
+          "name": "categories",
+          "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/process_flow.ended": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/process_flow.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "direction",
+          "type": "FlowDirection",
+          "pii": false
+        },
+        {
+          "name": "subject",
+          "type": "FlowSubject",
+          "pii": false
+        },
+        {
+          "name": "party",
+          "type": "InterestedParty?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "counterpart",
+          "type": "BusinessProcess?",
+          "pii": false
+        },
+        {
+          "name": "categories",
+          "type": "List<DataCategory>",
+          "pii": false
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/regime.adopted": {
       "version": 1,
       "fields": [
@@ -5555,7 +5674,7 @@
       ]
     },
     "Atlas/BusinessProcesses": {
-      "version": 6,
+      "version": 7,
       "columns": [
         {
           "name": "name",
@@ -5592,6 +5711,12 @@
         {
           "name": "regimes",
           "type": "List<Regime>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
           "pii": false,
           "column": "uuid[]"
         },
@@ -8651,6 +8776,101 @@
           "type": "RoleName",
           "pii": false,
           "copied": "approver.name from ManagementRoles"
+        }
+      ]
+    },
+    "Atlas/ProcessFlows": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "subject",
+          "type": "FlowSubject",
+          "pii": false
+        },
+        {
+          "name": "process",
+          "type": "BusinessProcess",
+          "pii": false
+        },
+        {
+          "name": "direction",
+          "type": "FlowDirection",
+          "pii": false
+        },
+        {
+          "name": "party",
+          "type": "InterestedParty?",
+          "pii": false
+        },
+        {
+          "name": "vendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "counterpart",
+          "type": "BusinessProcess?",
+          "pii": false
+        },
+        {
+          "name": "categories",
+          "type": "List<DataCategory>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "applications",
+          "type": "List<Application>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "ProcessFlowState",
+          "pii": false
+        },
+        {
+          "name": "processName",
+          "type": "ProcessName",
+          "pii": false,
+          "copied": "process.name from BusinessProcesses"
+        },
+        {
+          "name": "partyName",
+          "type": "PartyName",
+          "pii": false,
+          "copied": "party.name from InterestedParties"
+        },
+        {
+          "name": "vendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "vendor.name from Vendors"
+        }
+      ]
+    },
+    "Atlas/ProcessingActivities": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "UsePurpose?",
+          "pii": false
+        },
+        {
+          "name": "basis",
+          "type": "LegalBasis?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
         }
       ]
     },
@@ -11755,6 +11975,33 @@
           "type": "Date",
           "pii": false,
           "derived": "p.approvedOn + days(p.reviewDays)"
+        }
+      ]
+    },
+    "Atlas/process-delivers-to-itself": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "BusinessProcessState",
+          "pii": false
+        },
+        {
+          "name": "deliversTo",
+          "type": "List<BusinessProcess>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "ProcessName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "p.state == BusinessProcess.Active and any(p.deliversTo, x => x == p)"
         }
       ]
     },

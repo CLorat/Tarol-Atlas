@@ -77,6 +77,7 @@ const process = (
     owner: 'o',
     sites,
     regimes: [],
+    deliversTo: [],
     state,
     businessDomainsProcessesWhere: true,
     businessAreasProcessesWhere: true,
