@@ -1575,6 +1575,29 @@ export type GlpiId = number;
 
 export type GlpiImpactRef = string;
 
+export interface GlpiInterfacesRow {
+  id: string;
+  name: string;
+  kind: TransferKind;
+  fromDevice: string | null;
+  fromApplication: string | null;
+  fromDataStore: string | null;
+  fromExternal: string | null;
+  toDevice: string | null;
+  toApplication: string | null;
+  toDataStore: string | null;
+  toExternal: string | null;
+  protocol: string | null;
+  ports: string | null;
+  purpose: string;
+  data: string[];
+  performedBy: string | null;
+  performedByRole: string | null;
+  frequency: TransferFrequency | null;
+  owner: string;
+  state: InterfaceState;
+}
+
 export type GlpiItemType = string;
 
 export interface GlpiLinkDetails {
@@ -5325,6 +5348,21 @@ export type GlpiHostsCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of GlpiHosts. */
 export type GlpiHostsQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiInterfaces answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiInterfacesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiInterfaces. */
+export type GlpiInterfacesQuery = {
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -15840,6 +15878,93 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    glpiInterfaces: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "TransferKind",
+        },
+        fromDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        fromApplication: {
+          type: "uuid",
+          nullable: true,
+        },
+        fromDataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        fromExternal: {
+          type: "text",
+          nullable: true,
+        },
+        toDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        toApplication: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDataStore: {
+          type: "uuid",
+          nullable: true,
+        },
+        toExternal: {
+          type: "text",
+          nullable: true,
+        },
+        protocol: {
+          type: "text",
+          nullable: true,
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+        },
+        data: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        performedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        performedByRole: {
+          type: "uuid",
+          nullable: true,
+        },
+        frequency: {
+          type: "enum",
+          enum: "TransferFrequency",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "InterfaceState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     glpiLinkDetails: {
       kind: "view",
       params: {
@@ -20851,6 +20976,8 @@ export const requests = {
   glpiEquipment: (query: GlpiEquipmentQuery = {}): ReadRequest => ({ path: `/api/glpi-equipment`, query }),
   /** GET /api/glpi-hosts */
   glpiHosts: (query: GlpiHostsQuery = {}): ReadRequest => ({ path: `/api/glpi-hosts`, query }),
+  /** GET /api/glpi-interfaces */
+  glpiInterfaces: (query: GlpiInterfacesQuery = {}): ReadRequest => ({ path: `/api/glpi-interfaces`, query }),
   /** GET /api/glpi-links/{glpiLink} */
   glpiLinkDetails: ({ glpiLink }: { readonly glpiLink: GlpiLinkId }): ReadRequest => ({ path: `/api/glpi-links/${enc(glpiLink)}`, subject: glpiLink, stream: "GlpiLink" }),
   /** GET /api/glpi-links */
@@ -22336,6 +22463,7 @@ export const errors = {
   glpiDevices: ["Auth.Forbidden", "Projection.Building"],
   glpiEquipment: ["Auth.Forbidden", "Projection.Building"],
   glpiHosts: ["Auth.Forbidden", "Projection.Building"],
+  glpiInterfaces: ["Auth.Forbidden", "Projection.Building"],
   glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
   glpiLinks: ["Auth.Forbidden", "Projection.Building"],
   glpiProcesses: ["Auth.Forbidden", "Projection.Building"],
@@ -23445,6 +23573,11 @@ export function tarol(client: TarolClient) {
       glpiHosts: (query?: GlpiHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiHostsRow>, GlpiHostsCode>> => {
         const r = requests.glpiHosts(query);
         return client.read<Page<GlpiHostsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiHostsRow>, GlpiHostsCode>>;
+      },
+      /** GET /api/glpi-interfaces */
+      glpiInterfaces: (query?: GlpiInterfacesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiInterfacesRow>, GlpiInterfacesCode>> => {
+        const r = requests.glpiInterfaces(query);
+        return client.read<Page<GlpiInterfacesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiInterfacesRow>, GlpiInterfacesCode>>;
       },
       /** GET /api/glpi-links/{glpiLink} */
       glpiLinkDetails: (p: { readonly glpiLink: GlpiLinkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<GlpiLinkDetails, GlpiLinkDetailsCode>> => {

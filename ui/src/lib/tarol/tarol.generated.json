@@ -1,10 +1,10 @@
 {
   "generator": "tarol",
   "files": {
-    "access.ts": "17e3bfaf60450f5c31cef655901166ee58eb1e6ddce0b586d36bbd38d6127114",
+    "access.ts": "f74e88b4d2ce9d3c113c09eb80dc1bc998d337e30b98851e0ef0773b897c2686",
     "findings.ts": "6e889f9e09a27bde27cfdbb544f9b293a044b72130e5d37cf89b320647527c14",
     "messages.ts": "1630a50b425abcedfa9de875a4c2228cd3b36b58917ac7f9b29abf754fe74e0e",
-    "screens.ts": "6bf516c109c5f8622635645fe73a26c5eac8331ffdac477f91cf1ae51d0bedcc",
-    "tarol-ui.json": "0439076016db214cac626e1f61bfba14988fe86ad7be6b82c37eaf8b61e5cbbf"
+    "screens.ts": "a640479e0210e1306a313e585d95583aad3581a25ba32c296b1c5802c138ba0d",
+    "tarol-ui.json": "d53ef609284f6b5f8d6bcdc0ddb546a810e82a887ffa8e400d03ae2a9985c4ad"
   }
 }

@@ -64,13 +64,15 @@ public sealed class GlpiSyncEffect(
             var frameworks = (await All<FrameworksRow>(tenantId, cancellationToken)).ToDictionary(f => f.Id, f => f.Name);
             var equipment = await All<GlpiEquipmentRow>(tenantId, cancellationToken);
             var accounts = await All<GlpiAccountsRow>(tenantId, cancellationToken);
+            var interfaces = await All<GlpiInterfacesRow>(tenantId, cancellationToken);
+            var dataCategories = (await All<DataCategoriesRow>(tenantId, cancellationToken)).ToDictionary(c => c.Id, c => c.Name);
             // D-77: the impact relations the sync wrote, by item
             var impactsWritten = (await All<GlpiLinksRow>(tenantId, cancellationToken)).Where(l => l.Impacts.Length > 0)
                 .ToDictionary(l => l.Item, l => (IReadOnlyList<string>)l.Impacts, StringComparer.Ordinal);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks, equipment, accounts), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
+                    processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
                 (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct),
                 (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct),
                 (key, change, ct) => change is { } c

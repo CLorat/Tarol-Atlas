@@ -4689,6 +4689,43 @@ export const reads = {
       space: "Space"
     }
   },
+  glpiInterfaces: {
+    kind: "list",
+    aggregate: "Interface",
+    columns: [
+      "name",
+      "kind",
+      "fromDevice",
+      "fromApplication",
+      "fromDataStore",
+      "fromExternal",
+      "toDevice",
+      "toApplication",
+      "toDataStore",
+      "toExternal",
+      "protocol",
+      "ports",
+      "purpose",
+      "data",
+      "performedBy",
+      "performedByRole",
+      "frequency",
+      "owner",
+      "state"
+    ],
+    references: {
+      data: "DataCategory",
+      fromApplication: "Application",
+      fromDataStore: "DataStore",
+      fromDevice: "Device",
+      owner: "Team",
+      performedBy: "Team",
+      performedByRole: "ManagementRole",
+      toApplication: "Application",
+      toDataStore: "DataStore",
+      toDevice: "Device"
+    }
+  },
   glpiLinkDetails: {
     kind: "view",
     aggregate: "GlpiLink",
@@ -6283,10 +6320,6 @@ export const pickers = {
   },
   InterestedParty: {
     list: "interestedParties",
-    label: "name"
-  },
-  Interface: {
-    list: "interfaces",
     label: "name"
   },
   ManagementReview: {
