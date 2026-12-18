@@ -609,7 +609,7 @@ test AnInterfaceConnectsAnApplicationToItsDataStore {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada
   then emits Added { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  owner <- transport }
 }
@@ -620,7 +620,7 @@ test AnInterfaceComesFromExactlyOneComponent {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "Both ways at once"  fromApplication <- core  fromDataStore <- db  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
   then error OneSource
 }
@@ -630,7 +630,7 @@ test AnInterfaceGoesToExactlyOneComponent {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "Nowhere"  fromApplication <- core  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
   then error OneTarget
 }
@@ -640,7 +640,7 @@ test AnInterfaceConnectsTwoDifferentComponents {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "To itself"  fromApplication <- core  toApplication <- core  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
   then error SameComponent
 }
@@ -836,7 +836,7 @@ test AnActiveInterfaceFromARetiredApplicationIsAToDo {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
   then no finding interface-from-retired-application on link at 2026-12-15T11:00
   given RetireApplication on core by ada
@@ -852,7 +852,7 @@ test AnActiveInterfaceToARetiredDataStoreIsAToDo {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reads and writes orders and tours."  data <- [orders]  owner <- transport } by ada -> link
   given RetireDataStore on db by ada
   then finding interface-to-retired-data-store on link at 2026-12-15T11:00
@@ -865,7 +865,7 @@ test AnActiveInterfaceBetweenDevicesOfWhichOneIsRetiredIsAToDo {
   given AddTechnicalSystem { name <- "Temperature monitoring"  type <- cooling  owner <- warehousing } by ada -> monitoring
   given AddDevice { system <- monitoring  name <- "Cold store 1 sensor 1"  kind <- Sensor  owner <- warehousing } by ada -> sensor
   given AddDevice { system <- monitoring  name <- "Cold store 1 gateway"  kind <- Sensor  owner <- warehousing } by ada -> gateway
-  given DefineDataCategory { name <- "Temperatures" } by ada -> temperatures
+  given DefineDataCategory { name <- "Temperatures"  subjects <- [] } by ada -> temperatures
   given AddInterface { name <- "Sensor to gateway"  fromDevice <- sensor  toDevice <- gateway  protocol <- "LoRaWAN"  ports <- "-"  purpose <- "Sends the temperature."  data <- [temperatures]  owner <- warehousing } by ada -> radio
   given RetireDevice on sensor by ada
   then finding interface-from-retired-device on radio at 2026-12-15T11:00
@@ -880,7 +880,7 @@ test AnActiveInterfaceFromARetiredDataStoreToARetiredApplicationIsTwoToDos {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS reports"  owner <- transport } by ada -> reports
   given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   given AddInterface { name <- "TMS database to its reports"  fromDataStore <- db  toApplication <- reports  protocol <- "PostgreSQL wire protocol over TLS"  ports <- "5432/tcp"  purpose <- "Reports read orders and tours."  data <- [orders]  owner <- transport } by ada -> feed
   given RetireDataStore on db by ada
   then finding interface-from-retired-data-store on feed at 2026-12-15T11:00
@@ -1954,7 +1954,7 @@ test AnInterfaceWithoutAKindIsAutomatic {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "Orders to the customer portal"  fromApplication <- core  toExternal <- "Customer portal"  protocol <- "HTTPS"  purpose <- "Sends tour status."  data <- [orders]  owner <- transport } by ada
   then emits Added { kind <- Automatic  toExternal <- "Customer portal" }
 }
@@ -1964,7 +1964,7 @@ test AnAutomaticInterfaceNamesItsProtocol {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "Orders to the customer portal"  fromApplication <- core  toExternal <- "Customer portal"  purpose <- "Sends tour status."  data <- [orders]  owner <- transport } by ada
   then error NoProtocol
 }
@@ -1974,7 +1974,7 @@ test AManualUploadNeedsNoProtocol {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   when AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report, exported and uploaded."  data <- [toll]  performedBy <- transport  frequency <- Monthly  owner <- transport } by ada
   then emits Added { kind <- FileTransfer  performedBy <- transport  frequency <- Monthly }
 }
@@ -1984,7 +1984,7 @@ test AManualInterfaceNamesWhoCarriesItOut {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   when AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report."  data <- [toll]  frequency <- Monthly  owner <- transport } by ada
   then error NoPerformer
 }
@@ -1994,14 +1994,14 @@ test AManualInterfaceSaysHowOften {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   when AddInterface { name <- "Toll report to the authority"  kind <- ManualEntry  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Monthly toll report."  data <- [toll]  performedBy <- transport  owner <- transport } by ada
   then error NoFrequency
 }
 
 test BothEndsCannotBeExternal {
   given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   when AddInterface { name <- "Between strangers"  kind <- Email  fromExternal <- "Customer portal"  toExternal <- "Toll authority website"  purpose <- "Nothing of ours."  data <- [toll]  performedBy <- transport  frequency <- OnDemand  owner <- transport } by ada
   then error BothExternal
 }
@@ -2012,7 +2012,7 @@ test AnEndIsAComponentOrAnExternalSystemNotBoth {
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
   given AddApplication { system <- tms  name <- "TMS planning"  owner <- transport } by ada -> planning
-  given DefineDataCategory { name <- "Orders and tours" } by ada -> orders
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
   when AddInterface { name <- "Two targets"  fromApplication <- core  toApplication <- planning  toExternal <- "Customer portal"  protocol <- "HTTPS"  purpose <- "Nothing."  data <- [orders]  owner <- transport } by ada
   then error OneTarget
 }
@@ -2022,7 +2022,7 @@ test TurningAnInterfaceManualAsksWhoAndHowOften {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   given AddInterface { name <- "Toll report to the authority"  fromApplication <- core  toExternal <- "Toll authority website"  protocol <- "HTTPS"  purpose <- "Toll report."  data <- [toll]  owner <- transport } by ada -> report
   when ChangeInterface { kind <- FileTransfer  purpose <- "Toll report, uploaded by hand."  data <- [toll]  frequency <- Monthly } on report by ada
   then error NoPerformer
@@ -2033,8 +2033,153 @@ test AChangeWithoutAKindKeepsIt {
   given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
   given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
   given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
-  given DefineDataCategory { name <- "Toll data" } by ada -> toll
+  given DefineDataCategory { name <- "Toll data"  subjects <- [] } by ada -> toll
   given AddInterface { name <- "Toll report to the authority"  kind <- FileTransfer  fromApplication <- core  toExternal <- "Toll authority website"  purpose <- "Toll report."  data <- [toll]  performedBy <- transport  frequency <- Monthly  owner <- transport } by ada -> report
   when ChangeInterface { purpose <- "Toll report, uploaded by hand."  data <- [toll]  performedBy <- transport  frequency <- Weekly } on report by ada
   then emits Changed { kind <- FileTransfer  frequency <- Weekly }
+}
+
+// D-80: data categories and the GDPR
+
+test ACategoryDefinedBeforeIsNotPersonalData {
+  when upcast DataCategory.Defined from 1 { name <- "Orders and tours" }
+  then reads { subjects <- [] }
+}
+
+test ASpecialCategoryIsPersonalData {
+  when DefineDataCategory { name <- "Health of drivers"  special <- true  subjects <- [Drivers] } by ada at 2026-12-14T10:00
+  then error SpecialIsPersonal
+}
+
+test PersonalDataNamesWhoseItIs {
+  when DefineDataCategory { name <- "Driver master data"  personal <- true  subjects <- [] } by ada at 2026-12-14T10:00
+  then error NoSubjects
+}
+
+test ACategoryIsClassifiedLater {
+  given DefineDataCategory { name <- "Positions and driving times"  subjects <- [] } by ada at 2026-12-14T10:00 -> positions
+  when ClassifyDataCategory { personal <- true  special <- false  subjects <- [Drivers] } on positions by ada
+  then emits Classified { subjects <- [Drivers] }
+}
+
+test ClassifyingASpecialCategoryAsNotPersonalIsRefused {
+  given DefineDataCategory { name <- "Health of drivers"  subjects <- [] } by ada at 2026-12-14T10:00 -> health
+  when ClassifyDataCategory { personal <- false  special <- true  subjects <- [Drivers] } on health by ada
+  then error SpecialIsPersonal
+}
+
+test ClassifyingPersonalDataAsksWhose {
+  given DefineDataCategory { name <- "Driver master data"  subjects <- [] } by ada at 2026-12-14T10:00 -> drivers
+  when ClassifyDataCategory { personal <- true  special <- false  subjects <- [] } on drivers by ada
+  then error NoSubjects
+}
+
+test AStoreStoresACategoryOnce {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddDataStore { system <- hrSystem  name <- "HR database"  kind <- Database  owner <- hr } by ada -> db
+  given DefineDataCategory { name <- "Employee master data"  personal <- true  subjects <- [Employees] } by ada -> staff
+  given RecordDataStorage { dataStore <- db  category <- staff  purpose <- "Payroll."  basis <- Contract  keptFor <- "10 years" } by ada
+  when RecordDataStorage { dataStore <- db  category <- staff } by ada
+  then error DataStorageExists
+}
+
+test AnApplicationProcessesACategoryOnce {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddApplication { system <- hrSystem  name <- "HR portal"  owner <- hr } by ada -> portal
+  given DefineDataCategory { name <- "Employee master data"  personal <- true  subjects <- [Employees] } by ada -> staff
+  given RecordDataProcessing { application <- portal  category <- staff  basis <- Contract } by ada
+  when RecordDataProcessing { application <- portal  category <- staff } by ada
+  then error DataProcessingExists
+}
+
+test ARetiredCategoryIsNotStored {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddDataStore { system <- hrSystem  name <- "HR database"  kind <- Database  owner <- hr } by ada -> db
+  given DefineDataCategory { name <- "Old forms"  subjects <- [] } by ada -> old
+  given RetireDataCategory on old by ada
+  when RecordDataStorage { dataStore <- db  category <- old } by ada
+  then error StorageCategoryRetired
+}
+
+test ARetiredApplicationProcessesNothing {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddApplication { system <- hrSystem  name <- "Old HR portal"  owner <- hr } by ada -> portal
+  given RetireApplication on portal by ada
+  given DefineDataCategory { name <- "Employee master data"  personal <- true  subjects <- [Employees] } by ada -> staff
+  when RecordDataProcessing { application <- portal  category <- staff } by ada
+  then error ProcessingApplicationRetired
+}
+
+test StoredPersonalDataWithoutABasisOrRetentionIsToDo {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddDataStore { system <- hrSystem  name <- "HR database"  kind <- Database  owner <- hr } by ada -> db
+  given DefineDataCategory { name <- "Employee master data"  personal <- true  subjects <- [Employees] } by ada -> staff
+  when RecordDataStorage { dataStore <- db  category <- staff  purpose <- "Payroll." } by ada -> stored
+  then finding storage-without-legal-basis on stored at 2026-12-15
+  then finding storage-without-retention on stored at 2026-12-15
+  then no finding special-storage-without-purpose on stored at 2026-12-15
+}
+
+test StoredPersonalDataWithBasisAndRetentionIsNotToDo {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddDataStore { system <- hrSystem  name <- "HR database"  kind <- Database  owner <- hr } by ada -> db
+  given DefineDataCategory { name <- "Employee master data"  personal <- true  subjects <- [Employees] } by ada -> staff
+  when RecordDataStorage { dataStore <- db  category <- staff  purpose <- "Payroll."  basis <- Contract  keptFor <- "10 years after leaving" } by ada -> stored
+  then no finding storage-without-legal-basis on stored at 2026-12-15
+  then no finding storage-without-retention on stored at 2026-12-15
+}
+
+test DataThatIsNotPersonalNeedsNoBasis {
+  given FormTeam { name <- "Warehousing" } by ada at 2026-12-14T10:00 -> warehousing
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "WMS"  type <- itType  owner <- warehousing } by ada -> wms
+  given AddDataStore { system <- wms  name <- "WMS database"  kind <- Database  owner <- warehousing } by ada -> db
+  given DefineDataCategory { name <- "Stock"  subjects <- [] } by ada -> stock
+  when RecordDataStorage { dataStore <- db  category <- stock } by ada -> stored
+  then no finding storage-without-legal-basis on stored at 2026-12-15
+  then no finding storage-without-retention on stored at 2026-12-15
+}
+
+test ProcessedPersonalDataWithoutABasisIsToDo {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddApplication { system <- hrSystem  name <- "HR portal"  owner <- hr } by ada -> portal
+  given DefineDataCategory { name <- "Health of drivers"  personal <- true  special <- true  subjects <- [Drivers] } by ada -> health
+  when RecordDataProcessing { application <- portal  category <- health } by ada -> processed
+  then finding processing-without-legal-basis on processed at 2026-12-15
+  then finding special-processing-without-purpose on processed at 2026-12-15
+}
+
+test ASpecialCategoryStoredWithoutAPurposeIsToDo {
+  given FormTeam { name <- "HR" } by ada at 2026-12-14T10:00 -> hr
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "HR system"  type <- itType  owner <- hr } by ada -> hrSystem
+  given AddDataStore { system <- hrSystem  name <- "HR database"  kind <- Database  owner <- hr } by ada -> db
+  given DefineDataCategory { name <- "Health of drivers"  personal <- true  special <- true  subjects <- [Drivers] } by ada -> health
+  when RecordDataStorage { dataStore <- db  category <- health  basis <- LegalObligation  keptFor <- "3 years" } by ada -> stored
+  then finding special-storage-without-purpose on stored at 2026-12-15
+}
+
+test ClassifyingACategoryLaterMakesItsUsesToDo {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Telematics"  type <- itType  owner <- transport } by ada -> telematics
+  given AddApplication { system <- telematics  name <- "Telematics portal"  owner <- transport } by ada -> portal
+  given DefineDataCategory { name <- "Positions and driving times"  subjects <- [] } by ada -> positions
+  given RecordDataProcessing { application <- portal  category <- positions } by ada -> processed
+  when ClassifyDataCategory { personal <- true  special <- false  subjects <- [Drivers] } on positions by ada
+  then finding processing-without-legal-basis on processed at 2026-12-15
 }

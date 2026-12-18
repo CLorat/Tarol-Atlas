@@ -1,0 +1,202 @@
+context Atlas
+
+// D-80: data categories and the GDPR. A data store stores a category, an application processes one; each use with its
+// purpose, its legal basis (Art. 6) and how long it is kept. Together with the category's classification (personal data, a
+// special category, whose) that is close to a record of processing activities (Art. 30): the web app's page GDPR.
+
+/// Whose personal data it is (GDPR Art. 4 (1), Art. 30 (1) c).
+enum DataSubject:
+  Employees en "Employees" de "Beschäftigte",
+  Drivers en "Drivers" de "Fahrer",
+  Customers en "Customers" de "Kunden",
+  SuppliersStaff en "Suppliers' staff" de "Beschäftigte von Lieferanten",
+  OtherSubjects en "Other" de "Sonstige"
+
+/// The lawful basis of a processing (GDPR Art. 6 (1) a–f).
+enum LegalBasis:
+  Consent en "Consent (a)" de "Einwilligung (a)",
+  Contract en "Contract (b)" de "Vertrag (b)",
+  LegalObligation en "Legal obligation (c)" de "Rechtliche Verpflichtung (c)",
+  VitalInterests en "Vital interests (d)" de "Lebenswichtige Interessen (d)",
+  PublicTask en "Public task (e)" de "Öffentliche Aufgabe (e)",
+  LegitimateInterests en "Legitimate interests (f)" de "Berechtigte Interessen (f)"
+
+/// Why it is stored or processed (Art. 5 (1) b, Art. 30 (1) b): `Proving delivery to the customer`.
+value UsePurpose: Text (length 1..1000) en "Purpose" de "Zweck"
+/// How long it is kept (Art. 5 (1) e, Art. 30 (1) f), as the rule says it: `10 years after the year of the invoice (HGB §257)`,
+/// `Until the end of employment plus 3 years`. A text, since periods are counted from events, not dates.
+value RetentionPeriod: String (length 1..200) en "Kept for" de "Aufbewahrt für"
+
+/// A data store that stores a data category (D-80): what for, on what legal basis, and how long it is kept.
+aggregate DataStorage {
+  dataStore: DataStore en "Data store" de "Datenspeicher"
+  category: DataCategory en "Data category" de "Datenkategorie"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+
+  states en "State" de "Status"
+    Stored initial en "Stored" de "Gespeichert",
+    Ended en "No longer stored" de "Nicht mehr gespeichert"
+
+  unique (dataStore, category) raises DataStorageExists released in Ended
+
+  event Recorded en "Recorded" de "Erfasst" {
+    dataStore: DataStore
+    category: DataCategory
+    purpose: UsePurpose?
+    basis: LegalBasis?
+    keptFor: RetentionPeriod?
+    -> Stored
+  }
+  event Changed en "Changed" de "Geändert" { purpose: UsePurpose?  basis: LegalBasis?  keptFor: RetentionPeriod? }
+  event Ended en "Ended" de "Beendet" { -> Ended }
+
+  frozen in Ended raises DataStorageEnded
+  error DataStorageExists conflict en "The data store stores this category already; change it." de "Der Datenspeicher speichert diese Kategorie schon; bitte ändern."
+  error DataStorageEnded conflict en "The category is no longer stored there." de "Die Kategorie wird dort nicht mehr gespeichert."
+  error StorageDataStoreRetired conflict en "That data store is no longer used." de "Dieser Datenspeicher wird nicht mehr verwendet."
+  error StorageCategoryRetired conflict en "That data category is no longer used." de "Diese Datenkategorie wird nicht mehr verwendet."
+}
+
+command RecordDataStorage creates DataStorage {
+  label en "Record what a data store stores" de "Erfassen, was ein Datenspeicher speichert"
+  dataStore: DataStore en "Data store" de "Datenspeicher"
+  category: DataCategory en "Data category" de "Datenkategorie"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+  reads DataStore at input.dataStore
+  reads DataCategory at input.category
+  guard storeInUse: DataStore.state != DataStore.Retired raises StorageDataStoreRetired
+  guard categoryInUse: DataCategory.state == DataCategory.Active raises StorageCategoryRetired
+  emits Recorded from input
+}
+
+command ChangeDataStorage on DataStorage {
+  label en "Change" de "Ändern"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+  emits Changed from input
+}
+
+command EndDataStorage on DataStorage {
+  label en "No longer stored" de "Nicht mehr gespeichert"
+  transitions Stored -> Ended
+  emits Ended { }
+}
+
+view DataStorageDetails of DataStorage {
+  shows all
+}
+
+/// Which data store stores which data category, what for, on what basis and how long (D-80).
+list DataStorages of DataStorage version 1 {
+  columns dataStore sort default, dataStore.name, category, category.name, category.personal, category.special, purpose, basis,
+    keptFor, state
+  filter dataStore, category, basis, state
+}
+
+/// An application that processes a data category (D-80): what for, on what legal basis, and how long it keeps it.
+aggregate DataProcessing {
+  application: Application en "Application" de "Anwendung"
+  category: DataCategory en "Data category" de "Datenkategorie"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+
+  states en "State" de "Status"
+    Processed initial en "Processed" de "Verarbeitet",
+    Ended en "No longer processed" de "Nicht mehr verarbeitet"
+
+  unique (application, category) raises DataProcessingExists released in Ended
+
+  event Recorded en "Recorded" de "Erfasst" {
+    application: Application
+    category: DataCategory
+    purpose: UsePurpose?
+    basis: LegalBasis?
+    keptFor: RetentionPeriod?
+    -> Processed
+  }
+  event Changed en "Changed" de "Geändert" { purpose: UsePurpose?  basis: LegalBasis?  keptFor: RetentionPeriod? }
+  event Ended en "Ended" de "Beendet" { -> Ended }
+
+  frozen in Ended raises DataProcessingEnded
+  error DataProcessingExists conflict en "The application processes this category already; change it." de "Die Anwendung verarbeitet diese Kategorie schon; bitte ändern."
+  error DataProcessingEnded conflict en "The category is no longer processed there." de "Die Kategorie wird dort nicht mehr verarbeitet."
+  error ProcessingApplicationRetired conflict en "That application is no longer used." de "Diese Anwendung wird nicht mehr verwendet."
+  error ProcessingCategoryRetired conflict en "That data category is no longer used." de "Diese Datenkategorie wird nicht mehr verwendet."
+}
+
+command RecordDataProcessing creates DataProcessing {
+  label en "Record what an application processes" de "Erfassen, was eine Anwendung verarbeitet"
+  application: Application en "Application" de "Anwendung"
+  category: DataCategory en "Data category" de "Datenkategorie"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+  reads Application at input.application
+  reads DataCategory at input.category
+  guard applicationInUse: Application.state != Application.Retired raises ProcessingApplicationRetired
+  guard categoryInUse: DataCategory.state == DataCategory.Active raises ProcessingCategoryRetired
+  emits Recorded from input
+}
+
+command ChangeDataProcessing on DataProcessing {
+  label en "Change" de "Ändern"
+  purpose: UsePurpose?
+  basis: LegalBasis? en "Legal basis (Art. 6)" de "Rechtsgrundlage (Art. 6)"
+  keptFor: RetentionPeriod?
+  emits Changed from input
+}
+
+command EndDataProcessing on DataProcessing {
+  label en "No longer processed" de "Nicht mehr verarbeitet"
+  transitions Processed -> Ended
+  emits Ended { }
+}
+
+view DataProcessingDetails of DataProcessing {
+  shows all
+}
+
+/// Which application processes which data category, what for, on what basis and how long (D-80).
+list DataProcessings of DataProcessing version 1 {
+  columns application sort default, application.name, category, category.name, category.personal, category.special, purpose,
+    basis, keptFor, state
+  filter application, category, basis, state
+}
+
+// D-80: the to-dos (D-31), never "findings" in the app. Two codes each, since a finding is about one aggregate (N-27).
+
+finding storage-without-legal-basis info about DataStorage s
+  when s.state == Stored and s.category.personal and s.basis == null
+  names s.dataStore.name as store, s.category.name as category
+  en "Name the legal basis on which {store} stores {category}: it is personal data."
+  de "Rechtsgrundlage nennen, auf der {store} {category} speichert: Es sind personenbezogene Daten."
+
+finding processing-without-legal-basis info about DataProcessing p
+  when p.state == Processed and p.category.personal and p.basis == null
+  names p.application.name as application, p.category.name as category
+  en "Name the legal basis on which {application} processes {category}: it is personal data."
+  de "Rechtsgrundlage nennen, auf der {application} {category} verarbeitet: Es sind personenbezogene Daten."
+
+finding special-storage-without-purpose info about DataStorage s
+  when s.state == Stored and s.category.special and s.purpose == null
+  names s.dataStore.name as store, s.category.name as category
+  en "Say why {store} stores {category}: it is a special category of personal data (Art. 9)."
+  de "Angeben, warum {store} {category} speichert: Es ist eine besondere Kategorie personenbezogener Daten (Art. 9)."
+
+finding special-processing-without-purpose info about DataProcessing p
+  when p.state == Processed and p.category.special and p.purpose == null
+  names p.application.name as application, p.category.name as category
+  en "Say why {application} processes {category}: it is a special category of personal data (Art. 9)."
+  de "Angeben, warum {application} {category} verarbeitet: Es ist eine besondere Kategorie personenbezogener Daten (Art. 9)."
+
+finding storage-without-retention info about DataStorage s
+  when s.state == Stored and s.category.personal and s.keptFor == null
+  names s.dataStore.name as store, s.category.name as category
+  en "Say how long {store} keeps {category}: it is personal data."
+  de "Angeben, wie lange {store} {category} aufbewahrt: Es sind personenbezogene Daten."

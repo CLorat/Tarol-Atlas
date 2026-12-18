@@ -3,11 +3,15 @@ namespace Atlas;
 
 public partial class DataCategory
 {
-    public sealed record Defined(DataCategoryName Name, Option<Description> Description) : Event;
+    [EventType("data_category.defined", 2)]
+    public sealed record Defined(DataCategoryName Name, Option<Description> Description, bool Personal, bool Special, IReadOnlyList<DataSubject> Subjects) : Event;
     private void On(Defined e)
     {
         Name = e.Name;
         Description = e.Description;
+        Personal = e.Personal;
+        Special = e.Special;
+        Subjects = e.Subjects;
         State = DataCategoryState.Active;
     }
 
@@ -16,6 +20,14 @@ public partial class DataCategory
 
     public sealed record Described(Option<Description> Description) : Event;
     private void On(Described e) => Description = e.Description;
+
+    public sealed record Classified(bool Personal, bool Special, IReadOnlyList<DataSubject> Subjects) : Event;
+    private void On(Classified e)
+    {
+        Personal = e.Personal;
+        Special = e.Special;
+        Subjects = e.Subjects;
+    }
 
     public sealed record Retired : Event;
     private void On(Retired e) => State = DataCategoryState.Retired;

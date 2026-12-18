@@ -1492,6 +1492,132 @@ export const screens = [
     icon: "space-type-need"
   },
   {
+    name: "DataStoragesScreen",
+    context: "Atlas",
+    route: "/data-storage",
+    title: "screen.DataStoragesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataStorages",
+        request: "dataStorages",
+        aggregate: "DataStorage",
+        route: "/data-storage",
+        tabs: [
+          {
+            key: "stored",
+            label: "tab.DataStoragesScreen.stored",
+            query: {
+              state: "Stored"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataStorageDetails",
+        request: "dataStorageDetails",
+        aggregate: "DataStorage",
+        route: "/data-storage/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordDataStorage",
+        request: "recordDataStorage",
+        label: "command.RecordDataStorage",
+        aggregate: "DataStorage",
+        kind: "create"
+      },
+      {
+        operation: "ChangeDataStorage",
+        request: "changeDataStorage",
+        label: "command.ChangeDataStorage",
+        aggregate: "DataStorage",
+        kind: "change"
+      },
+      {
+        operation: "EndDataStorage",
+        request: "endDataStorage",
+        label: "command.EndDataStorage",
+        aggregate: "DataStorage",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "data-category"
+  },
+  {
+    name: "DataProcessingsScreen",
+    context: "Atlas",
+    route: "/data-processing",
+    title: "screen.DataProcessingsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataProcessings",
+        request: "dataProcessings",
+        aggregate: "DataProcessing",
+        route: "/data-processing",
+        tabs: [
+          {
+            key: "processed",
+            label: "tab.DataProcessingsScreen.processed",
+            query: {
+              state: "Processed"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataProcessingDetails",
+        request: "dataProcessingDetails",
+        aggregate: "DataProcessing",
+        route: "/data-processing/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordDataProcessing",
+        request: "recordDataProcessing",
+        label: "command.RecordDataProcessing",
+        aggregate: "DataProcessing",
+        kind: "create"
+      },
+      {
+        operation: "ChangeDataProcessing",
+        request: "changeDataProcessing",
+        label: "command.ChangeDataProcessing",
+        aggregate: "DataProcessing",
+        kind: "change"
+      },
+      {
+        operation: "EndDataProcessing",
+        request: "endDataProcessing",
+        label: "command.EndDataProcessing",
+        aggregate: "DataProcessing",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "data-category"
+  },
+  {
     name: "VendorsScreen",
     context: "Atlas",
     route: "/vendors",
@@ -3510,6 +3636,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "ClassifyDataCategory",
+        request: "classifyDataCategory",
+        label: "command.ClassifyDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
         operation: "RetireDataCategory",
         request: "retireDataCategory",
         label: "command.RetireDataCategory",
@@ -3609,6 +3742,11 @@ export const reads = {
         request: "interfaces",
         column: "toApplication",
         label: "related.ApplicationDetails.Interfaces.toApplication"
+      },
+      {
+        request: "dataProcessings",
+        column: "application",
+        label: "related.ApplicationDetails.DataProcessings"
       },
       {
         request: "applicationContracts",
@@ -3917,6 +4055,9 @@ export const reads = {
     aggregate: "DataCategory",
     columns: [
       "name",
+      "personal",
+      "special",
+      "subjects",
       "state",
       "interfaces"
     ]
@@ -3930,8 +4071,86 @@ export const reads = {
         request: "interfaces",
         column: "data",
         label: "related.DataCategoryDetails.Interfaces"
+      },
+      {
+        request: "dataStorages",
+        column: "category",
+        label: "related.DataCategoryDetails.DataStorages"
+      },
+      {
+        request: "dataProcessings",
+        column: "category",
+        label: "related.DataCategoryDetails.DataProcessings"
       }
     ]
+  },
+  dataProcessingDetails: {
+    kind: "view",
+    aggregate: "DataProcessing",
+    references: {
+      application: "Application",
+      category: "DataCategory"
+    }
+  },
+  dataProcessings: {
+    kind: "list",
+    aggregate: "DataProcessing",
+    columns: [
+      "application",
+      "applicationName",
+      "category",
+      "categoryName",
+      "categoryPersonal",
+      "categorySpecial",
+      "purpose",
+      "basis",
+      "keptFor",
+      "state"
+    ],
+    references: {
+      application: "Application",
+      category: "DataCategory"
+    },
+    copies: {
+      applicationName: "application",
+      categoryName: "category",
+      categoryPersonal: "category",
+      categorySpecial: "category"
+    }
+  },
+  dataStorageDetails: {
+    kind: "view",
+    aggregate: "DataStorage",
+    references: {
+      category: "DataCategory",
+      dataStore: "DataStore"
+    }
+  },
+  dataStorages: {
+    kind: "list",
+    aggregate: "DataStorage",
+    columns: [
+      "dataStore",
+      "dataStoreName",
+      "category",
+      "categoryName",
+      "categoryPersonal",
+      "categorySpecial",
+      "purpose",
+      "basis",
+      "keptFor",
+      "state"
+    ],
+    references: {
+      category: "DataCategory",
+      dataStore: "DataStore"
+    },
+    copies: {
+      categoryName: "category",
+      categoryPersonal: "category",
+      categorySpecial: "category",
+      dataStoreName: "dataStore"
+    }
   },
   dataStoreContracts: {
     kind: "list",
@@ -3971,6 +4190,11 @@ export const reads = {
         request: "interfaces",
         column: "toDataStore",
         label: "related.DataStoreDetails.Interfaces.toDataStore"
+      },
+      {
+        request: "dataStorages",
+        column: "dataStore",
+        label: "related.DataStoreDetails.DataStorages"
       },
       {
         request: "dataStoreContracts",
@@ -5866,6 +6090,14 @@ export const pickers = {
     list: "dataCategories",
     label: "name"
   },
+  DataProcessing: {
+    list: "dataProcessings",
+    label: "applicationName"
+  },
+  DataStorage: {
+    list: "dataStorages",
+    label: "dataStoreName"
+  },
   DataStore: {
     list: "dataStores",
     label: "name"
@@ -6047,6 +6279,12 @@ export const hints = {
   changeContract: {
     description: "multiline"
   },
+  changeDataProcessing: {
+    purpose: "multiline"
+  },
+  changeDataStorage: {
+    purpose: "multiline"
+  },
   changeDataStore: {
     description: "multiline"
   },
@@ -6221,6 +6459,12 @@ export const hints = {
   },
   recordClause: {
     description: "multiline"
+  },
+  recordDataProcessing: {
+    purpose: "multiline"
+  },
+  recordDataStorage: {
+    purpose: "multiline"
   },
   recordNeed: {
     note: "multiline"

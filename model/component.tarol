@@ -60,10 +60,14 @@ enum StoreKind:
   Other en "Other" de "Sonstiges"
 
 /// A kind of data that crosses an interface (D-27), configured as data like system types: `Orders and tours`,
-/// `Temperature readings`, `Personal data of drivers`.
+/// `Temperature readings`, `Personal data of drivers`. Whether it is personal data, of a special category (GDPR Art. 9), and
+/// whose (D-80); where it is stored and processed are its DataStorage and DataProcessing items.
 aggregate DataCategory {
   name: DataCategoryName
   description: Description?
+  personal: Bool en "Personal data" de "Personenbezogen"
+  special: Bool en "Special category (Art. 9)" de "Besondere Kategorie (Art. 9)"
+  subjects: List<DataSubject> en "Data subjects" de "Betroffene"
 
   searchable title name
 
@@ -73,21 +77,53 @@ aggregate DataCategory {
 
   unique name ignoring case raises DataCategoryNameTaken released in Retired
 
-  event Defined en "Defined" de "Angelegt" { name: DataCategoryName  description: Description?  -> Active }
+  event Defined version 2 en "Defined" de "Angelegt" {
+    name: DataCategoryName
+    description: Description?
+    personal: Bool
+    special: Bool
+    subjects: List<DataSubject>
+    // D-80: a category defined before was not marked as personal data; marking it is a change of its own (Classified)
+    upcast from 1 { personal <- false  special <- false  subjects <- [] }
+    -> Active
+  }
   event Renamed en "Renamed" de "Umbenannt" { name: DataCategoryName }
   event Described en "Described" de "Beschrieben" { description: Description? }
+  event Classified en "Classified" de "Eingestuft" { personal: Bool  special: Bool  subjects: List<DataSubject> }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises DataCategoryRetired
   error DataCategoryNameTaken conflict en "Another data category has this name." de "Eine andere Datenkategorie hat diesen Namen."
   error DataCategoryRetired conflict en "The data category is no longer used; it can't be changed." de "Die Datenkategorie wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error SpecialIsPersonal invalid en "A special category (Art. 9) is personal data." de "Eine besondere Kategorie (Art. 9) ist personenbezogen."
+  error NoSubjects invalid en "Say whose personal data it is: at least one kind of data subject." de "Bitte angeben, wessen personenbezogene Daten es sind: mindestens eine Art Betroffener."
 }
 
 command DefineDataCategory creates DataCategory {
   label en "Add a data category" de "Datenkategorie anlegen"
   name: DataCategoryName
   description: Description?
-  emits Defined from input
+  /// None: not personal data (D-80).
+  personal: Bool? en "Personal data" de "Personenbezogen"
+  special: Bool? en "Special category (Art. 9)" de "Besondere Kategorie (Art. 9)"
+  subjects: List<DataSubject> en "Data subjects" de "Betroffene"
+  guard specialIsPersonal: (if input.special != null then not input.special or (if input.personal != null then input.personal else false) else true) raises SpecialIsPersonal at special
+  guard personalHasSubjects: (if input.personal != null then not input.personal or any(input.subjects) else true) raises NoSubjects at subjects
+  emits Defined from input {
+    personal <- if input.personal != null then input.personal else false
+    special <- if input.special != null then input.special else false
+  }
+}
+
+/// Whether it is personal data, of a special category (GDPR Art. 9), and whose (D-80).
+command ClassifyDataCategory on DataCategory {
+  label en "Classify" de "Einstufen"
+  personal: Bool en "Personal data" de "Personenbezogen"
+  special: Bool en "Special category (Art. 9)" de "Besondere Kategorie (Art. 9)"
+  subjects: List<DataSubject> en "Data subjects" de "Betroffene"
+  guard specialIsPersonal: not input.special or input.personal raises SpecialIsPersonal at special
+  guard personalHasSubjects: not input.personal or any(input.subjects) raises NoSubjects at subjects
+  emits Classified from input
 }
 
 command RenameDataCategory on DataCategory {
@@ -113,13 +149,15 @@ view DataCategoryDetails of DataCategory {
   shows all
   title name
   related Interfaces by data en "Carried by" de "Übertragen über"
+  related DataStorages by category en "Stored in" de "Gespeichert in"
+  related DataProcessings by category en "Processed by" de "Verarbeitet von"
 }
 
-/// Every data category with the number of active interfaces that carry it.
-list DataCategories of DataCategory version 1 {
-  columns name sort default, state,
+/// Every data category with whether it is personal data, and the number of active interfaces that carry it.
+list DataCategories of DataCategory version 2 {
+  columns name sort default, personal, special, subjects, state,
     count Interfaces by data where state == Active as interfaces en "Interfaces" de "Schnittstellen"
-  filter state
+  filter personal, special, subjects, state
   picker
 }
 
@@ -430,6 +468,7 @@ view ApplicationDetails of Application {
   title name
   related Interfaces by fromApplication en "Sends through" de "Sendet über"
   related Interfaces by toApplication en "Receives through" de "Empfängt über"
+  related DataProcessings by application en "Processes" de "Verarbeitet"
   related ApplicationContracts by applications en "Contracts" de "Verträge"
   related ManagedClusters by managedBy en "Manages clusters" de "Verwaltet Cluster"
 }
@@ -579,6 +618,7 @@ view DataStoreDetails of DataStore {
   title name
   related Interfaces by fromDataStore en "Sends through" de "Sendet über"
   related Interfaces by toDataStore en "Receives through" de "Empfängt über"
+  related DataStorages by dataStore en "Stores" de "Speichert"
   related DataStoreContracts by dataStores en "Contracts" de "Verträge"
 }
 

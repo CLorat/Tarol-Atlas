@@ -9,4 +9,10 @@ public static class DataCategoryErrors
 
     /// <summary>The data category is no longer used; it can't be changed.</summary>
     public const string DataCategoryRetired = "DataCategory.DataCategoryRetired";
+
+    /// <summary>A special category (Art. 9) is personal data.</summary>
+    public const string SpecialIsPersonal = "DataCategory.SpecialIsPersonal";
+
+    /// <summary>Say whose personal data it is: at least one kind of data subject.</summary>
+    public const string NoSubjects = "DataCategory.NoSubjects";
 }

@@ -1854,7 +1854,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
         var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, db, Option.None, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -1887,7 +1887,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
         var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("Both ways at once"), null, Option.None, core, db, Option.None, Option.None, Option.None, db, Option.None, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -1912,7 +1912,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Nowhere"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -1937,7 +1937,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("To itself"), null, Option.None, core, Option.None, Option.None, Option.None, core, Option.None, Option.None, new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -2483,7 +2483,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
         var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, db, Option.None, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -2532,7 +2532,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
         var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS core to its database"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, db, Option.None, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reads and writes orders and tours."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -2571,7 +2571,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDevice(monitoring, warehousing, new ComponentName("Cold store 1 gateway"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDevice: {outcome5.Result}");
         var gateway = (Id<Device>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Temperatures"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Temperatures"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var temperatures = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(warehousing, new InterfaceName("Sensor to gateway"), null, sensor, Option.None, Option.None, Option.None, gateway, Option.None, Option.None, Option.None, new Protocol("LoRaWAN"), new Ports("-"), new InterfacePurpose("Sends the temperature."), new Id<DataCategory>[] { temperatures }, Option.None, Option.None, null), Actor.User("ada"));
@@ -2616,7 +2616,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddDataStore(tms, transport, new ComponentName("TMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddDataStore: {outcome5.Result}");
         var db = (Id<DataStore>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("TMS database to its reports"), null, Option.None, Option.None, db, Option.None, Option.None, reports, Option.None, Option.None, new Protocol("PostgreSQL wire protocol over TLS"), new Ports("5432/tcp"), new InterfacePurpose("Reports read orders and tours."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -5564,7 +5564,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Orders to the customer portal"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Customer portal"), new Protocol("HTTPS"), Option.None, new InterfacePurpose("Sends tour status."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -5591,7 +5591,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var orders = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Orders to the customer portal"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Customer portal"), Option.None, Option.None, new InterfacePurpose("Sends tour status."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -5616,7 +5616,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var toll = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Toll report to the authority"), TransferKind.FileTransfer, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), Option.None, Option.None, new InterfacePurpose("Monthly toll report, exported and uploaded."), new Id<DataCategory>[] { toll }, transport, Option.None, TransferFrequency.Monthly), Actor.User("ada"));
@@ -5644,7 +5644,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var toll = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Toll report to the authority"), TransferKind.FileTransfer, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), Option.None, Option.None, new InterfacePurpose("Monthly toll report."), new Id<DataCategory>[] { toll }, Option.None, Option.None, TransferFrequency.Monthly), Actor.User("ada"));
@@ -5669,7 +5669,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var toll = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Toll report to the authority"), TransferKind.ManualEntry, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), Option.None, Option.None, new InterfacePurpose("Monthly toll report."), new Id<DataCategory>[] { toll }, transport, Option.None, null), Actor.User("ada"));
@@ -5685,7 +5685,7 @@ public sealed class AtlasModelTests
         var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
         var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
-        var outcome2 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome2 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome2.Result.IsSuccess, $"given DefineDataCategory: {outcome2.Result}");
         var toll = (Id<DataCategory>)outcome2.Result.GetValueOrThrow().StreamId;
         var outcome3 = await test.When(new AddInterface(transport, new InterfaceName("Between strangers"), TransferKind.Email, Option.None, Option.None, Option.None, new ExternalSystemName("Customer portal"), Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), Option.None, Option.None, new InterfacePurpose("Nothing of ours."), new Id<DataCategory>[] { toll }, transport, Option.None, TransferFrequency.OnDemand), Actor.User("ada"));
@@ -5713,7 +5713,7 @@ public sealed class AtlasModelTests
         var outcome5 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS planning"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given AddApplication: {outcome5.Result}");
         var planning = (Id<Application>)outcome5.Result.GetValueOrThrow().StreamId;
-        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None), Actor.User("ada"));
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Orders and tours"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
         var orders = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AddInterface(transport, new InterfaceName("Two targets"), null, Option.None, core, Option.None, Option.None, Option.None, planning, Option.None, new ExternalSystemName("Customer portal"), new Protocol("HTTPS"), Option.None, new InterfacePurpose("Nothing."), new Id<DataCategory>[] { orders }, Option.None, Option.None, null), Actor.User("ada"));
@@ -5738,7 +5738,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var toll = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Toll report to the authority"), null, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), new Protocol("HTTPS"), Option.None, new InterfacePurpose("Toll report."), new Id<DataCategory>[] { toll }, Option.None, Option.None, null), Actor.User("ada"));
@@ -5766,7 +5766,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new AddApplication(tms, transport, new ComponentName("TMS core"), Option.None, Option.None, Option.None), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
         var core = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None), Actor.User("ada"));
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Toll data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
         var toll = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AddInterface(transport, new InterfaceName("Toll report to the authority"), TransferKind.FileTransfer, Option.None, core, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("Toll authority website"), Option.None, Option.None, new InterfacePurpose("Toll report."), new Id<DataCategory>[] { toll }, transport, Option.None, TransferFrequency.Monthly), Actor.User("ada"));
@@ -5776,5 +5776,379 @@ public sealed class AtlasModelTests
         var changed7 = Assert.Single(outcome7.Events.OfType<Interface.Changed>());
         Assert.Equal(TransferKind.FileTransfer, changed7.Kind);
         Assert.Equal(TransferFrequency.Weekly, changed7.Frequency);
+    }
+
+    [Fact]
+    public void ACategoryDefinedBeforeIsNotPersonalData()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var defined1 = Assert.IsType<DataCategory.Defined>(codec.Decode(DataCategory.StreamType, new EventType("data_category.defined", 1), """{"name":"Orders and tours"}"""u8));
+        Assert.Empty(defined1.Subjects);
+    }
+
+    [Fact]
+    public async Task ASpecialCategoryIsPersonalData()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineDataCategory(new DataCategoryName("Health of drivers"), Option.None, null, true, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error SpecialIsPersonal");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == DataCategoryErrors.SpecialIsPersonal);
+    }
+
+    [Fact]
+    public async Task PersonalDataNamesWhoseItIs()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineDataCategory(new DataCategoryName("Driver master data"), Option.None, true, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.TryGetValue(out Violation? violation1), "expected the error NoSubjects");
+        Assert.Contains(Assert.IsType<Invalid>(violation1).Errors, error => error.Code == DataCategoryErrors.NoSubjects);
+    }
+
+    [Fact]
+    public async Task ACategoryIsClassifiedLater()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineDataCategory(new DataCategoryName("Positions and driving times"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineDataCategory: {outcome1.Result}");
+        var positions = (Id<DataCategory>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ClassifyDataCategory(positions, true, false, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        var classified2 = Assert.Single(outcome2.Events.OfType<DataCategory.Classified>());
+        Assert.Equal(new DataSubject[] { DataSubject.Drivers }, classified2.Subjects);
+    }
+
+    [Fact]
+    public async Task ClassifyingASpecialCategoryAsNotPersonalIsRefused()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineDataCategory(new DataCategoryName("Health of drivers"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineDataCategory: {outcome1.Result}");
+        var health = (Id<DataCategory>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ClassifyDataCategory(health, false, true, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error SpecialIsPersonal");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == DataCategoryErrors.SpecialIsPersonal);
+    }
+
+    [Fact]
+    public async Task ClassifyingPersonalDataAsksWhose()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new DefineDataCategory(new DataCategoryName("Driver master data"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given DefineDataCategory: {outcome1.Result}");
+        var drivers = (Id<DataCategory>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new ClassifyDataCategory(drivers, true, false, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome2.Result.TryGetValue(out Violation? violation2), "expected the error NoSubjects");
+        Assert.Contains(Assert.IsType<Invalid>(violation2).Errors, error => error.Code == DataCategoryErrors.NoSubjects);
+    }
+
+    [Fact]
+    public async Task AStoreStoresACategoryOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(hrSystem, hr, new ComponentName("HR database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Employee master data"), Option.None, true, null, new DataSubject[] { DataSubject.Employees }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var staff = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataStorage(db, staff, new UsePurpose("Payroll."), LegalBasis.Contract, new RetentionPeriod("10 years")), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordDataStorage: {outcome6.Result}");
+        var dataStorage = (Id<DataStorage>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordDataStorage(db, staff, Option.None, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error DataStorageExists");
+        Assert.Equal(DataStorageErrors.DataStorageExists, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task AnApplicationProcessesACategoryOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(hrSystem, hr, new ComponentName("HR portal"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var portal = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Employee master data"), Option.None, true, null, new DataSubject[] { DataSubject.Employees }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var staff = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataProcessing(portal, staff, Option.None, LegalBasis.Contract, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordDataProcessing: {outcome6.Result}");
+        var dataProcessing = (Id<DataProcessing>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordDataProcessing(portal, staff, Option.None, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error DataProcessingExists");
+        Assert.Equal(DataProcessingErrors.DataProcessingExists, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ARetiredCategoryIsNotStored()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(hrSystem, hr, new ComponentName("HR database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Old forms"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var old = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RetireDataCategory(old), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireDataCategory: {outcome6.Result}");
+        var outcome7 = await test.When(new RecordDataStorage(db, old, Option.None, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error StorageCategoryRetired");
+        Assert.Equal(DataStorageErrors.StorageCategoryRetired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ARetiredApplicationProcessesNothing()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(hrSystem, hr, new ComponentName("Old HR portal"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var portal = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RetireApplication(portal), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireApplication: {outcome5.Result}");
+        var outcome6 = await test.When(new DefineDataCategory(new DataCategoryName("Employee master data"), Option.None, true, null, new DataSubject[] { DataSubject.Employees }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineDataCategory: {outcome6.Result}");
+        var staff = (Id<DataCategory>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new RecordDataProcessing(portal, staff, Option.None, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error ProcessingApplicationRetired");
+        Assert.Equal(DataProcessingErrors.ProcessingApplicationRetired, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task StoredPersonalDataWithoutABasisOrRetentionIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(hrSystem, hr, new ComponentName("HR database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Employee master data"), Option.None, true, null, new DataSubject[] { DataSubject.Employees }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var staff = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataStorage(db, staff, new UsePurpose("Payroll."), null, Option.None), Actor.User("ada"));
+        var stored = (Id<DataStorage>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<StorageWithoutLegalBasisFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(StorageWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "storage-without-legal-basis");
+        var rows2 = ProjectionTest<StorageWithoutRetentionFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(StorageWithoutRetentionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "storage-without-retention");
+        var rows3 = ProjectionTest<SpecialStorageWithoutPurposeFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(SpecialStorageWithoutPurposeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "special-storage-without-purpose");
+    }
+
+    [Fact]
+    public async Task StoredPersonalDataWithBasisAndRetentionIsNotToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(hrSystem, hr, new ComponentName("HR database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Employee master data"), Option.None, true, null, new DataSubject[] { DataSubject.Employees }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var staff = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataStorage(db, staff, new UsePurpose("Payroll."), LegalBasis.Contract, new RetentionPeriod("10 years after leaving")), Actor.User("ada"));
+        var stored = (Id<DataStorage>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<StorageWithoutLegalBasisFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(StorageWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "storage-without-legal-basis");
+        var rows2 = ProjectionTest<StorageWithoutRetentionFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(StorageWithoutRetentionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "storage-without-retention");
+    }
+
+    [Fact]
+    public async Task DataThatIsNotPersonalNeedsNoBasis()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Warehousing"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var warehousing = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(warehousing, itType, Option.None, new SystemName("WMS"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var wms = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(wms, warehousing, new ComponentName("WMS database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Stock"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var stock = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataStorage(db, stock, Option.None, null, Option.None), Actor.User("ada"));
+        var stored = (Id<DataStorage>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<StorageWithoutLegalBasisFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(StorageWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "storage-without-legal-basis");
+        var rows2 = ProjectionTest<StorageWithoutRetentionFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(StorageWithoutRetentionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "storage-without-retention");
+    }
+
+    [Fact]
+    public async Task ProcessedPersonalDataWithoutABasisIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(hrSystem, hr, new ComponentName("HR portal"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var portal = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Health of drivers"), Option.None, true, true, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var health = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataProcessing(portal, health, Option.None, null, Option.None), Actor.User("ada"));
+        var processed = (Id<DataProcessing>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<ProcessingWithoutLegalBasisFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ProcessingWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = processed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "processing-without-legal-basis");
+        var rows2 = ProjectionTest<SpecialProcessingWithoutPurposeFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(SpecialProcessingWithoutPurposeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = processed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "special-processing-without-purpose");
+    }
+
+    [Fact]
+    public async Task ASpecialCategoryStoredWithoutAPurposeIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("HR"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var hr = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(hr, itType, Option.None, new SystemName("HR system"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var hrSystem = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddDataStore(hrSystem, hr, new ComponentName("HR database"), StoreKind.Database, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddDataStore: {outcome4.Result}");
+        var db = (Id<DataStore>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Health of drivers"), Option.None, true, true, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var health = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataStorage(db, health, Option.None, LegalBasis.LegalObligation, new RetentionPeriod("3 years")), Actor.User("ada"));
+        var stored = (Id<DataStorage>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<SpecialStorageWithoutPurposeFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(SpecialStorageWithoutPurposeFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = stored.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "special-storage-without-purpose");
+    }
+
+    [Fact]
+    public async Task ClassifyingACategoryLaterMakesItsUsesToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("Transport"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var transport = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineSystemType: {outcome2.Result}");
+        var itType = (Id<SystemType>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddTechnicalSystem(transport, itType, Option.None, new SystemName("Telematics"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddTechnicalSystem: {outcome3.Result}");
+        var telematics = (Id<TechnicalSystem>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddApplication(telematics, transport, new ComponentName("Telematics portal"), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddApplication: {outcome4.Result}");
+        var portal = (Id<Application>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineDataCategory(new DataCategoryName("Positions and driving times"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineDataCategory: {outcome5.Result}");
+        var positions = (Id<DataCategory>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new RecordDataProcessing(portal, positions, Option.None, null, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RecordDataProcessing: {outcome6.Result}");
+        var processed = (Id<DataProcessing>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new ClassifyDataCategory(positions, true, false, new DataSubject[] { DataSubject.Drivers }), Actor.User("ada"));
+        var rows1 = ProjectionTest<ProcessingWithoutLegalBasisFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(ProcessingWithoutLegalBasisFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = processed.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "processing-without-legal-basis");
     }
 }

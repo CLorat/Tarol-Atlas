@@ -144,6 +144,12 @@ export const access = {
   changeContractOwner: {
     editor: "always"
   },
+  changeDataProcessing: {
+    editor: "always"
+  },
+  changeDataStorage: {
+    editor: "always"
+  },
   changeDataStore: {
     editor: "always"
   },
@@ -264,6 +270,9 @@ export const access = {
   changeVendorOwner: {
     editor: "always"
   },
+  classifyDataCategory: {
+    editor: "always"
+  },
   classifyProcess: {
     editor: "always"
   },
@@ -312,6 +321,22 @@ export const access = {
     editor: "always"
   },
   dataCategoryDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataProcessingDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataProcessings: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStorageDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  dataStorages: {
     viewer: "always",
     editor: "always"
   },
@@ -415,6 +440,12 @@ export const access = {
     editor: "always"
   },
   endContract: {
+    editor: "always"
+  },
+  endDataProcessing: {
+    editor: "always"
+  },
+  endDataStorage: {
     editor: "always"
   },
   endVendor: {
@@ -704,6 +735,12 @@ export const access = {
     editor: "always"
   },
   recordClause: {
+    editor: "always"
+  },
+  recordDataProcessing: {
+    editor: "always"
+  },
+  recordDataStorage: {
     editor: "always"
   },
   recordNeed: {
