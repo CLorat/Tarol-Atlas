@@ -271,3 +271,26 @@ ghcr.io/clorat/tarol-atlas:local .`), a `.env` from `staging/.env.example` with 
 * No real login: one shared password and one test user. A real identity provider is its own step.
 * No backups off the VM and no high availability: the dumps sit next to the database; a broken VM is replaced by
   `tofu apply` and starts again from the seed.
+
+## Switching on Entra ID (later)
+
+Atlas can sign people in with Microsoft Entra ID (D-78, Tarol's `Tarol.Security.EntraId`). It is wired, **not configured**:
+the test site keeps its fixed test user behind Caddy's lock. Once both values below are set, Entra ID replaces the test user;
+while either is empty, nothing changes.
+
+1. In Entra ID, register Atlas: one app registration, `"requestedAccessTokenVersion": 2` in its manifest (v1.0 tokens are
+   refused); under *Expose an API* the App ID URI `api://<its client id>` and the scope **`access_as_user`**; the app roles
+   **`viewer`** and **`editor`** (Atlas's roles), assigned to the users or groups who may read and change; under
+   *Authentication* a **single-page application** platform with the site's address (`https://<host>/`) as redirect URI. One
+   directory only: Atlas has one tenant, the directory's (`EntraIdTenants.Of`).
+2. Set the GitHub environment **variables** (not secrets; they are ids) of `staging`:
+   `STAGING_ENTRA_TENANT_ID` (the directory's tenant id) and `STAGING_ENTRA_CLIENT_ID` (the API's application id). The deploy
+   writes them as `ATLAS_ENTRA_TENANT_ID` and `ATLAS_ENTRA_CLIENT_ID` into `.env`; `compose.yml` passes them as
+   `Atlas__EntraId__TenantId` and `Atlas__EntraId__ClientId`. Other keys of `Atlas:EntraId` are Tarol's `EntraIdOptions`
+   (`Audiences`, `GroupRoles`, `Instance`).
+3. Nothing to build: the web app asks the host at start (`GET /api/sign-in`) and, when Entra ID is configured, signs in
+   with Tarol-Svelte's Entra preset (`@clorat/tarol-oidc/entra-id`, PKCE, tokens in memory) and sends its access token.
+   The scope it asks for is `api://<client id>/access_as_user` unless `ATLAS_ENTRA_API_SCOPE` in `.env` (`Atlas__EntraId__ApiScope`) says otherwise. Without
+   Entra the host answers `{"entraId":null}` and the app calls the API as today.
+4. Users then sign in as `Actor.User(oid)`. The seed's data stays in the test user's tenant; with Entra the tenant is the
+   directory's, so a test site switched over starts from a reset (or the data moved), which the owner decides then.

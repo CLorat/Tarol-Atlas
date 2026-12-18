@@ -28,30 +28,14 @@ public static class AtlasGlpi
             .AddMessaging("atlas", m => m
                 .Effect<GlpiSyncRun.Requested, GlpiSyncEffect>("glpi-sync")
                 .UseInMemoryTransport())
-            // every 15 minutes a run (G-9, D-64), only where GLPI is configured: elsewhere each would fail as "not
-            // configured"; Tarol:Jobs:GlpiSyncJob:Enabled still turns it off
-            .AddJobs(jobs => jobs.Add<GlpiSyncJob>(GlpiSyncJob.Schedule, o =>
-            {
-                o.PerTenant = true;
-                o.Enabled = GlpiSyncEffect.Options(configuration) is not null;
-            }));
+            // every 15 minutes a run (G-9, D-64): the model's ScheduleGlpiSync (D-78), only where GLPI is configured, as
+            // elsewhere each would fail as "not configured"; Tarol:Jobs:ScheduleGlpiSync:Enabled still overrides it
+            .AddJobs(jobs => jobs.AddModules()
+                .Configure(GlpiSyncSchedule, o => o.Enabled = GlpiSyncEffect.Options(configuration) is not null));
     }
-}
 
-/// <summary>
-/// Requests a real GLPI sync every 15 minutes, as the owner answered G-9 ("on demand and every 15 minutes", D-46, D-64); the run
-/// itself is <see cref="GlpiSyncEffect"/>'s, as for one requested by hand. A class of its own, not the model's <c>schedule</c>:
-/// the generated code names <c>Tarol.Jobs.JobOccurrence</c>, which is <c>Tarol.Changes.JobOccurrence</c> (Tarol-Language 71).
-/// </summary>
-public sealed class GlpiSyncJob : IJob
-{
-    /// <summary>Every 15 minutes, UTC.</summary>
-    public const string Schedule = "*/15 * * * *";
-
-    public async ValueTask<Result> Run(JobRun run, CancellationToken cancellationToken) =>
-        (await run.Create(new RequestGlpiSync(false), "glpi-sync", cancellationToken)).TryGetValue(out Violation? refused)
-            ? refused
-            : Result.Success();
+    /// <summary>The name of the model's job that requests a real GLPI sync every 15 minutes (D-78).</summary>
+    public const string GlpiSyncSchedule = nameof(ScheduleGlpiSync);
 }
 
 /// <summary>Atlas's one tenant (the seed's) for the per-tenant jobs (D-64): Atlas has no tenant registry.</summary>

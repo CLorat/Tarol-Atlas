@@ -17,6 +17,13 @@ namespace Atlas.Hosting;
 /// </summary>
 public static class AtlasStorage
 {
+    /// <summary>
+    /// How many projection batches run at once (D-78): a feed NOTIFY woke every projection, and each borrowed a connection
+    /// (upstream suggestion 74). Measured on an empty store with the seed: 8 builds all 105 projections as fast as 16 (15 s) and
+    /// peaks at 15 connections of the pool's 50 (D-71), 16 at 24; the rest is for requests, reactions and jobs.
+    /// </summary>
+    public const int MaxConcurrentBatches = 8;
+
     /// <summary>The name of the connection string (<c>ConnectionStrings:Atlas</c>, or <c>ConnectionStrings__Atlas</c>).</summary>
     public const string ConnectionName = "Atlas";
 

@@ -3648,6 +3648,29 @@
             "additionalProperties": false
           },
           {
+            "description": "A real run every 15 minutes (G-9, D-64, D-78), in Atlas's tenant. The host switches the job off where GLPI isn't configured, where each run would only fail as \"not configured\".",
+            "type": "object",
+            "properties": {
+              "ScheduleGlpiSync": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the GlpiSyncRun, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ScheduleGlpiSync"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "The run went through every item; the counts are what it found.",
             "type": "object",
             "properties": {
