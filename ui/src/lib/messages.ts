@@ -288,6 +288,15 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.role-without-owner': 'Name the team that answers for {name}',
     'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
     'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
+    // D-69: the Change a planned item waited for is done in GLPI
+    'todo.glpi-change-done': 'Put {name} into use: its change {change} in GLPI is done',
+    // D-89: a process that names itself among the processes it delivers to
+    'todo.process-delivers-to-itself':
+        'Remove {name} from the processes it delivers to: a process doesn’t deliver to itself',
+    // D-91: a maker noted only as text, not chosen from the list of manufacturers
+    'todo.device-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.equipment-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
+    'todo.application-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
     // D-92: a database without its engine from the frameworks
     'todo.data-store-without-engine': 'Choose the database engine of {name}, so its end of support comes due',
 };

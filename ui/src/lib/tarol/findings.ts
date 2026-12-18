@@ -358,6 +358,42 @@ export const findings = {
       "name"
     ]
   },
+  "device-maker-as-text": {
+    context: "Atlas",
+    aggregate: "Device",
+    severities: [
+      "info"
+    ],
+    message: "finding.device-maker-as-text",
+    values: [
+      "name",
+      "maker"
+    ]
+  },
+  "equipment-maker-as-text": {
+    context: "Atlas",
+    aggregate: "Equipment",
+    severities: [
+      "info"
+    ],
+    message: "finding.equipment-maker-as-text",
+    values: [
+      "name",
+      "maker"
+    ]
+  },
+  "application-maker-as-text": {
+    context: "Atlas",
+    aggregate: "Application",
+    severities: [
+      "info"
+    ],
+    message: "finding.application-maker-as-text",
+    values: [
+      "name",
+      "maker"
+    ]
+  },
   "party-without-requirements": {
     context: "Atlas",
     aggregate: "InterestedParty",

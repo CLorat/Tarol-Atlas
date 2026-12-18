@@ -19,7 +19,7 @@ const application = (name: string, hosts: string[], state: ApplicationsRow['stat
     id: name,
     name,
     system: 'TMS',
-    vendor: null,
+    maker: null,
     release: null,
     hosts,
     owner: 'IT',
@@ -28,6 +28,7 @@ const application = (name: string, hosts: string[], state: ApplicationsRow['stat
     frameworks: [],
     characteristics: [],
     frameworksApplicationsWhere: state === 'InUse',
+    makersApplicationsWhere: state !== 'Retired',
 });
 const store = (name: string, hosts: string[]): DataStoresRow => ({
     id: name,

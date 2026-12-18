@@ -16,6 +16,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'management-review-due': 'due',
     'data-store-without-engine': 'todo',
     'process-delivers-to-itself': 'todo',
+    'device-maker-as-text': 'todo',
+    'equipment-maker-as-text': 'todo',
+    'application-maker-as-text': 'todo',
     'host-out-of-support': 'due',
     'host-support-ending': 'due',
     'framework-out-of-support': 'due',
@@ -74,6 +77,9 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'glpi-change-done': 'todo',
 };
 
+/** The app's text key of every finding the server reports: `due.<code>` or `todo.<code>` (each needs a text in messages.ts). */
+export const textKeys: readonly string[] = (Object.keys(kinds) as Code[]).map((c) => `${kinds[c]}.${c}`);
+
 /** The codes the Due list asks the server for: only what is due, no to-dos. */
 export const dueCodes: readonly Code[] = (Object.keys(kinds) as Code[]).filter((c) => kinds[c] === 'due');
 
@@ -111,6 +117,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Risk: '/risk-register',
     Fulfilment: '/fulfilment',
     Equipment: '/equipment',
+    Device: '/devices',
     DataStore: '/data-stores',
     Application: '/applications',
 };

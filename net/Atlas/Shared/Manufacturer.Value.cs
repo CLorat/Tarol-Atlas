@@ -2,7 +2,8 @@
 namespace Atlas;
 
 /// <summary>
-/// Who makes or sells it, as text: `SAP`, `Microsoft`, `in-house`. A device's and an application's; a technical system names its
-/// vendor (D-43) and keeps the text it had before only as a note.
+/// Who makes or sells it, as text: `SAP`, `Microsoft`, `in-house`. A device's, an equipment's and an application's until
+/// its maker is chosen from the list of manufacturers (D-91); a technical system names its vendor (D-43) and keeps the text it had
+/// before only as a note.
 /// </summary>
 public readonly partial record struct Manufacturer([Length(1, 150)] string Value);

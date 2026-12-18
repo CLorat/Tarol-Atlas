@@ -283,6 +283,20 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Single(await glpi.Client.Search("Dropdowns/ComputerType", "name==\"Physical server\"", Cancel));
     }
 
+    // D-91: the maker chosen from the list of manufacturers is GLPI's Manufacturer, not the text noted before
+    [Fact]
+    public async Task A_devices_maker_from_the_list_is_its_manufacturer_in_GLPI()
+    {
+        var atlas = await Organisation.Start();
+        var scanner = await atlas.Device("Gate scanner", DeviceKind.Scanner, "Zebra Technologies Corp.", "MC9300");
+        var zebra = await atlas.Maker(scanner, "Zebra");
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var peripheral = await Item(GlpiMappings.Peripheral, "Assets/Peripheral", "Device", scanner.Value);
+        Assert.Equal(zebra, (string?)peripheral["manufacturer"]?["name"]);
+    }
+
     [Fact]
     public async Task A_container_platform_becomes_a_cluster()
     {
@@ -922,8 +936,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var net = Guid.NewGuid();
         var php = Guid.NewGuid();
         var names = new Dictionary<Guid, string> { [net] = ".NET 8", [php] = "PHP 8.3" };
-        var planned = new GlpiApplicationsRow(Guid.NewGuid(), "Portal", Guid.NewGuid(), null, null, [], [php, net], team, "Customers.", ApplicationState.Planned);
-        var plain = new GlpiApplicationsRow(Guid.NewGuid(), "Tool", Guid.NewGuid(), null, null, [], [], team, null, ApplicationState.InUse);
+        var planned = new GlpiApplicationsRow(Guid.NewGuid(), "Portal", Guid.NewGuid(), null, null, null, [], [php, net], team, "Customers.", ApplicationState.Planned);
+        var plain = new GlpiApplicationsRow(Guid.NewGuid(), "Tool", Guid.NewGuid(), null, null, null, [], [], team, null, ApplicationState.InUse);
 
         var items = GlpiMappings.Items([], [], [], applications: [planned, plain], frameworkNames: names);
 
@@ -936,7 +950,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     public void A_service_account_says_where_it_lives_and_how_it_is_rotated_and_affects_the_applications_that_run_as_it()
     {
         var team = Guid.NewGuid();
-        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Backup server", Guid.NewGuid(), null, null, [], [], team, null, ApplicationState.InUse);
+        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Backup server", Guid.NewGuid(), null, null, null, [], [], team, null, ApplicationState.InUse);
         var gone = Guid.NewGuid();
         var byHand = new GlpiAccountsRow(Guid.NewGuid(), "svc-backup", null, AccountKind.AdService, AccountDirectory.ActiveDirectory, null, team,
             [app.Id, gone], false, 180, new DateOnly(2026, 12, 14), "Runs the nightly backup.", AccountState.Active);
@@ -999,7 +1013,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         var gmsa = Guid.NewGuid();
         var typed = new GlpiHostsRow(Guid.NewGuid(), "tms-app-01", vmware, HostKind.Virtual, null, null, null, null, [], team, null, null, HostState.InUse);
         var plain = new GlpiHostsRow(Guid.NewGuid(), "tms-app-02", null, HostKind.Virtual, null, null, null, null, [], team, null, null, HostState.InUse);
-        var sw = new GlpiEquipmentRow(Guid.NewGuid(), "core-sw", core, EquipmentKind.Switch, null, null, null, [], null, team, null, EquipmentState.InUse);
+        var sw = new GlpiEquipmentRow(Guid.NewGuid(), "core-sw", core, EquipmentKind.Switch, null, null, null, null, [], null, team, null, EquipmentState.InUse);
         var account = new GlpiAccountsRow(Guid.NewGuid(), "gmsa-tms$", gmsa, AccountKind.Gmsa, AccountDirectory.ActiveDirectory, null, team, [], true, null, null, null, AccountState.Active);
 
         var items = GlpiMappings.Items([], [], [], hosts: [typed, plain], equipment: [sw], accounts: [account],
@@ -1052,8 +1066,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     {
         var team = Guid.NewGuid();
         var host = Guid.NewGuid();
-        var sensor = new GlpiDevicesRow(Guid.NewGuid(), "Probe", Guid.NewGuid(), DeviceKind.Sensor, null, null, null, team, null, DeviceState.InUse);
-        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Monitoring", Guid.NewGuid(), null, null, [host], [], team, null, ApplicationState.InUse);
+        var sensor = new GlpiDevicesRow(Guid.NewGuid(), "Probe", Guid.NewGuid(), DeviceKind.Sensor, null, null, null, null, team, null, DeviceState.InUse);
+        var app = new GlpiApplicationsRow(Guid.NewGuid(), "Monitoring", Guid.NewGuid(), null, null, null, [host], [], team, null, ApplicationState.InUse);
         var db = new GlpiDataStoresRow(Guid.NewGuid(), "History", Guid.NewGuid(), StoreKind.Database, "PostgreSQL 16", null, [host], team, null, DataStoreState.InUse);
         var readings = Guid.NewGuid();
         GlpiInterfacesRow Row(string name, Guid? fromDevice, Guid? fromApp, Guid? toApp, Guid? toStore, string? toExternal,
@@ -1171,9 +1185,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     public void Both_of_a_redundant_pair_name_the_other_in_their_comment()
     {
         var team = Guid.NewGuid();
-        var b = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-b", null, EquipmentKind.Pdu, null, "AP8959", null, [], null, team, null, EquipmentState.InUse);
-        var a = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-a", null, EquipmentKind.Pdu, null, null, null, [], b.Id, team, null, EquipmentState.InUse);
-        var single = new GlpiEquipmentRow(Guid.NewGuid(), "ups", null, EquipmentKind.Ups, null, null, null, [], null, team, null, EquipmentState.InUse);
+        var b = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-b", null, EquipmentKind.Pdu, null, null, "AP8959", null, [], null, team, null, EquipmentState.InUse);
+        var a = new GlpiEquipmentRow(Guid.NewGuid(), "pdu-a", null, EquipmentKind.Pdu, null, null, null, null, [], b.Id, team, null, EquipmentState.InUse);
+        var single = new GlpiEquipmentRow(Guid.NewGuid(), "ups", null, EquipmentKind.Ups, null, null, null, null, [], null, team, null, EquipmentState.InUse);
 
         var items = GlpiMappings.Items([], [], [], equipment: [a, b, single]);
 
@@ -1217,7 +1231,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     {
         var team = Guid.NewGuid();
         GlpiEquipmentRow Row(string name, EquipmentKind kind, params Guid[] on) =>
-            new(Guid.NewGuid(), name, null, kind, null, null, null, on, null, team, null, EquipmentState.InUse);
+            new(Guid.NewGuid(), name, null, kind, null, null, null, null, on, null, team, null, EquipmentState.InUse);
         var ups = Row("ups", EquipmentKind.Ups);
         var pdu = Row("pdu", EquipmentKind.Pdu, ups.Id);
         var sw = Row("sw", EquipmentKind.Firewall, pdu.Id);
@@ -1269,7 +1283,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     {
         var team = Guid.NewGuid();
         var system = Guid.NewGuid();
-        var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, [], [], team, null, ApplicationState.InUse);
+        var vcenter = new GlpiApplicationsRow(Guid.NewGuid(), "vCenter Server", system, null, null, null, [], [], team, null, ApplicationState.InUse);
         var cluster = new GlpiHostsRow(Guid.NewGuid(), "vsan", null, HostKind.Cluster, null, null, null, vcenter.Id, [], team, null, "Hamburg.", HostState.InUse);
         var server = new GlpiHostsRow(Guid.NewGuid(), "esx-01", null, HostKind.Physical, null, null, null, vcenter.Id, [], team, null, null, HostState.InUse);
 
@@ -1689,6 +1703,15 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        // D-91: a manufacturer from the list, named per run, chosen as a device's maker
+        public async Task<string> Maker(Id<Device> device, string name)
+        {
+            var named = $"{name} {suffix}";
+            var maker = await Create(new DefineMaker(MakerName.Create(named).GetValueOrThrow(), Option.None));
+            Succeed(await test.When(new SetDeviceMaker(device, maker), Actor.User("ada")));
+            return named;
+        }
+
         // a process of an area of its own, in a domain of its own: names are unique per run
         public async Task<Id<BusinessProcess>> Process(string name, string area)
         {
@@ -1888,7 +1911,8 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
                 .ToDictionary(t => t.Id, t => t.Name);
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames), dryRun,
+                    processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames,
+                    (await Rows<MakersRow>()).ToDictionary(m => m.Id, m => m.Name)), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

@@ -5910,6 +5910,266 @@
             "additionalProperties": false
           },
           {
+            "type": "object",
+            "properties": {
+              "DefineMaker": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Maker, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DefineMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameMaker": {
+                "type": "object",
+                "properties": {
+                  "maker": {
+                    "description": "The name of a Maker an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "maker",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Maker, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "DescribeMaker": {
+                "type": "object",
+                "properties": {
+                  "maker": {
+                    "description": "The name of a Maker an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "maker"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Maker, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DescribeMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireMaker": {
+                "type": "object",
+                "properties": {
+                  "maker": {
+                    "description": "The name of a Maker an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "maker"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Maker, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Who makes the device (D-91), from the manufacturers in use.",
+            "type": "object",
+            "properties": {
+              "SetDeviceMaker": {
+                "type": "object",
+                "properties": {
+                  "device": {
+                    "description": "The name of a Device an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maker": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Maker an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "device",
+                  "maker"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Device, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetDeviceMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Who makes the equipment (D-91), from the manufacturers in use.",
+            "type": "object",
+            "properties": {
+              "SetEquipmentMaker": {
+                "type": "object",
+                "properties": {
+                  "equipment": {
+                    "description": "The name of a Equipment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maker": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Maker an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "equipment",
+                  "maker"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Equipment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetEquipmentMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Who makes the application (D-91), from the manufacturers in use.",
+            "type": "object",
+            "properties": {
+              "SetApplicationMaker": {
+                "type": "object",
+                "properties": {
+                  "application": {
+                    "description": "The name of a Application an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maker": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Maker an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "application",
+                  "maker"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Application, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetApplicationMaker"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "Its name, legal name, register entry, what it does and its website.",
             "type": "object",
             "properties": {

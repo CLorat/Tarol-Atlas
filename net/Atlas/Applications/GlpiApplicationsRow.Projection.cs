@@ -2,13 +2,14 @@
 namespace Atlas;
 
 /// <summary>What the sync reads of the applications (D-51): a Software each, its release a version installed on its hosts.</summary>
-[Projection("glpi-applications", Version = 3)]
-public sealed partial record GlpiApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, string? Description, ApplicationState State)
+[Projection("glpi-applications", Version = 4)]
+public sealed partial record GlpiApplicationsRow(Guid Id, [Sort] string Name, Guid System, string? Vendor, Guid? Maker, string? Release, Guid[] Hosts, Guid[] Frameworks, Guid Owner, string? Description, ApplicationState State)
 {
-    public static GlpiApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, [], [], default, null, ApplicationState.InUse);
+    public static GlpiApplicationsRow Empty(RecordedEvent r) => new(r.StreamId, "", default, null, null, null, [], [], default, null, ApplicationState.InUse);
     public GlpiApplicationsRow When(Application.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = ApplicationState.InUse };
     public GlpiApplicationsRow When(Application.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, Description = e.Description.Map(static v => v.Value).ToNullable(), State = ApplicationState.Planned };
     public GlpiApplicationsRow When(Application.PutIntoUse e) => this with { State = ApplicationState.InUse };
+    public GlpiApplicationsRow When(Application.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
     public GlpiApplicationsRow When(Application.Renamed e) => this with { Name = e.Name.Value };
     public GlpiApplicationsRow When(Application.Changed e) => this with { Vendor = e.Vendor.Map(static v => v.Value).ToNullable(), Release = e.Release.Map(static v => v.Value).ToNullable(), Description = e.Description.Map(static v => v.Value).ToNullable() };
     public GlpiApplicationsRow When(Application.HostsAssigned e) => this with { Hosts = [.. e.Hosts.Select(static v => v.Value)] };

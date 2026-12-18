@@ -1,0 +1,123 @@
+context Atlas
+
+// D-91 (data quality for GLPI 4): who makes a device, a piece of equipment or an application, chosen from a list instead of
+// typed: GLPI files manufacturers by name, so every spelling ("APC", "APC by Schneider") became a manufacturer of its own.
+// A manufacturer is not a vendor: Atlas contracts with a vendor (D-53), it may buy a maker's products from a reseller. The
+// text noted before stays readable as "Maker as noted" until the manufacturer is chosen; until then it is a to-do.
+
+/// A manufacturer's name as GLPI shows it: `APC`, `Cisco`, `Testo`.
+value MakerName: String (length 1..150) en "Name" de "Name"
+
+/// A manufacturer (D-91). Named Maker in the model: `Manufacturer` is the text a device noted it as before (D-43), and a
+/// value type's name is part of the stored events.
+aggregate Maker {
+  name: MakerName
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises MakerNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: MakerName  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: MakerName }
+  event Described en "Described" de "Beschrieben" { description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises MakerRetired
+  error MakerNameTaken conflict en "Another manufacturer has this name." de "Ein anderer Hersteller hat diesen Namen."
+  error MakerRetired conflict en "The manufacturer is no longer used; it can't be changed." de "Der Hersteller wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error MakerNotInUse conflict en "That manufacturer is no longer used; choose one that is." de "Dieser Hersteller wird nicht mehr verwendet; bitte einen verwendeten wählen."
+}
+
+command DefineMaker creates Maker {
+  label en "Add a manufacturer" de "Hersteller anlegen"
+  name: MakerName
+  description: Description?
+  emits Defined from input
+}
+
+command RenameMaker on Maker {
+  label en "Rename" de "Umbenennen"
+  name: MakerName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+command DescribeMaker on Maker {
+  label en "Describe" de "Beschreiben"
+  description: Description?
+  emits Described from input
+}
+
+command RetireMaker on Maker {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view MakerDetails of Maker {
+  shows all
+  title name
+  related Devices by maker en "Devices" de "Geräte"
+  related EquipmentList by maker en "Equipment" de "Infrastrukturgeräte"
+  related Applications by maker en "Applications" de "Anwendungen"
+}
+
+/// Every manufacturer with how many devices, pieces of equipment and applications name it.
+list Makers of Maker version 1 {
+  columns name sort default, state,
+    count Devices by maker where state != Retired as devices en "Devices" de "Geräte",
+    count EquipmentList by maker where state != Retired as equipment en "Equipment" de "Infrastrukturgeräte",
+    count Applications by maker where state != Retired as applications en "Applications" de "Anwendungen"
+  filter state
+  picker
+}
+
+/// Who makes the device (D-91), from the manufacturers in use.
+command SetDeviceMaker on Device {
+  label en "Manufacturer" de "Hersteller"
+  maker: Maker en "Manufacturer" de "Hersteller"
+  reads Maker at input.maker
+  guard inUse: Maker.state == Maker.Active raises MakerNotInUse
+  emits MakerSet from input
+}
+
+/// Who makes the equipment (D-91), from the manufacturers in use.
+command SetEquipmentMaker on Equipment {
+  label en "Manufacturer" de "Hersteller"
+  maker: Maker en "Manufacturer" de "Hersteller"
+  reads Maker at input.maker
+  guard inUse: Maker.state == Maker.Active raises MakerNotInUse
+  emits MakerSet from input
+}
+
+/// Who makes the application (D-91), from the manufacturers in use.
+command SetApplicationMaker on Application {
+  label en "Manufacturer" de "Hersteller"
+  maker: Maker en "Manufacturer" de "Hersteller"
+  reads Maker at input.maker
+  guard inUse: Maker.state == Maker.Active raises MakerNotInUse
+  emits MakerSet from input
+}
+
+/// A device in use or planned whose maker is noted only as text (D-91): GLPI would file the text as a manufacturer.
+finding device-maker-as-text info about Device d
+  when d.state != Retired and d.vendor != null and d.maker == null
+  names d.name, d.vendor as maker
+  en "Choose the manufacturer of {name}: its maker is noted only as text ({maker})." de "Den Hersteller von {name} wählen: Er ist nur als Text notiert ({maker})."
+
+/// A piece of equipment in use or planned whose maker is noted only as text (D-91).
+finding equipment-maker-as-text info about Equipment e
+  when e.state != Retired and e.vendor != null and e.maker == null
+  names e.name, e.vendor as maker
+  en "Choose the manufacturer of {name}: its maker is noted only as text ({maker})." de "Den Hersteller von {name} wählen: Er ist nur als Text notiert ({maker})."
+
+/// An application in use or planned whose maker is noted only as text (D-91).
+finding application-maker-as-text info about Application a
+  when a.state != Retired and a.vendor != null and a.maker == null
+  names a.name, a.vendor as maker
+  en "Choose the manufacturer of {name}: its maker is noted only as text ({maker})." de "Den Hersteller von {name} wählen: Er ist nur als Text notiert ({maker})."
