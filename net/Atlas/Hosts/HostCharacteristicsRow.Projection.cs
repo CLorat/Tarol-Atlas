@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>
-/// The characteristics of the hosts and spaces (D-83): lists of their own, since the Hosts and Spaces lists are as wide as a
+/// The characteristics of the hosts, spaces and technical systems (D-83): lists of their own, since those lists are as wide as a
 /// screen allows and a list filters only by a column it shows (upstream suggestions 50, 82).
 /// </summary>
 [Projection("host-characteristics", Version = 1)]
@@ -20,7 +20,7 @@ public sealed partial record HostCharacteristicsRow(Guid Id, [Sort] string Name,
 public enum HostCharacteristicsSort { Name }
 
 /// <summary>
-/// The characteristics of the hosts and spaces (D-83): lists of their own, since the Hosts and Spaces lists are as wide as a
+/// The characteristics of the hosts, spaces and technical systems (D-83): lists of their own, since those lists are as wide as a
 /// screen allows and a list filters only by a column it shows (upstream suggestions 50, 82).
 /// </summary>
 [Endpoint("GET /api/host-characteristics")]

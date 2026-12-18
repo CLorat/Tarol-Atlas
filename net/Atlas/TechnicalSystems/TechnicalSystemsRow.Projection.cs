@@ -2,10 +2,10 @@
 namespace Atlas;
 
 /// <summary>Every technical system with the system it is part of, its type, its owner and the number of processes that need it.</summary>
-[Projection("technical-systems", Version = 6)]
-public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid[] Characteristics, Guid? Parent, Guid Type, Guid Owner, bool IsoRelevant, TechnicalSystemState State)
+[Projection("technical-systems", Version = 5)]
+public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Guid? Parent, Guid Type, Guid Owner, bool IsoRelevant, TechnicalSystemState State)
 {
-    public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", [], null, default, default, default, TechnicalSystemState.InUse);
+    public static TechnicalSystemsRow Empty(RecordedEvent r) => new(r.StreamId, "", null, default, default, default, TechnicalSystemState.InUse);
     public TechnicalSystemsRow When(TechnicalSystem.Added e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.InUse };
     public TechnicalSystemsRow When(TechnicalSystem.Planned e) => this with { Name = e.Name.Value, Parent = e.Parent.Map(static v => v.Value).ToNullable(), Type = e.Type.Value, Owner = e.Owner.Value, IsoRelevant = e.IsoRelevant, State = TechnicalSystemState.Planned };
     public TechnicalSystemsRow When(TechnicalSystem.PutIntoUse e) => this with { State = TechnicalSystemState.InUse };
@@ -14,7 +14,6 @@ public sealed partial record TechnicalSystemsRow(Guid Id, [Sort] string Name, Gu
     public TechnicalSystemsRow When(TechnicalSystem.Changed e) => this with { Type = e.Type.Value };
     public TechnicalSystemsRow When(TechnicalSystem.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public TechnicalSystemsRow When(TechnicalSystem.Retired e) => this with { State = TechnicalSystemState.Retired };
-    public TechnicalSystemsRow When(TechnicalSystem.CharacteristicsAssigned e) => this with { Characteristics = [.. e.Characteristics.Select(static v => v.Value)] };
 
     /// <summary>Whether the row counts in SystemTypes.systems (a rollup over TechnicalSystems): state == InUse.</summary>
     public bool SystemTypesSystemsWhere => State == TechnicalSystemState.InUse;
@@ -47,4 +46,4 @@ public enum TechnicalSystemsSort { Name }
 
 /// <summary>Every technical system with the system it is part of, its type, its owner and the number of processes that need it.</summary>
 [Endpoint("GET /api/technical-systems")]
-public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, bool? IsoRelevant, TechnicalSystemState? State, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, Guid[]? Characteristics, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;
+public sealed record TechnicalSystems(Guid? Parent, Guid? Type, Guid? Owner, bool? IsoRelevant, TechnicalSystemState? State, ProtectionNeed? Confidentiality, ProtectionNeed? Integrity, ProtectionNeed? Availability, TechnicalSystemsSort Sort = TechnicalSystemsSort.Name) : IQuery<TechnicalSystemsRow>;

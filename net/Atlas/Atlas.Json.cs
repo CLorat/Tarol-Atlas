@@ -681,6 +681,7 @@ namespace Atlas;
 [JsonSerializable(typeof(CharacteristicsRow))]
 [JsonSerializable(typeof(HostCharacteristicsRow))]
 [JsonSerializable(typeof(SpaceCharacteristicsRow))]
+[JsonSerializable(typeof(TechnicalSystemCharacteristicsRow))]
 [JsonSerializable(typeof(VendorKindsRow))]
 [JsonSerializable(typeof(VendorsRow))]
 [JsonSerializable(typeof(ContractsRow))]

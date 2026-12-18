@@ -7235,11 +7235,6 @@
           "pii": false
         },
         {
-          "name": "region",
-          "type": "CloudRegion?",
-          "pii": false
-        },
-        {
           "name": "owner",
           "type": "Team",
           "pii": false
@@ -9007,8 +9002,8 @@
         }
       ]
     },
-    "Atlas/TechnicalSystems": {
-      "version": 6,
+    "Atlas/TechnicalSystemCharacteristics": {
+      "version": 1,
       "columns": [
         {
           "name": "name",
@@ -9020,6 +9015,21 @@
           "type": "List<Characteristic>",
           "pii": false,
           "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "TechnicalSystemState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/TechnicalSystems": {
+      "version": 5,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SystemName",
+          "pii": false
         },
         {
           "name": "parent",

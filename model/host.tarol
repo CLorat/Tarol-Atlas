@@ -365,10 +365,11 @@ view HostDetails of Host {
 
 /// Every host with its kind, operating system, where it runs and its owner.
 list Hosts of Host version 3 {
+  // D-83: the type in, the region out (it is on the host's page), so the list still fits 1440 px;
   // runsOn.name is refused for a list of its own aggregate (Tarol-Language 35); the end of support is on the operating
   // system's page, since a copied column is labelled with its reference's label (Tarol-Language 44)
   columns name sort default, type, type.name, kind, operatingSystem, operatingSystem.name, runsOn,
-    space, space.name, provider, provider.name, region, owner, owner.name, state
+    space, space.name, provider, provider.name, owner, owner.name, state
   filter kind, operatingSystem, runsOn, space, provider, owner, state, type
   picker
 }

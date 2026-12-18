@@ -651,7 +651,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     public void A_systems_criticality_is_its_highest_derived_need_or_none()
     {
         TechnicalSystemsRow Row(ProtectionNeed? c, ProtectionNeed? i, ProtectionNeed? a) =>
-            new(Guid.NewGuid(), "TMS", [], null, Guid.NewGuid(), Guid.NewGuid(), true, TechnicalSystemState.InUse) { Confidentiality = c, Integrity = i, Availability = a };
+            new(Guid.NewGuid(), "TMS", null, Guid.NewGuid(), Guid.NewGuid(), true, TechnicalSystemState.InUse) { Confidentiality = c, Integrity = i, Availability = a };
 
         Assert.Equal("Very high", GlpiMappings.Criticality(Row(ProtectionNeed.High, null, ProtectionNeed.VeryHigh)));
         Assert.Equal("High", GlpiMappings.Criticality(Row(ProtectionNeed.Normal, ProtectionNeed.High, null)));

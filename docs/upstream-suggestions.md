@@ -568,7 +568,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   **[verified]**), and a page's `related … by characteristics` needs that filter. The Hosts and Spaces lists are as wide
   as 1440 px allow (their e2e width checks), so a column more doesn't fit (upstream suggestion 50).
 * **Suggestion:** a filter by a field the list keeps but doesn't show (a hidden column).
-* **Meanwhile:** narrow lists of their own, HostCharacteristics and SpaceCharacteristics, for the characteristic's page.
+* **Meanwhile:** narrow lists of their own, HostCharacteristics, SpaceCharacteristics and TechnicalSystemCharacteristics, for the
+  characteristic's page; the Hosts list gave up its region column for the type.
 
 ## Tarol-Svelte
 

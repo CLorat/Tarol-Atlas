@@ -4533,9 +4533,9 @@
           "label": "related.CharacteristicDetails.SpaceCharacteristics"
         },
         {
-          "request": "technicalSystems",
+          "request": "technicalSystemCharacteristics",
           "column": "characteristics",
-          "label": "related.CharacteristicDetails.TechnicalSystems"
+          "label": "related.CharacteristicDetails.TechnicalSystemCharacteristics"
         }
       ]
     },
@@ -5570,7 +5570,6 @@
         "spaceName",
         "provider",
         "providerName",
-        "region",
         "owner",
         "ownerName",
         "state"
@@ -6677,6 +6676,18 @@
         "leadName": "lead"
       }
     },
+    "technicalSystemCharacteristics": {
+      "kind": "list",
+      "aggregate": "TechnicalSystem",
+      "columns": [
+        "name",
+        "characteristics",
+        "state"
+      ],
+      "references": {
+        "characteristics": "Characteristic"
+      }
+    },
     "technicalSystemDetails": {
       "kind": "view",
       "aggregate": "TechnicalSystem",
@@ -6732,7 +6743,6 @@
       "aggregate": "TechnicalSystem",
       "columns": [
         "name",
-        "characteristics",
         "parent",
         "type",
         "typeName",
@@ -6746,7 +6756,6 @@
         "availability"
       ],
       "references": {
-        "characteristics": "Characteristic",
         "owner": "Team",
         "parent": "TechnicalSystem",
         "type": "SystemType"
@@ -8811,6 +8820,10 @@
       "editor": "always"
     },
     "teams": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "technicalSystemCharacteristics": {
       "viewer": "always",
       "editor": "always"
     },

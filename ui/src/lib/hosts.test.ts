@@ -10,7 +10,6 @@ const host = (name: string, runsOn: string | null = null, state: HostsRow['state
     runsOn,
     space: null,
     provider: null,
-    region: null,
     owner: 'IT',
     state,
     operatingSystemsHostsWhere: false,

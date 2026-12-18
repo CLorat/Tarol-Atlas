@@ -172,7 +172,6 @@ describe('scope statement', () => {
             isoRelevant: true,
             state,
             systemTypesSystemsWhere: true,
-            characteristics: [],
             technicalSystemsConfidentialityWithin: state === 'InUse',
             technicalSystemsIntegrityWithin: state === 'InUse',
             technicalSystemsAvailabilityWithin: state === 'InUse',

@@ -411,7 +411,7 @@ view CharacteristicDetails of Characteristic {
   related DataStores by characteristics en "Data stores" de "Datenspeicher"
   related Accounts by characteristics en "Service accounts" de "Dienstkonten"
   related SpaceCharacteristics by characteristics en "Spaces" de "Räume"
-  related TechnicalSystems by characteristics en "Technical systems" de "Technische Systeme"
+  related TechnicalSystemCharacteristics by characteristics en "Technical systems" de "Technische Systeme"
 }
 
 list Characteristics of Characteristic version 1 {
@@ -462,7 +462,7 @@ command AssignTechnicalSystemCharacteristics on TechnicalSystem {
   emits CharacteristicsAssigned from input
 }
 
-/// The characteristics of the hosts and spaces (D-83): lists of their own, since the Hosts and Spaces lists are as wide as a
+/// The characteristics of the hosts, spaces and technical systems (D-83): lists of their own, since those lists are as wide as a
 /// screen allows and a list filters only by a column it shows (upstream suggestions 50, 82).
 list HostCharacteristics of Host version 1 {
   columns name sort default, characteristics, state
@@ -470,6 +470,11 @@ list HostCharacteristics of Host version 1 {
 }
 
 list SpaceCharacteristics of Space version 1 {
+  columns name sort default, characteristics, state
+  filter characteristics, state
+}
+
+list TechnicalSystemCharacteristics of TechnicalSystem version 1 {
   columns name sort default, characteristics, state
   filter characteristics, state
 }

@@ -1266,6 +1266,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  technicalSystemCharacteristics: {
+    viewer: "always",
+    editor: "always"
+  },
   technicalSystemDetails: {
     viewer: "always",
     editor: "always"

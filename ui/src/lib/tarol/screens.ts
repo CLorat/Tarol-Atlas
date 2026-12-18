@@ -4554,9 +4554,9 @@ export const reads = {
         label: "related.CharacteristicDetails.SpaceCharacteristics"
       },
       {
-        request: "technicalSystems",
+        request: "technicalSystemCharacteristics",
         column: "characteristics",
-        label: "related.CharacteristicDetails.TechnicalSystems"
+        label: "related.CharacteristicDetails.TechnicalSystemCharacteristics"
       }
     ]
   },
@@ -5591,7 +5591,6 @@ export const reads = {
       "spaceName",
       "provider",
       "providerName",
-      "region",
       "owner",
       "ownerName",
       "state"
@@ -6698,6 +6697,18 @@ export const reads = {
       leadName: "lead"
     }
   },
+  technicalSystemCharacteristics: {
+    kind: "list",
+    aggregate: "TechnicalSystem",
+    columns: [
+      "name",
+      "characteristics",
+      "state"
+    ],
+    references: {
+      characteristics: "Characteristic"
+    }
+  },
   technicalSystemDetails: {
     kind: "view",
     aggregate: "TechnicalSystem",
@@ -6753,7 +6764,6 @@ export const reads = {
     aggregate: "TechnicalSystem",
     columns: [
       "name",
-      "characteristics",
       "parent",
       "type",
       "typeName",
@@ -6767,7 +6777,6 @@ export const reads = {
       "availability"
     ],
     references: {
-      characteristics: "Characteristic",
       owner: "Team",
       parent: "TechnicalSystem",
       type: "SystemType"

@@ -2060,7 +2060,6 @@ export interface HostsRow {
   runsOn: string | null;
   space: string | null;
   provider: string | null;
-  region: string | null;
   owner: string;
   state: HostState;
   operatingSystemsHostsWhere: boolean;
@@ -3452,6 +3451,13 @@ export interface TeamsRow {
   sites?: number;
 }
 
+export interface TechnicalSystemCharacteristicsRow {
+  id: string;
+  name: string;
+  characteristics: string[];
+  state: TechnicalSystemState;
+}
+
 export interface TechnicalSystemDetails {
   id: string;
   name: SystemName;
@@ -3473,7 +3479,6 @@ export type TechnicalSystemState = "InUse" | "Planned" | "Retired";
 export interface TechnicalSystemsRow {
   id: string;
   name: string;
-  characteristics: string[];
   parent: string | null;
   type: string;
   owner: string;
@@ -8996,6 +9001,45 @@ export type TeamsFacets = {
 })[];
 };
 
+/** The codes TechnicalSystemCharacteristics answers with, as the backend declares them (x-tarol-errors). */
+export type TechnicalSystemCharacteristicsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of TechnicalSystemCharacteristics. */
+export type TechnicalSystemCharacteristicsQuery = {
+  /** A value (repeat the key for more) in the row's characteristics; absent: any */
+  readonly characteristics?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("characteristics" | "state")[] | undefined;
+};
+
+/** The facet counts of TechnicalSystemCharacteristics (`facets: [...]`): per facet the values held, the most frequent first. */
+export type TechnicalSystemCharacteristicsFacets = {
+  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
+  characteristics?: ({
+  /** A value of characteristics (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes TechnicalSystemDetails answers with, as the backend declares them (x-tarol-errors). */
 export type TechnicalSystemDetailsCode = "Auth.Forbidden" | "TechnicalSystem.NotFound";
 
@@ -9020,8 +9064,6 @@ export type TechnicalSystemsQuery = {
   readonly integrity?: "Normal" | "High" | "VeryHigh" | undefined;
   /** Equal to the row's availability; absent: any */
   readonly availability?: "Normal" | "High" | "VeryHigh" | undefined;
-  /** A value (repeat the key for more) in the row's characteristics; absent: any */
-  readonly characteristics?: readonly string[] | undefined;
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -9031,7 +9073,7 @@ export type TechnicalSystemsQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("parent" | "type" | "owner" | "isoRelevant" | "state" | "confidentiality" | "integrity" | "availability" | "characteristics")[] | undefined;
+  readonly facets?: readonly ("parent" | "type" | "owner" | "isoRelevant" | "state" | "confidentiality" | "integrity" | "availability")[] | undefined;
 };
 
 /** The facet counts of TechnicalSystems (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -9089,13 +9131,6 @@ export type TechnicalSystemsFacets = {
   availability?: ({
   /** A value of availability (null: the rows without one) */
   value: "Normal" | "High" | "VeryHigh" | null;
-  /** The rows that hold the value */
-  count: number;
-})[];
-  /** The values of characteristics held by the rows of the filters, the most frequent first (an array column: per element) */
-  characteristics?: ({
-  /** A value of characteristics (null: the rows without one) */
-  value: string | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -18583,10 +18618,6 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        region: {
-          type: "text",
-          nullable: true,
-        },
         owner: {
           type: "uuid",
         },
@@ -22024,6 +22055,44 @@ export const shapes = {
       sort: ["Name"],
       facets: ["partOf", "reportsTo", "lead", "state"],
     },
+    technicalSystemCharacteristics: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "TechnicalSystemState",
+        },
+      },
+      filters: {
+        characteristics: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["characteristics", "state"],
+    },
     technicalSystemDetails: {
       kind: "view",
       params: {
@@ -22099,12 +22168,6 @@ export const shapes = {
         },
         name: {
           type: "text",
-        },
-        characteristics: {
-          type: "list",
-          of: {
-            type: "uuid",
-          },
         },
         parent: {
           type: "uuid",
@@ -22203,16 +22266,9 @@ export const shapes = {
           values: ["Normal", "High", "VeryHigh"],
           optional: true,
         },
-        characteristics: {
-          type: "list",
-          of: {
-            type: "uuid",
-          },
-          optional: true,
-        },
       },
       sort: ["Name"],
-      facets: ["parent", "type", "owner", "isoRelevant", "state", "confidentiality", "integrity", "availability", "characteristics"],
+      facets: ["parent", "type", "owner", "isoRelevant", "state", "confidentiality", "integrity", "availability"],
     },
     vendorDetails: {
       kind: "view",
@@ -23276,6 +23332,8 @@ export const requests = {
   teamDetails: ({ team }: { readonly team: TeamId }): ReadRequest => ({ path: `/api/teams/${enc(team)}`, subject: team, stream: "Team" }),
   /** GET /api/teams */
   teams: (query: TeamsQuery = {}): ReadRequest => ({ path: `/api/teams`, query }),
+  /** GET /api/technical-system-characteristics */
+  technicalSystemCharacteristics: (query: TechnicalSystemCharacteristicsQuery = {}): ReadRequest => ({ path: `/api/technical-system-characteristics`, query }),
   /** GET /api/technical-systems/{technicalSystem} */
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
@@ -24334,6 +24392,7 @@ export const limits = {
   systemVendors: { facets: { maxItems: 8 } },
   tarolAudit: { target: { maxItems: 100 }, limit: { minimum: 1, maximum: 200 } },
   teams: { facets: { maxItems: 8 } },
+  technicalSystemCharacteristics: { facets: { maxItems: 8 } },
   technicalSystems: { facets: { maxItems: 8 } },
   vendorKinds: { facets: { maxItems: 8 } },
   vendors: { facets: { maxItems: 8 } },
@@ -24724,6 +24783,7 @@ export const errors = {
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
+  technicalSystemCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
   unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -26279,6 +26339,11 @@ export function tarol(client: TarolClient) {
       teams: (query?: TeamsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>> => {
         const r = requests.teams(query);
         return client.read<Page<TeamsRow, TeamsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TeamsRow, TeamsFacets>, TeamsCode>>;
+      },
+      /** GET /api/technical-system-characteristics */
+      technicalSystemCharacteristics: (query?: TechnicalSystemCharacteristicsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>, TechnicalSystemCharacteristicsCode>> => {
+        const r = requests.technicalSystemCharacteristics(query);
+        return client.read<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemCharacteristicsRow, TechnicalSystemCharacteristicsFacets>, TechnicalSystemCharacteristicsCode>>;
       },
       /** GET /api/technical-systems/{technicalSystem} */
       technicalSystemDetails: (p: { readonly technicalSystem: TechnicalSystemId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<TechnicalSystemDetails, TechnicalSystemDetailsCode>> => {
