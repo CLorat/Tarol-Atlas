@@ -322,6 +322,7 @@ namespace Atlas;
 [JsonSerializable(typeof(RecordGlpiDifference))]
 [JsonSerializable(typeof(RecordGlpiRefusal))]
 [JsonSerializable(typeof(RequestGlpiSync))]
+[JsonSerializable(typeof(ScheduleGlpiSync))]
 [JsonSerializable(typeof(FinishGlpiSync))]
 [JsonSerializable(typeof(FailGlpiSync))]
 [JsonSerializable(typeof(DefineOperatingSystem))]

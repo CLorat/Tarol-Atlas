@@ -304,6 +304,13 @@ command RequestGlpiSync creates GlpiSyncRun {
   emits Requested from input { requestedAt <- now }
 }
 
+/// A real run every 15 minutes (G-9, D-64, D-78), in Atlas's tenant. The host switches the job off where GLPI isn't
+/// configured, where each run would only fail as "not configured".
+command ScheduleGlpiSync creates GlpiSyncRun {
+  schedule "*/15 * * * *" zone "UTC" perTenant
+  emits Requested { dryRun <- false  requestedAt <- now }
+}
+
 /// The run went through every item; the counts are what it found.
 command FinishGlpiSync on GlpiSyncRun internal {
   finishedAt: DateTime

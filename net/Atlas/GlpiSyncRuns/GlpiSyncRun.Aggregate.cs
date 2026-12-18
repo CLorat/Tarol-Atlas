@@ -24,6 +24,17 @@ public partial class GlpiSyncRun : AggregateRoot<GlpiSyncRun>
         return glpiSyncRun;
     }
 
+    /// <summary>
+    /// A real run every 15 minutes (G-9, D-64, D-78), in Atlas's tenant. The host switches the job off where GLPI isn't
+    /// configured, where each run would only fail as "not configured".
+    /// </summary>
+    public static Result<GlpiSyncRun> ScheduleGlpiSync(DateTimeOffset now)
+    {
+        var glpiSyncRun = new GlpiSyncRun(Id<GlpiSyncRun>.New(now));
+        glpiSyncRun.Raise(new Requested(false, now));
+        return glpiSyncRun;
+    }
+
     /// <summary>The run went through every item; the counts are what it found.</summary>
     public Result FinishGlpiSync(DateTimeOffset finishedAt, SyncCount inSync, SyncCount differs, SyncCount refused)
     {

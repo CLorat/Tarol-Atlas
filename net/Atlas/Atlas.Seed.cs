@@ -169,6 +169,8 @@ public static class AtlasSeed
             { Members = ["item", "name", "site", "space", "glpiType", "note", "checkedAt"], Required = ["item", "name", "glpiType", "note", "checkedAt"], References = [new("site", "Site"), new("space", "Space")] },
         new SeedCommand<RequestGlpiSync>("RequestGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<RequestGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["dryRun"], Required = ["dryRun"] },
+        new SeedCommand<ScheduleGlpiSync>("ScheduleGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<ScheduleGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = [] },
         new SeedCommand<FinishGlpiSync>("FinishGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<FinishGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["glpiSyncRun", "finishedAt", "inSync", "differs", "refused"], Required = ["glpiSyncRun", "finishedAt", "inSync", "differs", "refused"], References = [new("glpiSyncRun", "GlpiSyncRun")] },
         new SeedCommand<FailGlpiSync>("FailGlpiSync", "GlpiSyncRun", Json.GetTypeInfo<FailGlpiSync>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

@@ -47,7 +47,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** an id derived from the seed file and the step (a name-based UUID), or an `id` a step may set.
 * **Meanwhile:** the test site is not reset for new seed content; the owner adds it with the app's commands (D-52).
 
-### 74. How many PostgreSQL connections a host takes is nobody's setting
+### 74. How many PostgreSQL connections a host takes is nobody's setting (done, Tarol 0.1.0-preview.31)
 
 * **Met in:** D-71 (the deploy of 3c37a8f could not count the events).
 * **What happens:** Tarol's Npgsql packages open connections from one pool for the store, the projection runners (96 in
@@ -62,6 +62,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** `Maximum Pool Size=50` in Atlas's connection string and `max_connections=150` for PostgreSQL (D-71).
 
 ## Tarol-Language
+* **Done:** Tarol 0.1.0-preview.31's `AddProjections(p => p.MaxConcurrentBatches(n))` (default 8): Atlas sets 8 and peaks at
+  15 connections on an empty store, 24 with 16, all 105 projections current in 15 s either way **[verified]** (D-78).
 
 ### 27. Generated code passes the recommended analysis
 
@@ -459,7 +461,7 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   where role == r, a => a.application.system.confidentiality)`.
 * **Meanwhile:** the owner team chooses the days to the next review at each review: 365, or 182 for such a role.
 
-### 71. The code a `schedule` generates names a type that isn't there
+### 71. The code a `schedule` generates names a type that isn't there (done, Tarol 0.1.0-preview.31)
 
 * **Met in:** D-64 (the GLPI sync every 15 minutes).
 * **What happens:** `command X creates A { schedule "*/15 * * * *" perTenant … }` passes `tarol check`, but the generated
@@ -467,6 +469,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   with CS0234 and TCHG009 **[verified]** (Tarol 0.1.0-preview.29).
 * **Suggestion:** generate `Tarol.Changes.JobOccurrence`, and build one scheduled command in the generator's own tests.
 * **Meanwhile:** the host's own `IJob` class on the same schedule (`GlpiSyncJob`), which Tarol.Jobs supports by design.
+* **Done:** Tarol 0.1.0-preview.31 generates the right type, and refuses a scheduled command with inputs. Atlas's
+  `ScheduleGlpiSync` (no inputs) replaced `GlpiSyncJob` (D-78).
 
 ### 73. A view can't show a note under a condition
 

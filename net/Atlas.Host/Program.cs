@@ -17,7 +17,10 @@ var builder = WebApplication.CreateSlimBuilder(args);
 var database = builder.Configuration.GetConnectionString(AtlasStorage.ConnectionName);
 var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
     .UseAtlasStore(database)
-    .AddProjections(p => p.AddModules())
+    // D-78: at most this many projection batches at once, so a feed NOTIFY waking all projections borrows this many of the
+    // pool's 50 connections (D-71), not one each (upstream suggestion 74); the number can be set for a measurement
+    .AddProjections(p => p.AddModules().MaxConcurrentBatches(
+        builder.Configuration.GetValue("Atlas:Projections:MaxConcurrentBatches", AtlasStorage.MaxConcurrentBatches)))
     // the history of every item, field by field (AtlasAudit)
     .AddAudit(AtlasAudit.Aggregates)
     // one search box over the organisation: the model's searchable aggregates (AtlasSearch)
@@ -29,8 +32,10 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     .AddSecurity(roles => { })
     // the sync to GLPI: a requested run is carried out by an effect after its commit (AtlasGlpi, D-47)
     .AddAtlasGlpi(builder.Configuration)
-    .AddEndpoints();
-builder.Services.AddAtlasSignIn(builder.Environment, builder.Configuration);
+    .AddEndpoints()
+    // Entra ID where Atlas:EntraId is configured (D-78), else the sign-in by environment as before; after AddEndpoints, as
+    // Entra sets the HTTP entries' actor rule
+    .AddAtlasSignIn(builder.Environment, builder.Configuration);
 // the history: who may read the organisation may read how it came to be (the model's roles have no policy of their own yet)
 builder.Services.AddAuthorization(o => o.AddPolicy("history", p => p.RequireRole("viewer", "editor")));
 builder.Services.AddOpenApi(o => tarol.Modules.ConfigureOpenApi(o));

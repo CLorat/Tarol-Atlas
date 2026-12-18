@@ -1,5 +1,8 @@
 using System.Security.Claims;
 using Atlas.Hosting;
+using Tarol.Changes;
+using Tarol.Changes.AspNetCore;
+using Tarol.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -69,6 +72,66 @@ public sealed class SignInTests
         using var services = Services(Environments.Staging, new() { ["Atlas:TestUser:User"] = "test", ["Atlas:TestUser:Tenant"] = Tenant });
 
         Assert.Equal(Guid.Parse(Tenant), AtlasSignIn.SeedTenant(services));
+    }
+
+    // D-78: Entra ID is wired, not configured on the test site; without its section nothing changes
+    private const string Directory = "72f988bf-86f1-41af-91ab-2d7cd011db47";
+
+    [Fact]
+    public async Task Without_Entra_ID_the_host_signs_in_as_before()
+    {
+        var settings = new Dictionary<string, string?> { ["Atlas:TestUser:User"] = "test", ["Atlas:TestUser:Roles"] = "viewer" };
+        await using var services = TarolServices(Environments.Staging, settings);
+
+        var user = await Authenticate(services, rolesHeader: "admin");
+
+        Assert.Equal("test", user?.FindFirst("sub")?.Value);
+        Assert.Equal(DevelopmentSignIn.SchemeName, (await services.GetRequiredService<IAuthenticationSchemeProvider>().GetDefaultAuthenticateSchemeAsync())?.Name);
+    }
+
+    [Fact]
+    public async Task With_Entra_ID_configured_a_bearer_token_is_required_and_the_test_user_is_gone()
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["Atlas:TestUser:User"] = "test",
+            ["Atlas:EntraId:TenantId"] = Directory,
+            ["Atlas:EntraId:ClientId"] = "1b2c3d4e-0000-4000-8000-00000000a71a",
+        };
+        await using var services = TarolServices(Environments.Staging, settings);
+
+        Assert.Equal("Bearer", (await services.GetRequiredService<IAuthenticationSchemeProvider>().GetDefaultAuthenticateSchemeAsync())?.Name);
+        Assert.Null(await Authenticate(services, rolesHeader: "editor"));
+        Assert.Equal(Guid.Parse(Directory), AtlasSignIn.SeedTenant(services));
+    }
+
+    [Fact]
+    public void Entra_ID_without_its_directory_does_not_start()
+    {
+        var settings = new Dictionary<string, string?> { ["Atlas:EntraId:ClientId"] = "1b2c3d4e-0000-4000-8000-00000000a71a", ["Atlas:EntraId:TenantId"] = "organizations" };
+
+        var error = Assert.Throws<InvalidOperationException>(() => TarolServices(Environments.Production, settings));
+
+        Assert.Contains("Atlas:EntraId:TenantId", error.Message, StringComparison.Ordinal);
+    }
+
+    private static ServiceProvider TarolServices(string environment, Dictionary<string, string?> settings)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddTarol(GeneratedModule.Module).AddEndpoints().AddAtlasSignIn(new TestEnvironment(environment), configuration);
+        return services.BuildServiceProvider();
+    }
+
+    private static async Task<ClaimsPrincipal?> Authenticate(ServiceProvider services, string rolesHeader)
+    {
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Request.Headers["X-Dev-Roles"] = rolesHeader;
+        var result = await context.AuthenticateAsync();
+        return result.Succeeded ? result.Principal : null;
     }
 
     private static string[] Roles(ClaimsPrincipal user) => [.. user.FindAll("role").Select(c => c.Value)];

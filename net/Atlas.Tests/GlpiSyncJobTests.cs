@@ -8,7 +8,10 @@ using Tarol.StronglyTypedId;
 
 namespace Atlas.Tests;
 
-/// <summary>Every 15 minutes the job requests one real GLPI sync in Atlas's tenant (G-9, D-64), and nothing in between.</summary>
+/// <summary>
+/// Every 15 minutes the model's scheduled change requests one real GLPI sync in Atlas's tenant (G-9, D-64, D-78), and nothing
+/// in between.
+/// </summary>
 public sealed class GlpiSyncJobTests
 {
     private static readonly System.Text.Json.JsonSerializerOptions Json = ValueObjectJson.Options(AtlasJson.Default);
@@ -17,9 +20,9 @@ public sealed class GlpiSyncJobTests
     public async Task Every_15_minutes_one_real_run_is_requested()
     {
         var tenant = Id<ITenant>.New();
-        var test = JobTest.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero), JobSet.Empty, null, null, Json)
-            .WithTenants(tenant)
-            .Add(new GlpiSyncJob(), GlpiSyncJob.Schedule, o => o.PerTenant = true);
+        // D-78: the model's ScheduleGlpiSync, as the host registers it (AddModules)
+        var test = JobTest.At(new DateTimeOffset(2026, 12, 17, 10, 1, 0, TimeSpan.Zero), GeneratedJobs.Set, null, null, Json)
+            .WithTenants(tenant);
 
         await test.AdvanceTo(new DateTimeOffset(2026, 12, 17, 10, 14, 0, TimeSpan.Zero));
         Assert.Empty(Requested(test));

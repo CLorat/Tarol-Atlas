@@ -41,6 +41,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Staging
       Atlas__TestUser__User: test
       Atlas__TestUser__Roles: viewer,editor
+      # D-78: Microsoft Entra ID, off while empty (the test site's state); once both are set it replaces the test user
+      Atlas__EntraId__TenantId: ${ATLAS_ENTRA_TENANT_ID:-}
+      Atlas__EntraId__ClientId: ${ATLAS_ENTRA_CLIENT_ID:-}
       # D-71: at most 50 of PostgreSQL's 150 connections, so psql, pg_dump and a second process still get in
       ConnectionStrings__Atlas: Host=postgres;Username=atlas;Password=${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD};Database=atlas;Maximum Pool Size=50
       # the GLPI sync (D-47) signs in as atlas-sync through the OAuth client provision.php made; the same two secrets

@@ -1,9 +1,14 @@
 using Microsoft.Extensions.Options;
+using Tarol.Persistence;
+using Tarol.Security.EntraId;
 
 namespace Atlas.Hosting;
 
 /// <summary>
-/// How the host signs people in, by environment. There is no identity provider yet:
+/// How the host signs people in. With <c>Atlas:EntraId</c> configured, Microsoft Entra ID is the identity provider in every
+/// environment (D-78): Tarol's <c>AddEntraId</c>, a user is <c>Actor.User(oid)</c>, Atlas's roles are the app registration's
+/// app roles (<c>viewer</c>, <c>editor</c>). It is wired, not configured on the test site (the owner, 2026-12-17). Without it,
+/// by environment:
 /// <list type="bullet">
 /// <item><b>Development</b>: every request is <c>Atlas:Dev</c> (default <c>dev</c> with <c>viewer,editor</c>); the header
 /// <c>X-Dev-Roles</c> asks for other roles.</item>
@@ -20,6 +25,32 @@ public static class AtlasSignIn
 
     /// <summary>The configuration section of Staging's fixed test user.</summary>
     public const string TestUserSection = "Atlas:TestUser";
+
+    /// <summary>The configuration section of Microsoft Entra ID (D-78): <c>TenantId</c> and <c>ClientId</c> at least.</summary>
+    public const string EntraIdSection = "Atlas:EntraId";
+
+    /// <summary>Whether Entra ID is configured: its section names a client id.</summary>
+    public static bool UsesEntraId(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration.GetSection(EntraIdSection)["ClientId"]);
+
+    /// <summary>
+    /// Registers sign-in: Entra ID when <c>Atlas:EntraId</c> is configured (D-78), else as today by environment
+    /// (<see cref="AddAtlasSignIn(IServiceCollection, IHostEnvironment, IConfiguration)"/>).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Entra ID without a directory (tenant) id that is a Guid.</exception>
+    public static TarolBuilder AddAtlasSignIn(this TarolBuilder tarol, IHostEnvironment environment, IConfiguration configuration)
+    {
+        if (!UsesEntraId(configuration))
+        {
+            tarol.Services.AddAtlasSignIn(environment, configuration);
+            return tarol;
+        }
+        var section = configuration.GetSection(EntraIdSection);
+        // Atlas has one tenant, the seed's: one directory, never "organizations"
+        if (!Guid.TryParse(section["TenantId"], out _))
+            throw new InvalidOperationException($"Entra ID signs in one directory: set {EntraIdSection}:TenantId to its tenant id.");
+        return tarol.AddEntraId(o => section.Bind(o));
+    }
 
     /// <summary>Registers authentication for the environment.</summary>
     /// <param name="services">The host's services.</param>
@@ -64,6 +95,9 @@ public static class AtlasSignIn
     /// <returns>The tenant.</returns>
     public static Guid SeedTenant(IServiceProvider services)
     {
+        // with Entra ID, the directory is the tenant (Tarol's EntraIdTenants.Of)
+        if (services.GetService<IConfiguration>() is { } configuration && UsesEntraId(configuration))
+            return EntraIdTenants.Of(configuration.GetSection(EntraIdSection)["TenantId"]!).Value;
         var options = services.GetService<IOptionsMonitor<DevelopmentSignInOptions>>()?.Get(DevelopmentSignIn.SchemeName);
         return Guid.Parse(options?.Tenant ?? DevelopmentSignInOptions.DefaultTenant);
     }
