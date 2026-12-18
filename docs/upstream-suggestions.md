@@ -581,6 +581,18 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** emit `Option.None` for `null` on an optional field.
 * **Meanwhile:** a treatment leaves the acceptance's fields as a record; they apply only while the treatment is *Accept*.
 
+### 84. `tarol check` and `generate` take minutes: every reference walks the whole model
+
+* **Met in:** after D-86 (28 model files, 10 700 lines, 2 700 of them tests).
+* **What happens:** `tarol check` takes 2 min 41 s, `tarol generate` as long **[verified]** (Tarol 0.1.0-preview.31). A CPU
+  profile puts 102 of 159 s in linking (`link` → `doLink` → `getCandidate` → `TarolScopeProvider.getScope`): `getScope`
+  streams every node of every file (`streamAllContents`) and builds the descriptions anew for each reference it resolves, so
+  the time grows with references × model size. Without the tests the check takes 1 min 11 s; without the risk register's seven
+  type and characteristic references, still 2 min 30 s **[verified]**: no part of the model is the cause, its size is.
+* **Suggestion:** build the scope once per build and reference type (an index of named declarations per file, kept by
+  Langium's index manager or cached on the workspace), and filter that per reference; then the check should take seconds.
+* **Meanwhile:** nothing in the model; every model change waits the two minutes.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
