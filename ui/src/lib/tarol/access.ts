@@ -1218,6 +1218,9 @@ export const access = {
   setObjective: {
     editor: "always"
   },
+  setProcessDeliveries: {
+    editor: "always"
+  },
   setProcessDomains: {
     editor: "always"
   },

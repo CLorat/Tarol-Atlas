@@ -97,7 +97,8 @@ test('a business domain shows its subdomains, the areas that serve it and its pr
     const processes = page.getByRole('region', { name: 'Processes' });
     await expect(processes).toContainText('Inventory control');
     await expect(processes).toContainText('IT operations');
-    await expect(processes).not.toContainText('Line haul');
+    // by the first cell: Picking and outbound delivers to Line haul (D-89), so the name shows in its row
+    await expect(processes.locator('tbody tr td:first-child', { hasText: /^Line haul$/ })).toHaveCount(0);
     const areas = page.getByRole('region', { name: 'Business areas' });
     await expect(areas).toContainText('Warehousing');
     await expect(areas).not.toContainText('Fleet garage');
@@ -159,4 +160,47 @@ test('a process says which regimes it falls under', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Vehicle maintenance', level: 1 })).toBeVisible();
     await expect(page.getByText('ISO 9001:2015')).toBeVisible();
     await expect(page.getByText('TAPA FSR 2023')).toHaveCount(0);
+});
+
+// D-88: a page shows what refers to it, not only what it refers to
+test('an area shows its vendors, a process and a regime their objectives and communication, a site its policies', async ({
+    page,
+}) => {
+    await page.goto('/#/business-areas');
+    await page.getByRole('link', { name: 'Fleet garage', exact: true }).first().click();
+    const vendors = page.getByRole('region', { name: 'Vendors serving it' });
+    await expect(vendors).toContainText('Carrier Transicold');
+    await expect(vendors).not.toContainText('Transporeon');
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Line haul', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Objectives' })).toContainText('On-time delivery of at least 97 %');
+    await expect(page.getByRole('region', { name: 'Communication' })).toContainText('Quality and GDP deviations');
+    await page.goto('/#/regimes');
+    await page.getByRole('link', { name: 'NIS2', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Objectives' })).toContainText('Phishing reports instead of clicks');
+    await expect(page.getByRole('region', { name: 'Communication' })).toContainText('Significant security incidents');
+    await page.goto('/#/regimes');
+    await page.getByRole('link', { name: 'ISO 9001:2015', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Management reviews' })).toContainText('Management review 2027');
+    await page.goto('/#/sites');
+    await page.getByRole('link', { name: 'HAM-W', exact: true }).first().click();
+    const policies = page.getByRole('region', { name: 'Policies' });
+    await expect(policies).toContainText('Site security policy');
+    await expect(policies).not.toContainText('GDP quality policy');
+});
+
+// D-89: a process names the processes it delivers to; the receiving process lists it under "Receives from"
+test('a process delivers to other processes, and the receiving one lists where its inputs come from', async ({
+    page,
+}) => {
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Dispatch', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Dispatch', level: 1 })).toBeVisible();
+    const receives = page.getByRole('region', { name: 'Receives from' });
+    for (const giver of ['Hiring and qualification', 'Vehicle maintenance', 'IT operations', 'Carrier procurement'])
+        await expect(receives).toContainText(giver);
+    await expect(receives).not.toContainText('Inbound goods');
+    await page.goto('/#/processes');
+    await page.getByRole('link', { name: 'Inbound goods', exact: true }).first().click();
+    await expect(page.getByRole('region', { name: 'Receives from' })).toContainText('Regional distribution');
 });

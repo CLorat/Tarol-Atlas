@@ -366,6 +366,8 @@ for (const [path, last] of [
     ['contracts', 'State'],
     ['vendors', 'Contracts'],
     ['hosts', 'State'],
+    // D-89: what a process delivers to
+    ['processes', 'State'],
 ] as const)
     test(`the ${path.replace('-', ' ')} list shows every column at 1440 px without scrolling sideways`, async ({
         page,
@@ -409,4 +411,29 @@ test('a trailer fleet is a mobile space at its home site, and the systems in it 
         .click();
     await expect(page.getByRole('heading', { name: 'Standard client laptop', level: 1 })).toBeVisible();
     await expect(page.getByText('250', { exact: true })).toBeVisible();
+});
+
+// D-88: a page shows what refers to it, not only what it refers to
+test('a rack shows the hosts and equipment in it, a space the devices in it and the roles that may enter', async ({
+    page,
+}) => {
+    await page.goto('/#/spaces');
+    await open(page, 'Rack A01');
+    await expect(page.getByRole('region', { name: 'Hosts in it' })).toContainText('ham-esx-01');
+    const equipment = page.getByRole('region', { name: 'Equipment in it' });
+    await expect(equipment).toContainText('ham-pdu-a');
+    await expect(equipment).toContainText('ham-ups-01');
+    // the UPS, PDU A and core switch 1; PDU B in Rack A02 shows only as PDU A's redundant partner
+    await expect(equipment.locator('tbody tr:not([aria-hidden])')).toHaveCount(3);
+    await page.goto('/#/spaces');
+    await open(page, 'Loading docks');
+    await expect(page.getByRole('region', { name: 'Devices in it' })).toContainText('Pallet scale dock 1');
+    await page.goto('/#/spaces');
+    await open(page, 'Hall B');
+    await expect(page.getByRole('region', { name: 'Roles that may enter' })).toContainText('Warehouse operative');
+    await page.goto('/#/applications');
+    await page.getByRole('link', { name: 'Monitoring server', exact: true }).first().click();
+    const roles = page.getByRole('region', { name: 'Roles with access' });
+    await expect(roles).toContainText('Service desk agent');
+    await expect(roles).toContainText('Head of IT');
 });

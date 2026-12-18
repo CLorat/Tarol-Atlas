@@ -1172,6 +1172,46 @@
             "additionalProperties": false
           },
           {
+            "description": "The processes it hands its results to (D-89). That they are active is not checked (a list of references can't be read); a retired one shows its state on the process's page. That it isn't among them can't be refused (a guard can't name the process itself, upstream suggestion 43): the to-do `process-delivers-to-itself` reports it.",
+            "type": "object",
+            "properties": {
+              "SetProcessDeliveries": {
+                "type": "object",
+                "properties": {
+                  "businessProcess": {
+                    "description": "The name of a BusinessProcess an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "deliversTo": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a BusinessProcess an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "businessProcess"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the BusinessProcess, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetProcessDeliveries"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).",
             "type": "object",
             "properties": {

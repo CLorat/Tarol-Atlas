@@ -61,6 +61,8 @@ public static class AtlasSeed
             { Members = ["businessProcess", "sites"], Required = ["businessProcess"], Lists = ["sites"], References = [new("businessProcess", "BusinessProcess"), new("sites", "Site")] },
         new SeedCommand<SetProcessRegimes>("SetProcessRegimes", "BusinessProcess", Json.GetTypeInfo<SetProcessRegimes>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["businessProcess", "regimes"], Required = ["businessProcess"], Lists = ["regimes"], References = [new("businessProcess", "BusinessProcess"), new("regimes", "Regime")] },
+        new SeedCommand<SetProcessDeliveries>("SetProcessDeliveries", "BusinessProcess", Json.GetTypeInfo<SetProcessDeliveries>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["businessProcess", "deliversTo"], Required = ["businessProcess"], Lists = ["deliversTo"], References = [new("businessProcess", "BusinessProcess"), new("deliversTo", "BusinessProcess")] },
         new SeedCommand<DescribeProcessing>("DescribeProcessing", "BusinessProcess", Json.GetTypeInfo<DescribeProcessing>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["businessProcess", "purpose", "basis"], Required = ["businessProcess"], References = [new("businessProcess", "BusinessProcess")] },
         new SeedCommand<MoveProcess>("MoveProcess", "BusinessProcess", Json.GetTypeInfo<MoveProcess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

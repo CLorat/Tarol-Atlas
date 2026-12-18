@@ -131,6 +131,9 @@ view RegimeDetails of Regime {
   related BusinessProcesses by regimes en "Processes under it" de "Prozesse darunter"
   related Requirements by regime en "Asked for by" de "Gefordert durch"
   related Risks by regimes en "Risks under it" de "Risiken darunter"
+  related Objectives by regimes en "Objectives" de "Ziele"
+  related ManagementReviews by regimes en "Management reviews" de "Managementbewertungen"
+  related Communications by regimes en "Communication" de "Kommunikation"
 }
 
 /// Every regime with its kind, owner, and how many clauses and active processes it has.

@@ -35,7 +35,7 @@ screen ProcessesScreen {
   tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
   tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
   tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
-  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, DescribeProcessing, MoveProcess, ChangeProcessOwner, RetireProcess
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, DescribeProcessing, MoveProcess, ChangeProcessOwner, RetireProcess
 }
 
 screen InterestedPartiesScreen {

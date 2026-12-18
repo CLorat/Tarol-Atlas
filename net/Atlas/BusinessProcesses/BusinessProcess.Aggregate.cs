@@ -21,6 +21,11 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     public Option<ProcessBoundary> Boundary { get; private set; }
     public IReadOnlyList<Id<Site>> Sites { get; private set; } = [];
     public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
+    /// <summary>
+    /// The processes it hands its results to (D-89): `Dispatch` delivers tour plans to `Line haul`. Recorded on the giving
+    /// process only; the receiving process's page lists it under "Receives from". What is handed over stays in `outputs`.
+    /// </summary>
+    public IReadOnlyList<Id<BusinessProcess>> DeliversTo { get; private set; } = [];
     /// <summary>D-90: as a processing activity (GDPR Art. 30 (1) b, Art. 6): why it processes personal data, and on what basis.</summary>
     public Option<UsePurpose> Purpose { get; private set; }
     public Option<LegalBasis> Basis { get; private set; }
@@ -82,6 +87,17 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     {
         if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new RegimesSet(regimes));
+    }
+
+    /// <summary>
+    /// The processes it hands its results to (D-89). That they are active is not checked (a list of references can't be read);
+    /// a retired one shows its state on the process's page. That it isn't among them can't be refused (a guard can't name the
+    /// process itself, upstream suggestion 43): the to-do `process-delivers-to-itself` reports it.
+    /// </summary>
+    public Result SetProcessDeliveries(IReadOnlyList<Id<BusinessProcess>> deliversTo)
+    {
+        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        return Raise(new DeliveriesSet(deliversTo));
     }
 
     /// <summary>Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).</summary>
