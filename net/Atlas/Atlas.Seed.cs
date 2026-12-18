@@ -260,7 +260,9 @@ public static class AtlasSeed
         new SeedCommand<RecordTreatmentRequirement>("RecordTreatmentRequirement", "Requirement", Json.GetTypeInfo<RecordTreatmentRequirement>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["owner", "title", "description", "reference", "regime", "areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], Required = ["owner", "title"], Lists = ["areas", "sites", "spaces", "spaceTypes", "systems", "systemTypes"], References = [new("owner", "Team"), new("regime", "Regime"), new("areas", "BusinessArea"), new("sites", "Site"), new("spaces", "Space"), new("spaceTypes", "SpaceType"), new("systems", "TechnicalSystem"), new("systemTypes", "SystemType")], Title = "title" },
         new SeedCommand<LinkRequirementAssets>("LinkRequirementAssets", "Requirement", Json.GetTypeInfo<LinkRequirementAssets>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["requirement", "applications", "hosts", "dataStores", "equipment", "accounts", "clause"], Required = ["requirement"], Lists = ["applications", "hosts", "dataStores", "equipment", "accounts"], References = [new("requirement", "Requirement"), new("applications", "Application"), new("hosts", "Host"), new("dataStores", "DataStore"), new("equipment", "Equipment"), new("accounts", "Account"), new("clause", "Clause")] },
+            { Members = ["requirement", "applications", "hosts", "dataStores", "equipment", "accounts"], Required = ["requirement"], Lists = ["applications", "hosts", "dataStores", "equipment", "accounts"], References = [new("requirement", "Requirement"), new("applications", "Application"), new("hosts", "Host"), new("dataStores", "DataStore"), new("equipment", "Equipment"), new("accounts", "Account")] },
+        new SeedCommand<CoverClauses>("CoverClauses", "Requirement", Json.GetTypeInfo<CoverClauses>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["requirement", "clauses"], Required = ["requirement"], Lists = ["clauses"], References = [new("requirement", "Requirement"), new("clauses", "Clause")] },
         new SeedCommand<ChangeRequirementOwner>("ChangeRequirementOwner", "Requirement", Json.GetTypeInfo<ChangeRequirementOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["requirement", "owner"], Required = ["requirement", "owner"], References = [new("requirement", "Requirement"), new("owner", "Team")] },
         new SeedCommand<WithdrawRequirement>("WithdrawRequirement", "Requirement", Json.GetTypeInfo<WithdrawRequirement>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -303,6 +305,8 @@ public static class AtlasSeed
             { Members = ["regime", "code", "title", "group", "description"], Required = ["regime", "code", "title"], References = [new("regime", "Regime")], Title = "title" },
         new SeedCommand<ChangeClause>("ChangeClause", "Clause", Json.GetTypeInfo<ChangeClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause", "code", "title", "group", "description"], Required = ["clause", "code", "title"], References = [new("clause", "Clause")] },
+        new SeedCommand<SetClauseApplicability>("SetClauseApplicability", "Clause", Json.GetTypeInfo<SetClauseApplicability>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["clause", "applicability", "justification"], Required = ["clause", "applicability"], References = [new("clause", "Clause")] },
         new SeedCommand<WithdrawClause>("WithdrawClause", "Clause", Json.GetTypeInfo<WithdrawClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause"], Required = ["clause"], References = [new("clause", "Clause")] },
         new SeedCommand<IdentifyRisk>("IdentifyRisk", "Risk", Json.GetTypeInfo<IdentifyRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

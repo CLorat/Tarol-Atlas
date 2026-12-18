@@ -5829,6 +5829,68 @@
       }
     },
     {
+      "CoverClauses": {
+        "requirement": "Store and carry medicines at 15–25 °C, with records",
+        "clauses": ["Transportation"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Qualify and temperature-map storage areas and their equipment",
+        "clauses": ["Premises and equipment"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Qualified temperature-controlled vehicles with calibrated recorders",
+        "clauses": ["Transportation"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Keep driving and rest time records for one year",
+        "clauses": ["The undertaking's duties", "Keeping and checking tachograph data"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Dangerous goods only with trained drivers and documents",
+        "clauses": ["Consignment: marks, labels, documents", "Vehicle crews, equipment, operation and documents"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Protect personal data by appropriate technical and organisational measures",
+        "clauses": ["Security of processing"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Report significant incidents within 24 hours",
+        "clauses": ["Reporting significant incidents"]
+      }
+    },
+    {
+      "CoverClauses": {
+        "requirement": "Safe workplaces and risk assessments",
+        "clauses": ["Assessing the working conditions", "Documenting the assessment"]
+      }
+    },
+    {
+      "SetClauseApplicability": {
+        "clause": "Brokers",
+        "applicability": "NotApplicable",
+        "justification": "Nordwind stores and carries medicines; it does not broker them."
+      }
+    },
+    {
+      "SetClauseApplicability": {
+        "clause": "Construction and testing of packagings and tanks",
+        "applicability": "NotApplicable",
+        "justification": "Nordwind neither makes nor tests packagings or tanks; it carries approved ones."
+      }
+    },
+    {
       "$comment": "Which process hands its results to which (D-89), as their inputs and results say: Dispatch delivers tour plans to the transport processes, Picking and outbound loaded shipments to Line haul and Regional distribution, returns go back to Inbound goods, the supporting processes deliver drivers, vehicles, telematics and carriers",
       "SetProcessDeliveries": {
         "businessProcess": "Line haul",

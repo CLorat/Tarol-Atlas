@@ -715,6 +715,21 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/clause.applicability_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "applicability",
+          "type": "ClauseApplicability",
+          "pii": false
+        },
+        {
+          "name": "justification",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/clause.changed": {
       "version": 1,
       "fields": [
@@ -3483,7 +3498,7 @@
       ]
     },
     "Atlas/requirement.assets_linked": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "applications",
@@ -3508,11 +3523,6 @@
         {
           "name": "accounts",
           "type": "List<Account>",
-          "pii": false
-        },
-        {
-          "name": "clause",
-          "type": "Clause?",
           "pii": false
         }
       ]
@@ -3578,6 +3588,16 @@
         {
           "name": "systemTypes",
           "type": "List<SystemType>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/requirement.clauses_covered": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "clauses",
+          "type": "List<Clause>",
           "pii": false
         }
       ]
@@ -5575,7 +5595,7 @@
       ]
     },
     "Atlas/Clauses": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "code",
@@ -5598,6 +5618,16 @@
           "pii": false
         },
         {
+          "name": "applicability",
+          "type": "ClauseApplicability?",
+          "pii": false
+        },
+        {
+          "name": "justification",
+          "type": "Description?",
+          "pii": false
+        },
+        {
           "name": "state",
           "type": "ClauseState",
           "pii": false
@@ -5607,6 +5637,12 @@
           "type": "RegimeName",
           "pii": false,
           "copied": "regime.name from Regimes"
+        },
+        {
+          "name": "coveredBy",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Requirements by clauses where state == InForce"
         },
         {
           "name": "regimesClausesWhere",
@@ -8582,7 +8618,7 @@
       ]
     },
     "Atlas/Requirements": {
-      "version": 5,
+      "version": 6,
       "columns": [
         {
           "name": "title",
@@ -8615,9 +8651,10 @@
           "pii": false
         },
         {
-          "name": "clause",
-          "type": "Clause?",
-          "pii": false
+          "name": "clauses",
+          "type": "List<Clause>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",
@@ -8714,12 +8751,6 @@
           "copied": "regime.name from Regimes"
         },
         {
-          "name": "clauseCode",
-          "type": "ClauseCode",
-          "pii": false,
-          "copied": "clause.code from Clauses"
-        },
-        {
           "name": "ownerName",
           "type": "TeamName",
           "pii": false,
@@ -8730,6 +8761,12 @@
           "type": "Bool",
           "pii": false,
           "derived": "state != Withdrawn"
+        },
+        {
+          "name": "clausesCoveredByWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == InForce"
         },
         {
           "name": "partyWithoutRequirementsFindingRequirementsCountWhere",

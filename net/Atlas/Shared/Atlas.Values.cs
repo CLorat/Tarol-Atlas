@@ -97,6 +97,13 @@ public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, 
 [JsonConverter(typeof(JsonStringEnumConverter<RequirementSource>))]
 public enum RequirementSource { Law, Contract, Standard, Treatment, Other }
 
+/// <summary>
+/// Whether a clause applies to the organisation (D-87): the statement of applicability's first column. A clause not set
+/// applies.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ClauseApplicability>))]
+public enum ClauseApplicability { Applicable, NotApplicable }
+
 /// <summary>What kind of rule set a regime is (D-17).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RegimeKind>))]
 public enum RegimeKind { Standard, Law, Guideline, Scheme }

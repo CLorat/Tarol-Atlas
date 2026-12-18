@@ -2735,6 +2735,48 @@ test ARequirementFoundMetLaterIsNoLongerToDo {
   then no finding fulfilment-not-met on fulfilment at 2026-12-15
 }
 
+// D-87: requirements cover clauses; the statement of applicability
+
+test ARequirementCoversClauses {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given RecordClause { regime <- gdp  code <- "Chapter 9"  title <- "Transportation" } by ada -> chapter9
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  when CoverClauses { clauses <- [chapter9] } on probes by ada
+  then list Clauses row chapter9 { coveredBy <- 1 }
+}
+
+test AClauseIsNotCoveredByAWithdrawnRequirement {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "EU GDP"  kind <- Law } by ada -> gdp
+  given RecordClause { regime <- gdp  code <- "Chapter 9"  title <- "Transportation" } by ada -> chapter9
+  given RecordTreatmentRequirement { owner <- quality  title <- "Alarming probes"  areas <- []  sites <- []  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] } by ada -> probes
+  given CoverClauses { clauses <- [chapter9] } on probes by ada
+  when WithdrawRequirement on probes by ada
+  then list Clauses row chapter9 { coveredBy <- 0 }
+}
+
+test AClauseThatDoesNotApplyNeedsAReason {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> iso
+  given RecordClause { regime <- iso  code <- "A.7.10"  title <- "Storage media" } by ada -> media
+  when SetClauseApplicability { applicability <- NotApplicable } on media by ada
+  then error JustificationNeeded
+}
+
+test AClauseThatDoesNotApplySaysWhy {
+  given FormTeam { name <- "Quality" } by ada at 2026-12-14T10:00 -> quality
+  given AdoptRegime { owner <- quality  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> iso
+  given RecordClause { regime <- iso  code <- "A.7.10"  title <- "Storage media" } by ada -> media
+  when SetClauseApplicability { applicability <- NotApplicable  justification <- "No removable media; everything is in the cloud." } on media by ada
+  then list Clauses row media { applicability <- NotApplicable }
+}
+
+test AnAssetLinkStoredWithAClauseIsReadWithoutIt {
+  when upcast Requirement.AssetsLinked from 1 { applications <- []  hosts <- []  dataStores <- []  equipment <- []  accounts <- []  clause <- "01a28a5a-eb79-721c-8453-32bb7978c81b" }
+  then reads { applications <- [] }
+}
+
 // D-89: a process names the processes it delivers to; the receiving one lists it
 test AProcessDeliversToOthers {
   given DefineBusinessDomain { name <- "Transport" } by ada at 2026-12-18T09:00 -> road
