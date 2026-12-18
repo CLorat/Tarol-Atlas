@@ -486,7 +486,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 ### 75. A finding can't ask through a list of references
 
 * **Met in:** D-73 (frameworks), D-75 (a host single-homed for power or the network: it depends on equipment, but on
-  both of no redundant pair).
+  both of no redundant pair), D-81 (a service account in use that names a retired application: the finding is about the
+  application, `implemented in code` over the Applications list's `count Accounts by usedByApplications`).
 * **What happens:** an application names the frameworks it is built on (`frameworks: List<Framework>`); "an application in
   use on a framework whose support has ended" is refused both ways **[verified]** (`tarol check`, Tarol 0.1.0-preview.29):
   `any(a.frameworks, f => f.endOfSupport < today)` reads a reference in a list's element, and
@@ -538,6 +539,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** report it in `tarol check` as a diagnostic at the test, or take an absent list input as empty in a test
   too, as the seed does.
 * **Meanwhile:** the tests say `subjects <- []`.
+
+### 80. The hole of a finding `implemented in code` is read while the rules list initialises
+
+* **Met in:** D-81 (`application-used-by-account`).
+* **What happens:** the generator declares `public static partial FindingRule ApplicationUsedByAccount { get; }` and reads it
+  in `Rules { get; } = [ …, ApplicationUsedByAccount, … ]`, a static initialiser of another part of the class. A partial
+  property can't have an initialiser (CS8050), and a static field in another part is initialised in an order C# leaves
+  open, so `Rules` may hold `null` **[verified by reading]** (C# spec, static field initialisation across partial
+  declarations); the hole's comment doesn't say how to implement it.
+* **Suggestion:** read the holes when `Rules` is first used (a getter, or a `Lazy`), and say in the comment how to write one.
+* **Meanwhile:** the rule sits in a nested holder class, initialised on first use (`AtlasFindings.ApplicationUsedByAccount.cs`).
 
 ## Tarol-Svelte
 

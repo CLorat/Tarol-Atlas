@@ -151,6 +151,15 @@ So a UPS's *Impact analysis* tab shows UPS → PDU → switch → ESX server →
 ([screenshot](screenshots/glpi-equipment-impact.png), GLPI 12.0.3). The model stays in the comment: each GLPI type has a
 model list of its own.
 
+### Service accounts (D-81)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| Service account | an item of the asset type **Account** (`Assets/Custom/Account`, class `Glpi\CustomAsset\AccountAsset`, defined by `provision.php` step 5d), type ← kind (`Assets/Custom/AccountType`) | → `name`, `group_tech` ← owner (none: none), `comment` (*Lives in: …* and *Rotation: automatic* or *every n days, last on …* last), *Atlas id*, `status` *Operational* or *Decommissioned*. No secret, no user, no member of a group: technical accounts only (D-58 R-4 untouched) | [verified] |
+| *Used by applications* | an impact relation from the account to each application's Software (`ImpactRelation`, **older API**): a locked account or a lapsed secret stops what runs as it; removed once the application isn't named, or the account is retired (D-77) | the account is written after the applications | [verified] |
+| *Used by hosts*, *Holds the roles* | nothing: an account's failure doesn't stop a host, and a role's Group holds people (D-60) | | [verified by reading] |
+
+
 ### A planned item's Change (D-69)
 
 | Atlas | GLPI | Fields | |
