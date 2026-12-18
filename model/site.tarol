@@ -106,6 +106,7 @@ view SiteDetails of Site {
   related BusinessProcesses by sites en "Processes" de "Prozesse"
   related Requirements by sites en "Requirements" de "Anforderungen"
   related Scopes by sites en "In the scopes" de "In den Geltungsbereichen"
+  related Policies by sites en "Policies" de "Leitlinien"
 }
 
 /// Every site with its categories and owner.
