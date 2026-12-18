@@ -5,16 +5,17 @@ namespace Atlas;
 /// Every process with its kind, the domains it supports, its business area, owner, sites and the regimes it falls under.
 /// Its needs carry what it requires of each space and technical system (D-23).
 /// </summary>
-[Projection("business-processes", Version = 6)]
-public sealed partial record BusinessProcessesRow(Guid Id, [Sort] string Name, ProcessKind Kind, Guid[] Domains, Guid Area, Guid Owner, Guid[] Sites, Guid[] Regimes, BusinessProcessState State)
+[Projection("business-processes", Version = 7)]
+public sealed partial record BusinessProcessesRow(Guid Id, [Sort] string Name, ProcessKind Kind, Guid[] Domains, Guid Area, Guid Owner, Guid[] Sites, Guid[] Regimes, Guid[] DeliversTo, BusinessProcessState State)
 {
-    public static BusinessProcessesRow Empty(RecordedEvent r) => new(r.StreamId, "", ProcessKind.ValueCreating, [], default, default, [], [], BusinessProcessState.Active);
+    public static BusinessProcessesRow Empty(RecordedEvent r) => new(r.StreamId, "", ProcessKind.ValueCreating, [], default, default, [], [], [], BusinessProcessState.Active);
     public BusinessProcessesRow When(BusinessProcess.Defined e) => this with { Name = e.Name.Value, Kind = e.Kind, Domains = [.. e.Domains.Select(static v => v.Value)], Area = e.Area.Value, Owner = e.Owner.Value, Sites = [.. e.Sites.Select(static v => v.Value)], Regimes = [.. e.Regimes.Select(static v => v.Value)], State = BusinessProcessState.Active };
     public BusinessProcessesRow When(BusinessProcess.Renamed e) => this with { Name = e.Name.Value };
     public BusinessProcessesRow When(BusinessProcess.Classified e) => this with { Kind = e.Kind };
     public BusinessProcessesRow When(BusinessProcess.DomainsSet e) => this with { Domains = [.. e.Domains.Select(static v => v.Value)] };
     public BusinessProcessesRow When(BusinessProcess.SitesSet e) => this with { Sites = [.. e.Sites.Select(static v => v.Value)] };
     public BusinessProcessesRow When(BusinessProcess.RegimesSet e) => this with { Regimes = [.. e.Regimes.Select(static v => v.Value)] };
+    public BusinessProcessesRow When(BusinessProcess.DeliveriesSet e) => this with { DeliversTo = [.. e.DeliversTo.Select(static v => v.Value)] };
     public BusinessProcessesRow When(BusinessProcess.Moved e) => this with { Area = e.Area.Value };
     public BusinessProcessesRow When(BusinessProcess.OwnerChanged e) => this with { Owner = e.Owner.Value };
     public BusinessProcessesRow When(BusinessProcess.Retired e) => this with { State = BusinessProcessState.Retired };
@@ -47,4 +48,4 @@ public enum BusinessProcessesSort { Name }
 /// Its needs carry what it requires of each space and technical system (D-23).
 /// </summary>
 [Endpoint("GET /api/business-processes")]
-public sealed record BusinessProcesses(ProcessKind? Kind, Guid[]? Domains, Guid? Area, Guid? Owner, Guid[]? Sites, Guid[]? Regimes, BusinessProcessState? State, BusinessProcessesSort Sort = BusinessProcessesSort.Name) : IQuery<BusinessProcessesRow>;
+public sealed record BusinessProcesses(ProcessKind? Kind, Guid[]? Domains, Guid? Area, Guid? Owner, Guid[]? Sites, Guid[]? Regimes, Guid[]? DeliversTo, BusinessProcessState? State, BusinessProcessesSort Sort = BusinessProcessesSort.Name) : IQuery<BusinessProcessesRow>;

@@ -159,6 +159,9 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.interface-to-retired-data-store': 'Retire {name}: it still connects {component}, which is no longer used',
     // D-47: what the last GLPI sync found; a sync run writes it
     'todo.role-without-owner': 'Name the team that answers for {name}',
+    // D-80: a process that names itself among the processes it delivers to
+    'todo.process-delivers-to-itself':
+        'Remove {name} from the processes it delivers to: a process doesn’t deliver to itself',
     'todo.glpi-differs': '{name} differs from GLPI ({type}): {note}',
     'todo.glpi-refused': 'GLPI refused {name} ({type}): {note}',
 };

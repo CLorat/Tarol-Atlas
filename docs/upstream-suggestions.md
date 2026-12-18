@@ -235,7 +235,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 
 ### 43. A guard can't name the aggregate itself
 
-* **Met in:** D-28 (moving a host).
+* **Met in:** D-28 (moving a host). **Met again in:** D-80 (a process delivering to itself; reported by the to-do
+  `process-delivers-to-itself` instead of refused).
 * **What happens:** `MoveHost` can't refuse a host running on itself: `input.runsOn != this` is refused with "unknown name
   this" **[verified]**; `this` exists only inside a reverse question.
 * **Suggestion:** `this` (the aggregate's id) in every guard of a command `on` an aggregate.

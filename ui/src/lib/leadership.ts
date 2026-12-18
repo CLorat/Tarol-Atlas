@@ -24,6 +24,7 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'role-never-reviewed': 'due',
     'role-review-due': 'due',
     'team-without-lead': 'todo',
+    'process-delivers-to-itself': 'todo',
     'role-without-owner': 'todo',
     'party-without-requirements': 'todo',
     'requirement-applies-nowhere': 'todo',
@@ -78,6 +79,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Vendor: '/vendors',
     GlpiLink: '/glpi',
     Framework: '/frameworks',
+    BusinessProcess: '/processes',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

@@ -36,6 +36,7 @@ const process = (
     owner: 'Transport',
     sites: [],
     regimes: [],
+    deliversTo: [],
     state,
     businessDomainsProcessesWhere: state !== 'Retired',
     businessAreasProcessesWhere: state !== 'Retired',

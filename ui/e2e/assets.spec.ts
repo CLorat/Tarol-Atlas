@@ -348,6 +348,8 @@ for (const [path, last] of [
     ['contracts', 'State'],
     ['vendors', 'Contracts'],
     ['hosts', 'State'],
+    // D-80: what a process delivers to
+    ['processes', 'State'],
 ] as const)
     test(`the ${path.replace('-', ' ')} list shows every column at 1440 px without scrolling sideways`, async ({
         page,
