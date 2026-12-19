@@ -265,6 +265,34 @@ public static class AtlasSeed
             { Members = ["equipment", "maker"], Required = ["equipment", "maker"], References = [new("equipment", "Equipment"), new("maker", "Maker")] },
         new SeedCommand<SetApplicationMaker>("SetApplicationMaker", "Application", Json.GetTypeInfo<SetApplicationMaker>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["application", "maker"], Required = ["application", "maker"], References = [new("application", "Application"), new("maker", "Maker")] },
+        new SeedCommand<DefineNetworkZone>("DefineNetworkZone", "NetworkZone", Json.GetTypeInfo<DefineNetworkZone>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "trust", "description"], Required = ["name", "trust"], Title = "name" },
+        new SeedCommand<RenameNetworkZone>("RenameNetworkZone", "NetworkZone", Json.GetTypeInfo<RenameNetworkZone>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkZone", "name"], Required = ["networkZone", "name"], References = [new("networkZone", "NetworkZone")] },
+        new SeedCommand<ChangeNetworkZone>("ChangeNetworkZone", "NetworkZone", Json.GetTypeInfo<ChangeNetworkZone>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkZone", "trust", "description"], Required = ["networkZone", "trust"], References = [new("networkZone", "NetworkZone")] },
+        new SeedCommand<RetireNetworkZone>("RetireNetworkZone", "NetworkZone", Json.GetTypeInfo<RetireNetworkZone>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkZone"], Required = ["networkZone"], References = [new("networkZone", "NetworkZone")] },
+        new SeedCommand<AddSegment>("AddSegment", "Segment", Json.GetTypeInfo<AddSegment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "zone", "site", "vlan", "subnet", "gateway", "owner", "description"], Required = ["name", "zone", "owner"], References = [new("zone", "NetworkZone"), new("site", "Site"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameSegment>("RenameSegment", "Segment", Json.GetTypeInfo<RenameSegment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment", "name"], Required = ["segment", "name"], References = [new("segment", "Segment")] },
+        new SeedCommand<ChangeSegment>("ChangeSegment", "Segment", Json.GetTypeInfo<ChangeSegment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment", "site", "vlan", "subnet", "gateway", "description"], Required = ["segment"], References = [new("segment", "Segment"), new("site", "Site")] },
+        new SeedCommand<ChangeSegmentZone>("ChangeSegmentZone", "Segment", Json.GetTypeInfo<ChangeSegmentZone>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment", "zone"], Required = ["segment", "zone"], References = [new("segment", "Segment"), new("zone", "NetworkZone")] },
+        new SeedCommand<ChangeSegmentOwner>("ChangeSegmentOwner", "Segment", Json.GetTypeInfo<ChangeSegmentOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment", "owner"], Required = ["segment", "owner"], References = [new("segment", "Segment"), new("owner", "Team")] },
+        new SeedCommand<RetireSegment>("RetireSegment", "Segment", Json.GetTypeInfo<RetireSegment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment"], Required = ["segment"], References = [new("segment", "Segment")] },
+        new SeedCommand<AssignHostSegments>("AssignHostSegments", "Host", Json.GetTypeInfo<AssignHostSegments>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "segments"], Required = ["host"], Lists = ["segments"], References = [new("host", "Host"), new("segments", "Segment")] },
+        new SeedCommand<SetHostAddress>("SetHostAddress", "Host", Json.GetTypeInfo<SetHostAddress>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["host", "address"], Required = ["host"], References = [new("host", "Host")] },
+        new SeedCommand<AssignDeviceSegments>("AssignDeviceSegments", "Device", Json.GetTypeInfo<AssignDeviceSegments>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["device", "segments"], Required = ["device"], Lists = ["segments"], References = [new("device", "Device"), new("segments", "Segment")] },
+        new SeedCommand<AssignEquipmentSegments>("AssignEquipmentSegments", "Equipment", Json.GetTypeInfo<AssignEquipmentSegments>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["equipment", "segments"], Required = ["equipment"], Lists = ["segments"], References = [new("equipment", "Equipment"), new("segments", "Segment")] },
         new SeedCommand<DescribeOrganisation>("DescribeOrganisation", "Organisation", Json.GetTypeInfo<DescribeOrganisation>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "legalName", "registerEntry", "description", "website"], Required = ["name"] },
         new SeedCommand<AddInterestedParty>("AddInterestedParty", "InterestedParty", Json.GetTypeInfo<AddInterestedParty>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

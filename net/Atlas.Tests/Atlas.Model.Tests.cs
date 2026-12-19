@@ -8191,4 +8191,177 @@ public sealed class AtlasModelTests
         var found1 = (await rows1.Findings(FrameworkOutOfSupportFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 18, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = pg12.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
         Assert.Contains(found1.Items, f => f.Code == "framework-out-of-support");
     }
+
+    [Fact]
+    public async Task ASegmentCountsWhatIsInIt()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var server = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(server, ham, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), new Subnet("10.10.20.0/24"), new IpAddress("10.10.20.1"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var srv = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("tms-app-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var app = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given DefineSystemType: {outcome6.Result}");
+        var itType = (Id<SystemType>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddTechnicalSystem: {outcome7.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AddDevice(monitoring, itTeam, new ComponentName("Sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given AddDevice: {outcome8.Result}");
+        var sensor = (Id<Device>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AddEquipment: {outcome9.Result}");
+        var sw = (Id<Equipment>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new AssignDeviceSegments(sensor, new Id<Segment>[] { srv }), Actor.User("ada"));
+        Assert.True(outcome10.Result.IsSuccess, $"given AssignDeviceSegments: {outcome10.Result}");
+        var outcome11 = await test.When(new AssignEquipmentSegments(sw, new Id<Segment>[] { srv }), Actor.User("ada"));
+        Assert.True(outcome11.Result.IsSuccess, $"given AssignEquipmentSegments: {outcome11.Result}");
+        var outcome12 = await test.When(new AssignHostSegments(app, new Id<Segment>[] { srv }), Actor.User("ada"));
+        var segmentsRows = ProjectionTest<SegmentsRow>.Over(test.Store);
+        await segmentsRows.CatchUp();
+        var row1 = segmentsRows.Row(srv.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(20, row1.Vlan);
+        Assert.Equal(1, row1.Hosts);
+        Assert.Equal(1, row1.Devices);
+        Assert.Equal(1, row1.Equipment);
+        var networkZonesRows = ProjectionTest<NetworkZonesRow>.Over(test.Store);
+        await networkZonesRows.CatchUp();
+        var row2 = networkZonesRows.Row(server.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(TrustLevel.High, row2.Trust);
+        Assert.Equal(1, row2.Segments);
+        var rows1 = ProjectionTest<HostWithoutSegmentFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostWithoutSegmentFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = app.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-without-segment");
+    }
+
+    [Fact]
+    public async Task AHostWithoutASegmentIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("tms-app-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var app = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostWithoutSegmentFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostWithoutSegmentFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = app.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "host-without-segment");
+    }
+
+    [Fact]
+    public async Task AClusterIsInNoSegment()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-vsan-prod"), HostKind.Cluster, Option.None, Option.None, Option.None), Actor.User("ada"));
+        var cluster = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<HostWithoutSegmentFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(HostWithoutSegmentFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = cluster.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "host-without-segment");
+    }
+
+    [Fact]
+    public async Task AHostNotesOneAddress()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("tms-app-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddHost: {outcome2.Result}");
+        var app = (Id<Host>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new SetHostAddress(app, new IpAddress("10.10.20.11")), Actor.User("ada"));
+        var segmentHostsRows = ProjectionTest<SegmentHostsRow>.Over(test.Store);
+        await segmentHostsRows.CatchUp();
+        var row1 = segmentHostsRows.Row(app.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal("10.10.20.11", row1.Address);
+    }
+
+    [Fact]
+    public async Task ASegmentIsNotAddedToARetiredZone()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Legacy"), TrustLevel.Medium, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var legacy = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RetireNetworkZone(legacy), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RetireNetworkZone: {outcome3.Result}");
+        var outcome4 = await test.When(new AddSegment(legacy, Option.None, itTeam, new SegmentName("HAM-OLD"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SegmentZoneRetired");
+        Assert.Equal(SegmentErrors.SegmentZoneRetired, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ASegmentMovesOnlyToAZoneInUse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Office"), TrustLevel.Medium, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var office = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("Legacy"), TrustLevel.Medium, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var legacy = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(office, Option.None, itTeam, new SegmentName("HAM-OFFICE"), new VlanId(10), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var seg = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RetireNetworkZone(legacy), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireNetworkZone: {outcome5.Result}");
+        var outcome6 = await test.When(new ChangeSegmentZone(seg, legacy), Actor.User("ada"));
+        Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error SegmentZoneRetired");
+        Assert.Equal(SegmentErrors.SegmentZoneRetired, Assert.IsType<Error>(violation6).Code);
+    }
+
+    [Fact]
+    public async Task ASegmentNameIsTakenOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Office"), TrustLevel.Medium, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var office = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(office, Option.None, itTeam, new SegmentName("HAM-OFFICE"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var segment = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(office, Option.None, itTeam, new SegmentName("ham-office"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SegmentNameTaken");
+        Assert.Equal(SegmentErrors.SegmentNameTaken, Assert.IsType<Error>(violation4).Code);
+    }
 }

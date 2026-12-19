@@ -394,6 +394,17 @@ export const findings = {
       "maker"
     ]
   },
+  "host-without-segment": {
+    context: "Atlas",
+    aggregate: "Host",
+    severities: [
+      "info"
+    ],
+    message: "finding.host-without-segment",
+    values: [
+      "name"
+    ]
+  },
   "party-without-requirements": {
     context: "Atlas",
     aggregate: "InterestedParty",

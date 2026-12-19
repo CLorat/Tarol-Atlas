@@ -6170,6 +6170,636 @@
             "additionalProperties": false
           },
           {
+            "type": "object",
+            "properties": {
+              "DefineNetworkZone": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "trust": {
+                    "enum": [
+                      "Untrusted",
+                      "Low",
+                      "Medium",
+                      "High",
+                      "VeryHigh"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "trust"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkZone, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "DefineNetworkZone"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameNetworkZone": {
+                "type": "object",
+                "properties": {
+                  "networkZone": {
+                    "description": "The name of a NetworkZone an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkZone",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkZone, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameNetworkZone"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its trust level and what it is for.",
+            "type": "object",
+            "properties": {
+              "ChangeNetworkZone": {
+                "type": "object",
+                "properties": {
+                  "networkZone": {
+                    "description": "The name of a NetworkZone an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "trust": {
+                    "enum": [
+                      "Untrusted",
+                      "Low",
+                      "Medium",
+                      "High",
+                      "VeryHigh"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkZone",
+                  "trust"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkZone, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeNetworkZone"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireNetworkZone": {
+                "type": "object",
+                "properties": {
+                  "networkZone": {
+                    "description": "The name of a NetworkZone an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkZone"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkZone, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireNetworkZone"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "AddSegment": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "zone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "vlan": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 4094
+                  },
+                  "subnet": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 3,
+                    "maxLength": 50,
+                    "pattern": "^[0-9A-Fa-f:.]+/[0-9]{1,3}$"
+                  },
+                  "gateway": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 2,
+                    "maxLength": 45,
+                    "pattern": "^[0-9A-Fa-f:.]+$"
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "zone",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AddSegment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameSegment": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameSegment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its site, VLAN, subnet, gateway and what it is for.",
+            "type": "object",
+            "properties": {
+              "ChangeSegment": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "vlan": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 4094
+                  },
+                  "subnet": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 3,
+                    "maxLength": 50,
+                    "pattern": "^[0-9A-Fa-f:.]+/[0-9]{1,3}$"
+                  },
+                  "gateway": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 2,
+                    "maxLength": 45,
+                    "pattern": "^[0-9A-Fa-f:.]+$"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeSegment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The zone it belongs to, e.g. once a network moves from the office zone to its own.",
+            "type": "object",
+            "properties": {
+              "ChangeSegmentZone": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "zone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment",
+                  "zone"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeSegmentZone"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeSegmentOwner": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeSegmentOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireSegment": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireSegment"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The segments a host is connected to (D-95): one for most, more for a host with a management network or a firewall's legs. The segments' state isn't checked (a guard can't read a list of ids, Tarol-Language: `reads X` on a list).",
+            "type": "object",
+            "properties": {
+              "AssignHostSegments": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignHostSegments"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "One IP address of a host, for documentation (D-95); nothing checks it against its segments' subnets.",
+            "type": "object",
+            "properties": {
+              "SetHostAddress": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "description": "The name of a Host an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "address": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 2,
+                    "maxLength": 45,
+                    "pattern": "^[0-9A-Fa-f:.]+$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "host"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Host, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "SetHostAddress"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The segments a device is connected to (D-95): a scanner's in the warehouse's OT segment.",
+            "type": "object",
+            "properties": {
+              "AssignDeviceSegments": {
+                "type": "object",
+                "properties": {
+                  "device": {
+                    "description": "The name of a Device an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "device"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Device, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignDeviceSegments"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The segments a piece of equipment is in (D-95): its management address's, and a firewall's legs. The VLANs a switch carries on its ports are its links (network 2).",
+            "type": "object",
+            "properties": {
+              "AssignEquipmentSegments": {
+                "type": "object",
+                "properties": {
+                  "equipment": {
+                    "description": "The name of a Equipment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "equipment"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Equipment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignEquipmentSegments"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "Its name, legal name, register entry, what it does and its website.",
             "type": "object",
             "properties": {

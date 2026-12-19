@@ -174,6 +174,8 @@ aggregate Device {
 
   /// D-91: who makes it, from the list; the text above is kept as noted until it is chosen.
   maker: Maker? en "Manufacturer" de "Hersteller"
+  /// The network segments it is connected to (D-95).
+  segments: List<Segment> en "Segments" de "Segmente"
   searchable title name
 
   states en "State" de "Status"
@@ -210,6 +212,7 @@ aggregate Device {
   }
   event PutIntoUse en "Put into use" de "In Betrieb genommen" { -> InUse }
   event MakerSet en "Manufacturer set" de "Hersteller gesetzt" { maker: Maker? }
+  event SegmentsAssigned en "Segments assigned" de "Segmente zugeordnet" { segments: List<Segment> }
   event Renamed en "Renamed" de "Umbenannt" { name: ComponentName }
   event Changed version 2 en "Changed" de "Geändert" {
     kind: DeviceKind

@@ -798,6 +798,13 @@
           "kind": "change"
         },
         {
+          "operation": "AssignDeviceSegments",
+          "request": "assignDeviceSegments",
+          "label": "command.AssignDeviceSegments",
+          "aggregate": "Device",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeDeviceOwner",
           "request": "changeDeviceOwner",
           "label": "command.ChangeDeviceOwner",
@@ -1204,6 +1211,20 @@
           "kind": "change"
         },
         {
+          "operation": "AssignHostSegments",
+          "request": "assignHostSegments",
+          "label": "command.AssignHostSegments",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
+          "operation": "SetHostAddress",
+          "request": "setHostAddress",
+          "label": "command.SetHostAddress",
+          "aggregate": "Host",
+          "kind": "change"
+        },
+        {
           "operation": "SetHostType",
           "request": "setHostType",
           "label": "command.SetHostType",
@@ -1333,6 +1354,13 @@
           "operation": "UnpairEquipment",
           "request": "unpairEquipment",
           "label": "command.UnpairEquipment",
+          "aggregate": "Equipment",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignEquipmentSegments",
+          "request": "assignEquipmentSegments",
+          "label": "command.AssignEquipmentSegments",
           "aggregate": "Equipment",
           "kind": "change"
         },
@@ -1880,6 +1908,160 @@
         "group": "Assets"
       },
       "icon": "role"
+    },
+    {
+      "name": "SegmentsScreen",
+      "context": "Atlas",
+      "route": "/segments",
+      "title": "screen.SegmentsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Segments",
+          "request": "segments",
+          "aggregate": "Segment",
+          "route": "/segments",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.SegmentsScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "SegmentDetails",
+          "request": "segmentDetails",
+          "aggregate": "Segment",
+          "route": "/segments/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddSegment",
+          "request": "addSegment",
+          "label": "command.AddSegment",
+          "aggregate": "Segment",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameSegment",
+          "request": "renameSegment",
+          "label": "command.RenameSegment",
+          "aggregate": "Segment",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeSegment",
+          "request": "changeSegment",
+          "label": "command.ChangeSegment",
+          "aggregate": "Segment",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeSegmentZone",
+          "request": "changeSegmentZone",
+          "label": "command.ChangeSegmentZone",
+          "aggregate": "Segment",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeSegmentOwner",
+          "request": "changeSegmentOwner",
+          "label": "command.ChangeSegmentOwner",
+          "aggregate": "Segment",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireSegment",
+          "request": "retireSegment",
+          "label": "command.RetireSegment",
+          "aggregate": "Segment",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "segment"
+    },
+    {
+      "name": "NetworkZonesScreen",
+      "context": "Atlas",
+      "route": "/network-zones",
+      "title": "screen.NetworkZonesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "NetworkZones",
+          "request": "networkZones",
+          "aggregate": "NetworkZone",
+          "route": "/network-zones",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.NetworkZonesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "NetworkZoneDetails",
+          "request": "networkZoneDetails",
+          "aggregate": "NetworkZone",
+          "route": "/network-zones/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "DefineNetworkZone",
+          "request": "defineNetworkZone",
+          "label": "command.DefineNetworkZone",
+          "aggregate": "NetworkZone",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameNetworkZone",
+          "request": "renameNetworkZone",
+          "label": "command.RenameNetworkZone",
+          "aggregate": "NetworkZone",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeNetworkZone",
+          "request": "changeNetworkZone",
+          "label": "command.ChangeNetworkZone",
+          "aggregate": "NetworkZone",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireNetworkZone",
+          "request": "retireNetworkZone",
+          "label": "command.RetireNetworkZone",
+          "aggregate": "NetworkZone",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "network-zone"
     },
     {
       "name": "VendorsScreen",
@@ -5332,6 +5514,7 @@
       "references": {
         "maker": "Maker",
         "owner": "Team",
+        "segments": "Segment",
         "space": "Space",
         "system": "TechnicalSystem"
       },
@@ -5393,6 +5576,7 @@
         "maker": "Maker",
         "owner": "Team",
         "redundantWith": "Equipment",
+        "segments": "Segment",
         "space": "Space",
         "type": "EquipmentType"
       },
@@ -6012,6 +6196,7 @@
         "owner": "Team",
         "provider": "Vendor",
         "runsOn": "Host",
+        "segments": "Segment",
         "space": "Space",
         "type": "HostType"
       },
@@ -6424,6 +6609,28 @@
         "processName": "process",
         "spaceName": "space"
       }
+    },
+    "networkZoneDetails": {
+      "kind": "view",
+      "aggregate": "NetworkZone",
+      "title": "name",
+      "related": [
+        {
+          "request": "segments",
+          "column": "zone",
+          "label": "related.NetworkZoneDetails.Segments"
+        }
+      ]
+    },
+    "networkZones": {
+      "kind": "list",
+      "aggregate": "NetworkZone",
+      "columns": [
+        "name",
+        "trust",
+        "state",
+        "segments"
+      ]
     },
     "objectiveDetails": {
       "kind": "view",
@@ -6932,6 +7139,103 @@
         "ownerName": "owner"
       }
     },
+    "segmentDetails": {
+      "kind": "view",
+      "aggregate": "Segment",
+      "title": "name",
+      "references": {
+        "owner": "Team",
+        "site": "Site",
+        "zone": "NetworkZone"
+      },
+      "related": [
+        {
+          "request": "segmentHosts",
+          "column": "segments",
+          "label": "related.SegmentDetails.SegmentHosts"
+        },
+        {
+          "request": "segmentDevices",
+          "column": "segments",
+          "label": "related.SegmentDetails.SegmentDevices"
+        },
+        {
+          "request": "segmentEquipment",
+          "column": "segments",
+          "label": "related.SegmentDetails.SegmentEquipment"
+        }
+      ]
+    },
+    "segmentDevices": {
+      "kind": "list",
+      "aggregate": "Device",
+      "columns": [
+        "name",
+        "kind",
+        "segments",
+        "state"
+      ],
+      "references": {
+        "segments": "Segment"
+      }
+    },
+    "segmentEquipment": {
+      "kind": "list",
+      "aggregate": "Equipment",
+      "columns": [
+        "name",
+        "kind",
+        "segments",
+        "state"
+      ],
+      "references": {
+        "segments": "Segment"
+      }
+    },
+    "segmentHosts": {
+      "kind": "list",
+      "aggregate": "Host",
+      "columns": [
+        "name",
+        "kind",
+        "address",
+        "segments",
+        "state"
+      ],
+      "references": {
+        "segments": "Segment"
+      }
+    },
+    "segments": {
+      "kind": "list",
+      "aggregate": "Segment",
+      "columns": [
+        "name",
+        "zone",
+        "zoneName",
+        "site",
+        "siteName",
+        "vlan",
+        "subnet",
+        "gateway",
+        "owner",
+        "ownerName",
+        "state",
+        "hosts",
+        "devices",
+        "equipment"
+      ],
+      "references": {
+        "owner": "Team",
+        "site": "Site",
+        "zone": "NetworkZone"
+      },
+      "copies": {
+        "ownerName": "owner",
+        "siteName": "site",
+        "zoneName": "zone"
+      }
+    },
     "siteCategories": {
       "kind": "list",
       "aggregate": "SiteCategory",
@@ -6966,6 +7270,11 @@
           "request": "spaces",
           "column": "site",
           "label": "related.SiteDetails.Spaces"
+        },
+        {
+          "request": "segments",
+          "column": "site",
+          "label": "related.SiteDetails.Segments"
         },
         {
           "request": "glpiLinks",
@@ -7766,6 +8075,10 @@
       "list": "needs",
       "label": "processName"
     },
+    "NetworkZone": {
+      "list": "networkZones",
+      "label": "name"
+    },
     "Objective": {
       "list": "objectives",
       "label": "title"
@@ -7800,6 +8113,10 @@
     },
     "Scope": {
       "list": "scopes",
+      "label": "name"
+    },
+    "Segment": {
+      "list": "segments",
       "label": "name"
     },
     "Site": {
@@ -7881,6 +8198,9 @@
     "addScopeInterface": {
       "description": "multiline"
     },
+    "addSegment": {
+      "description": "multiline"
+    },
     "addSpace": {
       "description": "multiline"
     },
@@ -7941,6 +8261,9 @@
     "changeNeed": {
       "note": "multiline"
     },
+    "changeNetworkZone": {
+      "description": "multiline"
+    },
     "changeObjective": {
       "description": "multiline",
       "plan": "multiline"
@@ -7963,6 +8286,9 @@
     },
     "changeScope": {
       "statement": "multiline"
+    },
+    "changeSegment": {
+      "description": "multiline"
     },
     "changeSite": {
       "description": "multiline"
@@ -8014,6 +8340,9 @@
       "description": "multiline"
     },
     "defineMaker": {
+      "description": "multiline"
+    },
+    "defineNetworkZone": {
       "description": "multiline"
     },
     "defineProcess": {
@@ -8214,6 +8543,9 @@
     "addInterface": {
       "Interface.InterfaceNameTaken": "name"
     },
+    "addSegment": {
+      "Segment.SegmentNameTaken": "name"
+    },
     "addSubsystem": {
       "TechnicalSystem.SystemNameTaken": "name"
     },
@@ -8261,6 +8593,9 @@
     },
     "defineMaker": {
       "Maker.MakerNameTaken": "name"
+    },
+    "defineNetworkZone": {
+      "NetworkZone.ZoneNameTaken": "name"
     },
     "defineOperatingSystem": {
       "OperatingSystem.OperatingSystemNameTaken": "name"
@@ -8376,11 +8711,17 @@
     "renameMaker": {
       "Maker.MakerNameTaken": "name"
     },
+    "renameNetworkZone": {
+      "NetworkZone.ZoneNameTaken": "name"
+    },
     "renameOperatingSystem": {
       "OperatingSystem.OperatingSystemNameTaken": "name"
     },
     "renameRegime": {
       "Regime.RegimeNameTaken": "name"
+    },
+    "renameSegment": {
+      "Segment.SegmentNameTaken": "name"
     },
     "renameSite": {
       "Site.SiteNameTaken": "name"
@@ -8463,6 +8804,9 @@
     "addScopeInterface": {
       "editor": "always"
     },
+    "addSegment": {
+      "editor": "always"
+    },
     "addSpace": {
       "editor": "always"
     },
@@ -8522,16 +8866,25 @@
     "assignDataStoreHosts": {
       "editor": "always"
     },
+    "assignDeviceSegments": {
+      "editor": "always"
+    },
     "assignEquipmentCharacteristics": {
       "editor": "always"
     },
     "assignEquipmentDependencies": {
       "editor": "always"
     },
+    "assignEquipmentSegments": {
+      "editor": "always"
+    },
     "assignHostCharacteristics": {
       "editor": "always"
     },
     "assignHostDependencies": {
+      "editor": "always"
+    },
+    "assignHostSegments": {
       "editor": "always"
     },
     "assignSpaceCharacteristics": {
@@ -8651,6 +9004,9 @@
     "changeNeed": {
       "editor": "always"
     },
+    "changeNetworkZone": {
+      "editor": "always"
+    },
     "changeObjective": {
       "editor": "always"
     },
@@ -8700,6 +9056,15 @@
       "editor": "always"
     },
     "changeScopeOwner": {
+      "editor": "always"
+    },
+    "changeSegment": {
+      "editor": "always"
+    },
+    "changeSegmentOwner": {
+      "editor": "always"
+    },
+    "changeSegmentZone": {
       "editor": "always"
     },
     "changeSite": {
@@ -8870,6 +9235,9 @@
       "editor": "always"
     },
     "defineMaker": {
+      "editor": "always"
+    },
+    "defineNetworkZone": {
       "editor": "always"
     },
     "defineOperatingSystem": {
@@ -9246,6 +9614,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "networkZoneDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "networkZones": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "objectiveDetails": {
       "viewer": "always",
       "editor": "always"
@@ -9438,6 +9814,9 @@
     "renameMaker": {
       "editor": "always"
     },
+    "renameNetworkZone": {
+      "editor": "always"
+    },
     "renameOperatingSystem": {
       "editor": "always"
     },
@@ -9445,6 +9824,9 @@
       "editor": "always"
     },
     "renameRegime": {
+      "editor": "always"
+    },
+    "renameSegment": {
       "editor": "always"
     },
     "renameSite": {
@@ -9555,6 +9937,9 @@
     "retireMaker": {
       "editor": "always"
     },
+    "retireNetworkZone": {
+      "editor": "always"
+    },
     "retireOperatingSystem": {
       "editor": "always"
     },
@@ -9568,6 +9953,9 @@
       "editor": "always"
     },
     "retireRole": {
+      "editor": "always"
+    },
+    "retireSegment": {
       "editor": "always"
     },
     "retireSiteCategory": {
@@ -9624,6 +10012,26 @@
     "scoreRisk": {
       "editor": "always"
     },
+    "segmentDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "segmentDevices": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "segmentEquipment": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "segmentHosts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "segments": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "setAccountType": {
       "editor": "always"
     },
@@ -9652,6 +10060,9 @@
       "editor": "always"
     },
     "setEquipmentType": {
+      "editor": "always"
+    },
+    "setHostAddress": {
       "editor": "always"
     },
     "setHostType": {
@@ -10284,6 +10695,18 @@
       ]
     },
     {
+      "code": "host-without-segment",
+      "context": "Atlas",
+      "aggregate": "Host",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.host-without-segment",
+      "values": [
+        "name"
+      ]
+    },
+    {
       "code": "party-without-requirements",
       "context": "Atlas",
       "aggregate": "InterestedParty",
@@ -10612,6 +11035,7 @@
     "maker": "Maker",
     "management_review": "ManagementReview",
     "management_role": "ManagementRole",
+    "network_zone": "NetworkZone",
     "objective": "Objective",
     "operating_system": "OperatingSystem",
     "policy": "Policy",
@@ -10620,6 +11044,7 @@
     "requirement": "Requirement",
     "risk": "Risk",
     "scope": "Scope",
+    "segment": "Segment",
     "site": "Site",
     "site_category": "SiteCategory",
     "space": "Space",

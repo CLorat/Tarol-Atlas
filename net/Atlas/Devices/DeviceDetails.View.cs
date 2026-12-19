@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/devices/{device}")]
-public sealed record DeviceDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Id<Team> Owner, Option<Description> Description, Option<Id<Maker>> Maker, DeviceState State) : IView<Device, DeviceDetails>
+public sealed record DeviceDetails(Guid Id, Id<TechnicalSystem> System, ComponentName Name, DeviceKind Kind, Option<Manufacturer> Vendor, Option<DeviceModel> Model, Option<Id<Space>> Space, Id<Team> Owner, Option<Description> Description, Option<Id<Maker>> Maker, IReadOnlyList<Id<Segment>> Segments, DeviceState State) : IView<Device, DeviceDetails>
 {
-    public static DeviceDetails From(Device device) => new(device.Id.Value, device.System, device.Name, device.Kind, device.Vendor, device.Model, device.Space, device.Owner, device.Description, device.Maker, device.State);
+    public static DeviceDetails From(Device device) => new(device.Id.Value, device.System, device.Name, device.Kind, device.Vendor, device.Model, device.Space, device.Owner, device.Description, device.Maker, device.Segments, device.State);
 }

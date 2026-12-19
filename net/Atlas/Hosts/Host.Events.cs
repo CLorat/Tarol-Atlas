@@ -81,6 +81,12 @@ public partial class Host
     public sealed record DependenciesAssigned(IReadOnlyList<Id<Equipment>> DependsOn) : Event;
     private void On(DependenciesAssigned e) => DependsOn = e.DependsOn;
 
+    public sealed record SegmentsAssigned(IReadOnlyList<Id<Segment>> Segments) : Event;
+    private void On(SegmentsAssigned e) => Segments = e.Segments;
+
+    public sealed record AddressSet(Option<IpAddress> Address) : Event;
+    private void On(AddressSet e) => Address = e.Address;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = HostState.Retired;
 

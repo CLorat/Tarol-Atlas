@@ -29,6 +29,9 @@ public partial class Host : AggregateRoot<Host>
     public Option<Id<Application>> ManagedBy { get; private set; }
     /// <summary>The equipment it depends on for power, network and storage (D-74).</summary>
     public IReadOnlyList<Id<Equipment>> DependsOn { get; private set; } = [];
+    /// <summary>The network segments it is connected to (D-95), and one IP address noted for documentation.</summary>
+    public IReadOnlyList<Id<Segment>> Segments { get; private set; } = [];
+    public Option<IpAddress> Address { get; private set; }
     /// <summary>Its configurable type (D-83), behaving as its kind; none until it is set.</summary>
     public Option<Id<HostType>> Type { get; private set; }
     /// <summary>The characteristics it carries (D-83).</summary>
@@ -171,6 +174,24 @@ public partial class Host : AggregateRoot<Host>
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
         if (State.RequireTransitionTo(HostState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new PutIntoUse());
+    }
+
+    /// <summary>
+    /// The segments a host is connected to (D-95): one for most, more for a host with a management network or a firewall's legs.
+    /// The segments' state isn't checked (a guard can't read a list of ids, Tarol-Language: `reads X` on a list).
+    /// </summary>
+    public Result AssignHostSegments(IReadOnlyList<Id<Segment>> segments)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (Segments == segments) return Result.Success();
+        return Raise(new SegmentsAssigned(segments));
+    }
+
+    /// <summary>One IP address of a host, for documentation (D-95); nothing checks it against its segments' subnets.</summary>
+    public Result SetHostAddress(Option<IpAddress> address)
+    {
+        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        return Raise(new AddressSet(address));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the host's kind.</summary>

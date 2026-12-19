@@ -53,6 +53,9 @@ export const access = {
   addScopeInterface: {
     editor: "always"
   },
+  addSegment: {
+    editor: "always"
+  },
   addSpace: {
     editor: "always"
   },
@@ -112,16 +115,25 @@ export const access = {
   assignDataStoreHosts: {
     editor: "always"
   },
+  assignDeviceSegments: {
+    editor: "always"
+  },
   assignEquipmentCharacteristics: {
     editor: "always"
   },
   assignEquipmentDependencies: {
     editor: "always"
   },
+  assignEquipmentSegments: {
+    editor: "always"
+  },
   assignHostCharacteristics: {
     editor: "always"
   },
   assignHostDependencies: {
+    editor: "always"
+  },
+  assignHostSegments: {
     editor: "always"
   },
   assignSpaceCharacteristics: {
@@ -241,6 +253,9 @@ export const access = {
   changeNeed: {
     editor: "always"
   },
+  changeNetworkZone: {
+    editor: "always"
+  },
   changeObjective: {
     editor: "always"
   },
@@ -290,6 +305,15 @@ export const access = {
     editor: "always"
   },
   changeScopeOwner: {
+    editor: "always"
+  },
+  changeSegment: {
+    editor: "always"
+  },
+  changeSegmentOwner: {
+    editor: "always"
+  },
+  changeSegmentZone: {
     editor: "always"
   },
   changeSite: {
@@ -460,6 +484,9 @@ export const access = {
     editor: "always"
   },
   defineMaker: {
+    editor: "always"
+  },
+  defineNetworkZone: {
     editor: "always"
   },
   defineOperatingSystem: {
@@ -836,6 +863,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  networkZoneDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  networkZones: {
+    viewer: "always",
+    editor: "always"
+  },
   objectiveDetails: {
     viewer: "always",
     editor: "always"
@@ -1028,6 +1063,9 @@ export const access = {
   renameMaker: {
     editor: "always"
   },
+  renameNetworkZone: {
+    editor: "always"
+  },
   renameOperatingSystem: {
     editor: "always"
   },
@@ -1035,6 +1073,9 @@ export const access = {
     editor: "always"
   },
   renameRegime: {
+    editor: "always"
+  },
+  renameSegment: {
     editor: "always"
   },
   renameSite: {
@@ -1145,6 +1186,9 @@ export const access = {
   retireMaker: {
     editor: "always"
   },
+  retireNetworkZone: {
+    editor: "always"
+  },
   retireOperatingSystem: {
     editor: "always"
   },
@@ -1158,6 +1202,9 @@ export const access = {
     editor: "always"
   },
   retireRole: {
+    editor: "always"
+  },
+  retireSegment: {
     editor: "always"
   },
   retireSiteCategory: {
@@ -1214,6 +1261,26 @@ export const access = {
   scoreRisk: {
     editor: "always"
   },
+  segmentDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  segmentDevices: {
+    viewer: "always",
+    editor: "always"
+  },
+  segmentEquipment: {
+    viewer: "always",
+    editor: "always"
+  },
+  segmentHosts: {
+    viewer: "always",
+    editor: "always"
+  },
+  segments: {
+    viewer: "always",
+    editor: "always"
+  },
   setAccountType: {
     editor: "always"
   },
@@ -1242,6 +1309,9 @@ export const access = {
     editor: "always"
   },
   setEquipmentType: {
+    editor: "always"
+  },
+  setHostAddress: {
     editor: "always"
   },
   setHostType: {

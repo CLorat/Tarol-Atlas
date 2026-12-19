@@ -117,6 +117,9 @@ aggregate Host {
   managedBy: Application? en "Managed by" de "Verwaltet von"
   /// The equipment it depends on for power, network and storage (D-74).
   dependsOn: List<Equipment> en "Depends on" de "Hängt ab von"
+  /// The network segments it is connected to (D-95), and one IP address noted for documentation.
+  segments: List<Segment> en "Segments" de "Segmente"
+  address: IpAddress? en "IP address" de "IP-Adresse"
 
   searchable title name
 
@@ -179,6 +182,8 @@ aggregate Host {
   event ManagerNamed en "Manager named" de "Verwaltung benannt" { managedBy: Application? }
   event ManagerDropped en "Manager dropped" de "Verwaltung entfernt" { managedBy: Application? }
   event DependenciesAssigned en "Dependencies assigned" de "Abhängigkeiten zugeordnet" { dependsOn: List<Equipment> }
+  event SegmentsAssigned en "Segments assigned" de "Segmente zugeordnet" { segments: List<Segment> }
+  event AddressSet en "IP address set" de "IP-Adresse gesetzt" { address: IpAddress? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   event Typed en "Type set" de "Typ festgelegt" { type: HostType }
@@ -352,7 +357,7 @@ command PutHostIntoUse on Host {
 
 view HostDetails of Host {
   // D-93: every field but the provider as noted before (D-43), which no host recorded since has, and the reset left none
-  shows name, kind, operatingSystem, runsOn, space, provider, region, owner, description, memberOf, managedBy, dependsOn, type, characteristics, state
+  shows name, kind, operatingSystem, runsOn, space, provider, region, owner, description, memberOf, managedBy, dependsOn, segments, address, type, characteristics, state
   title name
   related Hosts by runsOn en "Runs (a cluster: its virtual machines)" de "Betreibt (ein Cluster: seine virtuellen Maschinen)"
   // D-70: the note belongs on a cluster's page alone; a view can't show a text by a condition (upstream suggestion 73)

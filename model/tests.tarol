@@ -2971,3 +2971,68 @@ test ADatabaseEnginePastItsSupportIsDue {
   given DefineFramework { name <- "PostgreSQL 12"  family <- Database  endOfSupport <- 2024-11-21 } by ada at 2026-12-18T10:00 -> pg12
   then finding framework-out-of-support on pg12 at 2026-12-18T11:00
 }
+
+// D-95: network zones and segments; hosts, devices and equipment placed in segments
+
+test ASegmentCountsWhatIsInIt {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddSegment { name <- "HAM-SRV"  zone <- server  site <- ham  vlan <- 20  subnet <- "10.10.20.0/24"  gateway <- "10.10.20.1"  owner <- itTeam } by ada -> srv
+  given AddHost { name <- "tms-app-01"  kind <- Physical  owner <- itTeam } by ada -> app
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- itTeam } by ada -> monitoring
+  given AddDevice { system <- monitoring  name <- "Sensor 1"  kind <- Sensor  owner <- itTeam } by ada -> sensor
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AssignDeviceSegments { segments <- [srv] } on sensor by ada
+  given AssignEquipmentSegments { segments <- [srv] } on sw by ada
+  when AssignHostSegments { segments <- [srv] } on app by ada
+  then list Segments row srv { vlan <- 20  hosts <- 1  devices <- 1  equipment <- 1 }
+  then list NetworkZones row server { trust <- High  segments <- 1 }
+  then no finding host-without-segment on app at 2026-12-19T11:00
+}
+
+test AHostWithoutASegmentIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  when AddHost { name <- "tms-app-01"  kind <- Physical  owner <- itTeam } by ada -> app
+  then finding host-without-segment on app at 2026-12-19T11:00
+}
+
+test AClusterIsInNoSegment {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  when AddHost { name <- "ham-vsan-prod"  kind <- Cluster  owner <- itTeam } by ada -> cluster
+  then no finding host-without-segment on cluster at 2026-12-19T11:00
+}
+
+test AHostNotesOneAddress {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddHost { name <- "tms-app-01"  kind <- Physical  owner <- itTeam } by ada -> app
+  when SetHostAddress { address <- "10.10.20.11" } on app by ada
+  then list SegmentHosts row app { address <- "10.10.20.11" }
+}
+
+test ASegmentIsNotAddedToARetiredZone {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Legacy"  trust <- Medium } by ada -> legacy
+  given RetireNetworkZone on legacy by ada
+  when AddSegment { name <- "HAM-OLD"  zone <- legacy  owner <- itTeam } by ada
+  then error SegmentZoneRetired
+}
+
+test ASegmentMovesOnlyToAZoneInUse {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Office"  trust <- Medium } by ada -> office
+  given DefineNetworkZone { name <- "Legacy"  trust <- Medium } by ada -> legacy
+  given AddSegment { name <- "HAM-OFFICE"  zone <- office  vlan <- 10  owner <- itTeam } by ada -> seg
+  given RetireNetworkZone on legacy by ada
+  when ChangeSegmentZone { zone <- legacy } on seg by ada
+  then error SegmentZoneRetired
+}
+
+test ASegmentNameIsTakenOnce {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Office"  trust <- Medium } by ada -> office
+  given AddSegment { name <- "HAM-OFFICE"  zone <- office  owner <- itTeam } by ada
+  when AddSegment { name <- "ham-office"  zone <- office  owner <- itTeam } by ada
+  then error SegmentNameTaken
+}

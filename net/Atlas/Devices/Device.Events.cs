@@ -39,6 +39,9 @@ public partial class Device
     public sealed record MakerSet(Option<Id<Maker>> Maker) : Event;
     private void On(MakerSet e) => Maker = e.Maker;
 
+    public sealed record SegmentsAssigned(IReadOnlyList<Id<Segment>> Segments) : Event;
+    private void On(SegmentsAssigned e) => Segments = e.Segments;
+
     public sealed record Renamed(ComponentName Name) : Event;
     private void On(Renamed e) => Name = e.Name;
 

@@ -52,6 +52,8 @@ aggregate Equipment {
   type: EquipmentType? en "Type" de "Typ"
   /// The characteristics it carries (D-83).
   characteristics: List<Characteristic> en "Characteristics" de "Merkmale"
+  /// The network segments it is in (D-95): its management address's, a firewall's legs.
+  segments: List<Segment> en "Segments" de "Segmente"
   states en "State" de "Status"
     Planned entry en "Planned" de "Geplant",
     InUse initial en "In use" de "In Verwendung",
@@ -77,6 +79,7 @@ aggregate Equipment {
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
   event Paired en "Paired" de "Gepaart" { redundantWith: Equipment? }
   event Unpaired en "Unpaired" de "Paar aufgelöst" { redundantWith: Equipment? }
+  event SegmentsAssigned en "Segments assigned" de "Segmente zugeordnet" { segments: List<Segment> }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   event Typed en "Type set" de "Typ festgelegt" { type: EquipmentType }

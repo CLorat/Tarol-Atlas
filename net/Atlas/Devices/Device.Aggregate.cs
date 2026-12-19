@@ -16,6 +16,8 @@ public partial class Device : AggregateRoot<Device>
     public Option<Description> Description { get; private set; }
     /// <summary>D-91: who makes it, from the list; the text above is kept as noted until it is chosen.</summary>
     public Option<Id<Maker>> Maker { get; private set; }
+    /// <summary>The network segments it is connected to (D-95).</summary>
+    public IReadOnlyList<Id<Segment>> Segments { get; private set; } = [];
     public DeviceState State { get; private set; }
 
     public static Result<Device> AddDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
@@ -84,5 +86,13 @@ public partial class Device : AggregateRoot<Device>
         if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
         if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
         return Raise(new MakerSet(maker));
+    }
+
+    /// <summary>The segments a device is connected to (D-95): a scanner's in the warehouse's OT segment.</summary>
+    public Result AssignDeviceSegments(IReadOnlyList<Id<Segment>> segments)
+    {
+        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (Segments == segments) return Result.Success();
+        return Raise(new SegmentsAssigned(segments));
     }
 }
