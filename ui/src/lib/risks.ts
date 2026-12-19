@@ -17,6 +17,7 @@ import type {
     SpacesRow,
     TechnicalSystemCharacteristicsRow,
     TechnicalSystemsRow,
+    VpnsRow,
 } from './api';
 
 /** A regime without thresholds of its own: action from RPN 100 or severity 9, acceptable up to residual RPN 60. */
@@ -74,7 +75,8 @@ export function target(r: RisksRow): Target | undefined {
         pick(r.host, r.hostName, 'Host', 'hosts', true) ??
         pick(r.equipment, r.equipmentName, 'Equipment', 'equipment', true) ??
         pick(r.dataStore, r.dataStoreName, 'Data store', 'data-stores', true) ??
-        pick(r.account, r.accountName, 'Service account', 'accounts', true)
+        pick(r.account, r.accountName, 'Service account', 'accounts', true) ??
+        pick(r.vpn, r.vpnName, 'VPN', 'vpns', true)
     );
 }
 
@@ -206,6 +208,8 @@ export interface AssetLists {
     readonly equipment: readonly EquipmentListRow[];
     readonly dataStores: readonly DataStoresRow[];
     readonly accounts: readonly AccountsRow[];
+    /** D-101: VPNs carry their own risks; they have no type or characteristics. */
+    readonly vpns: readonly VpnsRow[];
 }
 
 interface Asset {
@@ -287,6 +291,8 @@ function assets(a: AssetLists): Asset[] {
             type: x.type,
             characteristics: x.characteristics,
         });
+    for (const x of a.vpns.filter((y) => y.state !== 'Retired'))
+        all.push({ kind: 'VPN', id: x.id, name: x.name, href: `#/vpns/${x.id}`, type: null, characteristics: [] });
     return all;
 }
 

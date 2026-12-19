@@ -38,6 +38,7 @@ const risk = (
     equipment: null,
     dataStore: null,
     account: null,
+    vpn: null,
     regimes,
     owner: 'team',
     severity: s,
@@ -66,6 +67,7 @@ const none: AssetLists = {
     equipment: [],
     dataStores: [],
     accounts: [],
+    vpns: [],
 };
 
 describe('risk register', () => {
@@ -112,6 +114,22 @@ describe('risk register', () => {
             'char characteristic',
             'own own',
             'type type',
+        ]);
+    });
+
+    it('puts a risk on a VPN on that VPN, which inherits nothing (D-101)', () => {
+        const rows = register(
+            [
+                risk('stolen', 8, 3, 5, ['iso'], { vpn: 'v1', vpnName: 'Staff remote access' }),
+                risk('type', 5, 5, 5, ['iso'], { hostType: 'vmware', hostTypeName: 'VMware VM' }),
+            ],
+            [regime('iso')],
+            { systems: [], spaces: [] },
+        );
+        const vpn = { id: 'v1', name: 'Staff remote access', state: 'Active' } as AssetLists['vpns'][number];
+        const carried = inherited(rows, { ...none, vpns: [vpn] });
+        expect(carried.map((c) => [c.asset.kind, c.asset.href, c.risk.id, c.via.kind])).toEqual([
+            ['VPN', '#/vpns/v1', 'stolen', 'own'],
         ]);
     });
 });
