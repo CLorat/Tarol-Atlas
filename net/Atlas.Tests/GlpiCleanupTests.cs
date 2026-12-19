@@ -96,6 +96,25 @@ public sealed class GlpiCleanupTests
     }
 
     [Fact]
+    public void The_report_counts_each_type_also_at_none()
+    {
+        // what the sync writes now against what GLPI holds, per type: a type Atlas writes nothing of (no segments) shows 0, 0
+        GlpiItem[] items = [Dropdown("Site:new", GlpiMappings.Location, "Hamburg Hub")];
+        var plan = GlpiCleanup.Plan(
+            [new(GlpiMappings.Location, 10, "atlas:Site:new"), new(GlpiMappings.Computer, 5, "atlas:Host:old", "old server", HasTrash: true)],
+            Current, items);
+        using var output = new StringWriter();
+
+        GlpiCleanup.Report(plan, dryRun: true, output);
+
+        var text = output.ToString();
+        Assert.Contains("  Location: 1 written by the sync now, 1 in GLPI with an Atlas id, 0 stale", text, StringComparison.Ordinal);
+        Assert.Contains("  Computer: 0 written by the sync now, 1 in GLPI with an Atlas id, 1 stale", text, StringComparison.Ordinal);
+        Assert.Contains("  Vlan: 0 written by the sync now, 0 in GLPI with an Atlas id, 0 stale", text, StringComparison.Ordinal);
+        Assert.Contains("  NetworkPort: 0 written by the sync now, 0 in GLPI with an Atlas id, 0 stale", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_VLAN_or_IP_network_without_trash_gets_its_twin_s_Atlas_id_and_a_port_goes_to_the_trash()
     {
         // D-97: GLPI refuses a second IP network of the same address, so the old one is taken over by name, as a VLAN is
