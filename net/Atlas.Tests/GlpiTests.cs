@@ -120,5 +120,90 @@ public sealed class GlpiTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         Assert.Empty(await glpi.Client.FindByAtlasId("Supplier", "atlas:changed-by-hand", Cancel));
     }
 
+    /// <summary>
+    /// D-94: the clean-up moves only the items whose Atlas id is stale to GLPI's trash, a dry run nothing; an item with a current
+    /// Atlas id or none stays; a stale Location gets the Atlas id of its twin, a stale Group without one is left. What other
+    /// tests wrote counts as current here, so only this test's items are stale.
+    /// </summary>
+    [Fact]
+    public async Task The_clean_up_trashes_only_stale_items_and_re_keys_a_location_to_its_twin()
+    {
+        async Task<long> Add(string itemtype, string name, string? atlasId)
+        {
+            var input = new JsonObject { ["name"] = name };
+            if (atlasId is not null)
+                input[GlpiClient.AtlasIdField] = atlasId;
+            return await glpi.Client.AddItem(itemtype, input, Cancel);
+        }
+        var run = Guid.NewGuid().ToString("N")[..8];
+        var stale = await Add("Computer", Unique("old server"), $"atlas:Host:old-{run}");
+        var staleSoftware = await Add(GlpiMappings.Software, Unique("old app"), $"atlas:Application:old-{run}");
+        var staleProcess = await Add(GlpiMappings.Process, Unique("old process"), $"atlas:BusinessProcess:old-{run}");
+        var current = await Add("Computer", Unique("server"), $"atlas:Host:new-{run}");
+        var byHand = await Add("Computer", Unique("by hand"), null);
+        var siteName = Unique("Hub");
+        var staleSite = await Add("Location", siteName, $"atlas:Site:old-{run}");
+        var staleGroup = await Add("Group", Unique("Old team"), $"atlas:Team:old-{run}");
+        var others = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var type in GlpiCleanup.ItemTypes)
+            foreach (var (_, atlasId) in await glpi.Client.ListAtlasIds(type, Cancel))
+                if (!atlasId.Contains($"old-{run}", StringComparison.Ordinal))
+                    others.Add(atlasId["atlas:".Length..]);
+        var keys = new HashSet<string>(others, StringComparer.Ordinal) { $"Site:new-{run}" };
+        GlpiItem[] items = [new($"Site:new-{run}", siteName, Tarol.Options.Option.None, Tarol.Options.Option.None, GlpiMappings.Location,
+            "Dropdowns/Location", new JsonObject { ["name"] = siteName }, [])];
+        var cleanup = new GlpiCleanup(glpi.Client);
+
+        var planned = await cleanup.Run(keys, items, dryRun: true, Cancel);
+
+        Assert.Equal(
+            [(staleSite, GlpiCleanupAction.Rekey, $"Site:new-{run}"), (staleGroup, GlpiCleanupAction.Leave, (string?)null),
+                (stale, GlpiCleanupAction.Trash, null), (staleSoftware, GlpiCleanupAction.Trash, null), (staleProcess, GlpiCleanupAction.Trash, null)],
+            planned.Steps.Select(s => (s.Item.Id, s.Action, s.Key)));
+        Assert.False(GlpiClient.InTrash(await glpi.Client.GetItem("Computer", stale, Cancel)));
+        Assert.Equal([staleSite], await glpi.Client.FindByAtlasId("Location", $"atlas:Site:old-{run}", Cancel));
+
+        var done = await cleanup.Run(keys, items, dryRun: false, Cancel);
+
+        Assert.All(done.Steps, s => Assert.Null(s.Failure));
+        Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem("Computer", stale, Cancel)));
+        Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem(GlpiMappings.Software, staleSoftware, Cancel)));
+        Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem(GlpiMappings.Process, staleProcess, Cancel)));
+        Assert.False(GlpiClient.InTrash(await glpi.Client.GetItem("Computer", current, Cancel)));
+        Assert.False(GlpiClient.InTrash(await glpi.Client.GetItem("Computer", byHand, Cancel)));
+        Assert.Equal([staleSite], await glpi.Client.FindByAtlasId("Location", $"atlas:Site:new-{run}", Cancel));
+        Assert.Equal([staleGroup], await glpi.Client.FindByAtlasId("Group", $"atlas:Team:old-{run}", Cancel));
+        // what is in the trash is no longer found: a second run has nothing left of this test's but the group
+        var again = await cleanup.Run(keys, items, dryRun: true, Cancel);
+        Assert.Equal([(staleGroup, GlpiCleanupAction.Leave)], again.Steps.Select(s => (s.Item.Id, s.Action)));
+    }
+
+    /// <summary>
+    /// D-94: an item of every type the sync writes and GLPI has a trash for goes to the trash and stays there, restorable: a
+    /// DELETE would have purged the PDU (GLPI 12.0.3 purges a non-dynamic item of a type with is_dynamic on a delete).
+    /// </summary>
+    [Theory]
+    [InlineData("Computer"), InlineData("Cluster"), InlineData("Peripheral"), InlineData("NetworkEquipment"), InlineData("PDU"), InlineData("Rack")]
+    [InlineData("Appliance"), InlineData("Supplier"), InlineData("Contract"), InlineData("Software"), InlineData("DatabaseInstance")]
+    [InlineData(GlpiMappings.EquipmentAsset), InlineData(GlpiMappings.Process), InlineData(GlpiMappings.InterfaceAsset), InlineData(GlpiMappings.AccountAsset)]
+    public async Task An_item_goes_to_the_trash_and_stays_there(string itemtype)
+    {
+        var id = await glpi.Client.AddItem(itemtype, new JsonObject { ["name"] = Unique("Trashed") }, Cancel);
+
+        await glpi.Client.TrashItem(itemtype, id, Cancel);
+
+        Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem(itemtype, id, Cancel)));
+    }
+
+    [Fact]
+    public async Task An_item_without_a_trash_is_never_deleted()
+    {
+        var location = await glpi.Client.AddItem("Location", new JsonObject { ["name"] = Unique("Kept") }, Cancel);
+
+        await Assert.ThrowsAsync<GlpiException>(() => glpi.Client.TrashItem("Location", location, Cancel));
+
+        Assert.Equal(location, (long)(await glpi.Client.GetItem("Location", location, Cancel))["id"]!);
+    }
+
     private static string Unique(string name) => $"{name} {Guid.NewGuid().ToString("N")[..8]}";
 }

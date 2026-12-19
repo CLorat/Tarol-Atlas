@@ -150,6 +150,56 @@ public sealed class GlpiClient(HttpClient http, GlpiOptions options, TimeProvide
         return [.. rows.Select(row => long.TryParse(row.Key, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0).Where(id => id > 0)];
     }
 
+    /// <summary>
+    /// Every item of <paramref name="itemtype"/> whose Atlas id (Fields plugin) starts with <c>atlas:</c>, with that id (the
+    /// GLPI clean-up, D-94). GLPI's search leaves out what is in its trash; it pages the rows, so they are read 500 at a time.
+    /// </summary>
+    public async Task<IReadOnlyList<(long Id, string AtlasId)>> ListAtlasIds(string itemtype, CancellationToken cancellationToken)
+    {
+        var option = await AtlasIdOption(itemtype, cancellationToken);
+        var found = new List<(long, string)>();
+        for (var start = 0; ; start += SearchPage)
+        {
+            var query = $"search/{itemtype}?criteria[0][field]={option}&criteria[0][searchtype]=contains"
+                + $"&criteria[0][value]={Uri.EscapeDataString("^atlas:")}&forcedisplay[0]={option}&withindexes=true"
+                + $"&range={start}-{start + SearchPage - 1}";
+            var answer = await SendOlder(HttpMethod.Get, query, null, cancellationToken);
+            if (answer?["data"] is JsonObject rows)
+                foreach (var (key, row) in rows)
+                    if (long.TryParse(key, System.Globalization.CultureInfo.InvariantCulture, out var id)
+                        && row?[option] is JsonValue value && value.TryGetValue(out string? atlasId) && !string.IsNullOrEmpty(atlasId))
+                        found.Add((id, atlasId));
+            var total = answer?["totalcount"] is JsonValue count && count.TryGetValue(out int t) ? t : 0;
+            if (start + SearchPage >= total)
+                return found;
+        }
+    }
+
+    private const int SearchPage = 500;
+
+    /// <summary>
+    /// Moves an item to GLPI's trash, only for the GLPI clean-up (D-94): its <c>is_deleted</c> set through the older API
+    /// (<c>PUT /apirest.php/{itemtype}/{id}</c>), which is all GLPI's trash is, and GLPI's <em>Restore</em> undoes. Never a
+    /// <c>DELETE</c>: GLPI 12.0.3 purges on a delete whatever has no trash, and also an item of a type with <c>is_dynamic</c> that
+    /// isn't dynamic unless its class says otherwise (a PDU is purged, a Computer trashed; <c>CommonDBTM::delete</c>). An item
+    /// without <c>is_deleted</c> (a Location, a Group) is refused; afterwards the item must be there, in the trash.
+    /// </summary>
+    public async Task TrashItem(string itemtype, long id, CancellationToken cancellationToken)
+    {
+        if (!HasTrash(await GetItem(itemtype, id, cancellationToken)))
+            throw new GlpiException(null, $"{itemtype} {id} has no trash in GLPI; it is left as it is");
+        await UpdateItem(itemtype, id, new JsonObject { ["is_deleted"] = 1 }, cancellationToken);
+        if (!InTrash(await GetItem(itemtype, id, cancellationToken)))
+            throw new GlpiException(HttpStatusCode.OK, $"PUT {itemtype}/{id}: not in the trash afterwards");
+    }
+
+    /// <summary>Whether an item read through the older API has a trash (GLPI's <c>is_deleted</c>).</summary>
+    public static bool HasTrash(JsonObject item) => item.ContainsKey("is_deleted");
+
+    /// <summary>Whether an item read through the older API is in GLPI's trash.</summary>
+    public static bool InTrash(JsonObject item) => item["is_deleted"] is JsonValue flag
+        && (flag.TryGetValue(out long number) ? number == 1 : flag.TryGetValue(out bool deleted) && deleted);
+
     public async ValueTask DisposeAsync()
     {
         if (session is not null)

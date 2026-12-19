@@ -107,7 +107,14 @@ curl -s -X POST http://127.0.0.1:5080/api/glpi-sync-runs -H 'Content-Type: appli
 A dry run only records what differs; `"dryRun": false` writes. *GLPI sync runs* shows each run's counts, *GLPI* each item
 with its GLPI id and note, and the overview's to-dos what differs or what GLPI refused. A reseeded Atlas has new ids: its
 sites then meet the Locations of the last seed by name, and each is a to-do until its Atlas id is entered (tab *Atlas*) or the old Location is
-renamed (or `docker compose down -v` starts GLPI afresh).
+renamed (or `docker compose down -v` starts GLPI afresh). The clean-up does both at once (D-94): with the host's settings,
+
+```bash
+dotnet artifacts/bin/Atlas.Host/debug/Atlas.Host.dll glpi-cleanup dry-run   # then: glpi-cleanup trash
+```
+
+reports, then moves to GLPI's trash every item whose Atlas id no current Atlas item has, and gives an old Location or Group
+the Atlas id of the current one of its name and parent.
 
 ## In the tests
 

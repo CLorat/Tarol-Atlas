@@ -43,43 +43,13 @@ public sealed class GlpiSyncEffect(
         try
         {
             var tenantId = tenant.TryGetValue(out Id<ITenant> t) ? t.Value : Guid.Empty;
-            var sites = await All<GlpiSitesRow>(tenantId, cancellationToken);
-            var spaces = await All<GlpiSpacesRow>(tenantId, cancellationToken);
-            var teams = await All<GlpiTeamsRow>(tenantId, cancellationToken);
-            var roles = await All<GlpiRolesRow>(tenantId, cancellationToken);
-            var hosts = await All<GlpiHostsRow>(tenantId, cancellationToken);
-            var devices = await All<GlpiDevicesRow>(tenantId, cancellationToken);
-            var applications = await All<GlpiApplicationsRow>(tenantId, cancellationToken);
-            var dataStores = await All<GlpiDataStoresRow>(tenantId, cancellationToken);
-            var vendors = await All<GlpiVendorsRow>(tenantId, cancellationToken);
-            var vendorKinds = (await All<VendorKindsRow>(tenantId, cancellationToken)).ToDictionary(k => k.Id, k => k.Name);
-            var contracts = await All<GlpiContractsRow>(tenantId, cancellationToken);
-            var systems = await All<GlpiSystemsRow>(tenantId, cancellationToken);
-            var systemTypes = (await All<SystemTypesRow>(tenantId, cancellationToken)).ToDictionary(t => t.Id, t => t.Name);
-            var criticality = (await All<TechnicalSystemsRow>(tenantId, cancellationToken))
-                .Select(t => (t.Id, Level: GlpiMappings.Criticality(t))).Where(t => t.Level is not null).ToDictionary(t => t.Id, t => t.Level!);
-            var processes = await All<GlpiProcessesRow>(tenantId, cancellationToken);
-            var areas = (await All<BusinessAreasRow>(tenantId, cancellationToken)).ToDictionary(a => a.Id, a => a.Name);
-            var systemNeeds = await All<SystemNeedsRow>(tenantId, cancellationToken);
-            var frameworks = (await All<FrameworksRow>(tenantId, cancellationToken)).ToDictionary(f => f.Id, f => f.Name);
-            var equipment = await All<GlpiEquipmentRow>(tenantId, cancellationToken);
-            var accounts = await All<GlpiAccountsRow>(tenantId, cancellationToken);
-            var interfaces = await All<GlpiInterfacesRow>(tenantId, cancellationToken);
-            var dataCategories = (await All<DataCategoriesRow>(tenantId, cancellationToken)).ToDictionary(c => c.Id, c => c.Name);
-            // D-83: the names of the hosts', equipment's and accounts' types
-            var typeNames = (await All<HostTypesRow>(tenantId, cancellationToken)).Select(t => (t.Id, t.Name))
-                .Concat((await All<EquipmentTypesRow>(tenantId, cancellationToken)).Select(t => (t.Id, t.Name)))
-                .Concat((await All<AccountTypesRow>(tenantId, cancellationToken)).Select(t => (t.Id, t.Name)))
-                .ToDictionary(t => t.Id, t => t.Name);
-            // D-91: the manufacturers' names
-            var makerNames = (await All<MakersRow>(tenantId, cancellationToken)).ToDictionary(m => m.Id, m => m.Name);
+            var (items, links) = await Read(reads, tenantId, cancellationToken);
             // D-77: the impact relations the sync wrote, by item
-            var impactsWritten = (await All<GlpiLinksRow>(tenantId, cancellationToken)).Where(l => l.Impacts.Length > 0)
+            var impactsWritten = links.Where(l => l.Impacts.Length > 0)
                 .ToDictionary(l => l.Item, l => (IReadOnlyList<string>)l.Impacts, StringComparer.Ordinal);
             await using var glpi = new GlpiClient(http.CreateClient("glpi"), options, time);
             var counts = await new GlpiSync(glpi, time).Run(
-                GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-                    processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames, makerNames), domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
+                items, domainEvent.DryRun, (change, ct) => Record(change, ct), cancellationToken,
                 (role, count, ct) => Record(new RecordRoleHolders(Id<ManagementRole>.From(role), HolderCount.Create(count).GetValueOrThrow(), time.GetUtcNow()), ct),
                 (key, count, ct) => Record(new RecordGlpiTickets(AtlasItem.Create(key).GetValueOrThrow(), TicketCount.Create(count).GetValueOrThrow()), ct),
                 (key, change, ct) => change is { } c
@@ -114,7 +84,50 @@ public sealed class GlpiSyncEffect(
             : null;
     }
 
-    private async Task<List<TRow>> All<TRow>(Guid tenant, CancellationToken cancellationToken) where TRow : class, IProjection<TRow>
+
+    /// <summary>
+    /// What Atlas holds for GLPI (D-47): the items the sync writes, read from the lists GlpiSites … GlpiProcesses and the
+    /// systems' needs, and every item's link. Also the current items of the GLPI clean-up (D-94).
+    /// </summary>
+    public static async Task<(IReadOnlyList<GlpiItem> Items, IReadOnlyList<GlpiLinksRow> Links)> Read(
+        IReadModels reads, Guid tenantId, CancellationToken cancellationToken)
+    {
+        var sites = await All<GlpiSitesRow>(reads, tenantId, cancellationToken);
+        var spaces = await All<GlpiSpacesRow>(reads, tenantId, cancellationToken);
+        var teams = await All<GlpiTeamsRow>(reads, tenantId, cancellationToken);
+        var roles = await All<GlpiRolesRow>(reads, tenantId, cancellationToken);
+        var hosts = await All<GlpiHostsRow>(reads, tenantId, cancellationToken);
+        var devices = await All<GlpiDevicesRow>(reads, tenantId, cancellationToken);
+        var applications = await All<GlpiApplicationsRow>(reads, tenantId, cancellationToken);
+        var dataStores = await All<GlpiDataStoresRow>(reads, tenantId, cancellationToken);
+        var vendors = await All<GlpiVendorsRow>(reads, tenantId, cancellationToken);
+        var vendorKinds = (await All<VendorKindsRow>(reads, tenantId, cancellationToken)).ToDictionary(k => k.Id, k => k.Name);
+        var contracts = await All<GlpiContractsRow>(reads, tenantId, cancellationToken);
+        var systems = await All<GlpiSystemsRow>(reads, tenantId, cancellationToken);
+        var systemTypes = (await All<SystemTypesRow>(reads, tenantId, cancellationToken)).ToDictionary(t => t.Id, t => t.Name);
+        var criticality = (await All<TechnicalSystemsRow>(reads, tenantId, cancellationToken))
+            .Select(t => (t.Id, Level: GlpiMappings.Criticality(t))).Where(t => t.Level is not null).ToDictionary(t => t.Id, t => t.Level!);
+        var processes = await All<GlpiProcessesRow>(reads, tenantId, cancellationToken);
+        var areas = (await All<BusinessAreasRow>(reads, tenantId, cancellationToken)).ToDictionary(a => a.Id, a => a.Name);
+        var systemNeeds = await All<SystemNeedsRow>(reads, tenantId, cancellationToken);
+        var frameworks = (await All<FrameworksRow>(reads, tenantId, cancellationToken)).ToDictionary(f => f.Id, f => f.Name);
+        var equipment = await All<GlpiEquipmentRow>(reads, tenantId, cancellationToken);
+        var accounts = await All<GlpiAccountsRow>(reads, tenantId, cancellationToken);
+        var interfaces = await All<GlpiInterfacesRow>(reads, tenantId, cancellationToken);
+        var dataCategories = (await All<DataCategoriesRow>(reads, tenantId, cancellationToken)).ToDictionary(c => c.Id, c => c.Name);
+        // D-83: the names of the hosts', equipment's and accounts' types
+        var typeNames = (await All<HostTypesRow>(reads, tenantId, cancellationToken)).Select(t => (t.Id, t.Name))
+            .Concat((await All<EquipmentTypesRow>(reads, tenantId, cancellationToken)).Select(t => (t.Id, t.Name)))
+            .Concat((await All<AccountTypesRow>(reads, tenantId, cancellationToken)).Select(t => (t.Id, t.Name)))
+            .ToDictionary(t => t.Id, t => t.Name);
+        // D-91: the manufacturers' names
+        var makerNames = (await All<MakersRow>(reads, tenantId, cancellationToken)).ToDictionary(m => m.Id, m => m.Name);
+        var links = await All<GlpiLinksRow>(reads, tenantId, cancellationToken);
+        return (GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
+            processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames, makerNames), links);
+    }
+
+    private static async Task<List<TRow>> All<TRow>(IReadModels reads, Guid tenant, CancellationToken cancellationToken) where TRow : class, IProjection<TRow>
     {
         var rows = new List<TRow>();
         string? after = null;

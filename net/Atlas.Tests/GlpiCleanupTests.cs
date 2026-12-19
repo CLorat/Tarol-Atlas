@@ -1,0 +1,101 @@
+using System.Text.Json.Nodes;
+using Atlas.Hosting.Glpi;
+using Tarol.Options;
+
+namespace Atlas.Tests;
+
+/// <summary>
+/// The GLPI clean-up's plan (D-94), without GLPI: only an item whose Atlas id names no current Atlas item is ever chosen,
+/// never one with a current Atlas id or with none (made by hand); a Location or Group, which GLPI has no trash for, gets the
+/// current Atlas id of its twin, or is left; nothing current refuses the plan.
+/// </summary>
+public sealed class GlpiCleanupTests
+{
+    private static readonly HashSet<string> Current = new(["Host:current", "Site:new", "Space:new-hall", "Team:new"], StringComparer.Ordinal);
+
+    [Fact]
+    public void Only_an_item_whose_Atlas_id_is_not_current_is_chosen()
+    {
+        GlpiHeld[] held =
+        [
+            new(GlpiMappings.Computer, 1, "atlas:Host:current"),
+            new(GlpiMappings.Computer, 2, "", "made by hand", HasTrash: true),
+            new(GlpiMappings.Computer, 3, "srv-by-hand", "made by hand too", HasTrash: true),
+            new(GlpiMappings.Computer, 4, "atlas:", "no key", HasTrash: true),
+            new(GlpiMappings.Computer, 5, "atlas:Host:old", "old server", HasTrash: true),
+            new(GlpiMappings.Peripheral, 6, "atlas:Host:current", "same key, other type"),
+        ];
+
+        var plan = GlpiCleanup.Plan(held, Current, []);
+
+        var step = Assert.Single(plan.Steps);
+        Assert.Equal((5L, GlpiCleanupAction.Trash), (step.Item.Id, step.Action));
+        Assert.Equal((Current.Count, held.Length), (plan.Current, plan.Held));
+    }
+
+    [Fact]
+    public void Nothing_current_refuses_the_plan()
+    {
+        var refused = Assert.Throws<InvalidOperationException>(() =>
+            GlpiCleanup.Plan([new(GlpiMappings.Computer, 5, "atlas:Host:old", "old server", HasTrash: true)], new HashSet<string>(), []));
+        Assert.Contains("nothing is cleaned up", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_location_or_group_without_trash_gets_its_twin_s_Atlas_id_or_is_left()
+    {
+        GlpiHeld[] held =
+        [
+            new(GlpiMappings.Location, 10, "atlas:Site:old", "Hamburg Hub"),
+            new(GlpiMappings.Location, 11, "atlas:Space:old-hall", "hall a", Parent: 10),
+            new(GlpiMappings.Location, 12, "atlas:Site:gone", "Closed depot"),
+            new(GlpiMappings.Group, 20, "atlas:Team:new"),
+            new(GlpiMappings.Group, 21, "atlas:Team:old", "IT"),
+        ];
+        GlpiItem[] items =
+        [
+            Dropdown("Site:new", GlpiMappings.Location, "Hamburg Hub"),
+            Dropdown("Space:new-hall", GlpiMappings.Location, "Hall A", "Site:new"),
+            Dropdown("Team:new", GlpiMappings.Group, "IT"),
+        ];
+
+        var plan = GlpiCleanup.Plan(held, Current, items);
+
+        Assert.Equal(
+            [(10L, GlpiCleanupAction.Rekey, "Site:new"), (11L, GlpiCleanupAction.Rekey, "Space:new-hall"),
+                (12L, GlpiCleanupAction.Leave, null), (21L, GlpiCleanupAction.Leave, null)],
+            plan.Steps.Select(s => (s.Item.Id, s.Action, s.Key)).OrderBy(s => s.Id));
+    }
+
+    [Fact]
+    public void A_twin_under_another_parent_is_not_taken()
+    {
+        GlpiHeld[] held = [new(GlpiMappings.Location, 11, "atlas:Space:old-hall", "Hall A", Parent: 99)];
+        GlpiItem[] items = [Dropdown("Site:new", GlpiMappings.Location, "Hamburg Hub"), Dropdown("Space:new-hall", GlpiMappings.Location, "Hall A", "Site:new")];
+
+        var plan = GlpiCleanup.Plan(held, Current, items);
+
+        Assert.Equal(GlpiCleanupAction.Leave, Assert.Single(plan.Steps).Action);
+    }
+
+    [Fact]
+    public void The_report_names_each_item_and_the_totals()
+    {
+        var plan = GlpiCleanup.Plan(
+            [new(GlpiMappings.Computer, 5, "atlas:Host:old", "old server", HasTrash: true), new(GlpiMappings.Location, 12, "atlas:Site:gone", "Closed depot")],
+            Current, []);
+        using var output = new StringWriter();
+
+        GlpiCleanup.Report(plan, dryRun: true, output);
+
+        var text = output.ToString();
+        Assert.Contains("dry run: nothing is changed", text, StringComparison.Ordinal);
+        Assert.Contains("Computer: 1 to the trash", text, StringComparison.Ordinal);
+        Assert.Contains("  old server (id 5, atlas:Host:old)", text, StringComparison.Ordinal);
+        Assert.Contains("Total: 1 to the trash, 0 to get the current Atlas id, 1 left.", text, StringComparison.Ordinal);
+    }
+
+    private static GlpiItem Dropdown(string key, string type, string name, string? parent = null) =>
+        new(key, name, Option.None, Option.None, type, type == GlpiMappings.Location ? "Dropdowns/Location" : "Administration/Group",
+            new JsonObject { ["name"] = name }, parent is null ? [] : [new GlpiReference("parent", "x_id", parent, "parent")]);
+}

@@ -52,6 +52,8 @@ jobs:
           exit $status
       - name: The test site's deploy resets only by hand and only after a backup
         run: deploy/staging/deploy.test.sh
+      - name: The GLPI clean-up backs up before it trashes and is a dry run by default (D-94)
+        run: deploy/staging/glpi-cleanup.test.sh
       - name: No image comes from Docker Hub; every mirror image is listed (D-63)
         run: deploy/mirror/check.test.sh
 
