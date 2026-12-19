@@ -1,0 +1,207 @@
+context Atlas
+
+// D-96 (network 2): the physical topology. A network link is a cable (or a fibre, or a stack connection) from a port of a
+// piece of network equipment (a switch, router, firewall or load balancer) to exactly one other end: another piece of
+// equipment, a host or a device, with the port on that end, its speed, whether it carries one VLAN untagged (access), several
+// tagged (trunk) or is routed, the segments (VLANs) it carries, and what it is for: an edge port, an uplink toward the core,
+// or the link between redundant partners. Two links may back each other up (a host's two NICs to two switches, two uplinks).
+// The topology per site is worked out in the web app: a site's equipment is where its space is, which a list can't follow.
+
+/// A link's name: the cable's label or what the network team calls it: `C-0142`, `ham-core-sw-01 Gi1/0/48 uplink`.
+value LinkName: String (length 1..150) en "Name" de "Name"
+/// A port as its device names it: `Gi1/0/1`, `port1`, `vmnic0`, `eth0`.
+value PortName: String (length 1..60) en "Port" de "Port"
+
+/// How fast a link runs (D-96).
+enum LinkSpeed:
+  Mbit100 en "100 Mbit/s" de "100 Mbit/s",
+  Gbit1 en "1 Gbit/s" de "1 Gbit/s",
+  Gbit10 en "10 Gbit/s" de "10 Gbit/s",
+  Gbit25 en "25 Gbit/s" de "25 Gbit/s",
+  Gbit40 en "40 Gbit/s" de "40 Gbit/s",
+  Gbit100 en "100 Gbit/s" de "100 Gbit/s"
+
+/// What a link carries (D-96): one VLAN untagged, several tagged, or routed traffic (layer 3).
+enum PortMode:
+  Access en "Access (one VLAN)" de "Access (ein VLAN)",
+  Trunk en "Trunk (tagged VLANs)" de "Trunk (getaggte VLANs)",
+  Routed en "Routed" de "Geroutet"
+
+/// What a link is for (D-96): toward what is served, toward the core, or between redundant partners.
+enum LinkPurpose:
+  Edge en "Edge (to what it serves)" de "Edge (zu dem, was es versorgt)",
+  Uplink en "Uplink (toward the core)" de "Uplink (Richtung Kern)",
+  Peer en "Between partners" de "Zwischen Partnern"
+
+/// A network link (D-96) from a port of network equipment to exactly one other end; a reference names one aggregate
+/// (Tarol-Language 41), so the end is one of three fields.
+aggregate NetworkLink {
+  name: LinkName
+  fromEquipment: Equipment en "From" de "Von"
+  fromPort: PortName? en "Port" de "Port"
+  toEquipment: Equipment? en "To equipment" de "Zu Gerät"
+  toHost: Host? en "To host" de "Zu Host"
+  toDevice: Device? en "To device" de "Zu Endgerät"
+  toPort: PortName? en "Port at the other end" de "Port am anderen Ende"
+  speed: LinkSpeed? en "Speed" de "Geschwindigkeit"
+  mode: PortMode en "Mode" de "Modus"
+  /// The segments (VLANs) it carries: one on an access port, the tagged ones on a trunk, the transfer network on a routed link.
+  segments: List<Segment> en "VLANs carried" de "Übertragene VLANs"
+  purpose: LinkPurpose en "Purpose" de "Zweck"
+  /// The link that backs it up (D-96): a host's second NIC to the other switch, the second uplink. Recorded on one of the two.
+  redundantWith: NetworkLink? en "Redundant with" de "Redundant mit"
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Connected" de "Verbunden",
+    Removed en "Removed" de "Entfernt"
+
+  unique name ignoring case raises LinkNameTaken released in Removed
+
+  event Connected en "Connected" de "Verbunden" {
+    name: LinkName  fromEquipment: Equipment  fromPort: PortName?  toEquipment: Equipment?  toHost: Host?  toDevice: Device?
+    toPort: PortName?  speed: LinkSpeed?  mode: PortMode  segments: List<Segment>  purpose: LinkPurpose  description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: LinkName }
+  event Changed en "Changed" de "Geändert" { fromPort: PortName?  toPort: PortName?  speed: LinkSpeed?  purpose: LinkPurpose  description: Description? }
+  event VlansAssigned en "VLANs assigned" de "VLANs zugeordnet" { mode: PortMode  segments: List<Segment> }
+  event Paired en "Paired" de "Gepaart" { redundantWith: NetworkLink? }
+  event Unpaired en "Unpaired" de "Paar aufgelöst" { redundantWith: NetworkLink? }
+  event Removed en "Removed" de "Entfernt" { -> Removed }
+
+  frozen in Removed raises LinkRemoved
+  error LinkNameTaken conflict en "Another link has this name." de "Eine andere Verbindung hat diesen Namen."
+  error LinkRemoved conflict en "The link is removed; it can't be changed." de "Die Verbindung ist entfernt und kann nicht mehr geändert werden."
+  error OneOtherEnd invalid en "Name exactly one other end: a piece of equipment, a host or a device." de "Genau ein anderes Ende nennen: ein Infrastrukturgerät, einen Host oder ein Endgerät."
+  error AccessCarriesOne invalid en "An access port carries one VLAN; a trunk carries several." de "Ein Access-Port überträgt ein VLAN; ein Trunk mehrere."
+  error NotNetworkEquipment conflict en "A link starts at network equipment: a switch, router, firewall or load balancer." de "Eine Verbindung beginnt an Netzwerktechnik: Switch, Router, Firewall oder Load Balancer."
+  error LinkEquipmentRetired conflict en "That equipment is no longer used; choose equipment in use." de "Dieses Gerät wird nicht mehr verwendet; bitte eines in Verwendung wählen."
+  error PartnerLinkRemoved conflict en "That link is removed; choose a connected one." de "Diese Verbindung ist entfernt; bitte eine verbundene wählen."
+}
+
+command ConnectLink creates NetworkLink {
+  label en "Connect" de "Verbinden"
+  name: LinkName
+  fromEquipment: Equipment en "From" de "Von"
+  fromPort: PortName? en "Port" de "Port"
+  toEquipment: Equipment? en "To equipment" de "Zu Gerät"
+  toHost: Host? en "To host" de "Zu Host"
+  toDevice: Device? en "To device" de "Zu Endgerät"
+  toPort: PortName? en "Port at the other end" de "Port am anderen Ende"
+  speed: LinkSpeed? en "Speed" de "Geschwindigkeit"
+  mode: PortMode en "Mode" de "Modus"
+  segments: List<Segment> en "VLANs carried" de "Übertragene VLANs"
+  purpose: LinkPurpose en "Purpose" de "Zweck"
+  description: Description?
+  reads Equipment at input.fromEquipment
+  reads Host at input.toHost
+  reads Device at input.toDevice
+  guard oneEnd: (if input.toEquipment != null then 1 else 0) + (if input.toHost != null then 1 else 0) + (if input.toDevice != null then 1 else 0) == 1 raises OneOtherEnd at toEquipment
+  guard accessOne: input.mode != Access or count(input.segments) <= 1 raises AccessCarriesOne at segments
+  guard network: Equipment.kind == Switch or Equipment.kind == Router or Equipment.kind == Firewall or Equipment.kind == LoadBalancer raises NotNetworkEquipment
+  guard inUse: Equipment.state != Equipment.Retired raises LinkEquipmentRetired
+  emits Connected from input
+}
+
+command RenameLink on NetworkLink {
+  label en "Rename" de "Umbenennen"
+  name: LinkName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its ports, speed, purpose and description.
+command ChangeLink on NetworkLink {
+  label en "Change" de "Ändern"
+  fromPort: PortName? en "Port" de "Port"
+  toPort: PortName? en "Port at the other end" de "Port am anderen Ende"
+  speed: LinkSpeed? en "Speed" de "Geschwindigkeit"
+  purpose: LinkPurpose en "Purpose" de "Zweck"
+  description: Description?
+  emits Changed from input
+}
+
+/// Its mode and the VLANs it carries.
+command AssignLinkVlans on NetworkLink {
+  label en "VLANs" de "VLANs"
+  mode: PortMode en "Mode" de "Modus"
+  segments: List<Segment> en "VLANs carried" de "Übertragene VLANs"
+  guard accessOne: input.mode != Access or count(input.segments) <= 1 raises AccessCarriesOne at segments
+  emits VlansAssigned from input
+}
+
+/// The link that backs it up (D-96). That it isn't paired with itself can't be checked (Tarol-Language 43).
+command PairLink on NetworkLink {
+  label en "Pair with" de "Paaren mit"
+  partner: NetworkLink en "Redundant with" de "Redundant mit"
+  reads NetworkLink at input.partner
+  guard partnerConnected: NetworkLink.state == NetworkLink.Active raises PartnerLinkRemoved
+  emits Paired { redundantWith <- input.partner }
+}
+
+command UnpairLink on NetworkLink {
+  label en "Unpair" de "Paar auflösen"
+  skip when redundantWith == null
+  emits Unpaired { redundantWith <- null }
+}
+
+command RemoveLink on NetworkLink {
+  label en "Remove" de "Entfernen"
+  transitions Active -> Removed
+  emits Removed { }
+}
+
+view NetworkLinkDetails of NetworkLink {
+  shows all
+  title name
+  related TopologyLinks by redundantWith en "Redundant partner of" de "Redundanter Partner von"
+}
+
+/// Every link with its two ends, ports, speed and mode. Its purpose is on its page and on the topology page: with it the list
+/// is wider than 1440 px.
+list NetworkLinks of NetworkLink version 1 {
+  columns name sort default, fromEquipment, fromEquipment.name, fromPort, toEquipment, toEquipment.name, toHost, toHost.name,
+    toDevice, toDevice.name, toPort, speed, mode, state
+  filter fromEquipment, toEquipment, toHost, toDevice, mode, state
+  picker
+}
+
+/// What the topology page reads (D-96): every link with the VLANs it carries and its redundant partner. Not on a screen.
+list TopologyLinks of NetworkLink version 1 {
+  columns name sort default, fromEquipment, fromPort, toEquipment, toHost, toDevice, toPort, speed, mode, segments, purpose,
+    redundantWith, state
+  filter fromEquipment, toEquipment, toHost, toDevice, redundantWith, state
+}
+
+/// A trunk that names no VLAN (D-96): what it carries is unknown.
+finding trunk-without-vlans info about NetworkLink l
+  when l.state == Active and l.mode == Trunk and count(l.segments) == 0
+  names l.name
+  en "Name the VLANs {name} carries." de "Die VLANs nennen, die {name} überträgt."
+
+/// A connected link from equipment no longer used (D-96).
+finding link-from-retired-equipment info about NetworkLink l
+  when l.state == Active and l.fromEquipment.state == Retired
+  names l.name, l.fromEquipment.name as equipment
+  en "Remove {name}: it starts at {equipment}, which is no longer used." de "{name} entfernen: Sie beginnt an {equipment}, das nicht mehr verwendet wird."
+
+/// A connected link to equipment no longer used (D-96).
+finding link-to-retired-equipment info about NetworkLink l
+  when l.state == Active and l.toEquipment != null and l.toEquipment.state == Retired
+  names l.name, l.toEquipment.name as equipment
+  en "Remove {name}: it ends at {equipment}, which is no longer used." de "{name} entfernen: Sie endet an {equipment}, das nicht mehr verwendet wird."
+
+/// A connected link to a host no longer used (D-96).
+finding link-to-retired-host info about NetworkLink l
+  when l.state == Active and l.toHost != null and l.toHost.state == Retired
+  names l.name, l.toHost.name as host
+  en "Remove {name}: it ends at {host}, which is no longer used." de "{name} entfernen: Sie endet an {host}, der nicht mehr verwendet wird."
+
+/// A connected link to a device no longer used (D-96).
+finding link-to-retired-device info about NetworkLink l
+  when l.state == Active and l.toDevice != null and l.toDevice.state == Retired
+  names l.name, l.toDevice.name as device
+  en "Remove {name}: it ends at {device}, which is no longer used." de "{name} entfernen: Sie endet an {device}, das nicht mehr verwendet wird."

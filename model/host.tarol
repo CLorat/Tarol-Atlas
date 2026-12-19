@@ -367,6 +367,7 @@ view HostDetails of Host {
   related Accounts by usedByHosts en "Service accounts" de "Dienstkonten"
   related DataStores by hosts en "Data stores" de "Datenspeicher"
   related HostContracts by hosts en "Contracts" de "Verträge"
+  related NetworkLinks by toHost en "Network links" de "Netzwerkverbindungen"
 }
 
 /// Every host with its kind, operating system, where it runs and its owner.

@@ -301,4 +301,26 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.data-store-without-engine': 'Choose the database engine of {name}, so its end of support comes due',
     // D-95: a host in no network segment
     'todo.host-without-segment': 'Place {name} in its network segment',
+    // D-96: the topology per site, and the links' to-dos
+    'topology.title': 'Topology',
+    'topology.lead':
+        'Per site, each switch, router and firewall with what it hangs off, its redundant partners and what hangs off it, port by port. A site’s equipment is where its rack or room is. A diagram comes later.',
+    'topology.loading': 'Loading the links…',
+    'topology.empty': 'No network equipment yet.',
+    'topology.noSite': 'In no space',
+    'topology.uplinks': 'Hangs off',
+    'topology.peers': 'Redundant partners',
+    'topology.connected': 'What hangs off it',
+    'topology.port': 'Port',
+    'topology.other': 'Other end',
+    'topology.speed': 'Speed',
+    'topology.mode': 'Mode',
+    'topology.vlans': 'VLANs',
+    'topology.link': 'Link',
+    'topology.redundant': '(redundant)',
+    'todo.trunk-without-vlans': 'Name the VLANs {name} carries',
+    'todo.link-from-retired-equipment': 'Remove {name}: it starts at {equipment}, which is no longer used',
+    'todo.link-to-retired-equipment': 'Remove {name}: it ends at {equipment}, which is no longer used',
+    'todo.link-to-retired-host': 'Remove {name}: it ends at {host}, which is no longer used',
+    'todo.link-to-retired-device': 'Remove {name}: it ends at {device}, which is no longer used',
 };

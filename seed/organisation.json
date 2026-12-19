@@ -6631,6 +6631,162 @@
           "HAM-2-OT"
         ]
       }
+    },
+    {
+      "$comment": "The cabling in the HAM server room (D-96): each ESX server to both core switches, the switches to each other and both to the firewall, the UPS's management port",
+      "ConnectLink": {
+        "name": "C-HAM-001",
+        "fromEquipment": "ham-core-sw-01",
+        "fromPort": "Te1/0/1",
+        "toHost": "ham-esx-01",
+        "toPort": "vmnic0",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV"
+        ],
+        "purpose": "Edge"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-002",
+        "fromEquipment": "ham-core-sw-02",
+        "fromPort": "Te1/0/1",
+        "toHost": "ham-esx-01",
+        "toPort": "vmnic1",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV"
+        ],
+        "purpose": "Edge"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-003",
+        "fromEquipment": "ham-core-sw-01",
+        "fromPort": "Te1/0/2",
+        "toHost": "ham-esx-02",
+        "toPort": "vmnic0",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV"
+        ],
+        "purpose": "Edge"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-004",
+        "fromEquipment": "ham-core-sw-02",
+        "fromPort": "Te1/0/2",
+        "toHost": "ham-esx-02",
+        "toPort": "vmnic1",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV"
+        ],
+        "purpose": "Edge"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-010",
+        "fromEquipment": "ham-core-sw-01",
+        "fromPort": "Fo1/1/1",
+        "toEquipment": "ham-core-sw-02",
+        "toPort": "Fo1/1/1",
+        "speed": "Gbit40",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV",
+          "HAM-DMZ",
+          "HAM-OFFICE",
+          "HAM-GUEST"
+        ],
+        "purpose": "Peer",
+        "description": "The link between the two core switches."
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-011",
+        "fromEquipment": "ham-core-sw-01",
+        "fromPort": "Te1/0/48",
+        "toEquipment": "ham-fw-01",
+        "toPort": "port1",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV",
+          "HAM-DMZ",
+          "HAM-OFFICE",
+          "HAM-GUEST"
+        ],
+        "purpose": "Uplink"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-012",
+        "fromEquipment": "ham-core-sw-02",
+        "fromPort": "Te1/0/48",
+        "toEquipment": "ham-fw-01",
+        "toPort": "port2",
+        "speed": "Gbit10",
+        "mode": "Trunk",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV",
+          "HAM-DMZ",
+          "HAM-OFFICE",
+          "HAM-GUEST"
+        ],
+        "purpose": "Uplink"
+      }
+    },
+    {
+      "ConnectLink": {
+        "name": "C-HAM-020",
+        "fromEquipment": "ham-core-sw-01",
+        "fromPort": "Gi1/0/10",
+        "toEquipment": "ham-ups-01",
+        "toPort": "mgmt",
+        "speed": "Gbit1",
+        "mode": "Access",
+        "segments": [
+          "HAM-MGMT"
+        ],
+        "purpose": "Edge"
+      }
+    },
+    {
+      "PairLink": {
+        "networkLink": "C-HAM-002",
+        "partner": "C-HAM-001"
+      }
+    },
+    {
+      "PairLink": {
+        "networkLink": "C-HAM-004",
+        "partner": "C-HAM-003"
+      }
+    },
+    {
+      "PairLink": {
+        "networkLink": "C-HAM-012",
+        "partner": "C-HAM-011"
+      }
     }
   ]
 }

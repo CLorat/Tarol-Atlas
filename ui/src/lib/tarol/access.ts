@@ -136,6 +136,9 @@ export const access = {
   assignHostSegments: {
     editor: "always"
   },
+  assignLinkVlans: {
+    editor: "always"
+  },
   assignSpaceCharacteristics: {
     editor: "always"
   },
@@ -248,6 +251,9 @@ export const access = {
     editor: "always"
   },
   changeInterfaceOwner: {
+    editor: "always"
+  },
+  changeLink: {
     editor: "always"
   },
   changeNeed: {
@@ -393,6 +399,9 @@ export const access = {
     editor: "always"
   },
   concludeContract: {
+    editor: "always"
+  },
+  connectLink: {
     editor: "always"
   },
   contractDetails: {
@@ -863,6 +872,14 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  networkLinkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  networkLinks: {
+    viewer: "always",
+    editor: "always"
+  },
   networkZoneDetails: {
     viewer: "always",
     editor: "always"
@@ -895,6 +912,9 @@ export const access = {
     editor: "always"
   },
   pairEquipment: {
+    editor: "always"
+  },
+  pairLink: {
     editor: "always"
   },
   planApplication: {
@@ -1003,6 +1023,9 @@ export const access = {
   removeAreaExclusion: {
     editor: "always"
   },
+  removeLink: {
+    editor: "always"
+  },
   removeScopeInterface: {
     editor: "always"
   },
@@ -1058,6 +1081,9 @@ export const access = {
     editor: "always"
   },
   renameInterface: {
+    editor: "always"
+  },
+  renameLink: {
     editor: "always"
   },
   renameMaker: {
@@ -1468,10 +1494,17 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  topologyLinks: {
+    viewer: "always",
+    editor: "always"
+  },
   treatRisk: {
     editor: "always"
   },
   unpairEquipment: {
+    editor: "always"
+  },
+  unpairLink: {
     editor: "always"
   },
   vendorDetails: {

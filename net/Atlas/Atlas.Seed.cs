@@ -555,6 +555,20 @@ public static class AtlasSeed
             { Members = ["systemNeed", "importance", "confidentiality", "integrity", "availability", "note"], Required = ["systemNeed", "importance"], References = [new("systemNeed", "SystemNeed")] },
         new SeedCommand<DropSystemNeed>("DropSystemNeed", "SystemNeed", Json.GetTypeInfo<DropSystemNeed>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["systemNeed"], Required = ["systemNeed"], References = [new("systemNeed", "SystemNeed")] },
+        new SeedCommand<ConnectLink>("ConnectLink", "NetworkLink", Json.GetTypeInfo<ConnectLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "fromEquipment", "fromPort", "toEquipment", "toHost", "toDevice", "toPort", "speed", "mode", "segments", "purpose", "description"], Required = ["name", "fromEquipment", "mode", "purpose"], Lists = ["segments"], References = [new("fromEquipment", "Equipment"), new("toEquipment", "Equipment"), new("toHost", "Host"), new("toDevice", "Device"), new("segments", "Segment")], Title = "name" },
+        new SeedCommand<RenameLink>("RenameLink", "NetworkLink", Json.GetTypeInfo<RenameLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink", "name"], Required = ["networkLink", "name"], References = [new("networkLink", "NetworkLink")] },
+        new SeedCommand<ChangeLink>("ChangeLink", "NetworkLink", Json.GetTypeInfo<ChangeLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink", "fromPort", "toPort", "speed", "purpose", "description"], Required = ["networkLink", "purpose"], References = [new("networkLink", "NetworkLink")] },
+        new SeedCommand<AssignLinkVlans>("AssignLinkVlans", "NetworkLink", Json.GetTypeInfo<AssignLinkVlans>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink", "mode", "segments"], Required = ["networkLink", "mode"], Lists = ["segments"], References = [new("networkLink", "NetworkLink"), new("segments", "Segment")] },
+        new SeedCommand<PairLink>("PairLink", "NetworkLink", Json.GetTypeInfo<PairLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink", "partner"], Required = ["networkLink", "partner"], References = [new("networkLink", "NetworkLink"), new("partner", "NetworkLink")] },
+        new SeedCommand<UnpairLink>("UnpairLink", "NetworkLink", Json.GetTypeInfo<UnpairLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink"], Required = ["networkLink"], References = [new("networkLink", "NetworkLink")] },
+        new SeedCommand<RemoveLink>("RemoveLink", "NetworkLink", Json.GetTypeInfo<RemoveLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["networkLink"], Required = ["networkLink"], References = [new("networkLink", "NetworkLink")] },
         new SeedCommand<DefineHostType>("DefineHostType", "HostType", Json.GetTypeInfo<DefineHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["name", "description", "behaviour"], Required = ["name", "behaviour"], Title = "name" },
         new SeedCommand<RenameHostType>("RenameHostType", "HostType", Json.GetTypeInfo<RenameHostType>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

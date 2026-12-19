@@ -8364,4 +8364,285 @@ public sealed class AtlasModelTests
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SegmentNameTaken");
         Assert.Equal(SegmentErrors.SegmentNameTaken, Assert.IsType<Error>(violation4).Code);
     }
+
+    [Fact]
+    public async Task ASwitchLinksAHostOnATrunk()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var server = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var srv = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-MGMT"), new VlanId(10), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var mgmt = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var sw = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddHost: {outcome6.Result}");
+        var esx = (Id<Host>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0001"), new PortName("Te1/0/1"), Option.None, new PortName("vmnic0"), LinkSpeed.Gbit10, PortMode.Trunk, new Id<Segment>[] { srv, mgmt }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        var link = (Id<NetworkLink>)outcome7.Result.GetValueOrThrow().StreamId;
+        var topologyLinksRows = ProjectionTest<TopologyLinksRow>.Over(test.Store);
+        await topologyLinksRows.CatchUp();
+        var row1 = topologyLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(sw.Value, row1.FromEquipment);
+        Assert.Equal(esx.Value, row1.ToHost);
+        Assert.Equal(new Guid[] { srv.Value, mgmt.Value }, row1.Segments);
+        Assert.Equal(PortMode.Trunk, row1.Mode);
+        var networkLinksRows = ProjectionTest<NetworkLinksRow>.Over(test.Store);
+        await networkLinksRows.CatchUp();
+        var row2 = networkLinksRows.Row(link.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal("ham-esx-01", row2.ToHostName);
+        Assert.Equal(LinkSpeed.Gbit10, row2.Speed);
+        var rows1 = ProjectionTest<TrunkWithoutVlansFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(TrunkWithoutVlansFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "trunk-without-vlans");
+    }
+
+    [Fact]
+    public async Task ATrunkWithoutVlansIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-02"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var sw2 = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ConnectLink(sw, Option.None, Option.None, new LinkName("C-0002"), Option.None, sw2, Option.None, null, PortMode.Trunk, new Id<Segment>[] { }, LinkPurpose.Peer, Option.None), Actor.User("ada"));
+        var link = (Id<NetworkLink>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<TrunkWithoutVlansFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(TrunkWithoutVlansFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "trunk-without-vlans");
+    }
+
+    [Fact]
+    public async Task ALinkHasExactlyOneOtherEnd()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-02"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var sw2 = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddHost: {outcome4.Result}");
+        var esx = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0003"), Option.None, sw2, Option.None, null, PortMode.Trunk, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneOtherEnd");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == NetworkLinkErrors.OneOtherEnd);
+    }
+
+    [Fact]
+    public async Task ALinkNamesItsOtherEnd()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new ConnectLink(sw, Option.None, Option.None, new LinkName("C-0004"), Option.None, Option.None, Option.None, null, PortMode.Trunk, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error OneOtherEnd");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == NetworkLinkErrors.OneOtherEnd);
+    }
+
+    [Fact]
+    public async Task AnAccessPortCarriesOneVlan()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var server = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddSegment: {outcome3.Result}");
+        var srv = (Id<Segment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-MGMT"), new VlanId(10), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var mgmt = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var sw = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddHost: {outcome6.Result}");
+        var esx = (Id<Host>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0005"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { mgmt }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given ConnectLink: {outcome7.Result}");
+        var link = (Id<NetworkLink>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignLinkVlans(link, PortMode.Access, new Id<Segment>[] { srv, mgmt }), Actor.User("ada"));
+        Assert.True(outcome8.Result.TryGetValue(out Violation? violation8), "expected the error AccessCarriesOne");
+        Assert.Contains(Assert.IsType<Invalid>(violation8).Errors, error => error.Code == NetworkLinkErrors.AccessCarriesOne);
+    }
+
+    [Fact]
+    public async Task ALinkStartsAtNetworkEquipment()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var ups = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ConnectLink(ups, esx, Option.None, new LinkName("C-0006"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NotNetworkEquipment");
+        Assert.Equal(NetworkLinkErrors.NotNetworkEquipment, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ALinkToARetiredHostIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0007"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ConnectLink: {outcome4.Result}");
+        var link = (Id<NetworkLink>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<LinkToRetiredHostFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(LinkToRetiredHostFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "link-to-retired-host");
+        var outcome5 = await test.When(new RetireHost(esx), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireHost: {outcome5.Result}");
+        var rows2 = ProjectionTest<LinkToRetiredHostFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkToRetiredHostFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "link-to-retired-host");
+    }
+
+    [Fact]
+    public async Task ALinkFromRetiredEquipmentIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var fw = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ConnectLink(sw, Option.None, Option.None, new LinkName("C-0008"), Option.None, fw, Option.None, null, PortMode.Routed, new Id<Segment>[] { }, LinkPurpose.Uplink, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ConnectLink: {outcome4.Result}");
+        var link = (Id<NetworkLink>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RetireEquipment(sw), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given RetireEquipment: {outcome5.Result}");
+        var rows1 = ProjectionTest<LinkFromRetiredEquipmentFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(LinkFromRetiredEquipmentFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "link-from-retired-equipment");
+        var outcome6 = await test.When(new RetireEquipment(fw), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given RetireEquipment: {outcome6.Result}");
+        var rows2 = ProjectionTest<LinkToRetiredEquipmentFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(LinkToRetiredEquipmentFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = link.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "link-to-retired-equipment");
+    }
+
+    [Fact]
+    public async Task ARemovedLinkBacksNothingUp()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-02"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var sw2 = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddHost: {outcome4.Result}");
+        var esx = (Id<Host>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0009"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ConnectLink: {outcome5.Result}");
+        var first = (Id<NetworkLink>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new ConnectLink(sw2, esx, Option.None, new LinkName("C-0010"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given ConnectLink: {outcome6.Result}");
+        var second = (Id<NetworkLink>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new PairLink(first, second), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given PairLink: {outcome7.Result}");
+        var topologyLinksRows = ProjectionTest<TopologyLinksRow>.Over(test.Store);
+        await topologyLinksRows.CatchUp();
+        var row1 = topologyLinksRows.Row(first.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(second.Value, row1.RedundantWith);
+        var outcome8 = await test.When(new RemoveLink(second), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given RemoveLink: {outcome8.Result}");
+        var outcome9 = await test.When(new UnpairLink(first), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given UnpairLink: {outcome9.Result}");
+        var outcome10 = await test.When(new PairLink(first, second), Actor.User("ada"));
+        Assert.True(outcome10.Result.TryGetValue(out Violation? violation10), "expected the error PartnerLinkRemoved");
+        Assert.Equal(NetworkLinkErrors.PartnerLinkRemoved, Assert.IsType<Error>(violation10).Code);
+    }
+
+    [Fact]
+    public async Task ALinkNameIsTakenOnce()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("ham-esx-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddHost: {outcome3.Result}");
+        var esx = (Id<Host>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("C-0011"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ConnectLink: {outcome4.Result}");
+        var networkLink = (Id<NetworkLink>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new ConnectLink(sw, esx, Option.None, new LinkName("c-0011"), Option.None, Option.None, Option.None, null, PortMode.Access, new Id<Segment>[] { }, LinkPurpose.Edge, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error LinkNameTaken");
+        Assert.Equal(NetworkLinkErrors.LinkNameTaken, Assert.IsType<Error>(violation5).Code);
+    }
 }

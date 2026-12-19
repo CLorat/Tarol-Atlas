@@ -210,6 +210,9 @@ view EquipmentDetails of Equipment {
   related HostDependencies by dependsOn en "Hosts that depend on it" de "Hosts, die davon abhängen"
   related EquipmentList by dependsOn en "Equipment that depends on it" de "Geräte, die davon abhängen"
   related EquipmentList by redundantWith en "Redundant partner of" de "Redundanter Partner von"
+  // D-96: what hangs off it, and what it hangs off
+  related NetworkLinks by fromEquipment en "Links from its ports" de "Verbindungen von seinen Ports"
+  related NetworkLinks by toEquipment en "Linked to (upstream)" de "Verbunden mit (aufwärts)"
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.

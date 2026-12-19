@@ -3036,3 +3036,107 @@ test ASegmentNameIsTakenOnce {
   when AddSegment { name <- "ham-office"  zone <- office  owner <- itTeam } by ada
   then error SegmentNameTaken
 }
+
+// D-96: network links between equipment, hosts and devices
+
+test ASwitchLinksAHostOnATrunk {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddSegment { name <- "HAM-SRV"  zone <- server  vlan <- 20  owner <- itTeam } by ada -> srv
+  given AddSegment { name <- "HAM-MGMT"  zone <- server  vlan <- 10  owner <- itTeam } by ada -> mgmt
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  when ConnectLink { name <- "C-0001"  fromEquipment <- sw  fromPort <- "Te1/0/1"  toHost <- esx  toPort <- "vmnic0"  speed <- Gbit10  mode <- Trunk  segments <- [srv, mgmt]  purpose <- Edge } by ada -> link
+  then list TopologyLinks row link { fromEquipment <- sw  toHost <- esx  segments <- [srv, mgmt]  mode <- Trunk }
+  then list NetworkLinks row link { toHostName <- "ham-esx-01"  speed <- Gbit10 }
+  then no finding trunk-without-vlans on link at 2026-12-19T11:00
+}
+
+test ATrunkWithoutVlansIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddEquipment { name <- "ham-core-sw-02"  kind <- Switch  owner <- itTeam } by ada -> sw2
+  when ConnectLink { name <- "C-0002"  fromEquipment <- sw  toEquipment <- sw2  mode <- Trunk  segments <- []  purpose <- Peer } by ada -> link
+  then finding trunk-without-vlans on link at 2026-12-19T11:00
+}
+
+test ALinkHasExactlyOneOtherEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddEquipment { name <- "ham-core-sw-02"  kind <- Switch  owner <- itTeam } by ada -> sw2
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  when ConnectLink { name <- "C-0003"  fromEquipment <- sw  toEquipment <- sw2  toHost <- esx  mode <- Trunk  segments <- []  purpose <- Edge } by ada
+  then error OneOtherEnd
+}
+
+test ALinkNamesItsOtherEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  when ConnectLink { name <- "C-0004"  fromEquipment <- sw  mode <- Trunk  segments <- []  purpose <- Edge } by ada
+  then error OneOtherEnd
+}
+
+test AnAccessPortCarriesOneVlan {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddSegment { name <- "HAM-SRV"  zone <- server  vlan <- 20  owner <- itTeam } by ada -> srv
+  given AddSegment { name <- "HAM-MGMT"  zone <- server  vlan <- 10  owner <- itTeam } by ada -> mgmt
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  given ConnectLink { name <- "C-0005"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- [mgmt]  purpose <- Edge } by ada -> link
+  when AssignLinkVlans { mode <- Access  segments <- [srv, mgmt] } on link by ada
+  then error AccessCarriesOne
+}
+
+test ALinkStartsAtNetworkEquipment {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- itTeam } by ada -> ups
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  when ConnectLink { name <- "C-0006"  fromEquipment <- ups  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada
+  then error NotNetworkEquipment
+}
+
+test ALinkToARetiredHostIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  given ConnectLink { name <- "C-0007"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada -> link
+  then no finding link-to-retired-host on link at 2026-12-19T11:00
+  given RetireHost on esx by ada
+  then finding link-to-retired-host on link at 2026-12-19T11:00
+}
+
+test ALinkFromRetiredEquipmentIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given ConnectLink { name <- "C-0008"  fromEquipment <- sw  toEquipment <- fw  mode <- Routed  segments <- []  purpose <- Uplink } by ada -> link
+  given RetireEquipment on sw by ada
+  then finding link-from-retired-equipment on link at 2026-12-19T11:00
+  given RetireEquipment on fw by ada
+  then finding link-to-retired-equipment on link at 2026-12-19T11:00
+}
+
+test ARemovedLinkBacksNothingUp {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddEquipment { name <- "ham-core-sw-02"  kind <- Switch  owner <- itTeam } by ada -> sw2
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  given ConnectLink { name <- "C-0009"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada -> first
+  given ConnectLink { name <- "C-0010"  fromEquipment <- sw2  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada -> second
+  given PairLink { partner <- second } on first by ada
+  then list TopologyLinks row first { redundantWith <- second }
+  given RemoveLink on second by ada
+  given UnpairLink on first by ada
+  when PairLink { partner <- second } on first by ada
+  then error PartnerLinkRemoved
+}
+
+test ALinkNameIsTakenOnce {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddHost { name <- "ham-esx-01"  kind <- Physical  owner <- itTeam } by ada -> esx
+  given ConnectLink { name <- "C-0011"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada
+  when ConnectLink { name <- "c-0011"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada
+  then error LinkNameTaken
+}

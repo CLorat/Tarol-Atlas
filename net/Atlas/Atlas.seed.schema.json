@@ -13282,6 +13282,386 @@
           {
             "type": "object",
             "properties": {
+              "ConnectLink": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "fromEquipment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "fromPort": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "toEquipment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "toHost": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Host an earlier step created."
+                  },
+                  "toDevice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Device an earlier step created."
+                  },
+                  "toPort": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "speed": {
+                    "enum": [
+                      "Mbit100",
+                      "Gbit1",
+                      "Gbit10",
+                      "Gbit25",
+                      "Gbit40",
+                      "Gbit100",
+                      null
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "Access",
+                      "Trunk",
+                      "Routed"
+                    ]
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  },
+                  "purpose": {
+                    "enum": [
+                      "Edge",
+                      "Uplink",
+                      "Peer"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "fromEquipment",
+                  "mode",
+                  "purpose"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ConnectLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameLink": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its ports, speed, purpose and description.",
+            "type": "object",
+            "properties": {
+              "ChangeLink": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fromPort": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "toPort": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "speed": {
+                    "enum": [
+                      "Mbit100",
+                      "Gbit1",
+                      "Gbit10",
+                      "Gbit25",
+                      "Gbit40",
+                      "Gbit100",
+                      null
+                    ]
+                  },
+                  "purpose": {
+                    "enum": [
+                      "Edge",
+                      "Uplink",
+                      "Peer"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink",
+                  "purpose"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its mode and the VLANs it carries.",
+            "type": "object",
+            "properties": {
+              "AssignLinkVlans": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mode": {
+                    "enum": [
+                      "Access",
+                      "Trunk",
+                      "Routed"
+                    ]
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink",
+                  "mode"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignLinkVlans"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The link that backs it up (D-96). That it isn't paired with itself can't be checked (Tarol-Language 43).",
+            "type": "object",
+            "properties": {
+              "PairLink": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "partner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a NetworkLink an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink",
+                  "partner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PairLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "UnpairLink": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "UnpairLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RemoveLink": {
+                "type": "object",
+                "properties": {
+                  "networkLink": {
+                    "description": "The name of a NetworkLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "networkLink"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the NetworkLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RemoveLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
               "DefineHostType": {
                 "type": "object",
                 "properties": {

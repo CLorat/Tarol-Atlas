@@ -713,4 +713,5 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** `shows Segments as graph by zone` (and for a list of references, `as graph by dependsOn`): nodes grouped by
   a reference, edges by another, laid out automatically, each node linking to its page.
 * **Meanwhile:** lists: a segment's page lists its hosts, devices and equipment, a zone's its segments, a site's its network
-  segments (the owner, 2026-12-19: "list views first; a diagram later").
+  segments (the owner, 2026-12-19: "list views first; a diagram later"). D-96: the page *Topology* lists per site what each
+  switch, router and firewall hangs off and what hangs off it, port by port; a drawn network plan waits for this.
