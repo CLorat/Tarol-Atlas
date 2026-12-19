@@ -1005,8 +1005,6 @@ export type CloseRisk = object;
 
 export type CloseSite = object;
 
-export type CloudProvider = string;
-
 export type CloudRegion = string;
 
 export interface ClusterMembersRow {
@@ -2036,7 +2034,6 @@ export interface GlpiSystemsRow {
   parent: string | null;
   type: string;
   vendor: string | null;
-  vendorText: string | null;
   owner: string;
   location: string | null;
   description: string | null;
@@ -2116,7 +2113,6 @@ export interface HostDetails {
   runsOn: IdOfHost | null;
   space: IdOfSpace | null;
   provider: IdOfVendor | null;
-  providerText: CloudProvider | null;
   region: CloudRegion | null;
   owner: IdOfTeam;
   description: Description | null;
@@ -3864,7 +3860,6 @@ export interface SystemVendorsRow {
   name: string;
   type: string;
   vendor: string | null;
-  vendorText: string | null;
   owner: string;
   state: TechnicalSystemState;
   typeName?: string;
@@ -3919,7 +3914,6 @@ export interface TechnicalSystemDetails {
   name: SystemName;
   type: IdOfSystemType;
   vendor: IdOfVendor | null;
-  vendorText: Manufacturer | null;
   owner: IdOfTeam;
   description: Description | null;
   parent: IdOfTechnicalSystem | null;
@@ -20452,10 +20446,6 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        vendorText: {
-          type: "text",
-          nullable: true,
-        },
         owner: {
           type: "uuid",
         },
@@ -20702,10 +20692,6 @@ export const shapes = {
         provider: {
           type: "id",
           id: "Vendor",
-          nullable: true,
-        },
-        providerText: {
-          type: "text",
           nullable: true,
         },
         region: {
@@ -24931,10 +24917,6 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
-        vendorText: {
-          type: "text",
-          nullable: true,
-        },
         owner: {
           type: "uuid",
         },
@@ -25344,10 +25326,6 @@ export const shapes = {
         vendor: {
           type: "id",
           id: "Vendor",
-          nullable: true,
-        },
-        vendorText: {
-          type: "text",
           nullable: true,
         },
         owner: {

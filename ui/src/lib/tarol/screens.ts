@@ -5937,7 +5937,6 @@ export const reads = {
       "parent",
       "type",
       "vendor",
-      "vendorText",
       "owner",
       "location",
       "description",
@@ -7376,7 +7375,6 @@ export const reads = {
       "typeName",
       "vendor",
       "vendorName",
-      "vendorText",
       "owner",
       "ownerName",
       "state"

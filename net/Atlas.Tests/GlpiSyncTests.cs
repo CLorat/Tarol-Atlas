@@ -824,7 +824,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     {
         var team = Guid.NewGuid();
         var area = Guid.NewGuid();
-        var system = new GlpiSystemsRow(Guid.NewGuid(), "TMS", null, Guid.NewGuid(), null, null, team, null, null, TechnicalSystemState.InUse);
+        var system = new GlpiSystemsRow(Guid.NewGuid(), "TMS", null, Guid.NewGuid(), null, team, null, null, TechnicalSystemState.InUse);
         var active = new GlpiProcessesRow(Guid.NewGuid(), "Line haul", area, team, "Between hubs.", BusinessProcessState.Active);
         var retired = new GlpiProcessesRow(Guid.NewGuid(), "Old haul", area, team, null, BusinessProcessState.Retired);
         var dropped = new GlpiProcessesRow(Guid.NewGuid(), "Inventory", area, team, null, BusinessProcessState.Active);

@@ -351,7 +351,8 @@ command PutHostIntoUse on Host {
 }
 
 view HostDetails of Host {
-  shows all
+  // D-93: every field but the provider as noted before (D-43), which no host recorded since has, and the reset left none
+  shows name, kind, operatingSystem, runsOn, space, provider, region, owner, description, memberOf, managedBy, dependsOn, type, characteristics, state
   title name
   related Hosts by runsOn en "Runs (a cluster: its virtual machines)" de "Betreibt (ein Cluster: seine virtuellen Maschinen)"
   // D-70: the note belongs on a cluster's page alone; a view can't show a text by a condition (upstream suggestion 73)

@@ -110980,19 +110980,6 @@
       "CloseSite": {
         "type": "object"
       },
-      "CloudProvider": {
-        "maxLength": 100,
-        "minLength": 1,
-        "type": "string",
-        "x-tarol-rules": [
-          {
-            "rule": "Length",
-            "code": "Length",
-            "min": 1,
-            "max": 100
-          }
-        ]
-      },
       "CloudRegion": {
         "maxLength": 100,
         "minLength": 1,
@@ -116268,7 +116255,6 @@
           "parent",
           "type",
           "vendor",
-          "vendorText",
           "owner",
           "location",
           "description",
@@ -116300,12 +116286,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "vendorText": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "owner": {
             "type": "string",
@@ -116621,7 +116601,6 @@
           "runsOn",
           "space",
           "provider",
-          "providerText",
           "region",
           "owner",
           "description",
@@ -116681,16 +116660,6 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfVendor"
-              }
-            ]
-          },
-          "providerText": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CloudProvider"
               }
             ]
           },
@@ -124981,7 +124950,6 @@
           "name",
           "type",
           "vendor",
-          "vendorText",
           "owner",
           "state"
         ],
@@ -125004,12 +124972,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "vendorText": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "owner": {
             "type": "string",
@@ -125381,7 +125343,6 @@
           "name",
           "type",
           "vendor",
-          "vendorText",
           "owner",
           "description",
           "parent",
@@ -125410,16 +125371,6 @@
               },
               {
                 "$ref": "#/components/schemas/IdOfVendor"
-              }
-            ]
-          },
-          "vendorText": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Manufacturer"
               }
             ]
           },

@@ -497,8 +497,8 @@ public static class GlpiMappings
 
     /// <summary>
     /// A technical system: one Appliance (G-1: the kind, never its units), of the type its system type names, in its space's
-    /// Location, with its team's Group as technical group and its vendor's Supplier in its financial information (D-55). A
-    /// vendor noted only as text goes into the comment. ISO relevance, protection and units stay in Atlas for now; its parts,
+    /// Location, with its team's Group as technical group and its vendor's Supplier in its financial information (D-55). D-93:
+    /// no vendor noted as text in the comment any more. ISO relevance, protection and units stay in Atlas for now; its parts,
     /// its place in a parent system and what contracts cover it follow (D-56). Its status: Planned, Operational or Decommissioned (D-68).
     /// </summary>
     public static GlpiItem TechnicalSystem(GlpiSystemsRow system, string type)
@@ -513,9 +513,7 @@ public static class GlpiMappings
             TechnicalSystemState.Retired => Decommissioned,
             _ => Operational,
         }));
-        var comment = system.Vendor is null && system.VendorText is { Length: > 0 } maker
-            ? (string.IsNullOrEmpty(system.Description) ? $"Vendor: {maker}" : $"{system.Description}\n\nVendor: {maker}")
-            : system.Description ?? "";
+        var comment = system.Description ?? "";
         return new GlpiItem(Key("TechnicalSystem", system.Id), system.Name, Option.None, Option.None, Appliance, "Assets/Appliance",
             new JsonObject { ["name"] = system.Name, ["comment"] = comment }, references, terms,
             InfocomSupplierKey: system.Vendor is { } vendor ? Key("Vendor", vendor) : null,

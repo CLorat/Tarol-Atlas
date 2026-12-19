@@ -5916,7 +5916,6 @@
         "parent",
         "type",
         "vendor",
-        "vendorText",
         "owner",
         "location",
         "description",
@@ -7355,7 +7354,6 @@
         "typeName",
         "vendor",
         "vendorName",
-        "vendorText",
         "owner",
         "ownerName",
         "state"

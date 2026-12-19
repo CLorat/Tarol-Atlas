@@ -7698,7 +7698,7 @@
       ]
     },
     "Atlas/GlpiSystems": {
-      "version": 2,
+      "version": 3,
       "columns": [
         {
           "name": "name",
@@ -7718,11 +7718,6 @@
         {
           "name": "vendor",
           "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "vendorText",
-          "type": "Manufacturer?",
           "pii": false
         },
         {
@@ -10225,7 +10220,7 @@
       ]
     },
     "Atlas/SystemVendors": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -10240,11 +10235,6 @@
         {
           "name": "vendor",
           "type": "Vendor?",
-          "pii": false
-        },
-        {
-          "name": "vendorText",
-          "type": "Manufacturer?",
           "pii": false
         },
         {
