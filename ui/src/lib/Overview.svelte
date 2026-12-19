@@ -22,6 +22,12 @@
         type HostsRow,
         type HostDependenciesRow,
         type EquipmentListRow,
+        type InterfacesRow,
+        type NetworkZonesRow,
+        type RuleCoverageRow,
+        type SegmentDevicesRow,
+        type SegmentHostsRow,
+        type SegmentsRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpaceTypeProtectionRow,
@@ -40,6 +46,7 @@
     import { drafts, due, toDos } from './leadership';
     import { protectionNeeds } from './protection';
     import { onRetiredHosts, singleHomed } from './hosts';
+    import { coverage, networkPlan, outside } from './netplan';
     import { undecided } from './scope';
     import { app } from './tarol/screens';
 
@@ -66,6 +73,13 @@
     const hostDependencies = query<Page<HostDependenciesRow>>(() => requests.hostDependencies({ limit: 200 }));
     const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
     const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    // D-100: the network plan's flows (D-99) against the firewall rules
+    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
+    const segmentHosts = query<Page<SegmentHostsRow>>(() => requests.segmentHosts({ limit: 200 }));
+    const segmentDevices = query<Page<SegmentDevicesRow>>(() => requests.segmentDevices({ limit: 200 }));
+    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
+    const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
+    const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
     // D-41: what a space earns through its type, kept by the server
     const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
     const lists = [
@@ -85,6 +99,13 @@
         hosts,
         systemNeeds,
         spaceTypeProtection,
+        interfaces,
+        segmentHosts,
+        segmentDevices,
+        segments,
+        zones,
+        rules,
+        equipment,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
@@ -123,10 +144,31 @@
     const strandedPage = { application: 'applications', store: 'data-stores' } as const;
     // D-75: a host in use that depends on power or network equipment without both of a redundant pair
     const spof = $derived(singleHomed(hostDependencies.value?.items ?? [], equipment.value?.items ?? []));
+    // D-100: a flow crossing zones that no firewall rule lets through, and an allowing rule no flow needs
+    const network = $derived(
+        coverage(
+            networkPlan({
+                interfaces: interfaces.value?.items ?? [],
+                applications: applications.value?.items ?? [],
+                dataStores: dataStores.value?.items ?? [],
+                devices: segmentDevices.value?.items ?? [],
+                hosts: segmentHosts.value?.items ?? [],
+                segments: segments.value?.items ?? [],
+                zones: zones.value?.items ?? [],
+            }),
+            rules.value?.items ?? [],
+            segments.value?.items ?? [],
+        ),
+    );
+    const zoneName = (id: string): string =>
+        id === outside ? t('netplan.outside') : (zones.value?.items.find((z) => z.id === id)?.name ?? id);
+    const equipmentName = (id: string): string => equipment.value?.items.find((e) => e.id === id)?.name ?? id;
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             stranded.length === 0 &&
             spof.length === 0 &&
+            network.gaps.length === 0 &&
+            network.unneeded.length === 0 &&
             serverToDos.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             open.length === 0 &&
@@ -195,6 +237,24 @@
                         <li>
                             <a href="#/hosts/{s.id}">
                                 {t(`overview.todo.singleHomed.${s.supply}`, { host: s.name, via: s.via.join(', ') })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each network.gaps as g (`${g.flowId}/${g.from}/${g.to}`)}
+                        <li>
+                            <a href="#/network-plan">
+                                {t('overview.todo.flowWithoutRule', {
+                                    flow: g.flowName,
+                                    from: zoneName(g.from),
+                                    to: zoneName(g.to),
+                                })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each network.unneeded as r (r.id)}
+                        <li>
+                            <a href="#/firewall-rules/{r.id}">
+                                {t('overview.todo.ruleUnneeded', { rule: r.name, firewall: equipmentName(r.firewall) })}
                             </a>
                         </li>
                     {/each}

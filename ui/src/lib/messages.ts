@@ -38,6 +38,10 @@ export const appEn: Readonly<Record<string, string>> = {
         'Make the power of {host} redundant: it depends on {via} without a redundant partner it also uses',
     'overview.todo.singleHomed.Network':
         'Make the network of {host} redundant: it depends on {via} without a redundant partner it also uses',
+    // D-100: the network plan's flows against the firewall rules, worked out in the app
+    'overview.todo.flowWithoutRule':
+        'Record a firewall rule for {flow}: it crosses {from} → {to}, and no rule lets it through',
+    'overview.todo.ruleUnneeded': 'Check {rule} on {firewall}: no flow of the network plan needs it',
     'overview.todo.stranded': 'Move {item} to a host in use: it still runs on {host}, which is no longer used',
     'overview.todo.need.space': 'Record which process needs {item}, or retire it (it has no protection need)',
     'overview.todo.need.system': 'Record which process needs {item}, or retire it (it has no protection need)',
@@ -328,7 +332,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'netplan.lead':
         'Derived from the automatic interfaces: each one needs the network between the hosts its applications and data stores run on (a device: its own segments), and so between their segments’ zones. The flows that cross zones are what the firewalls decide on.',
     'netplan.computed':
-        'Worked out on this page: the server can’t yet follow an application’s hosts and their segments (upstream suggestion 75), so none of this shows as a to-do on the overview. A host in several segments counts in each of their zones.',
+        'Worked out in the web app: the server can’t yet follow an application’s hosts and their segments (upstream suggestion 75). The overview’s to-dos for a crossing without a firewall rule and a rule no flow needs are worked out the same way. A host in several segments counts in each of their zones.',
     'netplan.loading': 'Loading the interfaces…',
     'netplan.matrix': 'Zone to zone',
     'netplan.empty': 'No interface can be placed in a zone yet.',
@@ -352,4 +356,15 @@ export const appEn: Readonly<Record<string, string>> = {
     'netplan.why.host-without-segment': '{end} is in no network segment',
     'netplan.why.device-without-segment': '{end} is in no network segment',
     'netplan.manual': '{count} manual interfaces (carried out by people) are no network flows and left out.',
+    // D-100: firewall rules
+    'due.firewall-rule-never-reviewed': 'Review {name} on {firewall}: it was never reviewed',
+    'due.firewall-rule-review-due': 'Review {name} on {firewall}: last reviewed on {reviewed}, the review is due',
+    'todo.firewall-rule-any-any': 'Narrow {name} on {firewall}: it allows any source to any destination',
+    'todo.firewall-rule-serves-nothing': 'Name the interfaces {name} on {firewall} serves, or remove it',
+    'netplan.rule': 'Firewall rule',
+    'netplan.noRule': 'no rule',
+    'netplan.unneeded': 'Rules no flow needs',
+    'netplan.unneededLead':
+        'Allowing rules that let none of these flows through. Rules are recorded by hand on the firewalls (Network, Firewall rules).',
+    'netplan.unneededNone': 'Every allowing rule lets a flow through.',
 };

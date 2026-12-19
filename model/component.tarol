@@ -825,6 +825,8 @@ command RetireInterface on Interface {
 view InterfaceDetails of Interface {
   shows all
   title name
+  // D-100: the firewall rules that let it through
+  related RuleCoverage by serves en "Firewall rules" de "Firewall-Regeln"
 }
 
 /// Every interface with both ends, its protocol, ports, the data it carries and its owner.
@@ -834,6 +836,8 @@ list Interfaces of Interface version 3 {
     data, performedBy, performedBy.name, performedByRole, performedByRole.name, frequency, owner, owner.name, state
   filter kind, fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, performedBy, performedByRole, frequency,
     owner, state
+  // D-100: a firewall rule's form picks the interfaces it serves here
+  picker
 }
 
 /// An active interface whose end is no longer used (D-27): retiring a component can't ask the interfaces, which name it in

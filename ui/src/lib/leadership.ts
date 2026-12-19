@@ -16,6 +16,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'management-review-due': 'due',
     'data-store-without-engine': 'todo',
     'host-without-segment': 'todo',
+    'firewall-rule-any-any': 'todo',
+    'firewall-rule-serves-nothing': 'todo',
     'trunk-without-vlans': 'todo',
     'link-from-retired-equipment': 'todo',
     'link-to-retired-equipment': 'todo',
@@ -34,6 +36,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     // D-58 R-7: a role's access review
     'role-never-reviewed': 'due',
     'role-review-due': 'due',
+    'firewall-rule-never-reviewed': 'due',
+    'firewall-rule-review-due': 'due',
     // D-81: a service account's rotation
     'account-never-rotated': 'due',
     'account-rotation-due': 'due',
@@ -127,6 +131,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     DataStore: '/data-stores',
     Application: '/applications',
     NetworkLink: '/network-links',
+    FirewallRule: '/firewall-rules',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

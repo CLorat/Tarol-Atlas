@@ -129,6 +129,55 @@ export const findings = {
       "component"
     ]
   },
+  "firewall-rule-any-any": {
+    context: "Atlas",
+    aggregate: "FirewallRule",
+    severities: [
+      "warning"
+    ],
+    message: "finding.firewall-rule-any-any",
+    values: [
+      "name",
+      "firewall"
+    ]
+  },
+  "firewall-rule-serves-nothing": {
+    context: "Atlas",
+    aggregate: "FirewallRule",
+    severities: [
+      "info"
+    ],
+    message: "finding.firewall-rule-serves-nothing",
+    values: [
+      "name",
+      "firewall"
+    ]
+  },
+  "firewall-rule-never-reviewed": {
+    context: "Atlas",
+    aggregate: "FirewallRule",
+    severities: [
+      "warning"
+    ],
+    message: "finding.firewall-rule-never-reviewed",
+    values: [
+      "name",
+      "firewall"
+    ]
+  },
+  "firewall-rule-review-due": {
+    context: "Atlas",
+    aggregate: "FirewallRule",
+    severities: [
+      "warning"
+    ],
+    message: "finding.firewall-rule-review-due",
+    values: [
+      "name",
+      "firewall",
+      "reviewed"
+    ]
+  },
   "framework-out-of-support": {
     context: "Atlas",
     aggregate: "Framework",

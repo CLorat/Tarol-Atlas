@@ -6787,6 +6787,134 @@
         "networkLink": "C-HAM-012",
         "partner": "C-HAM-011"
       }
+    },
+    {
+      "$comment": "The firewall's rules (D-100), compared with the network plan's flows: the monitoring gateway's flow into the management network has no rule (a to-do), the old vendor access serves nothing and was never reviewed (to-dos)",
+      "RecordFirewallRule": {
+        "name": "Driver app to TMS",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "InZone",
+        "sourceZone": "Cloud",
+        "destinationScope": "InSegment",
+        "destinationSegment": "HAM-SRV",
+        "ports": "443/tcp",
+        "purpose": "The driver app's backend at AWS calls the TMS's REST API.",
+        "serves": [
+          "Driver app to TMS"
+        ]
+      }
+    },
+    {
+      "RecordFirewallRule": {
+        "name": "OT to monitoring (MQTT)",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "InZone",
+        "sourceZone": "OT",
+        "destinationScope": "InZone",
+        "destinationZone": "Server",
+        "ports": "8883/tcp",
+        "purpose": "The cold store gateway sends readings to the monitoring server.",
+        "serves": [
+          "Gateway to monitoring server"
+        ]
+      }
+    },
+    {
+      "RecordFirewallRule": {
+        "name": "Scale to WMS",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "InZone",
+        "sourceZone": "OT",
+        "destinationScope": "InSegment",
+        "destinationSegment": "HAM-SRV",
+        "ports": "4305/tcp",
+        "purpose": "The pallet scales send weights to the WMS.",
+        "serves": [
+          "Pallet scale to WMS"
+        ]
+      }
+    },
+    {
+      "RecordFirewallRule": {
+        "name": "WMS to label printers",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "InZone",
+        "sourceZone": "Server",
+        "destinationScope": "InSegment",
+        "destinationSegment": "HAM-2-OT",
+        "ports": "9100/tcp",
+        "purpose": "The WMS prints labels at the docks.",
+        "serves": [
+          "WMS to label printer"
+        ]
+      }
+    },
+    {
+      "RecordFirewallRule": {
+        "name": "Admins to servers",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "InZone",
+        "sourceZone": "Management",
+        "destinationScope": "InZone",
+        "destinationZone": "Server",
+        "purpose": "Administration and reports from the management network.",
+        "serves": [
+          "GDP reports to the share"
+        ]
+      }
+    },
+    {
+      "RecordFirewallRule": {
+        "name": "Old vendor access",
+        "firewall": "ham-fw-01",
+        "action": "Allow",
+        "sourceScope": "Outside",
+        "destinationScope": "InSegment",
+        "destinationSegment": "HAM-SRV",
+        "ports": "3389/tcp",
+        "purpose": "Remote desktop for the former WMS vendor.",
+        "serves": []
+      }
+    },
+    {
+      "ReviewFirewallRule": {
+        "firewallRule": "Driver app to TMS",
+        "reviewedOn": "2026-10-01",
+        "reviewDays": 365
+      }
+    },
+    {
+      "ReviewFirewallRule": {
+        "firewallRule": "OT to monitoring (MQTT)",
+        "reviewedOn": "2026-10-01",
+        "reviewDays": 365
+      }
+    },
+    {
+      "ReviewFirewallRule": {
+        "firewallRule": "Scale to WMS",
+        "reviewedOn": "2026-10-01",
+        "reviewDays": 365
+      }
+    },
+    {
+      "ReviewFirewallRule": {
+        "firewallRule": "WMS to label printers",
+        "reviewedOn": "2026-10-01",
+        "reviewDays": 365
+      }
+    },
+    {
+      "ReviewFirewallRule": {
+        "firewallRule": "Admins to servers",
+        "reviewedOn": "2026-10-01",
+        "reviewDays": 365
+      }
     }
   ]
 }

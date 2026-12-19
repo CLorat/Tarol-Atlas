@@ -49,6 +49,8 @@ export type DeviceId = Id<'Device'>;
 export type EquipmentId = Id<'Equipment'>;
 /** The id of a EquipmentType (a UUID string). */
 export type EquipmentTypeId = Id<'EquipmentType'>;
+/** The id of a FirewallRule (a UUID string). */
+export type FirewallRuleId = Id<'FirewallRule'>;
 /** The id of a Framework (a UUID string). */
 export type FrameworkId = Id<'Framework'>;
 /** The id of a Fulfilment (a UUID string). */
@@ -512,6 +514,10 @@ export interface AssignLinkVlans {
   segments: IdOfSegment[];
 }
 
+export interface AssignRuleInterfaces {
+  serves: IdOfInterface[];
+}
+
 export interface AssignSpaceCharacteristics {
   characteristics: IdOfCharacteristic[];
 }
@@ -751,6 +757,18 @@ export interface ChangeEquipment {
 
 export interface ChangeEquipmentOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeFirewallRule {
+  action: RuleAction;
+  sourceScope: RuleScope;
+  sourceZone: IdOfNetworkZone | null;
+  sourceSegment: IdOfSegment | null;
+  destinationScope: RuleScope;
+  destinationZone: IdOfNetworkZone | null;
+  destinationSegment: IdOfSegment | null;
+  ports: Ports | null;
+  purpose: InterfacePurpose | null;
 }
 
 export interface ChangeFramework {
@@ -1766,6 +1784,40 @@ export type ExclusionReason = string;
 
 export type ExternalSystemName = string;
 
+export interface FirewallRuleDetails {
+  id: string;
+  name: RuleName;
+  firewall: IdOfEquipment;
+  action: RuleAction;
+  sourceScope: RuleScope;
+  sourceZone: IdOfNetworkZone | null;
+  sourceSegment: IdOfSegment | null;
+  destinationScope: RuleScope;
+  destinationZone: IdOfNetworkZone | null;
+  destinationSegment: IdOfSegment | null;
+  ports: Ports | null;
+  purpose: InterfacePurpose | null;
+  serves: IdOfInterface[];
+  reviewedOn: string | null;
+  reviewDays: ReviewDays | null;
+  state: FirewallRuleState;
+}
+
+export type FirewallRuleState = "Active" | "Removed";
+
+export interface FirewallRulesRow {
+  id: string;
+  name: string;
+  firewall: string;
+  action: RuleAction;
+  sourceScope: RuleScope;
+  destinationScope: RuleScope;
+  ports: string | null;
+  reviewedOn: string | null;
+  state: FirewallRuleState;
+  firewallName?: string;
+}
+
 export type FlowDirection = "Input" | "Output";
 
 export type FlowSubject = string;
@@ -2360,6 +2412,8 @@ export type IdOfHost = HostId;
 export type IdOfHostType = HostTypeId;
 
 export type IdOfInterestedParty = InterestedPartyId;
+
+export type IdOfInterface = InterfaceId;
 
 export type IdOfMaker = MakerId;
 
@@ -3049,6 +3103,21 @@ export interface RecordDataStorage {
   keptFor: RetentionPeriod | null;
 }
 
+export interface RecordFirewallRule {
+  firewall: IdOfEquipment;
+  name: RuleName;
+  action: RuleAction;
+  sourceScope: RuleScope;
+  sourceZone: IdOfNetworkZone | null;
+  sourceSegment: IdOfSegment | null;
+  destinationScope: RuleScope;
+  destinationZone: IdOfNetworkZone | null;
+  destinationSegment: IdOfSegment | null;
+  ports: Ports | null;
+  purpose: InterfacePurpose | null;
+  serves: IdOfInterface[];
+}
+
 export interface RecordFulfilment {
   requirement: IdOfRequirement;
   space: IdOfSpace | null;
@@ -3181,6 +3250,8 @@ export interface RemoveAreaExclusion {
   area: IdOfBusinessArea;
 }
 
+export type RemoveFirewallRule = object;
+
 export type RemoveLink = object;
 
 export interface RemoveScopeInterface {
@@ -3237,6 +3308,10 @@ export interface RenameEquipment {
 
 export interface RenameEquipmentType {
   name: EquipmentTypeName;
+}
+
+export interface RenameFirewallRule {
+  name: RuleName;
 }
 
 export interface RenameFramework {
@@ -3484,6 +3559,11 @@ export type RetireVendorKind = object;
 
 export type ReviewDays = number;
 
+export interface ReviewFirewallRule {
+  reviewedOn: string;
+  reviewDays: ReviewDays;
+}
+
 export interface ReviewFulfilment {
   status: FulfilmentStatus;
   reviewedOn: string;
@@ -3626,6 +3706,28 @@ export type RoleText = string;
 export type RotationDays = number;
 
 export type RpnThreshold = number;
+
+export type RuleAction = "Allow" | "Deny";
+
+export interface RuleCoverageRow {
+  id: string;
+  name: string;
+  firewall: string;
+  action: RuleAction;
+  sourceScope: RuleScope;
+  sourceZone: string | null;
+  sourceSegment: string | null;
+  destinationScope: RuleScope;
+  destinationZone: string | null;
+  destinationSegment: string | null;
+  ports: string | null;
+  serves: string[];
+  state: FirewallRuleState;
+}
+
+export type RuleName = string;
+
+export type RuleScope = "Any" | "Outside" | "InZone" | "InSegment";
 
 export interface ScopeDetails {
   id: string;
@@ -4913,6 +5015,12 @@ export type AssignLinkVlansCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 /** The input of AssignLinkVlans. */
 export type AssignLinkVlansInput = { readonly networkLink: NetworkLinkId } & AssignLinkVlans;
 
+/** The codes AssignRuleInterfaces answers with, as the backend declares them (x-tarol-errors). */
+export type AssignRuleInterfacesCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignRuleInterfaces. */
+export type AssignRuleInterfacesInput = { readonly firewallRule: FirewallRuleId } & AssignRuleInterfaces;
+
 /** The codes AssignSpaceCharacteristics answers with, as the backend declares them (x-tarol-errors). */
 export type AssignSpaceCharacteristicsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
 
@@ -5239,6 +5347,12 @@ export type ChangeEquipmentOwnerCode = "Auth.Forbidden" | "Equipment.EquipmentNa
 
 /** The input of ChangeEquipmentOwner. */
 export type ChangeEquipmentOwnerInput = { readonly equipment: EquipmentId } & ChangeEquipmentOwner;
+
+/** The codes ChangeFirewallRule answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.DestinationUnclear" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "FirewallRule.SourceUnclear" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ChangeFirewallRule. */
+export type ChangeFirewallRuleInput = { readonly firewallRule: FirewallRuleId } & ChangeFirewallRule;
 
 /** The codes ChangeFramework answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -6762,6 +6876,75 @@ export type ExcludeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of ExcludeSite. */
 export type ExcludeSiteInput = { readonly scope: ScopeId } & ExcludeSite;
+
+/** The codes FirewallRuleDetails answers with, as the backend declares them (x-tarol-errors). */
+export type FirewallRuleDetailsCode = "Auth.Forbidden" | "FirewallRule.NotFound";
+
+/** The codes FirewallRules answers with, as the backend declares them (x-tarol-errors). */
+export type FirewallRulesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of FirewallRules. */
+export type FirewallRulesQuery = {
+  /** Equal to the row's firewall; absent: any */
+  readonly firewall?: string | undefined;
+  /** Equal to the row's action; absent: any */
+  readonly action?: "Allow" | "Deny" | undefined;
+  /** Equal to the row's source_scope; absent: any */
+  readonly sourceScope?: "Any" | "Outside" | "InZone" | "InSegment" | undefined;
+  /** Equal to the row's destination_scope; absent: any */
+  readonly destinationScope?: "Any" | "Outside" | "InZone" | "InSegment" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("firewall" | "action" | "sourceScope" | "destinationScope" | "state")[] | undefined;
+};
+
+/** The facet counts of FirewallRules (`facets: [...]`): per facet the values held, the most frequent first. */
+export type FirewallRulesFacets = {
+  /** The values of firewall held by the rows of the filters, the most frequent first (an array column: per element) */
+  firewall?: ({
+  /** A value of firewall (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of action held by the rows of the filters, the most frequent first (an array column: per element) */
+  action?: ({
+  /** A value of action (null: the rows without one) */
+  value: "Allow" | "Deny" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of sourceScope held by the rows of the filters, the most frequent first (an array column: per element) */
+  sourceScope?: ({
+  /** A value of sourceScope (null: the rows without one) */
+  value: "Any" | "Outside" | "InZone" | "InSegment" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of destinationScope held by the rows of the filters, the most frequent first (an array column: per element) */
+  destinationScope?: ({
+  /** A value of destinationScope (null: the rows without one) */
+  value: "Any" | "Outside" | "InZone" | "InSegment" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Removed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
 
 /** The codes FormSubTeam answers with, as the backend declares them (x-tarol-errors). */
 export type FormSubTeamCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.AlreadyExists" | "Team.NameTaken" | "Team.NotFound" | "Team.ParentTeamDisbanded";
@@ -8679,6 +8862,12 @@ export type RecordDataStorageCode = "Auth.Forbidden" | "DataCategory.NotFound" |
 /** The input of RecordDataStorage. */
 export type RecordDataStorageInput = RecordDataStorage;
 
+/** The codes RecordFirewallRule answers with, as the backend declares them (x-tarol-errors). */
+export type RecordFirewallRuleCode = "Auth.Forbidden" | "Equipment.NotFound" | "FirewallRule.DestinationUnclear" | "FirewallRule.NotAFirewall" | "FirewallRule.RuleFirewallRetired" | "FirewallRule.RuleNameTaken" | "FirewallRule.SourceUnclear" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RecordFirewallRule. */
+export type RecordFirewallRuleInput = RecordFirewallRule;
+
 /** The codes RecordFulfilment answers with, as the backend declares them (x-tarol-errors). */
 export type RecordFulfilmentCode = "Auth.Forbidden" | "Fulfilment.FulfilmentRequirementWithdrawn" | "Fulfilment.OneFulfilmentAsset" | "Fulfilment.PartlyWithoutNote" | "Fulfilment.ReviewedAhead" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Requirement.NotFound" | "Stream.VersionConflict";
 
@@ -8784,6 +8973,12 @@ export type RemoveAreaExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of RemoveAreaExclusion. */
 export type RemoveAreaExclusionInput = { readonly scope: ScopeId } & RemoveAreaExclusion;
 
+/** The codes RemoveFirewallRule answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "FirewallRuleState.NotAllowed" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RemoveFirewallRule. */
+export type RemoveFirewallRuleInput = { readonly firewallRule: FirewallRuleId } & RemoveFirewallRule;
+
 /** The codes RemoveLink answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "NetworkLinkState.NotAllowed" | "Stream.VersionConflict";
 
@@ -8873,6 +9068,12 @@ export type RenameEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentTyp
 
 /** The input of RenameEquipmentType. */
 export type RenameEquipmentTypeInput = { readonly equipmentType: EquipmentTypeId } & RenameEquipmentType;
+
+/** The codes RenameFirewallRule answers with, as the backend declares them (x-tarol-errors). */
+export type RenameFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of RenameFirewallRule. */
+export type RenameFirewallRuleInput = { readonly firewallRule: FirewallRuleId } & RenameFirewallRule;
 
 /** The codes RenameFramework answers with, as the backend declares them (x-tarol-errors). */
 export type RenameFrameworkCode = "Auth.Forbidden" | "Framework.FrameworkNameTaken" | "Framework.FrameworkRetired" | "Framework.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -9459,6 +9660,12 @@ export type RetireVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of RetireVendorKind. */
 export type RetireVendorKindInput = { readonly vendorKind: VendorKindId } & RetireVendorKind;
 
+/** The codes ReviewFirewallRule answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "FirewallRule.RuleReviewedInTheFuture" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of ReviewFirewallRule. */
+export type ReviewFirewallRuleInput = { readonly firewallRule: FirewallRuleId } & ReviewFirewallRule;
+
 /** The codes ReviewFulfilment answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewFulfilmentCode = "Auth.Forbidden" | "Fulfilment.FulfilmentWithdrawn" | "Fulfilment.NotFound" | "Fulfilment.PartlyWithoutNote" | "Fulfilment.ReviewedAhead" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9718,6 +9925,54 @@ export type RoleConflictsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "Declared" | "Withdrawn" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes RuleCoverage answers with, as the backend declares them (x-tarol-errors). */
+export type RuleCoverageCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of RuleCoverage. */
+export type RuleCoverageQuery = {
+  /** Equal to the row's firewall; absent: any */
+  readonly firewall?: string | undefined;
+  /** A value (repeat the key for more) in the row's serves; absent: any */
+  readonly serves?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("firewall" | "serves" | "state")[] | undefined;
+};
+
+/** The facet counts of RuleCoverage (`facets: [...]`): per facet the values held, the most frequent first. */
+export type RuleCoverageFacets = {
+  /** The values of firewall held by the rows of the filters, the most frequent first (an array column: per element) */
+  firewall?: ({
+  /** A value of firewall (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of serves held by the rows of the filters, the most frequent first (an array column: per element) */
+  serves?: ({
+  /** A value of serves (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Removed" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -10852,11 +11107,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -10870,11 +11125,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -11388,6 +11643,7 @@ export const shapes = {
     EquipmentKind: ["Ups", "Pdu", "Switch", "Firewall", "Router", "LoadBalancer", "SanStorage", "SanSwitch", "Other"],
     EquipmentState: ["InUse", "Planned", "Retired"],
     EquipmentTypeState: ["Active", "Retired"],
+    FirewallRuleState: ["Active", "Removed"],
     FlowDirection: ["Input", "Output"],
     FrameworkFamily: ["DotNet", "Php", "Java", "NodeJs", "Python", "Database", "Other"],
     FrameworkState: ["Active", "Retired"],
@@ -11431,6 +11687,8 @@ export const shapes = {
     RiskTreatment: ["Reduce", "Accept", "Transfer", "Avoid"],
     RoleConflictState: ["Declared", "Withdrawn"],
     RoleKind: ["Management", "Operational"],
+    RuleAction: ["Allow", "Deny"],
+    RuleScope: ["Any", "Outside", "InZone", "InSegment"],
     ScopeState: ["Active", "Withdrawn"],
     SegmentState: ["Active", "Retired"],
     SiteCategoryState: ["Active", "Retired"],
@@ -12380,6 +12638,24 @@ export const shapes = {
         },
       },
     },
+    assignRuleInterfaces: {
+      kind: "change",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
+        },
+      },
+      fields: {
+        serves: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Interface",
+          },
+        },
+      },
+    },
     assignSpaceCharacteristics: {
       kind: "change",
       params: {
@@ -12878,6 +13154,57 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeFirewallRule: {
+      kind: "change",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
+        },
+      },
+      fields: {
+        action: {
+          type: "enum",
+          enum: "RuleAction",
+        },
+        sourceScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        sourceZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        sourceSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        destinationScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        destinationZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        destinationSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -15874,6 +16201,66 @@ export const shapes = {
         },
       },
     },
+    recordFirewallRule: {
+      kind: "creation",
+      params: {},
+      fields: {
+        firewall: {
+          type: "id",
+          id: "Equipment",
+        },
+        name: {
+          type: "text",
+        },
+        action: {
+          type: "enum",
+          enum: "RuleAction",
+        },
+        sourceScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        sourceZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        sourceSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        destinationScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        destinationZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        destinationSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        serves: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Interface",
+          },
+        },
+      },
+    },
     recordFulfilment: {
       kind: "creation",
       params: {},
@@ -16265,6 +16652,16 @@ export const shapes = {
         },
       },
     },
+    removeFirewallRule: {
+      kind: "change",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
+        },
+      },
+      fields: {},
+    },
     removeLink: {
       kind: "change",
       params: {
@@ -16464,6 +16861,20 @@ export const shapes = {
         equipmentType: {
           type: "id",
           id: "EquipmentType",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameFirewallRule: {
+      kind: "change",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
         },
       },
       fields: {
@@ -17149,6 +17560,23 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    reviewFirewallRule: {
+      kind: "change",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
+        },
+      },
+      fields: {
+        reviewedOn: {
+          type: "date",
+        },
+        reviewDays: {
+          type: "integer",
+        },
+      },
     },
     reviewFulfilment: {
       kind: "change",
@@ -20548,6 +20976,157 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["behaviour", "state"],
+    },
+    firewallRuleDetails: {
+      kind: "view",
+      params: {
+        firewallRule: {
+          type: "id",
+          id: "FirewallRule",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        firewall: {
+          type: "id",
+          id: "Equipment",
+        },
+        action: {
+          type: "enum",
+          enum: "RuleAction",
+        },
+        sourceScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        sourceZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        sourceSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        destinationScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        destinationZone: {
+          type: "id",
+          id: "NetworkZone",
+          nullable: true,
+        },
+        destinationSegment: {
+          type: "id",
+          id: "Segment",
+          nullable: true,
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        serves: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Interface",
+          },
+        },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "FirewallRuleState",
+        },
+      },
+    },
+    firewallRules: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        firewall: {
+          type: "uuid",
+        },
+        action: {
+          type: "enum",
+          enum: "RuleAction",
+        },
+        sourceScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        destinationScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "FirewallRuleState",
+        },
+        firewallName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        firewall: {
+          type: "uuid",
+          optional: true,
+        },
+        action: {
+          type: "enum",
+          values: ["Allow", "Deny"],
+          optional: true,
+        },
+        sourceScope: {
+          type: "enum",
+          values: ["Any", "Outside", "InZone", "InSegment"],
+          optional: true,
+        },
+        destinationScope: {
+          type: "enum",
+          values: ["Any", "Outside", "InZone", "InSegment"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["firewall", "action", "sourceScope", "destinationScope", "state"],
     },
     frameworkDetails: {
       kind: "view",
@@ -25225,6 +25804,83 @@ export const shapes = {
       sort: ["Role"],
       facets: ["role", "other", "state"],
     },
+    ruleCoverage: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        firewall: {
+          type: "uuid",
+        },
+        action: {
+          type: "enum",
+          enum: "RuleAction",
+        },
+        sourceScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        sourceZone: {
+          type: "uuid",
+          nullable: true,
+        },
+        sourceSegment: {
+          type: "uuid",
+          nullable: true,
+        },
+        destinationScope: {
+          type: "enum",
+          enum: "RuleScope",
+        },
+        destinationZone: {
+          type: "uuid",
+          nullable: true,
+        },
+        destinationSegment: {
+          type: "uuid",
+          nullable: true,
+        },
+        ports: {
+          type: "text",
+          nullable: true,
+        },
+        serves: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "FirewallRuleState",
+        },
+      },
+      filters: {
+        firewall: {
+          type: "uuid",
+          optional: true,
+        },
+        serves: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["firewall", "serves", "state"],
+    },
     scopeDetails: {
       kind: "view",
       params: {
@@ -26987,7 +27643,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -26995,7 +27651,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -27009,7 +27665,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -27025,7 +27681,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -27857,6 +28513,8 @@ export const requests = {
   assignHostSegments: ({ host, ...body }: AssignHostSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segments`, body }),
   /** POST /api/network-links/{networkLink}/assign-link-vlans */
   assignLinkVlans: ({ networkLink, ...body }: AssignLinkVlansInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/assign-link-vlans`, body }),
+  /** POST /api/firewall-rules/{firewallRule}/assign-rule-interfaces */
+  assignRuleInterfaces: ({ firewallRule, ...body }: AssignRuleInterfacesInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/assign-rule-interfaces`, body }),
   /** POST /api/spaces/{space}/assign-space-characteristics */
   assignSpaceCharacteristics: ({ space, ...body }: AssignSpaceCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/assign-space-characteristics`, body }),
   /** POST /api/technical-systems/{technicalSystem}/assign-technical-system-characteristics */
@@ -27915,6 +28573,8 @@ export const requests = {
   changeEquipment: ({ equipment, ...body }: ChangeEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/change-equipment`, body }),
   /** POST /api/equipments/{equipment}/change-equipment-owner */
   changeEquipmentOwner: ({ equipment, ...body }: ChangeEquipmentOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/change-equipment-owner`, body }),
+  /** POST /api/firewall-rules/{firewallRule}/change-firewall-rule */
+  changeFirewallRule: ({ firewallRule, ...body }: ChangeFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/change-firewall-rule`, body }),
   /** POST /api/frameworks/{framework}/change-framework */
   changeFramework: ({ framework, ...body }: ChangeFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/change-framework`, body }),
   /** POST /api/hosts/{host}/change-host */
@@ -28173,6 +28833,10 @@ export const requests = {
   excludeArea: ({ scope, ...body }: ExcludeAreaInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-area`, body }),
   /** POST /api/scopes/{scope}/exclude-site */
   excludeSite: ({ scope, ...body }: ExcludeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/exclude-site`, body }),
+  /** GET /api/firewall-rules/{firewallRule} */
+  firewallRuleDetails: ({ firewallRule }: { readonly firewallRule: FirewallRuleId }): ReadRequest => ({ path: `/api/firewall-rules/${enc(firewallRule)}`, subject: firewallRule, stream: "FirewallRule" }),
+  /** GET /api/firewall-rules */
+  firewallRules: (query: FirewallRulesQuery = {}): ReadRequest => ({ path: `/api/firewall-rules`, query }),
   /** POST /api/teams/inside */
   formSubTeam: (body: FormSubTeamInput): ChangeRequest<Created<TeamId>> => ({ method: 'POST', path: `/api/teams/inside`, body }),
   /** POST /api/teams */
@@ -28365,6 +29029,8 @@ export const requests = {
   recordDataProcessing: (body: RecordDataProcessingInput): ChangeRequest<Created<DataProcessingId>> => ({ method: 'POST', path: `/api/data-processings`, body }),
   /** POST /api/data-storages */
   recordDataStorage: (body: RecordDataStorageInput): ChangeRequest<Created<DataStorageId>> => ({ method: 'POST', path: `/api/data-storages`, body }),
+  /** POST /api/firewall-rules */
+  recordFirewallRule: (body: RecordFirewallRuleInput): ChangeRequest<Created<FirewallRuleId>> => ({ method: 'POST', path: `/api/firewall-rules`, body }),
   /** POST /api/fulfilments */
   recordFulfilment: (body: RecordFulfilmentInput): ChangeRequest<Created<FulfilmentId>> => ({ method: 'POST', path: `/api/fulfilments`, body }),
   /** POST /api/needs */
@@ -28387,6 +29053,8 @@ export const requests = {
   regimes: (query: RegimesQuery = {}): ReadRequest => ({ path: `/api/regimes`, query }),
   /** POST /api/scopes/{scope}/remove-area-exclusion */
   removeAreaExclusion: ({ scope, ...body }: RemoveAreaExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-area-exclusion`, body }),
+  /** POST /api/firewall-rules/{firewallRule}/remove-firewall-rule */
+  removeFirewallRule: ({ firewallRule, ...body }: RemoveFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/remove-firewall-rule`, body }),
   /** POST /api/network-links/{networkLink}/remove-link */
   removeLink: ({ networkLink, ...body }: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/remove-link`, body }),
   /** POST /api/scopes/{scope}/remove-scope-interface */
@@ -28417,6 +29085,8 @@ export const requests = {
   renameEquipment: ({ equipment, ...body }: RenameEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/rename-equipment`, body }),
   /** POST /api/equipment-types/{equipmentType}/rename-equipment-type */
   renameEquipmentType: ({ equipmentType, ...body }: RenameEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipment-types/${enc(equipmentType)}/rename-equipment-type`, body }),
+  /** POST /api/firewall-rules/{firewallRule}/rename-firewall-rule */
+  renameFirewallRule: ({ firewallRule, ...body }: RenameFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/rename-firewall-rule`, body }),
   /** POST /api/frameworks/{framework}/rename-framework */
   renameFramework: ({ framework, ...body }: RenameFrameworkInput): ChangeRequest => ({ method: 'POST', path: `/api/frameworks/${enc(framework)}/rename-framework`, body }),
   /** POST /api/hosts/{host}/rename-host */
@@ -28537,6 +29207,8 @@ export const requests = {
   retireTechnicalSystem: ({ technicalSystem, ...body }: RetireTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/retire-technical-system`, body }),
   /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
   retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
+  /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
+  reviewFirewallRule: ({ firewallRule, ...body }: ReviewFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/review-firewall-rule`, body }),
   /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
   reviewFulfilment: ({ fulfilment, ...body }: ReviewFulfilmentInput): ChangeRequest => ({ method: 'POST', path: `/api/fulfilments/${enc(fulfilment)}/review-fulfilment`, body }),
   /** POST /api/policies/{policy}/review-policy */
@@ -28551,6 +29223,8 @@ export const requests = {
   roleConflictDetails: ({ roleConflict }: { readonly roleConflict: RoleConflictId }): ReadRequest => ({ path: `/api/role-conflicts/${enc(roleConflict)}`, subject: roleConflict, stream: "RoleConflict" }),
   /** GET /api/role-conflicts */
   roleConflicts: (query: RoleConflictsQuery = {}): ReadRequest => ({ path: `/api/role-conflicts`, query }),
+  /** GET /api/rule-coverage */
+  ruleCoverage: (query: RuleCoverageQuery = {}): ReadRequest => ({ path: `/api/rule-coverage`, query }),
   /** GET /api/scopes/{scope} */
   scopeDetails: ({ scope }: { readonly scope: ScopeId }): ReadRequest => ({ path: `/api/scopes/${enc(scope)}`, subject: scope, stream: "Scope" }),
   /** GET /api/scopes */
@@ -28907,6 +29581,9 @@ export const rules = {
     "mode": [{"rule":"Required","code":"Required"}],
     "segments": [{"rule":"Required","code":"Required"}],
   },
+  assignRuleInterfaces: {
+    "serves": [{"rule":"Required","code":"Required"}],
+  },
   assignSpaceCharacteristics: {
     "characteristics": [{"rule":"Required","code":"Required"}],
   },
@@ -29004,6 +29681,13 @@ export const rules = {
   },
   changeEquipmentOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeFirewallRule: {
+    "action": [{"rule":"Required","code":"Required"}],
+    "sourceScope": [{"rule":"Required","code":"Required"}],
+    "destinationScope": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":2000}],
   },
   changeFramework: {
     "family": [{"rule":"Required","code":"Required"}],
@@ -29577,6 +30261,16 @@ export const rules = {
     "purpose": [{"rule":"Length","code":"Length","min":1,"max":1000}],
     "keptFor": [{"rule":"Length","code":"Length","min":1,"max":200}],
   },
+  recordFirewallRule: {
+    "firewall": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "action": [{"rule":"Required","code":"Required"}],
+    "sourceScope": [{"rule":"Required","code":"Required"}],
+    "destinationScope": [{"rule":"Required","code":"Required"}],
+    "ports": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "purpose": [{"rule":"Length","code":"Length","min":1,"max":2000}],
+    "serves": [{"rule":"Required","code":"Required"}],
+  },
   recordFulfilment: {
     "requirement": [{"rule":"Required","code":"Required"}],
     "status": [{"rule":"Required","code":"Required"}],
@@ -29691,6 +30385,9 @@ export const rules = {
   renameEquipmentType: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameFirewallRule: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   renameFramework: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -29764,6 +30461,10 @@ export const rules = {
   },
   requestGlpiSync: {
     "dryRun": [{"rule":"Required","code":"Required"}],
+  },
+  reviewFirewallRule: {
+    "reviewedOn": [{"rule":"Required","code":"Required"}],
+    "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
   },
   reviewFulfilment: {
     "status": [{"rule":"Required","code":"Required"}],
@@ -29907,6 +30608,7 @@ export const limits = {
   devices: { facets: { maxItems: 8 } },
   equipmentList: { facets: { maxItems: 8 } },
   equipmentTypes: { facets: { maxItems: 8 } },
+  firewallRules: { facets: { maxItems: 8 } },
   frameworks: { facets: { maxItems: 8 } },
   fulfilments: { facets: { maxItems: 8 } },
   glpiLinks: { facets: { maxItems: 8 } },
@@ -29936,6 +30638,7 @@ export const limits = {
   requirements: { facets: { maxItems: 8 } },
   risks: { facets: { maxItems: 8 } },
   roleConflicts: { facets: { maxItems: 8 } },
+  ruleCoverage: { facets: { maxItems: 8 } },
   scopes: { facets: { maxItems: 8 } },
   segmentDevices: { facets: { maxItems: 8 } },
   segmentEquipment: { facets: { maxItems: 8 } },
@@ -30007,6 +30710,7 @@ export const errors = {
   assignHostDependencies: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostSegments: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignLinkVlans: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.AccessCarriesOne", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
+  assignRuleInterfaces: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignSpaceCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   assignTechnicalSystemCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -30036,6 +30740,7 @@ export const errors = {
   changeDeviceOwner: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   changeEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeEquipmentOwner: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentOwnerDisbanded", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
+  changeFirewallRule: ["Auth.Forbidden", "FirewallRule.DestinationUnclear", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "FirewallRule.SourceUnclear", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   changeHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "Stream.VersionConflict"],
   changeHostOwner: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostOwnerDisbanded", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
@@ -30165,6 +30870,8 @@ export const errors = {
   establishRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.RoleNameTaken", "Stream.VersionConflict"],
   excludeArea: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   excludeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.AlreadyExcluded", "Scope.AlreadyInScope", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  firewallRuleDetails: ["Auth.Forbidden", "FirewallRule.NotFound"],
+  firewallRules: ["Auth.Forbidden", "Projection.Building"],
   formSubTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.AlreadyExists", "Team.NameTaken", "Team.NotFound", "Team.ParentTeamDisbanded"],
   formTeam: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken"],
   frameworkDetails: ["Auth.Forbidden", "Framework.NotFound"],
@@ -30261,6 +30968,7 @@ export const errors = {
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordDataStorage: ["Auth.Forbidden", "DataCategory.NotFound", "DataStorage.DataStorageExists", "DataStorage.StorageCategoryRetired", "DataStorage.StorageDataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  recordFirewallRule: ["Auth.Forbidden", "Equipment.NotFound", "FirewallRule.DestinationUnclear", "FirewallRule.NotAFirewall", "FirewallRule.RuleFirewallRetired", "FirewallRule.RuleNameTaken", "FirewallRule.SourceUnclear", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentRequirementWithdrawn", "Fulfilment.OneFulfilmentAsset", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Requirement.NotFound", "Stream.VersionConflict"],
   recordNeed: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedExists", "Need.ProcessNotActive", "Need.SpaceNotActive", "Space.NotFound", "Stream.VersionConflict"],
   recordProcessFlow: ["Auth.Forbidden", "BusinessProcess.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ProcessFlow.FlowProcessRetired", "ProcessFlow.OneCounterpart", "Stream.VersionConflict"],
@@ -30272,6 +30980,7 @@ export const errors = {
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  removeFirewallRule: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "FirewallRuleState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "NetworkLinkState.NotAllowed", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
@@ -30287,6 +30996,7 @@ export const errors = {
   renameDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentTypeNotInUse", "EquipmentType.EquipmentTypeNameTaken", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  renameFirewallRule: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Framework.FrameworkRetired", "Framework.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHost: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -30347,6 +31057,7 @@ export const errors = {
   retireSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired", "SystemTypeState.NotAllowed"],
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
+  reviewFirewallRule: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "FirewallRule.RuleReviewedInTheFuture", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
@@ -30354,6 +31065,7 @@ export const errors = {
   risks: ["Auth.Forbidden", "Projection.Building"],
   roleConflictDetails: ["Auth.Forbidden", "RoleConflict.NotFound"],
   roleConflicts: ["Auth.Forbidden", "Projection.Building"],
+  ruleCoverage: ["Auth.Forbidden", "Projection.Building"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
   scoreRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
@@ -30542,6 +31254,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-links/{networkLink}/assign-link-vlans */
       assignLinkVlans: (input: AssignLinkVlansInput, options?: ChangeOptions): Promise<Result<undefined, AssignLinkVlansCode>> =>
         client.change(requests.assignLinkVlans(input), options) as Promise<Result<undefined, AssignLinkVlansCode>>,
+      /** POST /api/firewall-rules/{firewallRule}/assign-rule-interfaces */
+      assignRuleInterfaces: (input: AssignRuleInterfacesInput, options?: ChangeOptions): Promise<Result<undefined, AssignRuleInterfacesCode>> =>
+        client.change(requests.assignRuleInterfaces(input), options) as Promise<Result<undefined, AssignRuleInterfacesCode>>,
       /** POST /api/spaces/{space}/assign-space-characteristics */
       assignSpaceCharacteristics: (input: AssignSpaceCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignSpaceCharacteristicsCode>> =>
         client.change(requests.assignSpaceCharacteristics(input), options) as Promise<Result<undefined, AssignSpaceCharacteristicsCode>>,
@@ -30611,6 +31326,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/equipments/{equipment}/change-equipment-owner */
       changeEquipmentOwner: (input: ChangeEquipmentOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeEquipmentOwnerCode>> =>
         client.change(requests.changeEquipmentOwner(input), options) as Promise<Result<undefined, ChangeEquipmentOwnerCode>>,
+      /** POST /api/firewall-rules/{firewallRule}/change-firewall-rule */
+      changeFirewallRule: (input: ChangeFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, ChangeFirewallRuleCode>> =>
+        client.change(requests.changeFirewallRule(input), options) as Promise<Result<undefined, ChangeFirewallRuleCode>>,
       /** POST /api/frameworks/{framework}/change-framework */
       changeFramework: (input: ChangeFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeFrameworkCode>> =>
         client.change(requests.changeFramework(input), options) as Promise<Result<undefined, ChangeFrameworkCode>>,
@@ -31019,6 +31737,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-storages */
       recordDataStorage: (input: RecordDataStorageInput, options?: ChangeOptions): Promise<Result<Created<DataStorageId>, RecordDataStorageCode>> =>
         client.change<Created<DataStorageId>>(requests.recordDataStorage(input), options) as Promise<Result<Created<DataStorageId>, RecordDataStorageCode>>,
+      /** POST /api/firewall-rules */
+      recordFirewallRule: (input: RecordFirewallRuleInput, options?: ChangeOptions): Promise<Result<Created<FirewallRuleId>, RecordFirewallRuleCode>> =>
+        client.change<Created<FirewallRuleId>>(requests.recordFirewallRule(input), options) as Promise<Result<Created<FirewallRuleId>, RecordFirewallRuleCode>>,
       /** POST /api/fulfilments */
       recordFulfilment: (input: RecordFulfilmentInput, options?: ChangeOptions): Promise<Result<Created<FulfilmentId>, RecordFulfilmentCode>> =>
         client.change<Created<FulfilmentId>>(requests.recordFulfilment(input), options) as Promise<Result<Created<FulfilmentId>, RecordFulfilmentCode>>,
@@ -31046,6 +31767,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/remove-area-exclusion */
       removeAreaExclusion: (input: RemoveAreaExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveAreaExclusionCode>> =>
         client.change(requests.removeAreaExclusion(input), options) as Promise<Result<undefined, RemoveAreaExclusionCode>>,
+      /** POST /api/firewall-rules/{firewallRule}/remove-firewall-rule */
+      removeFirewallRule: (input: RemoveFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, RemoveFirewallRuleCode>> =>
+        client.change(requests.removeFirewallRule(input), options) as Promise<Result<undefined, RemoveFirewallRuleCode>>,
       /** POST /api/network-links/{networkLink}/remove-link */
       removeLink: (input: RemoveLinkInput, options?: ChangeOptions): Promise<Result<undefined, RemoveLinkCode>> =>
         client.change(requests.removeLink(input), options) as Promise<Result<undefined, RemoveLinkCode>>,
@@ -31091,6 +31815,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/equipment-types/{equipmentType}/rename-equipment-type */
       renameEquipmentType: (input: RenameEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, RenameEquipmentTypeCode>> =>
         client.change(requests.renameEquipmentType(input), options) as Promise<Result<undefined, RenameEquipmentTypeCode>>,
+      /** POST /api/firewall-rules/{firewallRule}/rename-firewall-rule */
+      renameFirewallRule: (input: RenameFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, RenameFirewallRuleCode>> =>
+        client.change(requests.renameFirewallRule(input), options) as Promise<Result<undefined, RenameFirewallRuleCode>>,
       /** POST /api/frameworks/{framework}/rename-framework */
       renameFramework: (input: RenameFrameworkInput, options?: ChangeOptions): Promise<Result<undefined, RenameFrameworkCode>> =>
         client.change(requests.renameFramework(input), options) as Promise<Result<undefined, RenameFrameworkCode>>,
@@ -31262,6 +31989,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
       retireVendorKind: (input: RetireVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RetireVendorKindCode>> =>
         client.change(requests.retireVendorKind(input), options) as Promise<Result<undefined, RetireVendorKindCode>>,
+      /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
+      reviewFirewallRule: (input: ReviewFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, ReviewFirewallRuleCode>> =>
+        client.change(requests.reviewFirewallRule(input), options) as Promise<Result<undefined, ReviewFirewallRuleCode>>,
       /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
       reviewFulfilment: (input: ReviewFulfilmentInput, options?: ChangeOptions): Promise<Result<undefined, ReviewFulfilmentCode>> =>
         client.change(requests.reviewFulfilment(input), options) as Promise<Result<undefined, ReviewFulfilmentCode>>,
@@ -31595,6 +32325,16 @@ export function tarol(client: TarolClient) {
       equipmentTypes: (query?: EquipmentTypesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<EquipmentTypesRow, EquipmentTypesFacets>, EquipmentTypesCode>> => {
         const r = requests.equipmentTypes(query);
         return client.read<Page<EquipmentTypesRow, EquipmentTypesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<EquipmentTypesRow, EquipmentTypesFacets>, EquipmentTypesCode>>;
+      },
+      /** GET /api/firewall-rules/{firewallRule} */
+      firewallRuleDetails: (p: { readonly firewallRule: FirewallRuleId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FirewallRuleDetails, FirewallRuleDetailsCode>> => {
+        const r = requests.firewallRuleDetails(p);
+        return client.read<FirewallRuleDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<FirewallRuleDetails, FirewallRuleDetailsCode>>;
+      },
+      /** GET /api/firewall-rules */
+      firewallRules: (query?: FirewallRulesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<FirewallRulesRow, FirewallRulesFacets>, FirewallRulesCode>> => {
+        const r = requests.firewallRules(query);
+        return client.read<Page<FirewallRulesRow, FirewallRulesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<FirewallRulesRow, FirewallRulesFacets>, FirewallRulesCode>>;
       },
       /** GET /api/frameworks/{framework} */
       frameworkDetails: (p: { readonly framework: FrameworkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<FrameworkDetails, FrameworkDetailsCode>> => {
@@ -31945,6 +32685,11 @@ export function tarol(client: TarolClient) {
       roleConflicts: (query?: RoleConflictsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RoleConflictsRow, RoleConflictsFacets>, RoleConflictsCode>> => {
         const r = requests.roleConflicts(query);
         return client.read<Page<RoleConflictsRow, RoleConflictsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RoleConflictsRow, RoleConflictsFacets>, RoleConflictsCode>>;
+      },
+      /** GET /api/rule-coverage */
+      ruleCoverage: (query?: RuleCoverageQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<RuleCoverageRow, RuleCoverageFacets>, RuleCoverageCode>> => {
+        const r = requests.ruleCoverage(query);
+        return client.read<Page<RuleCoverageRow, RuleCoverageFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<RuleCoverageRow, RuleCoverageFacets>, RuleCoverageCode>>;
       },
       /** GET /api/scopes/{scope} */
       scopeDetails: (p: { readonly scope: ScopeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ScopeDetails, ScopeDetailsCode>> => {

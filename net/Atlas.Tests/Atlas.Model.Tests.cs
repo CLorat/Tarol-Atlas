@@ -8645,4 +8645,215 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error LinkNameTaken");
         Assert.Equal(NetworkLinkErrors.LinkNameTaken, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public async Task ARuleServingAnInterfaceAndReviewedIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("OT"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var ot = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineNetworkZone: {outcome4.Result}");
+        var server = (Id<NetworkZone>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("Warehouse"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
+        var warehouse = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddDevice(warehouse, itTeam, new ComponentName("Pallet scale"), DeviceKind.Scale, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddDevice: {outcome7.Result}");
+        var palletScale = (Id<Device>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new DefineDataCategory(new DataCategoryName("Weights"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DefineDataCategory: {outcome8.Result}");
+        var weightData = (Id<DataCategory>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new AddInterface(itTeam, new InterfaceName("Scale to WMS"), null, palletScale, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("WMS"), new Protocol("TCP"), new Ports("4305/tcp"), new InterfacePurpose("Sends weights."), new Id<DataCategory>[] { weightData }, Option.None, Option.None, null), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AddInterface: {outcome9.Result}");
+        var weights = (Id<Interface>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new RecordFirewallRule(fw, new RuleName("Scale to WMS"), RuleAction.Allow, RuleScope.InZone, ot, Option.None, RuleScope.InZone, server, Option.None, new Ports("4305/tcp"), Option.None, new Id<Interface>[] { weights }), Actor.User("ada"));
+        var fwRule = (Id<FirewallRule>)outcome10.Result.GetValueOrThrow().StreamId;
+        var ruleCoverageRows = ProjectionTest<RuleCoverageRow>.Over(test.Store);
+        await ruleCoverageRows.CatchUp();
+        var row1 = ruleCoverageRows.Row(fwRule.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ot.Value, row1.SourceZone);
+        Assert.Equal(server.Value, row1.DestinationZone);
+        Assert.Equal(new Guid[] { weights.Value }, row1.Serves);
+        var rows1 = ProjectionTest<FirewallRuleServesNothingFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FirewallRuleServesNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "firewall-rule-serves-nothing");
+        var rows2 = ProjectionTest<FirewallRuleAnyAnyFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FirewallRuleAnyAnyFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "firewall-rule-any-any");
+        var rows3 = ProjectionTest<FirewallRuleNeverReviewedFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(FirewallRuleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found3.Items, f => f.Code == "firewall-rule-never-reviewed");
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 30, 0, TimeSpan.Zero));
+        var outcome11 = await test.When(new ReviewFirewallRule(fwRule, new DateOnly(2026, 12, 19), new ReviewDays(365)), Actor.User("ada"));
+        Assert.True(outcome11.Result.IsSuccess, $"given ReviewFirewallRule: {outcome11.Result}");
+        var rows4 = ProjectionTest<FirewallRuleNeverReviewedFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(FirewallRuleNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "firewall-rule-never-reviewed");
+        var rows5 = ProjectionTest<FirewallRuleReviewDueFindingRow>.Over(test.Store);
+        await rows5.CatchUp();
+        var found5 = (await rows5.Findings(FirewallRuleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found5.Items, f => f.Code == "firewall-rule-review-due");
+    }
+
+    [Fact]
+    public async Task AnAnyAnyRuleIsAToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordFirewallRule(fw, new RuleName("Allow all"), RuleAction.Allow, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        var fwRule = (Id<FirewallRule>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FirewallRuleAnyAnyFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FirewallRuleAnyAnyFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "firewall-rule-any-any");
+        var rows2 = ProjectionTest<FirewallRuleServesNothingFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FirewallRuleServesNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "firewall-rule-serves-nothing");
+    }
+
+    [Fact]
+    public async Task ADenyRuleFromAnywhereIsNoToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordFirewallRule(fw, new RuleName("Deny the rest"), RuleAction.Deny, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        var fwRule = (Id<FirewallRule>)outcome3.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<FirewallRuleAnyAnyFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FirewallRuleAnyAnyFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found1.Items, f => f.Code == "firewall-rule-any-any");
+        var rows2 = ProjectionTest<FirewallRuleServesNothingFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(FirewallRuleServesNothingFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "firewall-rule-serves-nothing");
+    }
+
+    [Fact]
+    public async Task AReviewedRuleIsDueAfterTheDaysChosen()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordFirewallRule(fw, new RuleName("Admins"), RuleAction.Allow, RuleScope.Outside, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordFirewallRule: {outcome3.Result}");
+        var fwRule = (Id<FirewallRule>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new ReviewFirewallRule(fwRule, new DateOnly(2026, 1, 2), new ReviewDays(182)), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given ReviewFirewallRule: {outcome4.Result}");
+        var rows1 = ProjectionTest<FirewallRuleReviewDueFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(FirewallRuleReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fwRule.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "firewall-rule-review-due");
+    }
+
+    [Fact]
+    public async Task ARuleIsRecordedOnAFirewall()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordFirewallRule(sw, new RuleName("Rule"), RuleAction.Allow, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotAFirewall");
+        Assert.Equal(FirewallRuleErrors.NotAFirewall, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task ARuleNamesTheZoneOfAZoneAndNothingForAny()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("OT"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var ot = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordFirewallRule(fw, new RuleName("Unclear"), RuleAction.Allow, RuleScope.InZone, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error SourceUnclear");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == FirewallRuleErrors.SourceUnclear);
+    }
+
+    [Fact]
+    public async Task ARuleToAnyNamesNoZone()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("OT"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var ot = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordFirewallRule(fw, new RuleName("Unclear"), RuleAction.Allow, RuleScope.Any, Option.None, Option.None, RuleScope.Any, ot, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error DestinationUnclear");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == FirewallRuleErrors.DestinationUnclear);
+    }
+
+    [Fact]
+    public async Task ARuleNameIsTakenOncePerFirewall()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new RecordFirewallRule(fw, new RuleName("Admins"), RuleAction.Deny, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given RecordFirewallRule: {outcome3.Result}");
+        var firewallRule = (Id<FirewallRule>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new RecordFirewallRule(fw, new RuleName("admins"), RuleAction.Deny, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RuleNameTaken");
+        Assert.Equal(FirewallRuleErrors.RuleNameTaken, Assert.IsType<Error>(violation4).Code);
+    }
 }

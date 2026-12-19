@@ -3647,6 +3647,381 @@
             "additionalProperties": false
           },
           {
+            "description": "A rule on a firewall (D-100), with the interfaces it serves.",
+            "type": "object",
+            "properties": {
+              "RecordFirewallRule": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "firewall": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "action": {
+                    "enum": [
+                      "Allow",
+                      "Deny"
+                    ]
+                  },
+                  "sourceScope": {
+                    "enum": [
+                      "Any",
+                      "Outside",
+                      "InZone",
+                      "InSegment"
+                    ]
+                  },
+                  "sourceZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  },
+                  "sourceSegment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Segment an earlier step created."
+                  },
+                  "destinationScope": {
+                    "enum": [
+                      "Any",
+                      "Outside",
+                      "InZone",
+                      "InSegment"
+                    ]
+                  },
+                  "destinationZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  },
+                  "destinationSegment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Segment an earlier step created."
+                  },
+                  "ports": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "serves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Interface an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "firewall",
+                  "action",
+                  "sourceScope",
+                  "destinationScope"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RecordFirewallRule"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameFirewallRule": {
+                "type": "object",
+                "properties": {
+                  "firewallRule": {
+                    "description": "The name of a FirewallRule an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firewallRule",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameFirewallRule"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its action, source, destination, ports and purpose.",
+            "type": "object",
+            "properties": {
+              "ChangeFirewallRule": {
+                "type": "object",
+                "properties": {
+                  "firewallRule": {
+                    "description": "The name of a FirewallRule an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "action": {
+                    "enum": [
+                      "Allow",
+                      "Deny"
+                    ]
+                  },
+                  "sourceScope": {
+                    "enum": [
+                      "Any",
+                      "Outside",
+                      "InZone",
+                      "InSegment"
+                    ]
+                  },
+                  "sourceZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  },
+                  "sourceSegment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Segment an earlier step created."
+                  },
+                  "destinationScope": {
+                    "enum": [
+                      "Any",
+                      "Outside",
+                      "InZone",
+                      "InSegment"
+                    ]
+                  },
+                  "destinationZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a NetworkZone an earlier step created."
+                  },
+                  "destinationSegment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Segment an earlier step created."
+                  },
+                  "ports": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "purpose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firewallRule",
+                  "action",
+                  "sourceScope",
+                  "destinationScope"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeFirewallRule"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The interfaces it serves (D-100).",
+            "type": "object",
+            "properties": {
+              "AssignRuleInterfaces": {
+                "type": "object",
+                "properties": {
+                  "firewallRule": {
+                    "description": "The name of a FirewallRule an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Interface an earlier step created."
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firewallRule"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AssignRuleInterfaces"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The rule was reviewed (D-100, ISO/IEC 27001 A.8.20): still needed, still as narrow as it can be. The next review is due after the days chosen.",
+            "type": "object",
+            "properties": {
+              "ReviewFirewallRule": {
+                "type": "object",
+                "properties": {
+                  "firewallRule": {
+                    "description": "The name of a FirewallRule an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "reviewDays": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 1095
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firewallRule",
+                  "reviewedOn",
+                  "reviewDays"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReviewFirewallRule"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RemoveFirewallRule": {
+                "type": "object",
+                "properties": {
+                  "firewallRule": {
+                    "description": "The name of a FirewallRule an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "firewallRule"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the FirewallRule, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RemoveFirewallRule"
+            ],
+            "additionalProperties": false
+          },
+          {
             "description": "What an active process receives or delivers, from or to exactly one counterpart. The data categories and applications are not checked for being in use (a list of references can't be read).",
             "type": "object",
             "properties": {

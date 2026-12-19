@@ -3140,3 +3140,80 @@ test ALinkNameIsTakenOnce {
   when ConnectLink { name <- "c-0011"  fromEquipment <- sw  toHost <- esx  mode <- Access  segments <- []  purpose <- Edge } by ada
   then error LinkNameTaken
 }
+
+// D-100: firewall rules on a firewall
+
+test ARuleServingAnInterfaceAndReviewedIsNoToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given DefineNetworkZone { name <- "OT"  trust <- High } by ada -> ot
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Warehouse"  type <- itType  owner <- itTeam } by ada -> warehouse
+  given AddDevice { system <- warehouse  name <- "Pallet scale"  kind <- Scale  owner <- itTeam } by ada -> palletScale
+  given DefineDataCategory { name <- "Weights"  subjects <- [] } by ada -> weightData
+  given AddInterface { name <- "Scale to WMS"  fromDevice <- palletScale  toExternal <- "WMS"  protocol <- "TCP"  ports <- "4305/tcp"  purpose <- "Sends weights."  data <- [weightData]  owner <- itTeam } by ada -> weights
+  when RecordFirewallRule { name <- "Scale to WMS"  firewall <- fw  action <- Allow  sourceScope <- InZone  sourceZone <- ot  destinationScope <- InZone  destinationZone <- server  ports <- "4305/tcp"  serves <- [weights] } by ada -> fwRule
+  then list RuleCoverage row fwRule { sourceZone <- ot  destinationZone <- server  serves <- [weights] }
+  then no finding firewall-rule-serves-nothing on fwRule at 2026-12-19T11:00
+  then no finding firewall-rule-any-any on fwRule at 2026-12-19T11:00
+  then finding firewall-rule-never-reviewed on fwRule at 2026-12-19T11:00
+  given ReviewFirewallRule { reviewedOn <- 2026-12-19  reviewDays <- 365 } on fwRule by ada at 2026-12-19T10:30
+  then no finding firewall-rule-never-reviewed on fwRule at 2026-12-19T11:00
+  then no finding firewall-rule-review-due on fwRule at 2026-12-19T11:00
+}
+
+test AnAnyAnyRuleIsAToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  when RecordFirewallRule { name <- "Allow all"  firewall <- fw  action <- Allow  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada -> fwRule
+  then finding firewall-rule-any-any on fwRule at 2026-12-19T11:00
+  then finding firewall-rule-serves-nothing on fwRule at 2026-12-19T11:00
+}
+
+test ADenyRuleFromAnywhereIsNoToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  when RecordFirewallRule { name <- "Deny the rest"  firewall <- fw  action <- Deny  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada -> fwRule
+  then no finding firewall-rule-any-any on fwRule at 2026-12-19T11:00
+  then no finding firewall-rule-serves-nothing on fwRule at 2026-12-19T11:00
+}
+
+test AReviewedRuleIsDueAfterTheDaysChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given RecordFirewallRule { name <- "Admins"  firewall <- fw  action <- Allow  sourceScope <- Outside  destinationScope <- Any  serves <- [] } by ada -> fwRule
+  given ReviewFirewallRule { reviewedOn <- 2026-01-02  reviewDays <- 182 } on fwRule by ada
+  then finding firewall-rule-review-due on fwRule at 2026-12-19T11:00
+}
+
+test ARuleIsRecordedOnAFirewall {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  when RecordFirewallRule { name <- "Rule"  firewall <- sw  action <- Allow  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada
+  then error NotAFirewall
+}
+
+test ARuleNamesTheZoneOfAZoneAndNothingForAny {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given DefineNetworkZone { name <- "OT"  trust <- High } by ada -> ot
+  when RecordFirewallRule { name <- "Unclear"  firewall <- fw  action <- Allow  sourceScope <- InZone  destinationScope <- Any  serves <- [] } by ada
+  then error SourceUnclear
+}
+
+test ARuleToAnyNamesNoZone {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given DefineNetworkZone { name <- "OT"  trust <- High } by ada -> ot
+  when RecordFirewallRule { name <- "Unclear"  firewall <- fw  action <- Allow  sourceScope <- Any  destinationScope <- Any  destinationZone <- ot  serves <- [] } by ada
+  then error DestinationUnclear
+}
+
+test ARuleNameIsTakenOncePerFirewall {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given RecordFirewallRule { name <- "Admins"  firewall <- fw  action <- Deny  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada
+  when RecordFirewallRule { name <- "admins"  firewall <- fw  action <- Deny  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada
+  then error RuleNameTaken
+}
