@@ -2169,6 +2169,97 @@
       "icon": "firewall-rule"
     },
     {
+      "name": "VpnsScreen",
+      "context": "Atlas",
+      "route": "/vpns",
+      "title": "screen.VpnsScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "Vpns",
+          "request": "vpns",
+          "aggregate": "Vpn",
+          "route": "/vpns",
+          "tabs": [
+            {
+              "key": "in-use",
+              "label": "tab.VpnsScreen.in-use",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "VpnDetails",
+          "request": "vpnDetails",
+          "aggregate": "Vpn",
+          "route": "/vpns/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddVpn",
+          "request": "addVpn",
+          "label": "command.AddVpn",
+          "aggregate": "Vpn",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameVpn",
+          "request": "renameVpn",
+          "label": "command.RenameVpn",
+          "aggregate": "Vpn",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeVpn",
+          "request": "changeVpn",
+          "label": "command.ChangeVpn",
+          "aggregate": "Vpn",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeVpnAccess",
+          "request": "changeVpnAccess",
+          "label": "command.ChangeVpnAccess",
+          "aggregate": "Vpn",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeVpnOwner",
+          "request": "changeVpnOwner",
+          "label": "command.ChangeVpnOwner",
+          "aggregate": "Vpn",
+          "kind": "change"
+        },
+        {
+          "operation": "ReviewVpn",
+          "request": "reviewVpn",
+          "label": "command.ReviewVpn",
+          "aggregate": "Vpn",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireVpn",
+          "request": "retireVpn",
+          "label": "command.RetireVpn",
+          "aggregate": "Vpn",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "vpn"
+    },
+    {
       "name": "NetworkZonesScreen",
       "context": "Atlas",
       "route": "/network-zones",
@@ -5790,6 +5881,16 @@
           "request": "firewallRules",
           "column": "firewall",
           "label": "related.EquipmentDetails.FirewallRules"
+        },
+        {
+          "request": "vpnParts",
+          "column": "gateway",
+          "label": "related.EquipmentDetails.VpnParts.gateway"
+        },
+        {
+          "request": "vpnParts",
+          "column": "peerGateway",
+          "label": "related.EquipmentDetails.VpnParts.peerGateway"
         }
       ]
     },
@@ -6819,6 +6920,11 @@
           "label": "related.ManagementRoleDetails.Teams"
         },
         {
+          "request": "vpnParts",
+          "column": "roles",
+          "label": "related.ManagementRoleDetails.VpnParts"
+        },
+        {
           "request": "applicationAccesses",
           "column": "role",
           "label": "related.ManagementRoleDetails.ApplicationAccesses"
@@ -7332,7 +7438,8 @@
         "space": "Space",
         "spaceType": "SpaceType",
         "systemType": "SystemType",
-        "technicalSystem": "TechnicalSystem"
+        "technicalSystem": "TechnicalSystem",
+        "vpn": "Vpn"
       }
     },
     "risks": {
@@ -7368,6 +7475,8 @@
         "dataStoreName",
         "account",
         "accountName",
+        "vpn",
+        "vpnName",
         "regimes",
         "owner",
         "ownerName",
@@ -7403,7 +7512,8 @@
         "space": "Space",
         "spaceType": "SpaceType",
         "systemType": "SystemType",
-        "technicalSystem": "TechnicalSystem"
+        "technicalSystem": "TechnicalSystem",
+        "vpn": "Vpn"
       },
       "copies": {
         "acceptedByName": "acceptedBy",
@@ -7421,7 +7531,8 @@
         "spaceName": "space",
         "spaceTypeName": "spaceType",
         "systemTypeName": "systemType",
-        "technicalSystemName": "technicalSystem"
+        "technicalSystemName": "technicalSystem",
+        "vpnName": "vpn"
       }
     },
     "roleConflictDetails": {
@@ -8268,6 +8379,11 @@
           "label": "related.VendorDetails.Contracts"
         },
         {
+          "request": "vpns",
+          "column": "peerVendor",
+          "label": "related.VendorDetails.Vpns"
+        },
+        {
           "request": "systemVendors",
           "column": "vendor",
           "label": "related.VendorDetails.SystemVendors"
@@ -8347,6 +8463,90 @@
       "copies": {
         "kindName": "kind",
         "ownerName": "owner"
+      }
+    },
+    "vpnDetails": {
+      "kind": "view",
+      "aggregate": "Vpn",
+      "title": "name",
+      "references": {
+        "gateway": "Equipment",
+        "owner": "Team",
+        "peerGateway": "Equipment",
+        "peerVendor": "Vendor",
+        "roles": "ManagementRole",
+        "segments": "Segment"
+      },
+      "related": [
+        {
+          "request": "vpnRisks",
+          "column": "vpn",
+          "label": "related.VpnDetails.VpnRisks"
+        }
+      ]
+    },
+    "vpnParts": {
+      "kind": "list",
+      "aggregate": "Vpn",
+      "columns": [
+        "name",
+        "kind",
+        "gateway",
+        "peerGateway",
+        "segments",
+        "roles",
+        "state"
+      ],
+      "references": {
+        "gateway": "Equipment",
+        "peerGateway": "Equipment",
+        "roles": "ManagementRole",
+        "segments": "Segment"
+      }
+    },
+    "vpnRisks": {
+      "kind": "list",
+      "aggregate": "Risk",
+      "columns": [
+        "title",
+        "vpn",
+        "severity",
+        "occurrence",
+        "detection",
+        "treatment",
+        "state"
+      ],
+      "references": {
+        "vpn": "Vpn"
+      }
+    },
+    "vpns": {
+      "kind": "list",
+      "aggregate": "Vpn",
+      "columns": [
+        "name",
+        "kind",
+        "gateway",
+        "gatewayName",
+        "peerGateway",
+        "peerVendor",
+        "peerVendorName",
+        "mfa",
+        "owner",
+        "ownerName",
+        "reviewedOn",
+        "state"
+      ],
+      "references": {
+        "gateway": "Equipment",
+        "owner": "Team",
+        "peerGateway": "Equipment",
+        "peerVendor": "Vendor"
+      },
+      "copies": {
+        "gatewayName": "gateway",
+        "ownerName": "owner",
+        "peerVendorName": "peerVendor"
       }
     }
   },
@@ -8507,10 +8707,6 @@
       "list": "requirements",
       "label": "title"
     },
-    "Risk": {
-      "list": "risks",
-      "label": "title"
-    },
     "RoleConflict": {
       "list": "roleConflicts",
       "label": "reason"
@@ -8566,6 +8762,10 @@
     "VendorKind": {
       "list": "vendorKinds",
       "label": "name"
+    },
+    "Vpn": {
+      "list": "vpns",
+      "label": "name"
     }
   },
   "hints": {
@@ -8618,6 +8818,9 @@
       "description": "multiline"
     },
     "addVendor": {
+      "description": "multiline"
+    },
+    "addVpn": {
       "description": "multiline"
     },
     "adoptRegime": {
@@ -8720,6 +8923,9 @@
       "description": "multiline"
     },
     "changeVendor": {
+      "description": "multiline"
+    },
+    "changeVpn": {
       "description": "multiline"
     },
     "concludeContract": {
@@ -8971,6 +9177,9 @@
     "addVendor": {
       "Vendor.VendorNameTaken": "name"
     },
+    "addVpn": {
+      "Vpn.VpnNameTaken": "name"
+    },
     "adoptRegime": {
       "Regime.RegimeNameTaken": "name"
     },
@@ -9169,6 +9378,9 @@
     "renameVendorKind": {
       "VendorKind.VendorKindNameTaken": "name"
     },
+    "renameVpn": {
+      "Vpn.VpnNameTaken": "name"
+    },
     "setScope": {
       "Scope.ScopeNameTaken": "name"
     }
@@ -9242,6 +9454,9 @@
       "editor": "always"
     },
     "addVendor": {
+      "editor": "always"
+    },
+    "addVpn": {
       "editor": "always"
     },
     "adoptRegime": {
@@ -9535,6 +9750,15 @@
       "editor": "always"
     },
     "changeVendorOwner": {
+      "editor": "always"
+    },
+    "changeVpn": {
+      "editor": "always"
+    },
+    "changeVpnAccess": {
+      "editor": "always"
+    },
+    "changeVpnOwner": {
       "editor": "always"
     },
     "characteristicDetails": {
@@ -10335,6 +10559,9 @@
     "renameVendorKind": {
       "editor": "always"
     },
+    "renameVpn": {
+      "editor": "always"
+    },
     "renewContract": {
       "editor": "always"
     },
@@ -10455,6 +10682,9 @@
     "retireVendorKind": {
       "editor": "always"
     },
+    "retireVpn": {
+      "editor": "always"
+    },
     "reviewFirewallRule": {
       "editor": "always"
     },
@@ -10465,6 +10695,9 @@
       "editor": "always"
     },
     "reviewRoleAccess": {
+      "editor": "always"
+    },
+    "reviewVpn": {
       "editor": "always"
     },
     "riskDetails": {
@@ -10735,6 +10968,22 @@
       "editor": "always"
     },
     "vendors": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "vpnDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "vpnParts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "vpnRisks": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "vpns": {
       "viewer": "always",
       "editor": "always"
     },
@@ -11617,6 +11866,67 @@
       "values": [
         "name"
       ]
+    },
+    {
+      "code": "vpn-without-encryption",
+      "context": "Atlas",
+      "aggregate": "Vpn",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.vpn-without-encryption",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "vpn-without-mfa",
+      "context": "Atlas",
+      "aggregate": "Vpn",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.vpn-without-mfa",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "vpn-without-roles",
+      "context": "Atlas",
+      "aggregate": "Vpn",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.vpn-without-roles",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "vpn-never-reviewed",
+      "context": "Atlas",
+      "aggregate": "Vpn",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.vpn-never-reviewed",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "vpn-review-due",
+      "context": "Atlas",
+      "aggregate": "Vpn",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.vpn-review-due",
+      "values": [
+        "name",
+        "reviewed"
+      ]
     }
   ],
   "search": {
@@ -11665,6 +11975,7 @@
     "team": "Team",
     "technical_system": "TechnicalSystem",
     "vendor": "Vendor",
-    "vendor_kind": "VendorKind"
+    "vendor_kind": "VendorKind",
+    "vpn": "Vpn"
   }
 }

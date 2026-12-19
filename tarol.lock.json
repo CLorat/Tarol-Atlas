@@ -4386,7 +4386,7 @@
       ]
     },
     "Atlas/risk.identified": {
-      "version": 1,
+      "version": 2,
       "fields": [
         {
           "name": "title",
@@ -4471,6 +4471,11 @@
         {
           "name": "account",
           "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "vpn",
+          "type": "Vpn?",
           "pii": false
         },
         {
@@ -5829,6 +5834,160 @@
         {
           "name": "name",
           "type": "VendorName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.access_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "client",
+          "type": "VpnClient?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VpnKind",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "peerGateway",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "peerVendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "encryption",
+          "type": "Encryption?",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "client",
+          "type": "VpnClient?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "peerGateway",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "peerVendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "encryption",
+          "type": "Encryption?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/vpn.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/vpn.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
           "pii": false
         }
       ]
@@ -9940,7 +10099,7 @@
       ]
     },
     "Atlas/Risks": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "title",
@@ -10015,6 +10174,11 @@
         {
           "name": "account",
           "type": "Account?",
+          "pii": false
+        },
+        {
+          "name": "vpn",
+          "type": "Vpn?",
           "pii": false
         },
         {
@@ -10172,6 +10336,12 @@
           "type": "AccountName",
           "pii": false,
           "copied": "account.name from Accounts"
+        },
+        {
+          "name": "vpnName",
+          "type": "VpnName",
+          "pii": false,
+          "copied": "vpn.name from Vpns"
         },
         {
           "name": "ownerName",
@@ -11743,6 +11913,156 @@
           "type": "Bool",
           "pii": false,
           "derived": "state == Active"
+        }
+      ]
+    },
+    "Atlas/VpnParts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VpnKind",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "peerGateway",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/VpnRisks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "title",
+          "type": "RiskTitle",
+          "pii": false
+        },
+        {
+          "name": "vpn",
+          "type": "Vpn?",
+          "pii": false
+        },
+        {
+          "name": "severity",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "occurrence",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "detection",
+          "type": "RiskScore",
+          "pii": false
+        },
+        {
+          "name": "treatment",
+          "type": "RiskTreatment?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "RiskState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/Vpns": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VpnKind",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "peerGateway",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "peerVendor",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "gatewayName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "gateway.name from EquipmentList"
+        },
+        {
+          "name": "peerVendorName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "peerVendor.name from Vendors"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
         }
       ]
     }
@@ -14155,6 +14475,158 @@
           "type": "Bool",
           "pii": false,
           "derived": "v.state == Vendor.Active and v.personalData"
+        }
+      ]
+    },
+    "Atlas/vpn-never-reviewed": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vpn.Active and v.reviewedOn == null"
+        }
+      ]
+    },
+    "Atlas/vpn-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vpn.Active and v.reviewedOn != null and v.reviewDays != null"
+        },
+        {
+          "name": "vpnReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "v.reviewedOn + days(v.reviewDays)"
+        }
+      ]
+    },
+    "Atlas/vpn-without-encryption": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "encryption",
+          "type": "Encryption?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vpn.Active and v.encryption == null"
+        }
+      ]
+    },
+    "Atlas/vpn-without-mfa": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VpnKind",
+          "pii": false
+        },
+        {
+          "name": "mfa",
+          "type": "Bool",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vpn.Active and v.kind == VpnKind.PointToSite and not v.mfa"
+        }
+      ]
+    },
+    "Atlas/vpn-without-roles": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "VpnState",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "VpnKind",
+          "pii": false
+        },
+        {
+          "name": "roles",
+          "type": "List<ManagementRole>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "VpnName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "v.state == Vpn.Active and v.kind == VpnKind.PointToSite and count(v.roles) == 0"
         }
       ]
     }

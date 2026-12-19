@@ -23,7 +23,7 @@ enum RiskTreatment:
   Transfer en "Transfer" de "Übertragen",
   Avoid en "Avoid" de "Vermeiden"
 
-/// A risk on one thing (D-84): exactly one of the fourteen references is set (a reference names one aggregate,
+/// A risk on one thing (D-84): exactly one of the fifteen references (a VPN since D-101) is set (a reference names one aggregate,
 /// Tarol-Language 41).
 aggregate Risk {
   title: RiskTitle
@@ -43,6 +43,8 @@ aggregate Risk {
   equipment: Equipment? en "On equipment" de "Auf Ausstattung"
   dataStore: DataStore? en "On data store" de "Auf Datenspeicher"
   account: Account? en "On service account" de "Auf Dienstkonto"
+  /// D-101: a VPN, a site-to-site tunnel or remote access.
+  vpn: Vpn? en "On VPN" de "Auf VPN"
   regimes: List<Regime> en "Regimes" de "Regelwerke"
   owner: Team
   severity: RiskScore en "Severity" de "Bedeutung"
@@ -66,7 +68,7 @@ aggregate Risk {
     Open initial en "Open" de "Offen",
     Closed en "Closed" de "Geschlossen"
 
-  event Identified en "Identified" de "Erkannt" {
+  event Identified version 2 en "Identified" de "Erkannt" {
     title: RiskTitle
     effect: RiskText?
     cause: RiskText?
@@ -84,11 +86,14 @@ aggregate Risk {
     equipment: Equipment?
     dataStore: DataStore?
     account: Account?
+    vpn: Vpn?
     regimes: List<Regime>
     owner: Team
     severity: RiskScore
     occurrence: RiskScore
     detection: RiskScore
+    // D-101: a risk can be on a VPN; none before
+    upcast from 1 { vpn <- null }
     -> Open
   }
   event Described en "Described" de "Beschrieben" { title: RiskTitle  effect: RiskText?  cause: RiskText? }
@@ -147,13 +152,15 @@ command IdentifyRisk creates Risk {
   equipment: Equipment? en "On equipment" de "Auf Ausstattung"
   dataStore: DataStore? en "On data store" de "Auf Datenspeicher"
   account: Account? en "On service account" de "Auf Dienstkonto"
+  /// D-101: a VPN, a site-to-site tunnel or remote access.
+  vpn: Vpn? en "On VPN" de "Auf VPN"
   regimes: List<Regime> en "Regimes" de "Regelwerke"
   owner: Team
   severity: RiskScore en "Severity" de "Bedeutung"
   occurrence: RiskScore en "Occurrence" de "Auftreten"
   detection: RiskScore en "Detection" de "Entdeckung"
   reads Team at input.owner
-  guard oneTarget: (if input.spaceType != null then 1 else 0) + (if input.systemType != null then 1 else 0) + (if input.hostType != null then 1 else 0) + (if input.equipmentType != null then 1 else 0) + (if input.dataStoreType != null then 1 else 0) + (if input.accountType != null then 1 else 0) + (if input.characteristic != null then 1 else 0) + (if input.space != null then 1 else 0) + (if input.technicalSystem != null then 1 else 0) + (if input.application != null then 1 else 0) + (if input.host != null then 1 else 0) + (if input.equipment != null then 1 else 0) + (if input.dataStore != null then 1 else 0) + (if input.account != null then 1 else 0) == 1 raises OneRiskTarget at spaceType
+  guard oneTarget: (if input.spaceType != null then 1 else 0) + (if input.systemType != null then 1 else 0) + (if input.hostType != null then 1 else 0) + (if input.equipmentType != null then 1 else 0) + (if input.dataStoreType != null then 1 else 0) + (if input.accountType != null then 1 else 0) + (if input.characteristic != null then 1 else 0) + (if input.space != null then 1 else 0) + (if input.technicalSystem != null then 1 else 0) + (if input.application != null then 1 else 0) + (if input.host != null then 1 else 0) + (if input.equipment != null then 1 else 0) + (if input.dataStore != null then 1 else 0) + (if input.account != null then 1 else 0) + (if input.vpn != null then 1 else 0) == 1 raises OneRiskTarget at spaceType
   guard someRegime: any(input.regimes) raises NoRegime at regimes
   guard activeOwner: Team.state == Team.Active raises RiskOwnerDisbanded
   emits Identified from input
@@ -241,14 +248,15 @@ view RiskDetails of Risk {
 }
 
 /// Every risk with what it is on, its regimes, its scores, its priority number and what is done about it.
-list Risks of Risk version 3 {
+list Risks of Risk version 4 {
+  // D-101: a risk on a VPN
   columns title sort default, spaceType, spaceType.name, systemType, systemType.name, hostType, hostType.name, equipmentType,
     equipmentType.name, dataStoreType, dataStoreType.name, accountType, accountType.name, characteristic, characteristic.name,
     space, space.name, technicalSystem, technicalSystem.name, application, application.name, host, host.name, equipment,
-    equipment.name, dataStore, dataStore.name, account, account.name, regimes, owner, owner.name, severity, occurrence, detection,
+    equipment.name, dataStore, dataStore.name, account, account.name, vpn, vpn.name, regimes, owner, owner.name, severity, occurrence, detection,
     treatment, acceptedBy, acceptedBy.name, acceptedOn, justification, reducedBy, residualSeverity, residualOccurrence, residualDetection, state
   filter spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem,
-    application, host, equipment, dataStore, account, regimes, owner, treatment, reducedBy, state
+    application, host, equipment, dataStore, account, vpn, regimes, owner, treatment, reducedBy, state
 }
 
 /// An open risk nobody has decided about (D-84): reduce, transfer, avoid or accept. Whether it requires action depends on each

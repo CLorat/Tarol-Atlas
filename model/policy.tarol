@@ -298,6 +298,8 @@ view ManagementRoleDetails of ManagementRole {
   shows all
   title name
   related Teams by lead en "Leads the teams" de "Leitet die Teams"
+  // D-101: the remote access its holders may use
+  related VpnParts by roles en "Remote access" de "Fernzugriff"
   related ApplicationAccesses by role en "Grants the applications" de "Gewährt die Anwendungen"
   related SpaceAccesses by role en "Grants entry to the spaces" de "Gewährt Zutritt zu den Räumen"
   related RoleConflicts by role en "Not to be held with" de "Nicht zusammen mit"

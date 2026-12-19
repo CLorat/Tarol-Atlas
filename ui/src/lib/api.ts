@@ -125,6 +125,8 @@ export type TechnicalSystemId = Id<'TechnicalSystem'>;
 export type VendorId = Id<'Vendor'>;
 /** The id of a VendorKind (a UUID string). */
 export type VendorKindId = Id<'VendorKind'>;
+/** The id of a Vpn (a UUID string). */
+export type VpnId = Id<'Vpn'>;
 
 const enc = encodeURIComponent;
 
@@ -372,6 +374,21 @@ export interface AddVendor {
   name: VendorName;
   areas: IdOfBusinessArea[];
   personalData: boolean;
+  description: Description | null;
+}
+
+export interface AddVpn {
+  gateway: IdOfEquipment;
+  owner: IdOfTeam;
+  name: VpnName;
+  kind: VpnKind;
+  peerGateway: IdOfEquipment | null;
+  peerVendor: IdOfVendor | null;
+  segments: IdOfSegment[];
+  encryption: Encryption | null;
+  roles: IdOfManagementRole[];
+  mfa: boolean;
+  client: VpnClient | null;
   description: Description | null;
 }
 
@@ -1017,6 +1034,24 @@ export interface ChangeVendorOwner {
   owner: IdOfTeam;
 }
 
+export interface ChangeVpn {
+  peerGateway: IdOfEquipment | null;
+  peerVendor: IdOfVendor | null;
+  segments: IdOfSegment[];
+  encryption: Encryption | null;
+  description: Description | null;
+}
+
+export interface ChangeVpnAccess {
+  roles: IdOfManagementRole[];
+  mfa: boolean;
+  client: VpnClient | null;
+}
+
+export interface ChangeVpnOwner {
+  owner: IdOfTeam;
+}
+
 export interface CharacteristicDetails {
   id: string;
   name: CharacteristicName;
@@ -1643,6 +1678,8 @@ export type DropNeed = object;
 export type DropSpaceTypeNeed = object;
 
 export type DropSystemNeed = object;
+
+export type Encryption = string;
 
 export type EndContract = object;
 
@@ -2449,6 +2486,8 @@ export type IdOfVendor = VendorId;
 
 export type IdOfVendorKind = VendorKindId;
 
+export type IdOfVpn = VpnId;
+
 export interface IdentifyRisk {
   owner: IdOfTeam;
   title: RiskTitle;
@@ -2468,6 +2507,7 @@ export interface IdentifyRisk {
   equipment: IdOfEquipment | null;
   dataStore: IdOfDataStore | null;
   account: IdOfAccount | null;
+  vpn: IdOfVpn | null;
   regimes: IdOfRegime[];
   severity: RiskScore;
   occurrence: RiskScore;
@@ -3398,6 +3438,10 @@ export interface RenameVendorKind {
   name: VendorKindName;
 }
 
+export interface RenameVpn {
+  name: VpnName;
+}
+
 export interface RenewContract {
   ends: string | null;
 }
@@ -3557,6 +3601,8 @@ export type RetireTechnicalSystem = object;
 
 export type RetireVendorKind = object;
 
+export type RetireVpn = object;
+
 export type ReviewDays = number;
 
 export interface ReviewFirewallRule {
@@ -3584,6 +3630,11 @@ export interface ReviewRoleAccess {
 
 export type ReviewTitle = string;
 
+export interface ReviewVpn {
+  reviewedOn: string;
+  reviewDays: ReviewDays;
+}
+
 export interface RiskDetails {
   id: string;
   title: RiskTitle;
@@ -3603,6 +3654,7 @@ export interface RiskDetails {
   equipment: IdOfEquipment | null;
   dataStore: IdOfDataStore | null;
   account: IdOfAccount | null;
+  vpn: IdOfVpn | null;
   regimes: IdOfRegime[];
   owner: IdOfTeam;
   severity: RiskScore;
@@ -3647,6 +3699,7 @@ export interface RisksRow {
   equipment: string | null;
   dataStore: string | null;
   account: string | null;
+  vpn: string | null;
   regimes: string[];
   owner: string;
   severity: number;
@@ -3675,6 +3728,7 @@ export interface RisksRow {
   equipmentName?: string;
   dataStoreName?: string;
   accountName?: string;
+  vpnName?: string;
   ownerName?: string;
   acceptedByName?: string;
 }
@@ -4444,6 +4498,71 @@ export interface VendorsRow {
 
 export type VlanId = number;
 
+export type VpnClient = string;
+
+export interface VpnDetails {
+  id: string;
+  name: VpnName;
+  kind: VpnKind;
+  gateway: IdOfEquipment;
+  peerGateway: IdOfEquipment | null;
+  peerVendor: IdOfVendor | null;
+  segments: IdOfSegment[];
+  encryption: Encryption | null;
+  roles: IdOfManagementRole[];
+  mfa: boolean;
+  client: VpnClient | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  reviewedOn: string | null;
+  reviewDays: ReviewDays | null;
+  state: VpnState;
+}
+
+export type VpnKind = "SiteToSite" | "PointToSite";
+
+export type VpnName = string;
+
+export interface VpnPartsRow {
+  id: string;
+  name: string;
+  kind: VpnKind;
+  gateway: string;
+  peerGateway: string | null;
+  segments: string[];
+  roles: string[];
+  state: VpnState;
+}
+
+export interface VpnRisksRow {
+  id: string;
+  title: string;
+  vpn: string | null;
+  severity: number;
+  occurrence: number;
+  detection: number;
+  treatment: RiskTreatment | null;
+  state: RiskState;
+}
+
+export type VpnState = "Active" | "Retired";
+
+export interface VpnsRow {
+  id: string;
+  name: string;
+  kind: VpnKind;
+  gateway: string;
+  peerGateway: string | null;
+  peerVendor: string | null;
+  mfa: boolean;
+  owner: string;
+  reviewedOn: string | null;
+  state: VpnState;
+  gatewayName?: string;
+  peerVendorName?: string;
+  ownerName?: string;
+}
+
 export type WithdrawApplicationAccess = object;
 
 export type WithdrawClause = object;
@@ -4723,6 +4842,12 @@ export type AddVendorCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 
 /** The input of AddVendor. */
 export type AddVendorInput = AddVendor;
+
+/** The codes AddVpn answers with, as the backend declares them (x-tarol-errors). */
+export type AddVpnCode = "Auth.Forbidden" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vpn.GatewayRetired" | "Vpn.NotAGateway" | "Vpn.OnePeer" | "Vpn.VpnNameTaken" | "Vpn.VpnOwnerDisbanded";
+
+/** The input of AddVpn. */
+export type AddVpnInput = AddVpn;
 
 /** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
 export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -5605,6 +5730,24 @@ export type ChangeVendorOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of ChangeVendorOwner. */
 export type ChangeVendorOwnerInput = { readonly vendor: VendorId } & ChangeVendorOwner;
+
+/** The codes ChangeVpn answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vpn.NotFound" | "Vpn.OnePeer" | "Vpn.VpnNameTaken" | "Vpn.VpnRetired";
+
+/** The input of ChangeVpn. */
+export type ChangeVpnInput = { readonly vpn: VpnId } & ChangeVpn;
+
+/** The codes ChangeVpnAccess answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVpnAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vpn.NotFound" | "Vpn.VpnNameTaken" | "Vpn.VpnRetired";
+
+/** The input of ChangeVpnAccess. */
+export type ChangeVpnAccessInput = { readonly vpn: VpnId } & ChangeVpnAccess;
+
+/** The codes ChangeVpnOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeVpnOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "Vpn.NotFound" | "Vpn.VpnNameTaken" | "Vpn.VpnOwnerDisbanded" | "Vpn.VpnRetired";
+
+/** The input of ChangeVpnOwner. */
+export type ChangeVpnOwnerInput = { readonly vpn: VpnId } & ChangeVpnOwner;
 
 /** The codes CharacteristicDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CharacteristicDetailsCode = "Auth.Forbidden" | "Characteristic.NotFound";
@@ -9201,6 +9344,12 @@ export type RenameVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of RenameVendorKind. */
 export type RenameVendorKindInput = { readonly vendorKind: VendorKindId } & RenameVendorKind;
 
+/** The codes RenameVpn answers with, as the backend declares them (x-tarol-errors). */
+export type RenameVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vpn.NotFound" | "Vpn.VpnNameTaken" | "Vpn.VpnRetired";
+
+/** The input of RenameVpn. */
+export type RenameVpnInput = { readonly vpn: VpnId } & RenameVpn;
+
 /** The codes RenewContract answers with, as the backend declares them (x-tarol-errors). */
 export type RenewContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "Contract.NoticeWithoutEnd" | "Contract.RenewalNotLater" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9660,6 +9809,12 @@ export type RetireVendorKindCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 /** The input of RetireVendorKind. */
 export type RetireVendorKindInput = { readonly vendorKind: VendorKindId } & RetireVendorKind;
 
+/** The codes RetireVpn answers with, as the backend declares them (x-tarol-errors). */
+export type RetireVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vpn.NotFound" | "Vpn.VpnNameTaken" | "Vpn.VpnRetired" | "VpnState.NotAllowed";
+
+/** The input of RetireVpn. */
+export type RetireVpnInput = { readonly vpn: VpnId } & RetireVpn;
+
 /** The codes ReviewFirewallRule answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "FirewallRule.RuleReviewedInTheFuture" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9683,6 +9838,12 @@ export type ReviewRoleAccessCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of ReviewRoleAccess. */
 export type ReviewRoleAccessInput = { readonly managementRole: ManagementRoleId } & ReviewRoleAccess;
+
+/** The codes ReviewVpn answers with, as the backend declares them (x-tarol-errors). */
+export type ReviewVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vpn.NotFound" | "Vpn.VpnNameTaken" | "Vpn.VpnRetired" | "Vpn.VpnReviewedInTheFuture";
+
+/** The input of ReviewVpn. */
+export type ReviewVpnInput = { readonly vpn: VpnId } & ReviewVpn;
 
 /** The codes RiskDetails answers with, as the backend declares them (x-tarol-errors). */
 export type RiskDetailsCode = "Auth.Forbidden" | "Risk.NotFound";
@@ -9720,6 +9881,8 @@ export type RisksQuery = {
   readonly dataStore?: string | undefined;
   /** Equal to the row's account; absent: any */
   readonly account?: string | undefined;
+  /** Equal to the row's vpn; absent: any */
+  readonly vpn?: string | undefined;
   /** A value (repeat the key for more) in the row's regimes; absent: any */
   readonly regimes?: readonly string[] | undefined;
   /** Equal to the row's owner; absent: any */
@@ -9739,7 +9902,7 @@ export type RisksQuery = {
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
   /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
-  readonly facets?: readonly ("spaceType" | "systemType" | "hostType" | "equipmentType" | "dataStoreType" | "accountType" | "characteristic" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "regimes" | "owner" | "treatment" | "reducedBy" | "state")[] | undefined;
+  readonly facets?: readonly ("spaceType" | "systemType" | "hostType" | "equipmentType" | "dataStoreType" | "accountType" | "characteristic" | "space" | "technicalSystem" | "application" | "host" | "equipment" | "dataStore" | "account" | "vpn" | "regimes" | "owner" | "treatment" | "reducedBy" | "state")[] | undefined;
 };
 
 /** The facet counts of Risks (`facets: [...]`): per facet the values held, the most frequent first. */
@@ -9838,6 +10001,13 @@ export type RisksFacets = {
   /** The values of account held by the rows of the filters, the most frequent first (an array column: per element) */
   account?: ({
   /** A value of account (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of vpn held by the rows of the filters, the most frequent first (an array column: per element) */
+  vpn?: ({
+  /** A value of vpn (null: the rows without one) */
   value: string | null;
   /** The rows that hold the value */
   count: number;
@@ -11107,11 +11277,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -11125,11 +11295,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -11567,6 +11737,198 @@ export type VendorsFacets = {
 })[];
 };
 
+/** The codes VpnDetails answers with, as the backend declares them (x-tarol-errors). */
+export type VpnDetailsCode = "Auth.Forbidden" | "Vpn.NotFound";
+
+/** The codes VpnParts answers with, as the backend declares them (x-tarol-errors). */
+export type VpnPartsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of VpnParts. */
+export type VpnPartsQuery = {
+  /** Equal to the row's gateway; absent: any */
+  readonly gateway?: string | undefined;
+  /** Equal to the row's peer_gateway; absent: any */
+  readonly peerGateway?: string | undefined;
+  /** A value (repeat the key for more) in the row's segments; absent: any */
+  readonly segments?: readonly string[] | undefined;
+  /** A value (repeat the key for more) in the row's roles; absent: any */
+  readonly roles?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("gateway" | "peerGateway" | "segments" | "roles" | "state")[] | undefined;
+};
+
+/** The facet counts of VpnParts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type VpnPartsFacets = {
+  /** The values of gateway held by the rows of the filters, the most frequent first (an array column: per element) */
+  gateway?: ({
+  /** A value of gateway (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of peerGateway held by the rows of the filters, the most frequent first (an array column: per element) */
+  peerGateway?: ({
+  /** A value of peerGateway (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of segments held by the rows of the filters, the most frequent first (an array column: per element) */
+  segments?: ({
+  /** A value of segments (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of roles held by the rows of the filters, the most frequent first (an array column: per element) */
+  roles?: ({
+  /** A value of roles (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes VpnRisks answers with, as the backend declares them (x-tarol-errors). */
+export type VpnRisksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of VpnRisks. */
+export type VpnRisksQuery = {
+  /** Equal to the row's vpn; absent: any */
+  readonly vpn?: string | undefined;
+  /** Equal to the row's treatment; absent: any */
+  readonly treatment?: "Reduce" | "Accept" | "Transfer" | "Avoid" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Open" | "Closed" | undefined;
+  /** The order (default Title); the id breaks ties */
+  readonly sort?: "Title" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("vpn" | "treatment" | "state")[] | undefined;
+};
+
+/** The facet counts of VpnRisks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type VpnRisksFacets = {
+  /** The values of vpn held by the rows of the filters, the most frequent first (an array column: per element) */
+  vpn?: ({
+  /** A value of vpn (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of treatment held by the rows of the filters, the most frequent first (an array column: per element) */
+  treatment?: ({
+  /** A value of treatment (null: the rows without one) */
+  value: "Reduce" | "Accept" | "Transfer" | "Avoid" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Open" | "Closed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes Vpns answers with, as the backend declares them (x-tarol-errors). */
+export type VpnsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Vpns. */
+export type VpnsQuery = {
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "SiteToSite" | "PointToSite" | undefined;
+  /** Equal to the row's gateway; absent: any */
+  readonly gateway?: string | undefined;
+  /** Equal to the row's peer_gateway; absent: any */
+  readonly peerGateway?: string | undefined;
+  /** Equal to the row's peer_vendor; absent: any */
+  readonly peerVendor?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("kind" | "gateway" | "peerGateway" | "peerVendor" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Vpns (`facets: [...]`): per facet the values held, the most frequent first. */
+export type VpnsFacets = {
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "SiteToSite" | "PointToSite" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of gateway held by the rows of the filters, the most frequent first (an array column: per element) */
+  gateway?: ({
+  /** A value of gateway (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of peerGateway held by the rows of the filters, the most frequent first (an array column: per element) */
+  peerGateway?: ({
+  /** A value of peerGateway (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of peerVendor held by the rows of the filters, the most frequent first (an array column: per element) */
+  peerVendor?: ({
+  /** A value of peerVendor (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes WithdrawApplicationAccess answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawApplicationAccessCode = "ApplicationAccess.ApplicationAccessExists" | "ApplicationAccess.ApplicationAccessWithdrawn" | "ApplicationAccess.NotFound" | "ApplicationAccessState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -11709,6 +12071,8 @@ export const shapes = {
     TrustLevel: ["Untrusted", "Low", "Medium", "High", "VeryHigh"],
     VendorKindState: ["Active", "Retired"],
     VendorState: ["Active", "Ended"],
+    VpnKind: ["SiteToSite", "PointToSite"],
+    VpnState: ["Active", "Retired"],
   },
   changes: {
     acceptRisk: {
@@ -12333,6 +12697,66 @@ export const shapes = {
         },
         personalData: {
           type: "boolean",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addVpn: {
+      kind: "creation",
+      params: {},
+      fields: {
+        gateway: {
+          type: "id",
+          id: "Equipment",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "VpnKind",
+        },
+        peerGateway: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        peerVendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        encryption: {
+          type: "text",
+          nullable: true,
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        mfa: {
+          type: "boolean",
+        },
+        client: {
+          type: "text",
+          nullable: true,
         },
         description: {
           type: "text",
@@ -14205,6 +14629,82 @@ export const shapes = {
         },
       },
     },
+    changeVpn: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {
+        peerGateway: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        peerVendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        encryption: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeVpnAccess: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        mfa: {
+          type: "boolean",
+        },
+        client: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeVpnOwner: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     classifyDataCategory: {
       kind: "change",
       params: {
@@ -15565,6 +16065,11 @@ export const shapes = {
         account: {
           type: "id",
           id: "Account",
+          nullable: true,
+        },
+        vpn: {
+          type: "id",
+          id: "Vpn",
           nullable: true,
         },
         regimes: {
@@ -17177,6 +17682,20 @@ export const shapes = {
         },
       },
     },
+    renameVpn: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renewContract: {
       kind: "change",
       params: {
@@ -17561,6 +18080,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireVpn: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {},
+    },
     reviewFirewallRule: {
       kind: "change",
       params: {
@@ -17630,6 +18159,23 @@ export const shapes = {
         managementRole: {
           type: "id",
           id: "ManagementRole",
+        },
+      },
+      fields: {
+        reviewedOn: {
+          type: "date",
+        },
+        reviewDays: {
+          type: "integer",
+        },
+      },
+    },
+    reviewVpn: {
+      kind: "change",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
         },
       },
       fields: {
@@ -25392,6 +25938,11 @@ export const shapes = {
           id: "Account",
           nullable: true,
         },
+        vpn: {
+          type: "id",
+          id: "Vpn",
+          nullable: true,
+        },
         regimes: {
           type: "list",
           of: {
@@ -25525,6 +26076,10 @@ export const shapes = {
           type: "uuid",
           nullable: true,
         },
+        vpn: {
+          type: "uuid",
+          nullable: true,
+        },
         regimes: {
           type: "list",
           of: {
@@ -25638,6 +26193,10 @@ export const shapes = {
           type: "text",
           optional: true,
         },
+        vpnName: {
+          type: "text",
+          optional: true,
+        },
         ownerName: {
           type: "text",
           optional: true,
@@ -25704,6 +26263,10 @@ export const shapes = {
           type: "uuid",
           optional: true,
         },
+        vpn: {
+          type: "uuid",
+          optional: true,
+        },
         regimes: {
           type: "list",
           of: {
@@ -25734,7 +26297,7 @@ export const shapes = {
         },
       },
       sort: ["Title"],
-      facets: ["spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "treatment", "reducedBy", "state"],
+      facets: ["spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "vpn", "regimes", "owner", "treatment", "reducedBy", "state"],
     },
     roleConflictDetails: {
       kind: "view",
@@ -27643,7 +28206,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles"],
         },
         severity: {
           type: "enum",
@@ -27651,7 +28214,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn"],
         },
         id: {
           type: "uuid",
@@ -27665,7 +28228,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles"],
           },
           optional: true,
         },
@@ -27681,7 +28244,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn"],
           },
           optional: true,
         },
@@ -28422,6 +28985,291 @@ export const shapes = {
       sort: ["Name"],
       facets: ["kind", "owner", "areas", "personalData", "state"],
     },
+    vpnDetails: {
+      kind: "view",
+      params: {
+        vpn: {
+          type: "id",
+          id: "Vpn",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "VpnKind",
+        },
+        gateway: {
+          type: "id",
+          id: "Equipment",
+        },
+        peerGateway: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        peerVendor: {
+          type: "id",
+          id: "Vendor",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        encryption: {
+          type: "text",
+          nullable: true,
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "ManagementRole",
+          },
+        },
+        mfa: {
+          type: "boolean",
+        },
+        client: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        reviewDays: {
+          type: "integer",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "VpnState",
+        },
+      },
+    },
+    vpnParts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "VpnKind",
+        },
+        gateway: {
+          type: "uuid",
+        },
+        peerGateway: {
+          type: "uuid",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "VpnState",
+        },
+      },
+      filters: {
+        gateway: {
+          type: "uuid",
+          optional: true,
+        },
+        peerGateway: {
+          type: "uuid",
+          optional: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        roles: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["gateway", "peerGateway", "segments", "roles", "state"],
+    },
+    vpnRisks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        title: {
+          type: "text",
+        },
+        vpn: {
+          type: "uuid",
+          nullable: true,
+        },
+        severity: {
+          type: "integer",
+        },
+        occurrence: {
+          type: "integer",
+        },
+        detection: {
+          type: "integer",
+        },
+        treatment: {
+          type: "enum",
+          enum: "RiskTreatment",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "RiskState",
+        },
+      },
+      filters: {
+        vpn: {
+          type: "uuid",
+          optional: true,
+        },
+        treatment: {
+          type: "enum",
+          values: ["Reduce", "Accept", "Transfer", "Avoid"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Open", "Closed"],
+          optional: true,
+        },
+      },
+      sort: ["Title"],
+      facets: ["vpn", "treatment", "state"],
+    },
+    vpns: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "VpnKind",
+        },
+        gateway: {
+          type: "uuid",
+        },
+        peerGateway: {
+          type: "uuid",
+          nullable: true,
+        },
+        peerVendor: {
+          type: "uuid",
+          nullable: true,
+        },
+        mfa: {
+          type: "boolean",
+        },
+        owner: {
+          type: "uuid",
+        },
+        reviewedOn: {
+          type: "date",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "VpnState",
+        },
+        gatewayName: {
+          type: "text",
+          optional: true,
+        },
+        peerVendorName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        kind: {
+          type: "enum",
+          values: ["SiteToSite", "PointToSite"],
+          optional: true,
+        },
+        gateway: {
+          type: "uuid",
+          optional: true,
+        },
+        peerGateway: {
+          type: "uuid",
+          optional: true,
+        },
+        peerVendor: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["kind", "gateway", "peerGateway", "peerVendor", "owner", "state"],
+    },
   },
 } as const;
 
@@ -28471,6 +29319,8 @@ export const requests = {
   addTechnicalSystem: (body: AddTechnicalSystemInput): ChangeRequest<Created<TechnicalSystemId>> => ({ method: 'POST', path: `/api/technical-systems`, body }),
   /** POST /api/vendors */
   addVendor: (body: AddVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
+  /** POST /api/vpns */
+  addVpn: (body: AddVpnInput): ChangeRequest<Created<VpnId>> => ({ method: 'POST', path: `/api/vpns`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
   /** GET /api/application-accesses/{applicationAccess} */
@@ -28659,6 +29509,12 @@ export const requests = {
   changeVendor: ({ vendor, ...body }: ChangeVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor`, body }),
   /** POST /api/vendors/{vendor}/change-vendor-owner */
   changeVendorOwner: ({ vendor, ...body }: ChangeVendorOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/change-vendor-owner`, body }),
+  /** POST /api/vpns/{vpn}/change-vpn */
+  changeVpn: ({ vpn, ...body }: ChangeVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/change-vpn`, body }),
+  /** POST /api/vpns/{vpn}/change-vpn-access */
+  changeVpnAccess: ({ vpn, ...body }: ChangeVpnAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/change-vpn-access`, body }),
+  /** POST /api/vpns/{vpn}/change-vpn-owner */
+  changeVpnOwner: ({ vpn, ...body }: ChangeVpnOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/change-vpn-owner`, body }),
   /** GET /api/characteristics/{characteristic} */
   characteristicDetails: ({ characteristic }: { readonly characteristic: CharacteristicId }): ReadRequest => ({ path: `/api/characteristics/${enc(characteristic)}`, subject: characteristic, stream: "Characteristic" }),
   /** GET /api/characteristics */
@@ -29129,6 +29985,8 @@ export const requests = {
   renameVendor: ({ vendor, ...body }: RenameVendorInput): ChangeRequest => ({ method: 'POST', path: `/api/vendors/${enc(vendor)}/rename-vendor`, body }),
   /** POST /api/vendor-kinds/{vendorKind}/rename-vendor-kind */
   renameVendorKind: ({ vendorKind, ...body }: RenameVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/rename-vendor-kind`, body }),
+  /** POST /api/vpns/{vpn}/rename-vpn */
+  renameVpn: ({ vpn, ...body }: RenameVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/rename-vpn`, body }),
   /** POST /api/contracts/{contract}/renew-contract */
   renewContract: ({ contract, ...body }: RenewContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/renew-contract`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
@@ -29207,6 +30065,8 @@ export const requests = {
   retireTechnicalSystem: ({ technicalSystem, ...body }: RetireTechnicalSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/retire-technical-system`, body }),
   /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
   retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
+  /** POST /api/vpns/{vpn}/retire-vpn */
+  retireVpn: ({ vpn, ...body }: RetireVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/retire-vpn`, body }),
   /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
   reviewFirewallRule: ({ firewallRule, ...body }: ReviewFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/review-firewall-rule`, body }),
   /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
@@ -29215,6 +30075,8 @@ export const requests = {
   reviewPolicy: ({ policy, ...body }: ReviewPolicyInput): ChangeRequest => ({ method: 'POST', path: `/api/policies/${enc(policy)}/review-policy`, body }),
   /** POST /api/management-roles/{managementRole}/review-role-access */
   reviewRoleAccess: ({ managementRole, ...body }: ReviewRoleAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/review-role-access`, body }),
+  /** POST /api/vpns/{vpn}/review-vpn */
+  reviewVpn: ({ vpn, ...body }: ReviewVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/review-vpn`, body }),
   /** GET /api/risks/{risk} */
   riskDetails: ({ risk }: { readonly risk: RiskId }): ReadRequest => ({ path: `/api/risks/${enc(risk)}`, subject: risk, stream: "Risk" }),
   /** GET /api/risks */
@@ -29371,6 +30233,14 @@ export const requests = {
   vendorProtection: (query: VendorProtectionQuery = {}): ReadRequest => ({ path: `/api/vendor-protection`, query }),
   /** GET /api/vendors */
   vendors: (query: VendorsQuery = {}): ReadRequest => ({ path: `/api/vendors`, query }),
+  /** GET /api/vpns/{vpn} */
+  vpnDetails: ({ vpn }: { readonly vpn: VpnId }): ReadRequest => ({ path: `/api/vpns/${enc(vpn)}`, subject: vpn, stream: "Vpn" }),
+  /** GET /api/vpn-parts */
+  vpnParts: (query: VpnPartsQuery = {}): ReadRequest => ({ path: `/api/vpn-parts`, query }),
+  /** GET /api/vpn-risks */
+  vpnRisks: (query: VpnRisksQuery = {}): ReadRequest => ({ path: `/api/vpn-risks`, query }),
+  /** GET /api/vpns */
+  vpns: (query: VpnsQuery = {}): ReadRequest => ({ path: `/api/vpns`, query }),
   /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
   withdrawApplicationAccess: ({ applicationAccess, ...body }: WithdrawApplicationAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/application-accesses/${enc(applicationAccess)}/withdraw-application-access`, body }),
   /** POST /api/clauses/{clause}/withdraw-clause */
@@ -29525,6 +30395,18 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "areas": [{"rule":"Required","code":"Required"}],
     "personalData": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addVpn: {
+    "gateway": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "segments": [{"rule":"Required","code":"Required"}],
+    "encryption": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "roles": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "client": [{"rule":"Length","code":"Length","min":1,"max":100}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
@@ -29873,6 +30755,19 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeVendorOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeVpn: {
+    "segments": [{"rule":"Required","code":"Required"}],
+    "encryption": [{"rule":"Length","code":"Length","min":1,"max":200}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeVpnAccess: {
+    "roles": [{"rule":"Required","code":"Required"}],
+    "mfa": [{"rule":"Required","code":"Required"}],
+    "client": [{"rule":"Length","code":"Length","min":1,"max":100}],
+  },
+  changeVpnOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
   classifyDataCategory: {
@@ -30451,6 +31346,9 @@ export const rules = {
   renameVendorKind: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
+  renameVpn: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   replanManagementReview: {
     "chair": [{"rule":"Required","code":"Required"}],
     "plannedOn": [{"rule":"Required","code":"Required"}],
@@ -30478,6 +31376,10 @@ export const rules = {
     "approvedOn": [{"rule":"Required","code":"Required"}],
   },
   reviewRoleAccess: {
+    "reviewedOn": [{"rule":"Required","code":"Required"}],
+    "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
+  },
+  reviewVpn: {
     "reviewedOn": [{"rule":"Required","code":"Required"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
   },
@@ -30663,6 +31565,9 @@ export const limits = {
   topologyLinks: { facets: { maxItems: 8 } },
   vendorKinds: { facets: { maxItems: 8 } },
   vendors: { facets: { maxItems: 8 } },
+  vpnParts: { facets: { maxItems: 8 } },
+  vpnRisks: { facets: { maxItems: 8 } },
+  vpns: { facets: { maxItems: 8 } },
 } as const;
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
@@ -30689,6 +31594,7 @@ export const errors = {
   addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired", "Vendor.NotFound"],
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   addVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded", "VendorKind.NotFound"],
+  addVpn: ["Auth.Forbidden", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vpn.GatewayRetired", "Vpn.NotAGateway", "Vpn.OnePeer", "Vpn.VpnNameTaken", "Vpn.VpnOwnerDisbanded"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   applicationAccessDetails: ["ApplicationAccess.NotFound", "Auth.Forbidden"],
   applicationAccesses: ["Auth.Forbidden", "Projection.Building"],
@@ -30783,6 +31689,9 @@ export const errors = {
   changeTechnicalSystemOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemRetired"],
   changeVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "VendorKind.NotFound"],
   changeVendorOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded"],
+  changeVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.OnePeer", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
+  changeVpnAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
+  changeVpnOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnOwnerDisbanded", "Vpn.VpnRetired"],
   characteristicDetails: ["Auth.Forbidden", "Characteristic.NotFound"],
   characteristics: ["Auth.Forbidden", "Projection.Building"],
   classifyDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NoSubjects", "DataCategory.NotFound", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -31018,6 +31927,7 @@ export const errors = {
   renameTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken"],
   renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
+  renameVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
   renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   reportTeamTo: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.ReportsToDisbanded", "Team.TeamDisbanded"],
@@ -31057,10 +31967,12 @@ export const errors = {
   retireSystemType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "SystemType.SystemTypeNameTaken", "SystemType.SystemTypeRetired", "SystemTypeState.NotAllowed"],
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
+  retireVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired", "VpnState.NotAllowed"],
   reviewFirewallRule: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "FirewallRule.RuleReviewedInTheFuture", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
   reviewRoleAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.ReviewedInTheFuture", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "Stream.VersionConflict"],
+  reviewVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired", "Vpn.VpnReviewedInTheFuture"],
   riskDetails: ["Auth.Forbidden", "Risk.NotFound"],
   risks: ["Auth.Forbidden", "Projection.Building"],
   roleConflictDetails: ["Auth.Forbidden", "RoleConflict.NotFound"],
@@ -31139,6 +32051,10 @@ export const errors = {
   vendorKinds: ["Auth.Forbidden", "Projection.Building"],
   vendorProtection: ["Auth.Forbidden", "Projection.Building"],
   vendors: ["Auth.Forbidden", "Projection.Building"],
+  vpnDetails: ["Auth.Forbidden", "Vpn.NotFound"],
+  vpnParts: ["Auth.Forbidden", "Projection.Building"],
+  vpnRisks: ["Auth.Forbidden", "Projection.Building"],
+  vpns: ["Auth.Forbidden", "Projection.Building"],
   withdrawApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "ApplicationAccessState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "FulfilmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -31206,6 +32122,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors */
       addVendor: (input: AddVendorInput, options?: ChangeOptions): Promise<Result<Created<VendorId>, AddVendorCode>> =>
         client.change<Created<VendorId>>(requests.addVendor(input), options) as Promise<Result<Created<VendorId>, AddVendorCode>>,
+      /** POST /api/vpns */
+      addVpn: (input: AddVpnInput, options?: ChangeOptions): Promise<Result<Created<VpnId>, AddVpnCode>> =>
+        client.change<Created<VpnId>>(requests.addVpn(input), options) as Promise<Result<Created<VpnId>, AddVpnCode>>,
       /** POST /api/regimes */
       adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
         client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
@@ -31455,6 +32374,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendors/{vendor}/change-vendor-owner */
       changeVendorOwner: (input: ChangeVendorOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVendorOwnerCode>> =>
         client.change(requests.changeVendorOwner(input), options) as Promise<Result<undefined, ChangeVendorOwnerCode>>,
+      /** POST /api/vpns/{vpn}/change-vpn */
+      changeVpn: (input: ChangeVpnInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVpnCode>> =>
+        client.change(requests.changeVpn(input), options) as Promise<Result<undefined, ChangeVpnCode>>,
+      /** POST /api/vpns/{vpn}/change-vpn-access */
+      changeVpnAccess: (input: ChangeVpnAccessInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVpnAccessCode>> =>
+        client.change(requests.changeVpnAccess(input), options) as Promise<Result<undefined, ChangeVpnAccessCode>>,
+      /** POST /api/vpns/{vpn}/change-vpn-owner */
+      changeVpnOwner: (input: ChangeVpnOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVpnOwnerCode>> =>
+        client.change(requests.changeVpnOwner(input), options) as Promise<Result<undefined, ChangeVpnOwnerCode>>,
       /** POST /api/data-categories/{dataCategory}/classify-data-category */
       classifyDataCategory: (input: ClassifyDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyDataCategoryCode>> =>
         client.change(requests.classifyDataCategory(input), options) as Promise<Result<undefined, ClassifyDataCategoryCode>>,
@@ -31881,6 +32809,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendor-kinds/{vendorKind}/rename-vendor-kind */
       renameVendorKind: (input: RenameVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RenameVendorKindCode>> =>
         client.change(requests.renameVendorKind(input), options) as Promise<Result<undefined, RenameVendorKindCode>>,
+      /** POST /api/vpns/{vpn}/rename-vpn */
+      renameVpn: (input: RenameVpnInput, options?: ChangeOptions): Promise<Result<undefined, RenameVpnCode>> =>
+        client.change(requests.renameVpn(input), options) as Promise<Result<undefined, RenameVpnCode>>,
       /** POST /api/contracts/{contract}/renew-contract */
       renewContract: (input: RenewContractInput, options?: ChangeOptions): Promise<Result<undefined, RenewContractCode>> =>
         client.change(requests.renewContract(input), options) as Promise<Result<undefined, RenewContractCode>>,
@@ -31989,6 +32920,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vendor-kinds/{vendorKind}/retire-vendor-kind */
       retireVendorKind: (input: RetireVendorKindInput, options?: ChangeOptions): Promise<Result<undefined, RetireVendorKindCode>> =>
         client.change(requests.retireVendorKind(input), options) as Promise<Result<undefined, RetireVendorKindCode>>,
+      /** POST /api/vpns/{vpn}/retire-vpn */
+      retireVpn: (input: RetireVpnInput, options?: ChangeOptions): Promise<Result<undefined, RetireVpnCode>> =>
+        client.change(requests.retireVpn(input), options) as Promise<Result<undefined, RetireVpnCode>>,
       /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
       reviewFirewallRule: (input: ReviewFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, ReviewFirewallRuleCode>> =>
         client.change(requests.reviewFirewallRule(input), options) as Promise<Result<undefined, ReviewFirewallRuleCode>>,
@@ -32001,6 +32935,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/review-role-access */
       reviewRoleAccess: (input: ReviewRoleAccessInput, options?: ChangeOptions): Promise<Result<undefined, ReviewRoleAccessCode>> =>
         client.change(requests.reviewRoleAccess(input), options) as Promise<Result<undefined, ReviewRoleAccessCode>>,
+      /** POST /api/vpns/{vpn}/review-vpn */
+      reviewVpn: (input: ReviewVpnInput, options?: ChangeOptions): Promise<Result<undefined, ReviewVpnCode>> =>
+        client.change(requests.reviewVpn(input), options) as Promise<Result<undefined, ReviewVpnCode>>,
       /** POST /api/risks/{risk}/score-risk */
       scoreRisk: (input: ScoreRiskInput, options?: ChangeOptions): Promise<Result<undefined, ScoreRiskCode>> =>
         client.change(requests.scoreRisk(input), options) as Promise<Result<undefined, ScoreRiskCode>>,
@@ -33018,6 +33955,26 @@ export function tarol(client: TarolClient) {
       vendors: (query?: VendorsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VendorsRow, VendorsFacets>, VendorsCode>> => {
         const r = requests.vendors(query);
         return client.read<Page<VendorsRow, VendorsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VendorsRow, VendorsFacets>, VendorsCode>>;
+      },
+      /** GET /api/vpns/{vpn} */
+      vpnDetails: (p: { readonly vpn: VpnId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VpnDetails, VpnDetailsCode>> => {
+        const r = requests.vpnDetails(p);
+        return client.read<VpnDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<VpnDetails, VpnDetailsCode>>;
+      },
+      /** GET /api/vpn-parts */
+      vpnParts: (query?: VpnPartsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VpnPartsRow, VpnPartsFacets>, VpnPartsCode>> => {
+        const r = requests.vpnParts(query);
+        return client.read<Page<VpnPartsRow, VpnPartsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VpnPartsRow, VpnPartsFacets>, VpnPartsCode>>;
+      },
+      /** GET /api/vpn-risks */
+      vpnRisks: (query?: VpnRisksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VpnRisksRow, VpnRisksFacets>, VpnRisksCode>> => {
+        const r = requests.vpnRisks(query);
+        return client.read<Page<VpnRisksRow, VpnRisksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VpnRisksRow, VpnRisksFacets>, VpnRisksCode>>;
+      },
+      /** GET /api/vpns */
+      vpns: (query?: VpnsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VpnsRow, VpnsFacets>, VpnsCode>> => {
+        const r = requests.vpns(query);
+        return client.read<Page<VpnsRow, VpnsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VpnsRow, VpnsFacets>, VpnsCode>>;
       },
     },
   };

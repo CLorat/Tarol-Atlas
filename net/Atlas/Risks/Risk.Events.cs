@@ -3,7 +3,8 @@ namespace Atlas;
 
 public partial class Risk
 {
-    public sealed record Identified(RiskTitle Title, Option<RiskText> Effect, Option<RiskText> Cause, Option<Id<SpaceType>> SpaceType, Option<Id<SystemType>> SystemType, Option<Id<HostType>> HostType, Option<Id<EquipmentType>> EquipmentType, Option<Id<DataStoreType>> DataStoreType, Option<Id<AccountType>> AccountType, Option<Id<Characteristic>> Characteristic, Option<Id<Space>> Space, Option<Id<TechnicalSystem>> TechnicalSystem, Option<Id<Application>> Application, Option<Id<Host>> Host, Option<Id<Equipment>> Equipment, Option<Id<DataStore>> DataStore, Option<Id<Account>> Account, IReadOnlyList<Id<Regime>> Regimes, Id<Team> Owner, RiskScore Severity, RiskScore Occurrence, RiskScore Detection) : Event;
+    [EventType("risk.identified", 2)]
+    public sealed record Identified(RiskTitle Title, Option<RiskText> Effect, Option<RiskText> Cause, Option<Id<SpaceType>> SpaceType, Option<Id<SystemType>> SystemType, Option<Id<HostType>> HostType, Option<Id<EquipmentType>> EquipmentType, Option<Id<DataStoreType>> DataStoreType, Option<Id<AccountType>> AccountType, Option<Id<Characteristic>> Characteristic, Option<Id<Space>> Space, Option<Id<TechnicalSystem>> TechnicalSystem, Option<Id<Application>> Application, Option<Id<Host>> Host, Option<Id<Equipment>> Equipment, Option<Id<DataStore>> DataStore, Option<Id<Account>> Account, Option<Id<Vpn>> Vpn, IReadOnlyList<Id<Regime>> Regimes, Id<Team> Owner, RiskScore Severity, RiskScore Occurrence, RiskScore Detection) : Event;
     private void On(Identified e)
     {
         Title = e.Title;
@@ -23,6 +24,7 @@ public partial class Risk
         Equipment = e.Equipment;
         DataStore = e.DataStore;
         Account = e.Account;
+        Vpn = e.Vpn;
         Regimes = e.Regimes;
         Owner = e.Owner;
         Severity = e.Severity;
