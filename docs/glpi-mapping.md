@@ -51,6 +51,9 @@ Every synced item carries Atlas's id, so a rename in either system, or a GLPI it
   or deleting it needs a rule the owner sets (G-4).
 * **An item that exists in GLPI but not in Atlas** (found by the agent, or entered by hand) is left alone; the to-do view lists
   it as "in GLPI only" for someone to decide.
+* **An Atlas id no current item has** (written before Atlas's store was reset) is the clean-up's, run by hand (D-94): such an
+  item goes to GLPI's trash (`is_deleted` set by an update, never a `DELETE`, which purges a PDU), and an old Location or Group,
+  which GLPI has no trash for, gets the Atlas id of the current item of its name and parent, or is left **[verified]**.
 
 ## Item by item
 

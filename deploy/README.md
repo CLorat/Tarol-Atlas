@@ -233,6 +233,14 @@ the next deploy. So the secrets are the passwords: **a password changed in GLPI'
 * **Changing `STAGING_GLPI_DB_PASSWORD`**: don't, after the first deploy, unless the database changes with it. MariaDB keeps
   the password from its first start; a new secret alone leaves GLPI unable to connect. Change it in the database
   first (`docker compose exec glpi-db sh -c 'mariadb -uglpi -p"$MARIADB_PASSWORD" -e "SET PASSWORD = PASSWORD(\"<new>\")"'`), then the secret, then deploy.
+* **After a reset of Atlas** (D-94): GLPI keeps what the earlier Atlas wrote, under Atlas ids no current item has: the
+  assets beside the new ones, and the old Locations and Groups, which block the new tree (the twin to-dos). *Actions → GLPI
+  clean-up → Run workflow* on `main`, mode **dry-run** (the default), prints per type what would go to GLPI's trash, which
+  Location or Group would get the Atlas id of the current item of its name and parent (the sync then takes it over), and
+  what is left; mode **trash** backs GLPI up first (`backups/glpi-<time>.sql.gz` and its config, as a deploy does) and does
+  it. Only items with an Atlas id are looked at, never one made by hand, a change or a ticket; nothing is purged (*Restore*
+  in GLPI's trash undoes it, the backup undoes the rest). The work is the running image's `Atlas.Host glpi-cleanup`,
+  started by `glpi-cleanup.sh` in the `atlas` container with Atlas's settings; it refuses when Atlas holds no items.
 * **Start GLPI again from nothing**: `docker compose stop glpi glpi-db && docker compose rm -f glpi glpi-db && docker volume
   rm atlas-staging_glpi-data atlas-staging_glpi-db`, then deploy. Atlas is not touched.
 
