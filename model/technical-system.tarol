@@ -301,7 +301,8 @@ command PutTechnicalSystemIntoUse on TechnicalSystem {
 }
 
 view TechnicalSystemDetails of TechnicalSystem {
-  shows all
+  // D-93: every field but the vendor as noted before (D-43), which no system recorded since has, and the reset left none
+  shows name, type, vendor, owner, description, parent, location, units, isoRelevant, characteristics, state
   title name
   related TechnicalSystems by parent en "Consists of" de "Besteht aus"
   related Devices by system en "Devices" de "Geräte"
@@ -454,9 +455,9 @@ finding units-counted-twice info about TechnicalSystem s
   en "Remove the units in use of {name}: it is located in {fleet}, one per unit of the fleet."
   de "Die Einheiten im Einsatz von {name} entfernen: die Anlage steht in {fleet}, eine je Einheit der Flotte."
 
-/// Every technical system with its vendor (D-43), and the vendor as noted before where none is chosen yet. On a vendor's page.
-list SystemVendors of TechnicalSystem version 1 {
-  columns name sort default, type, type.name, vendor, vendor.name, vendorText, owner, owner.name, state
+/// Every technical system with its vendor (D-43). On a vendor's page. D-93: without the vendor as noted before.
+list SystemVendors of TechnicalSystem version 2 {
+  columns name sort default, type, type.name, vendor, vendor.name, owner, owner.name, state
   filter type, vendor, owner, state
 }
 
