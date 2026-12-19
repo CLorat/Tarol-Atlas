@@ -28,8 +28,14 @@ public enum GlpiCleanupAction
 /// <summary>One step of the clean-up: the item, what is done with it, the current key it gets (<see cref="GlpiCleanupAction.Rekey"/>), and why it failed.</summary>
 public sealed record GlpiCleanupStep(GlpiHeld Item, GlpiCleanupAction Action, string? Key = null, string? Failure = null);
 
-/// <summary>The clean-up's plan, or its outcome after a real run: how many items are current in Atlas, how many GLPI holds with an Atlas id, and the steps.</summary>
-public sealed record GlpiCleanupPlan(int Current, int Held, IReadOnlyList<GlpiCleanupStep> Steps);
+/// <summary>
+/// The clean-up's plan, or its outcome after a real run: how many items are current in Atlas, how many GLPI holds with an Atlas
+/// id, and the steps; per GLPI type, how many items the sync writes now (<paramref name="Wanted"/>) and how many GLPI holds
+/// with an Atlas id (<paramref name="HeldByType"/>), so a type the sync writes nothing of shows as such.
+/// </summary>
+public sealed record GlpiCleanupPlan(
+    int Current, int Held, IReadOnlyList<GlpiCleanupStep> Steps,
+    IReadOnlyDictionary<string, int>? Wanted = null, IReadOnlyDictionary<string, int>? HeldByType = null);
 
 /// <summary>
 /// Clears GLPI of the items whose Atlas id names no current Atlas item (D-94): what an earlier Atlas wrote before the test
@@ -92,7 +98,9 @@ public sealed class GlpiCleanup(GlpiClient glpi)
         }
         var steps = stale.Select(h => rekeyed.TryGetValue(h, out var key) ? new GlpiCleanupStep(h, GlpiCleanupAction.Rekey, key)
             : new GlpiCleanupStep(h, h.HasTrash ? GlpiCleanupAction.Trash : GlpiCleanupAction.Leave)).ToList();
-        return new GlpiCleanupPlan(current.Count, held.Count, steps);
+        return new GlpiCleanupPlan(current.Count, held.Count, steps,
+            items.GroupBy(i => i.Type, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal),
+            held.GroupBy(h => h.Type, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal));
     }
 
     /// <summary>
@@ -152,6 +160,12 @@ public sealed class GlpiCleanup(GlpiClient glpi)
         var stale = plan.Steps.Count;
         output.WriteLine(dryRun ? "GLPI clean-up, dry run: nothing is changed." : "GLPI clean-up: the stale items are moved to the trash.");
         output.WriteLine($"Atlas: {plan.Current} current items. GLPI: {plan.Held} items with an Atlas id, {plan.Held - stale} of them current, {stale} stale.");
+        // per type: what the sync writes now and what GLPI holds with an Atlas id, every type even at 0, so a type Atlas holds
+        // nothing of (no segments yet, D-97) is told apart from one GLPI lacks
+        var staleByType = plan.Steps.GroupBy(s => s.Item.Type, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+        foreach (var type in ItemTypes)
+            output.WriteLine($"  {type}: {plan.Wanted?.GetValueOrDefault(type) ?? 0} written by the sync now, "
+                + $"{plan.HeldByType?.GetValueOrDefault(type) ?? 0} in GLPI with an Atlas id, {staleByType.GetValueOrDefault(type)} stale");
         string Verb(GlpiCleanupAction action) => (action, dryRun) switch
         {
             (GlpiCleanupAction.Trash, true) => "to the trash",
