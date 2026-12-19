@@ -1227,6 +1227,106 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     }
 
     [Fact]
+    public async Task A_segment_becomes_a_VLAN_and_an_IP_network_and_a_link_a_cable_between_two_connected_ports()
+    {
+        // D-97: GLPI 12.0.3 has a newer-API route for a Cable only; the VLAN, the IP network and the ports go through the older API
+        var atlas = await Organisation.Start();
+        var net = $"10.{Random.Shared.Next(1, 255)}.{Random.Shared.Next(0, 255)}";
+        var srv = await atlas.Segment("SRV", 20, $"{net}.0/24", $"{net}.1");
+        var mgmt = await atlas.Segment("MGMT", 10, null, null);
+        var sw = await atlas.Equipment("core-sw", EquipmentKind.Switch);
+        var esx = await atlas.Host("esx-net", HostKind.Physical);
+        var link = await atlas.Connect(sw, "Te1/0/1", esx, "vmnic0", PortMode.Trunk, srv, mgmt);
+
+        await atlas.Sync(glpi, dryRun: false);
+
+        var vlanId = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.Vlan, GlpiMappings.AtlasId(GlpiMappings.Key("Segment", srv.Value)), Cancel));
+        var vlan = await glpi.Client.GetItem(GlpiMappings.Vlan, vlanId, Cancel);
+        Assert.Equal((atlas.Name(srv), 20L), ((string?)vlan["name"], (long?)vlan["tag"]));
+        Assert.Matches("^Zone: Server [0-9a-f]{6} \\(trust high\\)$", (string?)vlan["comment"]);
+        var networkId = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.IpNetwork, GlpiMappings.AtlasId($"{GlpiMappings.Key("Segment", srv.Value)}/IPNetwork"), Cancel));
+        var network = await glpi.Client.GetItem(GlpiMappings.IpNetwork, networkId, Cancel);
+        Assert.Equal(($"{net}.0", "255.255.255.0", $"{net}.1"), ((string?)network["address"], (string?)network["netmask"], (string?)network["gateway"]));
+        // a segment without a subnet is a VLAN only
+        Assert.Empty(await glpi.Client.FindByAtlasId(GlpiMappings.IpNetwork, GlpiMappings.AtlasId($"{GlpiMappings.Key("Segment", mgmt.Value)}/IPNetwork"), Cancel));
+
+        var switchId = (long)(await Item(GlpiMappings.NetworkEquipment, "Assets/NetworkEquipment", "Equipment", sw.Value))["id"]!;
+        var computerId = (long)(await Item(GlpiMappings.Computer, "Assets/Computer", "Host", esx.Value))["id"]!;
+        var cable = await Item(GlpiMappings.Cable, "Assets/Cable", "NetworkLink", link.Value);
+        Assert.Equal((atlas.Name(link), "NetworkEquipment", switchId, "Computer", computerId),
+            ((string?)cable["name"], (string?)cable["itemtype_endpoint_a"], (long?)cable["items_id_endpoint_a"], (string?)cable["itemtype_endpoint_b"], (long?)cable["items_id_endpoint_b"]));
+        Assert.Contains("10 Gbit/s, trunk: ", (string?)cable["comment"], StringComparison.Ordinal);
+
+        async Task<(long Id, JsonObject Port)> Port(string end)
+        {
+            var id = Assert.Single(await glpi.Client.FindByAtlasId(GlpiMappings.NetworkPort, GlpiMappings.AtlasId($"{GlpiMappings.Key("NetworkLink", link.Value)}/{end}"), Cancel));
+            return (id, await glpi.Client.GetItem(GlpiMappings.NetworkPort, id, Cancel));
+        }
+        var (fromId, from) = await Port("from");
+        var (toId, to) = await Port("to");
+        Assert.Equal(("Te1/0/1", "NetworkEquipment", switchId), ((string?)from["name"], (string?)from["itemtype"], (long?)from["items_id"]));
+        Assert.Equal(("vmnic0", "Computer", computerId), ((string?)to["name"], (string?)to["itemtype"], (long?)to["items_id"]));
+        Assert.Equal(10_000L, (long?)(await glpi.Client.ListItems($"NetworkPort/{fromId}/NetworkPortEthernet", Cancel)).Single()?["speed"]);
+        var vlans = await glpi.Client.ListItems($"NetworkPort_Vlan?searchText[networkports_id]=^{fromId}$", Cancel);
+        Assert.Equal(2, vlans.Count);
+        Assert.All(vlans, v => Assert.Equal(1L, (long?)v?["tagged"]));
+        async Task<JsonArray> Connections() => await glpi.Client.ListItems($"NetworkPort_NetworkPort?searchText[networkports_id_1]=^{fromId}$", Cancel);
+        Assert.Equal(toId, (long?)Assert.Single(await Connections())?["networkports_id_2"]);
+
+        // in sync: a second run records nothing new
+        var events = atlas.Events;
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Equal(events, atlas.Events);
+
+        // a removed link: its ports are disconnected, the cable's comment says it ended
+        await atlas.Remove(link);
+        await atlas.Sync(glpi, dryRun: false);
+        Assert.Empty(await Connections());
+        Assert.EndsWith(GlpiMappings.Ended, (string?)(await Item(GlpiMappings.Cable, "Assets/Cable", "NetworkLink", link.Value))["comment"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_link_is_a_cable_and_two_ports_with_the_VLANs_tagged_on_a_trunk()
+    {
+        var sw = Guid.NewGuid();
+        var host = Guid.NewGuid();
+        var srv = new GlpiSegmentsRow(Guid.NewGuid(), "HAM-SRV", Guid.NewGuid(), null, 20, "10.10.20.0/24", "10.10.20.1", null, SegmentState.Active);
+        var vpc = new GlpiSegmentsRow(Guid.NewGuid(), "AWS-VPC", Guid.NewGuid(), null, null, "10.50.0.0/16", null, null, SegmentState.Active);
+        GlpiNetworkLinksRow Link(PortMode mode, NetworkLinkState state = NetworkLinkState.Active) =>
+            new(Guid.NewGuid(), "C-1", sw, "Te1/0/1", null, host, null, "vmnic0", LinkSpeed.Gbit10, mode, [srv.Id, vpc.Id], LinkPurpose.Edge, null, null, state);
+
+        // a cloud subnet has no VLAN, only an IP network
+        Assert.Equal([GlpiMappings.Vlan, GlpiMappings.IpNetwork], GlpiMappings.Segment(srv, "Server (trust high)", "HAM").Select(i => i.Type));
+        Assert.Equal([GlpiMappings.IpNetwork], GlpiMappings.Segment(vpc, "Cloud (trust medium)", null).Select(i => i.Type));
+
+        var trunk = GlpiMappings.Link(Link(PortMode.Trunk), "ham-core-sw-01", "ham-esx-01", "C-2", ["HAM-SRV (20)", "AWS-VPC"], [GlpiMappings.Key("Segment", srv.Id)]).ToList();
+        Assert.Equal([GlpiMappings.Cable, GlpiMappings.NetworkPort, GlpiMappings.NetworkPort], trunk.Select(i => i.Type));
+        Assert.Equal("From: ham-core-sw-01 Te1/0/1\nTo: ham-esx-01 vmnic0\n10 Gbit/s, trunk: HAM-SRV (20), AWS-VPC\nPurpose: edge\nRedundant with: C-2",
+            (string?)trunk[0].Fields["comment"]);
+        Assert.Equal([GlpiMappings.Key("Equipment", sw), GlpiMappings.Key("Host", host)], trunk[0].References.Select(r => r.Key));
+        Assert.All(trunk.Skip(1), port => Assert.Equal([new GlpiPortVlan(GlpiMappings.Key("Segment", srv.Id), true)], port.PortVlans));
+        Assert.Equal(10_000, trunk[1].PortSpeed);
+        Assert.Null(trunk[1].Connection);
+        Assert.Equal(new GlpiConnection($"{trunk[0].Key}/from", true), trunk[2].Connection);
+        // an access port's VLAN is untagged; a removed link's ports are disconnected
+        var access = GlpiMappings.Link(Link(PortMode.Access, NetworkLinkState.Removed), "sw", "esx", null, [], [GlpiMappings.Key("Segment", srv.Id)]).ToList();
+        Assert.False(access[1].PortVlans![0].Tagged);
+        Assert.False(access[2].Connection!.Connected);
+        Assert.EndsWith(GlpiMappings.Ended, (string?)access[0].Fields["comment"], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("10.10.20.0", "255.255.255.0", "10.10.20.0/24")]
+    [InlineData("2001:db8:10::", "ffff:ffff:ffff:ffff::", "2001:db8:10::/64")]
+    [InlineData(null, null, null)]
+    public void An_IP_network_is_compared_in_CIDR_notation(string? address, string? netmask, string? cidr)
+    {
+        Assert.Equal(cidr, GlpiMappings.Cidr(address, netmask));
+        if (cidr is not null)
+            Assert.Equal(cidr, GlpiMappings.Cidr(cidr.ToUpperInvariant()));
+    }
+
+    [Fact]
     public void Equipment_comes_before_what_depends_on_it_and_affects_it()
     {
         var team = Guid.NewGuid();
@@ -1487,6 +1587,7 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
         private Id<Team> team;
         private Id<SpaceType> type;
         private Id<TechnicalSystem>? system;
+        private Id<NetworkZone>? zone;
 
         public int Events => test.Store.Recorded.Count;
 
@@ -1675,6 +1776,10 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         public string Name(Id<Vendor> vendor) => names[vendor.Value];
 
+        public string Name(Id<Segment> segment) => names[segment.Value];
+
+        public string Name(Id<NetworkLink> link) => names[link.Value];
+
         public string Name(Id<Framework> framework) => names[framework.Value];
 
         public string Name(Id<Equipment> equipment) => names[equipment.Value];
@@ -1858,6 +1963,28 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return id;
         }
 
+        // D-97: a zone, a segment in it and a link from a switch to a host
+        public async Task<Id<Segment>> Segment(string name, int? vlan, string? subnet, string? gateway)
+        {
+            zone ??= await Create(new DefineNetworkZone(ZoneName.Create($"Server {suffix}").GetValueOrThrow(), TrustLevel.High, Option.None));
+            var id = await Create(new AddSegment(zone.Value, Option.None, team, SegmentName.Create($"{name}-{suffix}").GetValueOrThrow(),
+                vlan is { } v ? VlanId.Create(v).GetValueOrThrow() : Option.None, subnet is null ? Option.None : Subnet.Create(subnet).GetValueOrThrow(),
+                gateway is null ? Option.None : IpAddress.Create(gateway).GetValueOrThrow(), Option.None));
+            names[id.Value] = $"{name}-{suffix}";
+            return id;
+        }
+
+        public async Task<Id<NetworkLink>> Connect(Id<Equipment> from, string fromPort, Id<Host> to, string toPort, PortMode mode, params Id<Segment>[] segments)
+        {
+            var id = await Create(new ConnectLink(from, to, Option.None, LinkName.Create($"C-{suffix}-{fromPort}").GetValueOrThrow(),
+                PortName.Create(fromPort).GetValueOrThrow(), Option.None, PortName.Create(toPort).GetValueOrThrow(), LinkSpeed.Gbit10, mode,
+                segments, LinkPurpose.Edge, Option.None));
+            names[id.Value] = $"C-{suffix}-{fromPort}";
+            return id;
+        }
+
+        public async Task Remove(Id<NetworkLink> link) => Succeed(await test.When(new RemoveLink(link), Actor.User("ada")));
+
         public async Task<Id<Equipment>> EquipmentIn(Id<Space> space, string name, EquipmentKind kind)
         {
             var id = await Create(new AddEquipment(team, space, EquipmentName.Create($"{name}-{suffix}").GetValueOrThrow(), kind, Option.None, Option.None, Option.None));
@@ -1912,7 +2039,9 @@ public sealed class GlpiSyncTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
             return await new GlpiSync(glpi.Client, TimeProvider.System).Run(
                 GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
                     processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames,
-                    (await Rows<MakersRow>()).ToDictionary(m => m.Id, m => m.Name)), dryRun,
+                    (await Rows<MakersRow>()).ToDictionary(m => m.Id, m => m.Name),
+                    await Rows<GlpiSegmentsRow>(), (await Rows<NetworkZonesRow>()).ToDictionary(z => z.Id, GlpiMappings.ZoneName),
+                    await Rows<GlpiNetworkLinksRow>()), dryRun,
                 async (change, _) => Succeed(await test.When(change, Actor.System("Glpi.Sync"))),
                 Cancel,
                 async (role, count, _) => Succeed(await test.When(

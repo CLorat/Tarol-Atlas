@@ -162,6 +162,22 @@ model list of its own.
 | its ends | impact relations **source end → Interface → target end** (`ImpactRelation`, **older API**), between the ends' GLPI items: a device's Peripheral, an application's Software, a database's instance on each host; recorded on its GlpiLink and removed once gone (D-77) | so a failing probe shows the software behind its interface as affected. A file share has no GLPI item, and an external system none: the comment names it, *(external)* | [verified] |
 | a retired interface | *Decommissioned*, in no impact chain | the relations it wrote are removed | [verified] |
 
+### The network (D-97)
+
+| Atlas | GLPI | Fields | |
+|---|---|---|---|
+| Segment with a VLAN id (D-95) | a **VLAN** (`Vlan`, **older API**: no route in API 3.0 or 2.3) | → `name`, `tag` ← VLAN id, `comment` (its description, *Zone: Server (trust high)*, *Site: HAM*), *Atlas id*; no status in GLPI: a retired segment's comment ends with *Ended in Atlas.* | [verified] |
+| Segment with a subnet | an **IP network** (`IPNetwork`, **older API**), keyed `Segment:<id>/IPNetwork` | → `name`, `comment` as the VLAN's, the network ← subnet (`network` in CIDR notation, read back as `address` and `netmask`), `gateway`, *Atlas id*. GLPI 12.0.3's older API refuses an add without `network` and then drops it: the sync adds it and sets the network by a change right after (not reported to GLPI yet). GLPI refuses a second network of the same address in an entity | [verified] |
+| a cloud segment (a subnet, no VLAN) | an IP network only | | [verified] by a unit test |
+| Network link (D-96) | a **Cable** (`Assets/Cable`, API 3.0) between the two ends' items (`itemtype_endpoint_a` / `items_id_endpoint_a` ← the network equipment it starts at, `…_b` ← the other end: a network device, PDU or Equipment, a Computer or Cluster, a Peripheral) | → `name`, `comment` (its description, *From: ham-core-sw-01 Te1/0/1*, *To: ham-esx-01 vmnic0*, *10 Gbit/s, trunk: HAM-MGMT (10), HAM-SRV (20)*, *Purpose: edge*, *Redundant with: C-HAM-002*), *Atlas id*. No status: GLPI 12.0.3's statuses have no visibility for cables; a removed link's comment ends with *Ended in Atlas.* No sockets (Atlas has no wall outlets) | [verified] |
+| a link's two ports | a **network port** (`NetworkPort`, **older API**) on each end's item, keyed `NetworkLink:<id>/from` and `/to`, named as Atlas names the port (the link's name without one), type Ethernet | → `name`, `comment` (*C-HAM-001: to ham-esx-01 vmnic0*), `instantiation_type`, *Atlas id*; its speed on its Ethernet part (`NetworkPortEthernet`, Mbit/s); **exactly** the VLANs the link carries (`NetworkPort_Vlan`, tagged on a trunk, untagged otherwise): the port is Atlas's, so another VLAN on it goes | [verified] |
+| a connected link | the two ports connected (`NetworkPort_NetworkPort`, **older API**); a port already connected to another in GLPI is a difference, never changed | a removed link's connection is removed (the sync wrote it, as D-77 for impact relations); its ports and cable stay, their comments ending *Ended in Atlas.* | [verified] |
+| a host's, device's or equipment's *segments*, a host's *IP address* | nothing: GLPI ties a VLAN to a port and an address to a port's name, and Atlas's placement names neither; what a link carries is on its ports | | [verified by reading] |
+| zones and their trust | the VLAN's and IP network's comment | GLPI has no zones | [verified] |
+
+On the seeded company (dev stack, 2026-12-19): 6 VLANs, 7 IP networks, 8 cables, 16 ports, 8 connections and 48 VLANs on
+ports; 207 items in GLPI, none differing or refused, and a second run the same **[verified]**.
+
 ### Service accounts (D-81)
 
 | Atlas | GLPI | Fields | |
@@ -221,6 +237,7 @@ The owner's decision (2026-12-16): the newer API for everything, the older API o
 | a Software's technical group (write) | older API `groups_id_tech` (D-54): the newer API ignores `group_tech` on Software | not reported yet |
 | a Change's items (write: a planned item into its Change) | older API `Change_Item` (D-69): API 3.0 has routes for a Change and its timeline, none for its items | not reported yet |
 | a Cluster's items (write: an ESX server into its cluster) | older API `Item_Cluster` (D-70): API 3.0 has the Cluster, no route for its items | not reported yet |
+| a VLAN, an IP network, a network port, its Ethernet part, its VLANs and its connection (D-97) | older API `Vlan`, `IPNetwork`, `NetworkPort`, `NetworkPortEthernet`, `NetworkPort_Vlan`, `NetworkPort_NetworkPort`: API 3.0 has a `NetworkPort` schema but no route, and none for the others | not reported yet |
 | impact relations (read, write, and remove those the sync wrote, D-77) | older API `ImpactRelation` ([glpi-processes.md](glpi-processes.md)): neither API 2.3 nor 3.0 nor GraphQL has them | not reported yet |
 | the asset type Process (create) | `provision.php`, GLPI's own classes: only a Super-Admin may create an asset definition, and the newer API has no route for one | — |
 

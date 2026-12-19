@@ -95,6 +95,29 @@ public sealed class GlpiCleanupTests
         Assert.Contains("Total: 1 to the trash, 0 to get the current Atlas id, 1 left.", text, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_VLAN_or_IP_network_without_trash_gets_its_twin_s_Atlas_id_and_a_port_goes_to_the_trash()
+    {
+        // D-97: GLPI refuses a second IP network of the same address, so the old one is taken over by name, as a VLAN is
+        GlpiHeld[] held =
+        [
+            new(GlpiMappings.Vlan, 30, "atlas:Segment:old", "HAM-SRV"),
+            new(GlpiMappings.IpNetwork, 31, "atlas:Segment:old/IPNetwork", "HAM-SRV"),
+            new(GlpiMappings.NetworkPort, 32, "atlas:NetworkLink:old/from", "Te1/0/1", HasTrash: true),
+        ];
+        GlpiItem[] items =
+        [
+            new("Segment:new", "HAM-SRV", Option.None, Option.None, GlpiMappings.Vlan, GlpiMappings.Vlan, new JsonObject(), [], OlderOnly: true),
+            new("Segment:new/IPNetwork", "HAM-SRV", Option.None, Option.None, GlpiMappings.IpNetwork, GlpiMappings.IpNetwork, new JsonObject(), [], OlderOnly: true),
+        ];
+
+        var plan = GlpiCleanup.Plan(held, new HashSet<string>(["Segment:new", "Segment:new/IPNetwork"], StringComparer.Ordinal), items);
+
+        Assert.Equal(
+            [(30L, GlpiCleanupAction.Rekey, "Segment:new"), (31L, GlpiCleanupAction.Rekey, "Segment:new/IPNetwork"), (32L, GlpiCleanupAction.Trash, null)],
+            plan.Steps.Select(s => (s.Item.Id, s.Action, s.Key)).ToList());
+    }
+
     private static GlpiItem Dropdown(string key, string type, string name, string? parent = null) =>
         new(key, name, Option.None, Option.None, type, type == GlpiMappings.Location ? "Dropdowns/Location" : "Administration/Group",
             new JsonObject { ["name"] = name }, parent is null ? [] : [new GlpiReference("parent", "x_id", parent, "parent")]);

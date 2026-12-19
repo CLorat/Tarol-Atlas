@@ -122,9 +122,13 @@ public sealed class GlpiSyncEffect(
             .ToDictionary(t => t.Id, t => t.Name);
         // D-91: the manufacturers' names
         var makerNames = (await All<MakersRow>(reads, tenantId, cancellationToken)).ToDictionary(m => m.Id, m => m.Name);
+        // D-97: the segments with their zones' names and trust, and the network links
+        var segments = await All<GlpiSegmentsRow>(reads, tenantId, cancellationToken);
+        var zones = (await All<NetworkZonesRow>(reads, tenantId, cancellationToken)).ToDictionary(z => z.Id, GlpiMappings.ZoneName);
+        var networkLinks = await All<GlpiNetworkLinksRow>(reads, tenantId, cancellationToken);
         var links = await All<GlpiLinksRow>(reads, tenantId, cancellationToken);
         return (GlpiMappings.Items(sites, spaces, teams, hosts, devices, applications, dataStores, vendors, vendorKinds, contracts, systems, systemTypes, criticality, roles,
-            processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames, makerNames), links);
+            processes, areas, systemNeeds, frameworks, equipment, accounts, interfaces, dataCategories, typeNames, makerNames, segments, zones, networkLinks), links);
     }
 
     private static async Task<List<TRow>> All<TRow>(IReadModels reads, Guid tenant, CancellationToken cancellationToken) where TRow : class, IProjection<TRow>

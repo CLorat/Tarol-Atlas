@@ -7861,6 +7861,82 @@
         }
       ]
     },
+    "Atlas/GlpiNetworkLinks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "fromEquipment",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "fromPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "toEquipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "toHost",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "LinkSpeed?",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "purpose",
+          "type": "LinkPurpose",
+          "pii": false
+        },
+        {
+          "name": "redundantWith",
+          "type": "NetworkLink?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/GlpiProcesses": {
       "version": 1,
       "columns": [
@@ -7918,6 +7994,51 @@
         {
           "name": "state",
           "type": "ManagementRoleState",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/GlpiSegments": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "zone",
+          "type": "NetworkZone",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "subnet",
+          "type": "Subnet?",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SegmentState",
           "pii": false
         }
       ]

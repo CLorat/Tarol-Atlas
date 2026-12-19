@@ -2046,6 +2046,24 @@ export interface GlpiLinksRow {
   impacts: string[];
 }
 
+export interface GlpiNetworkLinksRow {
+  id: string;
+  name: string;
+  fromEquipment: string;
+  fromPort: string | null;
+  toEquipment: string | null;
+  toHost: string | null;
+  toDevice: string | null;
+  toPort: string | null;
+  speed: LinkSpeed | null;
+  mode: PortMode;
+  segments: string[];
+  purpose: LinkPurpose;
+  redundantWith: string | null;
+  description: string | null;
+  state: NetworkLinkState;
+}
+
 export type GlpiNote = string;
 
 export interface GlpiProcessesRow {
@@ -2064,6 +2082,18 @@ export interface GlpiRolesRow {
   kind: RoleKind | null;
   responsibilities: string;
   state: ManagementRoleState;
+}
+
+export interface GlpiSegmentsRow {
+  id: string;
+  name: string;
+  zone: string;
+  site: string | null;
+  vlan: number | null;
+  subnet: string | null;
+  gateway: string | null;
+  description: string | null;
+  state: SegmentState;
 }
 
 export interface GlpiSitesRow {
@@ -7074,6 +7104,21 @@ export type GlpiLinksFacets = {
 })[];
 };
 
+/** The codes GlpiNetworkLinks answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiNetworkLinksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiNetworkLinks. */
+export type GlpiNetworkLinksQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
 /** The codes GlpiProcesses answers with, as the backend declares them (x-tarol-errors). */
 export type GlpiProcessesCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -7094,6 +7139,21 @@ export type GlpiRolesCode = "Auth.Forbidden" | "Projection.Building";
 
 /** The query-string parameters of GlpiRoles. */
 export type GlpiRolesQuery = {
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+};
+
+/** The codes GlpiSegments answers with, as the backend declares them (x-tarol-errors). */
+export type GlpiSegmentsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of GlpiSegments. */
+export type GlpiSegmentsQuery = {
   /** The order (default Name); the id breaks ties */
   readonly sort?: "Name" | undefined;
   /** The cursor of the previous page (its next) */
@@ -21419,6 +21479,74 @@ export const shapes = {
       sort: ["Name"],
       facets: ["site", "space", "status"],
     },
+    glpiNetworkLinks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromEquipment: {
+          type: "uuid",
+        },
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toEquipment: {
+          type: "uuid",
+          nullable: true,
+        },
+        toHost: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        purpose: {
+          type: "enum",
+          enum: "LinkPurpose",
+        },
+        redundantWith: {
+          type: "uuid",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkLinkState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
     glpiProcesses: {
       kind: "list",
       params: {},
@@ -21472,6 +21600,47 @@ export const shapes = {
         state: {
           type: "enum",
           enum: "ManagementRoleState",
+        },
+      },
+      filters: {},
+      sort: ["Name"],
+    },
+    glpiSegments: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        zone: {
+          type: "uuid",
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        subnet: {
+          type: "text",
+          nullable: true,
+        },
+        gateway: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
         },
       },
       filters: {},
@@ -28036,10 +28205,14 @@ export const requests = {
   glpiLinkDetails: ({ glpiLink }: { readonly glpiLink: GlpiLinkId }): ReadRequest => ({ path: `/api/glpi-links/${enc(glpiLink)}`, subject: glpiLink, stream: "GlpiLink" }),
   /** GET /api/glpi-links */
   glpiLinks: (query: GlpiLinksQuery = {}): ReadRequest => ({ path: `/api/glpi-links`, query }),
+  /** GET /api/glpi-network-links */
+  glpiNetworkLinks: (query: GlpiNetworkLinksQuery = {}): ReadRequest => ({ path: `/api/glpi-network-links`, query }),
   /** GET /api/glpi-processes */
   glpiProcesses: (query: GlpiProcessesQuery = {}): ReadRequest => ({ path: `/api/glpi-processes`, query }),
   /** GET /api/glpi-roles */
   glpiRoles: (query: GlpiRolesQuery = {}): ReadRequest => ({ path: `/api/glpi-roles`, query }),
+  /** GET /api/glpi-segments */
+  glpiSegments: (query: GlpiSegmentsQuery = {}): ReadRequest => ({ path: `/api/glpi-segments`, query }),
   /** GET /api/glpi-sites */
   glpiSites: (query: GlpiSitesQuery = {}): ReadRequest => ({ path: `/api/glpi-sites`, query }),
   /** GET /api/glpi-spaces */
@@ -30008,8 +30181,10 @@ export const errors = {
   glpiInterfaces: ["Auth.Forbidden", "Projection.Building"],
   glpiLinkDetails: ["Auth.Forbidden", "GlpiLink.NotFound"],
   glpiLinks: ["Auth.Forbidden", "Projection.Building"],
+  glpiNetworkLinks: ["Auth.Forbidden", "Projection.Building"],
   glpiProcesses: ["Auth.Forbidden", "Projection.Building"],
   glpiRoles: ["Auth.Forbidden", "Projection.Building"],
+  glpiSegments: ["Auth.Forbidden", "Projection.Building"],
   glpiSites: ["Auth.Forbidden", "Projection.Building"],
   glpiSpaces: ["Auth.Forbidden", "Projection.Building"],
   glpiSyncRunDetails: ["Auth.Forbidden", "GlpiSyncRun.NotFound"],
@@ -31491,6 +31666,11 @@ export function tarol(client: TarolClient) {
         const r = requests.glpiLinks(query);
         return client.read<Page<GlpiLinksRow, GlpiLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiLinksRow, GlpiLinksFacets>, GlpiLinksCode>>;
       },
+      /** GET /api/glpi-network-links */
+      glpiNetworkLinks: (query?: GlpiNetworkLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiNetworkLinksRow>, GlpiNetworkLinksCode>> => {
+        const r = requests.glpiNetworkLinks(query);
+        return client.read<Page<GlpiNetworkLinksRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiNetworkLinksRow>, GlpiNetworkLinksCode>>;
+      },
       /** GET /api/glpi-processes */
       glpiProcesses: (query?: GlpiProcessesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiProcessesRow>, GlpiProcessesCode>> => {
         const r = requests.glpiProcesses(query);
@@ -31500,6 +31680,11 @@ export function tarol(client: TarolClient) {
       glpiRoles: (query?: GlpiRolesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiRolesRow>, GlpiRolesCode>> => {
         const r = requests.glpiRoles(query);
         return client.read<Page<GlpiRolesRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiRolesRow>, GlpiRolesCode>>;
+      },
+      /** GET /api/glpi-segments */
+      glpiSegments: (query?: GlpiSegmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSegmentsRow>, GlpiSegmentsCode>> => {
+        const r = requests.glpiSegments(query);
+        return client.read<Page<GlpiSegmentsRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<GlpiSegmentsRow>, GlpiSegmentsCode>>;
       },
       /** GET /api/glpi-sites */
       glpiSites: (query?: GlpiSitesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<GlpiSitesRow>, GlpiSitesCode>> => {

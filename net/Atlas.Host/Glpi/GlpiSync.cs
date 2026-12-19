@@ -19,8 +19,16 @@ public sealed record GlpiItem(
     IReadOnlyDictionary<string, string>? OlderNames = null, string? SupplierKey = null, IReadOnlyList<string>? OlderUpdates = null,
     string? InfocomSupplierKey = null, IReadOnlyList<string>? Appliances = null, IReadOnlyList<string>? Covers = null,
     string? Criticality = null, Guid? HoldersOf = null, IReadOnlyList<string>? Impacts = null, IReadOnlyList<string>? ImpactedBy = null,
-    bool? Planned = null, string? ClusterKey = null)
+    bool? Planned = null, string? ClusterKey = null, bool OlderOnly = false, GlpiNetwork? Network = null, int? PortSpeed = null,
+    IReadOnlyList<GlpiPortVlan>? PortVlans = null, GlpiConnection? Connection = null)
 {
+    // OlderOnly: a type the newer API has no route for (a VLAN, an IP network, a network port, D-97): read, added and changed
+    // through the older API only.
+    // Network: an IP network's address and gateway (D-97), set by a change after it is added: GLPI 12.0.3's older API drops
+    // the network on an add.
+    // PortSpeed: a network port's speed in Mbit/s, on its Ethernet part (NetworkPortEthernet). PortVlans: the VLANs on the port,
+    // tagged on a trunk; exactly these (the port is Atlas's). Connection: the port at the link's other end it is connected to
+    // (NetworkPort_NetworkPort), or disconnected from once the link is removed (D-97).
     // ClusterKey: the virtualization cluster whose GLPI Cluster holds this server's Computer as an item (Item_Cluster, through
     // the older API: the newer one has no route for a Cluster's items), D-70.
     // Planned: true for a planned host, device, application or system, which gets a Change in GLPI for IT to put it into use;
@@ -51,6 +59,12 @@ public sealed record GlpiItem(
     /// Location (with a 500), and a second Group would be two of a name to choose from.
     /// </summary>
     public bool IsNamedInDropdowns => Type is GlpiMappings.Location or GlpiMappings.Group;
+
+    /// <summary>
+    /// Without a trash in GLPI, so the clean-up gives a stale one of the same name (and parent) the current Atlas id instead (D-94):
+    /// a Location, a Group, and a VLAN or IP network (D-97; GLPI refuses a second IP network of the same address).
+    /// </summary>
+    public bool IsRekeyedByName => IsNamedInDropdowns || Type is GlpiMappings.Vlan or GlpiMappings.IpNetwork;
 }
 
 /// <summary>
@@ -78,6 +92,15 @@ public sealed record GlpiTerm(string Field, string OlderField, string Route, str
 
 /// <summary>The Change in GLPI a planned item waits for (D-69): its id, its status by GLPI's name, and whether it is done.</summary>
 public sealed record GlpiChange(long Id, string Status, bool Done);
+
+/// <summary>An IP network's address in CIDR notation and its gateway (D-97).</summary>
+public sealed record GlpiNetwork(string Cidr, string? Gateway);
+
+/// <summary>A VLAN on a network port (D-97), by its segment's key; tagged on a trunk.</summary>
+public sealed record GlpiPortVlan(string VlanKey, bool Tagged);
+
+/// <summary>The port a network port is connected to (D-97), by its key; <paramref name="Connected"/> false once the link is removed.</summary>
+public sealed record GlpiConnection(string PortKey, bool Connected);
 
 /// <summary>What a run found: items now in GLPI (written or already the same), differing, refused.</summary>
 public sealed record GlpiSyncCounts(int InSync, int Differs, int Refused);
@@ -127,6 +150,12 @@ public static class GlpiMappings
 
     /// <summary>D-81: the asset type of a service account (provision.php step 5d).</summary>
     public const string AccountAsset = @"Glpi\CustomAsset\AccountAsset";
+
+    /// <summary>
+    /// D-97: GLPI's item types for the network: a segment's VLAN and IP network, a link's Cable and the network port at each of
+    /// its ends. The newer API has a route for a Cable only; the others go through the older API.
+    /// </summary>
+    public const string Vlan = "Vlan", IpNetwork = "IPNetwork", Cable = "Cable", NetworkPort = "NetworkPort";
 
     /// <summary>The version an application without a release is installed as.</summary>
     public const string UnknownRelease = "unknown";
@@ -622,6 +651,124 @@ public static class GlpiMappings
     }
 
     // the whole months from a start to an end, rounded up: GLPI's term ends the day before its start plus the months
+    /// <summary>
+    /// A segment (D-97): a GLPI VLAN (its tag) when it has a VLAN id, and an IP network (its subnet and gateway) when it has a
+    /// subnet; a cloud subnet has no VLAN. The comment names the zone and the site; GLPI knows neither for a VLAN. Neither has a
+    /// status in GLPI: a retired segment's comment says so.
+    /// </summary>
+    public static IEnumerable<GlpiItem> Segment(GlpiSegmentsRow segment, string zone, string? site)
+    {
+        var ended = segment.State == SegmentState.Retired;
+        var about = string.Join("\n", new[] { segment.Description, $"Zone: {zone}", site is null ? null : $"Site: {site}" }.OfType<string>());
+        if (segment.Vlan is { } tag)
+            yield return new(Key("Segment", segment.Id), segment.Name, Option.None, Option.None, Vlan, Vlan, new JsonObject
+            {
+                ["name"] = segment.Name,
+                ["tag"] = (long)tag,
+                ["comment"] = Comment(about, ended),
+            }, [], OlderOnly: true);
+        if (segment.Subnet is { } subnet)
+            yield return new($"{Key("Segment", segment.Id)}/{IpNetwork}", segment.Name, Option.None, Option.None, IpNetwork, IpNetwork, new JsonObject
+            {
+                ["name"] = segment.Name,
+                ["comment"] = Comment(about, ended),
+            }, [], OlderOnly: true, Network: new GlpiNetwork(subnet, segment.Gateway));
+    }
+
+    /// <summary>
+    /// A network in CIDR notation as one text to compare (D-97): from <c>10.10.20.0/24</c>, or from GLPI's address and netmask
+    /// (<c>10.10.20.0</c>, <c>255.255.255.0</c>); none when it isn't one.
+    /// </summary>
+    public static string? Cidr(string? address, string? netmask)
+    {
+        if (address is null || netmask is null || !System.Net.IPAddress.TryParse(address, out var a) || !System.Net.IPAddress.TryParse(netmask, out var m))
+            return null;
+        var prefix = m.GetAddressBytes().Sum(b => System.Numerics.BitOperations.PopCount(b));
+        return Cidr($"{a}/{prefix}");
+    }
+
+    /// <summary>A network in CIDR notation, written the one way (<c>2001:DB8::/64</c> as <c>2001:db8::/64</c>); none when it isn't one.</summary>
+    public static string? Cidr(string cidr) =>
+        System.Net.IPNetwork.TryParse(cidr, out var network) ? network.ToString() : null;
+
+    /// <summary>A zone as a VLAN's comment names it (D-97): <c>Server (trust high)</c>.</summary>
+    public static string ZoneName(NetworkZonesRow zone) => zone.Trust switch
+    {
+        TrustLevel.Untrusted => $"{zone.Name} (untrusted)",
+        TrustLevel.VeryHigh => $"{zone.Name} (trust very high)",
+        _ => $"{zone.Name} (trust {zone.Trust.ToString().ToLowerInvariant()})",
+    };
+
+    /// <summary>A link's speed in Mbit/s, as GLPI's Ethernet port takes it.</summary>
+    public static int Mbits(LinkSpeed speed) => speed switch
+    {
+        LinkSpeed.Mbit100 => 100,
+        LinkSpeed.Gbit1 => 1_000,
+        LinkSpeed.Gbit10 => 10_000,
+        LinkSpeed.Gbit25 => 25_000,
+        LinkSpeed.Gbit40 => 40_000,
+        _ => 100_000,
+    };
+
+    private static string SpeedText(LinkSpeed speed) => speed switch
+    {
+        LinkSpeed.Mbit100 => "100 Mbit/s",
+        LinkSpeed.Gbit1 => "1 Gbit/s",
+        LinkSpeed.Gbit10 => "10 Gbit/s",
+        LinkSpeed.Gbit25 => "25 Gbit/s",
+        LinkSpeed.Gbit40 => "40 Gbit/s",
+        _ => "100 Gbit/s",
+    };
+
+    /// <summary>The Atlas key of a link's other end: a piece of equipment, a host or a device.</summary>
+    public static string OtherEnd(GlpiNetworkLinksRow link) =>
+        link.ToEquipment is { } e ? Key("Equipment", e) : link.ToHost is { } h ? Key("Host", h) : Key("Device", link.ToDevice ?? Guid.Empty);
+
+    /// <summary>
+    /// A network link (D-97): a GLPI Cable between the two ends' items (the newer API), its comment naming both ports, the speed,
+    /// the mode with the VLANs carried, the purpose and the redundant partner; and a network port at each end (the older API),
+    /// named as Atlas names the port (the link's name without one), with its speed and VLANs (tagged on a trunk), the port at
+    /// the other end connected to the first while the link is connected. <paramref name="vlans"/>: the VLANs carried by name
+    /// (with their id), <paramref name="vlanKeys"/>: the keys of those that are GLPI VLANs.
+    /// </summary>
+    public static IEnumerable<GlpiItem> Link(
+        GlpiNetworkLinksRow link, string from, string to, string? partner, IReadOnlyList<string> vlans, IReadOnlyList<string> vlanKeys)
+    {
+        var active = link.State == NetworkLinkState.Active;
+        var mode = link.Mode switch { PortMode.Access => "access", PortMode.Trunk => "trunk", _ => "routed" };
+        var purpose = link.Purpose switch { LinkPurpose.Edge => "edge", LinkPurpose.Uplink => "uplink", _ => "between partners" };
+        var carries = (link.Speed is { } speed ? SpeedText(speed) + ", " : "") + mode + (vlans.Count > 0 ? ": " + string.Join(", ", vlans) : "");
+        var lines = new[]
+        {
+            link.Description, $"From: {from}" + (link.FromPort is { } fp ? $" {fp}" : ""), $"To: {to}" + (link.ToPort is { } tp ? $" {tp}" : ""),
+            carries, $"Purpose: {purpose}", partner is null ? null : $"Redundant with: {partner}",
+        };
+        var key = Key("NetworkLink", link.Id);
+        var otherEnd = OtherEnd(link);
+        yield return new(key, link.Name, Option.None, Option.None, Cable, "Assets/Cable", new JsonObject
+        {
+            ["name"] = link.Name,
+            ["comment"] = Comment(string.Join("\n", lines.OfType<string>()), !active),
+        },
+        [
+            new("items_id_endpoint_a", "items_id_endpoint_a", Key("Equipment", link.FromEquipment), "equipment it starts at", TypeField: "itemtype_endpoint_a"),
+            new("items_id_endpoint_b", "items_id_endpoint_b", otherEnd, "other end", TypeField: "itemtype_endpoint_b"),
+        ]);
+        IReadOnlyList<GlpiPortVlan> portVlans = [.. vlanKeys.Select(v => new GlpiPortVlan(v, link.Mode == PortMode.Trunk))];
+        GlpiItem Port(string end, string name, string at, string comment, GlpiConnection? connection) =>
+            new($"{key}/{end}", name, Option.None, Option.None, NetworkPort, NetworkPort, new JsonObject
+            {
+                ["name"] = name,
+                ["comment"] = Comment(comment, !active),
+                ["instantiation_type"] = "NetworkPortEthernet",
+            }, [new("items_id", "items_id", at, end == "from" ? "equipment it starts at" : "other end", TypeField: "itemtype")],
+            OlderOnly: true, PortSpeed: link.Speed is { } s ? Mbits(s) : null, PortVlans: portVlans, Connection: connection);
+        yield return Port("from", link.FromPort ?? link.Name, Key("Equipment", link.FromEquipment),
+            $"{link.Name}: to {to}" + (link.ToPort is { } toPort ? $" {toPort}" : ""), null);
+        yield return Port("to", link.ToPort ?? link.Name, otherEnd,
+            $"{link.Name}: from {from}" + (link.FromPort is { } fromPort ? $" {fromPort}" : ""), new GlpiConnection($"{key}/from", active));
+    }
+
     private static int Months(DateOnly starts, DateOnly ends)
     {
         var months = Math.Max(0, ((ends.Year - starts.Year) * 12) + ends.Month - starts.Month - 1);
@@ -695,7 +842,9 @@ public static class GlpiMappings
         IEnumerable<SystemNeedsRow>? systemNeeds = null, IReadOnlyDictionary<Guid, string>? frameworkNames = null,
         IEnumerable<GlpiEquipmentRow>? equipment = null, IEnumerable<GlpiAccountsRow>? accounts = null,
         IEnumerable<GlpiInterfacesRow>? interfaces = null, IReadOnlyDictionary<Guid, string>? dataCategoryNames = null,
-        IReadOnlyDictionary<Guid, string>? typeNames = null, IReadOnlyDictionary<Guid, string>? makerNames = null)
+        IReadOnlyDictionary<Guid, string>? typeNames = null, IReadOnlyDictionary<Guid, string>? makerNames = null,
+        IEnumerable<GlpiSegmentsRow>? segments = null, IReadOnlyDictionary<Guid, string>? zoneNames = null,
+        IEnumerable<GlpiNetworkLinksRow>? networkLinks = null)
     {
         // D-83: an asset's type, by name, is GLPI's type (the class stays the kind's)
         string? TypeName(Guid? type) => type is { } t ? typeNames?.GetValueOrDefault(t) : null;
@@ -705,8 +854,9 @@ public static class GlpiMappings
         List<GlpiDataStoresRow> stores = [.. dataStores ?? []];
         // D-76: a rack is a GLPI Rack, after the Locations it stands in; what stands in it is at its room's Location
         List<GlpiSpacesRow> spaceRows = [.. spaces];
+        List<GlpiSitesRow> siteRows = [.. sites];
         var racks = spaceRows.Where(s => s.TypeRack == true).ToDictionary(s => Key("Space", s.Id));
-        var items = ParentsFirst([.. sites.Select(Site), .. spaceRows.Where(s => s.TypeRack != true).Select(Space)]);
+        var items = ParentsFirst([.. siteRows.Select(Site), .. spaceRows.Where(s => s.TypeRack != true).Select(Space)]);
         items.AddRange(racks.Values.Select(RackOf));
         items.AddRange(ParentsFirst([.. teams.Select(Team)]));
         List<GlpiRolesRow> roleRows = [.. roles ?? []];
@@ -761,6 +911,27 @@ public static class GlpiMappings
             };
         }));
         items.AddRange((devices ?? []).Select(d => Device(d, MakerName(d.Maker)) with { Appliances = [Key("TechnicalSystem", d.System)], Impacts = [Key("TechnicalSystem", d.System)] }));
+        // D-97: the segments' VLANs and IP networks, then each link's Cable and ports, after the equipment, hosts and devices
+        // at their ends
+        List<GlpiSegmentsRow> segmentRows = [.. segments ?? []];
+        var siteNames = siteRows.ToDictionary(s => s.Id, s => s.Name);
+        items.AddRange(segmentRows.SelectMany(s => Segment(s, zoneNames?.GetValueOrDefault(s.Zone) ?? "?", s.Site is { } at ? siteNames.GetValueOrDefault(at) : null)));
+        var segmentById = segmentRows.ToDictionary(s => s.Id);
+        List<GlpiNetworkLinksRow> linkRows = [.. networkLinks ?? []];
+        var linkNames = linkRows.ToDictionary(l => l.Id, l => l.Name);
+        var endNamesByKey = equipmentRows.Select(e => (Key("Equipment", e.Id), e.Name))
+            .Concat(hostRows.Select(h => (Key("Host", h.Id), h.Name)))
+            .Concat((devices ?? []).Select(d => (Key("Device", d.Id), d.Name)))
+            .ToDictionary(p => p.Item1, p => p.Name, StringComparer.Ordinal);
+        foreach (var l in linkRows)
+        {
+            var partner = l.RedundantWith is { } p && linkNames.TryGetValue(p, out var pn) ? pn
+                : linkRows.FirstOrDefault(o => o.RedundantWith == l.Id)?.Name;
+            var carried = l.Segments.Select(segmentById.GetValueOrDefault).OfType<GlpiSegmentsRow>().OrderBy(s => s.Vlan ?? int.MaxValue).ThenBy(s => s.Name, StringComparer.Ordinal).ToList();
+            items.AddRange(Link(l, endNamesByKey.GetValueOrDefault(Key("Equipment", l.FromEquipment), "?"), endNamesByKey.GetValueOrDefault(OtherEnd(l), "?"), partner,
+                [.. carried.Select(s => s.Vlan is { } v ? $"{s.Name} ({v})" : s.Name)],
+                [.. carried.Where(s => s.Vlan is not null).Select(s => Key("Segment", s.Id))]));
+        }
         // D-72: a vCenter affects the clusters it manages (they run on without it, but can't be managed); hosts come before
         var manages = hostRows.Where(h => h.Kind == HostKind.Cluster && h.ManagedBy is not null)
             .GroupBy(h => h.ManagedBy!.Value, h => Key("Host", h.Id))
@@ -1017,7 +1188,11 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             + (item.Criticality is { } criticality ? $"/criticality={criticality}" : "")
             + (item.Impacts is { Count: > 0 } impacts ? $"/impacts={string.Join(",", impacts)}" : "")
             + (item.ImpactedBy is { Count: > 0 } sources ? $"/impactedby={string.Join(",", sources)}" : "")
-            + (item.ClusterKey is { } cluster ? $"/cluster={cluster}" : ""))))[..32];
+            + (item.ClusterKey is { } cluster ? $"/cluster={cluster}" : "")
+            + (item.Network is { } network ? $"/network={network.Cidr},{network.Gateway}" : "")
+            + (item.PortSpeed is { } speed ? $"/speed={speed}" : "")
+            + (item.PortVlans is { Count: > 0 } vlans ? $"/vlans={string.Join(",", vlans.Select(v => $"{v.VlanKey}:{v.Tagged}"))}" : "")
+            + (item.Connection is { } connection ? $"/connection={connection.PortKey}:{connection.Connected}" : ""))))[..32];
 
     private async Task<(long? GlpiId, string? Difference, IReadOnlyList<string>? Impacts)> One(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
@@ -1038,6 +1213,14 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 missing.Add(outside);
         if (item.ClusterKey is { } cluster && await InCluster(item.Type, id.Value, cluster, dryRun, glpiIds, cancellationToken) is { } outsideCluster)
             missing.Add(outsideCluster);
+        if (item.Network is { } network && await Addressed(id.Value, network, dryRun, cancellationToken) is { } unaddressed)
+            missing.Add(unaddressed);
+        if (item.PortSpeed is { } speed && await Speed(id.Value, speed, dryRun, cancellationToken) is { } slow)
+            missing.Add(slow);
+        if (item.PortVlans is { } vlans)
+            missing.AddRange(await Vlans(id.Value, vlans, dryRun, glpiIds, cancellationToken));
+        if (item.Connection is { } connection && await Connected(id.Value, connection, dryRun, glpiIds, cancellationToken) is { } unconnected)
+            missing.Add(unconnected);
         foreach (var covered in item.Covers ?? [])
             if (await Covered(id.Value, covered, dryRun, glpiIds, cancellationToken) is { } uncovered)
                 missing.Add(uncovered);
@@ -1307,6 +1490,100 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         return missing;
     }
 
+    // D-97: an IP network's address and gateway, set by a change: GLPI 12.0.3's older API drops the network on an add, and
+    // reads it back as an address and a netmask
+    private async Task<string?> Addressed(long id, GlpiNetwork network, bool dryRun, CancellationToken cancellationToken)
+    {
+        var current = await glpi.GetItem(GlpiMappings.IpNetwork, id, cancellationToken);
+        var held = GlpiMappings.Cidr((string?)current["address"], (string?)current["netmask"]);
+        var gateway = (string?)current["gateway"] ?? "";
+        if (string.Equals(held, GlpiMappings.Cidr(network.Cidr), StringComparison.OrdinalIgnoreCase)
+            && string.Equals(gateway, network.Gateway ?? "", StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (dryRun)
+            return $"GLPI holds the network '{held ?? "none"}', gateway '{gateway}' instead of '{network.Cidr}', gateway '{network.Gateway ?? ""}'.";
+        await glpi.UpdateItem(GlpiMappings.IpNetwork, id, new JsonObject { ["network"] = network.Cidr, ["gateway"] = network.Gateway ?? "" }, cancellationToken);
+        return null;
+    }
+
+    // D-97: a network port's speed, on its Ethernet part; the older API, as the newer one has no route for a port
+    private async Task<string?> Speed(long port, int speed, bool dryRun, CancellationToken cancellationToken)
+    {
+        var ethernet = (await glpi.ListItems($"{GlpiMappings.NetworkPort}/{port}/NetworkPortEthernet", cancellationToken)).FirstOrDefault();
+        var held = (long?)ethernet?["speed"];
+        if (held == speed)
+            return null;
+        if (dryRun)
+            return $"GLPI holds the port's speed {held?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unset"} instead of {speed} Mbit/s.";
+        if (ethernet is null)
+            await glpi.AddItem("NetworkPortEthernet", new JsonObject { ["networkports_id"] = port, ["speed"] = speed }, cancellationToken);
+        else
+            await glpi.UpdateItem("NetworkPortEthernet", (long)ethernet["id"]!, new JsonObject { ["speed"] = speed }, cancellationToken);
+        return null;
+    }
+
+    // D-97: exactly the VLANs the link carries on its port, tagged on a trunk: the port is Atlas's, so another VLAN on it goes
+    private async Task<List<string>> Vlans(
+        long port, IReadOnlyList<GlpiPortVlan> vlans, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        var missing = new List<string>();
+        var wanted = new Dictionary<long, bool>();
+        foreach (var vlan in vlans)
+            if (glpiIds.TryGetValue(vlan.VlanKey, out var vlanId))
+                wanted[vlanId] = vlan.Tagged;
+            else
+                missing.Add("A VLAN it carries is not in GLPI yet.");
+        var held = (await glpi.ListItems($"NetworkPort_Vlan?searchText[networkports_id]=^{port}$&range=0-999", cancellationToken))
+            .OfType<JsonObject>().Where(v => (long?)v["networkports_id"] == port).ToList();
+        var changes = new List<Func<Task>>();
+        foreach (var (vlanId, tagged) in wanted)
+        {
+            var on = held.FirstOrDefault(v => (long?)v["vlans_id"] == vlanId);
+            if (on is null)
+                changes.Add(() => glpi.AddItem("NetworkPort_Vlan", new JsonObject { ["networkports_id"] = port, ["vlans_id"] = vlanId, ["tagged"] = tagged ? 1 : 0 }, cancellationToken));
+            else if (((long?)on["tagged"] == 1) != tagged)
+                changes.Add(() => glpi.UpdateItem("NetworkPort_Vlan", (long)on["id"]!, new JsonObject { ["tagged"] = tagged ? 1 : 0 }, cancellationToken));
+        }
+        foreach (var extra in held.Where(v => !wanted.ContainsKey((long?)v["vlans_id"] ?? 0)))
+            changes.Add(() => glpi.DeleteItem("NetworkPort_Vlan", (long)extra["id"]!, cancellationToken));
+        if (changes.Count > 0 && dryRun)
+            missing.Add("GLPI holds other VLANs on the port.");
+        else
+            foreach (var change in changes)
+                await change();
+        return missing;
+    }
+
+    // D-97: the port connected to the port at the link's start (NetworkPort_NetworkPort, the older API); a port connected to
+    // another is a difference, never changed; once the link is removed, its connection goes (the sync wrote it)
+    private async Task<string?> Connected(
+        long port, GlpiConnection connection, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
+    {
+        if (!glpiIds.TryGetValue(connection.PortKey, out var other))
+            return connection.Connected ? "The port at the link's start is not in GLPI yet." : null;
+        var held = (await glpi.ListItems($"NetworkPort_NetworkPort?searchText[networkports_id_1]=^{port}$", cancellationToken))
+            .Concat(await glpi.ListItems($"NetworkPort_NetworkPort?searchText[networkports_id_2]=^{port}$", cancellationToken))
+            .OfType<JsonObject>().Where(c => (long?)c["networkports_id_1"] == port || (long?)c["networkports_id_2"] == port).ToList();
+        var ours = held.FirstOrDefault(c => (long?)c["networkports_id_1"] == other || (long?)c["networkports_id_2"] == other);
+        if (!connection.Connected)
+        {
+            if (ours is null)
+                return null;
+            if (dryRun)
+                return "The removed link's ports are still connected in GLPI.";
+            await glpi.DeleteItem("NetworkPort_NetworkPort", (long)ours["id"]!, cancellationToken);
+            return null;
+        }
+        if (ours is not null)
+            return null;
+        if (held.Count > 0)
+            return "In GLPI the port is connected to another port.";
+        if (dryRun)
+            return "The ports are not connected in GLPI yet.";
+        await glpi.AddItem("NetworkPort_NetworkPort", new JsonObject { ["networkports_id_1"] = other, ["networkports_id_2"] = port }, cancellationToken);
+        return null;
+    }
+
     private async Task<(long? GlpiId, string? Difference)> Item(
         GlpiItem item, bool dryRun, Dictionary<string, long> glpiIds, CancellationToken cancellationToken)
     {
@@ -1338,7 +1615,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
         JsonObject? current = null;
         var adopted = false;
         if (ids.Count == 1)
-            current = await glpi.Get($"{item.Route}/{ids[0]}", cancellationToken);
+            current = item.OlderOnly ? await glpi.GetItem(item.Type, ids[0], cancellationToken) : await glpi.Get($"{item.Route}/{ids[0]}", cancellationToken);
         else if (item.IsLocation)
         {
             // before D-48 the Atlas id was the Location's code: the item is taken over, its id moved into the field
@@ -1371,13 +1648,18 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
             // no route for a Fields field)
             var input = Older(item, wanted);
             input[GlpiClient.AtlasIdField] = atlasId;
+            // D-97: GLPI refuses an IP network added without its network, then drops it; Addressed sets it afterwards
+            if (item.Network is { } network)
+                input["network"] = network.Cidr;
             return (await glpi.AddItem(item.Type, input, cancellationToken), null);
         }
         var id = (long)current["id"]!;
         // an Atlas id left in the code (before D-48) goes; a code someone else gave the item stays theirs
         if (((string?)current["code"])?.StartsWith("atlas:", StringComparison.Ordinal) == true)
             wanted["code"] = "";
-        var changed = Differences(wanted, current);
+        // D-97: a type only the older API reaches is compared and changed in the older API's terms (a reference a plain id)
+        var compared = item.OlderOnly ? Older(item, wanted) : wanted;
+        var changed = Differences(compared, current);
         if (adopted)
             changed.Insert(0, "Atlas's id in the code instead of the field Atlas id");
         if (changed.Count == 0)
@@ -1396,7 +1678,10 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 wanted.Remove(field);
             await glpi.UpdateItem(item.Type, id, older, cancellationToken);
         }
-        await glpi.Update($"{item.Route}/{id}", wanted, cancellationToken);
+        if (item.OlderOnly)
+            await glpi.UpdateItem(item.Type, id, compared, cancellationToken);
+        else
+            await glpi.Update($"{item.Route}/{id}", wanted, cancellationToken);
         return (id, null);
     }
 

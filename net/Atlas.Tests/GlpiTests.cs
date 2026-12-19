@@ -186,6 +186,7 @@ public sealed class GlpiTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
     [InlineData("Computer"), InlineData("Cluster"), InlineData("Peripheral"), InlineData("NetworkEquipment"), InlineData("PDU"), InlineData("Rack")]
     [InlineData("Appliance"), InlineData("Supplier"), InlineData("Contract"), InlineData("Software"), InlineData("DatabaseInstance")]
     [InlineData(GlpiMappings.EquipmentAsset), InlineData(GlpiMappings.Process), InlineData(GlpiMappings.InterfaceAsset), InlineData(GlpiMappings.AccountAsset)]
+    [InlineData(GlpiMappings.Cable)]
     public async Task An_item_goes_to_the_trash_and_stays_there(string itemtype)
     {
         var id = await glpi.Client.AddItem(itemtype, new JsonObject { ["name"] = Unique("Trashed") }, Cancel);
@@ -194,6 +195,27 @@ public sealed class GlpiTests(GlpiFixture glpi) : IClassFixture<GlpiFixture>
 
         Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem(itemtype, id, Cancel)));
     }
+
+    /// <summary>D-97: a network port goes to the trash too; it is added on an item, here a computer.</summary>
+    [Fact]
+    public async Task A_network_port_goes_to_the_trash_and_stays_there()
+    {
+        var computer = await glpi.Client.AddItem("Computer", new JsonObject { ["name"] = Unique("With a port") }, Cancel);
+        var port = await glpi.Client.AddItem(GlpiMappings.NetworkPort, new JsonObject
+        {
+            ["name"] = "eth0", ["itemtype"] = "Computer", ["items_id"] = computer, ["instantiation_type"] = "NetworkPortEthernet",
+        }, Cancel);
+
+        await glpi.Client.TrashItem(GlpiMappings.NetworkPort, port, Cancel);
+
+        Assert.True(GlpiClient.InTrash(await glpi.Client.GetItem(GlpiMappings.NetworkPort, port, Cancel)));
+    }
+
+    /// <summary>D-97: provision.php gives the network's four types the Atlas id, so the sync and the clean-up find them by it.</summary>
+    [Theory]
+    [InlineData(GlpiMappings.Vlan), InlineData(GlpiMappings.IpNetwork), InlineData(GlpiMappings.Cable), InlineData(GlpiMappings.NetworkPort)]
+    public async Task The_network_s_types_carry_the_Atlas_id(string itemtype) =>
+        Assert.Empty(await glpi.Client.FindByAtlasId(itemtype, $"atlas:None:{Guid.NewGuid()}", Cancel));
 
     [Fact]
     public async Task An_item_without_a_trash_is_never_deleted()
