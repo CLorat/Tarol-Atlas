@@ -3,7 +3,8 @@
   Network plan (D-99): derived from the interfaces, the hosts their applications and data stores run on, and the segments and
   zones those hosts and devices are in. A zone-to-zone matrix of the required flows, the flows themselves (those crossing
   zones first, into higher trust before the rest), and what can't be placed. Worked out on this page: the server can't follow a
-  list of hosts and their lists of segments (upstream suggestion 75), so none of this is a to-do on the overview yet.
+  list of hosts and their lists of segments (upstream suggestion 75). D-100: the firewall rule that lets each zone crossing
+  through, and the rules no flow needs; the overview works out the same to-dos.
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
@@ -14,12 +15,14 @@
         type ApplicationsRow,
         type DataStoresRow,
         type InterfacesRow,
+        type EquipmentListRow,
         type NetworkZonesRow,
+        type RuleCoverageRow,
         type SegmentDevicesRow,
         type SegmentHostsRow,
         type SegmentsRow,
     } from './api';
-    import { cell, networkPlan, outside, type FlowEnd, type PlanZone } from './netplan';
+    import { cell, coverage, crossingKey, networkPlan, outside, type FlowEnd, type PlanZone } from './netplan';
 
     const t = getMessages();
     const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
@@ -29,7 +32,10 @@
     const hosts = query<Page<SegmentHostsRow>>(() => requests.segmentHosts({ limit: 200 }));
     const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
     const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
-    const lists = [interfaces, applications, dataStores, devices, hosts, segments, zones];
+    // D-100: the firewall rules compared with the flows, and the firewalls' names
+    const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
+    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
+    const lists = [interfaces, applications, dataStores, devices, hosts, segments, zones, rules, equipment];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const plan = $derived(
@@ -45,6 +51,8 @@
     );
     const zoneName = (id: string): string =>
         id === outside ? t('netplan.outside') : (plan.zones.find((z) => z.id === id)?.name ?? id);
+    const covered = $derived(coverage(plan, rules.value?.items ?? [], segments.value?.items ?? []));
+    const firewallName = (id: string): string => equipment.value?.items.find((e) => e.id === id)?.name ?? id;
     const zoneHref = (z: PlanZone): string | null => (z.id === outside ? null : `#/network-zones/${z.id}`);
 </script>
 
@@ -108,6 +116,7 @@
                             <th scope="col">{t('netplan.to')}</th>
                             <th scope="col">{t('netplan.protocol')}</th>
                             <th scope="col">{t('netplan.reach')}</th>
+                            <th scope="col">{t('netplan.rule')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,10 +136,39 @@
                                         <span class="muted">{t(`netplan.reach.${f.reach}`)}</span>
                                     {/if}
                                 </td>
+                                <td>
+                                    {#each f.crossings as [a, b] (cell(a, b))}
+                                        {@const letting = covered.rules.get(crossingKey(f.id, a, b)) ?? []}
+                                        <div>
+                                            {#if letting.length === 0}
+                                                <strong>{t('netplan.noRule')}</strong>
+                                            {:else}
+                                                {#each letting as r, n (r.id)}{n > 0 ? ', ' : ''}<a
+                                                        href="#/firewall-rules/{r.id}"
+                                                    >
+                                                        {r.name}
+                                                    </a>{/each}
+                                            {/if}
+                                        </div>
+                                    {/each}
+                                </td>
                             </tr>
                         {/each}
                     </tbody>
                 </table>
+            {/if}
+        </section>
+        <section aria-labelledby="netplan-unneeded">
+            <h2 id="netplan-unneeded">{t('netplan.unneeded')}</h2>
+            <p class="muted">{t('netplan.unneededLead')}</p>
+            {#if covered.unneeded.length === 0}
+                <p>{t('netplan.unneededNone')}</p>
+            {:else}
+                <ul>
+                    {#each covered.unneeded as r (r.id)}
+                        <li><a href="#/firewall-rules/{r.id}">{r.name}</a> ({firewallName(r.firewall)})</li>
+                    {/each}
+                </ul>
             {/if}
         </section>
         <section aria-labelledby="netplan-unplaced">

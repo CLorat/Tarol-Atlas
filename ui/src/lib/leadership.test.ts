@@ -91,6 +91,8 @@ describe('to-dos', () => {
             'account-rotation-due',
             'contract-notice-due',
             'contract-ran-out',
+            'firewall-rule-never-reviewed',
+            'firewall-rule-review-due',
             'framework-out-of-support',
             'framework-support-ending',
             'fulfilment-review-due',

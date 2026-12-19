@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cell, networkPlan, outside, type PlanInput } from './netplan';
+import { cell, coverage, networkPlan, outside, type PlanInput } from './netplan';
 
 type Interface = PlanInput['interfaces'][number];
 const flow = (name: string, ends: Partial<Interface>, kind: Interface['kind'] = 'Automatic'): Interface => ({
@@ -117,5 +117,108 @@ describe('the network plan derived from the interfaces', () => {
         ]);
         expect(plan.manual).toBe(1);
         expect(plan.zones.at(-1)?.id).toBe(outside);
+    });
+});
+
+type Rule = Parameters<typeof coverage>[1][number];
+const rule = (name: string, fields: Partial<Rule>): Rule => ({
+    id: name,
+    name,
+    firewall: 'fw',
+    action: 'Allow',
+    sourceScope: 'Any',
+    sourceZone: null,
+    sourceSegment: null,
+    destinationScope: 'Any',
+    destinationZone: null,
+    destinationSegment: null,
+    ports: null,
+    serves: [],
+    state: 'Active',
+    ...fields,
+});
+
+describe('the firewall rules compared with the plan', () => {
+    const base = input([
+        flow('Driver app to TMS', { fromApplication: 'driver', toApplication: 'tms' }),
+        flow('Scale to TMS', { fromDevice: 'scale', toApplication: 'tms' }, 'Automatic'),
+        flow('Customer portal to TMS', { fromExternal: 'Customer portal', toApplication: 'tms' }),
+    ]);
+    const plan = networkPlan(base);
+
+    it('lets a crossing through by zone, segment, outside, ports or the interface it serves', () => {
+        const result = coverage(
+            plan,
+            [
+                rule('Cloud to servers', {
+                    sourceScope: 'InZone',
+                    sourceZone: 'cloud',
+                    destinationScope: 'InSegment',
+                    destinationSegment: 'srv',
+                    ports: '443 / TCP',
+                }),
+                rule('Scale', {
+                    sourceScope: 'InZone',
+                    sourceZone: 'otz',
+                    destinationScope: 'InZone',
+                    destinationZone: 'server',
+                    ports: '4305/tcp',
+                    serves: ['Scale to TMS'],
+                }),
+                rule('Portal', {
+                    sourceScope: 'Outside',
+                    destinationScope: 'InZone',
+                    destinationZone: 'server',
+                    ports: '443/tcp',
+                }),
+                rule('Denied', { action: 'Deny' }),
+                rule('Old', {
+                    sourceScope: 'InZone',
+                    sourceZone: 'management',
+                    destinationScope: 'InZone',
+                    destinationZone: 'server',
+                }),
+            ],
+            base.segments,
+        );
+        expect(result.gaps).toEqual([]);
+        expect(result.unneeded.map((r) => r.name)).toEqual(['Old']);
+    });
+
+    it('names a crossing no allowing rule lets through: wrong zone, wrong segment, other ports', () => {
+        const result = coverage(
+            plan,
+            [
+                rule('Cloud to the management segment', {
+                    sourceScope: 'InZone',
+                    sourceZone: 'cloud',
+                    destinationScope: 'InSegment',
+                    destinationSegment: 'mgmt',
+                }),
+                rule('Scale on another port', {
+                    sourceScope: 'InZone',
+                    sourceZone: 'otz',
+                    destinationScope: 'InZone',
+                    destinationZone: 'server',
+                    ports: '22/tcp',
+                }),
+                rule('Portal denied', { action: 'Deny', sourceScope: 'Outside' }),
+            ],
+            base.segments,
+        );
+        expect(result.gaps.map((g) => [g.flowName, g.from, g.to])).toEqual([
+            ['Customer portal to TMS', outside, 'server'],
+            ['Driver app to TMS', 'cloud', 'server'],
+            ['Scale to TMS', 'otz', 'server'],
+        ]);
+        expect(result.unneeded.map((r) => r.name)).toEqual([
+            'Cloud to the management segment',
+            'Scale on another port',
+        ]);
+    });
+
+    it('takes an any-any rule for letting everything through', () => {
+        const result = coverage(plan, [rule('Allow all', {})], base.segments);
+        expect([result.gaps, result.unneeded]).toEqual([[], []]);
     });
 });
