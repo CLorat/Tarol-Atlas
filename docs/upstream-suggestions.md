@@ -597,6 +597,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Done:** Tarol 0.1.0-preview.32 (Tarol-Language #47): `tarol check` on Atlas's model takes 1.5 s instead of 2 min 26 s,
   `tarol generate` 1.6 s, and generates the same files (no diff) **[verified]**.
 
+### 85. `unique` over an optional field
+
+* **Met in:** D-95 (a VLAN id is taken once per site; a cloud segment has neither).
+* **What happens:** `unique (site, vlan) raises VlanTaken released in Retired` is refused: a key's fields are required
+  **[verified by reading]** the aggregates reference ("Its fields are required, single, not `pii`"). A segment's site and VLAN
+  are optional, so the model can't say that HAM has one VLAN 20.
+* **Suggestion:** a key with optional fields claims nothing while one of them is empty (as a SQL unique index treats `NULL`).
+* **Meanwhile:** nothing refuses a second VLAN 20 at the same site; the Segments list filters by site and shows the VLAN.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again
@@ -694,3 +703,14 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   errors here **[verified]**.
 * **Suggestion:** generate `Assert.True(…)` / `Assert.False(…)` for a Bool expectation.
 * **Meanwhile:** the tests leave the Bool out of the expectation and check it through the finding it drives.
+
+### 86. A graph of references
+
+* **Met in:** D-95 (the network: segments, zones and later the links between switches, routers and firewalls); first wanted
+  for the process landscape's handovers (D-89, "drawing them as arrows … is left for later").
+* **What happens:** a screen shows lists and views; nothing draws rows as nodes and a reference between them as an edge
+  **[verified by reading]** the screens reference and Tarol-Svelte's components (no graph component).
+* **Suggestion:** `shows Segments as graph by zone` (and for a list of references, `as graph by dependsOn`): nodes grouped by
+  a reference, edges by another, laid out automatically, each node linking to its page.
+* **Meanwhile:** lists: a segment's page lists its hosts, devices and equipment, a zone's its segments, a site's its network
+  segments (the owner, 2026-12-19: "list views first; a diagram later").
