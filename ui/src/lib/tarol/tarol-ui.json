@@ -1969,6 +1969,13 @@
           "kind": "change"
         },
         {
+          "operation": "RouteSegment",
+          "request": "routeSegment",
+          "label": "command.RouteSegment",
+          "aggregate": "Segment",
+          "kind": "change"
+        },
+        {
           "operation": "ChangeSegmentOwner",
           "request": "changeSegmentOwner",
           "label": "command.ChangeSegmentOwner",
@@ -2258,6 +2265,104 @@
         "group": "Network"
       },
       "icon": "vpn"
+    },
+    {
+      "name": "WanLinksScreen",
+      "context": "Atlas",
+      "route": "/wan-links",
+      "title": "screen.WanLinksScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "WanLinks",
+          "request": "wanLinks",
+          "aggregate": "WanLink",
+          "route": "/wan-links",
+          "tabs": [
+            {
+              "key": "in-use",
+              "label": "tab.WanLinksScreen.in-use",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "WanLinkDetails",
+          "request": "wanLinkDetails",
+          "aggregate": "WanLink",
+          "route": "/wan-links/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "AddWanLink",
+          "request": "addWanLink",
+          "label": "command.AddWanLink",
+          "aggregate": "WanLink",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameWanLink",
+          "request": "renameWanLink",
+          "label": "command.RenameWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeWanLink",
+          "request": "changeWanLink",
+          "label": "command.ChangeWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "TerminateWanLink",
+          "request": "terminateWanLink",
+          "label": "command.TerminateWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "PairWanLink",
+          "request": "pairWanLink",
+          "label": "command.PairWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "UnpairWanLink",
+          "request": "unpairWanLink",
+          "label": "command.UnpairWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeWanLinkOwner",
+          "request": "changeWanLinkOwner",
+          "label": "command.ChangeWanLinkOwner",
+          "aggregate": "WanLink",
+          "kind": "change"
+        },
+        {
+          "operation": "RetireWanLink",
+          "request": "retireWanLink",
+          "label": "command.RetireWanLink",
+          "aggregate": "WanLink",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "wan"
     },
     {
       "name": "NetworkZonesScreen",
@@ -5891,6 +5996,16 @@
           "request": "vpnParts",
           "column": "peerGateway",
           "label": "related.EquipmentDetails.VpnParts.peerGateway"
+        },
+        {
+          "request": "wanLinks",
+          "column": "router",
+          "label": "related.EquipmentDetails.WanLinks"
+        },
+        {
+          "request": "segmentRouting",
+          "column": "routedBy",
+          "label": "related.EquipmentDetails.SegmentRouting"
         }
       ]
     },
@@ -7621,6 +7736,7 @@
       "title": "name",
       "references": {
         "owner": "Team",
+        "routedBy": "Equipment",
         "site": "Site",
         "zone": "NetworkZone"
       },
@@ -7680,6 +7796,22 @@
       ],
       "references": {
         "segments": "Segment"
+      }
+    },
+    "segmentRouting": {
+      "kind": "list",
+      "aggregate": "Segment",
+      "columns": [
+        "name",
+        "site",
+        "zone",
+        "routedBy",
+        "state"
+      ],
+      "references": {
+        "routedBy": "Equipment",
+        "site": "Site",
+        "zone": "NetworkZone"
       }
     },
     "segments": {
@@ -7751,6 +7883,11 @@
           "request": "segments",
           "column": "site",
           "label": "related.SiteDetails.Segments"
+        },
+        {
+          "request": "wanLinks",
+          "column": "site",
+          "label": "related.SiteDetails.WanLinks"
         },
         {
           "request": "glpiLinks",
@@ -8384,6 +8521,11 @@
           "label": "related.VendorDetails.Vpns"
         },
         {
+          "request": "wanLinks",
+          "column": "provider",
+          "label": "related.VendorDetails.WanLinks"
+        },
+        {
           "request": "systemVendors",
           "column": "vendor",
           "label": "related.VendorDetails.SystemVendors"
@@ -8547,6 +8689,53 @@
         "gatewayName": "gateway",
         "ownerName": "owner",
         "peerVendorName": "peerVendor"
+      }
+    },
+    "wanLinkDetails": {
+      "kind": "view",
+      "aggregate": "WanLink",
+      "title": "name",
+      "references": {
+        "owner": "Team",
+        "provider": "Vendor",
+        "redundantWith": "WanLink",
+        "router": "Equipment",
+        "site": "Site"
+      },
+      "related": [
+        {
+          "request": "wanLinks",
+          "column": "redundantWith",
+          "label": "related.WanLinkDetails.WanLinks"
+        }
+      ]
+    },
+    "wanLinks": {
+      "kind": "list",
+      "aggregate": "WanLink",
+      "columns": [
+        "name",
+        "site",
+        "siteName",
+        "provider",
+        "providerName",
+        "kind",
+        "bandwidth",
+        "router",
+        "routerName",
+        "redundantWith",
+        "state"
+      ],
+      "references": {
+        "provider": "Vendor",
+        "redundantWith": "WanLink",
+        "router": "Equipment",
+        "site": "Site"
+      },
+      "copies": {
+        "providerName": "provider",
+        "routerName": "router",
+        "siteName": "site"
       }
     }
   },
@@ -8766,6 +8955,10 @@
     "Vpn": {
       "list": "vpns",
       "label": "name"
+    },
+    "WanLink": {
+      "list": "wanLinks",
+      "label": "name"
     }
   },
   "hints": {
@@ -8821,6 +9014,9 @@
       "description": "multiline"
     },
     "addVpn": {
+      "description": "multiline"
+    },
+    "addWanLink": {
       "description": "multiline"
     },
     "adoptRegime": {
@@ -8926,6 +9122,9 @@
       "description": "multiline"
     },
     "changeVpn": {
+      "description": "multiline"
+    },
+    "changeWanLink": {
       "description": "multiline"
     },
     "concludeContract": {
@@ -9180,6 +9379,9 @@
     "addVpn": {
       "Vpn.VpnNameTaken": "name"
     },
+    "addWanLink": {
+      "WanLink.WanLinkNameTaken": "name"
+    },
     "adoptRegime": {
       "Regime.RegimeNameTaken": "name"
     },
@@ -9381,6 +9583,9 @@
     "renameVpn": {
       "Vpn.VpnNameTaken": "name"
     },
+    "renameWanLink": {
+      "WanLink.WanLinkNameTaken": "name"
+    },
     "setScope": {
       "Scope.ScopeNameTaken": "name"
     }
@@ -9457,6 +9662,9 @@
       "editor": "always"
     },
     "addVpn": {
+      "editor": "always"
+    },
+    "addWanLink": {
       "editor": "always"
     },
     "adoptRegime": {
@@ -9759,6 +9967,12 @@
       "editor": "always"
     },
     "changeVpnOwner": {
+      "editor": "always"
+    },
+    "changeWanLink": {
+      "editor": "always"
+    },
+    "changeWanLinkOwner": {
       "editor": "always"
     },
     "characteristicDetails": {
@@ -10336,6 +10550,9 @@
     "pairLink": {
       "editor": "always"
     },
+    "pairWanLink": {
+      "editor": "always"
+    },
     "planApplication": {
       "editor": "always"
     },
@@ -10562,6 +10779,9 @@
     "renameVpn": {
       "editor": "always"
     },
+    "renameWanLink": {
+      "editor": "always"
+    },
     "renewContract": {
       "editor": "always"
     },
@@ -10685,6 +10905,9 @@
     "retireVpn": {
       "editor": "always"
     },
+    "retireWanLink": {
+      "editor": "always"
+    },
     "reviewFirewallRule": {
       "editor": "always"
     },
@@ -10716,6 +10939,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "routeSegment": {
+      "editor": "always"
+    },
     "ruleCoverage": {
       "viewer": "always",
       "editor": "always"
@@ -10744,6 +10970,10 @@
       "editor": "always"
     },
     "segmentHosts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "segmentRouting": {
       "viewer": "always",
       "editor": "always"
     },
@@ -10938,6 +11168,9 @@
       "viewer": "always",
       "editor": "always"
     },
+    "terminateWanLink": {
+      "editor": "always"
+    },
     "topologyLinks": {
       "viewer": "always",
       "editor": "always"
@@ -10949,6 +11182,9 @@
       "editor": "always"
     },
     "unpairLink": {
+      "editor": "always"
+    },
+    "unpairWanLink": {
       "editor": "always"
     },
     "vendorDetails": {
@@ -10984,6 +11220,14 @@
       "editor": "always"
     },
     "vpns": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "wanLinkDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "wanLinks": {
       "viewer": "always",
       "editor": "always"
     },
@@ -11927,6 +12171,30 @@
         "name",
         "reviewed"
       ]
+    },
+    {
+      "code": "wan-link-without-router",
+      "context": "Atlas",
+      "aggregate": "WanLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.wan-link-without-router",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "segment-without-router",
+      "context": "Atlas",
+      "aggregate": "Segment",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.segment-without-router",
+      "values": [
+        "name"
+      ]
     }
   ],
   "search": {
@@ -11976,6 +12244,7 @@
     "technical_system": "TechnicalSystem",
     "vendor": "Vendor",
     "vendor_kind": "VendorKind",
-    "vpn": "Vpn"
+    "vpn": "Vpn",
+    "wan_link": "WanLink"
   }
 }

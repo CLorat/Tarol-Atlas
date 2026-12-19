@@ -1971,6 +1971,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "RouteSegment",
+        request: "routeSegment",
+        label: "command.RouteSegment",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
         operation: "ChangeSegmentOwner",
         request: "changeSegmentOwner",
         label: "command.ChangeSegmentOwner",
@@ -2260,6 +2267,104 @@ export const screens = [
       group: "Network"
     },
     icon: "vpn"
+  },
+  {
+    name: "WanLinksScreen",
+    context: "Atlas",
+    route: "/wan-links",
+    title: "screen.WanLinksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "WanLinks",
+        request: "wanLinks",
+        aggregate: "WanLink",
+        route: "/wan-links",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.WanLinksScreen.in-use",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "WanLinkDetails",
+        request: "wanLinkDetails",
+        aggregate: "WanLink",
+        route: "/wan-links/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddWanLink",
+        request: "addWanLink",
+        label: "command.AddWanLink",
+        aggregate: "WanLink",
+        kind: "create"
+      },
+      {
+        operation: "RenameWanLink",
+        request: "renameWanLink",
+        label: "command.RenameWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "ChangeWanLink",
+        request: "changeWanLink",
+        label: "command.ChangeWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "TerminateWanLink",
+        request: "terminateWanLink",
+        label: "command.TerminateWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "PairWanLink",
+        request: "pairWanLink",
+        label: "command.PairWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "UnpairWanLink",
+        request: "unpairWanLink",
+        label: "command.UnpairWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "ChangeWanLinkOwner",
+        request: "changeWanLinkOwner",
+        label: "command.ChangeWanLinkOwner",
+        aggregate: "WanLink",
+        kind: "change"
+      },
+      {
+        operation: "RetireWanLink",
+        request: "retireWanLink",
+        label: "command.RetireWanLink",
+        aggregate: "WanLink",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "wan"
   },
   {
     name: "NetworkZonesScreen",
@@ -5912,6 +6017,16 @@ export const reads = {
         request: "vpnParts",
         column: "peerGateway",
         label: "related.EquipmentDetails.VpnParts.peerGateway"
+      },
+      {
+        request: "wanLinks",
+        column: "router",
+        label: "related.EquipmentDetails.WanLinks"
+      },
+      {
+        request: "segmentRouting",
+        column: "routedBy",
+        label: "related.EquipmentDetails.SegmentRouting"
       }
     ]
   },
@@ -7642,6 +7757,7 @@ export const reads = {
     title: "name",
     references: {
       owner: "Team",
+      routedBy: "Equipment",
       site: "Site",
       zone: "NetworkZone"
     },
@@ -7701,6 +7817,22 @@ export const reads = {
     ],
     references: {
       segments: "Segment"
+    }
+  },
+  segmentRouting: {
+    kind: "list",
+    aggregate: "Segment",
+    columns: [
+      "name",
+      "site",
+      "zone",
+      "routedBy",
+      "state"
+    ],
+    references: {
+      routedBy: "Equipment",
+      site: "Site",
+      zone: "NetworkZone"
     }
   },
   segments: {
@@ -7772,6 +7904,11 @@ export const reads = {
         request: "segments",
         column: "site",
         label: "related.SiteDetails.Segments"
+      },
+      {
+        request: "wanLinks",
+        column: "site",
+        label: "related.SiteDetails.WanLinks"
       },
       {
         request: "glpiLinks",
@@ -8405,6 +8542,11 @@ export const reads = {
         label: "related.VendorDetails.Vpns"
       },
       {
+        request: "wanLinks",
+        column: "provider",
+        label: "related.VendorDetails.WanLinks"
+      },
+      {
         request: "systemVendors",
         column: "vendor",
         label: "related.VendorDetails.SystemVendors"
@@ -8568,6 +8710,53 @@ export const reads = {
       gatewayName: "gateway",
       ownerName: "owner",
       peerVendorName: "peerVendor"
+    }
+  },
+  wanLinkDetails: {
+    kind: "view",
+    aggregate: "WanLink",
+    title: "name",
+    references: {
+      owner: "Team",
+      provider: "Vendor",
+      redundantWith: "WanLink",
+      router: "Equipment",
+      site: "Site"
+    },
+    related: [
+      {
+        request: "wanLinks",
+        column: "redundantWith",
+        label: "related.WanLinkDetails.WanLinks"
+      }
+    ]
+  },
+  wanLinks: {
+    kind: "list",
+    aggregate: "WanLink",
+    columns: [
+      "name",
+      "site",
+      "siteName",
+      "provider",
+      "providerName",
+      "kind",
+      "bandwidth",
+      "router",
+      "routerName",
+      "redundantWith",
+      "state"
+    ],
+    references: {
+      provider: "Vendor",
+      redundantWith: "WanLink",
+      router: "Equipment",
+      site: "Site"
+    },
+    copies: {
+      providerName: "provider",
+      routerName: "router",
+      siteName: "site"
     }
   }
 } as const;
@@ -8789,6 +8978,10 @@ export const pickers = {
   Vpn: {
     list: "vpns",
     label: "name"
+  },
+  WanLink: {
+    list: "wanLinks",
+    label: "name"
   }
 } as const;
 
@@ -8846,6 +9039,9 @@ export const hints = {
     description: "multiline"
   },
   addVpn: {
+    description: "multiline"
+  },
+  addWanLink: {
     description: "multiline"
   },
   adoptRegime: {
@@ -8951,6 +9147,9 @@ export const hints = {
     description: "multiline"
   },
   changeVpn: {
+    description: "multiline"
+  },
+  changeWanLink: {
     description: "multiline"
   },
   concludeContract: {
@@ -9207,6 +9406,9 @@ export const errorFields = {
   addVpn: {
     "Vpn.VpnNameTaken": "name"
   },
+  addWanLink: {
+    "WanLink.WanLinkNameTaken": "name"
+  },
   adoptRegime: {
     "Regime.RegimeNameTaken": "name"
   },
@@ -9408,6 +9610,9 @@ export const errorFields = {
   renameVpn: {
     "Vpn.VpnNameTaken": "name"
   },
+  renameWanLink: {
+    "WanLink.WanLinkNameTaken": "name"
+  },
   setScope: {
     "Scope.ScopeNameTaken": "name"
   }
@@ -9464,5 +9669,6 @@ export const search: Readonly<Record<string, string>> = {
   technical_system: "TechnicalSystem",
   vendor: "Vendor",
   vendor_kind: "VendorKind",
-  vpn: "Vpn"
+  vpn: "Vpn",
+  wan_link: "WanLink"
 };

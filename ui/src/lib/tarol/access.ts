@@ -74,6 +74,9 @@ export const access = {
   addVpn: {
     editor: "always"
   },
+  addWanLink: {
+    editor: "always"
+  },
   adoptRegime: {
     editor: "always"
   },
@@ -374,6 +377,12 @@ export const access = {
     editor: "always"
   },
   changeVpnOwner: {
+    editor: "always"
+  },
+  changeWanLink: {
+    editor: "always"
+  },
+  changeWanLinkOwner: {
     editor: "always"
   },
   characteristicDetails: {
@@ -951,6 +960,9 @@ export const access = {
   pairLink: {
     editor: "always"
   },
+  pairWanLink: {
+    editor: "always"
+  },
   planApplication: {
     editor: "always"
   },
@@ -1177,6 +1189,9 @@ export const access = {
   renameVpn: {
     editor: "always"
   },
+  renameWanLink: {
+    editor: "always"
+  },
   renewContract: {
     editor: "always"
   },
@@ -1300,6 +1315,9 @@ export const access = {
   retireVpn: {
     editor: "always"
   },
+  retireWanLink: {
+    editor: "always"
+  },
   reviewFirewallRule: {
     editor: "always"
   },
@@ -1331,6 +1349,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  routeSegment: {
+    editor: "always"
+  },
   ruleCoverage: {
     viewer: "always",
     editor: "always"
@@ -1359,6 +1380,10 @@ export const access = {
     editor: "always"
   },
   segmentHosts: {
+    viewer: "always",
+    editor: "always"
+  },
+  segmentRouting: {
     viewer: "always",
     editor: "always"
   },
@@ -1553,6 +1578,9 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  terminateWanLink: {
+    editor: "always"
+  },
   topologyLinks: {
     viewer: "always",
     editor: "always"
@@ -1564,6 +1592,9 @@ export const access = {
     editor: "always"
   },
   unpairLink: {
+    editor: "always"
+  },
+  unpairWanLink: {
     editor: "always"
   },
   vendorDetails: {
@@ -1599,6 +1630,14 @@ export const access = {
     editor: "always"
   },
   vpns: {
+    viewer: "always",
+    editor: "always"
+  },
+  wanLinkDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  wanLinks: {
     viewer: "always",
     editor: "always"
   },

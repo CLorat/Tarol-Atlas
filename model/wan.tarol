@@ -1,0 +1,176 @@
+context Atlas
+
+// D-102 (network 6): WAN links and routing. A WAN link connects a site to the outside: a provider (a vendor), its kind and
+// bandwidth, the router or firewall it ends at, and the link that backs it up. A segment names the device that routes it (a
+// router, a firewall, or a layer-3 switch). The single points of failure (a site with one WAN link, a site whose links all end
+// at one device without a partner, a device that routes segments alone) are worked out by the web app: they compare rows
+// across sites and devices, which a finding can't (upstream suggestion 75).
+
+/// A WAN link's name: `HAM fibre`, `HAM LTE backup`.
+value WanLinkName: String (length 1..150) en "Name" de "Name"
+/// Bandwidth in Mbit/s, as contracted.
+value Bandwidth: Int (range 1..1000000) en "Bandwidth (Mbit/s)" de "Bandbreite (Mbit/s)"
+
+/// What carries a WAN link (D-102).
+enum WanKind:
+  Fibre en "Fibre internet" de "Glasfaser-Internet",
+  Cable en "Cable or DSL internet" de "Kabel- oder DSL-Internet",
+  Mobile en "Mobile (LTE, 5G)" de "Mobilfunk (LTE, 5G)",
+  Mpls en "MPLS" de "MPLS",
+  LeasedLine en "Leased line" de "Standleitung",
+  CloudInterconnect en "Cloud interconnect" de "Cloud-Interconnect"
+
+/// A WAN link of a site (D-102).
+aggregate WanLink {
+  name: WanLinkName
+  site: Site en "Site" de "Standort"
+  provider: Vendor en "Provider" de "Anbieter"
+  kind: WanKind en "Kind" de "Art"
+  bandwidth: Bandwidth?
+  /// The router or firewall it ends at.
+  router: Equipment? en "Ends at" de "Endet an"
+  /// The link that backs it up: the LTE backup of the fibre. Recorded on one of the two.
+  redundantWith: WanLink? en "Redundant with" de "Redundant mit"
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises WanLinkNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: WanLinkName  site: Site  provider: Vendor  kind: WanKind  bandwidth: Bandwidth?  owner: Team  description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: WanLinkName }
+  event Changed en "Changed" de "Geändert" { provider: Vendor  kind: WanKind  bandwidth: Bandwidth?  description: Description? }
+  event Terminated en "End changed" de "Ende geändert" { router: Equipment? }
+  event Paired en "Paired" de "Gepaart" { redundantWith: WanLink? }
+  event Unpaired en "Unpaired" de "Paar aufgelöst" { redundantWith: WanLink? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises WanLinkRetired
+  error WanLinkNameTaken conflict en "Another WAN link has this name." de "Eine andere WAN-Verbindung hat diesen Namen."
+  error WanLinkRetired conflict en "The WAN link is no longer used; it can't be changed." de "Die WAN-Verbindung wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error NotARouter conflict en "A WAN link ends at a router or a firewall." de "Eine WAN-Verbindung endet an einem Router oder einer Firewall."
+  error WanPartnerRetired conflict en "That WAN link is no longer used; choose one in use." de "Diese WAN-Verbindung wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error WanOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddWanLink creates WanLink {
+  label en "Add a WAN link" de "WAN-Verbindung anlegen"
+  name: WanLinkName
+  site: Site en "Site" de "Standort"
+  provider: Vendor en "Provider" de "Anbieter"
+  kind: WanKind en "Kind" de "Art"
+  bandwidth: Bandwidth?
+  owner: Team
+  description: Description?
+  reads Site at input.site
+  reads Vendor at input.provider
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises WanOwnerDisbanded
+  emits Added from input
+}
+
+command RenameWanLink on WanLink {
+  label en "Rename" de "Umbenennen"
+  name: WanLinkName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its provider, kind, bandwidth and description.
+command ChangeWanLink on WanLink {
+  label en "Change" de "Ändern"
+  provider: Vendor en "Provider" de "Anbieter"
+  kind: WanKind en "Kind" de "Art"
+  bandwidth: Bandwidth?
+  description: Description?
+  reads Vendor at input.provider
+  emits Changed from input
+}
+
+/// The router or firewall it ends at (D-102), set by a change of its own so its kind is checked.
+command TerminateWanLink on WanLink {
+  label en "Ends at" de "Endet an"
+  router: Equipment en "Ends at" de "Endet an"
+  reads Equipment at input.router
+  guard routerKind: Equipment.kind == Router or Equipment.kind == Firewall raises NotARouter
+  emits Terminated from input
+}
+
+/// The link that backs it up (D-102). That it isn't paired with itself can't be checked (Tarol-Language 43).
+command PairWanLink on WanLink {
+  label en "Pair with" de "Paaren mit"
+  partner: WanLink en "Redundant with" de "Redundant mit"
+  reads WanLink at input.partner
+  guard partnerInUse: WanLink.state == WanLink.Active raises WanPartnerRetired
+  emits Paired { redundantWith <- input.partner }
+}
+
+command UnpairWanLink on WanLink {
+  label en "Unpair" de "Paar auflösen"
+  skip when redundantWith == null
+  emits Unpaired { redundantWith <- null }
+}
+
+command ChangeWanLinkOwner on WanLink {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises WanOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireWanLink on WanLink {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view WanLinkDetails of WanLink {
+  shows all
+  title name
+  related WanLinks by redundantWith en "Redundant partner of" de "Redundanter Partner von"
+}
+
+/// Every WAN link with its site, provider, kind, bandwidth, where it ends and its partner.
+list WanLinks of WanLink version 1 {
+  columns name sort default, site, site.name, provider, provider.name, kind, bandwidth, router, router.name, redundantWith, state
+  filter site, provider, kind, router, redundantWith, state
+  picker
+}
+
+/// A WAN link in use that ends at no router or firewall (D-102): its single points of failure can't be told.
+finding wan-link-without-router info about WanLink w
+  when w.state == Active and w.router == null
+  names w.name
+  en "Name the router or firewall {name} ends at." de "Den Router oder die Firewall nennen, an der {name} endet."
+
+/// The device that routes a segment (D-102): a router, a firewall, or a layer-3 switch.
+command RouteSegment on Segment {
+  label en "Routed by" de "Geroutet von"
+  routedBy: Equipment en "Routed by" de "Geroutet von"
+  reads Equipment at input.routedBy
+  guard routerKind: Equipment.kind == Router or Equipment.kind == Firewall or Equipment.kind == Switch raises SegmentRouterKind
+  emits Routed from input
+}
+
+/// The segments each device routes (D-102): on the device's page and for the web app's single points of failure.
+list SegmentRouting of Segment version 1 {
+  columns name sort default, site, zone, routedBy, state
+  filter site, routedBy, state
+}
+
+/// A segment in use at a site that names no device routing it (D-102). A cloud segment (no site) is routed by its provider.
+finding segment-without-router info about Segment s
+  when s.state == Active and s.site != null and s.routedBy == null
+  names s.name
+  en "Name the device that routes {name}." de "Das Gerät nennen, das {name} routet."

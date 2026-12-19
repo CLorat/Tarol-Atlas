@@ -2,7 +2,7 @@
 namespace Atlas;
 
 [Endpoint("GET /api/segments/{segment}")]
-public sealed record SegmentDetails(Guid Id, SegmentName Name, Id<NetworkZone> Zone, Option<Id<Site>> Site, Option<VlanId> Vlan, Option<Subnet> Subnet, Option<IpAddress> Gateway, Id<Team> Owner, Option<Description> Description, SegmentState State) : IView<Segment, SegmentDetails>
+public sealed record SegmentDetails(Guid Id, SegmentName Name, Id<NetworkZone> Zone, Option<Id<Site>> Site, Option<VlanId> Vlan, Option<Subnet> Subnet, Option<IpAddress> Gateway, Id<Team> Owner, Option<Description> Description, Option<Id<Equipment>> RoutedBy, SegmentState State) : IView<Segment, SegmentDetails>
 {
-    public static SegmentDetails From(Segment segment) => new(segment.Id.Value, segment.Name, segment.Zone, segment.Site, segment.Vlan, segment.Subnet, segment.Gateway, segment.Owner, segment.Description, segment.State);
+    public static SegmentDetails From(Segment segment) => new(segment.Id.Value, segment.Name, segment.Zone, segment.Site, segment.Vlan, segment.Subnet, segment.Gateway, segment.Owner, segment.Description, segment.RoutedBy, segment.State);
 }

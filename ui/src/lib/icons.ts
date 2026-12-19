@@ -56,6 +56,8 @@ const paths = {
     'network-zone': 'M3 3h18v18H3zM7 7h10v10H7zM11 11h2v2h-2z',
     // D-96: two boxes joined by a cable (a link), a box with three below it (a topology)
     'network-link': 'M3 9h5v6H3zM16 9h5v6h-5zM8 12c3 0 5-3 8 0',
+    // D-102: a globe above a box (a WAN link)
+    wan: 'M12 2a6 6 0 1 0 0 12 6 6 0 1 0 0-12M6 8h12M12 2c2 1.8 2 10.2 0 12M12 2c-2 1.8-2 10.2 0 12M12 14v3M6 17h12v5H6z',
     // D-101: a padlock on a line between two boxes (a VPN)
     vpn: 'M2 14h4v5H2zM18 14h4v5h-4zM6 16.5h3M15 16.5h3M9 13h6v7H9zM10 13v-2.5a2 2 0 0 1 4 0V13',
     // D-100: a brick wall with a gap (a firewall rule)

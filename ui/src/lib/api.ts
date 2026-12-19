@@ -127,6 +127,8 @@ export type VendorId = Id<'Vendor'>;
 export type VendorKindId = Id<'VendorKind'>;
 /** The id of a Vpn (a UUID string). */
 export type VpnId = Id<'Vpn'>;
+/** The id of a WanLink (a UUID string). */
+export type WanLinkId = Id<'WanLink'>;
 
 const enc = encodeURIComponent;
 
@@ -392,6 +394,16 @@ export interface AddVpn {
   description: Description | null;
 }
 
+export interface AddWanLink {
+  site: IdOfSite;
+  provider: IdOfVendor;
+  owner: IdOfTeam;
+  name: WanLinkName;
+  kind: WanKind;
+  bandwidth: Bandwidth | null;
+  description: Description | null;
+}
+
 export type Address = string;
 
 export interface AdoptRegime {
@@ -572,6 +584,8 @@ export interface AuditRow {
   view?: string | null;
   code?: string | null;
 }
+
+export type Bandwidth = number;
 
 export interface BusinessAreaDetails {
   id: string;
@@ -1049,6 +1063,17 @@ export interface ChangeVpnAccess {
 }
 
 export interface ChangeVpnOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeWanLink {
+  provider: IdOfVendor;
+  kind: WanKind;
+  bandwidth: Bandwidth | null;
+  description: Description | null;
+}
+
+export interface ChangeWanLinkOwner {
   owner: IdOfTeam;
 }
 
@@ -2488,6 +2513,8 @@ export type IdOfVendorKind = VendorKindId;
 
 export type IdOfVpn = VpnId;
 
+export type IdOfWanLink = WanLinkId;
+
 export interface IdentifyRisk {
   owner: IdOfTeam;
   title: RiskTitle;
@@ -2928,6 +2955,10 @@ export interface PairEquipment {
 
 export interface PairLink {
   partner: IdOfNetworkLink;
+}
+
+export interface PairWanLink {
+  partner: IdOfWanLink;
 }
 
 export type PartyKind = "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other";
@@ -3442,6 +3473,10 @@ export interface RenameVpn {
   name: VpnName;
 }
 
+export interface RenameWanLink {
+  name: WanLinkName;
+}
+
 export interface RenewContract {
   ends: string | null;
 }
@@ -3603,6 +3638,8 @@ export type RetireVendorKind = object;
 
 export type RetireVpn = object;
 
+export type RetireWanLink = object;
+
 export type ReviewDays = number;
 
 export interface ReviewFirewallRule {
@@ -3759,6 +3796,10 @@ export type RoleText = string;
 
 export type RotationDays = number;
 
+export interface RouteSegment {
+  routedBy: IdOfEquipment;
+}
+
 export type RpnThreshold = number;
 
 export type RuleAction = "Allow" | "Deny";
@@ -3834,6 +3875,7 @@ export interface SegmentDetails {
   gateway: IpAddress | null;
   owner: IdOfTeam;
   description: Description | null;
+  routedBy: IdOfEquipment | null;
   state: SegmentState;
 }
 
@@ -3866,6 +3908,15 @@ export interface SegmentHostsRow {
 }
 
 export type SegmentName = string;
+
+export interface SegmentRoutingRow {
+  id: string;
+  name: string;
+  site: string | null;
+  zone: string;
+  routedBy: string | null;
+  state: SegmentState;
+}
 
 export type SegmentState = "Active" | "Retired";
 
@@ -4386,6 +4437,10 @@ export interface TechnicalSystemsRow {
   availability?: ProtectionNeed | null;
 }
 
+export interface TerminateWanLink {
+  router: IdOfEquipment;
+}
+
 export type TicketCount = number;
 
 export interface TopologyLinksRow {
@@ -4421,6 +4476,8 @@ export type Units = number;
 export type UnpairEquipment = object;
 
 export type UnpairLink = object;
+
+export type UnpairWanLink = object;
 
 export type Url = string;
 
@@ -4561,6 +4618,41 @@ export interface VpnsRow {
   gatewayName?: string;
   peerVendorName?: string;
   ownerName?: string;
+}
+
+export type WanKind = "Fibre" | "Cable" | "Mobile" | "Mpls" | "LeasedLine" | "CloudInterconnect";
+
+export interface WanLinkDetails {
+  id: string;
+  name: WanLinkName;
+  site: IdOfSite;
+  provider: IdOfVendor;
+  kind: WanKind;
+  bandwidth: Bandwidth | null;
+  router: IdOfEquipment | null;
+  redundantWith: IdOfWanLink | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: WanLinkState;
+}
+
+export type WanLinkName = string;
+
+export type WanLinkState = "Active" | "Retired";
+
+export interface WanLinksRow {
+  id: string;
+  name: string;
+  site: string;
+  provider: string;
+  kind: WanKind;
+  bandwidth: number | null;
+  router: string | null;
+  redundantWith: string | null;
+  state: WanLinkState;
+  siteName?: string;
+  providerName?: string;
+  routerName?: string;
 }
 
 export type WithdrawApplicationAccess = object;
@@ -4848,6 +4940,12 @@ export type AddVpnCode = "Auth.Forbidden" | "Equipment.NotFound" | "Idempotency.
 
 /** The input of AddVpn. */
 export type AddVpnInput = AddVpn;
+
+/** The codes AddWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type AddWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound" | "Vendor.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanOwnerDisbanded";
+
+/** The input of AddWanLink. */
+export type AddWanLinkInput = AddWanLink;
 
 /** The codes AdoptRegime answers with, as the backend declares them (x-tarol-errors). */
 export type AdoptRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Regime.RegimeNameTaken" | "Regime.RegimeOwnerDisbanded" | "Stream.VersionConflict" | "Team.NotFound";
@@ -5748,6 +5846,18 @@ export type ChangeVpnOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" |
 
 /** The input of ChangeVpnOwner. */
 export type ChangeVpnOwnerInput = { readonly vpn: VpnId } & ChangeVpnOwner;
+
+/** The codes ChangeWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Vendor.NotFound" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired";
+
+/** The input of ChangeWanLink. */
+export type ChangeWanLinkInput = { readonly wanLink: WanLinkId } & ChangeWanLink;
+
+/** The codes ChangeWanLinkOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeWanLinkOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired" | "WanLink.WanOwnerDisbanded";
+
+/** The input of ChangeWanLinkOwner. */
+export type ChangeWanLinkOwnerInput = { readonly wanLink: WanLinkId } & ChangeWanLinkOwner;
 
 /** The codes CharacteristicDetails answers with, as the backend declares them (x-tarol-errors). */
 export type CharacteristicDetailsCode = "Auth.Forbidden" | "Characteristic.NotFound";
@@ -8690,6 +8800,12 @@ export type PairLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idem
 /** The input of PairLink. */
 export type PairLinkInput = { readonly networkLink: NetworkLinkId } & PairLink;
 
+/** The codes PairWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type PairWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired" | "WanLink.WanPartnerRetired";
+
+/** The input of PairWanLink. */
+export type PairWanLinkInput = { readonly wanLink: WanLinkId } & PairWanLink;
+
 /** The codes PlanApplication answers with, as the backend declares them (x-tarol-errors). */
 export type PlanApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
 
@@ -9350,6 +9466,12 @@ export type RenameVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of RenameVpn. */
 export type RenameVpnInput = { readonly vpn: VpnId } & RenameVpn;
 
+/** The codes RenameWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type RenameWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired";
+
+/** The input of RenameWanLink. */
+export type RenameWanLinkInput = { readonly wanLink: WanLinkId } & RenameWanLink;
+
 /** The codes RenewContract answers with, as the backend declares them (x-tarol-errors). */
 export type RenewContractCode = "Auth.Forbidden" | "Contract.ContractEnded" | "Contract.NotFound" | "Contract.NoticeWithoutEnd" | "Contract.RenewalNotLater" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9815,6 +9937,12 @@ export type RetireVpnCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of RetireVpn. */
 export type RetireVpnInput = { readonly vpn: VpnId } & RetireVpn;
 
+/** The codes RetireWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type RetireWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired" | "WanLinkState.NotAllowed";
+
+/** The input of RetireWanLink. */
+export type RetireWanLinkInput = { readonly wanLink: WanLinkId } & RetireWanLink;
+
 /** The codes ReviewFirewallRule answers with, as the backend declares them (x-tarol-errors). */
 export type ReviewFirewallRuleCode = "Auth.Forbidden" | "FirewallRule.NotFound" | "FirewallRule.RuleNameTaken" | "FirewallRule.RuleRemoved" | "FirewallRule.RuleReviewedInTheFuture" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -10100,6 +10228,12 @@ export type RoleConflictsFacets = {
 })[];
 };
 
+/** The codes RouteSegment answers with, as the backend declares them (x-tarol-errors). */
+export type RouteSegmentCode = "Auth.Forbidden" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentRetired" | "Segment.SegmentRouterKind" | "Stream.VersionConflict";
+
+/** The input of RouteSegment. */
+export type RouteSegmentInput = { readonly segment: SegmentId } & RouteSegment;
+
 /** The codes RuleCoverage answers with, as the backend declares them (x-tarol-errors). */
 export type RuleCoverageCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -10329,6 +10463,54 @@ export type SegmentHostsFacets = {
   state?: ({
   /** A value of state (null: the rows without one) */
   value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SegmentRouting answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentRoutingCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SegmentRouting. */
+export type SegmentRoutingQuery = {
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's routed_by; absent: any */
+  readonly routedBy?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("site" | "routedBy" | "state")[] | undefined;
+};
+
+/** The facet counts of SegmentRouting (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SegmentRoutingFacets = {
+  /** The values of site held by the rows of the filters, the most frequent first (an array column: per element) */
+  site?: ({
+  /** A value of site (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of routedBy held by the rows of the filters, the most frequent first (an array column: per element) */
+  routedBy?: ({
+  /** A value of routedBy (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
   /** The rows that hold the value */
   count: number;
 })[];
@@ -11277,11 +11459,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "segment-without-router" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles" | "wan-link-without-router")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "Segment" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn" | "WanLink")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -11295,11 +11477,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "firewall-rule-any-any" | "firewall-rule-never-reviewed" | "firewall-rule-review-due" | "firewall-rule-serves-nothing" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "segment-without-router" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa" | "vpn-never-reviewed" | "vpn-review-due" | "vpn-without-encryption" | "vpn-without-mfa" | "vpn-without-roles" | "wan-link-without-router";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "FirewallRule" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "Segment" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor" | "Vpn" | "WanLink";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -11527,6 +11709,12 @@ export type TechnicalSystemsFacets = {
 })[];
 };
 
+/** The codes TerminateWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type TerminateWanLinkCode = "Auth.Forbidden" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WanLink.NotARouter" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired";
+
+/** The input of TerminateWanLink. */
+export type TerminateWanLinkInput = { readonly wanLink: WanLinkId } & TerminateWanLink;
+
 /** The codes TopologyLinks answers with, as the backend declares them (x-tarol-errors). */
 export type TopologyLinksCode = "Auth.Forbidden" | "Projection.Building";
 
@@ -11619,6 +11807,12 @@ export type UnpairLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 
 /** The input of UnpairLink. */
 export type UnpairLinkInput = { readonly networkLink: NetworkLinkId } & UnpairLink;
+
+/** The codes UnpairWanLink answers with, as the backend declares them (x-tarol-errors). */
+export type UnpairWanLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "WanLink.NotFound" | "WanLink.WanLinkNameTaken" | "WanLink.WanLinkRetired";
+
+/** The input of UnpairWanLink. */
+export type UnpairWanLinkInput = { readonly wanLink: WanLinkId } & UnpairWanLink;
 
 /** The codes VendorDetails answers with, as the backend declares them (x-tarol-errors). */
 export type VendorDetailsCode = "Auth.Forbidden" | "Vendor.NotFound";
@@ -11929,6 +12123,84 @@ export type VpnsFacets = {
 })[];
 };
 
+/** The codes WanLinkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type WanLinkDetailsCode = "Auth.Forbidden" | "WanLink.NotFound";
+
+/** The codes WanLinks answers with, as the backend declares them (x-tarol-errors). */
+export type WanLinksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of WanLinks. */
+export type WanLinksQuery = {
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's provider; absent: any */
+  readonly provider?: string | undefined;
+  /** Equal to the row's kind; absent: any */
+  readonly kind?: "Fibre" | "Cable" | "Mobile" | "Mpls" | "LeasedLine" | "CloudInterconnect" | undefined;
+  /** Equal to the row's router; absent: any */
+  readonly router?: string | undefined;
+  /** Equal to the row's redundant_with; absent: any */
+  readonly redundantWith?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("site" | "provider" | "kind" | "router" | "redundantWith" | "state")[] | undefined;
+};
+
+/** The facet counts of WanLinks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type WanLinksFacets = {
+  /** The values of site held by the rows of the filters, the most frequent first (an array column: per element) */
+  site?: ({
+  /** A value of site (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of provider held by the rows of the filters, the most frequent first (an array column: per element) */
+  provider?: ({
+  /** A value of provider (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of kind held by the rows of the filters, the most frequent first (an array column: per element) */
+  kind?: ({
+  /** A value of kind (null: the rows without one) */
+  value: "Fibre" | "Cable" | "Mobile" | "Mpls" | "LeasedLine" | "CloudInterconnect" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of router held by the rows of the filters, the most frequent first (an array column: per element) */
+  router?: ({
+  /** A value of router (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of redundantWith held by the rows of the filters, the most frequent first (an array column: per element) */
+  redundantWith?: ({
+  /** A value of redundantWith (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes WithdrawApplicationAccess answers with, as the backend declares them (x-tarol-errors). */
 export type WithdrawApplicationAccessCode = "ApplicationAccess.ApplicationAccessExists" | "ApplicationAccess.ApplicationAccessWithdrawn" | "ApplicationAccess.NotFound" | "ApplicationAccessState.NotAllowed" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -12073,6 +12345,8 @@ export const shapes = {
     VendorState: ["Active", "Ended"],
     VpnKind: ["SiteToSite", "PointToSite"],
     VpnState: ["Active", "Retired"],
+    WanKind: ["Fibre", "Cable", "Mobile", "Mpls", "LeasedLine", "CloudInterconnect"],
+    WanLinkState: ["Active", "Retired"],
   },
   changes: {
     acceptRisk: {
@@ -12756,6 +13030,39 @@ export const shapes = {
         },
         client: {
           type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    addWanLink: {
+      kind: "creation",
+      params: {},
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "WanKind",
+        },
+        bandwidth: {
+          type: "integer",
           nullable: true,
         },
         description: {
@@ -14705,6 +15012,48 @@ export const shapes = {
         },
       },
     },
+    changeWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        provider: {
+          type: "id",
+          id: "Vendor",
+        },
+        kind: {
+          type: "enum",
+          enum: "WanKind",
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeWanLinkOwner: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
     classifyDataCategory: {
       kind: "change",
       params: {
@@ -16326,6 +16675,21 @@ export const shapes = {
         },
       },
     },
+    pairWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        partner: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+    },
     planApplication: {
       kind: "creation",
       params: {},
@@ -17696,6 +18060,20 @@ export const shapes = {
         },
       },
     },
+    renameWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renewContract: {
       kind: "change",
       params: {
@@ -18090,6 +18468,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {},
+    },
     reviewFirewallRule: {
       kind: "change",
       params: {
@@ -18184,6 +18572,21 @@ export const shapes = {
         },
         reviewDays: {
           type: "integer",
+        },
+      },
+    },
+    routeSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        routedBy: {
+          type: "id",
+          id: "Equipment",
         },
       },
     },
@@ -18682,6 +19085,21 @@ export const shapes = {
       },
       fields: {},
     },
+    terminateWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        router: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+    },
     treatRisk: {
       kind: "change",
       params: {
@@ -18717,6 +19135,16 @@ export const shapes = {
         networkLink: {
           type: "id",
           id: "NetworkLink",
+        },
+      },
+      fields: {},
+    },
+    unpairWanLink: {
+      kind: "change",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
         },
       },
       fields: {},
@@ -26677,6 +27105,11 @@ export const shapes = {
           type: "text",
           nullable: true,
         },
+        routedBy: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
         state: {
           type: "enum",
           enum: "SegmentState",
@@ -26821,6 +27254,50 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["segments", "state"],
+    },
+    segmentRouting: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        zone: {
+          type: "uuid",
+        },
+        routedBy: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
+        },
+      },
+      filters: {
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        routedBy: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["site", "routedBy", "state"],
     },
     segments: {
       kind: "list",
@@ -28206,7 +28683,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "segment-without-router", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles", "wan-link-without-router"],
         },
         severity: {
           type: "enum",
@@ -28214,7 +28691,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "Segment", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn", "WanLink"],
         },
         id: {
           type: "uuid",
@@ -28228,7 +28705,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "firewall-rule-any-any", "firewall-rule-never-reviewed", "firewall-rule-review-due", "firewall-rule-serves-nothing", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "segment-without-router", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa", "vpn-never-reviewed", "vpn-review-due", "vpn-without-encryption", "vpn-without-mfa", "vpn-without-roles", "wan-link-without-router"],
           },
           optional: true,
         },
@@ -28244,7 +28721,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "FirewallRule", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "Segment", "SystemNeed", "Team", "TechnicalSystem", "Vendor", "Vpn", "WanLink"],
           },
           optional: true,
         },
@@ -29270,6 +29747,141 @@ export const shapes = {
       sort: ["Name"],
       facets: ["kind", "gateway", "peerGateway", "peerVendor", "owner", "state"],
     },
+    wanLinkDetails: {
+      kind: "view",
+      params: {
+        wanLink: {
+          type: "id",
+          id: "WanLink",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+        },
+        provider: {
+          type: "id",
+          id: "Vendor",
+        },
+        kind: {
+          type: "enum",
+          enum: "WanKind",
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        router: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        redundantWith: {
+          type: "id",
+          id: "WanLink",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "WanLinkState",
+        },
+      },
+    },
+    wanLinks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        site: {
+          type: "uuid",
+        },
+        provider: {
+          type: "uuid",
+        },
+        kind: {
+          type: "enum",
+          enum: "WanKind",
+        },
+        bandwidth: {
+          type: "integer",
+          nullable: true,
+        },
+        router: {
+          type: "uuid",
+          nullable: true,
+        },
+        redundantWith: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "WanLinkState",
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        providerName: {
+          type: "text",
+          optional: true,
+        },
+        routerName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        provider: {
+          type: "uuid",
+          optional: true,
+        },
+        kind: {
+          type: "enum",
+          values: ["Fibre", "Cable", "Mobile", "Mpls", "LeasedLine", "CloudInterconnect"],
+          optional: true,
+        },
+        router: {
+          type: "uuid",
+          optional: true,
+        },
+        redundantWith: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["site", "provider", "kind", "router", "redundantWith", "state"],
+    },
   },
 } as const;
 
@@ -29321,6 +29933,8 @@ export const requests = {
   addVendor: (body: AddVendorInput): ChangeRequest<Created<VendorId>> => ({ method: 'POST', path: `/api/vendors`, body }),
   /** POST /api/vpns */
   addVpn: (body: AddVpnInput): ChangeRequest<Created<VpnId>> => ({ method: 'POST', path: `/api/vpns`, body }),
+  /** POST /api/wan-links */
+  addWanLink: (body: AddWanLinkInput): ChangeRequest<Created<WanLinkId>> => ({ method: 'POST', path: `/api/wan-links`, body }),
   /** POST /api/regimes */
   adoptRegime: (body: AdoptRegimeInput): ChangeRequest<Created<RegimeId>> => ({ method: 'POST', path: `/api/regimes`, body }),
   /** GET /api/application-accesses/{applicationAccess} */
@@ -29515,6 +30129,10 @@ export const requests = {
   changeVpnAccess: ({ vpn, ...body }: ChangeVpnAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/change-vpn-access`, body }),
   /** POST /api/vpns/{vpn}/change-vpn-owner */
   changeVpnOwner: ({ vpn, ...body }: ChangeVpnOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/change-vpn-owner`, body }),
+  /** POST /api/wan-links/{wanLink}/change-wan-link */
+  changeWanLink: ({ wanLink, ...body }: ChangeWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/change-wan-link`, body }),
+  /** POST /api/wan-links/{wanLink}/change-wan-link-owner */
+  changeWanLinkOwner: ({ wanLink, ...body }: ChangeWanLinkOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/change-wan-link-owner`, body }),
   /** GET /api/characteristics/{characteristic} */
   characteristicDetails: ({ characteristic }: { readonly characteristic: CharacteristicId }): ReadRequest => ({ path: `/api/characteristics/${enc(characteristic)}`, subject: characteristic, stream: "Characteristic" }),
   /** GET /api/characteristics */
@@ -29841,6 +30459,8 @@ export const requests = {
   pairEquipment: ({ equipment, ...body }: PairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/pair-equipment`, body }),
   /** POST /api/network-links/{networkLink}/pair-link */
   pairLink: ({ networkLink, ...body }: PairLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/pair-link`, body }),
+  /** POST /api/wan-links/{wanLink}/pair-wan-link */
+  pairWanLink: ({ wanLink, ...body }: PairWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/pair-wan-link`, body }),
   /** POST /api/applications/planned */
   planApplication: (body: PlanApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications/planned`, body }),
   /** POST /api/data-stores/planned */
@@ -29987,6 +30607,8 @@ export const requests = {
   renameVendorKind: ({ vendorKind, ...body }: RenameVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/rename-vendor-kind`, body }),
   /** POST /api/vpns/{vpn}/rename-vpn */
   renameVpn: ({ vpn, ...body }: RenameVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/rename-vpn`, body }),
+  /** POST /api/wan-links/{wanLink}/rename-wan-link */
+  renameWanLink: ({ wanLink, ...body }: RenameWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/rename-wan-link`, body }),
   /** POST /api/contracts/{contract}/renew-contract */
   renewContract: ({ contract, ...body }: RenewContractInput): ChangeRequest => ({ method: 'POST', path: `/api/contracts/${enc(contract)}/renew-contract`, body }),
   /** POST /api/management-reviews/{managementReview}/replan-management-review */
@@ -30067,6 +30689,8 @@ export const requests = {
   retireVendorKind: ({ vendorKind, ...body }: RetireVendorKindInput): ChangeRequest => ({ method: 'POST', path: `/api/vendor-kinds/${enc(vendorKind)}/retire-vendor-kind`, body }),
   /** POST /api/vpns/{vpn}/retire-vpn */
   retireVpn: ({ vpn, ...body }: RetireVpnInput): ChangeRequest => ({ method: 'POST', path: `/api/vpns/${enc(vpn)}/retire-vpn`, body }),
+  /** POST /api/wan-links/{wanLink}/retire-wan-link */
+  retireWanLink: ({ wanLink, ...body }: RetireWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/retire-wan-link`, body }),
   /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
   reviewFirewallRule: ({ firewallRule, ...body }: ReviewFirewallRuleInput): ChangeRequest => ({ method: 'POST', path: `/api/firewall-rules/${enc(firewallRule)}/review-firewall-rule`, body }),
   /** POST /api/fulfilments/{fulfilment}/review-fulfilment */
@@ -30085,6 +30709,8 @@ export const requests = {
   roleConflictDetails: ({ roleConflict }: { readonly roleConflict: RoleConflictId }): ReadRequest => ({ path: `/api/role-conflicts/${enc(roleConflict)}`, subject: roleConflict, stream: "RoleConflict" }),
   /** GET /api/role-conflicts */
   roleConflicts: (query: RoleConflictsQuery = {}): ReadRequest => ({ path: `/api/role-conflicts`, query }),
+  /** POST /api/segments/{segment}/route-segment */
+  routeSegment: ({ segment, ...body }: RouteSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/route-segment`, body }),
   /** GET /api/rule-coverage */
   ruleCoverage: (query: RuleCoverageQuery = {}): ReadRequest => ({ path: `/api/rule-coverage`, query }),
   /** GET /api/scopes/{scope} */
@@ -30101,6 +30727,8 @@ export const requests = {
   segmentEquipment: (query: SegmentEquipmentQuery = {}): ReadRequest => ({ path: `/api/segment-equipment`, query }),
   /** GET /api/segment-hosts */
   segmentHosts: (query: SegmentHostsQuery = {}): ReadRequest => ({ path: `/api/segment-hosts`, query }),
+  /** GET /api/segment-routing */
+  segmentRouting: (query: SegmentRoutingQuery = {}): ReadRequest => ({ path: `/api/segment-routing`, query }),
   /** GET /api/segments */
   segments: (query: SegmentsQuery = {}): ReadRequest => ({ path: `/api/segments`, query }),
   /** POST /api/accounts/{account}/set-account-type */
@@ -30215,6 +30843,8 @@ export const requests = {
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
   technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
+  /** POST /api/wan-links/{wanLink}/terminate-wan-link */
+  terminateWanLink: ({ wanLink, ...body }: TerminateWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/terminate-wan-link`, body }),
   /** GET /api/topology-links */
   topologyLinks: (query: TopologyLinksQuery = {}): ReadRequest => ({ path: `/api/topology-links`, query }),
   /** POST /api/risks/{risk}/treat-risk */
@@ -30223,6 +30853,8 @@ export const requests = {
   unpairEquipment: ({ equipment, ...body }: UnpairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/unpair-equipment`, body }),
   /** POST /api/network-links/{networkLink}/unpair-link */
   unpairLink: ({ networkLink, ...body }: UnpairLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/unpair-link`, body }),
+  /** POST /api/wan-links/{wanLink}/unpair-wan-link */
+  unpairWanLink: ({ wanLink, ...body }: UnpairWanLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/wan-links/${enc(wanLink)}/unpair-wan-link`, body }),
   /** GET /api/vendors/{vendor} */
   vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
   /** GET /api/vendor-kinds/{vendorKind} */
@@ -30241,6 +30873,10 @@ export const requests = {
   vpnRisks: (query: VpnRisksQuery = {}): ReadRequest => ({ path: `/api/vpn-risks`, query }),
   /** GET /api/vpns */
   vpns: (query: VpnsQuery = {}): ReadRequest => ({ path: `/api/vpns`, query }),
+  /** GET /api/wan-links/{wanLink} */
+  wanLinkDetails: ({ wanLink }: { readonly wanLink: WanLinkId }): ReadRequest => ({ path: `/api/wan-links/${enc(wanLink)}`, subject: wanLink, stream: "WanLink" }),
+  /** GET /api/wan-links */
+  wanLinks: (query: WanLinksQuery = {}): ReadRequest => ({ path: `/api/wan-links`, query }),
   /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
   withdrawApplicationAccess: ({ applicationAccess, ...body }: WithdrawApplicationAccessInput): ChangeRequest => ({ method: 'POST', path: `/api/application-accesses/${enc(applicationAccess)}/withdraw-application-access`, body }),
   /** POST /api/clauses/{clause}/withdraw-clause */
@@ -30407,6 +31043,15 @@ export const rules = {
     "roles": [{"rule":"Required","code":"Required"}],
     "mfa": [{"rule":"Required","code":"Required"}],
     "client": [{"rule":"Length","code":"Length","min":1,"max":100}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  addWanLink: {
+    "site": [{"rule":"Required","code":"Required"}],
+    "provider": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "bandwidth": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   adoptRegime: {
@@ -30770,6 +31415,15 @@ export const rules = {
   changeVpnOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
   },
+  changeWanLink: {
+    "provider": [{"rule":"Required","code":"Required"}],
+    "kind": [{"rule":"Required","code":"Required"}],
+    "bandwidth": [{"rule":"Range","code":"Range","min":1,"max":1000000}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeWanLinkOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
   classifyDataCategory: {
     "personal": [{"rule":"Required","code":"Required"}],
     "special": [{"rule":"Required","code":"Required"}],
@@ -31081,6 +31735,9 @@ export const rules = {
   pairLink: {
     "partner": [{"rule":"Required","code":"Required"}],
   },
+  pairWanLink: {
+    "partner": [{"rule":"Required","code":"Required"}],
+  },
   planApplication: {
     "system": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -31349,6 +32006,9 @@ export const rules = {
   renameVpn: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameWanLink: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   replanManagementReview: {
     "chair": [{"rule":"Required","code":"Required"}],
     "plannedOn": [{"rule":"Required","code":"Required"}],
@@ -31382,6 +32042,9 @@ export const rules = {
   reviewVpn: {
     "reviewedOn": [{"rule":"Required","code":"Required"}],
     "reviewDays": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":30,"max":1095}],
+  },
+  routeSegment: {
+    "routedBy": [{"rule":"Required","code":"Required"}],
   },
   scoreRisk: {
     "severity": [{"rule":"Required","code":"Required"}, {"rule":"Range","code":"Range","min":1,"max":10}],
@@ -31479,6 +32142,9 @@ export const rules = {
   setTechnicalSystemIsoRelevance: {
     "isoRelevant": [{"rule":"Required","code":"Required"}],
   },
+  terminateWanLink: {
+    "router": [{"rule":"Required","code":"Required"}],
+  },
   treatRisk: {
     "treatment": [{"rule":"Required","code":"Required"}],
     "treatmentNote": [{"rule":"Length","code":"Length","min":1,"max":2000}],
@@ -31545,6 +32211,7 @@ export const limits = {
   segmentDevices: { facets: { maxItems: 8 } },
   segmentEquipment: { facets: { maxItems: 8 } },
   segmentHosts: { facets: { maxItems: 8 } },
+  segmentRouting: { facets: { maxItems: 8 } },
   segments: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
@@ -31568,6 +32235,7 @@ export const limits = {
   vpnParts: { facets: { maxItems: 8 } },
   vpnRisks: { facets: { maxItems: 8 } },
   vpns: { facets: { maxItems: 8 } },
+  wanLinks: { facets: { maxItems: 8 } },
 } as const;
 
 /** The codes each operation answers with (x-tarol-errors), e.g. to check that a message catalogue has them all. */
@@ -31595,6 +32263,7 @@ export const errors = {
   addTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.SystemTypeRetiredChosen", "Vendor.NotFound"],
   addVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.VendorKindRetiredChosen", "Vendor.VendorNameTaken", "Vendor.VendorOwnerDisbanded", "VendorKind.NotFound"],
   addVpn: ["Auth.Forbidden", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vpn.GatewayRetired", "Vpn.NotAGateway", "Vpn.OnePeer", "Vpn.VpnNameTaken", "Vpn.VpnOwnerDisbanded"],
+  addWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanOwnerDisbanded"],
   adoptRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.RegimeNameTaken", "Regime.RegimeOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   applicationAccessDetails: ["ApplicationAccess.NotFound", "Auth.Forbidden"],
   applicationAccesses: ["Auth.Forbidden", "Projection.Building"],
@@ -31692,6 +32361,8 @@ export const errors = {
   changeVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.OnePeer", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
   changeVpnAccess: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
   changeVpnOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnOwnerDisbanded", "Vpn.VpnRetired"],
+  changeWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired"],
+  changeWanLinkOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired", "WanLink.WanOwnerDisbanded"],
   characteristicDetails: ["Auth.Forbidden", "Characteristic.NotFound"],
   characteristics: ["Auth.Forbidden", "Projection.Building"],
   classifyDataCategory: ["Auth.Forbidden", "DataCategory.DataCategoryNameTaken", "DataCategory.DataCategoryRetired", "DataCategory.NoSubjects", "DataCategory.NotFound", "DataCategory.SpecialIsPersonal", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -31855,6 +32526,7 @@ export const errors = {
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
   pairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Equipment.PartnerOtherKind", "Equipment.PartnerRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   pairLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "NetworkLink.PartnerLinkRemoved", "Stream.VersionConflict"],
+  pairWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired", "WanLink.WanPartnerRetired"],
   planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
@@ -31928,6 +32600,7 @@ export const errors = {
   renameVendor: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vendor.NotFound", "Vendor.VendorEnded", "Vendor.VendorNameTaken"],
   renameVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired"],
   renameVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired"],
+  renameWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired"],
   renewContract: ["Auth.Forbidden", "Contract.ContractEnded", "Contract.NotFound", "Contract.NoticeWithoutEnd", "Contract.RenewalNotLater", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   replanManagementReview: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementReview.ChairNotManagement", "ManagementReview.ChairRetired", "ManagementReview.NotFound", "ManagementReview.ReviewClosed", "ManagementReview.ReviewTitleTaken", "ManagementRole.NotFound", "Stream.VersionConflict"],
   reportTeamTo: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NameTaken", "Team.NotFound", "Team.ReportsToDisbanded", "Team.TeamDisbanded"],
@@ -31968,6 +32641,7 @@ export const errors = {
   retireTechnicalSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.StillNeeded", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
   retireVendorKind: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "VendorKind.NotFound", "VendorKind.VendorKindNameTaken", "VendorKind.VendorKindRetired", "VendorKindState.NotAllowed"],
   retireVpn: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Vpn.NotFound", "Vpn.VpnNameTaken", "Vpn.VpnRetired", "VpnState.NotAllowed"],
+  retireWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired", "WanLinkState.NotAllowed"],
   reviewFirewallRule: ["Auth.Forbidden", "FirewallRule.NotFound", "FirewallRule.RuleNameTaken", "FirewallRule.RuleRemoved", "FirewallRule.RuleReviewedInTheFuture", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "Fulfilment.PartlyWithoutNote", "Fulfilment.ReviewedAhead", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   reviewPolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.ApprovedInTheFuture", "Policy.NotFound", "Policy.NotInForce", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "Stream.VersionConflict"],
@@ -31977,6 +32651,7 @@ export const errors = {
   risks: ["Auth.Forbidden", "Projection.Building"],
   roleConflictDetails: ["Auth.Forbidden", "RoleConflict.NotFound"],
   roleConflicts: ["Auth.Forbidden", "Projection.Building"],
+  routeSegment: ["Auth.Forbidden", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentRetired", "Segment.SegmentRouterKind", "Stream.VersionConflict"],
   ruleCoverage: ["Auth.Forbidden", "Projection.Building"],
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
@@ -31985,6 +32660,7 @@ export const errors = {
   segmentDevices: ["Auth.Forbidden", "Projection.Building"],
   segmentEquipment: ["Auth.Forbidden", "Projection.Building"],
   segmentHosts: ["Auth.Forbidden", "Projection.Building"],
+  segmentRouting: ["Auth.Forbidden", "Projection.Building"],
   segments: ["Auth.Forbidden", "Projection.Building"],
   setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setApplicationMaker: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
@@ -32042,10 +32718,12 @@ export const errors = {
   technicalSystemCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
+  terminateWanLink: ["Auth.Forbidden", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WanLink.NotARouter", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired"],
   topologyLinks: ["Auth.Forbidden", "Projection.Building"],
   treatRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.AcceptWithAccept", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   unpairLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
+  unpairWanLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "WanLink.NotFound", "WanLink.WanLinkNameTaken", "WanLink.WanLinkRetired"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendorKindDetails: ["Auth.Forbidden", "VendorKind.NotFound"],
   vendorKinds: ["Auth.Forbidden", "Projection.Building"],
@@ -32055,6 +32733,8 @@ export const errors = {
   vpnParts: ["Auth.Forbidden", "Projection.Building"],
   vpnRisks: ["Auth.Forbidden", "Projection.Building"],
   vpns: ["Auth.Forbidden", "Projection.Building"],
+  wanLinkDetails: ["Auth.Forbidden", "WanLink.NotFound"],
+  wanLinks: ["Auth.Forbidden", "Projection.Building"],
   withdrawApplicationAccess: ["ApplicationAccess.ApplicationAccessExists", "ApplicationAccess.ApplicationAccessWithdrawn", "ApplicationAccess.NotFound", "ApplicationAccessState.NotAllowed", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawClause: ["Auth.Forbidden", "Clause.ClauseWithdrawn", "Clause.NotFound", "ClauseState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   withdrawFulfilment: ["Auth.Forbidden", "Fulfilment.FulfilmentWithdrawn", "Fulfilment.NotFound", "FulfilmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -32125,6 +32805,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vpns */
       addVpn: (input: AddVpnInput, options?: ChangeOptions): Promise<Result<Created<VpnId>, AddVpnCode>> =>
         client.change<Created<VpnId>>(requests.addVpn(input), options) as Promise<Result<Created<VpnId>, AddVpnCode>>,
+      /** POST /api/wan-links */
+      addWanLink: (input: AddWanLinkInput, options?: ChangeOptions): Promise<Result<Created<WanLinkId>, AddWanLinkCode>> =>
+        client.change<Created<WanLinkId>>(requests.addWanLink(input), options) as Promise<Result<Created<WanLinkId>, AddWanLinkCode>>,
       /** POST /api/regimes */
       adoptRegime: (input: AdoptRegimeInput, options?: ChangeOptions): Promise<Result<Created<RegimeId>, AdoptRegimeCode>> =>
         client.change<Created<RegimeId>>(requests.adoptRegime(input), options) as Promise<Result<Created<RegimeId>, AdoptRegimeCode>>,
@@ -32383,6 +33066,12 @@ export function tarol(client: TarolClient) {
       /** POST /api/vpns/{vpn}/change-vpn-owner */
       changeVpnOwner: (input: ChangeVpnOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeVpnOwnerCode>> =>
         client.change(requests.changeVpnOwner(input), options) as Promise<Result<undefined, ChangeVpnOwnerCode>>,
+      /** POST /api/wan-links/{wanLink}/change-wan-link */
+      changeWanLink: (input: ChangeWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeWanLinkCode>> =>
+        client.change(requests.changeWanLink(input), options) as Promise<Result<undefined, ChangeWanLinkCode>>,
+      /** POST /api/wan-links/{wanLink}/change-wan-link-owner */
+      changeWanLinkOwner: (input: ChangeWanLinkOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeWanLinkOwnerCode>> =>
+        client.change(requests.changeWanLinkOwner(input), options) as Promise<Result<undefined, ChangeWanLinkOwnerCode>>,
       /** POST /api/data-categories/{dataCategory}/classify-data-category */
       classifyDataCategory: (input: ClassifyDataCategoryInput, options?: ChangeOptions): Promise<Result<undefined, ClassifyDataCategoryCode>> =>
         client.change(requests.classifyDataCategory(input), options) as Promise<Result<undefined, ClassifyDataCategoryCode>>,
@@ -32614,6 +33303,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-links/{networkLink}/pair-link */
       pairLink: (input: PairLinkInput, options?: ChangeOptions): Promise<Result<undefined, PairLinkCode>> =>
         client.change(requests.pairLink(input), options) as Promise<Result<undefined, PairLinkCode>>,
+      /** POST /api/wan-links/{wanLink}/pair-wan-link */
+      pairWanLink: (input: PairWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, PairWanLinkCode>> =>
+        client.change(requests.pairWanLink(input), options) as Promise<Result<undefined, PairWanLinkCode>>,
       /** POST /api/applications/planned */
       planApplication: (input: PlanApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, PlanApplicationCode>> =>
         client.change<Created<ApplicationId>>(requests.planApplication(input), options) as Promise<Result<Created<ApplicationId>, PlanApplicationCode>>,
@@ -32812,6 +33504,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vpns/{vpn}/rename-vpn */
       renameVpn: (input: RenameVpnInput, options?: ChangeOptions): Promise<Result<undefined, RenameVpnCode>> =>
         client.change(requests.renameVpn(input), options) as Promise<Result<undefined, RenameVpnCode>>,
+      /** POST /api/wan-links/{wanLink}/rename-wan-link */
+      renameWanLink: (input: RenameWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, RenameWanLinkCode>> =>
+        client.change(requests.renameWanLink(input), options) as Promise<Result<undefined, RenameWanLinkCode>>,
       /** POST /api/contracts/{contract}/renew-contract */
       renewContract: (input: RenewContractInput, options?: ChangeOptions): Promise<Result<undefined, RenewContractCode>> =>
         client.change(requests.renewContract(input), options) as Promise<Result<undefined, RenewContractCode>>,
@@ -32923,6 +33618,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vpns/{vpn}/retire-vpn */
       retireVpn: (input: RetireVpnInput, options?: ChangeOptions): Promise<Result<undefined, RetireVpnCode>> =>
         client.change(requests.retireVpn(input), options) as Promise<Result<undefined, RetireVpnCode>>,
+      /** POST /api/wan-links/{wanLink}/retire-wan-link */
+      retireWanLink: (input: RetireWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, RetireWanLinkCode>> =>
+        client.change(requests.retireWanLink(input), options) as Promise<Result<undefined, RetireWanLinkCode>>,
       /** POST /api/firewall-rules/{firewallRule}/review-firewall-rule */
       reviewFirewallRule: (input: ReviewFirewallRuleInput, options?: ChangeOptions): Promise<Result<undefined, ReviewFirewallRuleCode>> =>
         client.change(requests.reviewFirewallRule(input), options) as Promise<Result<undefined, ReviewFirewallRuleCode>>,
@@ -32938,6 +33636,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/vpns/{vpn}/review-vpn */
       reviewVpn: (input: ReviewVpnInput, options?: ChangeOptions): Promise<Result<undefined, ReviewVpnCode>> =>
         client.change(requests.reviewVpn(input), options) as Promise<Result<undefined, ReviewVpnCode>>,
+      /** POST /api/segments/{segment}/route-segment */
+      routeSegment: (input: RouteSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RouteSegmentCode>> =>
+        client.change(requests.routeSegment(input), options) as Promise<Result<undefined, RouteSegmentCode>>,
       /** POST /api/risks/{risk}/score-risk */
       scoreRisk: (input: ScoreRiskInput, options?: ChangeOptions): Promise<Result<undefined, ScoreRiskCode>> =>
         client.change(requests.scoreRisk(input), options) as Promise<Result<undefined, ScoreRiskCode>>,
@@ -33016,6 +33717,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/teams/{team}/stop-team-reporting */
       stopTeamReporting: (input: StopTeamReportingInput, options?: ChangeOptions): Promise<Result<undefined, StopTeamReportingCode>> =>
         client.change(requests.stopTeamReporting(input), options) as Promise<Result<undefined, StopTeamReportingCode>>,
+      /** POST /api/wan-links/{wanLink}/terminate-wan-link */
+      terminateWanLink: (input: TerminateWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, TerminateWanLinkCode>> =>
+        client.change(requests.terminateWanLink(input), options) as Promise<Result<undefined, TerminateWanLinkCode>>,
       /** POST /api/risks/{risk}/treat-risk */
       treatRisk: (input: TreatRiskInput, options?: ChangeOptions): Promise<Result<undefined, TreatRiskCode>> =>
         client.change(requests.treatRisk(input), options) as Promise<Result<undefined, TreatRiskCode>>,
@@ -33025,6 +33729,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/network-links/{networkLink}/unpair-link */
       unpairLink: (input: UnpairLinkInput, options?: ChangeOptions): Promise<Result<undefined, UnpairLinkCode>> =>
         client.change(requests.unpairLink(input), options) as Promise<Result<undefined, UnpairLinkCode>>,
+      /** POST /api/wan-links/{wanLink}/unpair-wan-link */
+      unpairWanLink: (input: UnpairWanLinkInput, options?: ChangeOptions): Promise<Result<undefined, UnpairWanLinkCode>> =>
+        client.change(requests.unpairWanLink(input), options) as Promise<Result<undefined, UnpairWanLinkCode>>,
       /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
       withdrawApplicationAccess: (input: WithdrawApplicationAccessInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawApplicationAccessCode>> =>
         client.change(requests.withdrawApplicationAccess(input), options) as Promise<Result<undefined, WithdrawApplicationAccessCode>>,
@@ -33658,6 +34365,11 @@ export function tarol(client: TarolClient) {
         const r = requests.segmentHosts(query);
         return client.read<Page<SegmentHostsRow, SegmentHostsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentHostsRow, SegmentHostsFacets>, SegmentHostsCode>>;
       },
+      /** GET /api/segment-routing */
+      segmentRouting: (query?: SegmentRoutingQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentRoutingRow, SegmentRoutingFacets>, SegmentRoutingCode>> => {
+        const r = requests.segmentRouting(query);
+        return client.read<Page<SegmentRoutingRow, SegmentRoutingFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentRoutingRow, SegmentRoutingFacets>, SegmentRoutingCode>>;
+      },
       /** GET /api/segments */
       segments: (query?: SegmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentsRow, SegmentsFacets>, SegmentsCode>> => {
         const r = requests.segments(query);
@@ -33975,6 +34687,16 @@ export function tarol(client: TarolClient) {
       vpns: (query?: VpnsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<VpnsRow, VpnsFacets>, VpnsCode>> => {
         const r = requests.vpns(query);
         return client.read<Page<VpnsRow, VpnsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<VpnsRow, VpnsFacets>, VpnsCode>>;
+      },
+      /** GET /api/wan-links/{wanLink} */
+      wanLinkDetails: (p: { readonly wanLink: WanLinkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<WanLinkDetails, WanLinkDetailsCode>> => {
+        const r = requests.wanLinkDetails(p);
+        return client.read<WanLinkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<WanLinkDetails, WanLinkDetailsCode>>;
+      },
+      /** GET /api/wan-links */
+      wanLinks: (query?: WanLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<WanLinksRow, WanLinksFacets>, WanLinksCode>> => {
+        const r = requests.wanLinks(query);
+        return client.read<Page<WanLinksRow, WanLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<WanLinksRow, WanLinksFacets>, WanLinksCode>>;
       },
     },
   };

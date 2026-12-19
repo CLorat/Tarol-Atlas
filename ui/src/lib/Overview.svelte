@@ -28,6 +28,8 @@
         type SegmentDevicesRow,
         type SegmentHostsRow,
         type SegmentsRow,
+        type SegmentRoutingRow,
+        type WanLinksRow,
         type NeedsRow,
         type SpaceTypeNeedsRow,
         type SpaceTypeProtectionRow,
@@ -47,6 +49,7 @@
     import { protectionNeeds } from './protection';
     import { onRetiredHosts, singleHomed } from './hosts';
     import { coverage, networkPlan, outside } from './netplan';
+    import { singlePoints } from './spof';
     import { undecided } from './scope';
     import { app } from './tarol/screens';
 
@@ -80,6 +83,9 @@
     const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
     const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
     const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
+    // D-102: the WAN links and the routing, for the single points of failure
+    const wanLinks = query<Page<WanLinksRow>>(() => requests.wanLinks({ limit: 200 }));
+    const routing = query<Page<SegmentRoutingRow>>(() => requests.segmentRouting({ limit: 200 }));
     // D-41: what a space earns through its type, kept by the server
     const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
     const lists = [
@@ -106,6 +112,8 @@
         zones,
         rules,
         equipment,
+        wanLinks,
+        routing,
     ];
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
@@ -163,12 +171,21 @@
     const zoneName = (id: string): string =>
         id === outside ? t('netplan.outside') : (zones.value?.items.find((z) => z.id === id)?.name ?? id);
     const equipmentName = (id: string): string => equipment.value?.items.find((e) => e.id === id)?.name ?? id;
+    const spofs = $derived(
+        singlePoints({
+            wanLinks: wanLinks.value?.items ?? [],
+            segments: routing.value?.items ?? [],
+            equipment: equipment.value?.items ?? [],
+            sites: sites.value?.items ?? [],
+        }),
+    );
     const nothingToDo = $derived(
         unneeded.length === 0 &&
             stranded.length === 0 &&
             spof.length === 0 &&
             network.gaps.length === 0 &&
             network.unneeded.length === 0 &&
+            spofs.length === 0 &&
             serverToDos.length === 0 &&
             b.domainsWithoutValueProcesses.length === 0 &&
             open.length === 0 &&
@@ -255,6 +272,20 @@
                         <li>
                             <a href="#/firewall-rules/{r.id}">
                                 {t('overview.todo.ruleUnneeded', { rule: r.name, firewall: equipmentName(r.firewall) })}
+                            </a>
+                        </li>
+                    {/each}
+                    {#each spofs as s (s.kind + (s.kind === 'routes-alone' ? s.device.id : s.site.id))}
+                        <li>
+                            <a href="#/topology">
+                                {s.kind === 'single-wan'
+                                    ? t('spof.singleWan', { site: s.site.name, link: s.link })
+                                    : s.kind === 'wan-one-device'
+                                      ? t('spof.wanOneDevice', { site: s.site.name, device: s.device.name })
+                                      : t('spof.routesAlone', {
+                                            device: s.device.name,
+                                            segments: s.segments.join(', '),
+                                        })}
                             </a>
                         </li>
                     {/each}

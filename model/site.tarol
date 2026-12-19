@@ -103,6 +103,7 @@ view SiteDetails of Site {
   title name
   related Spaces by site en "Spaces" de "Räume"
   related Segments by site en "Network segments" de "Netzsegmente"
+  related WanLinks by site en "WAN links" de "WAN-Verbindungen"
   related GlpiLinks by site en "In GLPI" de "In GLPI"
   related BusinessProcesses by sites en "Processes" de "Prozesse"
   related Requirements by sites en "Requirements" de "Anforderungen"

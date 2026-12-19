@@ -4857,6 +4857,16 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/segment.routed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "routedBy",
+          "type": "Equipment?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/segment.zoned": {
       "version": 1,
       "fields": [
@@ -5988,6 +5998,125 @@
         {
           "name": "reviewDays",
           "type": "ReviewDays?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "WanLinkName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "WanKind",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "provider",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "WanKind",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.paired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "WanLink?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "WanLinkName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/wan_link.terminated": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "router",
+          "type": "Equipment?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/wan_link.unpaired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "WanLink?",
           "pii": false
         }
       ]
@@ -10599,6 +10728,36 @@
         }
       ]
     },
+    "Atlas/SegmentRouting": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "zone",
+          "type": "NetworkZone",
+          "pii": false
+        },
+        {
+          "name": "routedBy",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SegmentState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/Segments": {
       "version": 1,
       "columns": [
@@ -12063,6 +12222,69 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/WanLinks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "WanLinkName",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "WanKind",
+          "pii": false
+        },
+        {
+          "name": "bandwidth",
+          "type": "Bandwidth?",
+          "pii": false
+        },
+        {
+          "name": "router",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "redundantWith",
+          "type": "WanLink?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "WanLinkState",
+          "pii": false
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "providerName",
+          "type": "VendorName",
+          "pii": false,
+          "copied": "provider.name from Vendors"
+        },
+        {
+          "name": "routerName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "router.name from EquipmentList"
         }
       ]
     }
@@ -14123,6 +14345,37 @@
         }
       ]
     },
+    "Atlas/segment-without-router": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "SegmentState",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "routedBy",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "s.state == Segment.Active and s.site != null and s.routedBy == null"
+        }
+      ]
+    },
     "Atlas/special-processing-without-purpose": {
       "version": 1,
       "columns": [
@@ -14627,6 +14880,32 @@
           "type": "Bool",
           "pii": false,
           "derived": "v.state == Vpn.Active and v.kind == VpnKind.PointToSite and count(v.roles) == 0"
+        }
+      ]
+    },
+    "Atlas/wan-link-without-router": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "WanLinkState",
+          "pii": false
+        },
+        {
+          "name": "router",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "WanLinkName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "w.state == WanLink.Active and w.router == null"
         }
       ]
     }

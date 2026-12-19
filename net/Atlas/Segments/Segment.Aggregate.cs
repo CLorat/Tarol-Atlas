@@ -14,6 +14,8 @@ public partial class Segment : AggregateRoot<Segment>
     public Option<IpAddress> Gateway { get; private set; }
     public Id<Team> Owner { get; private set; }
     public Option<Description> Description { get; private set; }
+    /// <summary>D-102: the device that routes it, a router, a firewall or a layer-3 switch.</summary>
+    public Option<Id<Equipment>> RoutedBy { get; private set; }
     public SegmentState State { get; private set; }
 
     public static Result<Segment> AddSegment(SegmentName name, Id<NetworkZone> zone, Option<Id<Site>> site, Option<VlanId> vlan, Option<Subnet> subnet, Option<IpAddress> gateway, Id<Team> owner, Option<Description> description, NetworkZone networkZone, Team team, DateTimeOffset now)
@@ -61,5 +63,13 @@ public partial class Segment : AggregateRoot<Segment>
         if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
         if (State.RequireTransitionTo(SegmentState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
         return Raise(new Retired());
+    }
+
+    /// <summary>The device that routes a segment (D-102): a router, a firewall, or a layer-3 switch.</summary>
+    public Result RouteSegment(Id<Equipment> routedBy, Equipment equipment)
+    {
+        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (!(equipment.Kind == EquipmentKind.Router || equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.Switch)) return Error.Conflict(SegmentErrors.SegmentRouterKind);
+        return Raise(new Routed(routedBy));
     }
 }

@@ -6997,6 +6997,119 @@
         "occurrence": 3,
         "detection": 5
       }
+    },
+    {
+      "$comment": "WAN links and routing (D-102): HAM's fibre backed up by LTE, both ending at ham-fw-01, which has no partner and routes every segment at HAM and HAM-2 (single points of failure); HAM-2's one fibre ends at no named device (to-dos)",
+      "DefineVendorKind": {
+        "name": "Network provider",
+        "description": "Carries the sites' internet and WAN links."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Elbe Fibre",
+        "kind": "Network provider",
+        "owner": "Infrastructure",
+        "areas": [],
+        "personalData": false,
+        "description": "Fictional fibre carrier for the Hamburg sites."
+      }
+    },
+    {
+      "AddVendor": {
+        "name": "Nordfunk Mobile",
+        "kind": "Network provider",
+        "owner": "Infrastructure",
+        "areas": [],
+        "personalData": false,
+        "description": "Fictional mobile carrier for LTE backups."
+      }
+    },
+    {
+      "AddWanLink": {
+        "name": "HAM fibre",
+        "site": "HAM",
+        "provider": "Elbe Fibre",
+        "kind": "Fibre",
+        "bandwidth": 1000,
+        "owner": "Infrastructure",
+        "description": "Symmetric business fibre with a fixed IPv4 range."
+      }
+    },
+    {
+      "AddWanLink": {
+        "name": "HAM LTE backup",
+        "site": "HAM",
+        "provider": "Nordfunk Mobile",
+        "kind": "Mobile",
+        "bandwidth": 150,
+        "owner": "Infrastructure",
+        "description": "Takes over when the fibre fails."
+      }
+    },
+    {
+      "AddWanLink": {
+        "name": "HAM-2 fibre",
+        "site": "HAM-2",
+        "provider": "Elbe Fibre",
+        "kind": "Fibre",
+        "bandwidth": 500,
+        "owner": "Infrastructure"
+      }
+    },
+    {
+      "TerminateWanLink": {
+        "wanLink": "HAM fibre",
+        "router": "ham-fw-01"
+      }
+    },
+    {
+      "TerminateWanLink": {
+        "wanLink": "HAM LTE backup",
+        "router": "ham-fw-01"
+      }
+    },
+    {
+      "PairWanLink": {
+        "wanLink": "HAM fibre",
+        "partner": "HAM LTE backup"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-MGMT",
+        "routedBy": "ham-fw-01"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-SRV",
+        "routedBy": "ham-fw-01"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-DMZ",
+        "routedBy": "ham-fw-01"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-OFFICE",
+        "routedBy": "ham-fw-01"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-GUEST",
+        "routedBy": "ham-fw-01"
+      }
+    },
+    {
+      "RouteSegment": {
+        "segment": "HAM-2-OT",
+        "routedBy": "ham-fw-01"
+      }
     }
   ]
 }

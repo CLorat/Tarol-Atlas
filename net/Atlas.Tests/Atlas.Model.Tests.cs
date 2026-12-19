@@ -9091,4 +9091,147 @@ public sealed class AtlasModelTests
         var identified1 = Assert.IsType<Risk.Identified>(codec.Decode(Risk.StreamType, new EventType("risk.identified", 1), """{"title":"Cold store too warm","regimes":[],"owner":"00000000-0000-0000-0000-000000000002","severity":8,"occurrence":3,"detection":5}"""u8));
         Assert.True(identified1.Vpn.IsNone);
     }
+
+    [Fact]
+    public async Task AWanLinkEndsAtARouterAndIsBackedUp()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineVendorKind(new VendorKindName("Internet provider"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineVendorKind: {outcome3.Result}");
+        var isp = (Id<VendorKind>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVendor(isp, itTeam, new VendorName("Elbe Fibre"), new Id<BusinessArea>[] { }, false, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVendor: {outcome4.Result}");
+        var elbe = (Id<Vendor>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var fw = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddWanLink(ham, elbe, itTeam, new WanLinkName("HAM fibre"), WanKind.Fibre, new Bandwidth(1000), Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddWanLink: {outcome6.Result}");
+        var fibre = (Id<WanLink>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddWanLink(ham, elbe, itTeam, new WanLinkName("HAM LTE backup"), WanKind.Mobile, new Bandwidth(100), Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddWanLink: {outcome7.Result}");
+        var lte = (Id<WanLink>)outcome7.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<WanLinkWithoutRouterFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(WanLinkWithoutRouterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fibre.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "wan-link-without-router");
+        var outcome8 = await test.When(new TerminateWanLink(fibre, fw), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given TerminateWanLink: {outcome8.Result}");
+        var outcome9 = await test.When(new PairWanLink(fibre, lte), Actor.User("ada"));
+        var wanLinksRows = ProjectionTest<WanLinksRow>.Over(test.Store);
+        await wanLinksRows.CatchUp();
+        var row1 = wanLinksRows.Row(fibre.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ham.Value, row1.Site);
+        Assert.Equal(elbe.Value, row1.Provider);
+        Assert.Equal(fw.Value, row1.Router);
+        Assert.Equal(lte.Value, row1.RedundantWith);
+        Assert.Equal(1000, row1.Bandwidth);
+        var rows2 = ProjectionTest<WanLinkWithoutRouterFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(WanLinkWithoutRouterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = fibre.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "wan-link-without-router");
+    }
+
+    [Fact]
+    public async Task AWanLinkEndsAtARouterOrFirewall()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineVendorKind(new VendorKindName("Internet provider"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineVendorKind: {outcome3.Result}");
+        var isp = (Id<VendorKind>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVendor(isp, itTeam, new VendorName("Elbe Fibre"), new Id<BusinessArea>[] { }, false, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVendor: {outcome4.Result}");
+        var elbe = (Id<Vendor>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddEquipment: {outcome5.Result}");
+        var sw = (Id<Equipment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddWanLink(ham, elbe, itTeam, new WanLinkName("HAM fibre"), WanKind.Fibre, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddWanLink: {outcome6.Result}");
+        var fibre = (Id<WanLink>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new TerminateWanLink(fibre, sw), Actor.User("ada"));
+        Assert.True(outcome7.Result.TryGetValue(out Violation? violation7), "expected the error NotARouter");
+        Assert.Equal(WanLinkErrors.NotARouter, Assert.IsType<Error>(violation7).Code);
+    }
+
+    [Fact]
+    public async Task ASegmentAtASiteNamesItsRouter()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var server = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddEquipment: {outcome4.Result}");
+        var sw = (Id<Equipment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddSegment(server, ham, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddSegment: {outcome5.Result}");
+        var srv = (Id<Segment>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("AWS-VPC"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSegment: {outcome6.Result}");
+        var vpc = (Id<Segment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<SegmentWithoutRouterFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(SegmentWithoutRouterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = srv.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "segment-without-router");
+        var rows2 = ProjectionTest<SegmentWithoutRouterFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(SegmentWithoutRouterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = vpc.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "segment-without-router");
+        var outcome7 = await test.When(new RouteSegment(srv, sw), Actor.User("ada"));
+        var segmentRoutingRows = ProjectionTest<SegmentRoutingRow>.Over(test.Store);
+        await segmentRoutingRows.CatchUp();
+        var row1 = segmentRoutingRows.Row(srv.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(sw.Value, row1.RoutedBy);
+        var rows3 = ProjectionTest<SegmentWithoutRouterFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(SegmentWithoutRouterFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = srv.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "segment-without-router");
+    }
+
+    [Fact]
+    public async Task ASegmentIsRoutedByARouterFirewallOrSwitch()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given DefineNetworkZone: {outcome2.Result}");
+        var server = (Id<NetworkZone>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-ups-01"), EquipmentKind.Ups, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var ups = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-SRV"), Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var srv = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new RouteSegment(srv, ups), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SegmentRouterKind");
+        Assert.Equal(SegmentErrors.SegmentRouterKind, Assert.IsType<Error>(violation5).Code);
+    }
 }
