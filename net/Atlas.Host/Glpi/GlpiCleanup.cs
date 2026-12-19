@@ -42,13 +42,14 @@ public sealed record GlpiCleanupPlan(int Current, int Held, IReadOnlyList<GlpiCl
 /// </summary>
 public sealed class GlpiCleanup(GlpiClient glpi)
 {
-    /// <summary>Every GLPI item type the sync writes with an Atlas id (<see cref="GlpiMappings"/>).</summary>
+    /// <summary>Every GLPI item type the sync writes with an Atlas id (<see cref="GlpiMappings"/>); D-97 adds the network's four.</summary>
     public static readonly IReadOnlyList<string> ItemTypes =
     [
         GlpiMappings.Location, GlpiMappings.Group, GlpiMappings.Computer, GlpiMappings.Cluster, GlpiMappings.Peripheral,
         GlpiMappings.NetworkEquipment, GlpiMappings.Pdu, GlpiMappings.EquipmentAsset, GlpiMappings.Rack, GlpiMappings.Appliance,
         GlpiMappings.Supplier, GlpiMappings.ContractItemtype, GlpiMappings.Software, GlpiMappings.DatabaseInstance,
         GlpiMappings.Process, GlpiMappings.InterfaceAsset, GlpiMappings.AccountAsset,
+        GlpiMappings.Vlan, GlpiMappings.IpNetwork, GlpiMappings.Cable, GlpiMappings.NetworkPort,
     ];
 
     private const string Prefix = "atlas:";
@@ -75,7 +76,7 @@ public sealed class GlpiCleanup(GlpiClient glpi)
             .ToDictionary(g => g.Key, g => g.First().Id);
         var rekeyed = new Dictionary<GlpiHeld, string>();
         // parents first (the sync's order), so a re-keyed site is the parent its spaces are matched under
-        foreach (var item in items.Where(i => i.IsNamedInDropdowns))
+        foreach (var item in items.Where(i => i.IsRekeyedByName))
         {
             if (inGlpi.ContainsKey((item.Type, item.Key)))
                 continue;
