@@ -1,5 +1,6 @@
 using Atlas;
 using Atlas.Hosting;
+using Atlas.Hosting.Glpi;
 using Tarol.Audit;
 using Tarol.Changes;
 using Tarol.Changes.AspNetCore;
@@ -70,6 +71,14 @@ if (args is ["openapi", var file])
     document.Remove("servers");
     await File.WriteAllTextAsync(file, document.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }) + "\n");
     await app.StopAsync();
+    return;
+}
+
+if (args is [GlpiCleanupCommand.Name, ..])
+{
+    // D-94: GLPI cleared of what an earlier Atlas wrote, run beside the running host (deploy/staging/glpi-cleanup.sh); nothing
+    // is started, the seed is not looked at
+    Environment.ExitCode = await GlpiCleanupCommand.Run(app.Services, args, Console.Out, CancellationToken.None);
     return;
 }
 
