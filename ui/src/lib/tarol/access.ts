@@ -139,6 +139,9 @@ export const access = {
   assignLinkVlans: {
     editor: "always"
   },
+  assignRuleInterfaces: {
+    editor: "always"
+  },
   assignSpaceCharacteristics: {
     editor: "always"
   },
@@ -230,6 +233,9 @@ export const access = {
     editor: "always"
   },
   changeEquipmentOwner: {
+    editor: "always"
+  },
+  changeFirewallRule: {
     editor: "always"
   },
   changeFramework: {
@@ -647,6 +653,14 @@ export const access = {
   excludeSite: {
     editor: "always"
   },
+  firewallRuleDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  firewallRules: {
+    viewer: "always",
+    editor: "always"
+  },
   formSubTeam: {
     editor: "always"
   },
@@ -996,6 +1010,9 @@ export const access = {
   recordDataStorage: {
     editor: "always"
   },
+  recordFirewallRule: {
+    editor: "always"
+  },
   recordFulfilment: {
     editor: "always"
   },
@@ -1029,6 +1046,9 @@ export const access = {
     editor: "always"
   },
   removeAreaExclusion: {
+    editor: "always"
+  },
+  removeFirewallRule: {
     editor: "always"
   },
   removeLink: {
@@ -1074,6 +1094,9 @@ export const access = {
     editor: "always"
   },
   renameEquipmentType: {
+    editor: "always"
+  },
+  renameFirewallRule: {
     editor: "always"
   },
   renameFramework: {
@@ -1259,6 +1282,9 @@ export const access = {
   retireVendorKind: {
     editor: "always"
   },
+  reviewFirewallRule: {
+    editor: "always"
+  },
   reviewFulfilment: {
     editor: "always"
   },
@@ -1281,6 +1307,10 @@ export const access = {
     editor: "always"
   },
   roleConflicts: {
+    viewer: "always",
+    editor: "always"
+  },
+  ruleCoverage: {
     viewer: "always",
     editor: "always"
   },

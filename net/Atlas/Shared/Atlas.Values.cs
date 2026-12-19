@@ -55,6 +55,14 @@ public enum EquipmentKind { Ups, Pdu, Switch, Firewall, Router, LoadBalancer, Sa
 [JsonConverter(typeof(JsonStringEnumConverter<Supply>))]
 public enum Supply { Power, Network, Storage, OtherSupply }
 
+/// <summary>What a rule does with the traffic it matches (D-100).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RuleAction>))]
+public enum RuleAction { Allow, Deny }
+
+/// <summary>Where a rule's source or destination is (D-100): anywhere, outside the organisation's network, a zone, or a segment.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RuleScope>))]
+public enum RuleScope { Any, Outside, InZone, InSegment }
+
 /// <summary>Whether a flow comes into the process or goes out of it.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FlowDirection>))]
 public enum FlowDirection { Input, Output }

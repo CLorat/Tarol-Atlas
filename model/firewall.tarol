@@ -1,0 +1,202 @@
+context Atlas
+
+// D-100 (network 4): firewall rules recorded by hand on a firewall: from where to where (any, outside, a zone or a segment), on
+// which ports, allowed or denied, for what, the interfaces it serves, and its review. The web app compares the rules with the
+// flows the network plan derives from the interfaces (D-99): a flow crossing zones without a rule and a rule no flow needs are
+// to-dos there, since the server can't follow the lists that plan reads (upstream suggestion 75). The order of the rules on
+// the firewall is not recorded: Atlas documents what is allowed, the firewall decides.
+
+/// A rule's name as the firewall shows it: `Driver app to TMS`, `OT to monitoring (MQTT)`.
+value RuleName: String (length 1..150) en "Name" de "Name"
+
+/// What a rule does with the traffic it matches (D-100).
+enum RuleAction:
+  Allow en "Allow" de "Erlauben",
+  Deny en "Deny" de "Verweigern"
+
+/// Where a rule's source or destination is (D-100): anywhere, outside the organisation's network, a zone, or a segment.
+enum RuleScope:
+  Any en "Any" de "Beliebig",
+  Outside en "Outside (external)" de "Außerhalb (extern)",
+  InZone en "A zone" de "Eine Zone",
+  InSegment en "A segment" de "Ein Segment"
+
+/// A firewall rule (D-100) on a firewall: its source and destination, ports, action and purpose, the interfaces it serves and
+/// its review.
+aggregate FirewallRule {
+  name: RuleName
+  firewall: Equipment en "Firewall" de "Firewall"
+  action: RuleAction en "Action" de "Aktion"
+  sourceScope: RuleScope en "From" de "Von"
+  sourceZone: NetworkZone? en "From zone" de "Von Zone"
+  sourceSegment: Segment? en "From segment" de "Von Segment"
+  destinationScope: RuleScope en "To" de "Nach"
+  destinationZone: NetworkZone? en "To zone" de "Nach Zone"
+  destinationSegment: Segment? en "To segment" de "Nach Segment"
+  /// The ports it opens: `443/tcp`, `8883/tcp`; none for every port.
+  ports: Ports?
+  purpose: InterfacePurpose?
+  /// The interfaces it serves: the flows of the network plan it lets through.
+  serves: List<Interface> en "Serves" de "Dient"
+  reviewedOn: Date? en "Last reviewed" de "Zuletzt überprüft"
+  reviewDays: ReviewDays?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "Active" de "Aktiv",
+    Removed en "Removed" de "Entfernt"
+
+  unique (firewall, name) ignoring case raises RuleNameTaken released in Removed
+
+  event Recorded en "Recorded" de "Erfasst" {
+    name: RuleName  firewall: Equipment  action: RuleAction  sourceScope: RuleScope  sourceZone: NetworkZone?  sourceSegment: Segment?
+    destinationScope: RuleScope  destinationZone: NetworkZone?  destinationSegment: Segment?  ports: Ports?  purpose: InterfacePurpose?
+    serves: List<Interface>
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: RuleName }
+  event Changed en "Changed" de "Geändert" {
+    action: RuleAction  sourceScope: RuleScope  sourceZone: NetworkZone?  sourceSegment: Segment?
+    destinationScope: RuleScope  destinationZone: NetworkZone?  destinationSegment: Segment?  ports: Ports?  purpose: InterfacePurpose?
+  }
+  event InterfacesAssigned en "Interfaces assigned" de "Schnittstellen zugeordnet" { serves: List<Interface> }
+  event Reviewed en "Reviewed" de "Überprüft" { reviewedOn: Date?  reviewDays: ReviewDays? }
+  event Removed en "Removed" de "Entfernt" { -> Removed }
+
+  frozen in Removed raises RuleRemoved
+  error RuleNameTaken conflict en "Another rule on this firewall has this name." de "Eine andere Regel dieser Firewall hat diesen Namen."
+  error RuleRemoved conflict en "The rule is removed; it can't be changed." de "Die Regel ist entfernt und kann nicht mehr geändert werden."
+  error NotAFirewall conflict en "A rule is recorded on a firewall." de "Eine Regel wird an einer Firewall erfasst."
+  error RuleFirewallRetired conflict en "That firewall is no longer used; choose one in use." de "Diese Firewall wird nicht mehr verwendet; bitte eine verwendete wählen."
+  error SourceUnclear invalid en "Name the zone for a zone, the segment for a segment, and neither otherwise." de "Für eine Zone die Zone nennen, für ein Segment das Segment, sonst keines von beiden."
+  error DestinationUnclear invalid en "Name the zone for a zone, the segment for a segment, and neither otherwise." de "Für eine Zone die Zone nennen, für ein Segment das Segment, sonst keines von beiden."
+  error RuleReviewedInTheFuture invalid en "A review can't be recorded ahead of today." de "Eine Überprüfung kann nicht im Voraus festgehalten werden."
+}
+
+/// A rule on a firewall (D-100), with the interfaces it serves.
+command RecordFirewallRule creates FirewallRule {
+  label en "Record a rule" de "Regel erfassen"
+  name: RuleName
+  firewall: Equipment en "Firewall" de "Firewall"
+  action: RuleAction en "Action" de "Aktion"
+  sourceScope: RuleScope en "From" de "Von"
+  sourceZone: NetworkZone? en "From zone" de "Von Zone"
+  sourceSegment: Segment? en "From segment" de "Von Segment"
+  destinationScope: RuleScope en "To" de "Nach"
+  destinationZone: NetworkZone? en "To zone" de "Nach Zone"
+  destinationSegment: Segment? en "To segment" de "Nach Segment"
+  ports: Ports?
+  purpose: InterfacePurpose?
+  serves: List<Interface> en "Serves" de "Dient"
+  reads Equipment at input.firewall
+  guard source: (input.sourceScope != InZone or (input.sourceZone != null and input.sourceSegment == null))
+    and (input.sourceScope != InSegment or (input.sourceSegment != null and input.sourceZone == null))
+    and (input.sourceScope == InZone or input.sourceScope == InSegment or (input.sourceZone == null and input.sourceSegment == null))
+    raises SourceUnclear at sourceScope
+  guard destination: (input.destinationScope != InZone or (input.destinationZone != null and input.destinationSegment == null))
+    and (input.destinationScope != InSegment or (input.destinationSegment != null and input.destinationZone == null))
+    and (input.destinationScope == InZone or input.destinationScope == InSegment or (input.destinationZone == null and input.destinationSegment == null))
+    raises DestinationUnclear at destinationScope
+  guard firewall: Equipment.kind == Firewall raises NotAFirewall
+  guard inUse: Equipment.state != Equipment.Retired raises RuleFirewallRetired
+  emits Recorded from input
+}
+
+command RenameFirewallRule on FirewallRule {
+  label en "Rename" de "Umbenennen"
+  name: RuleName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its action, source, destination, ports and purpose.
+command ChangeFirewallRule on FirewallRule {
+  label en "Change" de "Ändern"
+  action: RuleAction en "Action" de "Aktion"
+  sourceScope: RuleScope en "From" de "Von"
+  sourceZone: NetworkZone? en "From zone" de "Von Zone"
+  sourceSegment: Segment? en "From segment" de "Von Segment"
+  destinationScope: RuleScope en "To" de "Nach"
+  destinationZone: NetworkZone? en "To zone" de "Nach Zone"
+  destinationSegment: Segment? en "To segment" de "Nach Segment"
+  ports: Ports?
+  purpose: InterfacePurpose?
+  guard source: (input.sourceScope != InZone or (input.sourceZone != null and input.sourceSegment == null))
+    and (input.sourceScope != InSegment or (input.sourceSegment != null and input.sourceZone == null))
+    and (input.sourceScope == InZone or input.sourceScope == InSegment or (input.sourceZone == null and input.sourceSegment == null))
+    raises SourceUnclear at sourceScope
+  guard destination: (input.destinationScope != InZone or (input.destinationZone != null and input.destinationSegment == null))
+    and (input.destinationScope != InSegment or (input.destinationSegment != null and input.destinationZone == null))
+    and (input.destinationScope == InZone or input.destinationScope == InSegment or (input.destinationZone == null and input.destinationSegment == null))
+    raises DestinationUnclear at destinationScope
+  emits Changed from input
+}
+
+/// The interfaces it serves (D-100).
+command AssignRuleInterfaces on FirewallRule {
+  label en "Serves" de "Dient"
+  serves: List<Interface> en "Serves" de "Dient"
+  skip when serves == input.serves
+  emits InterfacesAssigned from input
+}
+
+/// The rule was reviewed (D-100, ISO/IEC 27001 A.8.20): still needed, still as narrow as it can be. The next review is due
+/// after the days chosen.
+command ReviewFirewallRule on FirewallRule {
+  label en "Record a review" de "Überprüfung festhalten"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  reviewDays: ReviewDays en "Next review in (days)" de "Nächste Überprüfung in (Tagen)"
+  guard notAhead: input.reviewedOn <= today raises RuleReviewedInTheFuture at reviewedOn
+  emits Reviewed from input
+}
+
+command RemoveFirewallRule on FirewallRule {
+  label en "Remove" de "Entfernen"
+  transitions Active -> Removed
+  emits Removed { }
+}
+
+view FirewallRuleDetails of FirewallRule {
+  shows all
+  title name
+}
+
+/// Every rule with its firewall, action, where from and to, ports and review.
+list FirewallRules of FirewallRule version 1 {
+  columns name sort default, firewall, firewall.name, action, sourceScope, destinationScope, ports, reviewedOn, state
+  filter firewall, action, sourceScope, destinationScope, state
+  picker
+}
+
+/// What the network plan compares (D-100): every rule with its zones, segments and the interfaces it serves; and on an
+/// interface's page the rules that serve it. Not on a screen.
+list RuleCoverage of FirewallRule version 1 {
+  columns name sort default, firewall, action, sourceScope, sourceZone, sourceSegment, destinationScope, destinationZone,
+    destinationSegment, ports, serves, state
+  filter firewall, serves, state
+}
+
+/// An allowing rule from anywhere to anywhere (D-100): it lets every flow through, whatever the zones.
+finding firewall-rule-any-any warning about FirewallRule r
+  when r.state == Active and r.action == Allow and r.sourceScope == Any and r.destinationScope == Any
+  names r.name, r.firewall.name as firewall
+  en "Narrow {name} on {firewall}: it allows any source to any destination." de "{name} an {firewall} eingrenzen: Sie erlaubt jede Quelle zu jedem Ziel."
+
+/// An allowing rule that serves no interface (D-100): no flow of the network plan needs it, as far as Atlas knows.
+finding firewall-rule-serves-nothing info about FirewallRule r
+  when r.state == Active and r.action == Allow and count(r.serves) == 0
+  names r.name, r.firewall.name as firewall
+  en "Name the interfaces {name} on {firewall} serves, or remove it." de "Die Schnittstellen nennen, denen {name} an {firewall} dient, oder sie entfernen."
+
+/// An active rule never reviewed (D-100).
+finding firewall-rule-never-reviewed warning about FirewallRule r
+  when r.state == Active and r.reviewedOn == null
+  names r.name, r.firewall.name as firewall
+  en "Review {name} on {firewall}: it was never reviewed." de "{name} an {firewall} überprüfen: Sie wurde noch nie überprüft."
+
+/// An active rule past its next review (D-100): the review day plus the days chosen at it.
+finding firewall-rule-review-due warning about FirewallRule r
+  when r.state == Active and r.reviewedOn != null and r.reviewDays != null and r.reviewedOn + days(r.reviewDays) < today
+  names r.name, r.firewall.name as firewall, r.reviewedOn as reviewed
+  en "Review {name} on {firewall}: last reviewed on {reviewed}, the review is due." de "{name} an {firewall} überprüfen: zuletzt überprüft am {reviewed}, die Überprüfung ist fällig."

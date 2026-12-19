@@ -2085,6 +2085,90 @@
       "icon": "network-link"
     },
     {
+      "name": "FirewallRulesScreen",
+      "context": "Atlas",
+      "route": "/firewall-rules",
+      "title": "screen.FirewallRulesScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "FirewallRules",
+          "request": "firewallRules",
+          "aggregate": "FirewallRule",
+          "route": "/firewall-rules",
+          "tabs": [
+            {
+              "key": "active",
+              "label": "tab.FirewallRulesScreen.active",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "FirewallRuleDetails",
+          "request": "firewallRuleDetails",
+          "aggregate": "FirewallRule",
+          "route": "/firewall-rules/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "RecordFirewallRule",
+          "request": "recordFirewallRule",
+          "label": "command.RecordFirewallRule",
+          "aggregate": "FirewallRule",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameFirewallRule",
+          "request": "renameFirewallRule",
+          "label": "command.RenameFirewallRule",
+          "aggregate": "FirewallRule",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeFirewallRule",
+          "request": "changeFirewallRule",
+          "label": "command.ChangeFirewallRule",
+          "aggregate": "FirewallRule",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignRuleInterfaces",
+          "request": "assignRuleInterfaces",
+          "label": "command.AssignRuleInterfaces",
+          "aggregate": "FirewallRule",
+          "kind": "change"
+        },
+        {
+          "operation": "ReviewFirewallRule",
+          "request": "reviewFirewallRule",
+          "label": "command.ReviewFirewallRule",
+          "aggregate": "FirewallRule",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveFirewallRule",
+          "request": "removeFirewallRule",
+          "label": "command.RemoveFirewallRule",
+          "aggregate": "FirewallRule",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "firewall-rule"
+    },
+    {
       "name": "NetworkZonesScreen",
       "context": "Atlas",
       "route": "/network-zones",
@@ -5701,6 +5785,11 @@
           "request": "networkLinks",
           "column": "toEquipment",
           "label": "related.EquipmentDetails.NetworkLinks.toEquipment"
+        },
+        {
+          "request": "firewallRules",
+          "column": "firewall",
+          "label": "related.EquipmentDetails.FirewallRules"
         }
       ]
     },
@@ -5786,6 +5875,40 @@
         "behaviour",
         "state"
       ]
+    },
+    "firewallRuleDetails": {
+      "kind": "view",
+      "aggregate": "FirewallRule",
+      "title": "name",
+      "references": {
+        "destinationSegment": "Segment",
+        "destinationZone": "NetworkZone",
+        "firewall": "Equipment",
+        "serves": "Interface",
+        "sourceSegment": "Segment",
+        "sourceZone": "NetworkZone"
+      }
+    },
+    "firewallRules": {
+      "kind": "list",
+      "aggregate": "FirewallRule",
+      "columns": [
+        "name",
+        "firewall",
+        "firewallName",
+        "action",
+        "sourceScope",
+        "destinationScope",
+        "ports",
+        "reviewedOn",
+        "state"
+      ],
+      "references": {
+        "firewall": "Equipment"
+      },
+      "copies": {
+        "firewallName": "firewall"
+      }
     },
     "frameworkDetails": {
       "kind": "view",
@@ -6516,7 +6639,14 @@
         "toApplication": "Application",
         "toDataStore": "DataStore",
         "toDevice": "Device"
-      }
+      },
+      "related": [
+        {
+          "request": "ruleCoverage",
+          "column": "serves",
+          "label": "related.InterfaceDetails.RuleCoverage"
+        }
+      ]
     },
     "interfaces": {
       "kind": "list",
@@ -7314,6 +7444,32 @@
       "references": {
         "other": "ManagementRole",
         "role": "ManagementRole"
+      }
+    },
+    "ruleCoverage": {
+      "kind": "list",
+      "aggregate": "FirewallRule",
+      "columns": [
+        "name",
+        "firewall",
+        "action",
+        "sourceScope",
+        "sourceZone",
+        "sourceSegment",
+        "destinationScope",
+        "destinationZone",
+        "destinationSegment",
+        "ports",
+        "serves",
+        "state"
+      ],
+      "references": {
+        "destinationSegment": "Segment",
+        "destinationZone": "NetworkZone",
+        "firewall": "Equipment",
+        "serves": "Interface",
+        "sourceSegment": "Segment",
+        "sourceZone": "NetworkZone"
       }
     },
     "scopeDetails": {
@@ -8267,6 +8423,10 @@
       "list": "equipmentTypes",
       "label": "name"
     },
+    "FirewallRule": {
+      "list": "firewallRules",
+      "label": "name"
+    },
     "Framework": {
       "list": "frameworks",
       "label": "name"
@@ -8293,6 +8453,10 @@
     },
     "InterestedParty": {
       "list": "interestedParties",
+      "label": "name"
+    },
+    "Interface": {
+      "list": "interfaces",
       "label": "name"
     },
     "Maker": {
@@ -8488,6 +8652,9 @@
     },
     "changeEquipment": {
       "description": "multiline"
+    },
+    "changeFirewallRule": {
+      "purpose": "multiline"
     },
     "changeHost": {
       "description": "multiline"
@@ -8724,6 +8891,9 @@
       "purpose": "multiline"
     },
     "recordDataStorage": {
+      "purpose": "multiline"
+    },
+    "recordFirewallRule": {
       "purpose": "multiline"
     },
     "recordFulfilment": {
@@ -9142,6 +9312,9 @@
     "assignLinkVlans": {
       "editor": "always"
     },
+    "assignRuleInterfaces": {
+      "editor": "always"
+    },
     "assignSpaceCharacteristics": {
       "editor": "always"
     },
@@ -9233,6 +9406,9 @@
       "editor": "always"
     },
     "changeEquipmentOwner": {
+      "editor": "always"
+    },
+    "changeFirewallRule": {
       "editor": "always"
     },
     "changeFramework": {
@@ -9650,6 +9826,14 @@
     "excludeSite": {
       "editor": "always"
     },
+    "firewallRuleDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "firewallRules": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "formSubTeam": {
       "editor": "always"
     },
@@ -9999,6 +10183,9 @@
     "recordDataStorage": {
       "editor": "always"
     },
+    "recordFirewallRule": {
+      "editor": "always"
+    },
     "recordFulfilment": {
       "editor": "always"
     },
@@ -10032,6 +10219,9 @@
       "editor": "always"
     },
     "removeAreaExclusion": {
+      "editor": "always"
+    },
+    "removeFirewallRule": {
       "editor": "always"
     },
     "removeLink": {
@@ -10077,6 +10267,9 @@
       "editor": "always"
     },
     "renameEquipmentType": {
+      "editor": "always"
+    },
+    "renameFirewallRule": {
       "editor": "always"
     },
     "renameFramework": {
@@ -10262,6 +10455,9 @@
     "retireVendorKind": {
       "editor": "always"
     },
+    "reviewFirewallRule": {
+      "editor": "always"
+    },
     "reviewFulfilment": {
       "editor": "always"
     },
@@ -10284,6 +10480,10 @@
       "editor": "always"
     },
     "roleConflicts": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "ruleCoverage": {
       "viewer": "always",
       "editor": "always"
     },
@@ -10698,6 +10898,59 @@
       "values": [
         "name",
         "component"
+      ]
+    },
+    {
+      "code": "firewall-rule-any-any",
+      "context": "Atlas",
+      "aggregate": "FirewallRule",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.firewall-rule-any-any",
+      "values": [
+        "name",
+        "firewall"
+      ]
+    },
+    {
+      "code": "firewall-rule-serves-nothing",
+      "context": "Atlas",
+      "aggregate": "FirewallRule",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.firewall-rule-serves-nothing",
+      "values": [
+        "name",
+        "firewall"
+      ]
+    },
+    {
+      "code": "firewall-rule-never-reviewed",
+      "context": "Atlas",
+      "aggregate": "FirewallRule",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.firewall-rule-never-reviewed",
+      "values": [
+        "name",
+        "firewall"
+      ]
+    },
+    {
+      "code": "firewall-rule-review-due",
+      "context": "Atlas",
+      "aggregate": "FirewallRule",
+      "severities": [
+        "warning"
+      ],
+      "message": "finding.firewall-rule-review-due",
+      "values": [
+        "name",
+        "firewall",
+        "reviewed"
       ]
     },
     {
@@ -11383,6 +11636,7 @@
     "device": "Device",
     "equipment": "Equipment",
     "equipment_type": "EquipmentType",
+    "firewall_rule": "FirewallRule",
     "framework": "Framework",
     "glpi_link": "GlpiLink",
     "host": "Host",

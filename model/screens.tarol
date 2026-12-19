@@ -307,6 +307,16 @@ screen NetworkLinksScreen {
   actions ConnectLink, RenameLink, ChangeLink, AssignLinkVlans, PairLink, UnpairLink, RemoveLink
 }
 
+screen FirewallRulesScreen {
+  route "/firewall-rules"
+  title en "Firewall rules" de "Firewall-Regeln"
+  navigation group "Network"
+  icon "firewall-rule"
+  shows FirewallRules, FirewallRuleDetails
+  tab "active" FirewallRules where state = Active en "Active" de "Aktiv"
+  actions RecordFirewallRule, RenameFirewallRule, ChangeFirewallRule, AssignRuleInterfaces, ReviewFirewallRule, RemoveFirewallRule
+}
+
 screen NetworkZonesScreen {
   route "/network-zones"
   title en "Network zones" de "Netzzonen"

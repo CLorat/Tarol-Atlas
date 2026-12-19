@@ -1891,6 +1891,160 @@
         }
       ]
     },
+    "Atlas/firewall_rule.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "sourceScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "sourceZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "sourceSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "destinationScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "destinationSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/firewall_rule.interfaces_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "serves",
+          "type": "List<Interface>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/firewall_rule.recorded": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "sourceScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "sourceZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "sourceSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "destinationScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "destinationSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose?",
+          "pii": false
+        },
+        {
+          "name": "serves",
+          "type": "List<Interface>",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/firewall_rule.removed": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/firewall_rule.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/firewall_rule.reviewed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/framework.changed": {
       "version": 1,
       "fields": [
@@ -7088,6 +7242,57 @@
         }
       ]
     },
+    "Atlas/FirewallRules": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "sourceScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        },
+        {
+          "name": "firewallName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "firewall.name from EquipmentList"
+        }
+      ]
+    },
     "Atlas/Frameworks": {
       "version": 2,
       "columns": [
@@ -10007,6 +10212,72 @@
         }
       ]
     },
+    "Atlas/RuleCoverage": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "sourceScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "sourceZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "sourceSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "destinationScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "destinationSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
+          "name": "ports",
+          "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "serves",
+          "type": "List<Interface>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/Scopes": {
       "version": 2,
       "columns": [
@@ -12080,6 +12351,181 @@
           "type": "Bool",
           "pii": false,
           "derived": "x.state != Equipment.Retired and x.type == null"
+        }
+      ]
+    },
+    "Atlas/firewall-rule-any-any": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        },
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "sourceScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationScope",
+          "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "firewallName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "firewall.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == FirewallRule.Active and r.action == RuleAction.Allow and r.sourceScope == RuleScope.Any and r.destinationScope == RuleScope.Any"
+        }
+      ]
+    },
+    "Atlas/firewall-rule-never-reviewed": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "firewallName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "firewall.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == FirewallRule.Active and r.reviewedOn == null"
+        }
+      ]
+    },
+    "Atlas/firewall-rule-review-due": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        },
+        {
+          "name": "reviewedOn",
+          "type": "Date?",
+          "pii": false
+        },
+        {
+          "name": "reviewDays",
+          "type": "ReviewDays?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "firewallName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "firewall.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == FirewallRule.Active and r.reviewedOn != null and r.reviewDays != null"
+        },
+        {
+          "name": "firewallRuleReviewDueDate",
+          "type": "Date",
+          "pii": false,
+          "derived": "r.reviewedOn + days(r.reviewDays)"
+        }
+      ]
+    },
+    "Atlas/firewall-rule-serves-nothing": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "FirewallRuleState",
+          "pii": false
+        },
+        {
+          "name": "action",
+          "type": "RuleAction",
+          "pii": false
+        },
+        {
+          "name": "serves",
+          "type": "List<Interface>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "RuleName",
+          "pii": false
+        },
+        {
+          "name": "firewall",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "firewallName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "firewall.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "r.state == FirewallRule.Active and r.action == RuleAction.Allow and count(r.serves) == 0"
         }
       ]
     },

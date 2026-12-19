@@ -213,6 +213,8 @@ view EquipmentDetails of Equipment {
   // D-96: what hangs off it, and what it hangs off
   related NetworkLinks by fromEquipment en "Links from its ports" de "Verbindungen von seinen Ports"
   related NetworkLinks by toEquipment en "Linked to (upstream)" de "Verbunden mit (aufwärts)"
+  // D-100: a firewall's rules
+  related FirewallRules by firewall en "Firewall rules" de "Firewall-Regeln"
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.

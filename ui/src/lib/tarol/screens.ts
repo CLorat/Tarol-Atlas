@@ -2087,6 +2087,90 @@ export const screens = [
     icon: "network-link"
   },
   {
+    name: "FirewallRulesScreen",
+    context: "Atlas",
+    route: "/firewall-rules",
+    title: "screen.FirewallRulesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "FirewallRules",
+        request: "firewallRules",
+        aggregate: "FirewallRule",
+        route: "/firewall-rules",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.FirewallRulesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "FirewallRuleDetails",
+        request: "firewallRuleDetails",
+        aggregate: "FirewallRule",
+        route: "/firewall-rules/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordFirewallRule",
+        request: "recordFirewallRule",
+        label: "command.RecordFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "create"
+      },
+      {
+        operation: "RenameFirewallRule",
+        request: "renameFirewallRule",
+        label: "command.RenameFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "ChangeFirewallRule",
+        request: "changeFirewallRule",
+        label: "command.ChangeFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "AssignRuleInterfaces",
+        request: "assignRuleInterfaces",
+        label: "command.AssignRuleInterfaces",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "ReviewFirewallRule",
+        request: "reviewFirewallRule",
+        label: "command.ReviewFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "RemoveFirewallRule",
+        request: "removeFirewallRule",
+        label: "command.RemoveFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "firewall-rule"
+  },
+  {
     name: "NetworkZonesScreen",
     context: "Atlas",
     route: "/network-zones",
@@ -5722,6 +5806,11 @@ export const reads = {
         request: "networkLinks",
         column: "toEquipment",
         label: "related.EquipmentDetails.NetworkLinks.toEquipment"
+      },
+      {
+        request: "firewallRules",
+        column: "firewall",
+        label: "related.EquipmentDetails.FirewallRules"
       }
     ]
   },
@@ -5807,6 +5896,40 @@ export const reads = {
       "behaviour",
       "state"
     ]
+  },
+  firewallRuleDetails: {
+    kind: "view",
+    aggregate: "FirewallRule",
+    title: "name",
+    references: {
+      destinationSegment: "Segment",
+      destinationZone: "NetworkZone",
+      firewall: "Equipment",
+      serves: "Interface",
+      sourceSegment: "Segment",
+      sourceZone: "NetworkZone"
+    }
+  },
+  firewallRules: {
+    kind: "list",
+    aggregate: "FirewallRule",
+    columns: [
+      "name",
+      "firewall",
+      "firewallName",
+      "action",
+      "sourceScope",
+      "destinationScope",
+      "ports",
+      "reviewedOn",
+      "state"
+    ],
+    references: {
+      firewall: "Equipment"
+    },
+    copies: {
+      firewallName: "firewall"
+    }
   },
   frameworkDetails: {
     kind: "view",
@@ -6537,7 +6660,14 @@ export const reads = {
       toApplication: "Application",
       toDataStore: "DataStore",
       toDevice: "Device"
-    }
+    },
+    related: [
+      {
+        request: "ruleCoverage",
+        column: "serves",
+        label: "related.InterfaceDetails.RuleCoverage"
+      }
+    ]
   },
   interfaces: {
     kind: "list",
@@ -7335,6 +7465,32 @@ export const reads = {
     references: {
       other: "ManagementRole",
       role: "ManagementRole"
+    }
+  },
+  ruleCoverage: {
+    kind: "list",
+    aggregate: "FirewallRule",
+    columns: [
+      "name",
+      "firewall",
+      "action",
+      "sourceScope",
+      "sourceZone",
+      "sourceSegment",
+      "destinationScope",
+      "destinationZone",
+      "destinationSegment",
+      "ports",
+      "serves",
+      "state"
+    ],
+    references: {
+      destinationSegment: "Segment",
+      destinationZone: "NetworkZone",
+      firewall: "Equipment",
+      serves: "Interface",
+      sourceSegment: "Segment",
+      sourceZone: "NetworkZone"
     }
   },
   scopeDetails: {
@@ -8290,6 +8446,10 @@ export const pickers = {
     list: "equipmentTypes",
     label: "name"
   },
+  FirewallRule: {
+    list: "firewallRules",
+    label: "name"
+  },
   Framework: {
     list: "frameworks",
     label: "name"
@@ -8316,6 +8476,10 @@ export const pickers = {
   },
   InterestedParty: {
     list: "interestedParties",
+    label: "name"
+  },
+  Interface: {
+    list: "interfaces",
     label: "name"
   },
   Maker: {
@@ -8513,6 +8677,9 @@ export const hints = {
   },
   changeEquipment: {
     description: "multiline"
+  },
+  changeFirewallRule: {
+    purpose: "multiline"
   },
   changeHost: {
     description: "multiline"
@@ -8749,6 +8916,9 @@ export const hints = {
     purpose: "multiline"
   },
   recordDataStorage: {
+    purpose: "multiline"
+  },
+  recordFirewallRule: {
     purpose: "multiline"
   },
   recordFulfilment: {
@@ -9052,6 +9222,7 @@ export const search: Readonly<Record<string, string>> = {
   device: "Device",
   equipment: "Equipment",
   equipment_type: "EquipmentType",
+  firewall_rule: "FirewallRule",
   framework: "Framework",
   glpi_link: "GlpiLink",
   host: "Host",
