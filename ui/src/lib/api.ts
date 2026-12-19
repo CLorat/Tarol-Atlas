@@ -73,6 +73,8 @@ export type ManagementReviewId = Id<'ManagementReview'>;
 export type ManagementRoleId = Id<'ManagementRole'>;
 /** The id of a Need (a UUID string). */
 export type NeedId = Id<'Need'>;
+/** The id of a NetworkLink (a UUID string). */
+export type NetworkLinkId = Id<'NetworkLink'>;
 /** The id of a NetworkZone (a UUID string). */
 export type NetworkZoneId = Id<'NetworkZone'>;
 /** The id of a Objective (a UUID string). */
@@ -505,6 +507,11 @@ export interface AssignHostSegments {
   segments: IdOfSegment[];
 }
 
+export interface AssignLinkVlans {
+  mode: PortMode;
+  segments: IdOfSegment[];
+}
+
 export interface AssignSpaceCharacteristics {
   characteristics: IdOfCharacteristic[];
 }
@@ -782,6 +789,14 @@ export interface ChangeInterface {
 
 export interface ChangeInterfaceOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeLink {
+  fromPort: PortName | null;
+  toPort: PortName | null;
+  speed: LinkSpeed | null;
+  purpose: LinkPurpose;
+  description: Description | null;
 }
 
 export interface ChangeNeed {
@@ -1136,6 +1151,21 @@ export interface ConcludeContract {
   hosts: IdOfHost[];
   spaces: IdOfSpace[];
   requirements: IdOfRequirement[];
+  description: Description | null;
+}
+
+export interface ConnectLink {
+  fromEquipment: IdOfEquipment;
+  toHost: IdOfHost | null;
+  toDevice: IdOfDevice | null;
+  name: LinkName;
+  fromPort: PortName | null;
+  toEquipment: IdOfEquipment | null;
+  toPort: PortName | null;
+  speed: LinkSpeed | null;
+  mode: PortMode;
+  segments: IdOfSegment[];
+  purpose: LinkPurpose;
   description: Description | null;
 }
 
@@ -2305,6 +2335,8 @@ export type IdOfMaker = MakerId;
 
 export type IdOfManagementRole = ManagementRoleId;
 
+export type IdOfNetworkLink = NetworkLinkId;
+
 export type IdOfNetworkZone = NetworkZoneId;
 
 export type IdOfOperatingSystem = OperatingSystemId;
@@ -2457,6 +2489,10 @@ export type LegalBasis = "Consent" | "Contract" | "LegalObligation" | "VitalInte
 
 export type LegalName = string;
 
+export type LinkName = string;
+
+export type LinkPurpose = "Edge" | "Uplink" | "Peer";
+
 export interface LinkRequirementAssets {
   applications: IdOfApplication[];
   hosts: IdOfHost[];
@@ -2464,6 +2500,8 @@ export interface LinkRequirementAssets {
   equipment: IdOfEquipment[];
   accounts: IdOfAccount[];
 }
+
+export type LinkSpeed = "Mbit100" | "Gbit1" | "Gbit10" | "Gbit25" | "Gbit40" | "Gbit100";
 
 export interface LocateTechnicalSystem {
   location: IdOfSpace | null;
@@ -2623,6 +2661,44 @@ export interface NeedsRow {
   spaceName?: string;
 }
 
+export interface NetworkLinkDetails {
+  id: string;
+  name: LinkName;
+  fromEquipment: IdOfEquipment;
+  fromPort: PortName | null;
+  toEquipment: IdOfEquipment | null;
+  toHost: IdOfHost | null;
+  toDevice: IdOfDevice | null;
+  toPort: PortName | null;
+  speed: LinkSpeed | null;
+  mode: PortMode;
+  segments: IdOfSegment[];
+  purpose: LinkPurpose;
+  redundantWith: IdOfNetworkLink | null;
+  description: Description | null;
+  state: NetworkLinkState;
+}
+
+export type NetworkLinkState = "Active" | "Removed";
+
+export interface NetworkLinksRow {
+  id: string;
+  name: string;
+  fromEquipment: string;
+  fromPort: string | null;
+  toEquipment: string | null;
+  toHost: string | null;
+  toDevice: string | null;
+  toPort: string | null;
+  speed: LinkSpeed | null;
+  mode: PortMode;
+  state: NetworkLinkState;
+  fromEquipmentName?: string;
+  toEquipmentName?: string;
+  toHostName?: string;
+  toDeviceName?: string;
+}
+
 export interface NetworkZoneDetails {
   id: string;
   name: ZoneName;
@@ -2724,6 +2800,10 @@ export type OsFamily = "Windows" | "Linux" | "Other";
 
 export interface PairEquipment {
   partner: IdOfEquipment;
+}
+
+export interface PairLink {
+  partner: IdOfNetworkLink;
 }
 
 export type PartyKind = "Customer" | "Authority" | "Employees" | "WorksCouncil" | "Supplier" | "Insurer" | "Owner" | "Public" | "Other";
@@ -2836,6 +2916,10 @@ export type PolicyState = "Draft" | "InForce" | "Retired";
 export type PolicyTitle = string;
 
 export type PolicyVersion = string;
+
+export type PortMode = "Access" | "Trunk" | "Routed";
+
+export type PortName = string;
 
 export type Ports = string;
 
@@ -3067,6 +3151,8 @@ export interface RemoveAreaExclusion {
   area: IdOfBusinessArea;
 }
 
+export type RemoveLink = object;
+
 export interface RemoveScopeInterface {
   counterpart: Counterpart;
 }
@@ -3141,6 +3227,10 @@ export interface RenameInterestedParty {
 
 export interface RenameInterface {
   name: InterfaceName;
+}
+
+export interface RenameLink {
+  name: LinkName;
 }
 
 export interface RenameMaker {
@@ -4112,6 +4202,23 @@ export interface TechnicalSystemsRow {
 
 export type TicketCount = number;
 
+export interface TopologyLinksRow {
+  id: string;
+  name: string;
+  fromEquipment: string;
+  fromPort: string | null;
+  toEquipment: string | null;
+  toHost: string | null;
+  toDevice: string | null;
+  toPort: string | null;
+  speed: LinkSpeed | null;
+  mode: PortMode;
+  segments: string[];
+  purpose: LinkPurpose;
+  redundantWith: string | null;
+  state: NetworkLinkState;
+}
+
 export type TransferFrequency = "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly" | "OnDemand";
 
 export type TransferKind = "Automatic" | "FileTransfer" | "ManualEntry" | "Email" | "Paper";
@@ -4126,6 +4233,8 @@ export type TrustLevel = "Untrusted" | "Low" | "Medium" | "High" | "VeryHigh";
 export type Units = number;
 
 export type UnpairEquipment = object;
+
+export type UnpairLink = object;
 
 export type Url = string;
 
@@ -4768,6 +4877,12 @@ export type AssignHostSegmentsCode = "Auth.Forbidden" | "Host.HostNameTaken" | "
 /** The input of AssignHostSegments. */
 export type AssignHostSegmentsInput = { readonly host: HostId } & AssignHostSegments;
 
+/** The codes AssignLinkVlans answers with, as the backend declares them (x-tarol-errors). */
+export type AssignLinkVlansCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.AccessCarriesOne" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "Stream.VersionConflict";
+
+/** The input of AssignLinkVlans. */
+export type AssignLinkVlansInput = { readonly networkLink: NetworkLinkId } & AssignLinkVlans;
+
 /** The codes AssignSpaceCharacteristics answers with, as the backend declares them (x-tarol-errors). */
 export type AssignSpaceCharacteristicsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
 
@@ -5136,6 +5251,12 @@ export type ChangeInterfaceOwnerCode = "Auth.Forbidden" | "Idempotency.Duplicate
 
 /** The input of ChangeInterfaceOwner. */
 export type ChangeInterfaceOwnerInput = { readonly interface: InterfaceId } & ChangeInterfaceOwner;
+
+/** The codes ChangeLink answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeLink. */
+export type ChangeLinkInput = { readonly networkLink: NetworkLinkId } & ChangeLink;
 
 /** The codes ChangeNeed answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Need.NeedDropped" | "Need.NeedExists" | "Need.NotFound" | "Stream.VersionConflict";
@@ -5555,6 +5676,12 @@ export type ConcludeContractCode = "Auth.Forbidden" | "Contract.ContractOwnerDis
 
 /** The input of ConcludeContract. */
 export type ConcludeContractInput = ConcludeContract;
+
+/** The codes ConnectLink answers with, as the backend declares them (x-tarol-errors). */
+export type ConnectLinkCode = "Auth.Forbidden" | "Device.NotFound" | "Equipment.NotFound" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.AccessCarriesOne" | "NetworkLink.LinkEquipmentRetired" | "NetworkLink.LinkNameTaken" | "NetworkLink.NotNetworkEquipment" | "NetworkLink.OneOtherEnd" | "Stream.VersionConflict";
+
+/** The input of ConnectLink. */
+export type ConnectLinkInput = ConnectLink;
 
 /** The codes ContractDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ContractDetailsCode = "Auth.Forbidden" | "Contract.NotFound";
@@ -7934,6 +8061,84 @@ export type NeedsFacets = {
 })[];
 };
 
+/** The codes NetworkLinkDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkLinkDetailsCode = "Auth.Forbidden" | "NetworkLink.NotFound";
+
+/** The codes NetworkLinks answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkLinksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of NetworkLinks. */
+export type NetworkLinksQuery = {
+  /** Equal to the row's from_equipment; absent: any */
+  readonly fromEquipment?: string | undefined;
+  /** Equal to the row's to_equipment; absent: any */
+  readonly toEquipment?: string | undefined;
+  /** Equal to the row's to_host; absent: any */
+  readonly toHost?: string | undefined;
+  /** Equal to the row's to_device; absent: any */
+  readonly toDevice?: string | undefined;
+  /** Equal to the row's mode; absent: any */
+  readonly mode?: "Access" | "Trunk" | "Routed" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("fromEquipment" | "toEquipment" | "toHost" | "toDevice" | "mode" | "state")[] | undefined;
+};
+
+/** The facet counts of NetworkLinks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type NetworkLinksFacets = {
+  /** The values of fromEquipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  fromEquipment?: ({
+  /** A value of fromEquipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toEquipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  toEquipment?: ({
+  /** A value of toEquipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toHost held by the rows of the filters, the most frequent first (an array column: per element) */
+  toHost?: ({
+  /** A value of toHost (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toDevice held by the rows of the filters, the most frequent first (an array column: per element) */
+  toDevice?: ({
+  /** A value of toDevice (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of mode held by the rows of the filters, the most frequent first (an array column: per element) */
+  mode?: ({
+  /** A value of mode (null: the rows without one) */
+  value: "Access" | "Trunk" | "Routed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Removed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes NetworkZoneDetails answers with, as the backend declares them (x-tarol-errors). */
 export type NetworkZoneDetailsCode = "Auth.Forbidden" | "NetworkZone.NotFound";
 
@@ -8092,6 +8297,12 @@ export type PairEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken
 
 /** The input of PairEquipment. */
 export type PairEquipmentInput = { readonly equipment: EquipmentId } & PairEquipment;
+
+/** The codes PairLink answers with, as the backend declares them (x-tarol-errors). */
+export type PairLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "NetworkLink.PartnerLinkRemoved" | "Stream.VersionConflict";
+
+/** The input of PairLink. */
+export type PairLinkInput = { readonly networkLink: NetworkLinkId } & PairLink;
 
 /** The codes PlanApplication answers with, as the backend declares them (x-tarol-errors). */
 export type PlanApplicationCode = "Application.ApplicationNameTaken" | "Application.ApplicationOwnerDisbanded" | "Application.ApplicationSystemRetired" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict" | "Team.NotFound" | "TechnicalSystem.NotFound";
@@ -8513,6 +8724,12 @@ export type RemoveAreaExclusionCode = "Auth.Forbidden" | "Idempotency.DuplicateK
 /** The input of RemoveAreaExclusion. */
 export type RemoveAreaExclusionInput = { readonly scope: ScopeId } & RemoveAreaExclusion;
 
+/** The codes RemoveLink answers with, as the backend declares them (x-tarol-errors). */
+export type RemoveLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "NetworkLinkState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RemoveLink. */
+export type RemoveLinkInput = { readonly networkLink: NetworkLinkId } & RemoveLink;
+
 /** The codes RemoveScopeInterface answers with, as the backend declares them (x-tarol-errors). */
 export type RemoveScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Scope.NotFound" | "Scope.ScopeNameTaken" | "Scope.ScopeWithdrawn" | "Stream.VersionConflict";
 
@@ -8626,6 +8843,12 @@ export type RenameInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" 
 
 /** The input of RenameInterface. */
 export type RenameInterfaceInput = { readonly interface: InterfaceId } & RenameInterface;
+
+/** The codes RenameLink answers with, as the backend declares them (x-tarol-errors). */
+export type RenameLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "Stream.VersionConflict";
+
+/** The input of RenameLink. */
+export type RenameLinkInput = { readonly networkLink: NetworkLinkId } & RenameLink;
 
 /** The codes RenameMaker answers with, as the backend declares them (x-tarol-errors). */
 export type RenameMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Maker.MakerNameTaken" | "Maker.MakerRetired" | "Maker.NotFound" | "Stream.VersionConflict";
@@ -10569,11 +10792,11 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
-  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
+  readonly aggregate?: readonly ("Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor")[] | undefined;
   /** Only the findings of this item */
   readonly id?: string | undefined;
   /** The cursor of the previous page (its next) */
@@ -10587,11 +10810,11 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "link-from-retired-equipment" | "link-to-retired-device" | "link-to-retired-equipment" | "link-to-retired-host" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "trunk-without-vlans" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
-  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
+  aggregate: "Account" | "Application" | "BusinessProcess" | "Contract" | "DataProcessing" | "DataStorage" | "DataStore" | "Device" | "Equipment" | "Framework" | "Fulfilment" | "GlpiLink" | "Host" | "InterestedParty" | "Interface" | "ManagementReview" | "ManagementRole" | "NetworkLink" | "Objective" | "Policy" | "Requirement" | "Risk" | "SystemNeed" | "Team" | "TechnicalSystem" | "Vendor";
   /** The item the finding is about */
   id: string;
   /** The message's values by placeholder name (dates yyyy-MM-dd, numbers invariant, enums by name) */
@@ -10819,6 +11042,81 @@ export type TechnicalSystemsFacets = {
 })[];
 };
 
+/** The codes TopologyLinks answers with, as the backend declares them (x-tarol-errors). */
+export type TopologyLinksCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of TopologyLinks. */
+export type TopologyLinksQuery = {
+  /** Equal to the row's from_equipment; absent: any */
+  readonly fromEquipment?: string | undefined;
+  /** Equal to the row's to_equipment; absent: any */
+  readonly toEquipment?: string | undefined;
+  /** Equal to the row's to_host; absent: any */
+  readonly toHost?: string | undefined;
+  /** Equal to the row's to_device; absent: any */
+  readonly toDevice?: string | undefined;
+  /** Equal to the row's redundant_with; absent: any */
+  readonly redundantWith?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Removed" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("fromEquipment" | "toEquipment" | "toHost" | "toDevice" | "redundantWith" | "state")[] | undefined;
+};
+
+/** The facet counts of TopologyLinks (`facets: [...]`): per facet the values held, the most frequent first. */
+export type TopologyLinksFacets = {
+  /** The values of fromEquipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  fromEquipment?: ({
+  /** A value of fromEquipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toEquipment held by the rows of the filters, the most frequent first (an array column: per element) */
+  toEquipment?: ({
+  /** A value of toEquipment (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toHost held by the rows of the filters, the most frequent first (an array column: per element) */
+  toHost?: ({
+  /** A value of toHost (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of toDevice held by the rows of the filters, the most frequent first (an array column: per element) */
+  toDevice?: ({
+  /** A value of toDevice (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of redundantWith held by the rows of the filters, the most frequent first (an array column: per element) */
+  redundantWith?: ({
+  /** A value of redundantWith (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Removed" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes TreatRisk answers with, as the backend declares them (x-tarol-errors). */
 export type TreatRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Risk.AcceptWithAccept" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
 
@@ -10830,6 +11128,12 @@ export type UnpairEquipmentCode = "Auth.Forbidden" | "Equipment.EquipmentNameTak
 
 /** The input of UnpairEquipment. */
 export type UnpairEquipmentInput = { readonly equipment: EquipmentId } & UnpairEquipment;
+
+/** The codes UnpairLink answers with, as the backend declares them (x-tarol-errors). */
+export type UnpairLinkCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkLink.LinkNameTaken" | "NetworkLink.LinkRemoved" | "NetworkLink.NotFound" | "Stream.VersionConflict";
+
+/** The input of UnpairLink. */
+export type UnpairLinkInput = { readonly networkLink: NetworkLinkId } & UnpairLink;
 
 /** The codes VendorDetails answers with, as the backend declares them (x-tarol-errors). */
 export type VendorDetailsCode = "Auth.Forbidden" | "Vendor.NotFound";
@@ -11039,18 +11343,22 @@ export const shapes = {
     InterfaceKind: ["Interface", "Dependency"],
     InterfaceState: ["Active", "Retired"],
     LegalBasis: ["Consent", "Contract", "LegalObligation", "VitalInterests", "PublicTask", "LegitimateInterests"],
+    LinkPurpose: ["Edge", "Uplink", "Peer"],
+    LinkSpeed: ["Mbit100", "Gbit1", "Gbit10", "Gbit25", "Gbit40", "Gbit100"],
     MakerState: ["Active", "Retired"],
     ManagementReviewState: ["Planned", "Held", "Cancelled"],
     ManagementRoleState: ["Active", "Retired"],
     Mobility: ["Fixed", "Mobile"],
     NeedImportance: ["Needed", "Helpful"],
     NeedState: ["Active", "Dropped"],
+    NetworkLinkState: ["Active", "Removed"],
     NetworkZoneState: ["Active", "Retired"],
     ObjectiveState: ["Open", "Achieved", "Missed"],
     OperatingSystemState: ["Active", "Retired"],
     OsFamily: ["Windows", "Linux", "Other"],
     PartyKind: ["Customer", "Authority", "Employees", "WorksCouncil", "Supplier", "Insurer", "Owner", "Public", "Other"],
     PolicyState: ["Draft", "InForce", "Retired"],
+    PortMode: ["Access", "Trunk", "Routed"],
     ProcessFlowState: ["Active", "Ended"],
     ProcessKind: ["ValueCreating", "Management", "Supporting"],
     ProtectionLevel: ["Public", "Internal", "Restricted", "HighSecurity"],
@@ -11990,6 +12298,28 @@ export const shapes = {
         },
       },
     },
+    assignLinkVlans: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+      fields: {
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+      },
+    },
     assignSpaceCharacteristics: {
       kind: "change",
       params: {
@@ -12640,6 +12970,38 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeLink: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+      fields: {
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        purpose: {
+          type: "enum",
+          enum: "LinkPurpose",
+        },
+        description: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -13595,6 +13957,66 @@ export const shapes = {
             type: "id",
             id: "Requirement",
           },
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    connectLink: {
+      kind: "creation",
+      params: {},
+      fields: {
+        fromEquipment: {
+          type: "id",
+          id: "Equipment",
+        },
+        toHost: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        toDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        name: {
+          type: "text",
+        },
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toEquipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        purpose: {
+          type: "enum",
+          enum: "LinkPurpose",
         },
         description: {
           type: "text",
@@ -14997,6 +15419,21 @@ export const shapes = {
         },
       },
     },
+    pairLink: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+      fields: {
+        partner: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+    },
     planApplication: {
       kind: "creation",
       params: {},
@@ -15768,6 +16205,16 @@ export const shapes = {
         },
       },
     },
+    removeLink: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+      fields: {},
+    },
     removeScopeInterface: {
       kind: "change",
       params: {
@@ -16027,6 +16474,20 @@ export const shapes = {
         interface: {
           type: "id",
           id: "Interface",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameLink: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
         },
       },
       fields: {
@@ -17212,6 +17673,16 @@ export const shapes = {
         equipment: {
           type: "id",
           id: "Equipment",
+        },
+      },
+      fields: {},
+    },
+    unpairLink: {
+      kind: "change",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
         },
       },
       fields: {},
@@ -22677,6 +23148,177 @@ export const shapes = {
       sort: ["Process"],
       facets: ["process", "space", "importance", "protection", "state"],
     },
+    networkLinkDetails: {
+      kind: "view",
+      params: {
+        networkLink: {
+          type: "id",
+          id: "NetworkLink",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromEquipment: {
+          type: "id",
+          id: "Equipment",
+        },
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toEquipment: {
+          type: "id",
+          id: "Equipment",
+          nullable: true,
+        },
+        toHost: {
+          type: "id",
+          id: "Host",
+          nullable: true,
+        },
+        toDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        purpose: {
+          type: "enum",
+          enum: "LinkPurpose",
+        },
+        redundantWith: {
+          type: "id",
+          id: "NetworkLink",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkLinkState",
+        },
+      },
+    },
+    networkLinks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromEquipment: {
+          type: "uuid",
+        },
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toEquipment: {
+          type: "uuid",
+          nullable: true,
+        },
+        toHost: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkLinkState",
+        },
+        fromEquipmentName: {
+          type: "text",
+          optional: true,
+        },
+        toEquipmentName: {
+          type: "text",
+          optional: true,
+        },
+        toHostName: {
+          type: "text",
+          optional: true,
+        },
+        toDeviceName: {
+          type: "text",
+          optional: true,
+        },
+      },
+      filters: {
+        fromEquipment: {
+          type: "uuid",
+          optional: true,
+        },
+        toEquipment: {
+          type: "uuid",
+          optional: true,
+        },
+        toHost: {
+          type: "uuid",
+          optional: true,
+        },
+        toDevice: {
+          type: "uuid",
+          optional: true,
+        },
+        mode: {
+          type: "enum",
+          values: ["Access", "Trunk", "Routed"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["fromEquipment", "toEquipment", "toHost", "toDevice", "mode", "state"],
+    },
     networkZoneDetails: {
       kind: "view",
       params: {
@@ -26176,7 +26818,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -26184,7 +26826,7 @@ export const shapes = {
         },
         aggregate: {
           type: "enum",
-          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+          values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
         },
         id: {
           type: "uuid",
@@ -26198,7 +26840,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "link-from-retired-equipment", "link-to-retired-device", "link-to-retired-equipment", "link-to-retired-host", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "trunk-without-vlans", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -26214,7 +26856,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
+            values: ["Account", "Application", "BusinessProcess", "Contract", "DataProcessing", "DataStorage", "DataStore", "Device", "Equipment", "Framework", "Fulfilment", "GlpiLink", "Host", "InterestedParty", "Interface", "ManagementReview", "ManagementRole", "NetworkLink", "Objective", "Policy", "Requirement", "Risk", "SystemNeed", "Team", "TechnicalSystem", "Vendor"],
           },
           optional: true,
         },
@@ -26572,6 +27214,97 @@ export const shapes = {
       },
       sort: ["Name"],
       facets: ["parent", "type", "owner", "isoRelevant", "state", "confidentiality", "integrity", "availability"],
+    },
+    topologyLinks: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        fromEquipment: {
+          type: "uuid",
+        },
+        fromPort: {
+          type: "text",
+          nullable: true,
+        },
+        toEquipment: {
+          type: "uuid",
+          nullable: true,
+        },
+        toHost: {
+          type: "uuid",
+          nullable: true,
+        },
+        toDevice: {
+          type: "uuid",
+          nullable: true,
+        },
+        toPort: {
+          type: "text",
+          nullable: true,
+        },
+        speed: {
+          type: "enum",
+          enum: "LinkSpeed",
+          nullable: true,
+        },
+        mode: {
+          type: "enum",
+          enum: "PortMode",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        purpose: {
+          type: "enum",
+          enum: "LinkPurpose",
+        },
+        redundantWith: {
+          type: "uuid",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkLinkState",
+        },
+      },
+      filters: {
+        fromEquipment: {
+          type: "uuid",
+          optional: true,
+        },
+        toEquipment: {
+          type: "uuid",
+          optional: true,
+        },
+        toHost: {
+          type: "uuid",
+          optional: true,
+        },
+        toDevice: {
+          type: "uuid",
+          optional: true,
+        },
+        redundantWith: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Removed"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["fromEquipment", "toEquipment", "toHost", "toDevice", "redundantWith", "state"],
     },
     vendorDetails: {
       kind: "view",
@@ -26953,6 +27686,8 @@ export const requests = {
   assignHostDependencies: ({ host, ...body }: AssignHostDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-dependencies`, body }),
   /** POST /api/hosts/{host}/assign-host-segments */
   assignHostSegments: ({ host, ...body }: AssignHostSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segments`, body }),
+  /** POST /api/network-links/{networkLink}/assign-link-vlans */
+  assignLinkVlans: ({ networkLink, ...body }: AssignLinkVlansInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/assign-link-vlans`, body }),
   /** POST /api/spaces/{space}/assign-space-characteristics */
   assignSpaceCharacteristics: ({ space, ...body }: AssignSpaceCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/assign-space-characteristics`, body }),
   /** POST /api/technical-systems/{technicalSystem}/assign-technical-system-characteristics */
@@ -27025,6 +27760,8 @@ export const requests = {
   changeInterface: ({ interface: interface_, ...body }: ChangeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface`, body }),
   /** POST /api/interfaces/{interface}/change-interface-owner */
   changeInterfaceOwner: ({ interface: interface_, ...body }: ChangeInterfaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface-owner`, body }),
+  /** POST /api/network-links/{networkLink}/change-link */
+  changeLink: ({ networkLink, ...body }: ChangeLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/change-link`, body }),
   /** POST /api/needs/{need}/change-need */
   changeNeed: ({ need, ...body }: ChangeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/change-need`, body }),
   /** POST /api/network-zones/{networkZone}/change-network-zone */
@@ -27117,6 +27854,8 @@ export const requests = {
   communications: (query: CommunicationsQuery = {}): ReadRequest => ({ path: `/api/communications`, query }),
   /** POST /api/contracts */
   concludeContract: (body: ConcludeContractInput): ChangeRequest<Created<ContractId>> => ({ method: 'POST', path: `/api/contracts`, body }),
+  /** POST /api/network-links */
+  connectLink: (body: ConnectLinkInput): ChangeRequest<Created<NetworkLinkId>> => ({ method: 'POST', path: `/api/network-links`, body }),
   /** GET /api/contracts/{contract} */
   contractDetails: ({ contract }: { readonly contract: ContractId }): ReadRequest => ({ path: `/api/contracts/${enc(contract)}`, subject: contract, stream: "Contract" }),
   /** GET /api/contracts */
@@ -27385,6 +28124,10 @@ export const requests = {
   needDetails: ({ need }: { readonly need: NeedId }): ReadRequest => ({ path: `/api/needs/${enc(need)}`, subject: need, stream: "Need" }),
   /** GET /api/needs */
   needs: (query: NeedsQuery = {}): ReadRequest => ({ path: `/api/needs`, query }),
+  /** GET /api/network-links/{networkLink} */
+  networkLinkDetails: ({ networkLink }: { readonly networkLink: NetworkLinkId }): ReadRequest => ({ path: `/api/network-links/${enc(networkLink)}`, subject: networkLink, stream: "NetworkLink" }),
+  /** GET /api/network-links */
+  networkLinks: (query: NetworkLinksQuery = {}): ReadRequest => ({ path: `/api/network-links`, query }),
   /** GET /api/network-zones/{networkZone} */
   networkZoneDetails: ({ networkZone }: { readonly networkZone: NetworkZoneId }): ReadRequest => ({ path: `/api/network-zones/${enc(networkZone)}`, subject: networkZone, stream: "NetworkZone" }),
   /** GET /api/network-zones */
@@ -27403,6 +28146,8 @@ export const requests = {
   organisationDetails: (): ReadRequest => ({ path: `/api/organisation` }),
   /** POST /api/equipments/{equipment}/pair-equipment */
   pairEquipment: ({ equipment, ...body }: PairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/pair-equipment`, body }),
+  /** POST /api/network-links/{networkLink}/pair-link */
+  pairLink: ({ networkLink, ...body }: PairLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/pair-link`, body }),
   /** POST /api/applications/planned */
   planApplication: (body: PlanApplicationInput): ChangeRequest<Created<ApplicationId>> => ({ method: 'POST', path: `/api/applications/planned`, body }),
   /** POST /api/data-stores/planned */
@@ -27469,6 +28214,8 @@ export const requests = {
   regimes: (query: RegimesQuery = {}): ReadRequest => ({ path: `/api/regimes`, query }),
   /** POST /api/scopes/{scope}/remove-area-exclusion */
   removeAreaExclusion: ({ scope, ...body }: RemoveAreaExclusionInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-area-exclusion`, body }),
+  /** POST /api/network-links/{networkLink}/remove-link */
+  removeLink: ({ networkLink, ...body }: RemoveLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/remove-link`, body }),
   /** POST /api/scopes/{scope}/remove-scope-interface */
   removeScopeInterface: ({ scope, ...body }: RemoveScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/remove-scope-interface`, body }),
   /** POST /api/scopes/{scope}/remove-site-exclusion */
@@ -27507,6 +28254,8 @@ export const requests = {
   renameInterestedParty: ({ interestedParty, ...body }: RenameInterestedPartyInput): ChangeRequest => ({ method: 'POST', path: `/api/interested-parties/${enc(interestedParty)}/rename-interested-party`, body }),
   /** POST /api/interfaces/{interface}/rename-interface */
   renameInterface: ({ interface: interface_, ...body }: RenameInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/rename-interface`, body }),
+  /** POST /api/network-links/{networkLink}/rename-link */
+  renameLink: ({ networkLink, ...body }: RenameLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/rename-link`, body }),
   /** POST /api/makers/{maker}/rename-maker */
   renameMaker: ({ maker, ...body }: RenameMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/rename-maker`, body }),
   /** POST /api/network-zones/{networkZone}/rename-network-zone */
@@ -27757,10 +28506,14 @@ export const requests = {
   technicalSystemDetails: ({ technicalSystem }: { readonly technicalSystem: TechnicalSystemId }): ReadRequest => ({ path: `/api/technical-systems/${enc(technicalSystem)}`, subject: technicalSystem, stream: "TechnicalSystem" }),
   /** GET /api/technical-systems */
   technicalSystems: (query: TechnicalSystemsQuery = {}): ReadRequest => ({ path: `/api/technical-systems`, query }),
+  /** GET /api/topology-links */
+  topologyLinks: (query: TopologyLinksQuery = {}): ReadRequest => ({ path: `/api/topology-links`, query }),
   /** POST /api/risks/{risk}/treat-risk */
   treatRisk: ({ risk, ...body }: TreatRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/treat-risk`, body }),
   /** POST /api/equipments/{equipment}/unpair-equipment */
   unpairEquipment: ({ equipment, ...body }: UnpairEquipmentInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/unpair-equipment`, body }),
+  /** POST /api/network-links/{networkLink}/unpair-link */
+  unpairLink: ({ networkLink, ...body }: UnpairLinkInput): ChangeRequest => ({ method: 'POST', path: `/api/network-links/${enc(networkLink)}/unpair-link`, body }),
   /** GET /api/vendors/{vendor} */
   vendorDetails: ({ vendor }: { readonly vendor: VendorId }): ReadRequest => ({ path: `/api/vendors/${enc(vendor)}`, subject: vendor, stream: "Vendor" }),
   /** GET /api/vendor-kinds/{vendorKind} */
@@ -27977,6 +28730,10 @@ export const rules = {
   assignHostSegments: {
     "segments": [{"rule":"Required","code":"Required"}],
   },
+  assignLinkVlans: {
+    "mode": [{"rule":"Required","code":"Required"}],
+    "segments": [{"rule":"Required","code":"Required"}],
+  },
   assignSpaceCharacteristics: {
     "characteristics": [{"rule":"Required","code":"Required"}],
   },
@@ -28099,6 +28856,12 @@ export const rules = {
   },
   changeInterfaceOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeLink: {
+    "fromPort": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "toPort": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "purpose": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   changeNeed: {
     "importance": [{"rule":"Required","code":"Required"}],
@@ -28278,6 +29041,16 @@ export const rules = {
     "hosts": [{"rule":"Required","code":"Required"}],
     "spaces": [{"rule":"Required","code":"Required"}],
     "requirements": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  connectLink: {
+    "fromEquipment": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "fromPort": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "toPort": [{"rule":"Length","code":"Length","min":1,"max":60}],
+    "mode": [{"rule":"Required","code":"Required"}],
+    "segments": [{"rule":"Required","code":"Required"}],
+    "purpose": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   countFleet: {
@@ -28553,6 +29326,9 @@ export const rules = {
   pairEquipment: {
     "partner": [{"rule":"Required","code":"Required"}],
   },
+  pairLink: {
+    "partner": [{"rule":"Required","code":"Required"}],
+  },
   planApplication: {
     "system": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -28755,6 +29531,9 @@ export const rules = {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameInterface: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameLink: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
   renameMaker: {
@@ -28972,6 +29751,7 @@ export const limits = {
   managementReviews: { facets: { maxItems: 8 } },
   managementRoles: { facets: { maxItems: 8 } },
   needs: { facets: { maxItems: 8 } },
+  networkLinks: { facets: { maxItems: 8 } },
   networkZones: { facets: { maxItems: 8 } },
   objectives: { facets: { maxItems: 8 } },
   operatingSystems: { facets: { maxItems: 8 } },
@@ -29004,6 +29784,7 @@ export const limits = {
   teams: { facets: { maxItems: 8 } },
   technicalSystemCharacteristics: { facets: { maxItems: 8 } },
   technicalSystems: { facets: { maxItems: 8 } },
+  topologyLinks: { facets: { maxItems: 8 } },
   vendorKinds: { facets: { maxItems: 8 } },
   vendors: { facets: { maxItems: 8 } },
 } as const;
@@ -29052,6 +29833,7 @@ export const errors = {
   assignHostCharacteristics: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostDependencies: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostSegments: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignLinkVlans: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.AccessCarriesOne", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
   assignSpaceCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   assignTechnicalSystemCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -29088,6 +29870,7 @@ export const errors = {
   changeInterestedPartyOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "InterestedParty.PartyRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NoFrequency", "Interface.NoPerformer", "Interface.NoProtocol", "Interface.NotFound", "Stream.VersionConflict"],
   changeInterfaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict", "Team.NotFound"],
+  changeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
   changeNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "NetworkZone.ZoneNameTaken", "NetworkZone.ZoneRetired", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
@@ -29134,6 +29917,7 @@ export const errors = {
   communicationDetails: ["Auth.Forbidden", "Communication.NotFound"],
   communications: ["Auth.Forbidden", "Projection.Building"],
   concludeContract: ["Auth.Forbidden", "Contract.ContractOwnerDisbanded", "Contract.EndsBeforeStart", "Contract.NoticeWithoutEnd", "Contract.VendorNotActive", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "Vendor.NotFound"],
+  connectLink: ["Auth.Forbidden", "Device.NotFound", "Equipment.NotFound", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.AccessCarriesOne", "NetworkLink.LinkEquipmentRetired", "NetworkLink.LinkNameTaken", "NetworkLink.NotNetworkEquipment", "NetworkLink.OneOtherEnd", "Stream.VersionConflict"],
   contractDetails: ["Auth.Forbidden", "Contract.NotFound"],
   contracts: ["Auth.Forbidden", "Projection.Building"],
   countFleet: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
@@ -29268,6 +30052,8 @@ export const errors = {
   nameClusterManager: ["Application.NotFound", "Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.ManagedOnlyCluster", "Host.ManagerRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   needDetails: ["Auth.Forbidden", "Need.NotFound"],
   needs: ["Auth.Forbidden", "Projection.Building"],
+  networkLinkDetails: ["Auth.Forbidden", "NetworkLink.NotFound"],
+  networkLinks: ["Auth.Forbidden", "Projection.Building"],
   networkZoneDetails: ["Auth.Forbidden", "NetworkZone.NotFound"],
   networkZones: ["Auth.Forbidden", "Projection.Building"],
   objectiveDetails: ["Auth.Forbidden", "Objective.NotFound"],
@@ -29277,6 +30063,7 @@ export const errors = {
   operatingSystems: ["Auth.Forbidden", "Projection.Building"],
   organisationDetails: ["Auth.Forbidden", "Organisation.NotFound", "Tenant.Required"],
   pairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Equipment.PartnerOtherKind", "Equipment.PartnerRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  pairLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "NetworkLink.PartnerLinkRemoved", "Stream.VersionConflict"],
   planApplication: ["Application.ApplicationNameTaken", "Application.ApplicationOwnerDisbanded", "Application.ApplicationSystemRetired", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDataStore: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreOwnerDisbanded", "DataStore.DataStoreSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
   planDevice: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceOwnerDisbanded", "Device.DeviceSystemRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound", "TechnicalSystem.NotFound"],
@@ -29310,6 +30097,7 @@ export const errors = {
   regimeDetails: ["Auth.Forbidden", "Regime.NotFound"],
   regimes: ["Auth.Forbidden", "Projection.Building"],
   removeAreaExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  removeLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "NetworkLinkState.NotAllowed", "Stream.VersionConflict"],
   removeScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   removeSiteExclusion: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   renameAccount: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -29329,6 +30117,7 @@ export const errors = {
   renameHostType: ["Auth.Forbidden", "Host.HostTypeNotInUse", "HostType.HostTypeNameTaken", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
+  renameLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
   renameMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "Stream.VersionConflict"],
   renameNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "NetworkZone.ZoneNameTaken", "NetworkZone.ZoneRetired", "Stream.VersionConflict"],
   renameOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
@@ -29454,8 +30243,10 @@ export const errors = {
   technicalSystemCharacteristics: ["Auth.Forbidden", "Projection.Building"],
   technicalSystemDetails: ["Auth.Forbidden", "TechnicalSystem.NotFound"],
   technicalSystems: ["Auth.Forbidden", "Projection.Building"],
+  topologyLinks: ["Auth.Forbidden", "Projection.Building"],
   treatRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.AcceptWithAccept", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
   unpairEquipment: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  unpairLink: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkLink.LinkNameTaken", "NetworkLink.LinkRemoved", "NetworkLink.NotFound", "Stream.VersionConflict"],
   vendorDetails: ["Auth.Forbidden", "Vendor.NotFound"],
   vendorKindDetails: ["Auth.Forbidden", "VendorKind.NotFound"],
   vendorKinds: ["Auth.Forbidden", "Projection.Building"],
@@ -29573,6 +30364,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/hosts/{host}/assign-host-segments */
       assignHostSegments: (input: AssignHostSegmentsInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSegmentsCode>> =>
         client.change(requests.assignHostSegments(input), options) as Promise<Result<undefined, AssignHostSegmentsCode>>,
+      /** POST /api/network-links/{networkLink}/assign-link-vlans */
+      assignLinkVlans: (input: AssignLinkVlansInput, options?: ChangeOptions): Promise<Result<undefined, AssignLinkVlansCode>> =>
+        client.change(requests.assignLinkVlans(input), options) as Promise<Result<undefined, AssignLinkVlansCode>>,
       /** POST /api/spaces/{space}/assign-space-characteristics */
       assignSpaceCharacteristics: (input: AssignSpaceCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignSpaceCharacteristicsCode>> =>
         client.change(requests.assignSpaceCharacteristics(input), options) as Promise<Result<undefined, AssignSpaceCharacteristicsCode>>,
@@ -29663,6 +30457,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/change-interface-owner */
       changeInterfaceOwner: (input: ChangeInterfaceOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeInterfaceOwnerCode>> =>
         client.change(requests.changeInterfaceOwner(input), options) as Promise<Result<undefined, ChangeInterfaceOwnerCode>>,
+      /** POST /api/network-links/{networkLink}/change-link */
+      changeLink: (input: ChangeLinkInput, options?: ChangeOptions): Promise<Result<undefined, ChangeLinkCode>> =>
+        client.change(requests.changeLink(input), options) as Promise<Result<undefined, ChangeLinkCode>>,
       /** POST /api/needs/{need}/change-need */
       changeNeed: (input: ChangeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNeedCode>> =>
         client.change(requests.changeNeed(input), options) as Promise<Result<undefined, ChangeNeedCode>>,
@@ -29780,6 +30577,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/contracts */
       concludeContract: (input: ConcludeContractInput, options?: ChangeOptions): Promise<Result<Created<ContractId>, ConcludeContractCode>> =>
         client.change<Created<ContractId>>(requests.concludeContract(input), options) as Promise<Result<Created<ContractId>, ConcludeContractCode>>,
+      /** POST /api/network-links */
+      connectLink: (input: ConnectLinkInput, options?: ChangeOptions): Promise<Result<Created<NetworkLinkId>, ConnectLinkCode>> =>
+        client.change<Created<NetworkLinkId>>(requests.connectLink(input), options) as Promise<Result<Created<NetworkLinkId>, ConnectLinkCode>>,
       /** POST /api/spaces/{space}/count-fleet */
       countFleet: (input: CountFleetInput, options?: ChangeOptions): Promise<Result<undefined, CountFleetCode>> =>
         client.change(requests.countFleet(input), options) as Promise<Result<undefined, CountFleetCode>>,
@@ -29990,6 +30790,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/equipments/{equipment}/pair-equipment */
       pairEquipment: (input: PairEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, PairEquipmentCode>> =>
         client.change(requests.pairEquipment(input), options) as Promise<Result<undefined, PairEquipmentCode>>,
+      /** POST /api/network-links/{networkLink}/pair-link */
+      pairLink: (input: PairLinkInput, options?: ChangeOptions): Promise<Result<undefined, PairLinkCode>> =>
+        client.change(requests.pairLink(input), options) as Promise<Result<undefined, PairLinkCode>>,
       /** POST /api/applications/planned */
       planApplication: (input: PlanApplicationInput, options?: ChangeOptions): Promise<Result<Created<ApplicationId>, PlanApplicationCode>> =>
         client.change<Created<ApplicationId>>(requests.planApplication(input), options) as Promise<Result<Created<ApplicationId>, PlanApplicationCode>>,
@@ -30068,6 +30871,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/remove-area-exclusion */
       removeAreaExclusion: (input: RemoveAreaExclusionInput, options?: ChangeOptions): Promise<Result<undefined, RemoveAreaExclusionCode>> =>
         client.change(requests.removeAreaExclusion(input), options) as Promise<Result<undefined, RemoveAreaExclusionCode>>,
+      /** POST /api/network-links/{networkLink}/remove-link */
+      removeLink: (input: RemoveLinkInput, options?: ChangeOptions): Promise<Result<undefined, RemoveLinkCode>> =>
+        client.change(requests.removeLink(input), options) as Promise<Result<undefined, RemoveLinkCode>>,
       /** POST /api/scopes/{scope}/remove-scope-interface */
       removeScopeInterface: (input: RemoveScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RemoveScopeInterfaceCode>> =>
         client.change(requests.removeScopeInterface(input), options) as Promise<Result<undefined, RemoveScopeInterfaceCode>>,
@@ -30125,6 +30931,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/interfaces/{interface}/rename-interface */
       renameInterface: (input: RenameInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, RenameInterfaceCode>> =>
         client.change(requests.renameInterface(input), options) as Promise<Result<undefined, RenameInterfaceCode>>,
+      /** POST /api/network-links/{networkLink}/rename-link */
+      renameLink: (input: RenameLinkInput, options?: ChangeOptions): Promise<Result<undefined, RenameLinkCode>> =>
+        client.change(requests.renameLink(input), options) as Promise<Result<undefined, RenameLinkCode>>,
       /** POST /api/makers/{maker}/rename-maker */
       renameMaker: (input: RenameMakerInput, options?: ChangeOptions): Promise<Result<undefined, RenameMakerCode>> =>
         client.change(requests.renameMaker(input), options) as Promise<Result<undefined, RenameMakerCode>>,
@@ -30371,6 +31180,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/equipments/{equipment}/unpair-equipment */
       unpairEquipment: (input: UnpairEquipmentInput, options?: ChangeOptions): Promise<Result<undefined, UnpairEquipmentCode>> =>
         client.change(requests.unpairEquipment(input), options) as Promise<Result<undefined, UnpairEquipmentCode>>,
+      /** POST /api/network-links/{networkLink}/unpair-link */
+      unpairLink: (input: UnpairLinkInput, options?: ChangeOptions): Promise<Result<undefined, UnpairLinkCode>> =>
+        client.change(requests.unpairLink(input), options) as Promise<Result<undefined, UnpairLinkCode>>,
       /** POST /api/application-accesses/{applicationAccess}/withdraw-application-access */
       withdrawApplicationAccess: (input: WithdrawApplicationAccessInput, options?: ChangeOptions): Promise<Result<undefined, WithdrawApplicationAccessCode>> =>
         client.change(requests.withdrawApplicationAccess(input), options) as Promise<Result<undefined, WithdrawApplicationAccessCode>>,
@@ -30834,6 +31646,16 @@ export function tarol(client: TarolClient) {
         const r = requests.needs(query);
         return client.read<Page<NeedsRow, NeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NeedsRow, NeedsFacets>, NeedsCode>>;
       },
+      /** GET /api/network-links/{networkLink} */
+      networkLinkDetails: (p: { readonly networkLink: NetworkLinkId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NetworkLinkDetails, NetworkLinkDetailsCode>> => {
+        const r = requests.networkLinkDetails(p);
+        return client.read<NetworkLinkDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NetworkLinkDetails, NetworkLinkDetailsCode>>;
+      },
+      /** GET /api/network-links */
+      networkLinks: (query?: NetworkLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NetworkLinksRow, NetworkLinksFacets>, NetworkLinksCode>> => {
+        const r = requests.networkLinks(query);
+        return client.read<Page<NetworkLinksRow, NetworkLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NetworkLinksRow, NetworkLinksFacets>, NetworkLinksCode>>;
+      },
       /** GET /api/network-zones/{networkZone} */
       networkZoneDetails: (p: { readonly networkZone: NetworkZoneId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NetworkZoneDetails, NetworkZoneDetailsCode>> => {
         const r = requests.networkZoneDetails(p);
@@ -31236,6 +32058,11 @@ export function tarol(client: TarolClient) {
       technicalSystems: (query?: TechnicalSystemsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>> => {
         const r = requests.technicalSystems(query);
         return client.read<Page<TechnicalSystemsRow, TechnicalSystemsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TechnicalSystemsRow, TechnicalSystemsFacets>, TechnicalSystemsCode>>;
+      },
+      /** GET /api/topology-links */
+      topologyLinks: (query?: TopologyLinksQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<TopologyLinksRow, TopologyLinksFacets>, TopologyLinksCode>> => {
+        const r = requests.topologyLinks(query);
+        return client.read<Page<TopologyLinksRow, TopologyLinksFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<TopologyLinksRow, TopologyLinksFacets>, TopologyLinksCode>>;
       },
       /** GET /api/vendors/{vendor} */
       vendorDetails: (p: { readonly vendor: VendorId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<VendorDetails, VendorDetailsCode>> => {

@@ -16,6 +16,11 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'management-review-due': 'due',
     'data-store-without-engine': 'todo',
     'host-without-segment': 'todo',
+    'trunk-without-vlans': 'todo',
+    'link-from-retired-equipment': 'todo',
+    'link-to-retired-equipment': 'todo',
+    'link-to-retired-host': 'todo',
+    'link-to-retired-device': 'todo',
     'process-delivers-to-itself': 'todo',
     'device-maker-as-text': 'todo',
     'equipment-maker-as-text': 'todo',
@@ -121,6 +126,7 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     Device: '/devices',
     DataStore: '/data-stores',
     Application: '/applications',
+    NetworkLink: '/network-links',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

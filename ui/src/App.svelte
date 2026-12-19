@@ -16,6 +16,7 @@
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
     import Gdpr from './lib/Gdpr.svelte';
+    import Topology from './lib/Topology.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -71,6 +72,16 @@
 {#snippet duePage()}<Due />{/snippet}
 {#snippet protectionPage()}<ProtectionNeeds />{/snippet}
 {#snippet gdprPage()}<Gdpr />{/snippet}
+{#snippet topologyPage()}<Topology />{/snippet}
+{#snippet networkNav()}
+    <li>
+        <a href="#/topology" aria-current={current === '#/topology' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
+                {t('topology.title')}
+            </span>
+        </a>
+    </li>
+{/snippet}
 {#snippet risksPage()}<Risks />{/snippet}
 {#snippet auditPage()}<Audit />{/snippet}
 {#snippet soaPage()}<Soa />{/snippet}
@@ -152,6 +163,7 @@
         '/due': duePage,
         '/protection-needs': protectionPage,
         '/gdpr': gdprPage,
+        '/topology': topologyPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
@@ -159,7 +171,7 @@
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}
-    navGroups={{ Context: contextNav, Assets: assetsNav }}
+    navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav }}
     {icon}
 >
     {#snippet nav()}
