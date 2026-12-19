@@ -72,7 +72,7 @@ $syncProfileName = 'Atlas sync';
 // the item types the sync finds by the Atlas id in the Fields plugin (docs/glpi-mapping.md: the key)
 $keyedItemtypes = ['Computer', 'Peripheral', 'Supplier', 'Software', 'DatabaseInstance', 'Cluster', 'Location', 'Group', 'Contract', 'Appliance',
     'Glpi\\CustomAsset\\ProcessAsset', 'NetworkEquipment', 'PDU', 'Glpi\\CustomAsset\\EquipmentAsset', 'Rack',
-    'Glpi\\CustomAsset\\AccountAsset', 'Glpi\\CustomAsset\\InterfaceAsset'];
+    'Glpi\\CustomAsset\\AccountAsset', 'Glpi\\CustomAsset\\InterfaceAsset', 'Vlan', 'IPNetwork', 'Cable', 'NetworkPort'];
 
 require '/var/www/glpi/vendor/autoload.php';
 $kernel = new Kernel();

@@ -6138,6 +6138,34 @@ export const reads = {
       space: "Space"
     }
   },
+  glpiNetworkLinks: {
+    kind: "list",
+    aggregate: "NetworkLink",
+    columns: [
+      "name",
+      "fromEquipment",
+      "fromPort",
+      "toEquipment",
+      "toHost",
+      "toDevice",
+      "toPort",
+      "speed",
+      "mode",
+      "segments",
+      "purpose",
+      "redundantWith",
+      "description",
+      "state"
+    ],
+    references: {
+      fromEquipment: "Equipment",
+      redundantWith: "NetworkLink",
+      segments: "Segment",
+      toDevice: "Device",
+      toEquipment: "Equipment",
+      toHost: "Host"
+    }
+  },
   glpiProcesses: {
     kind: "list",
     aggregate: "BusinessProcess",
@@ -6166,6 +6194,24 @@ export const reads = {
       "responsibilities",
       "state"
     ]
+  },
+  glpiSegments: {
+    kind: "list",
+    aggregate: "Segment",
+    columns: [
+      "name",
+      "zone",
+      "site",
+      "vlan",
+      "subnet",
+      "gateway",
+      "description",
+      "state"
+    ],
+    references: {
+      site: "Site",
+      zone: "NetworkZone"
+    }
   },
   glpiSites: {
     kind: "list",

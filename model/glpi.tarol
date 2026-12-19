@@ -478,3 +478,15 @@ test AnUnchangedChangeRecordsNothing {
   when RecordGlpiChange { item <- "Host:1"  change <- 3  changeStatus <- "New"  changeDone <- false } by sync at 2026-12-17T10:15
   then emits nothing
 }
+
+/// What the sync reads of the segments (D-97): a GLPI VLAN for one with a VLAN id, an IP network for one with a subnet.
+list GlpiSegments of Segment version 1 {
+  columns name sort default, zone, site, vlan, subnet, gateway, description, state
+}
+
+/// What the sync reads of the network links (D-97): a GLPI Cable each, and a network port at each end with its speed and the
+/// VLANs it carries, the two ports connected.
+list GlpiNetworkLinks of NetworkLink version 1 {
+  columns name sort default, fromEquipment, fromPort, toEquipment, toHost, toDevice, toPort, speed, mode, segments, purpose,
+    redundantWith, description, state
+}

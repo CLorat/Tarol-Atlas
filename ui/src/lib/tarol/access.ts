@@ -709,11 +709,19 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  glpiNetworkLinks: {
+    viewer: "always",
+    editor: "always"
+  },
   glpiProcesses: {
     viewer: "always",
     editor: "always"
   },
   glpiRoles: {
+    viewer: "always",
+    editor: "always"
+  },
+  glpiSegments: {
     viewer: "always",
     editor: "always"
   },
