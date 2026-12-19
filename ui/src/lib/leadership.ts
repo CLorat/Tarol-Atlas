@@ -17,6 +17,8 @@ const kinds: Readonly<Record<Code, 'due' | 'todo'>> = {
     'data-store-without-engine': 'todo',
     'host-without-segment': 'todo',
     'firewall-rule-any-any': 'todo',
+    'wan-link-without-router': 'todo',
+    'segment-without-router': 'todo',
     'vpn-without-encryption': 'todo',
     'vpn-without-mfa': 'todo',
     'vpn-without-roles': 'todo',
@@ -138,6 +140,8 @@ const pages: Readonly<Record<TarolFindingsRow['aggregate'], string>> = {
     NetworkLink: '/network-links',
     FirewallRule: '/firewall-rules',
     Vpn: '/vpns',
+    WanLink: '/wan-links',
+    Segment: '/segments',
 };
 
 const item = (r: TarolFindingsRow): DueItem => ({

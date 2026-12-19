@@ -13,12 +13,15 @@
         type DevicesRow,
         type EquipmentListRow,
         type HostsRow,
+        type SegmentRoutingRow,
         type SegmentsRow,
         type SitesRow,
         type SpacesRow,
         type TopologyLinksRow,
+        type WanLinksRow,
     } from './api';
     import { topology, type Port } from './topology';
+    import { singlePoints, type Spof } from './spof';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
@@ -29,7 +32,18 @@
     const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
     const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
     const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
-    const lists = [links, equipment, hosts, devices, segments, spaces, sites];
+    // D-102: the WAN links and who routes each segment, for the single points of failure
+    const wanLinks = query<Page<WanLinksRow>>(() => requests.wanLinks({ limit: 200 }));
+    const routing = query<Page<SegmentRoutingRow>>(() => requests.segmentRouting({ limit: 200 }));
+    const lists = [links, equipment, hosts, devices, segments, spaces, sites, wanLinks, routing];
+    const spofs = $derived(
+        singlePoints({
+            wanLinks: wanLinks.value?.items ?? [],
+            segments: routing.value?.items ?? [],
+            equipment: equipment.value?.items ?? [],
+            sites: sites.value?.items ?? [],
+        }),
+    );
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
     const plan = $derived(
@@ -54,8 +68,10 @@
     {:else if !ready}
         <p aria-busy="true">{t('topology.loading')}</p>
     {:else if plan.length === 0}
+        {@render singles(spofs)}
         <p>{t('topology.empty')}</p>
     {:else}
+        {@render singles(spofs)}
         {#each plan as site (site.site?.id ?? '')}
             {@const heading = `topology-${site.site?.id ?? 'none'}`}
             <section aria-labelledby={heading}>
@@ -79,6 +95,31 @@
         {/each}
     {/if}
 </article>
+
+{#snippet singles(list: readonly Spof[])}
+    <section aria-labelledby="topology-spof">
+        <h2 id="topology-spof">{t('topology.spof')}</h2>
+        {#if list.length === 0}
+            <p>{t('topology.spofNone')}</p>
+        {:else}
+            <ul>
+                {#each list as s (s.kind + (s.kind === 'routes-alone' ? s.device.id : s.site.id))}
+                    <li>{@render single(s)}</li>
+                {/each}
+            </ul>
+        {/if}
+    </section>
+{/snippet}
+
+{#snippet single(s: Spof)}
+    {#if s.kind === 'single-wan'}
+        {t('spof.singleWan', { site: s.site.name, link: s.link })}
+    {:else if s.kind === 'wan-one-device'}
+        {t('spof.wanOneDevice', { site: s.site.name, device: s.device.name })}
+    {:else}
+        {t('spof.routesAlone', { device: s.device.name, segments: s.segments.join(', ') })}
+    {/if}
+{/snippet}
 
 {#snippet ports(title: string, list: readonly Port[])}
     {#if list.length > 0}

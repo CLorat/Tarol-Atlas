@@ -373,4 +373,12 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.vpn-without-encryption': 'Record how {name} is encrypted',
     'todo.vpn-without-mfa': 'Require a second factor for {name}, or say that it is required',
     'todo.vpn-without-roles': 'Name the roles that may connect through {name}',
+    // D-102: WAN links, routing and the single points of failure
+    'todo.wan-link-without-router': 'Name the router or firewall {name} ends at',
+    'todo.segment-without-router': 'Name the device that routes {name}',
+    'topology.spof': 'Single points of failure',
+    'topology.spofNone': 'None found in the WAN links and the routing.',
+    'spof.singleWan': '{site} reaches the outside through one WAN link only ({link})',
+    'spof.wanOneDevice': 'Every WAN link of {site} ends at {device}, which has no redundant partner',
+    'spof.routesAlone': '{device} routes {segments} alone: it has no redundant partner',
 };
