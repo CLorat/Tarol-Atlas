@@ -56,6 +56,8 @@ const paths = {
     'network-zone': 'M3 3h18v18H3zM7 7h10v10H7zM11 11h2v2h-2z',
     // D-96: two boxes joined by a cable (a link), a box with three below it (a topology)
     'network-link': 'M3 9h5v6H3zM16 9h5v6h-5zM8 12c3 0 5-3 8 0',
+    // D-99: two zones with an arrow between them (the network plan)
+    'network-plan': 'M2 5h7v14H2zM15 5h7v14h-7zM9 12h6M12.5 9.5L15 12l-2.5 2.5',
     topology: 'M9 3h6v4H9zM12 7v4M4 11h16M4 11v3M12 11v3M20 11v3M2 14h4v4H2zM10 14h4v4h-4zM18 14h4v4h-4z',
     // D-43: a delivery truck (a vendor), a page with a signature line (a contract), a truck among shapes (a vendor kind)
     vendor: 'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 18a2 2 0 1 0 0-.01M17 18a2 2 0 1 0 0-.01',

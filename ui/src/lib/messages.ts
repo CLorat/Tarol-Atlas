@@ -323,4 +323,33 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.link-to-retired-equipment': 'Remove {name}: it ends at {equipment}, which is no longer used',
     'todo.link-to-retired-host': 'Remove {name}: it ends at {host}, which is no longer used',
     'todo.link-to-retired-device': 'Remove {name}: it ends at {device}, which is no longer used',
+    // D-99: the network plan derived from the interfaces
+    'netplan.title': 'Network plan',
+    'netplan.lead':
+        'Derived from the automatic interfaces: each one needs the network between the hosts its applications and data stores run on (a device: its own segments), and so between their segments’ zones. The flows that cross zones are what the firewalls decide on.',
+    'netplan.computed':
+        'Worked out on this page: the server can’t yet follow an application’s hosts and their segments (upstream suggestion 75), so none of this shows as a to-do on the overview. A host in several segments counts in each of their zones.',
+    'netplan.loading': 'Loading the interfaces…',
+    'netplan.matrix': 'Zone to zone',
+    'netplan.empty': 'No interface can be placed in a zone yet.',
+    'netplan.fromTo': 'From (row), to (column)',
+    'netplan.matrixNote':
+        'The number of interfaces from a zone (row) to a zone (column). Bold: between two zones; framed: into a zone of higher trust.',
+    'netplan.flows': 'Required flows',
+    'netplan.noFlows': 'No automatic interface between placed components yet.',
+    'netplan.interface': 'Interface',
+    'netplan.from': 'From',
+    'netplan.to': 'To',
+    'netplan.protocol': 'Protocol, ports',
+    'netplan.reach': 'Crosses',
+    'netplan.intoHigherTrust': 'into higher trust',
+    'netplan.reach.within-zone': 'within its zone',
+    'netplan.reach.same-host': 'on the same host',
+    'netplan.outside': 'Outside (external)',
+    'netplan.unplaced': 'Can’t be placed',
+    'netplan.unplacedNone': 'Every automatic interface can be placed.',
+    'netplan.why.no-host': '{end} runs on no host',
+    'netplan.why.host-without-segment': '{end} is in no network segment',
+    'netplan.why.device-without-segment': '{end} is in no network segment',
+    'netplan.manual': '{count} manual interfaces (carried out by people) are no network flows and left out.',
 };
