@@ -62,6 +62,9 @@ public partial class Equipment
     public sealed record Unpaired(Option<Id<Equipment>> RedundantWith) : Event;
     private void On(Unpaired e) => RedundantWith = e.RedundantWith;
 
+    public sealed record SegmentsAssigned(IReadOnlyList<Id<Segment>> Segments) : Event;
+    private void On(SegmentsAssigned e) => Segments = e.Segments;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = EquipmentState.Retired;
 

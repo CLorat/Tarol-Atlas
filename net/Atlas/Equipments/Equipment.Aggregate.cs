@@ -25,6 +25,8 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Option<Id<EquipmentType>> Type { get; private set; }
     /// <summary>The characteristics it carries (D-83).</summary>
     public IReadOnlyList<Id<Characteristic>> Characteristics { get; private set; } = [];
+    /// <summary>The network segments it is in (D-95): its management address's, a firewall's legs.</summary>
+    public IReadOnlyList<Id<Segment>> Segments { get; private set; } = [];
     public EquipmentState State { get; private set; }
 
     public static Result<Equipment> AddEquipment(EquipmentName name, EquipmentKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
@@ -122,6 +124,17 @@ public partial class Equipment : AggregateRoot<Equipment>
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
         if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
         return Raise(new MakerSet(maker));
+    }
+
+    /// <summary>
+    /// The segments a piece of equipment is in (D-95): its management address's, and a firewall's legs. The VLANs a switch carries
+    /// on its ports are its links (network 2).
+    /// </summary>
+    public Result AssignEquipmentSegments(IReadOnlyList<Id<Segment>> segments)
+    {
+        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (Segments == segments) return Result.Success();
+        return Raise(new SegmentsAssigned(segments));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the equipment's kind.</summary>

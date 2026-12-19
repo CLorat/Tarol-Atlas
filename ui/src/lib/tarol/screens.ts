@@ -800,6 +800,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignDeviceSegments",
+        request: "assignDeviceSegments",
+        label: "command.AssignDeviceSegments",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
         operation: "ChangeDeviceOwner",
         request: "changeDeviceOwner",
         label: "command.ChangeDeviceOwner",
@@ -1206,6 +1213,20 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "AssignHostSegments",
+        request: "assignHostSegments",
+        label: "command.AssignHostSegments",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
+        operation: "SetHostAddress",
+        request: "setHostAddress",
+        label: "command.SetHostAddress",
+        aggregate: "Host",
+        kind: "change"
+      },
+      {
         operation: "SetHostType",
         request: "setHostType",
         label: "command.SetHostType",
@@ -1335,6 +1356,13 @@ export const screens = [
         operation: "UnpairEquipment",
         request: "unpairEquipment",
         label: "command.UnpairEquipment",
+        aggregate: "Equipment",
+        kind: "change"
+      },
+      {
+        operation: "AssignEquipmentSegments",
+        request: "assignEquipmentSegments",
+        label: "command.AssignEquipmentSegments",
         aggregate: "Equipment",
         kind: "change"
       },
@@ -1882,6 +1910,160 @@ export const screens = [
       group: "Assets"
     },
     icon: "role"
+  },
+  {
+    name: "SegmentsScreen",
+    context: "Atlas",
+    route: "/segments",
+    title: "screen.SegmentsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Segments",
+        request: "segments",
+        aggregate: "Segment",
+        route: "/segments",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SegmentsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SegmentDetails",
+        request: "segmentDetails",
+        aggregate: "Segment",
+        route: "/segments/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddSegment",
+        request: "addSegment",
+        label: "command.AddSegment",
+        aggregate: "Segment",
+        kind: "create"
+      },
+      {
+        operation: "RenameSegment",
+        request: "renameSegment",
+        label: "command.RenameSegment",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSegment",
+        request: "changeSegment",
+        label: "command.ChangeSegment",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSegmentZone",
+        request: "changeSegmentZone",
+        label: "command.ChangeSegmentZone",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSegmentOwner",
+        request: "changeSegmentOwner",
+        label: "command.ChangeSegmentOwner",
+        aggregate: "Segment",
+        kind: "change"
+      },
+      {
+        operation: "RetireSegment",
+        request: "retireSegment",
+        label: "command.RetireSegment",
+        aggregate: "Segment",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "segment"
+  },
+  {
+    name: "NetworkZonesScreen",
+    context: "Atlas",
+    route: "/network-zones",
+    title: "screen.NetworkZonesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "NetworkZones",
+        request: "networkZones",
+        aggregate: "NetworkZone",
+        route: "/network-zones",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.NetworkZonesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NetworkZoneDetails",
+        request: "networkZoneDetails",
+        aggregate: "NetworkZone",
+        route: "/network-zones/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineNetworkZone",
+        request: "defineNetworkZone",
+        label: "command.DefineNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "create"
+      },
+      {
+        operation: "RenameNetworkZone",
+        request: "renameNetworkZone",
+        label: "command.RenameNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      },
+      {
+        operation: "ChangeNetworkZone",
+        request: "changeNetworkZone",
+        label: "command.ChangeNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      },
+      {
+        operation: "RetireNetworkZone",
+        request: "retireNetworkZone",
+        label: "command.RetireNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "network-zone"
   },
   {
     name: "VendorsScreen",
@@ -5353,6 +5535,7 @@ export const reads = {
     references: {
       maker: "Maker",
       owner: "Team",
+      segments: "Segment",
       space: "Space",
       system: "TechnicalSystem"
     },
@@ -5414,6 +5597,7 @@ export const reads = {
       maker: "Maker",
       owner: "Team",
       redundantWith: "Equipment",
+      segments: "Segment",
       space: "Space",
       type: "EquipmentType"
     },
@@ -6033,6 +6217,7 @@ export const reads = {
       owner: "Team",
       provider: "Vendor",
       runsOn: "Host",
+      segments: "Segment",
       space: "Space",
       type: "HostType"
     },
@@ -6445,6 +6630,28 @@ export const reads = {
       processName: "process",
       spaceName: "space"
     }
+  },
+  networkZoneDetails: {
+    kind: "view",
+    aggregate: "NetworkZone",
+    title: "name",
+    related: [
+      {
+        request: "segments",
+        column: "zone",
+        label: "related.NetworkZoneDetails.Segments"
+      }
+    ]
+  },
+  networkZones: {
+    kind: "list",
+    aggregate: "NetworkZone",
+    columns: [
+      "name",
+      "trust",
+      "state",
+      "segments"
+    ]
   },
   objectiveDetails: {
     kind: "view",
@@ -6953,6 +7160,103 @@ export const reads = {
       ownerName: "owner"
     }
   },
+  segmentDetails: {
+    kind: "view",
+    aggregate: "Segment",
+    title: "name",
+    references: {
+      owner: "Team",
+      site: "Site",
+      zone: "NetworkZone"
+    },
+    related: [
+      {
+        request: "segmentHosts",
+        column: "segments",
+        label: "related.SegmentDetails.SegmentHosts"
+      },
+      {
+        request: "segmentDevices",
+        column: "segments",
+        label: "related.SegmentDetails.SegmentDevices"
+      },
+      {
+        request: "segmentEquipment",
+        column: "segments",
+        label: "related.SegmentDetails.SegmentEquipment"
+      }
+    ]
+  },
+  segmentDevices: {
+    kind: "list",
+    aggregate: "Device",
+    columns: [
+      "name",
+      "kind",
+      "segments",
+      "state"
+    ],
+    references: {
+      segments: "Segment"
+    }
+  },
+  segmentEquipment: {
+    kind: "list",
+    aggregate: "Equipment",
+    columns: [
+      "name",
+      "kind",
+      "segments",
+      "state"
+    ],
+    references: {
+      segments: "Segment"
+    }
+  },
+  segmentHosts: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "kind",
+      "address",
+      "segments",
+      "state"
+    ],
+    references: {
+      segments: "Segment"
+    }
+  },
+  segments: {
+    kind: "list",
+    aggregate: "Segment",
+    columns: [
+      "name",
+      "zone",
+      "zoneName",
+      "site",
+      "siteName",
+      "vlan",
+      "subnet",
+      "gateway",
+      "owner",
+      "ownerName",
+      "state",
+      "hosts",
+      "devices",
+      "equipment"
+    ],
+    references: {
+      owner: "Team",
+      site: "Site",
+      zone: "NetworkZone"
+    },
+    copies: {
+      ownerName: "owner",
+      siteName: "site",
+      zoneName: "zone"
+    }
+  },
   siteCategories: {
     kind: "list",
     aggregate: "SiteCategory",
@@ -6987,6 +7291,11 @@ export const reads = {
         request: "spaces",
         column: "site",
         label: "related.SiteDetails.Spaces"
+      },
+      {
+        request: "segments",
+        column: "site",
+        label: "related.SiteDetails.Segments"
       },
       {
         request: "glpiLinks",
@@ -7789,6 +8098,10 @@ export const pickers = {
     list: "needs",
     label: "processName"
   },
+  NetworkZone: {
+    list: "networkZones",
+    label: "name"
+  },
   Objective: {
     list: "objectives",
     label: "title"
@@ -7823,6 +8136,10 @@ export const pickers = {
   },
   Scope: {
     list: "scopes",
+    label: "name"
+  },
+  Segment: {
+    list: "segments",
     label: "name"
   },
   Site: {
@@ -7906,6 +8223,9 @@ export const hints = {
   addScopeInterface: {
     description: "multiline"
   },
+  addSegment: {
+    description: "multiline"
+  },
   addSpace: {
     description: "multiline"
   },
@@ -7966,6 +8286,9 @@ export const hints = {
   changeNeed: {
     note: "multiline"
   },
+  changeNetworkZone: {
+    description: "multiline"
+  },
   changeObjective: {
     description: "multiline",
     plan: "multiline"
@@ -7988,6 +8311,9 @@ export const hints = {
   },
   changeScope: {
     statement: "multiline"
+  },
+  changeSegment: {
+    description: "multiline"
   },
   changeSite: {
     description: "multiline"
@@ -8039,6 +8365,9 @@ export const hints = {
     description: "multiline"
   },
   defineMaker: {
+    description: "multiline"
+  },
+  defineNetworkZone: {
     description: "multiline"
   },
   defineProcess: {
@@ -8241,6 +8570,9 @@ export const errorFields = {
   addInterface: {
     "Interface.InterfaceNameTaken": "name"
   },
+  addSegment: {
+    "Segment.SegmentNameTaken": "name"
+  },
   addSubsystem: {
     "TechnicalSystem.SystemNameTaken": "name"
   },
@@ -8288,6 +8620,9 @@ export const errorFields = {
   },
   defineMaker: {
     "Maker.MakerNameTaken": "name"
+  },
+  defineNetworkZone: {
+    "NetworkZone.ZoneNameTaken": "name"
   },
   defineOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
@@ -8403,11 +8738,17 @@ export const errorFields = {
   renameMaker: {
     "Maker.MakerNameTaken": "name"
   },
+  renameNetworkZone: {
+    "NetworkZone.ZoneNameTaken": "name"
+  },
   renameOperatingSystem: {
     "OperatingSystem.OperatingSystemNameTaken": "name"
   },
   renameRegime: {
     "Regime.RegimeNameTaken": "name"
+  },
+  renameSegment: {
+    "Segment.SegmentNameTaken": "name"
   },
   renameSite: {
     "Site.SiteNameTaken": "name"
@@ -8468,6 +8809,7 @@ export const search: Readonly<Record<string, string>> = {
   maker: "Maker",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
+  network_zone: "NetworkZone",
   objective: "Objective",
   operating_system: "OperatingSystem",
   policy: "Policy",
@@ -8476,6 +8818,7 @@ export const search: Readonly<Record<string, string>> = {
   requirement: "Requirement",
   risk: "Risk",
   scope: "Scope",
+  segment: "Segment",
   site: "Site",
   site_category: "SiteCategory",
   space: "Space",

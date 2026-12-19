@@ -73,6 +73,8 @@ export type ManagementReviewId = Id<'ManagementReview'>;
 export type ManagementRoleId = Id<'ManagementRole'>;
 /** The id of a Need (a UUID string). */
 export type NeedId = Id<'Need'>;
+/** The id of a NetworkZone (a UUID string). */
+export type NetworkZoneId = Id<'NetworkZone'>;
 /** The id of a Objective (a UUID string). */
 export type ObjectiveId = Id<'Objective'>;
 /** The id of a OperatingSystem (a UUID string). */
@@ -93,6 +95,8 @@ export type RiskId = Id<'Risk'>;
 export type RoleConflictId = Id<'RoleConflict'>;
 /** The id of a Scope (a UUID string). */
 export type ScopeId = Id<'Scope'>;
+/** The id of a Segment (a UUID string). */
+export type SegmentId = Id<'Segment'>;
 /** The id of a Site (a UUID string). */
 export type SiteId = Id<'Site'>;
 /** The id of a SiteCategory (a UUID string). */
@@ -310,6 +314,17 @@ export interface AddScopeInterface {
   description: Description | null;
 }
 
+export interface AddSegment {
+  zone: IdOfNetworkZone;
+  site: IdOfSite | null;
+  owner: IdOfTeam;
+  name: SegmentName;
+  vlan: VlanId | null;
+  subnet: Subnet | null;
+  gateway: IpAddress | null;
+  description: Description | null;
+}
+
 export interface AddSpace {
   site: IdOfSite;
   owner: IdOfTeam;
@@ -462,6 +477,10 @@ export interface AssignDataStoreHosts {
   hosts: IdOfHost[];
 }
 
+export interface AssignDeviceSegments {
+  segments: IdOfSegment[];
+}
+
 export interface AssignEquipmentCharacteristics {
   characteristics: IdOfCharacteristic[];
 }
@@ -470,12 +489,20 @@ export interface AssignEquipmentDependencies {
   dependsOn: IdOfEquipment[];
 }
 
+export interface AssignEquipmentSegments {
+  segments: IdOfSegment[];
+}
+
 export interface AssignHostCharacteristics {
   characteristics: IdOfCharacteristic[];
 }
 
 export interface AssignHostDependencies {
   dependsOn: IdOfEquipment[];
+}
+
+export interface AssignHostSegments {
+  segments: IdOfSegment[];
 }
 
 export interface AssignSpaceCharacteristics {
@@ -763,6 +790,11 @@ export interface ChangeNeed {
   note: Description | null;
 }
 
+export interface ChangeNetworkZone {
+  trust: TrustLevel;
+  description: Description | null;
+}
+
 export interface ChangeObjective {
   title: ObjectiveTitle;
   description: Description | null;
@@ -867,6 +899,22 @@ export interface ChangeScope {
 
 export interface ChangeScopeOwner {
   owner: IdOfTeam;
+}
+
+export interface ChangeSegment {
+  site: IdOfSite | null;
+  vlan: VlanId | null;
+  subnet: Subnet | null;
+  gateway: IpAddress | null;
+  description: Description | null;
+}
+
+export interface ChangeSegmentOwner {
+  owner: IdOfTeam;
+}
+
+export interface ChangeSegmentZone {
+  zone: IdOfNetworkZone;
 }
 
 export interface ChangeSite {
@@ -1348,6 +1396,12 @@ export interface DefineMaker {
   description: Description | null;
 }
 
+export interface DefineNetworkZone {
+  name: ZoneName;
+  trust: TrustLevel;
+  description: Description | null;
+}
+
 export interface DefineOperatingSystem {
   name: OperatingSystemName;
   family: OsFamily;
@@ -1493,6 +1547,7 @@ export interface DeviceDetails {
   owner: IdOfTeam;
   description: Description | null;
   maker: IdOfMaker | null;
+  segments: IdOfSegment[];
   state: DeviceState;
 }
 
@@ -1565,6 +1620,7 @@ export interface EquipmentDetails {
   maker: IdOfMaker | null;
   type: IdOfEquipmentType | null;
   characteristics: IdOfCharacteristic[];
+  segments: IdOfSegment[];
   state: EquipmentState;
 }
 
@@ -2119,6 +2175,8 @@ export interface HostDetails {
   memberOf: IdOfHost | null;
   managedBy: IdOfApplication | null;
   dependsOn: IdOfEquipment[];
+  segments: IdOfSegment[];
+  address: IpAddress | null;
   type: IdOfHostType | null;
   characteristics: IdOfCharacteristic[];
   state: HostState;
@@ -2247,11 +2305,15 @@ export type IdOfMaker = MakerId;
 
 export type IdOfManagementRole = ManagementRoleId;
 
+export type IdOfNetworkZone = NetworkZoneId;
+
 export type IdOfOperatingSystem = OperatingSystemId;
 
 export type IdOfRegime = RegimeId;
 
 export type IdOfRequirement = RequirementId;
+
+export type IdOfSegment = SegmentId;
 
 export type IdOfSite = SiteId;
 
@@ -2379,6 +2441,8 @@ export interface InterfacesRow {
   performedByRoleName?: string;
   ownerName?: string;
 }
+
+export type IpAddress = string;
 
 export interface JoinCluster {
   cluster: IdOfHost;
@@ -2557,6 +2621,24 @@ export interface NeedsRow {
   spaceTypeProtectionOwnProtectionWhere: boolean;
   processName?: string;
   spaceName?: string;
+}
+
+export interface NetworkZoneDetails {
+  id: string;
+  name: ZoneName;
+  trust: TrustLevel;
+  description: Description | null;
+  state: NetworkZoneState;
+}
+
+export type NetworkZoneState = "Active" | "Retired";
+
+export interface NetworkZonesRow {
+  id: string;
+  name: string;
+  trust: TrustLevel;
+  state: NetworkZoneState;
+  segments?: number;
 }
 
 export type NoticeDays = number;
@@ -3065,6 +3147,10 @@ export interface RenameMaker {
   name: MakerName;
 }
 
+export interface RenameNetworkZone {
+  name: ZoneName;
+}
+
 export interface RenameOperatingSystem {
   name: OperatingSystemName;
 }
@@ -3075,6 +3161,10 @@ export interface RenameProcess {
 
 export interface RenameRegime {
   name: RegimeName;
+}
+
+export interface RenameSegment {
+  name: SegmentName;
 }
 
 export interface RenameSite {
@@ -3246,6 +3336,8 @@ export type RetireInterface = object;
 
 export type RetireMaker = object;
 
+export type RetireNetworkZone = object;
+
 export type RetireOperatingSystem = object;
 
 export type RetirePolicy = object;
@@ -3255,6 +3347,8 @@ export type RetireProcess = object;
 export type RetireRegime = object;
 
 export type RetireRole = object;
+
+export type RetireSegment = object;
 
 export type RetireSiteCategory = object;
 
@@ -3454,6 +3548,70 @@ export interface ScoreRisk {
   detection: RiskScore;
 }
 
+export interface SegmentDetails {
+  id: string;
+  name: SegmentName;
+  zone: IdOfNetworkZone;
+  site: IdOfSite | null;
+  vlan: VlanId | null;
+  subnet: Subnet | null;
+  gateway: IpAddress | null;
+  owner: IdOfTeam;
+  description: Description | null;
+  state: SegmentState;
+}
+
+export interface SegmentDevicesRow {
+  id: string;
+  name: string;
+  kind: DeviceKind;
+  segments: string[];
+  state: DeviceState;
+  segmentsDevicesWhere: boolean;
+}
+
+export interface SegmentEquipmentRow {
+  id: string;
+  name: string;
+  kind: EquipmentKind;
+  segments: string[];
+  state: EquipmentState;
+  segmentsEquipmentWhere: boolean;
+}
+
+export interface SegmentHostsRow {
+  id: string;
+  name: string;
+  kind: HostKind;
+  address: string | null;
+  segments: string[];
+  state: HostState;
+  segmentsHostsWhere: boolean;
+}
+
+export type SegmentName = string;
+
+export type SegmentState = "Active" | "Retired";
+
+export interface SegmentsRow {
+  id: string;
+  name: string;
+  zone: string;
+  site: string | null;
+  vlan: number | null;
+  subnet: string | null;
+  gateway: string | null;
+  owner: string;
+  state: SegmentState;
+  networkZonesSegmentsWhere: boolean;
+  zoneName?: string;
+  siteName?: string;
+  ownerName?: string;
+  hosts?: number;
+  devices?: number;
+  equipment?: number;
+}
+
 export interface SetAccountType {
   type: IdOfAccountType;
 }
@@ -3498,6 +3656,10 @@ export interface SetEquipmentMaker {
 
 export interface SetEquipmentType {
   type: IdOfEquipmentType;
+}
+
+export interface SetHostAddress {
+  address: IpAddress | null;
 }
 
 export interface SetHostType {
@@ -3757,6 +3919,8 @@ export type StoreKind = "Database" | "FileShare" | "ObjectStorage" | "Other";
 
 export type StoreTechnology = string;
 
+export type Subnet = string;
+
 export type Supply = "Power" | "Network" | "Storage" | "OtherSupply";
 
 export type SyncCount = number;
@@ -3957,6 +4121,8 @@ export interface TreatRisk {
   treatmentNote: RiskText | null;
 }
 
+export type TrustLevel = "Untrusted" | "Low" | "Medium" | "High" | "VeryHigh";
+
 export type Units = number;
 
 export type UnpairEquipment = object;
@@ -4035,6 +4201,8 @@ export interface VendorsRow {
   contracts?: number;
 }
 
+export type VlanId = number;
+
 export type WithdrawApplicationAccess = object;
 
 export type WithdrawClause = object;
@@ -4048,6 +4216,8 @@ export type WithdrawRoleConflict = object;
 export type WithdrawScope = object;
 
 export type WithdrawSpaceAccess = object;
+
+export type ZoneName = string;
 
 /** The codes AcceptRisk answers with, as the backend declares them (x-tarol-errors). */
 export type AcceptRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "ManagementRole.NotFound" | "Risk.AcceptanceUnjustified" | "Risk.AcceptedAhead" | "Risk.AcceptorRetired" | "Risk.NotFound" | "Risk.RiskClosed" | "Stream.VersionConflict";
@@ -4276,6 +4446,12 @@ export type AddScopeInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey
 
 /** The input of AddScopeInterface. */
 export type AddScopeInterfaceInput = { readonly scope: ScopeId } & AddScopeInterface;
+
+/** The codes AddSegment answers with, as the backend declares them (x-tarol-errors). */
+export type AddSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentOwnerDisbanded" | "Segment.SegmentZoneRetired" | "Site.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of AddSegment. */
+export type AddSegmentInput = AddSegment;
 
 /** The codes AddSpace answers with, as the backend declares them (x-tarol-errors). */
 export type AddSpaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Space.RackOutsideSpace" | "Space.SiteNotOpen" | "Space.SpaceNameTaken" | "Space.SpaceOwnerDisbanded" | "SpaceType.NotFound" | "Stream.VersionConflict" | "Team.NotFound";
@@ -4550,6 +4726,12 @@ export type AssignDataStoreHostsCode = "Auth.Forbidden" | "DataStore.DataStoreNa
 /** The input of AssignDataStoreHosts. */
 export type AssignDataStoreHostsInput = { readonly dataStore: DataStoreId } & AssignDataStoreHosts;
 
+/** The codes AssignDeviceSegments answers with, as the backend declares them (x-tarol-errors). */
+export type AssignDeviceSegmentsCode = "Auth.Forbidden" | "Device.DeviceNameTaken" | "Device.DeviceRetired" | "Device.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignDeviceSegments. */
+export type AssignDeviceSegmentsInput = { readonly device: DeviceId } & AssignDeviceSegments;
+
 /** The codes AssignEquipmentCharacteristics answers with, as the backend declares them (x-tarol-errors). */
 export type AssignEquipmentCharacteristicsCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -4562,6 +4744,12 @@ export type AssignEquipmentDependenciesCode = "Auth.Forbidden" | "Equipment.Equi
 /** The input of AssignEquipmentDependencies. */
 export type AssignEquipmentDependenciesInput = { readonly equipment: EquipmentId } & AssignEquipmentDependencies;
 
+/** The codes AssignEquipmentSegments answers with, as the backend declares them (x-tarol-errors). */
+export type AssignEquipmentSegmentsCode = "Auth.Forbidden" | "Equipment.EquipmentNameTaken" | "Equipment.EquipmentRetired" | "Equipment.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignEquipmentSegments. */
+export type AssignEquipmentSegmentsInput = { readonly equipment: EquipmentId } & AssignEquipmentSegments;
+
 /** The codes AssignHostCharacteristics answers with, as the backend declares them (x-tarol-errors). */
 export type AssignHostCharacteristicsCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -4573,6 +4761,12 @@ export type AssignHostDependenciesCode = "Auth.Forbidden" | "Host.HostNameTaken"
 
 /** The input of AssignHostDependencies. */
 export type AssignHostDependenciesInput = { readonly host: HostId } & AssignHostDependencies;
+
+/** The codes AssignHostSegments answers with, as the backend declares them (x-tarol-errors). */
+export type AssignHostSegmentsCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of AssignHostSegments. */
+export type AssignHostSegmentsInput = { readonly host: HostId } & AssignHostSegments;
 
 /** The codes AssignSpaceCharacteristics answers with, as the backend declares them (x-tarol-errors). */
 export type AssignSpaceCharacteristicsCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Space.NotFound" | "Space.SpaceNameTaken" | "Space.SpaceRetired" | "Stream.VersionConflict";
@@ -4949,6 +5143,12 @@ export type ChangeNeedCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 /** The input of ChangeNeed. */
 export type ChangeNeedInput = { readonly need: NeedId } & ChangeNeed;
 
+/** The codes ChangeNetworkZone answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeNetworkZoneCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.NotFound" | "NetworkZone.ZoneNameTaken" | "NetworkZone.ZoneRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeNetworkZone. */
+export type ChangeNetworkZoneInput = { readonly networkZone: NetworkZoneId } & ChangeNetworkZone;
+
 /** The codes ChangeObjective answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeObjectiveCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Objective.NotFound" | "Objective.ObjectiveClosed" | "Stream.VersionConflict";
 
@@ -5050,6 +5250,24 @@ export type ChangeScopeOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey"
 
 /** The input of ChangeScopeOwner. */
 export type ChangeScopeOwnerInput = { readonly scope: ScopeId } & ChangeScopeOwner;
+
+/** The codes ChangeSegment answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentRetired" | "Site.NotFound" | "Stream.VersionConflict";
+
+/** The input of ChangeSegment. */
+export type ChangeSegmentInput = { readonly segment: SegmentId } & ChangeSegment;
+
+/** The codes ChangeSegmentOwner answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSegmentOwnerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentOwnerDisbanded" | "Segment.SegmentRetired" | "Stream.VersionConflict" | "Team.NotFound";
+
+/** The input of ChangeSegmentOwner. */
+export type ChangeSegmentOwnerInput = { readonly segment: SegmentId } & ChangeSegmentOwner;
+
+/** The codes ChangeSegmentZone answers with, as the backend declares them (x-tarol-errors). */
+export type ChangeSegmentZoneCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.NotFound" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentRetired" | "Segment.SegmentZoneRetired" | "Stream.VersionConflict";
+
+/** The input of ChangeSegmentZone. */
+export type ChangeSegmentZoneInput = { readonly segment: SegmentId } & ChangeSegmentZone;
 
 /** The codes ChangeSite answers with, as the backend declares them (x-tarol-errors). */
 export type ChangeSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
@@ -5850,6 +6068,12 @@ export type DefineMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 
 /** The input of DefineMaker. */
 export type DefineMakerInput = DefineMaker;
+
+/** The codes DefineNetworkZone answers with, as the backend declares them (x-tarol-errors). */
+export type DefineNetworkZoneCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.ZoneNameTaken" | "Stream.VersionConflict";
+
+/** The input of DefineNetworkZone. */
+export type DefineNetworkZoneInput = DefineNetworkZone;
 
 /** The codes DefineOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type DefineOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.OperatingSystemNameTaken" | "Stream.VersionConflict";
@@ -7710,6 +7934,48 @@ export type NeedsFacets = {
 })[];
 };
 
+/** The codes NetworkZoneDetails answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkZoneDetailsCode = "Auth.Forbidden" | "NetworkZone.NotFound";
+
+/** The codes NetworkZones answers with, as the backend declares them (x-tarol-errors). */
+export type NetworkZonesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of NetworkZones. */
+export type NetworkZonesQuery = {
+  /** Equal to the row's trust; absent: any */
+  readonly trust?: "Untrusted" | "Low" | "Medium" | "High" | "VeryHigh" | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("trust" | "state")[] | undefined;
+};
+
+/** The facet counts of NetworkZones (`facets: [...]`): per facet the values held, the most frequent first. */
+export type NetworkZonesFacets = {
+  /** The values of trust held by the rows of the filters, the most frequent first (an array column: per element) */
+  trust?: ({
+  /** A value of trust (null: the rows without one) */
+  value: "Untrusted" | "Low" | "Medium" | "High" | "VeryHigh" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes ObjectiveDetails answers with, as the backend declares them (x-tarol-errors). */
 export type ObjectiveDetailsCode = "Auth.Forbidden" | "Objective.NotFound";
 
@@ -8367,6 +8633,12 @@ export type RenameMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of RenameMaker. */
 export type RenameMakerInput = { readonly maker: MakerId } & RenameMaker;
 
+/** The codes RenameNetworkZone answers with, as the backend declares them (x-tarol-errors). */
+export type RenameNetworkZoneCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.NotFound" | "NetworkZone.ZoneNameTaken" | "NetworkZone.ZoneRetired" | "Stream.VersionConflict";
+
+/** The input of RenameNetworkZone. */
+export type RenameNetworkZoneInput = { readonly networkZone: NetworkZoneId } & RenameNetworkZone;
+
 /** The codes RenameOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RenameOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "Stream.VersionConflict";
 
@@ -8384,6 +8656,12 @@ export type RenameRegimeCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "
 
 /** The input of RenameRegime. */
 export type RenameRegimeInput = { readonly regime: RegimeId } & RenameRegime;
+
+/** The codes RenameSegment answers with, as the backend declares them (x-tarol-errors). */
+export type RenameSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentRetired" | "Stream.VersionConflict";
+
+/** The input of RenameSegment. */
+export type RenameSegmentInput = { readonly segment: SegmentId } & RenameSegment;
 
 /** The codes RenameSite answers with, as the backend declares them (x-tarol-errors). */
 export type RenameSiteCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Site.NotFound" | "Site.SiteClosed" | "Site.SiteNameTaken" | "Stream.VersionConflict";
@@ -8820,6 +9098,12 @@ export type RetireMakerCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "I
 /** The input of RetireMaker. */
 export type RetireMakerInput = { readonly maker: MakerId } & RetireMaker;
 
+/** The codes RetireNetworkZone answers with, as the backend declares them (x-tarol-errors). */
+export type RetireNetworkZoneCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "NetworkZone.NotFound" | "NetworkZone.ZoneNameTaken" | "NetworkZone.ZoneRetired" | "NetworkZoneState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireNetworkZone. */
+export type RetireNetworkZoneInput = { readonly networkZone: NetworkZoneId } & RetireNetworkZone;
+
 /** The codes RetireOperatingSystem answers with, as the backend declares them (x-tarol-errors). */
 export type RetireOperatingSystemCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "OperatingSystem.NotFound" | "OperatingSystem.OperatingSystemNameTaken" | "OperatingSystem.OperatingSystemRetired" | "OperatingSystemState.NotAllowed" | "Stream.VersionConflict";
 
@@ -8849,6 +9133,12 @@ export type RetireRoleCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Id
 
 /** The input of RetireRole. */
 export type RetireRoleInput = { readonly managementRole: ManagementRoleId } & RetireRole;
+
+/** The codes RetireSegment answers with, as the backend declares them (x-tarol-errors). */
+export type RetireSegmentCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Segment.NotFound" | "Segment.SegmentNameTaken" | "Segment.SegmentRetired" | "SegmentState.NotAllowed" | "Stream.VersionConflict";
+
+/** The input of RetireSegment. */
+export type RetireSegmentInput = { readonly segment: SegmentId } & RetireSegment;
 
 /** The codes RetireSiteCategory answers with, as the backend declares them (x-tarol-errors). */
 export type RetireSiteCategoryCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "SiteCategory.NotFound" | "SiteCategory.SiteCategoryNameTaken" | "SiteCategory.SiteCategoryRetired" | "SiteCategoryState.NotAllowed" | "Stream.VersionConflict";
@@ -9216,6 +9506,183 @@ export type ScoreRiskCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Ide
 /** The input of ScoreRisk. */
 export type ScoreRiskInput = { readonly risk: RiskId } & ScoreRisk;
 
+/** The codes SegmentDetails answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentDetailsCode = "Auth.Forbidden" | "Segment.NotFound";
+
+/** The codes SegmentDevices answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentDevicesCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SegmentDevices. */
+export type SegmentDevicesQuery = {
+  /** A value (repeat the key for more) in the row's segments; absent: any */
+  readonly segments?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("segments" | "state")[] | undefined;
+};
+
+/** The facet counts of SegmentDevices (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SegmentDevicesFacets = {
+  /** The values of segments held by the rows of the filters, the most frequent first (an array column: per element) */
+  segments?: ({
+  /** A value of segments (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SegmentEquipment answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentEquipmentCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SegmentEquipment. */
+export type SegmentEquipmentQuery = {
+  /** A value (repeat the key for more) in the row's segments; absent: any */
+  readonly segments?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("segments" | "state")[] | undefined;
+};
+
+/** The facet counts of SegmentEquipment (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SegmentEquipmentFacets = {
+  /** The values of segments held by the rows of the filters, the most frequent first (an array column: per element) */
+  segments?: ({
+  /** A value of segments (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes SegmentHosts answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentHostsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of SegmentHosts. */
+export type SegmentHostsQuery = {
+  /** A value (repeat the key for more) in the row's segments; absent: any */
+  readonly segments?: readonly string[] | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("segments" | "state")[] | undefined;
+};
+
+/** The facet counts of SegmentHosts (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SegmentHostsFacets = {
+  /** The values of segments held by the rows of the filters, the most frequent first (an array column: per element) */
+  segments?: ({
+  /** A value of segments (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
+/** The codes Segments answers with, as the backend declares them (x-tarol-errors). */
+export type SegmentsCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of Segments. */
+export type SegmentsQuery = {
+  /** Equal to the row's zone; absent: any */
+  readonly zone?: string | undefined;
+  /** Equal to the row's site; absent: any */
+  readonly site?: string | undefined;
+  /** Equal to the row's owner; absent: any */
+  readonly owner?: string | undefined;
+  /** Equal to the row's state; absent: any */
+  readonly state?: "Active" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly ("zone" | "site" | "owner" | "state")[] | undefined;
+};
+
+/** The facet counts of Segments (`facets: [...]`): per facet the values held, the most frequent first. */
+export type SegmentsFacets = {
+  /** The values of zone held by the rows of the filters, the most frequent first (an array column: per element) */
+  zone?: ({
+  /** A value of zone (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of site held by the rows of the filters, the most frequent first (an array column: per element) */
+  site?: ({
+  /** A value of site (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of owner held by the rows of the filters, the most frequent first (an array column: per element) */
+  owner?: ({
+  /** A value of owner (null: the rows without one) */
+  value: string | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "Active" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
+};
+
 /** The codes SetAccountType answers with, as the backend declares them (x-tarol-errors). */
 export type SetAccountTypeCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.AccountTypeBehaviour" | "Account.AccountTypeNotInUse" | "Account.NotFound" | "AccountType.NotFound" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
 
@@ -9275,6 +9742,12 @@ export type SetEquipmentTypeCode = "Auth.Forbidden" | "Equipment.EquipmentNameTa
 
 /** The input of SetEquipmentType. */
 export type SetEquipmentTypeInput = { readonly equipment: EquipmentId } & SetEquipmentType;
+
+/** The codes SetHostAddress answers with, as the backend declares them (x-tarol-errors). */
+export type SetHostAddressCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
+
+/** The input of SetHostAddress. */
+export type SetHostAddressInput = { readonly host: HostId } & SetHostAddress;
 
 /** The codes SetHostType answers with, as the backend declares them (x-tarol-errors). */
 export type SetHostTypeCode = "Auth.Forbidden" | "Host.HostNameTaken" | "Host.HostRetired" | "Host.HostTypeBehaviour" | "Host.HostTypeNotInUse" | "Host.NotFound" | "HostType.NotFound" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -10096,7 +10569,7 @@ export type TarolFindingsCode = "Projection.Building" | "Findings.TooMany" | "Au
 /** The query-string parameters of TarolFindings. */
 export type TarolFindingsQuery = {
   /** Only these findings */
-  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
+  readonly code?: readonly ("account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa")[] | undefined;
   /** Only these severities */
   readonly severity?: readonly ("Error" | "Warning" | "Info")[] | undefined;
   /** Only findings about these aggregates */
@@ -10114,7 +10587,7 @@ export type TarolFindingsQuery = {
 /** A row of TarolFindings. */
 export type TarolFindingsRow = {
   /** The finding (its message is the client's text of this code) */
-  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
+  code: "account-never-rotated" | "account-rotation-due" | "account-type-mismatch" | "account-without-owner" | "account-without-type" | "application-maker-as-text" | "application-used-by-account" | "cia-missing" | "cloud-host-without-vendor" | "cluster-manager-retired" | "contract-notice-due" | "contract-ran-out" | "data-store-type-mismatch" | "data-store-without-engine" | "data-store-without-type" | "device-maker-as-text" | "equipment-maker-as-text" | "equipment-without-type" | "framework-out-of-support" | "framework-support-ending" | "fulfilment-not-met" | "fulfilment-review-due" | "glpi-change-done" | "glpi-differs" | "glpi-refused" | "host-in-retired-cluster" | "host-on-retired-host" | "host-out-of-support" | "host-support-ending" | "host-without-segment" | "host-without-type" | "interface-from-retired-application" | "interface-from-retired-data-store" | "interface-from-retired-device" | "interface-to-retired-application" | "interface-to-retired-data-store" | "interface-to-retired-device" | "management-review-due" | "objective-due" | "part-of-retired-system" | "party-without-requirements" | "policy-review-due" | "process-delivers-to-itself" | "processing-without-legal-basis" | "requirement-applies-nowhere" | "risk-reduced-by-nothing" | "risk-without-decision" | "role-never-reviewed" | "role-review-due" | "role-without-owner" | "special-processing-without-purpose" | "special-storage-without-purpose" | "storage-without-legal-basis" | "storage-without-retention" | "system-without-vendor" | "team-without-lead" | "units-counted-twice" | "vendor-without-dpa";
   /** Error, Warning or Info; the list is sorted errors first */
   severity: "Error" | "Warning" | "Info";
   /** The aggregate the finding is about */
@@ -10572,6 +11045,7 @@ export const shapes = {
     Mobility: ["Fixed", "Mobile"],
     NeedImportance: ["Needed", "Helpful"],
     NeedState: ["Active", "Dropped"],
+    NetworkZoneState: ["Active", "Retired"],
     ObjectiveState: ["Open", "Achieved", "Missed"],
     OperatingSystemState: ["Active", "Retired"],
     OsFamily: ["Windows", "Linux", "Other"],
@@ -10590,6 +11064,7 @@ export const shapes = {
     RoleConflictState: ["Declared", "Withdrawn"],
     RoleKind: ["Management", "Operational"],
     ScopeState: ["Active", "Withdrawn"],
+    SegmentState: ["Active", "Retired"],
     SiteCategoryState: ["Active", "Retired"],
     SiteState: ["Open", "Closed"],
     SpaceAccessState: ["Granted", "Withdrawn"],
@@ -10605,6 +11080,7 @@ export const shapes = {
     TechnicalSystemState: ["InUse", "Planned", "Retired"],
     TransferFrequency: ["Daily", "Weekly", "Monthly", "Quarterly", "Yearly", "OnDemand"],
     TransferKind: ["Automatic", "FileTransfer", "ManualEntry", "Email", "Paper"],
+    TrustLevel: ["Untrusted", "Low", "Medium", "High", "VeryHigh"],
     VendorKindState: ["Active", "Retired"],
     VendorState: ["Active", "Ended"],
   },
@@ -11047,6 +11523,44 @@ export const shapes = {
         },
       },
     },
+    addSegment: {
+      kind: "creation",
+      params: {},
+      fields: {
+        zone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        name: {
+          type: "text",
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        subnet: {
+          type: "text",
+          nullable: true,
+        },
+        gateway: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     addSpace: {
       kind: "creation",
       params: {},
@@ -11350,6 +11864,24 @@ export const shapes = {
         },
       },
     },
+    assignDeviceSegments: {
+      kind: "change",
+      params: {
+        device: {
+          type: "id",
+          id: "Device",
+        },
+      },
+      fields: {
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+      },
+    },
     assignEquipmentCharacteristics: {
       kind: "change",
       params: {
@@ -11386,6 +11918,24 @@ export const shapes = {
         },
       },
     },
+    assignEquipmentSegments: {
+      kind: "change",
+      params: {
+        equipment: {
+          type: "id",
+          id: "Equipment",
+        },
+      },
+      fields: {
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+      },
+    },
     assignHostCharacteristics: {
       kind: "change",
       params: {
@@ -11418,6 +11968,24 @@ export const shapes = {
           of: {
             type: "id",
             id: "Equipment",
+          },
+        },
+      },
+    },
+    assignHostSegments: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
           },
         },
       },
@@ -12098,6 +12666,25 @@ export const shapes = {
         },
       },
     },
+    changeNetworkZone: {
+      kind: "change",
+      params: {
+        networkZone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+      },
+      fields: {
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
     changeObjective: {
       kind: "change",
       params: {
@@ -12541,6 +13128,68 @@ export const shapes = {
         owner: {
           type: "id",
           id: "Team",
+        },
+      },
+    },
+    changeSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        subnet: {
+          type: "text",
+          nullable: true,
+        },
+        gateway: {
+          type: "text",
+          nullable: true,
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    changeSegmentOwner: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+      },
+    },
+    changeSegmentZone: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        zone: {
+          type: "id",
+          id: "NetworkZone",
         },
       },
     },
@@ -13163,6 +13812,23 @@ export const shapes = {
       fields: {
         name: {
           type: "text",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+      },
+    },
+    defineNetworkZone: {
+      kind: "creation",
+      params: {},
+      fields: {
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
         },
         description: {
           type: "text",
@@ -15383,6 +16049,20 @@ export const shapes = {
         },
       },
     },
+    renameNetworkZone: {
+      kind: "change",
+      params: {
+        networkZone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
     renameOperatingSystem: {
       kind: "change",
       params: {
@@ -15417,6 +16097,20 @@ export const shapes = {
         regime: {
           type: "id",
           id: "Regime",
+        },
+      },
+      fields: {
+        name: {
+          type: "text",
+        },
+      },
+    },
+    renameSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
         },
       },
       fields: {
@@ -15805,6 +16499,16 @@ export const shapes = {
       },
       fields: {},
     },
+    retireNetworkZone: {
+      kind: "change",
+      params: {
+        networkZone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+      },
+      fields: {},
+    },
     retireOperatingSystem: {
       kind: "change",
       params: {
@@ -15851,6 +16555,16 @@ export const shapes = {
         managementRole: {
           type: "id",
           id: "ManagementRole",
+        },
+      },
+      fields: {},
+    },
+    retireSegment: {
+      kind: "change",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
         },
       },
       fields: {},
@@ -16190,6 +16904,21 @@ export const shapes = {
         type: {
           type: "id",
           id: "EquipmentType",
+        },
+      },
+    },
+    setHostAddress: {
+      kind: "change",
+      params: {
+        host: {
+          type: "id",
+          id: "Host",
+        },
+      },
+      fields: {
+        address: {
+          type: "text",
+          nullable: true,
         },
       },
     },
@@ -18813,6 +19542,13 @@ export const shapes = {
           id: "Maker",
           nullable: true,
         },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
         state: {
           type: "enum",
           enum: "DeviceState",
@@ -18973,6 +19709,13 @@ export const shapes = {
           of: {
             type: "id",
             id: "Characteristic",
+          },
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
           },
         },
         state: {
@@ -20723,6 +21466,17 @@ export const shapes = {
             id: "Equipment",
           },
         },
+        segments: {
+          type: "list",
+          of: {
+            type: "id",
+            id: "Segment",
+          },
+        },
+        address: {
+          type: "text",
+          nullable: true,
+        },
         type: {
           type: "id",
           id: "HostType",
@@ -21922,6 +22676,73 @@ export const shapes = {
       },
       sort: ["Process"],
       facets: ["process", "space", "importance", "protection", "state"],
+    },
+    networkZoneDetails: {
+      kind: "view",
+      params: {
+        networkZone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkZoneState",
+        },
+      },
+    },
+    networkZones: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        trust: {
+          type: "enum",
+          enum: "TrustLevel",
+        },
+        state: {
+          type: "enum",
+          enum: "NetworkZoneState",
+        },
+        segments: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        trust: {
+          type: "enum",
+          values: ["Untrusted", "Low", "Medium", "High", "VeryHigh"],
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["trust", "state"],
     },
     objectiveDetails: {
       kind: "view",
@@ -23782,6 +24603,281 @@ export const shapes = {
       sort: ["Name"],
       facets: ["owner", "areas", "sites", "state"],
     },
+    segmentDetails: {
+      kind: "view",
+      params: {
+        segment: {
+          type: "id",
+          id: "Segment",
+        },
+      },
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        zone: {
+          type: "id",
+          id: "NetworkZone",
+        },
+        site: {
+          type: "id",
+          id: "Site",
+          nullable: true,
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        subnet: {
+          type: "text",
+          nullable: true,
+        },
+        gateway: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "id",
+          id: "Team",
+        },
+        description: {
+          type: "text",
+          nullable: true,
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
+        },
+      },
+    },
+    segmentDevices: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "DeviceKind",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "DeviceState",
+        },
+        segmentsDevicesWhere: {
+          type: "boolean",
+        },
+      },
+      filters: {
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["segments", "state"],
+    },
+    segmentEquipment: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "EquipmentKind",
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "EquipmentState",
+        },
+        segmentsEquipmentWhere: {
+          type: "boolean",
+        },
+      },
+      filters: {
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["segments", "state"],
+    },
+    segmentHosts: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        address: {
+          type: "text",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+        segmentsHostsWhere: {
+          type: "boolean",
+        },
+      },
+      filters: {
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["segments", "state"],
+    },
+    segments: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        zone: {
+          type: "uuid",
+        },
+        site: {
+          type: "uuid",
+          nullable: true,
+        },
+        vlan: {
+          type: "integer",
+          nullable: true,
+        },
+        subnet: {
+          type: "text",
+          nullable: true,
+        },
+        gateway: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "SegmentState",
+        },
+        networkZonesSegmentsWhere: {
+          type: "boolean",
+        },
+        zoneName: {
+          type: "text",
+          optional: true,
+        },
+        siteName: {
+          type: "text",
+          optional: true,
+        },
+        ownerName: {
+          type: "text",
+          optional: true,
+        },
+        hosts: {
+          type: "integer",
+          optional: true,
+        },
+        devices: {
+          type: "integer",
+          optional: true,
+        },
+        equipment: {
+          type: "integer",
+          optional: true,
+        },
+      },
+      filters: {
+        zone: {
+          type: "uuid",
+          optional: true,
+        },
+        site: {
+          type: "uuid",
+          optional: true,
+        },
+        owner: {
+          type: "uuid",
+          optional: true,
+        },
+        state: {
+          type: "enum",
+          values: ["Active", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["zone", "site", "owner", "state"],
+    },
     siteCategories: {
       kind: "list",
       params: {},
@@ -25080,7 +26176,7 @@ export const shapes = {
       fields: {
         code: {
           type: "enum",
-          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+          values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
         },
         severity: {
           type: "enum",
@@ -25102,7 +26198,7 @@ export const shapes = {
           type: "list",
           of: {
             type: "enum",
-            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
+            values: ["account-never-rotated", "account-rotation-due", "account-type-mismatch", "account-without-owner", "account-without-type", "application-maker-as-text", "application-used-by-account", "cia-missing", "cloud-host-without-vendor", "cluster-manager-retired", "contract-notice-due", "contract-ran-out", "data-store-type-mismatch", "data-store-without-engine", "data-store-without-type", "device-maker-as-text", "equipment-maker-as-text", "equipment-without-type", "framework-out-of-support", "framework-support-ending", "fulfilment-not-met", "fulfilment-review-due", "glpi-change-done", "glpi-differs", "glpi-refused", "host-in-retired-cluster", "host-on-retired-host", "host-out-of-support", "host-support-ending", "host-without-segment", "host-without-type", "interface-from-retired-application", "interface-from-retired-data-store", "interface-from-retired-device", "interface-to-retired-application", "interface-to-retired-data-store", "interface-to-retired-device", "management-review-due", "objective-due", "part-of-retired-system", "party-without-requirements", "policy-review-due", "process-delivers-to-itself", "processing-without-legal-basis", "requirement-applies-nowhere", "risk-reduced-by-nothing", "risk-without-decision", "role-never-reviewed", "role-review-due", "role-without-owner", "special-processing-without-purpose", "special-storage-without-purpose", "storage-without-legal-basis", "storage-without-retention", "system-without-vendor", "team-without-lead", "units-counted-twice", "vendor-without-dpa"],
           },
           optional: true,
         },
@@ -25805,6 +26901,8 @@ export const requests = {
   addInterface: (body: AddInterfaceInput): ChangeRequest<Created<InterfaceId>> => ({ method: 'POST', path: `/api/interfaces`, body }),
   /** POST /api/scopes/{scope}/add-scope-interface */
   addScopeInterface: ({ scope, ...body }: AddScopeInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/add-scope-interface`, body }),
+  /** POST /api/segments */
+  addSegment: (body: AddSegmentInput): ChangeRequest<Created<SegmentId>> => ({ method: 'POST', path: `/api/segments`, body }),
   /** POST /api/spaces */
   addSpace: (body: AddSpaceInput): ChangeRequest<Created<SpaceId>> => ({ method: 'POST', path: `/api/spaces`, body }),
   /** POST /api/spaces/inside */
@@ -25841,14 +26939,20 @@ export const requests = {
   assignDataStoreCharacteristics: ({ dataStore, ...body }: AssignDataStoreCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-characteristics`, body }),
   /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
   assignDataStoreHosts: ({ dataStore, ...body }: AssignDataStoreHostsInput): ChangeRequest => ({ method: 'POST', path: `/api/data-stores/${enc(dataStore)}/assign-data-store-hosts`, body }),
+  /** POST /api/devices/{device}/assign-device-segments */
+  assignDeviceSegments: ({ device, ...body }: AssignDeviceSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/devices/${enc(device)}/assign-device-segments`, body }),
   /** POST /api/equipments/{equipment}/assign-equipment-characteristics */
   assignEquipmentCharacteristics: ({ equipment, ...body }: AssignEquipmentCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-characteristics`, body }),
   /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
   assignEquipmentDependencies: ({ equipment, ...body }: AssignEquipmentDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-dependencies`, body }),
+  /** POST /api/equipments/{equipment}/assign-equipment-segments */
+  assignEquipmentSegments: ({ equipment, ...body }: AssignEquipmentSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/assign-equipment-segments`, body }),
   /** POST /api/hosts/{host}/assign-host-characteristics */
   assignHostCharacteristics: ({ host, ...body }: AssignHostCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-characteristics`, body }),
   /** POST /api/hosts/{host}/assign-host-dependencies */
   assignHostDependencies: ({ host, ...body }: AssignHostDependenciesInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-dependencies`, body }),
+  /** POST /api/hosts/{host}/assign-host-segments */
+  assignHostSegments: ({ host, ...body }: AssignHostSegmentsInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/assign-host-segments`, body }),
   /** POST /api/spaces/{space}/assign-space-characteristics */
   assignSpaceCharacteristics: ({ space, ...body }: AssignSpaceCharacteristicsInput): ChangeRequest => ({ method: 'POST', path: `/api/spaces/${enc(space)}/assign-space-characteristics`, body }),
   /** POST /api/technical-systems/{technicalSystem}/assign-technical-system-characteristics */
@@ -25923,6 +27027,8 @@ export const requests = {
   changeInterfaceOwner: ({ interface: interface_, ...body }: ChangeInterfaceOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/change-interface-owner`, body }),
   /** POST /api/needs/{need}/change-need */
   changeNeed: ({ need, ...body }: ChangeNeedInput): ChangeRequest => ({ method: 'POST', path: `/api/needs/${enc(need)}/change-need`, body }),
+  /** POST /api/network-zones/{networkZone}/change-network-zone */
+  changeNetworkZone: ({ networkZone, ...body }: ChangeNetworkZoneInput): ChangeRequest => ({ method: 'POST', path: `/api/network-zones/${enc(networkZone)}/change-network-zone`, body }),
   /** POST /api/objectives/{objective}/change-objective */
   changeObjective: ({ objective, ...body }: ChangeObjectiveInput): ChangeRequest => ({ method: 'POST', path: `/api/objectives/${enc(objective)}/change-objective`, body }),
   /** POST /api/objectives/{objective}/change-objective-owner */
@@ -25957,6 +27063,12 @@ export const requests = {
   changeScope: ({ scope, ...body }: ChangeScopeInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/change-scope`, body }),
   /** POST /api/scopes/{scope}/change-scope-owner */
   changeScopeOwner: ({ scope, ...body }: ChangeScopeOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/scopes/${enc(scope)}/change-scope-owner`, body }),
+  /** POST /api/segments/{segment}/change-segment */
+  changeSegment: ({ segment, ...body }: ChangeSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment`, body }),
+  /** POST /api/segments/{segment}/change-segment-owner */
+  changeSegmentOwner: ({ segment, ...body }: ChangeSegmentOwnerInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment-owner`, body }),
+  /** POST /api/segments/{segment}/change-segment-zone */
+  changeSegmentZone: ({ segment, ...body }: ChangeSegmentZoneInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/change-segment-zone`, body }),
   /** POST /api/sites/{site}/change-site */
   changeSite: ({ site, ...body }: ChangeSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/change-site`, body }),
   /** POST /api/sites/{site}/change-site-owner */
@@ -26057,6 +27169,8 @@ export const requests = {
   defineHostType: (body: DefineHostTypeInput): ChangeRequest<Created<HostTypeId>> => ({ method: 'POST', path: `/api/host-types`, body }),
   /** POST /api/makers */
   defineMaker: (body: DefineMakerInput): ChangeRequest<Created<MakerId>> => ({ method: 'POST', path: `/api/makers`, body }),
+  /** POST /api/network-zones */
+  defineNetworkZone: (body: DefineNetworkZoneInput): ChangeRequest<Created<NetworkZoneId>> => ({ method: 'POST', path: `/api/network-zones`, body }),
   /** POST /api/operating-systems */
   defineOperatingSystem: (body: DefineOperatingSystemInput): ChangeRequest<Created<OperatingSystemId>> => ({ method: 'POST', path: `/api/operating-systems`, body }),
   /** POST /api/business-processes */
@@ -26271,6 +27385,10 @@ export const requests = {
   needDetails: ({ need }: { readonly need: NeedId }): ReadRequest => ({ path: `/api/needs/${enc(need)}`, subject: need, stream: "Need" }),
   /** GET /api/needs */
   needs: (query: NeedsQuery = {}): ReadRequest => ({ path: `/api/needs`, query }),
+  /** GET /api/network-zones/{networkZone} */
+  networkZoneDetails: ({ networkZone }: { readonly networkZone: NetworkZoneId }): ReadRequest => ({ path: `/api/network-zones/${enc(networkZone)}`, subject: networkZone, stream: "NetworkZone" }),
+  /** GET /api/network-zones */
+  networkZones: (query: NetworkZonesQuery = {}): ReadRequest => ({ path: `/api/network-zones`, query }),
   /** GET /api/objectives/{objective} */
   objectiveDetails: ({ objective }: { readonly objective: ObjectiveId }): ReadRequest => ({ path: `/api/objectives/${enc(objective)}`, subject: objective, stream: "Objective" }),
   /** GET /api/objectives */
@@ -26391,12 +27509,16 @@ export const requests = {
   renameInterface: ({ interface: interface_, ...body }: RenameInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/rename-interface`, body }),
   /** POST /api/makers/{maker}/rename-maker */
   renameMaker: ({ maker, ...body }: RenameMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/rename-maker`, body }),
+  /** POST /api/network-zones/{networkZone}/rename-network-zone */
+  renameNetworkZone: ({ networkZone, ...body }: RenameNetworkZoneInput): ChangeRequest => ({ method: 'POST', path: `/api/network-zones/${enc(networkZone)}/rename-network-zone`, body }),
   /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
   renameOperatingSystem: ({ operatingSystem, ...body }: RenameOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/rename-operating-system`, body }),
   /** POST /api/business-processes/{businessProcess}/rename-process */
   renameProcess: ({ businessProcess, ...body }: RenameProcessInput): ChangeRequest => ({ method: 'POST', path: `/api/business-processes/${enc(businessProcess)}/rename-process`, body }),
   /** POST /api/regimes/{regime}/rename-regime */
   renameRegime: ({ regime, ...body }: RenameRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/rename-regime`, body }),
+  /** POST /api/segments/{segment}/rename-segment */
+  renameSegment: ({ segment, ...body }: RenameSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/rename-segment`, body }),
   /** POST /api/sites/{site}/rename-site */
   renameSite: ({ site, ...body }: RenameSiteInput): ChangeRequest => ({ method: 'POST', path: `/api/sites/${enc(site)}/rename-site`, body }),
   /** POST /api/site-categories/{siteCategory}/rename-site-category */
@@ -26467,6 +27589,8 @@ export const requests = {
   retireInterface: ({ interface: interface_, ...body }: RetireInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/retire-interface`, body }),
   /** POST /api/makers/{maker}/retire-maker */
   retireMaker: ({ maker, ...body }: RetireMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/makers/${enc(maker)}/retire-maker`, body }),
+  /** POST /api/network-zones/{networkZone}/retire-network-zone */
+  retireNetworkZone: ({ networkZone, ...body }: RetireNetworkZoneInput): ChangeRequest => ({ method: 'POST', path: `/api/network-zones/${enc(networkZone)}/retire-network-zone`, body }),
   /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
   retireOperatingSystem: ({ operatingSystem, ...body }: RetireOperatingSystemInput): ChangeRequest => ({ method: 'POST', path: `/api/operating-systems/${enc(operatingSystem)}/retire-operating-system`, body }),
   /** POST /api/policies/{policy}/retire-policy */
@@ -26477,6 +27601,8 @@ export const requests = {
   retireRegime: ({ regime, ...body }: RetireRegimeInput): ChangeRequest => ({ method: 'POST', path: `/api/regimes/${enc(regime)}/retire-regime`, body }),
   /** POST /api/management-roles/{managementRole}/retire-role */
   retireRole: ({ managementRole, ...body }: RetireRoleInput): ChangeRequest => ({ method: 'POST', path: `/api/management-roles/${enc(managementRole)}/retire-role`, body }),
+  /** POST /api/segments/{segment}/retire-segment */
+  retireSegment: ({ segment, ...body }: RetireSegmentInput): ChangeRequest => ({ method: 'POST', path: `/api/segments/${enc(segment)}/retire-segment`, body }),
   /** POST /api/site-categories/{siteCategory}/retire-site-category */
   retireSiteCategory: ({ siteCategory, ...body }: RetireSiteCategoryInput): ChangeRequest => ({ method: 'POST', path: `/api/site-categories/${enc(siteCategory)}/retire-site-category`, body }),
   /** POST /api/spaces/{space}/retire-space */
@@ -26509,6 +27635,16 @@ export const requests = {
   scopes: (query: ScopesQuery = {}): ReadRequest => ({ path: `/api/scopes`, query }),
   /** POST /api/risks/{risk}/score-risk */
   scoreRisk: ({ risk, ...body }: ScoreRiskInput): ChangeRequest => ({ method: 'POST', path: `/api/risks/${enc(risk)}/score-risk`, body }),
+  /** GET /api/segments/{segment} */
+  segmentDetails: ({ segment }: { readonly segment: SegmentId }): ReadRequest => ({ path: `/api/segments/${enc(segment)}`, subject: segment, stream: "Segment" }),
+  /** GET /api/segment-devices */
+  segmentDevices: (query: SegmentDevicesQuery = {}): ReadRequest => ({ path: `/api/segment-devices`, query }),
+  /** GET /api/segment-equipment */
+  segmentEquipment: (query: SegmentEquipmentQuery = {}): ReadRequest => ({ path: `/api/segment-equipment`, query }),
+  /** GET /api/segment-hosts */
+  segmentHosts: (query: SegmentHostsQuery = {}): ReadRequest => ({ path: `/api/segment-hosts`, query }),
+  /** GET /api/segments */
+  segments: (query: SegmentsQuery = {}): ReadRequest => ({ path: `/api/segments`, query }),
   /** POST /api/accounts/{account}/set-account-type */
   setAccountType: ({ account, ...body }: SetAccountTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/set-account-type`, body }),
   /** POST /api/applications/{application}/set-application-maker */
@@ -26529,6 +27665,8 @@ export const requests = {
   setEquipmentMaker: ({ equipment, ...body }: SetEquipmentMakerInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/set-equipment-maker`, body }),
   /** POST /api/equipments/{equipment}/set-equipment-type */
   setEquipmentType: ({ equipment, ...body }: SetEquipmentTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/equipments/${enc(equipment)}/set-equipment-type`, body }),
+  /** POST /api/hosts/{host}/set-host-address */
+  setHostAddress: ({ host, ...body }: SetHostAddressInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/set-host-address`, body }),
   /** POST /api/hosts/{host}/set-host-type */
   setHostType: ({ host, ...body }: SetHostTypeInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/set-host-type`, body }),
   /** POST /api/objectives */
@@ -26741,6 +27879,15 @@ export const rules = {
     "counterpart": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  addSegment: {
+    "zone": [{"rule":"Required","code":"Required"}],
+    "owner": [{"rule":"Required","code":"Required"}],
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
+    "subnet": [{"rule":"Length","code":"Length","min":3,"max":50}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9A-Fa-f:.]+/[0-9]{1,3}$"}],
+    "gateway": [{"rule":"Length","code":"Length","min":2,"max":45}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9A-Fa-f:.]+$"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   addSpace: {
     "site": [{"rule":"Required","code":"Required"}],
     "owner": [{"rule":"Required","code":"Required"}],
@@ -26809,17 +27956,26 @@ export const rules = {
   assignDataStoreHosts: {
     "hosts": [{"rule":"Required","code":"Required"}],
   },
+  assignDeviceSegments: {
+    "segments": [{"rule":"Required","code":"Required"}],
+  },
   assignEquipmentCharacteristics: {
     "characteristics": [{"rule":"Required","code":"Required"}],
   },
   assignEquipmentDependencies: {
     "dependsOn": [{"rule":"Required","code":"Required"}],
   },
+  assignEquipmentSegments: {
+    "segments": [{"rule":"Required","code":"Required"}],
+  },
   assignHostCharacteristics: {
     "characteristics": [{"rule":"Required","code":"Required"}],
   },
   assignHostDependencies: {
     "dependsOn": [{"rule":"Required","code":"Required"}],
+  },
+  assignHostSegments: {
+    "segments": [{"rule":"Required","code":"Required"}],
   },
   assignSpaceCharacteristics: {
     "characteristics": [{"rule":"Required","code":"Required"}],
@@ -26949,6 +28105,10 @@ export const rules = {
     "protection": [{"rule":"Required","code":"Required"}],
     "note": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
+  changeNetworkZone: {
+    "trust": [{"rule":"Required","code":"Required"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
   changeObjective: {
     "title": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":200}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
@@ -27032,6 +28192,18 @@ export const rules = {
   },
   changeScopeOwner: {
     "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeSegment: {
+    "vlan": [{"rule":"Range","code":"Range","min":1,"max":4094}],
+    "subnet": [{"rule":"Length","code":"Length","min":3,"max":50}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9A-Fa-f:.]+/[0-9]{1,3}$"}],
+    "gateway": [{"rule":"Length","code":"Length","min":2,"max":45}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9A-Fa-f:.]+$"}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  changeSegmentOwner: {
+    "owner": [{"rule":"Required","code":"Required"}],
+  },
+  changeSegmentZone: {
+    "zone": [{"rule":"Required","code":"Required"}],
   },
   changeSite: {
     "address": [{"rule":"Length","code":"Length","min":1,"max":300}],
@@ -27161,6 +28333,11 @@ export const rules = {
   },
   defineMaker: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+    "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
+  },
+  defineNetworkZone: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+    "trust": [{"rule":"Required","code":"Required"}],
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
   },
   defineOperatingSystem: {
@@ -27583,6 +28760,9 @@ export const rules = {
   renameMaker: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
   },
+  renameNetworkZone: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
+  },
   renameOperatingSystem: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
@@ -27591,6 +28771,9 @@ export const rules = {
   },
   renameRegime: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":150}],
+  },
+  renameSegment: {
+    "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":100}],
   },
   renameSite: {
     "name": [{"rule":"Required","code":"Required"}, {"rule":"Length","code":"Length","min":1,"max":60}],
@@ -27685,6 +28868,9 @@ export const rules = {
   },
   setEquipmentType: {
     "type": [{"rule":"Required","code":"Required"}],
+  },
+  setHostAddress: {
+    "address": [{"rule":"Length","code":"Length","min":2,"max":45}, {"rule":"Pattern","code":"Pattern","pattern":"^[0-9A-Fa-f:.]+$"}],
   },
   setHostType: {
     "type": [{"rule":"Required","code":"Required"}],
@@ -27786,6 +28972,7 @@ export const limits = {
   managementReviews: { facets: { maxItems: 8 } },
   managementRoles: { facets: { maxItems: 8 } },
   needs: { facets: { maxItems: 8 } },
+  networkZones: { facets: { maxItems: 8 } },
   objectives: { facets: { maxItems: 8 } },
   operatingSystems: { facets: { maxItems: 8 } },
   policies: { facets: { maxItems: 8 } },
@@ -27797,6 +28984,10 @@ export const limits = {
   risks: { facets: { maxItems: 8 } },
   roleConflicts: { facets: { maxItems: 8 } },
   scopes: { facets: { maxItems: 8 } },
+  segmentDevices: { facets: { maxItems: 8 } },
+  segmentEquipment: { facets: { maxItems: 8 } },
+  segmentHosts: { facets: { maxItems: 8 } },
+  segments: { facets: { maxItems: 8 } },
   siteCategories: { facets: { maxItems: 8 } },
   sites: { facets: { maxItems: 8 } },
   spaceAccesses: { facets: { maxItems: 8 } },
@@ -27835,6 +29026,7 @@ export const errors = {
   addInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.PartyNameTaken", "InterestedParty.PartyOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   addInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.BothExternal", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.NoData", "Interface.NoFrequency", "Interface.NoPerformer", "Interface.NoProtocol", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict", "Team.NotFound"],
   addScopeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.InterfaceExists", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
+  addSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentOwnerDisbanded", "Segment.SegmentZoneRetired", "Site.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Space.RackOutsideSpace", "Space.SiteNotOpen", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.AlreadyExists", "Space.MobileInFixed", "Space.NotFound", "Space.ParentRetired", "Space.SpaceNameTaken", "Space.SpaceOwnerDisbanded", "SpaceType.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   addSubsystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "SystemType.NotFound", "Team.NotFound", "TechnicalSystem.AlreadyExists", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemOwnerDisbanded", "TechnicalSystem.WholeRetired", "Vendor.NotFound"],
@@ -27853,10 +29045,13 @@ export const errors = {
   assignApplicationHosts: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignDataStoreCharacteristics: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignDataStoreHosts: ["Auth.Forbidden", "DataStore.DataStoreNameTaken", "DataStore.DataStoreRetired", "DataStore.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignDeviceSegments: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignEquipmentCharacteristics: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignEquipmentDependencies: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignEquipmentSegments: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostCharacteristics: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignHostDependencies: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  assignHostSegments: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   assignSpaceCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
   assignTechnicalSystemCharacteristics: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired"],
   businessAreaDetails: ["Auth.Forbidden", "BusinessArea.NotFound"],
@@ -27894,6 +29089,7 @@ export const errors = {
   changeInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NoData", "Interface.NoFrequency", "Interface.NoPerformer", "Interface.NoProtocol", "Interface.NotFound", "Stream.VersionConflict"],
   changeInterfaceOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceOwnerDisbanded", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict", "Team.NotFound"],
   changeNeed: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Need.NeedDropped", "Need.NeedExists", "Need.NotFound", "Stream.VersionConflict"],
+  changeNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "NetworkZone.ZoneNameTaken", "NetworkZone.ZoneRetired", "Stream.VersionConflict"],
   changeObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Stream.VersionConflict"],
   changeObjectiveOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.NotFound", "Objective.ObjectiveClosed", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   changeOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
@@ -27911,6 +29107,9 @@ export const errors = {
   changeRoleOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleOwnerDisbanded", "ManagementRole.RoleRetired", "Stream.VersionConflict", "Team.NotFound"],
   changeScope: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeWithdrawn", "Stream.VersionConflict"],
   changeScopeOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Scope.NotFound", "Scope.ScopeNameTaken", "Scope.ScopeOwnerDisbanded", "Scope.ScopeWithdrawn", "Stream.VersionConflict", "Team.NotFound"],
+  changeSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentRetired", "Site.NotFound", "Stream.VersionConflict"],
+  changeSegmentOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentOwnerDisbanded", "Segment.SegmentRetired", "Stream.VersionConflict", "Team.NotFound"],
+  changeSegmentZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentRetired", "Segment.SegmentZoneRetired", "Stream.VersionConflict"],
   changeSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   changeSiteOwner: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.OwnerDisbanded", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
   changeSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.MobilityDiffers", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceType.NotFound", "Stream.VersionConflict"],
@@ -27961,6 +29160,7 @@ export const errors = {
   defineFramework: ["Auth.Forbidden", "Framework.FrameworkNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineHostType: ["Auth.Forbidden", "HostType.HostTypeNameTaken", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   defineMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Stream.VersionConflict"],
+  defineNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.ZoneNameTaken", "Stream.VersionConflict"],
   defineOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.OperatingSystemNameTaken", "Stream.VersionConflict"],
   defineProcess: ["Auth.Forbidden", "BusinessArea.NotFound", "BusinessProcess.AreaNotActive", "BusinessProcess.NoDomain", "BusinessProcess.ProcessOwnerDisbanded", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "Team.NotFound"],
   defineSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.SiteCategoryNameTaken", "Stream.VersionConflict"],
@@ -28068,6 +29268,8 @@ export const errors = {
   nameClusterManager: ["Application.NotFound", "Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.ManagedOnlyCluster", "Host.ManagerRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   needDetails: ["Auth.Forbidden", "Need.NotFound"],
   needs: ["Auth.Forbidden", "Projection.Building"],
+  networkZoneDetails: ["Auth.Forbidden", "NetworkZone.NotFound"],
+  networkZones: ["Auth.Forbidden", "Projection.Building"],
   objectiveDetails: ["Auth.Forbidden", "Objective.NotFound"],
   objectives: ["Auth.Forbidden", "Projection.Building"],
   openSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.OwnerDisbanded", "Site.SiteNameTaken", "Stream.VersionConflict", "Team.NotFound"],
@@ -28128,9 +29330,11 @@ export const errors = {
   renameInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "Stream.VersionConflict"],
   renameInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Stream.VersionConflict"],
   renameMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "Stream.VersionConflict"],
+  renameNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "NetworkZone.ZoneNameTaken", "NetworkZone.ZoneRetired", "Stream.VersionConflict"],
   renameOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "Stream.VersionConflict"],
   renameProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   renameRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "Stream.VersionConflict"],
+  renameSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentRetired", "Stream.VersionConflict"],
   renameSite: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Site.NotFound", "Site.SiteClosed", "Site.SiteNameTaken", "Stream.VersionConflict"],
   renameSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "Stream.VersionConflict"],
   renameSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "Stream.VersionConflict"],
@@ -28166,11 +29370,13 @@ export const errors = {
   retireInterestedParty: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "InterestedParty.HasActiveRequirements", "InterestedParty.NotFound", "InterestedParty.PartyNameTaken", "InterestedParty.PartyRetired", "InterestedPartyState.NotAllowed", "Projection.Building", "Stream.VersionConflict"],
   retireInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "InterfaceState.NotAllowed", "Stream.VersionConflict"],
   retireMaker: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNameTaken", "Maker.MakerRetired", "Maker.NotFound", "MakerState.NotAllowed", "Stream.VersionConflict"],
+  retireNetworkZone: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "NetworkZone.NotFound", "NetworkZone.ZoneNameTaken", "NetworkZone.ZoneRetired", "NetworkZoneState.NotAllowed", "Stream.VersionConflict"],
   retireOperatingSystem: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "OperatingSystem.NotFound", "OperatingSystem.OperatingSystemNameTaken", "OperatingSystem.OperatingSystemRetired", "OperatingSystemState.NotAllowed", "Stream.VersionConflict"],
   retirePolicy: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Policy.NotFound", "Policy.PolicyRetired", "Policy.PolicyTitleTaken", "PolicyState.NotAllowed", "Stream.VersionConflict"],
   retireProcess: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "BusinessProcessState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   retireRegime: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Regime.RegimeNameTaken", "Regime.RegimeRetired", "RegimeState.NotAllowed", "Stream.VersionConflict"],
   retireRole: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "ManagementRole.NotFound", "ManagementRole.RoleNameTaken", "ManagementRole.RoleRetired", "ManagementRoleState.NotAllowed", "Stream.VersionConflict"],
+  retireSegment: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Segment.NotFound", "Segment.SegmentNameTaken", "Segment.SegmentRetired", "SegmentState.NotAllowed", "Stream.VersionConflict"],
   retireSiteCategory: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SiteCategory.NotFound", "SiteCategory.SiteCategoryNameTaken", "SiteCategory.SiteCategoryRetired", "SiteCategoryState.NotAllowed", "Stream.VersionConflict"],
   retireSpace: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Projection.Building", "Space.HasActiveSubSpaces", "Space.NotFound", "Space.SpaceNameTaken", "Space.SpaceRetired", "SpaceState.NotAllowed", "Stream.VersionConflict"],
   retireSpaceType: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "SpaceType.NotFound", "SpaceType.SpaceTypeNameTaken", "SpaceType.SpaceTypeRetired", "SpaceTypeState.NotAllowed", "Stream.VersionConflict"],
@@ -28187,6 +29393,11 @@ export const errors = {
   scopeDetails: ["Auth.Forbidden", "Scope.NotFound"],
   scopes: ["Auth.Forbidden", "Projection.Building"],
   scoreRisk: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Risk.NotFound", "Risk.RiskClosed", "Stream.VersionConflict"],
+  segmentDetails: ["Auth.Forbidden", "Segment.NotFound"],
+  segmentDevices: ["Auth.Forbidden", "Projection.Building"],
+  segmentEquipment: ["Auth.Forbidden", "Projection.Building"],
+  segmentHosts: ["Auth.Forbidden", "Projection.Building"],
+  segments: ["Auth.Forbidden", "Projection.Building"],
   setAccountType: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.AccountTypeBehaviour", "Account.AccountTypeNotInUse", "Account.NotFound", "AccountType.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setApplicationMaker: ["Application.ApplicationNameTaken", "Application.ApplicationRetired", "Application.NotFound", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
   setAreaDomains: ["Auth.Forbidden", "BusinessArea.AreaNameTaken", "BusinessArea.AreaRetired", "BusinessArea.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -28197,6 +29408,7 @@ export const errors = {
   setDeviceMaker: ["Auth.Forbidden", "Device.DeviceNameTaken", "Device.DeviceRetired", "Device.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
   setEquipmentMaker: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Maker.MakerNotInUse", "Maker.NotFound", "Stream.VersionConflict"],
   setEquipmentType: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.EquipmentTypeBehaviour", "Equipment.EquipmentTypeNotInUse", "Equipment.NotFound", "EquipmentType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
+  setHostAddress: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setHostType: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.HostTypeBehaviour", "Host.HostTypeNotInUse", "Host.NotFound", "HostType.NotFound", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   setObjective: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Objective.ObjectiveOwnerDisbanded", "Stream.VersionConflict", "Team.NotFound"],
   setProcessDeliveries: ["Auth.Forbidden", "BusinessProcess.NotFound", "BusinessProcess.ProcessRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -28298,6 +29510,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/add-scope-interface */
       addScopeInterface: (input: AddScopeInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, AddScopeInterfaceCode>> =>
         client.change(requests.addScopeInterface(input), options) as Promise<Result<undefined, AddScopeInterfaceCode>>,
+      /** POST /api/segments */
+      addSegment: (input: AddSegmentInput, options?: ChangeOptions): Promise<Result<Created<SegmentId>, AddSegmentCode>> =>
+        client.change<Created<SegmentId>>(requests.addSegment(input), options) as Promise<Result<Created<SegmentId>, AddSegmentCode>>,
       /** POST /api/spaces */
       addSpace: (input: AddSpaceInput, options?: ChangeOptions): Promise<Result<Created<SpaceId>, AddSpaceCode>> =>
         client.change<Created<SpaceId>>(requests.addSpace(input), options) as Promise<Result<Created<SpaceId>, AddSpaceCode>>,
@@ -28337,18 +29552,27 @@ export function tarol(client: TarolClient) {
       /** POST /api/data-stores/{dataStore}/assign-data-store-hosts */
       assignDataStoreHosts: (input: AssignDataStoreHostsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDataStoreHostsCode>> =>
         client.change(requests.assignDataStoreHosts(input), options) as Promise<Result<undefined, AssignDataStoreHostsCode>>,
+      /** POST /api/devices/{device}/assign-device-segments */
+      assignDeviceSegments: (input: AssignDeviceSegmentsInput, options?: ChangeOptions): Promise<Result<undefined, AssignDeviceSegmentsCode>> =>
+        client.change(requests.assignDeviceSegments(input), options) as Promise<Result<undefined, AssignDeviceSegmentsCode>>,
       /** POST /api/equipments/{equipment}/assign-equipment-characteristics */
       assignEquipmentCharacteristics: (input: AssignEquipmentCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentCharacteristicsCode>> =>
         client.change(requests.assignEquipmentCharacteristics(input), options) as Promise<Result<undefined, AssignEquipmentCharacteristicsCode>>,
       /** POST /api/equipments/{equipment}/assign-equipment-dependencies */
       assignEquipmentDependencies: (input: AssignEquipmentDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentDependenciesCode>> =>
         client.change(requests.assignEquipmentDependencies(input), options) as Promise<Result<undefined, AssignEquipmentDependenciesCode>>,
+      /** POST /api/equipments/{equipment}/assign-equipment-segments */
+      assignEquipmentSegments: (input: AssignEquipmentSegmentsInput, options?: ChangeOptions): Promise<Result<undefined, AssignEquipmentSegmentsCode>> =>
+        client.change(requests.assignEquipmentSegments(input), options) as Promise<Result<undefined, AssignEquipmentSegmentsCode>>,
       /** POST /api/hosts/{host}/assign-host-characteristics */
       assignHostCharacteristics: (input: AssignHostCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostCharacteristicsCode>> =>
         client.change(requests.assignHostCharacteristics(input), options) as Promise<Result<undefined, AssignHostCharacteristicsCode>>,
       /** POST /api/hosts/{host}/assign-host-dependencies */
       assignHostDependencies: (input: AssignHostDependenciesInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostDependenciesCode>> =>
         client.change(requests.assignHostDependencies(input), options) as Promise<Result<undefined, AssignHostDependenciesCode>>,
+      /** POST /api/hosts/{host}/assign-host-segments */
+      assignHostSegments: (input: AssignHostSegmentsInput, options?: ChangeOptions): Promise<Result<undefined, AssignHostSegmentsCode>> =>
+        client.change(requests.assignHostSegments(input), options) as Promise<Result<undefined, AssignHostSegmentsCode>>,
       /** POST /api/spaces/{space}/assign-space-characteristics */
       assignSpaceCharacteristics: (input: AssignSpaceCharacteristicsInput, options?: ChangeOptions): Promise<Result<undefined, AssignSpaceCharacteristicsCode>> =>
         client.change(requests.assignSpaceCharacteristics(input), options) as Promise<Result<undefined, AssignSpaceCharacteristicsCode>>,
@@ -28442,6 +29666,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/needs/{need}/change-need */
       changeNeed: (input: ChangeNeedInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNeedCode>> =>
         client.change(requests.changeNeed(input), options) as Promise<Result<undefined, ChangeNeedCode>>,
+      /** POST /api/network-zones/{networkZone}/change-network-zone */
+      changeNetworkZone: (input: ChangeNetworkZoneInput, options?: ChangeOptions): Promise<Result<undefined, ChangeNetworkZoneCode>> =>
+        client.change(requests.changeNetworkZone(input), options) as Promise<Result<undefined, ChangeNetworkZoneCode>>,
       /** POST /api/objectives/{objective}/change-objective */
       changeObjective: (input: ChangeObjectiveInput, options?: ChangeOptions): Promise<Result<undefined, ChangeObjectiveCode>> =>
         client.change(requests.changeObjective(input), options) as Promise<Result<undefined, ChangeObjectiveCode>>,
@@ -28493,6 +29720,15 @@ export function tarol(client: TarolClient) {
       /** POST /api/scopes/{scope}/change-scope-owner */
       changeScopeOwner: (input: ChangeScopeOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeScopeOwnerCode>> =>
         client.change(requests.changeScopeOwner(input), options) as Promise<Result<undefined, ChangeScopeOwnerCode>>,
+      /** POST /api/segments/{segment}/change-segment */
+      changeSegment: (input: ChangeSegmentInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentCode>> =>
+        client.change(requests.changeSegment(input), options) as Promise<Result<undefined, ChangeSegmentCode>>,
+      /** POST /api/segments/{segment}/change-segment-owner */
+      changeSegmentOwner: (input: ChangeSegmentOwnerInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentOwnerCode>> =>
+        client.change(requests.changeSegmentOwner(input), options) as Promise<Result<undefined, ChangeSegmentOwnerCode>>,
+      /** POST /api/segments/{segment}/change-segment-zone */
+      changeSegmentZone: (input: ChangeSegmentZoneInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSegmentZoneCode>> =>
+        client.change(requests.changeSegmentZone(input), options) as Promise<Result<undefined, ChangeSegmentZoneCode>>,
       /** POST /api/sites/{site}/change-site */
       changeSite: (input: ChangeSiteInput, options?: ChangeOptions): Promise<Result<undefined, ChangeSiteCode>> =>
         client.change(requests.changeSite(input), options) as Promise<Result<undefined, ChangeSiteCode>>,
@@ -28583,6 +29819,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/makers */
       defineMaker: (input: DefineMakerInput, options?: ChangeOptions): Promise<Result<Created<MakerId>, DefineMakerCode>> =>
         client.change<Created<MakerId>>(requests.defineMaker(input), options) as Promise<Result<Created<MakerId>, DefineMakerCode>>,
+      /** POST /api/network-zones */
+      defineNetworkZone: (input: DefineNetworkZoneInput, options?: ChangeOptions): Promise<Result<Created<NetworkZoneId>, DefineNetworkZoneCode>> =>
+        client.change<Created<NetworkZoneId>>(requests.defineNetworkZone(input), options) as Promise<Result<Created<NetworkZoneId>, DefineNetworkZoneCode>>,
       /** POST /api/operating-systems */
       defineOperatingSystem: (input: DefineOperatingSystemInput, options?: ChangeOptions): Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>> =>
         client.change<Created<OperatingSystemId>>(requests.defineOperatingSystem(input), options) as Promise<Result<Created<OperatingSystemId>, DefineOperatingSystemCode>>,
@@ -28889,6 +30128,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/makers/{maker}/rename-maker */
       renameMaker: (input: RenameMakerInput, options?: ChangeOptions): Promise<Result<undefined, RenameMakerCode>> =>
         client.change(requests.renameMaker(input), options) as Promise<Result<undefined, RenameMakerCode>>,
+      /** POST /api/network-zones/{networkZone}/rename-network-zone */
+      renameNetworkZone: (input: RenameNetworkZoneInput, options?: ChangeOptions): Promise<Result<undefined, RenameNetworkZoneCode>> =>
+        client.change(requests.renameNetworkZone(input), options) as Promise<Result<undefined, RenameNetworkZoneCode>>,
       /** POST /api/operating-systems/{operatingSystem}/rename-operating-system */
       renameOperatingSystem: (input: RenameOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RenameOperatingSystemCode>> =>
         client.change(requests.renameOperatingSystem(input), options) as Promise<Result<undefined, RenameOperatingSystemCode>>,
@@ -28898,6 +30140,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/regimes/{regime}/rename-regime */
       renameRegime: (input: RenameRegimeInput, options?: ChangeOptions): Promise<Result<undefined, RenameRegimeCode>> =>
         client.change(requests.renameRegime(input), options) as Promise<Result<undefined, RenameRegimeCode>>,
+      /** POST /api/segments/{segment}/rename-segment */
+      renameSegment: (input: RenameSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RenameSegmentCode>> =>
+        client.change(requests.renameSegment(input), options) as Promise<Result<undefined, RenameSegmentCode>>,
       /** POST /api/sites/{site}/rename-site */
       renameSite: (input: RenameSiteInput, options?: ChangeOptions): Promise<Result<undefined, RenameSiteCode>> =>
         client.change(requests.renameSite(input), options) as Promise<Result<undefined, RenameSiteCode>>,
@@ -28994,6 +30239,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/makers/{maker}/retire-maker */
       retireMaker: (input: RetireMakerInput, options?: ChangeOptions): Promise<Result<undefined, RetireMakerCode>> =>
         client.change(requests.retireMaker(input), options) as Promise<Result<undefined, RetireMakerCode>>,
+      /** POST /api/network-zones/{networkZone}/retire-network-zone */
+      retireNetworkZone: (input: RetireNetworkZoneInput, options?: ChangeOptions): Promise<Result<undefined, RetireNetworkZoneCode>> =>
+        client.change(requests.retireNetworkZone(input), options) as Promise<Result<undefined, RetireNetworkZoneCode>>,
       /** POST /api/operating-systems/{operatingSystem}/retire-operating-system */
       retireOperatingSystem: (input: RetireOperatingSystemInput, options?: ChangeOptions): Promise<Result<undefined, RetireOperatingSystemCode>> =>
         client.change(requests.retireOperatingSystem(input), options) as Promise<Result<undefined, RetireOperatingSystemCode>>,
@@ -29009,6 +30257,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/management-roles/{managementRole}/retire-role */
       retireRole: (input: RetireRoleInput, options?: ChangeOptions): Promise<Result<undefined, RetireRoleCode>> =>
         client.change(requests.retireRole(input), options) as Promise<Result<undefined, RetireRoleCode>>,
+      /** POST /api/segments/{segment}/retire-segment */
+      retireSegment: (input: RetireSegmentInput, options?: ChangeOptions): Promise<Result<undefined, RetireSegmentCode>> =>
+        client.change(requests.retireSegment(input), options) as Promise<Result<undefined, RetireSegmentCode>>,
       /** POST /api/site-categories/{siteCategory}/retire-site-category */
       retireSiteCategory: (input: RetireSiteCategoryInput, options?: ChangeOptions): Promise<Result<undefined, RetireSiteCategoryCode>> =>
         client.change(requests.retireSiteCategory(input), options) as Promise<Result<undefined, RetireSiteCategoryCode>>,
@@ -29069,6 +30320,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/equipments/{equipment}/set-equipment-type */
       setEquipmentType: (input: SetEquipmentTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetEquipmentTypeCode>> =>
         client.change(requests.setEquipmentType(input), options) as Promise<Result<undefined, SetEquipmentTypeCode>>,
+      /** POST /api/hosts/{host}/set-host-address */
+      setHostAddress: (input: SetHostAddressInput, options?: ChangeOptions): Promise<Result<undefined, SetHostAddressCode>> =>
+        client.change(requests.setHostAddress(input), options) as Promise<Result<undefined, SetHostAddressCode>>,
       /** POST /api/hosts/{host}/set-host-type */
       setHostType: (input: SetHostTypeInput, options?: ChangeOptions): Promise<Result<undefined, SetHostTypeCode>> =>
         client.change(requests.setHostType(input), options) as Promise<Result<undefined, SetHostTypeCode>>,
@@ -29580,6 +30834,16 @@ export function tarol(client: TarolClient) {
         const r = requests.needs(query);
         return client.read<Page<NeedsRow, NeedsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NeedsRow, NeedsFacets>, NeedsCode>>;
       },
+      /** GET /api/network-zones/{networkZone} */
+      networkZoneDetails: (p: { readonly networkZone: NetworkZoneId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<NetworkZoneDetails, NetworkZoneDetailsCode>> => {
+        const r = requests.networkZoneDetails(p);
+        return client.read<NetworkZoneDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<NetworkZoneDetails, NetworkZoneDetailsCode>>;
+      },
+      /** GET /api/network-zones */
+      networkZones: (query?: NetworkZonesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<NetworkZonesRow, NetworkZonesFacets>, NetworkZonesCode>> => {
+        const r = requests.networkZones(query);
+        return client.read<Page<NetworkZonesRow, NetworkZonesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<NetworkZonesRow, NetworkZonesFacets>, NetworkZonesCode>>;
+      },
       /** GET /api/objectives/{objective} */
       objectiveDetails: (p: { readonly objective: ObjectiveId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<ObjectiveDetails, ObjectiveDetailsCode>> => {
         const r = requests.objectiveDetails(p);
@@ -29684,6 +30948,31 @@ export function tarol(client: TarolClient) {
       scopes: (query?: ScopesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<ScopesRow, ScopesFacets>, ScopesCode>> => {
         const r = requests.scopes(query);
         return client.read<Page<ScopesRow, ScopesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<ScopesRow, ScopesFacets>, ScopesCode>>;
+      },
+      /** GET /api/segments/{segment} */
+      segmentDetails: (p: { readonly segment: SegmentId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<SegmentDetails, SegmentDetailsCode>> => {
+        const r = requests.segmentDetails(p);
+        return client.read<SegmentDetails>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<SegmentDetails, SegmentDetailsCode>>;
+      },
+      /** GET /api/segment-devices */
+      segmentDevices: (query?: SegmentDevicesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentDevicesRow, SegmentDevicesFacets>, SegmentDevicesCode>> => {
+        const r = requests.segmentDevices(query);
+        return client.read<Page<SegmentDevicesRow, SegmentDevicesFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentDevicesRow, SegmentDevicesFacets>, SegmentDevicesCode>>;
+      },
+      /** GET /api/segment-equipment */
+      segmentEquipment: (query?: SegmentEquipmentQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentEquipmentRow, SegmentEquipmentFacets>, SegmentEquipmentCode>> => {
+        const r = requests.segmentEquipment(query);
+        return client.read<Page<SegmentEquipmentRow, SegmentEquipmentFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentEquipmentRow, SegmentEquipmentFacets>, SegmentEquipmentCode>>;
+      },
+      /** GET /api/segment-hosts */
+      segmentHosts: (query?: SegmentHostsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentHostsRow, SegmentHostsFacets>, SegmentHostsCode>> => {
+        const r = requests.segmentHosts(query);
+        return client.read<Page<SegmentHostsRow, SegmentHostsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentHostsRow, SegmentHostsFacets>, SegmentHostsCode>>;
+      },
+      /** GET /api/segments */
+      segments: (query?: SegmentsQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SegmentsRow, SegmentsFacets>, SegmentsCode>> => {
+        const r = requests.segments(query);
+        return client.read<Page<SegmentsRow, SegmentsFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<SegmentsRow, SegmentsFacets>, SegmentsCode>>;
       },
       /** GET /api/site-categories */
       siteCategories: (query?: SiteCategoriesQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<SiteCategoriesRow, SiteCategoriesFacets>, SiteCategoriesCode>> => {

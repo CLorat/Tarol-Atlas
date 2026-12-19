@@ -299,4 +299,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'todo.application-maker-as-text': 'Choose the manufacturer of {name}: its maker is noted only as text ({maker})',
     // D-92: a database without its engine from the frameworks
     'todo.data-store-without-engine': 'Choose the database engine of {name}, so its end of support comes due',
+    // D-95: a host in no network segment
+    'todo.host-without-segment': 'Place {name} in its network segment',
 };

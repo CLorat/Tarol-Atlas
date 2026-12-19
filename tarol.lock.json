@@ -1629,6 +1629,16 @@
       "version": 1,
       "fields": []
     },
+    "Atlas/device.segments_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/equipment_type.defined": {
       "version": 1,
       "fields": [
@@ -1850,6 +1860,16 @@
     "Atlas/equipment.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/equipment.segments_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        }
+      ]
     },
     "Atlas/equipment.typed": {
       "version": 1,
@@ -2383,6 +2403,16 @@
         }
       ]
     },
+    "Atlas/host.address_set": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "address",
+          "type": "IpAddress?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/host.changed": {
       "version": 1,
       "fields": [
@@ -2570,6 +2600,16 @@
     "Atlas/host.retired": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/host.segments_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        }
+      ]
     },
     "Atlas/host.typed": {
       "version": 1,
@@ -3137,6 +3177,55 @@
           "pii": false
         }
       ]
+    },
+    "Atlas/network_zone.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_zone.defined": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ZoneName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_zone.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "ZoneName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_zone.retired": {
+      "version": 1,
+      "fields": []
     },
     "Atlas/objective.achieved": {
       "version": 1,
@@ -4365,6 +4454,115 @@
     "Atlas/scope.withdrawn": {
       "version": 1,
       "fields": []
+    },
+    "Atlas/segment.added": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "zone",
+          "type": "NetworkZone",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "subnet",
+          "type": "Subnet?",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/segment.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "subnet",
+          "type": "Subnet?",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/segment.owner_changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/segment.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/segment.retired": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/segment.zoned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "zone",
+          "type": "NetworkZone",
+          "pii": false
+        }
+      ]
     },
     "Atlas/site_category.defined": {
       "version": 1,
@@ -8657,6 +8855,32 @@
         }
       ]
     },
+    "Atlas/NetworkZones": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ZoneName",
+          "pii": false
+        },
+        {
+          "name": "trust",
+          "type": "TrustLevel",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NetworkZoneState",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count Segments by zone where state == Active"
+        }
+      ]
+    },
     "Atlas/Objectives": {
       "version": 1,
       "columns": [
@@ -9486,6 +9710,194 @@
           "type": "TeamName",
           "pii": false,
           "copied": "owner.name from Teams"
+        }
+      ]
+    },
+    "Atlas/SegmentDevices": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "ComponentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "DeviceKind",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "DeviceState",
+          "pii": false
+        },
+        {
+          "name": "segmentsDevicesWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/SegmentEquipment": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "EquipmentName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "EquipmentKind",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "EquipmentState",
+          "pii": false
+        },
+        {
+          "name": "segmentsEquipmentWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/SegmentHosts": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "address",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "segmentsHostsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state != Retired"
+        }
+      ]
+    },
+    "Atlas/Segments": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "SegmentName",
+          "pii": false
+        },
+        {
+          "name": "zone",
+          "type": "NetworkZone",
+          "pii": false
+        },
+        {
+          "name": "site",
+          "type": "Site?",
+          "pii": false
+        },
+        {
+          "name": "vlan",
+          "type": "VlanId?",
+          "pii": false
+        },
+        {
+          "name": "subnet",
+          "type": "Subnet?",
+          "pii": false
+        },
+        {
+          "name": "gateway",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "SegmentState",
+          "pii": false
+        },
+        {
+          "name": "zoneName",
+          "type": "ZoneName",
+          "pii": false,
+          "copied": "zone.name from NetworkZones"
+        },
+        {
+          "name": "siteName",
+          "type": "SiteName",
+          "pii": false,
+          "copied": "site.name from Sites"
+        },
+        {
+          "name": "ownerName",
+          "type": "TeamName",
+          "pii": false,
+          "copied": "owner.name from Teams"
+        },
+        {
+          "name": "hosts",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count SegmentHosts by segments where state != Retired"
+        },
+        {
+          "name": "devices",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count SegmentDevices by segments where state != Retired"
+        },
+        {
+          "name": "equipment",
+          "type": "Int",
+          "pii": false,
+          "rollup": "count SegmentEquipment by segments where state != Retired"
+        },
+        {
+          "name": "networkZonesSegmentsWhere",
+          "type": "Bool",
+          "pii": false,
+          "derived": "state == Active"
         }
       ]
     },
@@ -11620,6 +12032,38 @@
           "type": "Bool",
           "pii": false,
           "derived": "h.state == Host.InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null"
+        }
+      ]
+    },
+    "Atlas/host-without-segment": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "x.state != Host.Retired and x.kind != HostKind.Cluster and count(x.segments) == 0"
         }
       ]
     },

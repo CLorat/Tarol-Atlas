@@ -1,0 +1,269 @@
+context Atlas
+
+// D-95 (network 1): network zones and segments. A zone is a configurable class of network (office, server, DMZ, OT, guest,
+// management …) with a trust level; a segment is one network (a VLAN at a site, or a cloud subnet) in one zone, with its VLAN
+// id, its subnet and gateway. Hosts, devices and equipment are placed in the segments they are connected to. IP addresses are
+// kept per segment (its subnet); a host may note one address for documentation, nothing checks it against the subnet.
+
+/// A network zone's name: `Server`, `DMZ`, `OT`, `Guest`, `Management`.
+value ZoneName: String (length 1..100) en "Name" de "Name"
+/// A segment's name as the network team calls it: `HAM-SRV`, `HAM-OT-Cold`, `Azure-Prod-App`.
+value SegmentName: String (length 1..100) en "Name" de "Name"
+/// A VLAN id (IEEE 802.1Q): 1 … 4094.
+value VlanId: Int (range 1..4094) en "VLAN" de "VLAN"
+/// A subnet in CIDR notation, IPv4 or IPv6: `10.10.20.0/24`, `2001:db8:10::/64`.
+value Subnet: String (length 3..50, pattern "^[0-9A-Fa-f:.]+/[0-9]{1,3}$") en "Subnet" de "Subnetz"
+/// An IP address, IPv4 or IPv6, without a prefix: `10.10.20.1`.
+value IpAddress: String (length 2..45, pattern "^[0-9A-Fa-f:.]+$") en "IP address" de "IP-Adresse"
+
+/// How far a zone is trusted (D-95), from the internet's side inward: what reaches a zone of a higher trust from a lower one
+/// is the traffic a firewall decides on.
+enum TrustLevel:
+  Untrusted en "Untrusted" de "Nicht vertrauenswürdig",
+  Low en "Low" de "Niedrig",
+  Medium en "Medium" de "Mittel",
+  High en "High" de "Hoch",
+  VeryHigh en "Very high" de "Sehr hoch"
+
+/// A network zone (D-95): a class of networks with the same trust, as the owner configures them.
+aggregate NetworkZone {
+  name: ZoneName
+  trust: TrustLevel en "Trust" de "Vertrauen"
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises ZoneNameTaken released in Retired
+
+  event Defined en "Defined" de "Angelegt" { name: ZoneName  trust: TrustLevel  description: Description?  -> Active }
+  event Renamed en "Renamed" de "Umbenannt" { name: ZoneName }
+  event Changed en "Changed" de "Geändert" { trust: TrustLevel  description: Description? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises ZoneRetired
+  error ZoneNameTaken conflict en "Another zone has this name." de "Eine andere Zone hat diesen Namen."
+  error ZoneRetired conflict en "The zone is no longer used; it can't be changed." de "Die Zone wird nicht mehr verwendet und kann nicht mehr geändert werden."
+}
+
+command DefineNetworkZone creates NetworkZone {
+  label en "Add a zone" de "Zone anlegen"
+  name: ZoneName
+  trust: TrustLevel en "Trust" de "Vertrauen"
+  description: Description?
+  emits Defined from input
+}
+
+command RenameNetworkZone on NetworkZone {
+  label en "Rename" de "Umbenennen"
+  name: ZoneName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its trust level and what it is for.
+command ChangeNetworkZone on NetworkZone {
+  label en "Change" de "Ändern"
+  trust: TrustLevel en "Trust" de "Vertrauen"
+  description: Description?
+  emits Changed from input
+}
+
+command RetireNetworkZone on NetworkZone {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view NetworkZoneDetails of NetworkZone {
+  shows all
+  title name
+  related Segments by zone en "Segments" de "Segmente"
+}
+
+/// Every zone with its trust and the number of segments in use in it.
+list NetworkZones of NetworkZone version 1 {
+  columns name sort default, trust, state,
+    count Segments by zone where state == Active as segments en "Segments" de "Segmente"
+  filter trust, state
+  picker
+}
+
+/// A network segment (D-95): a VLAN at a site, or a subnet in a cloud (no site), in one zone.
+aggregate Segment {
+  name: SegmentName
+  zone: NetworkZone en "Zone" de "Zone"
+  site: Site? en "Site" de "Standort"
+  vlan: VlanId?
+  subnet: Subnet?
+  gateway: IpAddress? en "Gateway" de "Gateway"
+  owner: Team
+  description: Description?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises SegmentNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: SegmentName  zone: NetworkZone  site: Site?  vlan: VlanId?  subnet: Subnet?  gateway: IpAddress?  owner: Team  description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: SegmentName }
+  event Changed en "Changed" de "Geändert" { site: Site?  vlan: VlanId?  subnet: Subnet?  gateway: IpAddress?  description: Description? }
+  event Zoned en "Zone changed" de "Zone gewechselt" { zone: NetworkZone }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises SegmentRetired
+  error SegmentNameTaken conflict en "Another segment has this name." de "Ein anderes Segment hat diesen Namen."
+  error SegmentRetired conflict en "The segment is no longer used; it can't be changed." de "Das Segment wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error SegmentZoneRetired conflict en "That zone is no longer used; choose a zone in use." de "Diese Zone wird nicht mehr verwendet; bitte eine Zone in Verwendung wählen."
+  error SegmentOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+}
+
+command AddSegment creates Segment {
+  label en "Add a segment" de "Segment anlegen"
+  name: SegmentName
+  zone: NetworkZone en "Zone" de "Zone"
+  site: Site? en "Site" de "Standort"
+  vlan: VlanId?
+  subnet: Subnet?
+  gateway: IpAddress? en "Gateway" de "Gateway"
+  owner: Team
+  description: Description?
+  reads NetworkZone at input.zone
+  reads Site at input.site
+  reads Team at input.owner
+  guard zoneInUse: NetworkZone.state == NetworkZone.Active raises SegmentZoneRetired
+  guard activeOwner: Team.state == Team.Active raises SegmentOwnerDisbanded
+  emits Added from input
+}
+
+command RenameSegment on Segment {
+  label en "Rename" de "Umbenennen"
+  name: SegmentName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// Its site, VLAN, subnet, gateway and what it is for.
+command ChangeSegment on Segment {
+  label en "Change" de "Ändern"
+  site: Site? en "Site" de "Standort"
+  vlan: VlanId?
+  subnet: Subnet?
+  gateway: IpAddress? en "Gateway" de "Gateway"
+  description: Description?
+  reads Site at input.site
+  emits Changed from input
+}
+
+/// The zone it belongs to, e.g. once a network moves from the office zone to its own.
+command ChangeSegmentZone on Segment {
+  label en "Change the zone" de "Zone wechseln"
+  zone: NetworkZone en "Zone" de "Zone"
+  skip when zone == input.zone
+  reads NetworkZone at input.zone
+  guard zoneInUse: NetworkZone.state == NetworkZone.Active raises SegmentZoneRetired
+  emits Zoned from input
+}
+
+command ChangeSegmentOwner on Segment {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises SegmentOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+command RetireSegment on Segment {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view SegmentDetails of Segment {
+  shows all
+  title name
+  related SegmentHosts by segments en "Hosts" de "Hosts"
+  related SegmentDevices by segments en "Devices" de "Geräte"
+  related SegmentEquipment by segments en "Equipment" de "Infrastrukturgeräte"
+}
+
+/// Every segment with its zone, site, VLAN and subnet, and how many hosts, devices and pieces of equipment are in it.
+list Segments of Segment version 1 {
+  // the zone's trust is on the zone's page and in Network zones: a copied column is labelled with its reference's label, so a
+  // second column would read "Zone" too (Tarol-Language 44)
+  columns name sort default, zone, zone.name, site, site.name, vlan, subnet, gateway, owner, owner.name, state,
+    count SegmentHosts by segments where state != Retired as hosts en "Hosts" de "Hosts",
+    count SegmentDevices by segments where state != Retired as devices en "Devices" de "Geräte",
+    count SegmentEquipment by segments where state != Retired as equipment en "Equipment" de "Infrastrukturgeräte"
+  filter zone, site, owner, state
+  picker
+}
+
+/// The hosts and the segments they are in (D-95): on a segment's page.
+list SegmentHosts of Host version 1 {
+  columns name sort default, kind, address, segments, state
+  filter segments, state
+}
+
+/// The devices and the segments they are in (D-95): on a segment's page.
+list SegmentDevices of Device version 1 {
+  columns name sort default, kind, segments, state
+  filter segments, state
+}
+
+/// The equipment and the segments it is in (D-95): on a segment's page.
+list SegmentEquipment of Equipment version 1 {
+  columns name sort default, kind, segments, state
+  filter segments, state
+}
+
+/// The segments a host is connected to (D-95): one for most, more for a host with a management network or a firewall's legs.
+/// The segments' state isn't checked (a guard can't read a list of ids, Tarol-Language: `reads X` on a list).
+command AssignHostSegments on Host {
+  label en "Segments" de "Segmente"
+  segments: List<Segment> en "Segments" de "Segmente"
+  skip when segments == input.segments
+  emits SegmentsAssigned from input
+}
+
+/// One IP address of a host, for documentation (D-95); nothing checks it against its segments' subnets.
+command SetHostAddress on Host {
+  label en "IP address" de "IP-Adresse"
+  address: IpAddress? en "IP address" de "IP-Adresse"
+  emits AddressSet from input
+}
+
+/// The segments a device is connected to (D-95): a scanner's in the warehouse's OT segment.
+command AssignDeviceSegments on Device {
+  label en "Segments" de "Segmente"
+  segments: List<Segment> en "Segments" de "Segmente"
+  skip when segments == input.segments
+  emits SegmentsAssigned from input
+}
+
+/// The segments a piece of equipment is in (D-95): its management address's, and a firewall's legs. The VLANs a switch carries
+/// on its ports are its links (network 2).
+command AssignEquipmentSegments on Equipment {
+  label en "Segments" de "Segmente"
+  segments: List<Segment> en "Segments" de "Segmente"
+  skip when segments == input.segments
+  emits SegmentsAssigned from input
+}
+
+/// A host in use or planned that is in no segment (D-95): its zone, and so the traffic to it, is unknown. A virtualization
+/// cluster is logical (D-70): its members and machines are in segments, it isn't.
+finding host-without-segment info about Host x
+  when x.state != Retired and x.kind != Cluster and count(x.segments) == 0
+  names x.name
+  en "Place {name} in its network segment." de "{name} seinem Netzsegment zuordnen."

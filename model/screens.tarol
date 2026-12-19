@@ -3,7 +3,7 @@ context Atlas
 // The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
 // policies (ISO/IEC 27001 clauses 4 and 5); the assets the processes need (D-20); last the catalogues an organisation
 // configures. Each screen names its menu icon, a picture the web app draws (ui/src/lib/NavIcon.svelte).
-navigation order "Business", "Assets", "Suppliers", "Context", "Leadership", "Organisation", "Configuration"
+navigation order "Business", "Assets", "Network", "Suppliers", "Context", "Leadership", "Organisation", "Configuration"
 
 screen BusinessDomainsScreen {
   route "/business-domains"
@@ -232,7 +232,7 @@ screen DevicesScreen {
   shows Devices, DeviceDetails
   tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
   tab "planned" Devices where state = Planned en "Planned" de "Geplant"
-  actions AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, SetDeviceMaker, ChangeDeviceOwner, RetireDevice
+  actions AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, SetDeviceMaker, AssignDeviceSegments, ChangeDeviceOwner, RetireDevice
 }
 
 screen ApplicationsScreen {
@@ -265,7 +265,7 @@ screen HostsScreen {
   shows Hosts, HostDetails
   tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
   tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
-  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies, SetHostType, AssignHostCharacteristics
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies, AssignHostSegments, SetHostAddress, SetHostType, AssignHostCharacteristics
 }
 screen EquipmentScreen {
   route "/equipment"
@@ -275,7 +275,7 @@ screen EquipmentScreen {
   shows EquipmentList, EquipmentDetails
   tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
   tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
-  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, SetEquipmentMaker, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, ChangeEquipmentOwner, RetireEquipment, SetEquipmentType, AssignEquipmentCharacteristics
+  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, SetEquipmentMaker, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, AssignEquipmentSegments, ChangeEquipmentOwner, RetireEquipment, SetEquipmentType, AssignEquipmentCharacteristics
 }
 screen InterfacesScreen {
   route "/interfaces"
@@ -285,6 +285,26 @@ screen InterfacesScreen {
   shows Interfaces, InterfaceDetails
   tab "active" Interfaces where state = Active en "Active" de "Aktiv"
   actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
+}
+
+screen SegmentsScreen {
+  route "/segments"
+  title en "Segments" de "Segmente"
+  navigation group "Network" en "Network" de "Netzwerk"
+  icon "segment"
+  shows Segments, SegmentDetails
+  tab "active" Segments where state = Active en "In use" de "In Verwendung"
+  actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, ChangeSegmentOwner, RetireSegment
+}
+
+screen NetworkZonesScreen {
+  route "/network-zones"
+  title en "Network zones" de "Netzzonen"
+  navigation group "Network"
+  icon "network-zone"
+  shows NetworkZones, NetworkZoneDetails
+  tab "active" NetworkZones where state = Active en "In use" de "In Verwendung"
+  actions DefineNetworkZone, RenameNetworkZone, ChangeNetworkZone, RetireNetworkZone
 }
 
 screen VendorsScreen {

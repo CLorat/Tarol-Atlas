@@ -6243,6 +6243,394 @@
         "dataStore": "WMS database",
         "engine": "Microsoft SQL Server 2022"
       }
+    },
+    {
+      "$comment": "Network zones with their trust, and the segments hosts, devices and equipment are in (D-95); the Webfleet cloud instance is in none, a to-do",
+      "DefineNetworkZone": {
+        "name": "Management",
+        "trust": "VeryHigh",
+        "description": "Out-of-band management of servers, storage, power and network equipment; reached only from the admins' jump hosts."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "Server",
+        "trust": "High",
+        "description": "The data centre's application and database servers."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "OT",
+        "trust": "High",
+        "description": "Operational technology in the warehouses: sensors, controllers, scales and label printers."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "Office",
+        "trust": "Medium",
+        "description": "Office clients and printers."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "Cloud",
+        "trust": "Medium",
+        "description": "Networks at cloud providers that Atlas's own hosts run in."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "DMZ",
+        "trust": "Low",
+        "description": "Servers reached from the internet, behind the firewall."
+      }
+    },
+    {
+      "DefineNetworkZone": {
+        "name": "Guest",
+        "trust": "Untrusted",
+        "description": "Wi-Fi for visitors and drivers: internet only."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-MGMT",
+        "zone": "Management",
+        "site": "HAM",
+        "vlan": 10,
+        "subnet": "10.10.10.0/24",
+        "gateway": "10.10.10.1",
+        "owner": "Infrastructure",
+        "description": "Management network of the HAM server room."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-SRV",
+        "zone": "Server",
+        "site": "HAM",
+        "vlan": 20,
+        "subnet": "10.10.20.0/24",
+        "gateway": "10.10.20.1",
+        "owner": "Infrastructure",
+        "description": "Server network of the HAM server room."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-DMZ",
+        "zone": "DMZ",
+        "site": "HAM",
+        "vlan": 30,
+        "subnet": "10.10.30.0/24",
+        "gateway": "10.10.30.1",
+        "owner": "Infrastructure",
+        "description": "Servers reached from the internet."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-OFFICE",
+        "zone": "Office",
+        "site": "HAM",
+        "vlan": 50,
+        "subnet": "10.10.50.0/23",
+        "gateway": "10.10.50.1",
+        "owner": "Infrastructure",
+        "description": "Office clients at HAM."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-GUEST",
+        "zone": "Guest",
+        "site": "HAM",
+        "vlan": 90,
+        "subnet": "192.168.90.0/24",
+        "gateway": "192.168.90.1",
+        "owner": "Infrastructure",
+        "description": "Guest Wi-Fi at HAM."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "HAM-2-OT",
+        "zone": "OT",
+        "site": "HAM-2",
+        "vlan": 40,
+        "subnet": "10.20.40.0/24",
+        "gateway": "10.20.40.1",
+        "owner": "Infrastructure",
+        "description": "Cold store monitoring, scales and label printers in the HAM-2 warehouse."
+      }
+    },
+    {
+      "AddSegment": {
+        "name": "AWS-DRIVER-APP",
+        "zone": "Cloud",
+        "subnet": "10.50.0.0/16",
+        "owner": "Infrastructure",
+        "description": "The VPC of the driver app's Kubernetes cluster at AWS eu-central-1."
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "ham-esx-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "ham-esx-02",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "ham-vcsa-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "tms-app-01",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "tms-app-02",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "tms-db-01",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "wms-app-01",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "wms-db-01",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "mon-01",
+        "segments": [
+          "HAM-SRV",
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "ham-fs-01",
+        "segments": [
+          "HAM-SRV"
+        ]
+      }
+    },
+    {
+      "AssignHostSegments": {
+        "host": "driver-app-k8s",
+        "segments": [
+          "AWS-DRIVER-APP"
+        ]
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "ham-esx-01",
+        "address": "10.10.10.21"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "ham-esx-02",
+        "address": "10.10.10.22"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "ham-vcsa-01",
+        "address": "10.10.10.30"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "tms-app-01",
+        "address": "10.10.20.11"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "tms-app-02",
+        "address": "10.10.20.12"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "tms-db-01",
+        "address": "10.10.20.21"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "wms-app-01",
+        "address": "10.10.20.31"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "wms-db-01",
+        "address": "10.10.20.41"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "mon-01",
+        "address": "10.10.20.50"
+      }
+    },
+    {
+      "SetHostAddress": {
+        "host": "ham-fs-01",
+        "address": "10.10.20.60"
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-ups-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-pdu-a",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-pdu-b",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-core-sw-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-core-sw-02",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-fw-01",
+        "segments": [
+          "HAM-MGMT",
+          "HAM-SRV",
+          "HAM-DMZ",
+          "HAM-OFFICE",
+          "HAM-GUEST"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-san-sw-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignEquipmentSegments": {
+        "equipment": "ham-san-01",
+        "segments": [
+          "HAM-MGMT"
+        ]
+      }
+    },
+    {
+      "AssignDeviceSegments": {
+        "device": "Cold store 1 sensor 1",
+        "segments": [
+          "HAM-2-OT"
+        ]
+      }
+    },
+    {
+      "AssignDeviceSegments": {
+        "device": "Cold store 2 sensor 1",
+        "segments": [
+          "HAM-2-OT"
+        ]
+      }
+    },
+    {
+      "AssignDeviceSegments": {
+        "device": "Monitoring gateway",
+        "segments": [
+          "HAM-2-OT"
+        ]
+      }
+    },
+    {
+      "AssignDeviceSegments": {
+        "device": "Pallet scale dock 1",
+        "segments": [
+          "HAM-2-OT"
+        ]
+      }
+    },
+    {
+      "AssignDeviceSegments": {
+        "device": "Label printer dock 1",
+        "segments": [
+          "HAM-2-OT"
+        ]
+      }
     }
   ]
 }

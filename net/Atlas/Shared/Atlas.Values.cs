@@ -90,6 +90,13 @@ public enum OsFamily { Windows, Linux, Other }
 [JsonConverter(typeof(JsonStringEnumConverter<HostKind>))]
 public enum HostKind { Physical, Virtual, Cloud, Container, Cluster }
 
+/// <summary>
+/// How far a zone is trusted (D-95), from the internet's side inward: what reaches a zone of a higher trust from a lower one
+/// is the traffic a firewall decides on.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<TrustLevel>))]
+public enum TrustLevel { Untrusted, Low, Medium, High, VeryHigh }
+
 /// <summary>Who an interested party is (ISO/IEC 27001 4.2 a): the groups a logistics company usually answers to.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PartyKind>))]
 public enum PartyKind { Customer, Authority, Employees, WorksCouncil, Supplier, Insurer, Owner, Public, Other }
