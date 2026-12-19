@@ -6915,6 +6915,88 @@
         "reviewedOn": "2026-10-01",
         "reviewDays": 365
       }
+    },
+    {
+      "$comment": "The VPNs (D-101): the tunnel to the driver app's VPC at AWS and the staff's remote access, both reviewed; the vendor support access asks for no second factor, names no role and was never reviewed (to-dos); a risk on the remote access",
+      "AddVpn": {
+        "name": "AWS tunnel",
+        "kind": "SiteToSite",
+        "gateway": "ham-fw-01",
+        "peerVendor": "Amazon Web Services",
+        "segments": [
+          "HAM-SRV",
+          "AWS-DRIVER-APP"
+        ],
+        "encryption": "IKEv2, AES-256-GCM, SHA-384, DH group 20",
+        "roles": [],
+        "mfa": false,
+        "owner": "Infrastructure",
+        "description": "Site-to-site tunnel from the HAM firewall to the driver app's VPC at AWS eu-central-1."
+      }
+    },
+    {
+      "AddVpn": {
+        "name": "Staff remote access",
+        "kind": "PointToSite",
+        "gateway": "ham-fw-01",
+        "segments": [
+          "HAM-SRV",
+          "HAM-OFFICE"
+        ],
+        "encryption": "TLS 1.3 (SSL VPN)",
+        "roles": [
+          "Dispatcher",
+          "Service desk agent"
+        ],
+        "mfa": true,
+        "client": "FortiClient 7.4",
+        "owner": "Infrastructure",
+        "description": "Remote access for dispatchers on call and the service desk."
+      }
+    },
+    {
+      "AddVpn": {
+        "name": "Vendor support access",
+        "kind": "PointToSite",
+        "gateway": "ham-fw-01",
+        "segments": [
+          "HAM-SRV"
+        ],
+        "roles": [],
+        "mfa": false,
+        "client": "FortiClient 7.4",
+        "owner": "Infrastructure",
+        "description": "Remote access the WMS vendor's support uses."
+      }
+    },
+    {
+      "ReviewVpn": {
+        "vpn": "AWS tunnel",
+        "reviewedOn": "2026-11-15",
+        "reviewDays": 365
+      }
+    },
+    {
+      "ReviewVpn": {
+        "vpn": "Staff remote access",
+        "reviewedOn": "2026-11-15",
+        "reviewDays": 182
+      }
+    },
+    {
+      "IdentifyRisk": {
+        "title": "A stolen laptop connects through the remote access",
+        "effect": "Someone else reaches the TMS and the office network as a dispatcher.",
+        "cause": "A laptop with a saved VPN profile is stolen.",
+        "vpn": "Staff remote access",
+        "regimes": [
+          "ISO/IEC 27001:2022"
+        ],
+        "owner": "Infrastructure",
+        "severity": 8,
+        "occurrence": 3,
+        "detection": 5
+      }
     }
   ]
 }
