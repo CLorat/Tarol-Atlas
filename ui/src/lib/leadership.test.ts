@@ -103,6 +103,8 @@ describe('to-dos', () => {
             'policy-review-due',
             'role-never-reviewed',
             'role-review-due',
+            'vpn-never-reviewed',
+            'vpn-review-due',
         ]);
     });
 });

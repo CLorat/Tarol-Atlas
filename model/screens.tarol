@@ -317,6 +317,16 @@ screen FirewallRulesScreen {
   actions RecordFirewallRule, RenameFirewallRule, ChangeFirewallRule, AssignRuleInterfaces, ReviewFirewallRule, RemoveFirewallRule
 }
 
+screen VpnsScreen {
+  route "/vpns"
+  title en "VPNs" de "VPNs"
+  navigation group "Network"
+  icon "vpn"
+  shows Vpns, VpnDetails
+  tab "in-use" Vpns where state = Active en "In use" de "In Verwendung"
+  actions AddVpn, RenameVpn, ChangeVpn, ChangeVpnAccess, ChangeVpnOwner, ReviewVpn, RetireVpn
+}
+
 screen NetworkZonesScreen {
   route "/network-zones"
   title en "Network zones" de "Netzzonen"

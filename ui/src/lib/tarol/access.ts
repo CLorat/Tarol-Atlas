@@ -71,6 +71,9 @@ export const access = {
   addVendor: {
     editor: "always"
   },
+  addVpn: {
+    editor: "always"
+  },
   adoptRegime: {
     editor: "always"
   },
@@ -362,6 +365,15 @@ export const access = {
     editor: "always"
   },
   changeVendorOwner: {
+    editor: "always"
+  },
+  changeVpn: {
+    editor: "always"
+  },
+  changeVpnAccess: {
+    editor: "always"
+  },
+  changeVpnOwner: {
     editor: "always"
   },
   characteristicDetails: {
@@ -1162,6 +1174,9 @@ export const access = {
   renameVendorKind: {
     editor: "always"
   },
+  renameVpn: {
+    editor: "always"
+  },
   renewContract: {
     editor: "always"
   },
@@ -1282,6 +1297,9 @@ export const access = {
   retireVendorKind: {
     editor: "always"
   },
+  retireVpn: {
+    editor: "always"
+  },
   reviewFirewallRule: {
     editor: "always"
   },
@@ -1292,6 +1310,9 @@ export const access = {
     editor: "always"
   },
   reviewRoleAccess: {
+    editor: "always"
+  },
+  reviewVpn: {
     editor: "always"
   },
   riskDetails: {
@@ -1562,6 +1583,22 @@ export const access = {
     editor: "always"
   },
   vendors: {
+    viewer: "always",
+    editor: "always"
+  },
+  vpnDetails: {
+    viewer: "always",
+    editor: "always"
+  },
+  vpnParts: {
+    viewer: "always",
+    editor: "always"
+  },
+  vpnRisks: {
+    viewer: "always",
+    editor: "always"
+  },
+  vpns: {
     viewer: "always",
     editor: "always"
   },

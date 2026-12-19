@@ -3217,3 +3217,89 @@ test ARuleNameIsTakenOncePerFirewall {
   when RecordFirewallRule { name <- "admins"  firewall <- fw  action <- Deny  sourceScope <- Any  destinationScope <- Any  serves <- [] } by ada
   then error RuleNameTaken
 }
+
+// D-101: VPNs, site to site and remote access
+
+test ATunnelToAnExternalPartyNamesItsEncryption {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given DefineVendorKind { name <- "Telematics" } by ada -> telematics
+  given AddVendor { name <- "Webfleet"  kind <- telematics  owner <- itTeam  areas <- []  personalData <- false } by ada -> webfleet
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddSegment { name <- "HAM-SRV"  zone <- server  vlan <- 20  owner <- itTeam } by ada -> srv
+  when AddVpn { name <- "Webfleet tunnel"  kind <- SiteToSite  gateway <- fw  peerVendor <- webfleet  segments <- [srv]  roles <- []  mfa <- false  owner <- itTeam } by ada -> tunnel
+  then list Vpns row tunnel { peerVendor <- webfleet  gateway <- fw }
+  then list VpnParts row tunnel { segments <- [srv] }
+  then finding vpn-without-encryption on tunnel at 2026-12-19T11:00
+  then no finding vpn-without-mfa on tunnel at 2026-12-19T11:00
+  given ChangeVpn { peerVendor <- webfleet  segments <- [srv]  encryption <- "IKEv2, AES-256-GCM" } on tunnel by ada
+  then no finding vpn-without-encryption on tunnel at 2026-12-19T11:00
+}
+
+test ATunnelNamesOneOtherEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  when AddVpn { name <- "Nowhere"  kind <- SiteToSite  gateway <- fw  segments <- []  roles <- []  mfa <- false  owner <- itTeam } by ada
+  then error OnePeer
+}
+
+test RemoteAccessNamesNoOtherEnd {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given AddEquipment { name <- "bre-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> other
+  when AddVpn { name <- "Staff access"  kind <- PointToSite  gateway <- fw  peerGateway <- other  segments <- []  roles <- []  mfa <- true  owner <- itTeam } by ada
+  then error OnePeer
+}
+
+test RemoteAccessWithoutASecondFactorOrRolesIsToDo {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given EstablishOperationalRole { name <- "Dispatcher"  responsibilities <- "Plans the tours."  requirements <- []  owner <- itTeam } by ada -> dispatcher
+  when AddVpn { name <- "Staff access"  kind <- PointToSite  gateway <- fw  segments <- []  roles <- []  mfa <- false  client <- "FortiClient 7.4"  owner <- itTeam } by ada -> access
+  then finding vpn-without-mfa on access at 2026-12-19T11:00
+  then finding vpn-without-roles on access at 2026-12-19T11:00
+  given ChangeVpnAccess { roles <- [dispatcher]  mfa <- true  client <- "FortiClient 7.4" } on access by ada
+  then no finding vpn-without-mfa on access at 2026-12-19T11:00
+  then no finding vpn-without-roles on access at 2026-12-19T11:00
+  then list VpnParts row access { roles <- [dispatcher] }
+}
+
+test AVpnEndsAtAFirewallOrRouter {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  when AddVpn { name <- "Staff access"  kind <- PointToSite  gateway <- sw  segments <- []  roles <- []  mfa <- true  owner <- itTeam } by ada
+  then error NotAGateway
+}
+
+test AReviewedVpnIsDueAfterTheDaysChosen {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given AddEquipment { name <- "bre-fw-01"  kind <- Router  owner <- itTeam } by ada -> bre
+  given AddVpn { name <- "HAM to BRE"  kind <- SiteToSite  gateway <- fw  peerGateway <- bre  segments <- []  roles <- []  mfa <- false  owner <- itTeam } by ada -> tunnel
+  then finding vpn-never-reviewed on tunnel at 2026-12-19T11:00
+  given ReviewVpn { reviewedOn <- 2026-01-02  reviewDays <- 182 } on tunnel by ada
+  then finding vpn-review-due on tunnel at 2026-12-19T11:00
+}
+
+test ARiskIsOnAVpn {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given AdoptRegime { owner <- itTeam  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> iso
+  given AddVpn { name <- "Staff access"  kind <- PointToSite  gateway <- fw  segments <- []  roles <- []  mfa <- true  owner <- itTeam } by ada -> access
+  when IdentifyRisk { title <- "Stolen laptop connects"  vpn <- access  regimes <- [iso]  owner <- itTeam  severity <- 8  occurrence <- 3  detection <- 5 } by ada -> stolen
+  then list Risks row stolen { vpn <- access  vpnName <- "Staff access" }
+}
+
+test ARiskIsOnAVpnOrSomethingElse {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given AdoptRegime { owner <- itTeam  name <- "ISO/IEC 27001:2022"  kind <- Standard } by ada -> iso
+  given AddVpn { name <- "Staff access"  kind <- PointToSite  gateway <- fw  segments <- []  roles <- []  mfa <- true  owner <- itTeam } by ada -> access
+  when IdentifyRisk { title <- "Two places"  vpn <- access  equipment <- fw  regimes <- [iso]  owner <- itTeam  severity <- 8  occurrence <- 3  detection <- 5 } by ada
+  then error OneRiskTarget
+}
+
+test ARiskIdentifiedBeforeVpnsIsOnNone {
+  when upcast Risk.Identified from 1 { title <- "Cold store too warm"  regimes <- []  owner <- "00000000-0000-0000-0000-000000000002"  severity <- 8  occurrence <- 3  detection <- 5 }
+  then reads { vpn <- null }
+}

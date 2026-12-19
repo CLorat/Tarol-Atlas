@@ -172,6 +172,8 @@ view VendorDetails of Vendor {
   shows all
   title name
   related Contracts by vendor en "Contracts" de "Verträge"
+  // D-101: the tunnels to it
+  related Vpns by peerVendor en "VPN tunnels" de "VPN-Tunnel"
   related SystemVendors by vendor en "Technical systems it supplies" de "Technische Anlagen von ihm"
   related Hosts by provider en "Cloud hosts" de "Cloud-Hosts"
 }

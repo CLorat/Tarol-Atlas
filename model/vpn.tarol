@@ -1,0 +1,205 @@
+context Atlas
+
+// D-101 (network 5): VPNs as assets with an owner, risks and a review. A site-to-site tunnel joins a gateway of ours (a
+// firewall or router) to another of ours or to an external party's (a vendor), routes segments and names its encryption.
+// Remote access (point to site) lets people in through a gateway: the roles allowed, whether a second factor is required,
+// the client. Both are reviewed like a firewall rule (D-100); a risk can be on a VPN (D-84).
+
+/// A VPN's name: `HAM to BRE`, `Webfleet tunnel`, `Staff remote access`.
+value VpnName: String (length 1..150) en "Name" de "Name"
+/// How a tunnel is encrypted: `IKEv2, AES-256-GCM, SHA-384, DH group 20`.
+value Encryption: String (length 1..200) en "Encryption" de "Verschlüsselung"
+/// The client people connect with: `FortiClient 7.4`, `WireGuard`.
+value VpnClient: String (length 1..100) en "Client" de "Client"
+
+/// What a VPN is (D-101).
+enum VpnKind:
+  SiteToSite en "Site to site" de "Standort zu Standort",
+  PointToSite en "Remote access (point to site)" de "Fernzugriff (Point to Site)"
+
+/// A VPN (D-101): a site-to-site tunnel or remote access, through a gateway of ours.
+aggregate Vpn {
+  name: VpnName
+  kind: VpnKind en "Kind" de "Art"
+  gateway: Equipment en "Gateway" de "Gateway"
+  /// The other end of a site-to-site tunnel: another gateway of ours, or an external party's.
+  peerGateway: Equipment? en "Other end (ours)" de "Anderes Ende (eigenes)"
+  peerVendor: Vendor? en "Other end (external party)" de "Anderes Ende (externe Partei)"
+  /// The segments routed through it: of both ends for a tunnel between ours, ours for one to an external party, those people
+  /// reach for remote access.
+  segments: List<Segment> en "Segments routed" de "Geroutete Segmente"
+  encryption: Encryption?
+  /// Remote access: the roles whose holders may connect, whether a second factor is required, the client.
+  roles: List<ManagementRole> en "Roles allowed" de "Erlaubte Rollen"
+  mfa: Bool en "Second factor required" de "Zweiter Faktor verlangt"
+  client: VpnClient?
+  owner: Team
+  description: Description?
+  reviewedOn: Date? en "Last reviewed" de "Zuletzt überprüft"
+  reviewDays: ReviewDays?
+
+  searchable title name
+
+  states en "State" de "Status"
+    Active initial en "In use" de "In Verwendung",
+    Retired en "No longer used" de "Nicht mehr verwendet"
+
+  unique name ignoring case raises VpnNameTaken released in Retired
+
+  event Added en "Added" de "Angelegt" {
+    name: VpnName  kind: VpnKind  gateway: Equipment  peerGateway: Equipment?  peerVendor: Vendor?  segments: List<Segment>
+    encryption: Encryption?  roles: List<ManagementRole>  mfa: Bool  client: VpnClient?  owner: Team  description: Description?
+    -> Active
+  }
+  event Renamed en "Renamed" de "Umbenannt" { name: VpnName }
+  event Changed en "Changed" de "Geändert" {
+    peerGateway: Equipment?  peerVendor: Vendor?  segments: List<Segment>  encryption: Encryption?  description: Description?
+  }
+  event AccessChanged en "Access changed" de "Zugang geändert" { roles: List<ManagementRole>  mfa: Bool  client: VpnClient? }
+  event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Reviewed en "Reviewed" de "Überprüft" { reviewedOn: Date?  reviewDays: ReviewDays? }
+  event Retired en "Retired" de "Aufgegeben" { -> Retired }
+
+  frozen in Retired raises VpnRetired
+  error VpnNameTaken conflict en "Another VPN has this name." de "Ein anderes VPN hat diesen Namen."
+  error VpnRetired conflict en "The VPN is no longer used; it can't be changed." de "Das VPN wird nicht mehr verwendet und kann nicht mehr geändert werden."
+  error NotAGateway conflict en "A VPN ends at a firewall or a router." de "Ein VPN endet an einer Firewall oder einem Router."
+  error GatewayRetired conflict en "That gateway is no longer used; choose one in use." de "Dieses Gateway wird nicht mehr verwendet; bitte eines in Verwendung wählen."
+  error OnePeer invalid en "A site-to-site tunnel names one other end: a gateway of ours or an external party; remote access none." de "Ein Standort-Tunnel nennt ein anderes Ende: ein eigenes Gateway oder eine externe Partei; ein Fernzugriff keines."
+  error VpnOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
+  error VpnReviewedInTheFuture invalid en "A review can't be recorded ahead of today." de "Eine Überprüfung kann nicht im Voraus festgehalten werden."
+}
+
+command AddVpn creates Vpn {
+  label en "Add a VPN" de "VPN anlegen"
+  name: VpnName
+  kind: VpnKind en "Kind" de "Art"
+  gateway: Equipment en "Gateway" de "Gateway"
+  peerGateway: Equipment? en "Other end (ours)" de "Anderes Ende (eigenes)"
+  peerVendor: Vendor? en "Other end (external party)" de "Anderes Ende (externe Partei)"
+  segments: List<Segment> en "Segments routed" de "Geroutete Segmente"
+  encryption: Encryption?
+  roles: List<ManagementRole> en "Roles allowed" de "Erlaubte Rollen"
+  mfa: Bool en "Second factor required" de "Zweiter Faktor verlangt"
+  client: VpnClient?
+  owner: Team
+  description: Description?
+  reads Equipment at input.gateway
+  reads Team at input.owner
+  guard onePeer: if input.kind == SiteToSite then (if input.peerGateway != null then 1 else 0) + (if input.peerVendor != null then 1 else 0) == 1
+    else input.peerGateway == null and input.peerVendor == null raises OnePeer at peerGateway
+  guard gatewayKind: Equipment.kind == Firewall or Equipment.kind == Router raises NotAGateway
+  guard gatewayInUse: Equipment.state != Equipment.Retired raises GatewayRetired
+  guard activeOwner: Team.state == Team.Active raises VpnOwnerDisbanded
+  emits Added from input
+}
+
+command RenameVpn on Vpn {
+  label en "Rename" de "Umbenennen"
+  name: VpnName
+  skip when name == input.name
+  emits Renamed from input
+}
+
+/// A tunnel's other end, the segments routed, its encryption and description.
+command ChangeVpn on Vpn {
+  label en "Change" de "Ändern"
+  peerGateway: Equipment? en "Other end (ours)" de "Anderes Ende (eigenes)"
+  peerVendor: Vendor? en "Other end (external party)" de "Anderes Ende (externe Partei)"
+  segments: List<Segment> en "Segments routed" de "Geroutete Segmente"
+  encryption: Encryption?
+  description: Description?
+  guard onePeer: if kind == SiteToSite then (if input.peerGateway != null then 1 else 0) + (if input.peerVendor != null then 1 else 0) == 1
+    else input.peerGateway == null and input.peerVendor == null raises OnePeer at peerGateway
+  emits Changed from input
+}
+
+/// Who may connect through remote access, with which factor and client.
+command ChangeVpnAccess on Vpn {
+  label en "Access" de "Zugang"
+  roles: List<ManagementRole> en "Roles allowed" de "Erlaubte Rollen"
+  mfa: Bool en "Second factor required" de "Zweiter Faktor verlangt"
+  client: VpnClient?
+  emits AccessChanged from input
+}
+
+command ChangeVpnOwner on Vpn {
+  label en "Change owner" de "Verantwortung übergeben"
+  owner: Team
+  skip when owner == input.owner
+  reads Team at input.owner
+  guard activeOwner: Team.state == Team.Active raises VpnOwnerDisbanded
+  emits OwnerChanged from input
+}
+
+/// The VPN was reviewed (D-101): still needed, its ends, segments, encryption and who may connect. The next review is due after
+/// the days chosen.
+command ReviewVpn on Vpn {
+  label en "Record a review" de "Überprüfung festhalten"
+  reviewedOn: Date en "Reviewed on" de "Überprüft am"
+  reviewDays: ReviewDays en "Next review in (days)" de "Nächste Überprüfung in (Tagen)"
+  guard notAhead: input.reviewedOn <= today raises VpnReviewedInTheFuture at reviewedOn
+  emits Reviewed from input
+}
+
+command RetireVpn on Vpn {
+  label en "Retire" de "Aufgeben"
+  transitions Active -> Retired
+  emits Retired { }
+}
+
+view VpnDetails of Vpn {
+  shows all
+  title name
+  related VpnRisks by vpn en "Risks" de "Risiken"
+}
+
+/// Every VPN with its kind, gateway, other end, second factor, owner and review.
+list Vpns of Vpn version 1 {
+  columns name sort default, kind, gateway, gateway.name, peerGateway, peerVendor, peerVendor.name, mfa, owner, owner.name,
+    reviewedOn, state
+  filter kind, gateway, peerGateway, peerVendor, owner, state
+  picker
+}
+
+/// The risks on a VPN (D-101), on its page: narrow, so the page fits; the register is the page Risks.
+list VpnRisks of Risk version 1 {
+  columns title sort default, vpn, severity, occurrence, detection, treatment, state
+  filter vpn, treatment, state
+}
+
+/// The VPNs a gateway or a role takes part in (D-101): on their pages. Not on a screen.
+list VpnParts of Vpn version 1 {
+  columns name sort default, kind, gateway, peerGateway, segments, roles, state
+  filter gateway, peerGateway, segments, roles, state
+}
+
+/// A VPN in use with no encryption recorded (D-101).
+finding vpn-without-encryption info about Vpn v
+  when v.state == Active and v.encryption == null
+  names v.name
+  en "Record how {name} is encrypted." de "Festhalten, wie {name} verschlüsselt ist."
+
+/// Remote access in use that doesn't require a second factor (D-101, ISO/IEC 27001 A.8.5).
+finding vpn-without-mfa warning about Vpn v
+  when v.state == Active and v.kind == PointToSite and not v.mfa
+  names v.name
+  en "Require a second factor for {name}, or say that it is required." de "Für {name} einen zweiten Faktor verlangen oder festhalten, dass er verlangt wird."
+
+/// Remote access in use that names no role allowed (D-101): who may connect is unknown.
+finding vpn-without-roles info about Vpn v
+  when v.state == Active and v.kind == PointToSite and count(v.roles) == 0
+  names v.name
+  en "Name the roles that may connect through {name}." de "Die Rollen nennen, die sich über {name} verbinden dürfen."
+
+/// A VPN in use never reviewed (D-101).
+finding vpn-never-reviewed warning about Vpn v
+  when v.state == Active and v.reviewedOn == null
+  names v.name
+  en "Review {name}: it was never reviewed." de "{name} überprüfen: Es wurde noch nie überprüft."
+
+/// A VPN in use past its next review (D-101).
+finding vpn-review-due warning about Vpn v
+  when v.state == Active and v.reviewedOn != null and v.reviewDays != null and v.reviewedOn + days(v.reviewDays) < today
+  names v.name, v.reviewedOn as reviewed
+  en "Review {name}: last reviewed on {reviewed}, the review is due." de "{name} überprüfen: zuletzt überprüft am {reviewed}, die Überprüfung ist fällig."

@@ -367,4 +367,10 @@ export const appEn: Readonly<Record<string, string>> = {
     'netplan.unneededLead':
         'Allowing rules that let none of these flows through. Rules are recorded by hand on the firewalls (Network, Firewall rules).',
     'netplan.unneededNone': 'Every allowing rule lets a flow through.',
+    // D-101: VPNs
+    'due.vpn-never-reviewed': 'Review {name}: it was never reviewed',
+    'due.vpn-review-due': 'Review {name}: last reviewed on {reviewed}, the review is due',
+    'todo.vpn-without-encryption': 'Record how {name} is encrypted',
+    'todo.vpn-without-mfa': 'Require a second factor for {name}, or say that it is required',
+    'todo.vpn-without-roles': 'Name the roles that may connect through {name}',
 };

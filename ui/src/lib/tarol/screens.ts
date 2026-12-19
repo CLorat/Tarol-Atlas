@@ -2171,6 +2171,97 @@ export const screens = [
     icon: "firewall-rule"
   },
   {
+    name: "VpnsScreen",
+    context: "Atlas",
+    route: "/vpns",
+    title: "screen.VpnsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Vpns",
+        request: "vpns",
+        aggregate: "Vpn",
+        route: "/vpns",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.VpnsScreen.in-use",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "VpnDetails",
+        request: "vpnDetails",
+        aggregate: "Vpn",
+        route: "/vpns/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddVpn",
+        request: "addVpn",
+        label: "command.AddVpn",
+        aggregate: "Vpn",
+        kind: "create"
+      },
+      {
+        operation: "RenameVpn",
+        request: "renameVpn",
+        label: "command.RenameVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVpn",
+        request: "changeVpn",
+        label: "command.ChangeVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVpnAccess",
+        request: "changeVpnAccess",
+        label: "command.ChangeVpnAccess",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVpnOwner",
+        request: "changeVpnOwner",
+        label: "command.ChangeVpnOwner",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ReviewVpn",
+        request: "reviewVpn",
+        label: "command.ReviewVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "RetireVpn",
+        request: "retireVpn",
+        label: "command.RetireVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "vpn"
+  },
+  {
     name: "NetworkZonesScreen",
     context: "Atlas",
     route: "/network-zones",
@@ -5811,6 +5902,16 @@ export const reads = {
         request: "firewallRules",
         column: "firewall",
         label: "related.EquipmentDetails.FirewallRules"
+      },
+      {
+        request: "vpnParts",
+        column: "gateway",
+        label: "related.EquipmentDetails.VpnParts.gateway"
+      },
+      {
+        request: "vpnParts",
+        column: "peerGateway",
+        label: "related.EquipmentDetails.VpnParts.peerGateway"
       }
     ]
   },
@@ -6840,6 +6941,11 @@ export const reads = {
         label: "related.ManagementRoleDetails.Teams"
       },
       {
+        request: "vpnParts",
+        column: "roles",
+        label: "related.ManagementRoleDetails.VpnParts"
+      },
+      {
         request: "applicationAccesses",
         column: "role",
         label: "related.ManagementRoleDetails.ApplicationAccesses"
@@ -7353,7 +7459,8 @@ export const reads = {
       space: "Space",
       spaceType: "SpaceType",
       systemType: "SystemType",
-      technicalSystem: "TechnicalSystem"
+      technicalSystem: "TechnicalSystem",
+      vpn: "Vpn"
     }
   },
   risks: {
@@ -7389,6 +7496,8 @@ export const reads = {
       "dataStoreName",
       "account",
       "accountName",
+      "vpn",
+      "vpnName",
       "regimes",
       "owner",
       "ownerName",
@@ -7424,7 +7533,8 @@ export const reads = {
       space: "Space",
       spaceType: "SpaceType",
       systemType: "SystemType",
-      technicalSystem: "TechnicalSystem"
+      technicalSystem: "TechnicalSystem",
+      vpn: "Vpn"
     },
     copies: {
       acceptedByName: "acceptedBy",
@@ -7442,7 +7552,8 @@ export const reads = {
       spaceName: "space",
       spaceTypeName: "spaceType",
       systemTypeName: "systemType",
-      technicalSystemName: "technicalSystem"
+      technicalSystemName: "technicalSystem",
+      vpnName: "vpn"
     }
   },
   roleConflictDetails: {
@@ -8289,6 +8400,11 @@ export const reads = {
         label: "related.VendorDetails.Contracts"
       },
       {
+        request: "vpns",
+        column: "peerVendor",
+        label: "related.VendorDetails.Vpns"
+      },
+      {
         request: "systemVendors",
         column: "vendor",
         label: "related.VendorDetails.SystemVendors"
@@ -8368,6 +8484,90 @@ export const reads = {
     copies: {
       kindName: "kind",
       ownerName: "owner"
+    }
+  },
+  vpnDetails: {
+    kind: "view",
+    aggregate: "Vpn",
+    title: "name",
+    references: {
+      gateway: "Equipment",
+      owner: "Team",
+      peerGateway: "Equipment",
+      peerVendor: "Vendor",
+      roles: "ManagementRole",
+      segments: "Segment"
+    },
+    related: [
+      {
+        request: "vpnRisks",
+        column: "vpn",
+        label: "related.VpnDetails.VpnRisks"
+      }
+    ]
+  },
+  vpnParts: {
+    kind: "list",
+    aggregate: "Vpn",
+    columns: [
+      "name",
+      "kind",
+      "gateway",
+      "peerGateway",
+      "segments",
+      "roles",
+      "state"
+    ],
+    references: {
+      gateway: "Equipment",
+      peerGateway: "Equipment",
+      roles: "ManagementRole",
+      segments: "Segment"
+    }
+  },
+  vpnRisks: {
+    kind: "list",
+    aggregate: "Risk",
+    columns: [
+      "title",
+      "vpn",
+      "severity",
+      "occurrence",
+      "detection",
+      "treatment",
+      "state"
+    ],
+    references: {
+      vpn: "Vpn"
+    }
+  },
+  vpns: {
+    kind: "list",
+    aggregate: "Vpn",
+    columns: [
+      "name",
+      "kind",
+      "gateway",
+      "gatewayName",
+      "peerGateway",
+      "peerVendor",
+      "peerVendorName",
+      "mfa",
+      "owner",
+      "ownerName",
+      "reviewedOn",
+      "state"
+    ],
+    references: {
+      gateway: "Equipment",
+      owner: "Team",
+      peerGateway: "Equipment",
+      peerVendor: "Vendor"
+    },
+    copies: {
+      gatewayName: "gateway",
+      ownerName: "owner",
+      peerVendorName: "peerVendor"
     }
   }
 } as const;
@@ -8530,10 +8730,6 @@ export const pickers = {
     list: "requirements",
     label: "title"
   },
-  Risk: {
-    list: "risks",
-    label: "title"
-  },
   RoleConflict: {
     list: "roleConflicts",
     label: "reason"
@@ -8589,6 +8785,10 @@ export const pickers = {
   VendorKind: {
     list: "vendorKinds",
     label: "name"
+  },
+  Vpn: {
+    list: "vpns",
+    label: "name"
   }
 } as const;
 
@@ -8643,6 +8843,9 @@ export const hints = {
     description: "multiline"
   },
   addVendor: {
+    description: "multiline"
+  },
+  addVpn: {
     description: "multiline"
   },
   adoptRegime: {
@@ -8745,6 +8948,9 @@ export const hints = {
     description: "multiline"
   },
   changeVendor: {
+    description: "multiline"
+  },
+  changeVpn: {
     description: "multiline"
   },
   concludeContract: {
@@ -8998,6 +9204,9 @@ export const errorFields = {
   addVendor: {
     "Vendor.VendorNameTaken": "name"
   },
+  addVpn: {
+    "Vpn.VpnNameTaken": "name"
+  },
   adoptRegime: {
     "Regime.RegimeNameTaken": "name"
   },
@@ -9196,6 +9405,9 @@ export const errorFields = {
   renameVendorKind: {
     "VendorKind.VendorKindNameTaken": "name"
   },
+  renameVpn: {
+    "Vpn.VpnNameTaken": "name"
+  },
   setScope: {
     "Scope.ScopeNameTaken": "name"
   }
@@ -9251,5 +9463,6 @@ export const search: Readonly<Record<string, string>> = {
   team: "Team",
   technical_system: "TechnicalSystem",
   vendor: "Vendor",
-  vendor_kind: "VendorKind"
+  vendor_kind: "VendorKind",
+  vpn: "Vpn"
 };

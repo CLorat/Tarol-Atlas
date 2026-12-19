@@ -790,6 +790,62 @@ export const findings = {
     values: [
       "name"
     ]
+  },
+  "vpn-without-encryption": {
+    context: "Atlas",
+    aggregate: "Vpn",
+    severities: [
+      "info"
+    ],
+    message: "finding.vpn-without-encryption",
+    values: [
+      "name"
+    ]
+  },
+  "vpn-without-mfa": {
+    context: "Atlas",
+    aggregate: "Vpn",
+    severities: [
+      "warning"
+    ],
+    message: "finding.vpn-without-mfa",
+    values: [
+      "name"
+    ]
+  },
+  "vpn-without-roles": {
+    context: "Atlas",
+    aggregate: "Vpn",
+    severities: [
+      "info"
+    ],
+    message: "finding.vpn-without-roles",
+    values: [
+      "name"
+    ]
+  },
+  "vpn-never-reviewed": {
+    context: "Atlas",
+    aggregate: "Vpn",
+    severities: [
+      "warning"
+    ],
+    message: "finding.vpn-never-reviewed",
+    values: [
+      "name"
+    ]
+  },
+  "vpn-review-due": {
+    context: "Atlas",
+    aggregate: "Vpn",
+    severities: [
+      "warning"
+    ],
+    message: "finding.vpn-review-due",
+    values: [
+      "name",
+      "reviewed"
+    ]
   }
 } as const;
 

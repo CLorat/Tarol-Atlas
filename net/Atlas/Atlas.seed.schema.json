@@ -9184,6 +9184,14 @@
                     "minLength": 1,
                     "description": "The name of a Account an earlier step created."
                   },
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1
+                  },
                   "regimes": {
                     "type": "array",
                     "items": {
@@ -16003,6 +16011,388 @@
             },
             "required": [
               "EndContract"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "AddVpn": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "kind": {
+                    "enum": [
+                      "SiteToSite",
+                      "PointToSite"
+                    ]
+                  },
+                  "gateway": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "peerGateway": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "peerVendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  },
+                  "encryption": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a ManagementRole an earlier step created."
+                    }
+                  },
+                  "mfa": {
+                    "type": "boolean"
+                  },
+                  "client": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "gateway",
+                  "mfa",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AddVpn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameVpn": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameVpn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A tunnel's other end, the segments routed, its encryption and description.",
+            "type": "object",
+            "properties": {
+              "ChangeVpn": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "peerGateway": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  },
+                  "peerVendor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a Segment an earlier step created."
+                    }
+                  },
+                  "encryption": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeVpn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Who may connect through remote access, with which factor and client.",
+            "type": "object",
+            "properties": {
+              "ChangeVpnAccess": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of a ManagementRole an earlier step created."
+                    }
+                  },
+                  "mfa": {
+                    "type": "boolean"
+                  },
+                  "client": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn",
+                  "mfa"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeVpnAccess"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeVpnOwner": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeVpnOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The VPN was reviewed (D-101): still needed, its ends, segments, encryption and who may connect. The next review is due after the days chosen.",
+            "type": "object",
+            "properties": {
+              "ReviewVpn": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "reviewDays": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 1095
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn",
+                  "reviewedOn",
+                  "reviewDays"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReviewVpn"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireVpn": {
+                "type": "object",
+                "properties": {
+                  "vpn": {
+                    "description": "The name of a Vpn an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "vpn"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Vpn, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireVpn"
             ],
             "additionalProperties": false
           }

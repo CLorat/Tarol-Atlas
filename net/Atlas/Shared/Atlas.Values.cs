@@ -173,6 +173,10 @@ public enum PortMode { Access, Trunk, Routed }
 [JsonConverter(typeof(JsonStringEnumConverter<LinkPurpose>))]
 public enum LinkPurpose { Edge, Uplink, Peer }
 
+/// <summary>What a VPN is (D-101).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<VpnKind>))]
+public enum VpnKind { SiteToSite, PointToSite }
+
 /// <summary>A business area left out of a scope, and why.</summary>
 public sealed partial record ExcludedArea(Id<BusinessArea> Area, ExclusionReason Reason) : IValidatable;
 

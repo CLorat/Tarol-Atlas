@@ -12,6 +12,7 @@
     import {
         requests,
         type AccountsRow,
+        type VpnsRow,
         type ApplicationsRow,
         type DataStoresRow,
         type EquipmentListRow,
@@ -49,6 +50,7 @@
     const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
     const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
     const accounts = query<Page<AccountsRow>>(() => requests.accounts({ limit: 200 }));
+    const vpns = query<Page<VpnsRow>>(() => requests.vpns({ limit: 200 }));
     const lists = [
         risks,
         regimes,
@@ -64,6 +66,7 @@
         equipment,
         dataStores,
         accounts,
+        vpns,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
     const ready = $derived(lists.every((l) => l.value !== undefined));
@@ -87,6 +90,7 @@
             equipment: equipment.value?.items ?? [],
             dataStores: dataStores.value?.items ?? [],
             accounts: accounts.value?.items ?? [],
+            vpns: vpns.value?.items ?? [],
         }),
     );
     // the regimes that have risks, by name; the first is chosen until the reader picks another

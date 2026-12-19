@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>
-/// A risk on one thing (D-84): exactly one of the fourteen references is set (a reference names one aggregate,
+/// A risk on one thing (D-84): exactly one of the fifteen references (a VPN since D-101) is set (a reference names one aggregate,
 /// Tarol-Language 41).
 /// </summary>
 [Searchable]
@@ -25,6 +25,8 @@ public partial class Risk : AggregateRoot<Risk>
     public Option<Id<Equipment>> Equipment { get; private set; }
     public Option<Id<DataStore>> DataStore { get; private set; }
     public Option<Id<Account>> Account { get; private set; }
+    /// <summary>D-101: a VPN, a site-to-site tunnel or remote access.</summary>
+    public Option<Id<Vpn>> Vpn { get; private set; }
     public IReadOnlyList<Id<Regime>> Regimes { get; private set; } = [];
     public Id<Team> Owner { get; private set; }
     public RiskScore Severity { get; private set; }
@@ -42,13 +44,13 @@ public partial class Risk : AggregateRoot<Risk>
     public Option<RiskScore> ResidualDetection { get; private set; }
     public RiskState State { get; private set; }
 
-    public static Result<Risk> IdentifyRisk(RiskTitle title, Option<RiskText> effect, Option<RiskText> cause, Option<Id<SpaceType>> spaceType, Option<Id<SystemType>> systemType, Option<Id<HostType>> hostType, Option<Id<EquipmentType>> equipmentType, Option<Id<DataStoreType>> dataStoreType, Option<Id<AccountType>> accountType, Option<Id<Characteristic>> characteristic, Option<Id<Space>> space, Option<Id<TechnicalSystem>> technicalSystem, Option<Id<Application>> application, Option<Id<Host>> host, Option<Id<Equipment>> equipment, Option<Id<DataStore>> dataStore, Option<Id<Account>> account, IReadOnlyList<Id<Regime>> regimes, Id<Team> owner, RiskScore severity, RiskScore occurrence, RiskScore detection, Team team, DateTimeOffset now)
+    public static Result<Risk> IdentifyRisk(RiskTitle title, Option<RiskText> effect, Option<RiskText> cause, Option<Id<SpaceType>> spaceType, Option<Id<SystemType>> systemType, Option<Id<HostType>> hostType, Option<Id<EquipmentType>> equipmentType, Option<Id<DataStoreType>> dataStoreType, Option<Id<AccountType>> accountType, Option<Id<Characteristic>> characteristic, Option<Id<Space>> space, Option<Id<TechnicalSystem>> technicalSystem, Option<Id<Application>> application, Option<Id<Host>> host, Option<Id<Equipment>> equipment, Option<Id<DataStore>> dataStore, Option<Id<Account>> account, Option<Id<Vpn>> vpn, IReadOnlyList<Id<Regime>> regimes, Id<Team> owner, RiskScore severity, RiskScore occurrence, RiskScore detection, Team team, DateTimeOffset now)
     {
-        if ((spaceType.IsSome ? 1 : 0) + (systemType.IsSome ? 1 : 0) + (hostType.IsSome ? 1 : 0) + (equipmentType.IsSome ? 1 : 0) + (dataStoreType.IsSome ? 1 : 0) + (accountType.IsSome ? 1 : 0) + (characteristic.IsSome ? 1 : 0) + (space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) != 1) return Invalid.Field("spaceType", RiskErrors.OneRiskTarget);
+        if ((spaceType.IsSome ? 1 : 0) + (systemType.IsSome ? 1 : 0) + (hostType.IsSome ? 1 : 0) + (equipmentType.IsSome ? 1 : 0) + (dataStoreType.IsSome ? 1 : 0) + (accountType.IsSome ? 1 : 0) + (characteristic.IsSome ? 1 : 0) + (space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) + (vpn.IsSome ? 1 : 0) != 1) return Invalid.Field("spaceType", RiskErrors.OneRiskTarget);
         if (!regimes.Any()) return Invalid.Field("regimes", RiskErrors.NoRegime);
         if (team.State != TeamState.Active) return Error.Conflict(RiskErrors.RiskOwnerDisbanded);
         var risk = new Risk(Id<Risk>.New(now));
-        risk.Raise(new Identified(title, effect, cause, spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem, application, host, equipment, dataStore, account, regimes, owner, severity, occurrence, detection));
+        risk.Raise(new Identified(title, effect, cause, spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem, application, host, equipment, dataStore, account, vpn, regimes, owner, severity, occurrence, detection));
         return risk;
     }
 

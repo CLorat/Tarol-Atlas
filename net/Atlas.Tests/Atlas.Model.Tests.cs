@@ -6785,7 +6785,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new DefineHostType(new HostTypeName("VMware VM"), Option.None, HostKind.Virtual), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given DefineHostType: {outcome4.Result}");
         var vmware = (Id<HostType>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Two places"), Option.None, Option.None, Option.None, Option.None, vmware, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Two places"), Option.None, Option.None, Option.None, Option.None, vmware, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneRiskTarget");
         Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == RiskErrors.OneRiskTarget);
     }
@@ -6804,7 +6804,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Nowhere"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Nowhere"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error OneRiskTarget");
         Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == RiskErrors.OneRiskTarget);
     }
@@ -6823,7 +6823,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("No regime"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("No regime"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error NoRegime");
         Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == RiskErrors.NoRegime);
     }
@@ -6842,7 +6842,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new ChangeRiskRegimes(risk, new Id<Regime>[] { }), Actor.User("ada"));
@@ -6872,7 +6872,7 @@ public sealed class AtlasModelTests
         await asked.CatchUp();
         var outcome5 = await test.When(new DisbandTeam(old), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given DisbandTeam: {outcome5.Result}");
-        var outcome6 = await test.When(new IdentifyRisk(old, new RiskTitle("Orphan"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
+        var outcome6 = await test.When(new IdentifyRisk(old, new RiskTitle("Orphan"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(5), new RiskScore(5), new RiskScore(5)), Actor.User("ada"));
         Assert.True(outcome6.Result.TryGetValue(out Violation? violation6), "expected the error RiskOwnerDisbanded");
         Assert.Equal(RiskErrors.RiskOwnerDisbanded, Assert.IsType<Error>(violation6).Code);
     }
@@ -6892,7 +6892,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var rows1 = ProjectionTest<RiskWithoutDecisionFindingRow>.Over(test.Store);
         await rows1.CatchUp();
@@ -6915,7 +6915,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new TreatRisk(risk, RiskTreatment.Reduce, new RiskText("Alarming probes.")), Actor.User("ada"));
@@ -6939,7 +6939,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new TreatRisk(risk, RiskTreatment.Accept, Option.None), Actor.User("ada"));
@@ -6964,7 +6964,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
         var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
         var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), Option.None), Actor.User("ada"));
@@ -6990,7 +6990,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
         var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
         var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
         var outcome6 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), new RiskText("Probes are read twice a day.")), Actor.User("ada"));
@@ -7020,7 +7020,7 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new EstablishRole(new RoleName("Qualified person"), new RoleText("Releases."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given EstablishRole: {outcome4.Result}");
         var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
-        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome5 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given IdentifyRisk: {outcome5.Result}");
         var risk = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
         test.At(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
@@ -7048,7 +7048,7 @@ public sealed class AtlasModelTests
         var qp = (Id<ManagementRole>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RetireRole(qp), Actor.User("ada"));
         Assert.True(outcome5.Result.IsSuccess, $"given RetireRole: {outcome5.Result}");
-        var outcome6 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome6 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome6.Result.IsSuccess, $"given IdentifyRisk: {outcome6.Result}");
         var risk = (Id<Risk>)outcome6.Result.GetValueOrThrow().StreamId;
         var outcome7 = await test.When(new AcceptRisk(risk, qp, new DateOnly(2026, 12, 14), new RiskText("Fine.")), Actor.User("ada"));
@@ -7071,7 +7071,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new CloseRisk(risk), Actor.User("ada"));
@@ -7210,7 +7210,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
@@ -7244,7 +7244,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
@@ -7269,7 +7269,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
@@ -7295,7 +7295,7 @@ public sealed class AtlasModelTests
         var outcome3 = await test.When(new DefineCharacteristic(new CharacteristicName("GxP-relevant"), Option.None), Actor.User("ada"));
         Assert.True(outcome3.Result.IsSuccess, $"given DefineCharacteristic: {outcome3.Result}");
         var gxp = (Id<Characteristic>)outcome3.Result.GetValueOrThrow().StreamId;
-        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
+        var outcome4 = await test.When(new IdentifyRisk(quality, new RiskTitle("Temperature excursion unnoticed"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, gxp, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new Id<Regime>[] { gdp }, new RiskScore(9), new RiskScore(3), new RiskScore(4)), Actor.User("ada"));
         Assert.True(outcome4.Result.IsSuccess, $"given IdentifyRisk: {outcome4.Result}");
         var risk = (Id<Risk>)outcome4.Result.GetValueOrThrow().StreamId;
         var outcome5 = await test.When(new RecordTreatmentRequirement(quality, new RequirementTitle("Alarming probes in every cold room"), Option.None, Option.None, Option.None, new Id<BusinessArea>[] { }, new Id<Site>[] { }, new Id<Space>[] { }, new Id<SpaceType>[] { }, new Id<TechnicalSystem>[] { }, new Id<SystemType>[] { }), Actor.User("ada"));
@@ -8855,5 +8855,240 @@ public sealed class AtlasModelTests
         var outcome4 = await test.When(new RecordFirewallRule(fw, new RuleName("admins"), RuleAction.Deny, RuleScope.Any, Option.None, Option.None, RuleScope.Any, Option.None, Option.None, Option.None, Option.None, new Id<Interface>[] { }), Actor.User("ada"));
         Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error RuleNameTaken");
         Assert.Equal(FirewallRuleErrors.RuleNameTaken, Assert.IsType<Error>(violation4).Code);
+    }
+
+    [Fact]
+    public async Task ATunnelToAnExternalPartyNamesItsEncryption()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineVendorKind(new VendorKindName("Telematics"), Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineVendorKind: {outcome3.Result}");
+        var telematics = (Id<VendorKind>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVendor(telematics, itTeam, new VendorName("Webfleet"), new Id<BusinessArea>[] { }, false, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVendor: {outcome4.Result}");
+        var webfleet = (Id<Vendor>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineNetworkZone: {outcome5.Result}");
+        var server = (Id<NetworkZone>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddSegment(server, Option.None, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddSegment: {outcome6.Result}");
+        var srv = (Id<Segment>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddVpn(fw, itTeam, new VpnName("Webfleet tunnel"), VpnKind.SiteToSite, Option.None, webfleet, new Id<Segment>[] { srv }, Option.None, new Id<ManagementRole>[] { }, false, Option.None, Option.None), Actor.User("ada"));
+        var tunnel = (Id<Vpn>)outcome7.Result.GetValueOrThrow().StreamId;
+        var vpnsRows = ProjectionTest<VpnsRow>.Over(test.Store);
+        await vpnsRows.CatchUp();
+        var row1 = vpnsRows.Row(tunnel.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(webfleet.Value, row1.PeerVendor);
+        Assert.Equal(fw.Value, row1.Gateway);
+        var vpnPartsRows = ProjectionTest<VpnPartsRow>.Over(test.Store);
+        await vpnPartsRows.CatchUp();
+        var row2 = vpnPartsRows.Row(tunnel.Value, tenant);
+        Assert.NotNull(row2);
+        Assert.Equal(new Guid[] { srv.Value }, row2.Segments);
+        var rows1 = ProjectionTest<VpnWithoutEncryptionFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(VpnWithoutEncryptionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = tunnel.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "vpn-without-encryption");
+        var rows2 = ProjectionTest<VpnWithoutMfaFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(VpnWithoutMfaFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = tunnel.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found2.Items, f => f.Code == "vpn-without-mfa");
+        var outcome8 = await test.When(new ChangeVpn(tunnel, Option.None, webfleet, new Id<Segment>[] { srv }, new Encryption("IKEv2, AES-256-GCM"), Option.None), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given ChangeVpn: {outcome8.Result}");
+        var rows3 = ProjectionTest<VpnWithoutEncryptionFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(VpnWithoutEncryptionFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = tunnel.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "vpn-without-encryption");
+    }
+
+    [Fact]
+    public async Task ATunnelNamesOneOtherEnd()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddVpn(fw, itTeam, new VpnName("Nowhere"), VpnKind.SiteToSite, Option.None, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, false, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error OnePeer");
+        Assert.Contains(Assert.IsType<Invalid>(violation3).Errors, error => error.Code == VpnErrors.OnePeer);
+    }
+
+    [Fact]
+    public async Task RemoteAccessNamesNoOtherEnd()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("bre-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var other = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVpn(fw, itTeam, new VpnName("Staff access"), VpnKind.PointToSite, other, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.TryGetValue(out Violation? violation4), "expected the error OnePeer");
+        Assert.Contains(Assert.IsType<Invalid>(violation4).Errors, error => error.Code == VpnErrors.OnePeer);
+    }
+
+    [Fact]
+    public async Task RemoteAccessWithoutASecondFactorOrRolesIsToDo()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new EstablishOperationalRole(itTeam, new RoleName("Dispatcher"), new RoleText("Plans the tours."), Option.None, new Id<Requirement>[] { }), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given EstablishOperationalRole: {outcome3.Result}");
+        var dispatcher = (Id<ManagementRole>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVpn(fw, itTeam, new VpnName("Staff access"), VpnKind.PointToSite, Option.None, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, false, new VpnClient("FortiClient 7.4"), Option.None), Actor.User("ada"));
+        var access = (Id<Vpn>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<VpnWithoutMfaFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(VpnWithoutMfaFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = access.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "vpn-without-mfa");
+        var rows2 = ProjectionTest<VpnWithoutRolesFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(VpnWithoutRolesFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = access.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "vpn-without-roles");
+        var outcome5 = await test.When(new ChangeVpnAccess(access, new Id<ManagementRole>[] { dispatcher }, true, new VpnClient("FortiClient 7.4")), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ChangeVpnAccess: {outcome5.Result}");
+        var rows3 = ProjectionTest<VpnWithoutMfaFindingRow>.Over(test.Store);
+        await rows3.CatchUp();
+        var found3 = (await rows3.Findings(VpnWithoutMfaFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = access.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found3.Items, f => f.Code == "vpn-without-mfa");
+        var rows4 = ProjectionTest<VpnWithoutRolesFindingRow>.Over(test.Store);
+        await rows4.CatchUp();
+        var found4 = (await rows4.Findings(VpnWithoutRolesFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = access.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.DoesNotContain(found4.Items, f => f.Code == "vpn-without-roles");
+        var vpnPartsRows = ProjectionTest<VpnPartsRow>.Over(test.Store);
+        await vpnPartsRows.CatchUp();
+        var row1 = vpnPartsRows.Row(access.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(new Guid[] { dispatcher.Value }, row1.Roles);
+    }
+
+    [Fact]
+    public async Task AVpnEndsAtAFirewallOrRouter()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-core-sw-01"), EquipmentKind.Switch, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var sw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddVpn(sw, itTeam, new VpnName("Staff access"), VpnKind.PointToSite, Option.None, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.TryGetValue(out Violation? violation3), "expected the error NotAGateway");
+        Assert.Equal(VpnErrors.NotAGateway, Assert.IsType<Error>(violation3).Code);
+    }
+
+    [Fact]
+    public async Task AReviewedVpnIsDueAfterTheDaysChosen()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("bre-fw-01"), EquipmentKind.Router, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AddEquipment: {outcome3.Result}");
+        var bre = (Id<Equipment>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVpn(fw, itTeam, new VpnName("HAM to BRE"), VpnKind.SiteToSite, bre, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, false, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVpn: {outcome4.Result}");
+        var tunnel = (Id<Vpn>)outcome4.Result.GetValueOrThrow().StreamId;
+        var rows1 = ProjectionTest<VpnNeverReviewedFindingRow>.Over(test.Store);
+        await rows1.CatchUp();
+        var found1 = (await rows1.Findings(VpnNeverReviewedFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = tunnel.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found1.Items, f => f.Code == "vpn-never-reviewed");
+        var outcome5 = await test.When(new ReviewVpn(tunnel, new DateOnly(2026, 1, 2), new ReviewDays(182)), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given ReviewVpn: {outcome5.Result}");
+        var rows2 = ProjectionTest<VpnReviewDueFindingRow>.Over(test.Store);
+        await rows2.CatchUp();
+        var found2 = (await rows2.Findings(VpnReviewDueFinding.Rule).List(new FindingsQuery(tenant.Value, FindingClock.At(new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)) { Id = tunnel.Value }, FindingAccess.All, CancellationToken.None)).GetValueOrThrow();
+        Assert.Contains(found2.Items, f => f.Code == "vpn-review-due");
+    }
+
+    [Fact]
+    public async Task ARiskIsOnAVpn()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AdoptRegime(itTeam, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AdoptRegime: {outcome3.Result}");
+        var iso = (Id<Regime>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVpn(fw, itTeam, new VpnName("Staff access"), VpnKind.PointToSite, Option.None, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVpn: {outcome4.Result}");
+        var access = (Id<Vpn>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(itTeam, new RiskTitle("Stolen laptop connects"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, access, new Id<Regime>[] { iso }, new RiskScore(8), new RiskScore(3), new RiskScore(5)), Actor.User("ada"));
+        var stolen = (Id<Risk>)outcome5.Result.GetValueOrThrow().StreamId;
+        var risksRows = ProjectionTest<RisksRow>.Over(test.Store);
+        await risksRows.CatchUp();
+        var row1 = risksRows.Row(stolen.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(access.Value, row1.Vpn);
+        Assert.Equal("Staff access", row1.VpnName);
+    }
+
+    [Fact]
+    public async Task ARiskIsOnAVpnOrSomethingElse()
+    {
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(Id<ITenant>.New());
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new AdoptRegime(itTeam, new RegimeName("ISO/IEC 27001:2022"), RegimeKind.Standard, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given AdoptRegime: {outcome3.Result}");
+        var iso = (Id<Regime>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddVpn(fw, itTeam, new VpnName("Staff access"), VpnKind.PointToSite, Option.None, Option.None, new Id<Segment>[] { }, Option.None, new Id<ManagementRole>[] { }, true, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddVpn: {outcome4.Result}");
+        var access = (Id<Vpn>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new IdentifyRisk(itTeam, new RiskTitle("Two places"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, fw, Option.None, Option.None, access, new Id<Regime>[] { iso }, new RiskScore(8), new RiskScore(3), new RiskScore(5)), Actor.User("ada"));
+        Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error OneRiskTarget");
+        Assert.Contains(Assert.IsType<Invalid>(violation5).Errors, error => error.Code == RiskErrors.OneRiskTarget);
+    }
+
+    [Fact]
+    public void ARiskIdentifiedBeforeVpnsIsOnNone()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var identified1 = Assert.IsType<Risk.Identified>(codec.Decode(Risk.StreamType, new EventType("risk.identified", 1), """{"title":"Cold store too warm","regimes":[],"owner":"00000000-0000-0000-0000-000000000002","severity":8,"occurrence":3,"detection":5}"""u8));
+        Assert.True(identified1.Vpn.IsNone);
     }
 }

@@ -374,7 +374,7 @@ public static class AtlasSeed
         new SeedCommand<WithdrawClause>("WithdrawClause", "Clause", Json.GetTypeInfo<WithdrawClause>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["clause"], Required = ["clause"], References = [new("clause", "Clause")] },
         new SeedCommand<IdentifyRisk>("IdentifyRisk", "Risk", Json.GetTypeInfo<IdentifyRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
-            { Members = ["title", "effect", "cause", "spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "regimes", "owner", "severity", "occurrence", "detection"], Required = ["title", "owner", "severity", "occurrence", "detection"], Lists = ["regimes"], References = [new("spaceType", "SpaceType"), new("systemType", "SystemType"), new("hostType", "HostType"), new("equipmentType", "EquipmentType"), new("dataStoreType", "DataStoreType"), new("accountType", "AccountType"), new("characteristic", "Characteristic"), new("space", "Space"), new("technicalSystem", "TechnicalSystem"), new("application", "Application"), new("host", "Host"), new("equipment", "Equipment"), new("dataStore", "DataStore"), new("account", "Account"), new("regimes", "Regime"), new("owner", "Team")], Title = "title" },
+            { Members = ["title", "effect", "cause", "spaceType", "systemType", "hostType", "equipmentType", "dataStoreType", "accountType", "characteristic", "space", "technicalSystem", "application", "host", "equipment", "dataStore", "account", "vpn", "regimes", "owner", "severity", "occurrence", "detection"], Required = ["title", "owner", "severity", "occurrence", "detection"], Lists = ["regimes"], References = [new("spaceType", "SpaceType"), new("systemType", "SystemType"), new("hostType", "HostType"), new("equipmentType", "EquipmentType"), new("dataStoreType", "DataStoreType"), new("accountType", "AccountType"), new("characteristic", "Characteristic"), new("space", "Space"), new("technicalSystem", "TechnicalSystem"), new("application", "Application"), new("host", "Host"), new("equipment", "Equipment"), new("dataStore", "DataStore"), new("account", "Account"), new("vpn", "Vpn"), new("regimes", "Regime"), new("owner", "Team")], Title = "title" },
         new SeedCommand<DescribeRisk>("DescribeRisk", "Risk", Json.GetTypeInfo<DescribeRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["risk", "title", "effect", "cause"], Required = ["risk", "title"], References = [new("risk", "Risk")] },
         new SeedCommand<ScoreRisk>("ScoreRisk", "Risk", Json.GetTypeInfo<ScoreRisk>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
@@ -673,6 +673,20 @@ public static class AtlasSeed
             { Members = ["contract", "owner"], Required = ["contract", "owner"], References = [new("contract", "Contract"), new("owner", "Team")] },
         new SeedCommand<EndContract>("EndContract", "Contract", Json.GetTypeInfo<EndContract>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["contract"], Required = ["contract"], References = [new("contract", "Contract")] },
+        new SeedCommand<AddVpn>("AddVpn", "Vpn", Json.GetTypeInfo<AddVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "kind", "gateway", "peerGateway", "peerVendor", "segments", "encryption", "roles", "mfa", "client", "owner", "description"], Required = ["name", "kind", "gateway", "mfa", "owner"], Lists = ["segments", "roles"], References = [new("gateway", "Equipment"), new("peerGateway", "Equipment"), new("peerVendor", "Vendor"), new("segments", "Segment"), new("roles", "ManagementRole"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameVpn>("RenameVpn", "Vpn", Json.GetTypeInfo<RenameVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn", "name"], Required = ["vpn", "name"], References = [new("vpn", "Vpn")] },
+        new SeedCommand<ChangeVpn>("ChangeVpn", "Vpn", Json.GetTypeInfo<ChangeVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn", "peerGateway", "peerVendor", "segments", "encryption", "description"], Required = ["vpn"], Lists = ["segments"], References = [new("vpn", "Vpn"), new("peerGateway", "Equipment"), new("peerVendor", "Vendor"), new("segments", "Segment")] },
+        new SeedCommand<ChangeVpnAccess>("ChangeVpnAccess", "Vpn", Json.GetTypeInfo<ChangeVpnAccess>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn", "roles", "mfa", "client"], Required = ["vpn", "mfa"], Lists = ["roles"], References = [new("vpn", "Vpn"), new("roles", "ManagementRole")] },
+        new SeedCommand<ChangeVpnOwner>("ChangeVpnOwner", "Vpn", Json.GetTypeInfo<ChangeVpnOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn", "owner"], Required = ["vpn", "owner"], References = [new("vpn", "Vpn"), new("owner", "Team")] },
+        new SeedCommand<ReviewVpn>("ReviewVpn", "Vpn", Json.GetTypeInfo<ReviewVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn", "reviewedOn", "reviewDays"], Required = ["vpn", "reviewedOn", "reviewDays"], References = [new("vpn", "Vpn")] },
+        new SeedCommand<RetireVpn>("RetireVpn", "Vpn", Json.GetTypeInfo<RetireVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["vpn"], Required = ["vpn"], References = [new("vpn", "Vpn")] },
     ]);
 
     /// <summary>

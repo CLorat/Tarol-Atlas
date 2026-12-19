@@ -215,6 +215,9 @@ view EquipmentDetails of Equipment {
   related NetworkLinks by toEquipment en "Linked to (upstream)" de "Verbunden mit (aufwärts)"
   // D-100: a firewall's rules
   related FirewallRules by firewall en "Firewall rules" de "Firewall-Regeln"
+  // D-101: the VPNs through it, and those that end at it
+  related VpnParts by gateway en "VPNs through it" de "VPNs darüber"
+  related VpnParts by peerGateway en "VPNs ending at it" de "VPNs, die hier enden"
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.
