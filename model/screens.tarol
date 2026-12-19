@@ -294,7 +294,7 @@ screen SegmentsScreen {
   icon "segment"
   shows Segments, SegmentDetails
   tab "active" Segments where state = Active en "In use" de "In Verwendung"
-  actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, ChangeSegmentOwner, RetireSegment
+  actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, RouteSegment, ChangeSegmentOwner, RetireSegment
 }
 
 screen NetworkLinksScreen {
@@ -325,6 +325,16 @@ screen VpnsScreen {
   shows Vpns, VpnDetails
   tab "in-use" Vpns where state = Active en "In use" de "In Verwendung"
   actions AddVpn, RenameVpn, ChangeVpn, ChangeVpnAccess, ChangeVpnOwner, ReviewVpn, RetireVpn
+}
+
+screen WanLinksScreen {
+  route "/wan-links"
+  title en "WAN links" de "WAN-Verbindungen"
+  navigation group "Network"
+  icon "wan"
+  shows WanLinks, WanLinkDetails
+  tab "in-use" WanLinks where state = Active en "In use" de "In Verwendung"
+  actions AddWanLink, RenameWanLink, ChangeWanLink, TerminateWanLink, PairWanLink, UnpairWanLink, ChangeWanLinkOwner, RetireWanLink
 }
 
 screen NetworkZonesScreen {

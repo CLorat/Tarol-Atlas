@@ -36,6 +36,9 @@ public partial class Segment
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 
+    public sealed record Routed(Option<Id<Equipment>> RoutedBy) : Event;
+    private void On(Routed e) => RoutedBy = e.RoutedBy;
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = SegmentState.Retired;
 }

@@ -16395,6 +16395,397 @@
               "RetireVpn"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "AddWanLink": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "site": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Site an earlier step created."
+                  },
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "kind": {
+                    "enum": [
+                      "Fibre",
+                      "Cable",
+                      "Mobile",
+                      "Mpls",
+                      "LeasedLine",
+                      "CloudInterconnect"
+                    ]
+                  },
+                  "bandwidth": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "site",
+                  "provider",
+                  "kind",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "AddWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RenameWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink",
+                  "name"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RenameWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Its provider, kind, bandwidth and description.",
+            "type": "object",
+            "properties": {
+              "ChangeWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Vendor an earlier step created."
+                  },
+                  "kind": {
+                    "enum": [
+                      "Fibre",
+                      "Cable",
+                      "Mobile",
+                      "Mpls",
+                      "LeasedLine",
+                      "CloudInterconnect"
+                    ]
+                  },
+                  "bandwidth": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink",
+                  "provider",
+                  "kind"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The router or firewall it ends at (D-102), set by a change of its own so its kind is checked.",
+            "type": "object",
+            "properties": {
+              "TerminateWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "router": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink",
+                  "router"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "TerminateWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The link that backs it up (D-102). That it isn't paired with itself can't be checked (Tarol-Language 43).",
+            "type": "object",
+            "properties": {
+              "PairWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "partner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a WanLink an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink",
+                  "partner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "PairWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "UnpairWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "UnpairWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ChangeWanLinkOwner": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Team an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink",
+                  "owner"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ChangeWanLinkOwner"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "RetireWanLink": {
+                "type": "object",
+                "properties": {
+                  "wanLink": {
+                    "description": "The name of a WanLink an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "wanLink"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the WanLink, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RetireWanLink"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The device that routes a segment (D-102): a router, a firewall, or a layer-3 switch.",
+            "type": "object",
+            "properties": {
+              "RouteSegment": {
+                "type": "object",
+                "properties": {
+                  "segment": {
+                    "description": "The name of a Segment an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "routedBy": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of a Equipment an earlier step created."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "segment",
+                  "routedBy"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Segment, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "RouteSegment"
+            ],
+            "additionalProperties": false
           }
         ]
       }

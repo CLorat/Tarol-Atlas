@@ -846,6 +846,28 @@ export const findings = {
       "name",
       "reviewed"
     ]
+  },
+  "wan-link-without-router": {
+    context: "Atlas",
+    aggregate: "WanLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.wan-link-without-router",
+    values: [
+      "name"
+    ]
+  },
+  "segment-without-router": {
+    context: "Atlas",
+    aggregate: "Segment",
+    severities: [
+      "info"
+    ],
+    message: "finding.segment-without-router",
+    values: [
+      "name"
+    ]
   }
 } as const;
 

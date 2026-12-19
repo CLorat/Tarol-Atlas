@@ -218,6 +218,9 @@ view EquipmentDetails of Equipment {
   // D-101: the VPNs through it, and those that end at it
   related VpnParts by gateway en "VPNs through it" de "VPNs darüber"
   related VpnParts by peerGateway en "VPNs ending at it" de "VPNs, die hier enden"
+  // D-102: the WAN links that end at it and the segments it routes
+  related WanLinks by router en "WAN links ending at it" de "WAN-Verbindungen, die hier enden"
+  related SegmentRouting by routedBy en "Routes the segments" de "Routet die Segmente"
 }
 
 /// All equipment with its kind, what it supplies, where it stands, what it depends on and its owner.

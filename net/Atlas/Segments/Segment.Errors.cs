@@ -13,6 +13,9 @@ public static class SegmentErrors
     /// <summary>That zone is no longer used; choose a zone in use.</summary>
     public const string SegmentZoneRetired = "Segment.SegmentZoneRetired";
 
+    /// <summary>A segment is routed by a router, a firewall or a layer-3 switch.</summary>
+    public const string SegmentRouterKind = "Segment.SegmentRouterKind";
+
     /// <summary>That team is disbanded; choose an active team.</summary>
     public const string SegmentOwnerDisbanded = "Segment.SegmentOwnerDisbanded";
 }

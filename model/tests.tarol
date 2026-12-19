@@ -3303,3 +3303,54 @@ test ARiskIdentifiedBeforeVpnsIsOnNone {
   when upcast Risk.Identified from 1 { title <- "Cold store too warm"  regimes <- []  owner <- "00000000-0000-0000-0000-000000000002"  severity <- 8  occurrence <- 3  detection <- 5 }
   then reads { vpn <- null }
 }
+
+// D-102: WAN links and routing
+
+test AWanLinkEndsAtARouterAndIsBackedUp {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineVendorKind { name <- "Internet provider" } by ada -> isp
+  given AddVendor { name <- "Elbe Fibre"  kind <- isp  owner <- itTeam  areas <- []  personalData <- false } by ada -> elbe
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given AddWanLink { name <- "HAM fibre"  site <- ham  provider <- elbe  kind <- Fibre  bandwidth <- 1000  owner <- itTeam } by ada -> fibre
+  given AddWanLink { name <- "HAM LTE backup"  site <- ham  provider <- elbe  kind <- Mobile  bandwidth <- 100  owner <- itTeam } by ada -> lte
+  then finding wan-link-without-router on fibre at 2026-12-19T11:00
+  given TerminateWanLink { router <- fw } on fibre by ada
+  when PairWanLink { partner <- lte } on fibre by ada
+  then list WanLinks row fibre { site <- ham  provider <- elbe  router <- fw  redundantWith <- lte  bandwidth <- 1000 }
+  then no finding wan-link-without-router on fibre at 2026-12-19T11:00
+}
+
+test AWanLinkEndsAtARouterOrFirewall {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineVendorKind { name <- "Internet provider" } by ada -> isp
+  given AddVendor { name <- "Elbe Fibre"  kind <- isp  owner <- itTeam  areas <- []  personalData <- false } by ada -> elbe
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddWanLink { name <- "HAM fibre"  site <- ham  provider <- elbe  kind <- Fibre  owner <- itTeam } by ada -> fibre
+  when TerminateWanLink { router <- sw } on fibre by ada
+  then error NotARouter
+}
+
+test ASegmentAtASiteNamesItsRouter {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddEquipment { name <- "ham-core-sw-01"  kind <- Switch  owner <- itTeam } by ada -> sw
+  given AddSegment { name <- "HAM-SRV"  zone <- server  site <- ham  vlan <- 20  owner <- itTeam } by ada -> srv
+  given AddSegment { name <- "AWS-VPC"  zone <- server  owner <- itTeam } by ada -> vpc
+  then finding segment-without-router on srv at 2026-12-19T11:00
+  then no finding segment-without-router on vpc at 2026-12-19T11:00
+  when RouteSegment { routedBy <- sw } on srv by ada
+  then list SegmentRouting row srv { routedBy <- sw }
+  then no finding segment-without-router on srv at 2026-12-19T11:00
+}
+
+test ASegmentIsRoutedByARouterFirewallOrSwitch {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddEquipment { name <- "ham-ups-01"  kind <- Ups  owner <- itTeam } by ada -> ups
+  given AddSegment { name <- "HAM-SRV"  zone <- server  owner <- itTeam } by ada -> srv
+  when RouteSegment { routedBy <- ups } on srv by ada
+  then error SegmentRouterKind
+}

@@ -687,6 +687,24 @@ public static class AtlasSeed
             { Members = ["vpn", "reviewedOn", "reviewDays"], Required = ["vpn", "reviewedOn", "reviewDays"], References = [new("vpn", "Vpn")] },
         new SeedCommand<RetireVpn>("RetireVpn", "Vpn", Json.GetTypeInfo<RetireVpn>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["vpn"], Required = ["vpn"], References = [new("vpn", "Vpn")] },
+        new SeedCommand<AddWanLink>("AddWanLink", "WanLink", Json.GetTypeInfo<AddWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["name", "site", "provider", "kind", "bandwidth", "owner", "description"], Required = ["name", "site", "provider", "kind", "owner"], References = [new("site", "Site"), new("provider", "Vendor"), new("owner", "Team")], Title = "name" },
+        new SeedCommand<RenameWanLink>("RenameWanLink", "WanLink", Json.GetTypeInfo<RenameWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink", "name"], Required = ["wanLink", "name"], References = [new("wanLink", "WanLink")] },
+        new SeedCommand<ChangeWanLink>("ChangeWanLink", "WanLink", Json.GetTypeInfo<ChangeWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink", "provider", "kind", "bandwidth", "description"], Required = ["wanLink", "provider", "kind"], References = [new("wanLink", "WanLink"), new("provider", "Vendor")] },
+        new SeedCommand<TerminateWanLink>("TerminateWanLink", "WanLink", Json.GetTypeInfo<TerminateWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink", "router"], Required = ["wanLink", "router"], References = [new("wanLink", "WanLink"), new("router", "Equipment")] },
+        new SeedCommand<PairWanLink>("PairWanLink", "WanLink", Json.GetTypeInfo<PairWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink", "partner"], Required = ["wanLink", "partner"], References = [new("wanLink", "WanLink"), new("partner", "WanLink")] },
+        new SeedCommand<UnpairWanLink>("UnpairWanLink", "WanLink", Json.GetTypeInfo<UnpairWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink"], Required = ["wanLink"], References = [new("wanLink", "WanLink")] },
+        new SeedCommand<ChangeWanLinkOwner>("ChangeWanLinkOwner", "WanLink", Json.GetTypeInfo<ChangeWanLinkOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink", "owner"], Required = ["wanLink", "owner"], References = [new("wanLink", "WanLink"), new("owner", "Team")] },
+        new SeedCommand<RetireWanLink>("RetireWanLink", "WanLink", Json.GetTypeInfo<RetireWanLink>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["wanLink"], Required = ["wanLink"], References = [new("wanLink", "WanLink")] },
+        new SeedCommand<RouteSegment>("RouteSegment", "Segment", Json.GetTypeInfo<RouteSegment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["segment", "routedBy"], Required = ["segment", "routedBy"], References = [new("segment", "Segment"), new("routedBy", "Equipment")] },
     ]);
 
     /// <summary>

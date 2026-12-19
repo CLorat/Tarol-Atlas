@@ -102,6 +102,8 @@ aggregate Segment {
   gateway: IpAddress? en "Gateway" de "Gateway"
   owner: Team
   description: Description?
+  /// D-102: the device that routes it, a router, a firewall or a layer-3 switch.
+  routedBy: Equipment? en "Routed by" de "Geroutet von"
 
   searchable title name
 
@@ -119,12 +121,14 @@ aggregate Segment {
   event Changed en "Changed" de "Geändert" { site: Site?  vlan: VlanId?  subnet: Subnet?  gateway: IpAddress?  description: Description? }
   event Zoned en "Zone changed" de "Zone gewechselt" { zone: NetworkZone }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  event Routed en "Routed" de "Geroutet" { routedBy: Equipment? }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises SegmentRetired
   error SegmentNameTaken conflict en "Another segment has this name." de "Ein anderes Segment hat diesen Namen."
   error SegmentRetired conflict en "The segment is no longer used; it can't be changed." de "Das Segment wird nicht mehr verwendet und kann nicht mehr geändert werden."
   error SegmentZoneRetired conflict en "That zone is no longer used; choose a zone in use." de "Diese Zone wird nicht mehr verwendet; bitte eine Zone in Verwendung wählen."
+  error SegmentRouterKind conflict en "A segment is routed by a router, a firewall or a layer-3 switch." de "Ein Segment wird von einem Router, einer Firewall oder einem Layer-3-Switch geroutet."
   error SegmentOwnerDisbanded conflict en "That team is disbanded; choose an active team." de "Dieses Team ist aufgelöst; bitte ein aktives Team wählen."
 }
 

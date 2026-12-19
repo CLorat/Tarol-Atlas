@@ -177,6 +177,10 @@ public enum LinkPurpose { Edge, Uplink, Peer }
 [JsonConverter(typeof(JsonStringEnumConverter<VpnKind>))]
 public enum VpnKind { SiteToSite, PointToSite }
 
+/// <summary>What carries a WAN link (D-102).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<WanKind>))]
+public enum WanKind { Fibre, Cable, Mobile, Mpls, LeasedLine, CloudInterconnect }
+
 /// <summary>A business area left out of a scope, and why.</summary>
 public sealed partial record ExcludedArea(Id<BusinessArea> Area, ExclusionReason Reason) : IValidatable;
 
