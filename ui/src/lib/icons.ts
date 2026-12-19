@@ -51,6 +51,9 @@ const paths = {
     'operating-system': 'M3 4h18v13H3zM8 21h8M12 17v4M7 9l3 2.5L7 14M12 14h4',
     framework: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5',
     equipment: 'M4 4h16v5H4zM4 11h16v5H4zM7 6.5h.01M7 13.5h.01M10 18v3M14 18v3M8 21h8',
+    // D-95: three hosts on one line (a segment), nested boxes (zones of trust)
+    segment: 'M2 12h20M5 12V7M12 12V7M19 12V7M3 4h4v3H3zM10 4h4v3h-4zM17 4h4v3h-4zM12 12v5M9 17h6v3H9z',
+    'network-zone': 'M3 3h18v18H3zM7 7h10v10H7zM11 11h2v2h-2z',
     // D-43: a delivery truck (a vendor), a page with a signature line (a contract), a truck among shapes (a vendor kind)
     vendor: 'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 18a2 2 0 1 0 0-.01M17 18a2 2 0 1 0 0-.01',
     contract: 'M6 3h9l4 4v14H6zM15 3v4h4M9 10h7M9 13h7M9 18c1-1.5 2-1.5 3 0s2 1.5 3 0',

@@ -37,13 +37,15 @@ export default defineConfig({
         emptyOutDir: true,
         // the framework (Svelte, Tarol-Svelte) in a chunk of its own: it changes with a Tarol release, the app with every
         // feature, so the browser keeps it cached. D-83: the code generated from the model (its manifest, texts and typed
-        // client) in another, so the app's own code stays small; each chunk keeps the budget
+        // client) in another, so the app's own code stays small; each chunk keeps the budget. D-95: the typed client (api.ts) in
+        // a chunk of its own once the model's passed 500 kB
         rolldownOptions: {
             output: {
                 codeSplitting: {
                     groups: [
                         { name: 'framework', test: /node_modules/ },
-                        { name: 'model', test: /src[\\/]lib[\\/](tarol[\\/]|api\.ts)/ },
+                        { name: 'client', test: /src[\\/]lib[\\/]api\.ts/ },
+                        { name: 'model', test: /src[\\/]lib[\\/]tarol[\\/]/ },
                     ],
                 },
             },
