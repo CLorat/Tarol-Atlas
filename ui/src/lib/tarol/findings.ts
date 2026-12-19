@@ -577,6 +577,65 @@ export const findings = {
       "name"
     ]
   },
+  "trunk-without-vlans": {
+    context: "Atlas",
+    aggregate: "NetworkLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.trunk-without-vlans",
+    values: [
+      "name"
+    ]
+  },
+  "link-from-retired-equipment": {
+    context: "Atlas",
+    aggregate: "NetworkLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.link-from-retired-equipment",
+    values: [
+      "name",
+      "equipment"
+    ]
+  },
+  "link-to-retired-equipment": {
+    context: "Atlas",
+    aggregate: "NetworkLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.link-to-retired-equipment",
+    values: [
+      "name",
+      "equipment"
+    ]
+  },
+  "link-to-retired-host": {
+    context: "Atlas",
+    aggregate: "NetworkLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.link-to-retired-host",
+    values: [
+      "name",
+      "host"
+    ]
+  },
+  "link-to-retired-device": {
+    context: "Atlas",
+    aggregate: "NetworkLink",
+    severities: [
+      "info"
+    ],
+    message: "finding.link-to-retired-device",
+    values: [
+      "name",
+      "device"
+    ]
+  },
   "host-without-type": {
     context: "Atlas",
     aggregate: "Host",

@@ -1996,6 +1996,97 @@ export const screens = [
     icon: "segment"
   },
   {
+    name: "NetworkLinksScreen",
+    context: "Atlas",
+    route: "/network-links",
+    title: "screen.NetworkLinksScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "NetworkLinks",
+        request: "networkLinks",
+        aggregate: "NetworkLink",
+        route: "/network-links",
+        tabs: [
+          {
+            key: "connected",
+            label: "tab.NetworkLinksScreen.connected",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NetworkLinkDetails",
+        request: "networkLinkDetails",
+        aggregate: "NetworkLink",
+        route: "/network-links/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "ConnectLink",
+        request: "connectLink",
+        label: "command.ConnectLink",
+        aggregate: "NetworkLink",
+        kind: "create"
+      },
+      {
+        operation: "RenameLink",
+        request: "renameLink",
+        label: "command.RenameLink",
+        aggregate: "NetworkLink",
+        kind: "change"
+      },
+      {
+        operation: "ChangeLink",
+        request: "changeLink",
+        label: "command.ChangeLink",
+        aggregate: "NetworkLink",
+        kind: "change"
+      },
+      {
+        operation: "AssignLinkVlans",
+        request: "assignLinkVlans",
+        label: "command.AssignLinkVlans",
+        aggregate: "NetworkLink",
+        kind: "change"
+      },
+      {
+        operation: "PairLink",
+        request: "pairLink",
+        label: "command.PairLink",
+        aggregate: "NetworkLink",
+        kind: "change"
+      },
+      {
+        operation: "UnpairLink",
+        request: "unpairLink",
+        label: "command.UnpairLink",
+        aggregate: "NetworkLink",
+        kind: "change"
+      },
+      {
+        operation: "RemoveLink",
+        request: "removeLink",
+        label: "command.RemoveLink",
+        aggregate: "NetworkLink",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    icon: "network-link"
+  },
+  {
     name: "NetworkZonesScreen",
     context: "Atlas",
     route: "/network-zones",
@@ -5554,6 +5645,11 @@ export const reads = {
         request: "deviceContracts",
         column: "devices",
         label: "related.DeviceDetails.DeviceContracts"
+      },
+      {
+        request: "networkLinks",
+        column: "toDevice",
+        label: "related.DeviceDetails.NetworkLinks"
       }
     ]
   },
@@ -5616,6 +5712,16 @@ export const reads = {
         request: "equipmentList",
         column: "redundantWith",
         label: "related.EquipmentDetails.EquipmentList.redundantWith"
+      },
+      {
+        request: "networkLinks",
+        column: "fromEquipment",
+        label: "related.EquipmentDetails.NetworkLinks.fromEquipment"
+      },
+      {
+        request: "networkLinks",
+        column: "toEquipment",
+        label: "related.EquipmentDetails.NetworkLinks.toEquipment"
       }
     ]
   },
@@ -6251,6 +6357,11 @@ export const reads = {
         request: "hostContracts",
         column: "hosts",
         label: "related.HostDetails.HostContracts"
+      },
+      {
+        request: "networkLinks",
+        column: "toHost",
+        label: "related.HostDetails.NetworkLinks"
       }
     ]
   },
@@ -6629,6 +6740,58 @@ export const reads = {
     copies: {
       processName: "process",
       spaceName: "space"
+    }
+  },
+  networkLinkDetails: {
+    kind: "view",
+    aggregate: "NetworkLink",
+    title: "name",
+    references: {
+      fromEquipment: "Equipment",
+      redundantWith: "NetworkLink",
+      segments: "Segment",
+      toDevice: "Device",
+      toEquipment: "Equipment",
+      toHost: "Host"
+    },
+    related: [
+      {
+        request: "topologyLinks",
+        column: "redundantWith",
+        label: "related.NetworkLinkDetails.TopologyLinks"
+      }
+    ]
+  },
+  networkLinks: {
+    kind: "list",
+    aggregate: "NetworkLink",
+    columns: [
+      "name",
+      "fromEquipment",
+      "fromEquipmentName",
+      "fromPort",
+      "toEquipment",
+      "toEquipmentName",
+      "toHost",
+      "toHostName",
+      "toDevice",
+      "toDeviceName",
+      "toPort",
+      "speed",
+      "mode",
+      "state"
+    ],
+    references: {
+      fromEquipment: "Equipment",
+      toDevice: "Device",
+      toEquipment: "Equipment",
+      toHost: "Host"
+    },
+    copies: {
+      fromEquipmentName: "fromEquipment",
+      toDeviceName: "toDevice",
+      toEquipmentName: "toEquipment",
+      toHostName: "toHost"
     }
   },
   networkZoneDetails: {
@@ -7881,6 +8044,33 @@ export const reads = {
       typeName: "type"
     }
   },
+  topologyLinks: {
+    kind: "list",
+    aggregate: "NetworkLink",
+    columns: [
+      "name",
+      "fromEquipment",
+      "fromPort",
+      "toEquipment",
+      "toHost",
+      "toDevice",
+      "toPort",
+      "speed",
+      "mode",
+      "segments",
+      "purpose",
+      "redundantWith",
+      "state"
+    ],
+    references: {
+      fromEquipment: "Equipment",
+      redundantWith: "NetworkLink",
+      segments: "Segment",
+      toDevice: "Device",
+      toEquipment: "Equipment",
+      toHost: "Host"
+    }
+  },
   vendorDetails: {
     kind: "view",
     aggregate: "Vendor",
@@ -8098,6 +8288,10 @@ export const pickers = {
     list: "needs",
     label: "processName"
   },
+  NetworkLink: {
+    list: "networkLinks",
+    label: "name"
+  },
   NetworkZone: {
     list: "networkZones",
     label: "name"
@@ -8283,6 +8477,9 @@ export const hints = {
   changeInterface: {
     purpose: "multiline"
   },
+  changeLink: {
+    description: "multiline"
+  },
   changeNeed: {
     note: "multiline"
   },
@@ -8338,6 +8535,9 @@ export const hints = {
     description: "multiline"
   },
   concludeContract: {
+    description: "multiline"
+  },
+  connectLink: {
     description: "multiline"
   },
   declareRoleConflict: {
@@ -8594,6 +8794,9 @@ export const errorFields = {
   changeScope: {
     "Scope.ScopeNameTaken": "name"
   },
+  connectLink: {
+    "NetworkLink.LinkNameTaken": "name"
+  },
   defineAccountType: {
     "AccountType.AccountTypeNameTaken": "name"
   },
@@ -8735,6 +8938,9 @@ export const errorFields = {
   renameInterface: {
     "Interface.InterfaceNameTaken": "name"
   },
+  renameLink: {
+    "NetworkLink.LinkNameTaken": "name"
+  },
   renameMaker: {
     "Maker.MakerNameTaken": "name"
   },
@@ -8809,6 +9015,7 @@ export const search: Readonly<Record<string, string>> = {
   maker: "Maker",
   management_review: "ManagementReview",
   management_role: "ManagementRole",
+  network_link: "NetworkLink",
   network_zone: "NetworkZone",
   objective: "Objective",
   operating_system: "OperatingSystem",

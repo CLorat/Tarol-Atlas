@@ -3178,6 +3178,150 @@
         }
       ]
     },
+    "Atlas/network_link.changed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "fromPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "toPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "LinkSpeed?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "LinkPurpose",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_link.connected": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "fromEquipment",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "fromPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "toEquipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "toHost",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "LinkSpeed?",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "LinkPurpose",
+          "pii": false
+        },
+        {
+          "name": "description",
+          "type": "Description?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_link.paired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "NetworkLink?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_link.removed": {
+      "version": 1,
+      "fields": []
+    },
+    "Atlas/network_link.renamed": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_link.unpaired": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "redundantWith",
+          "type": "NetworkLink?",
+          "pii": false
+        }
+      ]
+    },
+    "Atlas/network_link.vlans_assigned": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/network_zone.changed": {
       "version": 1,
       "fields": [
@@ -8855,6 +8999,85 @@
         }
       ]
     },
+    "Atlas/NetworkLinks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "fromEquipment",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "fromPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "toEquipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "toHost",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "LinkSpeed?",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "fromEquipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "fromEquipment.name from EquipmentList"
+        },
+        {
+          "name": "toEquipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "toEquipment.name from EquipmentList"
+        },
+        {
+          "name": "toHostName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "toHost.name from Hosts"
+        },
+        {
+          "name": "toDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDevice.name from Devices"
+        }
+      ]
+    },
     "Atlas/NetworkZones": {
       "version": 1,
       "columns": [
@@ -10862,6 +11085,77 @@
         }
       ]
     },
+    "Atlas/TopologyLinks": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "fromEquipment",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "fromPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "toEquipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "toHost",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toPort",
+          "type": "PortName?",
+          "pii": false
+        },
+        {
+          "name": "speed",
+          "type": "LinkSpeed?",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "purpose",
+          "type": "LinkPurpose",
+          "pii": false
+        },
+        {
+          "name": "redundantWith",
+          "type": "NetworkLink?",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/VendorKinds": {
       "version": 1,
       "columns": [
@@ -12321,6 +12615,158 @@
         }
       ]
     },
+    "Atlas/link-from-retired-equipment": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "fromEquipment",
+          "type": "Equipment",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "fromEquipmentState",
+          "type": "EquipmentState",
+          "pii": false,
+          "copied": "fromEquipment.state from EquipmentList"
+        },
+        {
+          "name": "fromEquipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "fromEquipment.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == NetworkLink.Active and l.fromEquipment.state == Equipment.Retired"
+        }
+      ]
+    },
+    "Atlas/link-to-retired-device": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "toDeviceState",
+          "type": "DeviceState",
+          "pii": false,
+          "copied": "toDevice.state from Devices"
+        },
+        {
+          "name": "toDeviceName",
+          "type": "ComponentName",
+          "pii": false,
+          "copied": "toDevice.name from Devices"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == NetworkLink.Active and l.toDevice != null and l.toDevice.state == Device.Retired"
+        }
+      ]
+    },
+    "Atlas/link-to-retired-equipment": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "toEquipment",
+          "type": "Equipment?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "toEquipmentState",
+          "type": "EquipmentState",
+          "pii": false,
+          "copied": "toEquipment.state from EquipmentList"
+        },
+        {
+          "name": "toEquipmentName",
+          "type": "EquipmentName",
+          "pii": false,
+          "copied": "toEquipment.name from EquipmentList"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == NetworkLink.Active and l.toEquipment != null and l.toEquipment.state == Equipment.Retired"
+        }
+      ]
+    },
+    "Atlas/link-to-retired-host": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "toHost",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "toHostState",
+          "type": "HostState",
+          "pii": false,
+          "copied": "toHost.state from Hosts"
+        },
+        {
+          "name": "toHostName",
+          "type": "HostName",
+          "pii": false,
+          "copied": "toHost.name from Hosts"
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == NetworkLink.Active and l.toHost != null and l.toHost.state == Host.Retired"
+        }
+      ]
+    },
     "Atlas/management-review-due": {
       "version": 1,
       "columns": [
@@ -13035,6 +13481,38 @@
           "type": "Bool",
           "pii": false,
           "derived": "t.state == Team.Active and t.lead == null"
+        }
+      ]
+    },
+    "Atlas/trunk-without-vlans": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "state",
+          "type": "NetworkLinkState",
+          "pii": false
+        },
+        {
+          "name": "mode",
+          "type": "PortMode",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "name",
+          "type": "LinkName",
+          "pii": false
+        },
+        {
+          "name": "holds",
+          "type": "Bool",
+          "pii": false,
+          "derived": "l.state == NetworkLink.Active and l.mode == PortMode.Trunk and count(l.segments) == 0"
         }
       ]
     },

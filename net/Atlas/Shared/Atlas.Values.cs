@@ -153,6 +153,18 @@ public enum Mobility { Fixed, Mobile }
 [JsonConverter(typeof(JsonStringEnumConverter<NeedImportance>))]
 public enum NeedImportance { Needed, Helpful }
 
+/// <summary>How fast a link runs (D-96).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LinkSpeed>))]
+public enum LinkSpeed { Mbit100, Gbit1, Gbit10, Gbit25, Gbit40, Gbit100 }
+
+/// <summary>What a link carries (D-96): one VLAN untagged, several tagged, or routed traffic (layer 3).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PortMode>))]
+public enum PortMode { Access, Trunk, Routed }
+
+/// <summary>What a link is for (D-96): toward what is served, toward the core, or between redundant partners.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LinkPurpose>))]
+public enum LinkPurpose { Edge, Uplink, Peer }
+
 /// <summary>A business area left out of a scope, and why.</summary>
 public sealed partial record ExcludedArea(Id<BusinessArea> Area, ExclusionReason Reason) : IValidatable;
 

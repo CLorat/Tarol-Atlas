@@ -1994,6 +1994,97 @@
       "icon": "segment"
     },
     {
+      "name": "NetworkLinksScreen",
+      "context": "Atlas",
+      "route": "/network-links",
+      "title": "screen.NetworkLinksScreen",
+      "reads": [
+        {
+          "kind": "list",
+          "operation": "NetworkLinks",
+          "request": "networkLinks",
+          "aggregate": "NetworkLink",
+          "route": "/network-links",
+          "tabs": [
+            {
+              "key": "connected",
+              "label": "tab.NetworkLinksScreen.connected",
+              "query": {
+                "state": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "operation": "NetworkLinkDetails",
+          "request": "networkLinkDetails",
+          "aggregate": "NetworkLink",
+          "route": "/network-links/:id"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "ConnectLink",
+          "request": "connectLink",
+          "label": "command.ConnectLink",
+          "aggregate": "NetworkLink",
+          "kind": "create"
+        },
+        {
+          "operation": "RenameLink",
+          "request": "renameLink",
+          "label": "command.RenameLink",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        },
+        {
+          "operation": "ChangeLink",
+          "request": "changeLink",
+          "label": "command.ChangeLink",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        },
+        {
+          "operation": "AssignLinkVlans",
+          "request": "assignLinkVlans",
+          "label": "command.AssignLinkVlans",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        },
+        {
+          "operation": "PairLink",
+          "request": "pairLink",
+          "label": "command.PairLink",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        },
+        {
+          "operation": "UnpairLink",
+          "request": "unpairLink",
+          "label": "command.UnpairLink",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        },
+        {
+          "operation": "RemoveLink",
+          "request": "removeLink",
+          "label": "command.RemoveLink",
+          "aggregate": "NetworkLink",
+          "kind": "change"
+        }
+      ],
+      "roles": [
+        "editor",
+        "viewer"
+      ],
+      "navigation": {
+        "hidden": false,
+        "group": "Network"
+      },
+      "icon": "network-link"
+    },
+    {
       "name": "NetworkZonesScreen",
       "context": "Atlas",
       "route": "/network-zones",
@@ -5533,6 +5624,11 @@
           "request": "deviceContracts",
           "column": "devices",
           "label": "related.DeviceDetails.DeviceContracts"
+        },
+        {
+          "request": "networkLinks",
+          "column": "toDevice",
+          "label": "related.DeviceDetails.NetworkLinks"
         }
       ]
     },
@@ -5595,6 +5691,16 @@
           "request": "equipmentList",
           "column": "redundantWith",
           "label": "related.EquipmentDetails.EquipmentList.redundantWith"
+        },
+        {
+          "request": "networkLinks",
+          "column": "fromEquipment",
+          "label": "related.EquipmentDetails.NetworkLinks.fromEquipment"
+        },
+        {
+          "request": "networkLinks",
+          "column": "toEquipment",
+          "label": "related.EquipmentDetails.NetworkLinks.toEquipment"
         }
       ]
     },
@@ -6230,6 +6336,11 @@
           "request": "hostContracts",
           "column": "hosts",
           "label": "related.HostDetails.HostContracts"
+        },
+        {
+          "request": "networkLinks",
+          "column": "toHost",
+          "label": "related.HostDetails.NetworkLinks"
         }
       ]
     },
@@ -6608,6 +6719,58 @@
       "copies": {
         "processName": "process",
         "spaceName": "space"
+      }
+    },
+    "networkLinkDetails": {
+      "kind": "view",
+      "aggregate": "NetworkLink",
+      "title": "name",
+      "references": {
+        "fromEquipment": "Equipment",
+        "redundantWith": "NetworkLink",
+        "segments": "Segment",
+        "toDevice": "Device",
+        "toEquipment": "Equipment",
+        "toHost": "Host"
+      },
+      "related": [
+        {
+          "request": "topologyLinks",
+          "column": "redundantWith",
+          "label": "related.NetworkLinkDetails.TopologyLinks"
+        }
+      ]
+    },
+    "networkLinks": {
+      "kind": "list",
+      "aggregate": "NetworkLink",
+      "columns": [
+        "name",
+        "fromEquipment",
+        "fromEquipmentName",
+        "fromPort",
+        "toEquipment",
+        "toEquipmentName",
+        "toHost",
+        "toHostName",
+        "toDevice",
+        "toDeviceName",
+        "toPort",
+        "speed",
+        "mode",
+        "state"
+      ],
+      "references": {
+        "fromEquipment": "Equipment",
+        "toDevice": "Device",
+        "toEquipment": "Equipment",
+        "toHost": "Host"
+      },
+      "copies": {
+        "fromEquipmentName": "fromEquipment",
+        "toDeviceName": "toDevice",
+        "toEquipmentName": "toEquipment",
+        "toHostName": "toHost"
       }
     },
     "networkZoneDetails": {
@@ -7860,6 +8023,33 @@
         "typeName": "type"
       }
     },
+    "topologyLinks": {
+      "kind": "list",
+      "aggregate": "NetworkLink",
+      "columns": [
+        "name",
+        "fromEquipment",
+        "fromPort",
+        "toEquipment",
+        "toHost",
+        "toDevice",
+        "toPort",
+        "speed",
+        "mode",
+        "segments",
+        "purpose",
+        "redundantWith",
+        "state"
+      ],
+      "references": {
+        "fromEquipment": "Equipment",
+        "redundantWith": "NetworkLink",
+        "segments": "Segment",
+        "toDevice": "Device",
+        "toEquipment": "Equipment",
+        "toHost": "Host"
+      }
+    },
     "vendorDetails": {
       "kind": "view",
       "aggregate": "Vendor",
@@ -8075,6 +8265,10 @@
       "list": "needs",
       "label": "processName"
     },
+    "NetworkLink": {
+      "list": "networkLinks",
+      "label": "name"
+    },
     "NetworkZone": {
       "list": "networkZones",
       "label": "name"
@@ -8258,6 +8452,9 @@
     "changeInterface": {
       "purpose": "multiline"
     },
+    "changeLink": {
+      "description": "multiline"
+    },
     "changeNeed": {
       "note": "multiline"
     },
@@ -8313,6 +8510,9 @@
       "description": "multiline"
     },
     "concludeContract": {
+      "description": "multiline"
+    },
+    "connectLink": {
       "description": "multiline"
     },
     "declareRoleConflict": {
@@ -8567,6 +8767,9 @@
     "changeScope": {
       "Scope.ScopeNameTaken": "name"
     },
+    "connectLink": {
+      "NetworkLink.LinkNameTaken": "name"
+    },
     "defineAccountType": {
       "AccountType.AccountTypeNameTaken": "name"
     },
@@ -8707,6 +8910,9 @@
     },
     "renameInterface": {
       "Interface.InterfaceNameTaken": "name"
+    },
+    "renameLink": {
+      "NetworkLink.LinkNameTaken": "name"
     },
     "renameMaker": {
       "Maker.MakerNameTaken": "name"
@@ -8887,6 +9093,9 @@
     "assignHostSegments": {
       "editor": "always"
     },
+    "assignLinkVlans": {
+      "editor": "always"
+    },
     "assignSpaceCharacteristics": {
       "editor": "always"
     },
@@ -8999,6 +9208,9 @@
       "editor": "always"
     },
     "changeInterfaceOwner": {
+      "editor": "always"
+    },
+    "changeLink": {
       "editor": "always"
     },
     "changeNeed": {
@@ -9144,6 +9356,9 @@
       "editor": "always"
     },
     "concludeContract": {
+      "editor": "always"
+    },
+    "connectLink": {
       "editor": "always"
     },
     "contractDetails": {
@@ -9614,6 +9829,14 @@
       "viewer": "always",
       "editor": "always"
     },
+    "networkLinkDetails": {
+      "viewer": "always",
+      "editor": "always"
+    },
+    "networkLinks": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "networkZoneDetails": {
       "viewer": "always",
       "editor": "always"
@@ -9646,6 +9869,9 @@
       "editor": "always"
     },
     "pairEquipment": {
+      "editor": "always"
+    },
+    "pairLink": {
       "editor": "always"
     },
     "planApplication": {
@@ -9754,6 +9980,9 @@
     "removeAreaExclusion": {
       "editor": "always"
     },
+    "removeLink": {
+      "editor": "always"
+    },
     "removeScopeInterface": {
       "editor": "always"
     },
@@ -9809,6 +10038,9 @@
       "editor": "always"
     },
     "renameInterface": {
+      "editor": "always"
+    },
+    "renameLink": {
       "editor": "always"
     },
     "renameMaker": {
@@ -10219,10 +10451,17 @@
       "viewer": "always",
       "editor": "always"
     },
+    "topologyLinks": {
+      "viewer": "always",
+      "editor": "always"
+    },
     "treatRisk": {
       "editor": "always"
     },
     "unpairEquipment": {
+      "editor": "always"
+    },
+    "unpairLink": {
       "editor": "always"
     },
     "vendorDetails": {
@@ -10894,6 +11133,70 @@
       ]
     },
     {
+      "code": "trunk-without-vlans",
+      "context": "Atlas",
+      "aggregate": "NetworkLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.trunk-without-vlans",
+      "values": [
+        "name"
+      ]
+    },
+    {
+      "code": "link-from-retired-equipment",
+      "context": "Atlas",
+      "aggregate": "NetworkLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.link-from-retired-equipment",
+      "values": [
+        "name",
+        "equipment"
+      ]
+    },
+    {
+      "code": "link-to-retired-equipment",
+      "context": "Atlas",
+      "aggregate": "NetworkLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.link-to-retired-equipment",
+      "values": [
+        "name",
+        "equipment"
+      ]
+    },
+    {
+      "code": "link-to-retired-host",
+      "context": "Atlas",
+      "aggregate": "NetworkLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.link-to-retired-host",
+      "values": [
+        "name",
+        "host"
+      ]
+    },
+    {
+      "code": "link-to-retired-device",
+      "context": "Atlas",
+      "aggregate": "NetworkLink",
+      "severities": [
+        "info"
+      ],
+      "message": "finding.link-to-retired-device",
+      "values": [
+        "name",
+        "device"
+      ]
+    },
+    {
       "code": "host-without-type",
       "context": "Atlas",
       "aggregate": "Host",
@@ -11035,6 +11338,7 @@
     "maker": "Maker",
     "management_review": "ManagementReview",
     "management_role": "ManagementRole",
+    "network_link": "NetworkLink",
     "network_zone": "NetworkZone",
     "objective": "Objective",
     "operating_system": "OperatingSystem",

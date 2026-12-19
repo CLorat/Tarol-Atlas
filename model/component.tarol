@@ -316,6 +316,7 @@ view DeviceDetails of Device {
   related Interfaces by fromDevice en "Sends through" de "Sendet über"
   related Interfaces by toDevice en "Receives through" de "Empfängt über"
   related DeviceContracts by devices en "Contracts" de "Verträge"
+  related NetworkLinks by toDevice en "Network links" de "Netzwerkverbindungen"
 }
 
 /// Every device with its system, kind, model, where it is and its owner.

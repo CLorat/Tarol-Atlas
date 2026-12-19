@@ -297,6 +297,16 @@ screen SegmentsScreen {
   actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, ChangeSegmentOwner, RetireSegment
 }
 
+screen NetworkLinksScreen {
+  route "/network-links"
+  title en "Links" de "Verbindungen"
+  navigation group "Network"
+  icon "network-link"
+  shows NetworkLinks, NetworkLinkDetails
+  tab "connected" NetworkLinks where state = Active en "Connected" de "Verbunden"
+  actions ConnectLink, RenameLink, ChangeLink, AssignLinkVlans, PairLink, UnpairLink, RemoveLink
+}
+
 screen NetworkZonesScreen {
   route "/network-zones"
   title en "Network zones" de "Netzzonen"
