@@ -17,6 +17,7 @@
     import Overview from './lib/Overview.svelte';
     import Gdpr from './lib/Gdpr.svelte';
     import Topology from './lib/Topology.svelte';
+    import NetworkPlan from './lib/NetworkPlan.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -73,11 +74,19 @@
 {#snippet protectionPage()}<ProtectionNeeds />{/snippet}
 {#snippet gdprPage()}<Gdpr />{/snippet}
 {#snippet topologyPage()}<Topology />{/snippet}
+{#snippet networkPlanPage()}<NetworkPlan />{/snippet}
 {#snippet networkNav()}
     <li>
         <a href="#/topology" aria-current={current === '#/topology' ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
                 {t('topology.title')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="#/network-plan" aria-current={current === '#/network-plan' ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="network-plan" /></span><span class="t-nav-label">
+                {t('netplan.title')}
             </span>
         </a>
     </li>
@@ -164,6 +173,7 @@
         '/protection-needs': protectionPage,
         '/gdpr': gdprPage,
         '/topology': topologyPage,
+        '/network-plan': networkPlanPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
