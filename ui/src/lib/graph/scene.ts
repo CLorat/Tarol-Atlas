@@ -42,8 +42,10 @@ export interface Node {
     readonly lines?: readonly string[];
     readonly href: string | null;
     readonly pins: readonly Pin[];
-    /** The card's look: a full card, a small chip (an outside party), or the process in focus. */
-    readonly shape?: 'card' | 'chip' | 'focus';
+    /** The card's look: a full card, a small chip (an outside party), the process in focus, or a device's faceplate. */
+    readonly shape?: 'card' | 'chip' | 'focus' | 'faceplate';
+    /** Room above the name, in px: for the labels of pins on the top edge. */
+    readonly padTop?: number;
     readonly tone: string;
     readonly details?: Details;
 }
@@ -60,6 +62,8 @@ export interface Edge {
     readonly dashed?: boolean;
     /** `loop`: a returning edge, run below both ends. */
     readonly route?: Route;
+    /** Where along the edge its label sits, 0 … 1 (default the middle); near one end, labels of edges side by side don't meet. */
+    readonly labelAt?: number;
     /** Drawn only while a pick lights it up: for the many edges of one node that would clutter the picture. */
     readonly quiet?: boolean;
     /** A line for the list: what is handed over, carried or connected. */
@@ -127,7 +131,7 @@ export interface Path {
  * an angle (D-103: "the ports and edges need to align better"); two pins on one line give a straight line. A loop runs out
  * of the source, down to `below`, back and up into the target: a returning edge that would otherwise cross the nodes.
  */
-export function path(a: Point, sa: Side, b: Point, sb: Side, route: Route = 'curve', below = 0): Path {
+export function path(a: Point, sa: Side, b: Point, sb: Side, route: Route = 'curve', below = 0, at = 0.5): Path {
     const [x1, y1] = a,
         [x2, y2] = b;
     if (route === 'loop') {
@@ -142,13 +146,16 @@ export function path(a: Point, sa: Side, b: Point, sb: Side, route: Route = 'cur
         };
     }
     if (Math.abs(y1 - y2) < 0.5 && direction[sa][1] === 0 && direction[sb][1] === 0) {
-        return { d: `M${x1},${y1} H${x2}`, mid: [(x1 + x2) / 2, y1] };
+        return { d: `M${x1},${y1} H${x2}`, mid: [x1 + (x2 - x1) * at, y1] };
+    }
+    if (Math.abs(x1 - x2) < 0.5 && direction[sa][0] === 0 && direction[sb][0] === 0) {
+        return { d: `M${x1},${y1} V${y2}`, mid: [x1, y1 + (y2 - y1) * at] };
     }
     const k = Math.max(40, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 3);
     const c1: Point = [x1 + direction[sa][0] * k, y1 + direction[sa][1] * k];
     const c2: Point = [x2 + direction[sb][0] * k, y2 + direction[sb][1] * k];
-    const t = 0.5,
-        u = 0.5;
+    const t = at,
+        u = 1 - at;
     const mid: Point = [
         u ** 3 * x1 + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * x2,
         u ** 3 * y1 + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * y2,

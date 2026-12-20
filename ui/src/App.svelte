@@ -19,6 +19,7 @@
     import Topology from './lib/Topology.svelte';
     import NetworkPlan from './lib/NetworkPlan.svelte';
     import ProcessGraph from './lib/ProcessGraph.svelte';
+    import NetworkGraph from './lib/NetworkGraph.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -96,11 +97,22 @@
 {#snippet processFocusPage(params: Readonly<Record<string, string>>)}<ProcessGraph
         focus={params['id'] ?? null}
     />{/snippet}
+{#snippet networkGraphPage()}<NetworkGraph />{/snippet}
+{#snippet networkSitePage(params: Readonly<Record<string, string>>)}<NetworkGraph
+        site={params['site'] ?? null}
+    />{/snippet}
 {#snippet diagramsNav()}
     <li>
         <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="diagram" /></span><span class="t-nav-label">
                 {t('graph.process.title')} · {t('graph.prototype')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="#/diagrams/network" aria-current={current.startsWith('#/diagrams/network') ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
+                {t('graph.net.title')} · {t('graph.prototype')}
             </span>
         </a>
     </li>
@@ -190,6 +202,8 @@
         '/network-plan': networkPlanPage,
         '/diagrams/processes': processGraphPage,
         '/diagrams/processes/:id': processFocusPage,
+        '/diagrams/network': networkGraphPage,
+        '/diagrams/network/:site': networkSitePage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,

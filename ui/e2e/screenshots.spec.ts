@@ -154,3 +154,13 @@ test('process diagram', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Process Dispatch', level: 1 })).toBeVisible();
     await page.screenshot({ path: join(out, 'diagram-process-focus.png') });
 });
+
+// D-103, V2: the network topology of HAM, and with ham-esx-01 picked
+test('network diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/network');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-network.png') });
+    await page.locator('[data-node]').filter({ hasText: 'ham-esx-01' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-network-picked.png') });
+});
