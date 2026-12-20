@@ -283,6 +283,7 @@ export function networkTopology(input: NetworkGraphInput, site: string | null, t
             href: hrefOf(x),
             pins,
             shape: 'faceplate',
+            freePins: true,
             tone: toneOf(x),
             ...(top ? { padTop: 4 + top } : {}),
             details: {

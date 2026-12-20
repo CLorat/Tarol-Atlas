@@ -182,4 +182,17 @@ describe('edges routed like an underground map (D-111)', () => {
         // the corridor is the gap between the two nodes (or beside them), not the line straight down
         expect(p.some((q) => q[0] > 100 && q[0] < 140) || p.some((q) => q[0] < -100)).toBe(true);
     });
+
+    it('lets flows whose runs do not meet share a track without one slipping above a flow it would then cross (D-116)', () => {
+        // A far right; B from under A's start to its middle; C a short one starting just left of B
+        const m = routeAll([
+            down('A', [500, 0], [600, 300]),
+            down('B', [100, 0], [550, 300]),
+            down('C', [90, 0], [150, 300]),
+        ]);
+        const y = (id: string): number => pts(m, id)[1]?.[1] ?? NaN;
+        // B, starting further right, above C: C on a track of its own below, not on A's track above B
+        expect(y('C')).toBeGreaterThan(y('B'));
+        expect(y('A')).toBeLessThan(y('B'));
+    });
 });

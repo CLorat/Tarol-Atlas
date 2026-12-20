@@ -297,6 +297,7 @@ export function infraLayers(input: InfraInput, toggled: ReadonlySet<string>, t: 
                     href: s.href,
                     pins,
                     shape: 'chip',
+                    freePins: true,
                     tone,
                     details: {
                         kind: s.kind,

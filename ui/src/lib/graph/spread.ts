@@ -46,6 +46,48 @@ export function obstaclesOf(scene: Scene, offset: Offset = none): Rect[] {
     ];
 }
 
+/**
+ * Pins that may change places (`freePins`, D-116) take the places along their side in the order of where their edges go:
+ * the mean of the other ends, across the side. Lines leaving a card then fan out the way they go instead of crossing each
+ * other just below it. Only pins with edges change places, among the places they had; one without keeps its own.
+ */
+export function orderPins(scene: Scene): Scene {
+    const centre = new Map(scene.nodes.map((n) => [n.id, [n.x + n.w / 2, n.y + n.h / 2] as const]));
+    const ends = new Map<string, (readonly [number, number])[]>(); // `${node}|${pin}` → the other ends
+    for (const e of scene.edges) {
+        const a = centre.get(e.from[0]),
+            b = centre.get(e.to[0]);
+        if (!a || !b) continue;
+        const ka = `${e.from[0]}|${e.from[1]}`,
+            kb = `${e.to[0]}|${e.to[1]}`;
+        ends.set(ka, [...(ends.get(ka) ?? []), b]);
+        ends.set(kb, [...(ends.get(kb) ?? []), a]);
+    }
+    return {
+        ...scene,
+        nodes: scene.nodes.map((n) => {
+            if (n.freePins !== true) return n;
+            const pins = [...n.pins];
+            for (const side of ['top', 'bottom', 'left', 'right'] as const) {
+                // only pins with edges change places, among the places they had
+                const here = pins.filter((p) => p.side === side && ends.has(`${n.id}|${p.id}`));
+                if (here.length < 2) continue;
+                const across = side === 'top' || side === 'bottom' ? 0 : 1;
+                const towards = (p: (typeof here)[number]): number => {
+                    const list = ends.get(`${n.id}|${p.id}`) ?? [];
+                    return list.reduce((s, q) => s + q[across], 0) / Math.max(1, list.length);
+                };
+                const places = here.map((p) => p.at).sort((p, q) => p - q);
+                const sorted = [...here].sort((p, q) => towards(p) - towards(q) || p.at - q.at);
+                sorted.forEach((p, i) => {
+                    pins[pins.indexOf(p)] = { ...p, at: places[i] ?? p.at };
+                });
+            }
+            return { ...n, pins };
+        }),
+    };
+}
+
 /** Gaps close to each other are one gap: the most any of them lacks. */
 function merge(room: readonly Room[], axis: Room['axis']): Room[] {
     const sorted = room.filter((r) => r.axis === axis).sort((p, q) => p.at - q.at);
@@ -69,7 +111,7 @@ const stretch =
  * times: a wider gap can let a corridor open elsewhere). Positions only grow apart, so nothing comes to overlap.
  */
 export function spread(scene: Scene, style: Style = METRO, passes = 3): Scene {
-    let current = scene;
+    let current = orderPins(scene);
     for (let i = 0; i < passes; i++) {
         const room: Room[] = [];
         routeAll(wiresOf(current).wires, obstaclesOf(current), style, room);

@@ -44,6 +44,11 @@ export interface Node {
     readonly pins: readonly Pin[];
     /** The card's look: a full card, a small chip (an outside party), the process in focus, or a device's faceplate. */
     readonly shape?: 'card' | 'chip' | 'focus' | 'faceplate';
+    /**
+     * Its pins may change places along each side, so each faces where its edges go (D-116): for pins whose order means
+     * nothing (a server's needs, a switch's ports). Left out where a pin must stay level with what it connects to.
+     */
+    readonly freePins?: boolean;
     /** Room above the name, in px: for the labels of pins on the top edge. */
     readonly padTop?: number;
     readonly tone: string;
