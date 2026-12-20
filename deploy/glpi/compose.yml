@@ -1,8 +1,8 @@
 # GLPI 12 for development and tests (D-44): the official image, pinned to its release and digest, with MariaDB. The image's
 # entrypoint installs the database on the first start (GLPI_DB_*); install-fields.sh adds the Fields plugin and provision.php
 # turns the APIs on, sets the passwords and creates Atlas's API user, its profile, the OAuth and API clients and the Atlas id
-# field (README.md next to this file). The test site's GLPI is a separate
-# stack (deploy/staging). Secrets come from the environment (.env next to this file, not committed; .env.example lists them).
+# field (README.md next to this file). The test site's GLPI is CLorat/tarol-deploy's
+# stacks/atlas, which takes these scripts and images (D-104). Secrets come from the environment (.env next to this file, not committed; .env.example lists them).
 #
 #   docker compose -f deploy/glpi/compose.yml up -d --wait
 name: atlas-glpi

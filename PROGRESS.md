@@ -5,7 +5,7 @@ How the work on Tarol Atlas stands. Updated with every step; if a session is int
 ## Cycle 2: organisation-driven (since 2026-12-13)
 
 Built like an ISMS starts (ISO/IEC 27001 clauses 4 and 5), with the business domain first (D-6), one small PR per step,
-deployed to the test site after every merge to `main` since step 5c (D-16).
+deployed to the test site after every merge to `main` since step 5c (D-16), by CLorat/tarol-deploy since D-105.
 
 | Step | What | State |
 |---|---|---|
@@ -115,6 +115,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16).
 | M1 | **Images from GHCR only** (the owner): the Docker Hub images CI, the tests and the test site pull, mirrored privately to `ghcr.io/clorat/mirror` with their digests; CI fills what is missing first, a weekly run refreshes, a check refuses Docker Hub images (D-63) | in review (#149) |
 | V0 | **Graph views, the design** (the owner: "useful, scrollable, zoomable … structured like blueprints … edges have information"): five views (process landscape, application and data flow, infrastructure dependency, network topology, network plan) as nodes with typed pins and edges with details, the interactions, the libraries measured (own renderer and layout vs `@xyflow/svelte`, `elkjs`, `@dagrejs/dagre`), thirteen options rendered on the seed at 1440 px, each view laid out for its own graph (the owner: "optimized for every graph"); questions G-1 … G-10, first which option per view ([docs/graph-views.md](docs/graph-views.md)); answered (D-103) | done (#197) |
 | V1 | **The graph canvas and the process landscape** (D-103, D-104): menu *Diagrams*, marked Prototype; swimlanes with flows as pins, one process in focus, the chain lit when an item is picked, *As list*; screenshots `docs/screenshots/diagram-*.png` | in review |
+| T1 | **Deploys moved to tarol-deploy**: the test site is a new VM at `*.dev.lorat.eu` (atlas, glpi, legacy), deployed by the private repository CLorat/tarol-deploy with Workbook beside it; `deploy/staging`, `deploy.yml`, `glpi-cleanup.yml` and CI's deploy job removed, CI still publishes the image (D-105) | done |
 
 ### Step 1, what it gives [verified]
 
