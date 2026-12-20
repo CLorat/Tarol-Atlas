@@ -283,19 +283,25 @@ function placeTracks(channel: readonly Flow[], out: Map<string, Routed>, room?: 
         hi = Math.min(...channel.map((f) => f.band[1]));
     const right = channel.filter((f) => f.b[0] - f.a[0] >= 0.5).sort((p, q) => q.a[0] - p.a[0] || q.b[0] - p.b[0]);
     const left = channel.filter((f) => f.a[0] - f.b[0] >= 0.5).sort((p, q) => p.a[0] - q.a[0] || p.b[0] - q.b[0]);
-    const tracks: (readonly [number, number])[][] = [];
+    // that order from top to bottom kept (D-116): each on the first track below every flow before it whose run it shares,
+    // so flows whose runs don't meet share a track without one slipping above another it would then cross
+    const order = [...right, ...left];
+    const run = (f: Flow): readonly [number, number] => [
+        Math.min(f.a[0], f.b[0]) - TRACK,
+        Math.max(f.a[0], f.b[0]) + TRACK,
+    ];
     const track = new Map<string, number>();
-    for (const f of [...right, ...left]) {
-        const run = [Math.min(f.a[0], f.b[0]) - TRACK, Math.max(f.a[0], f.b[0]) + TRACK] as const;
-        let k = tracks.findIndex((list) => list.every(([s, e]) => run[1] < s || run[0] > e));
-        if (k < 0) {
-            k = tracks.length;
-            tracks.push([]);
+    let n = 0;
+    order.forEach((f, i) => {
+        const [s0, e0] = run(f);
+        let k = 0;
+        for (const g of order.slice(0, i)) {
+            const [s1, e1] = run(g);
+            if (s0 <= e1 && s1 <= e0) k = Math.max(k, (track.get(g.id) ?? 0) + 1);
         }
-        tracks[k]?.push(run);
         track.set(f.id, k);
-    }
-    const n = tracks.length;
+        n = Math.max(n, k + 1);
+    });
     const extra = (n + 2) * TRACK - (hi - lo);
     if (room && n > 1 && extra > 0) {
         const at = (lo + hi) / 2;
