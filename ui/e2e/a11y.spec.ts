@@ -84,3 +84,18 @@ test('the record of processing', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Dispatch' })).toBeVisible();
     await audit(page, 'record of processing');
 });
+
+// D-103: the process landscape as a graph, with a process picked (its details open), and one process in focus
+test('the process diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/processes');
+    await expect(page.getByRole('application', { name: 'Process landscape diagram' })).toBeVisible();
+    await audit(page, 'process diagram');
+    await page.locator('[data-node]').filter({ hasText: 'Dispatch' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await audit(page, 'process diagram, picked');
+    await page.getByRole('region', { name: 'Details' }).getByRole('link', { name: 'Show it in focus' }).click();
+    await expect(page.getByRole('heading', { name: 'Process Dispatch', level: 1 })).toBeVisible();
+    await audit(page, 'process in focus');
+    await page.getByRole('button', { name: 'As list' }).click();
+    await audit(page, 'process in focus as a list');
+});

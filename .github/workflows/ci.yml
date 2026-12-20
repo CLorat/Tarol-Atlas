@@ -5,7 +5,7 @@ name: CI
 # the build (with the 500 kB chunk budget), and the end-to-end and accessibility tests pass on the seeded host. The backend
 # tests include PostgreSQL in a container (StorageTests) and GLPI 12 with MariaDB (GlpiTests, D-44); the container image is built and run with PostgreSQL (D-15). On a
 # push to main, once every job passed, the tested image is published to GHCR as tarol-atlas:sha-<commit> and :main; the
-# private repository CLorat/tarol-deploy deploys it to the test site (D-104, deploy/README.md).
+# private repository CLorat/tarol-deploy deploys it to the test site (D-105, deploy/README.md).
 # Every image CI pulls comes from GHCR: Atlas's own, Microsoft's, or the mirror of the Docker Hub images
 # (ghcr.io/clorat/mirror, D-63), which the job "image mirror" fills first with what it lacks.
 # Actions are pinned to full SHAs, as on legacy/v1.

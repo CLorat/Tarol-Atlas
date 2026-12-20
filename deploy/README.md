@@ -1,7 +1,7 @@
 # Deploying Tarol Atlas
 
 > Cycle 2: the test site runs the new product from `main` (D-16), and the first cycle beside it from the branch `legacy/v1`
-> (`docs/legacy.md`). Since D-104 this repository only publishes the image; the private repository **CLorat/tarol-deploy**
+> (`docs/legacy.md`). Since D-105 this repository only publishes the image; the private repository **CLorat/tarol-deploy**
 > deploys it. The new product's image with its PostgreSQL for your own machine is [atlas/](atlas/compose.yml) (D-15).
 
 | Folder / file | For |
@@ -12,7 +12,7 @@
 
 ## The test site
 
-The VM, its proxy, the stacks and every deploy live in **CLorat/tarol-deploy** (D-104; its `README.md`), with the one GitHub
+The VM, its proxy, the stacks and every deploy live in **CLorat/tarol-deploy** (D-105; its `README.md`), with the one GitHub
 environment `development` and its secrets. This repository's CI publishes `tarol-atlas:sha-<commit>` and `:main` after a
 merge to `main` (legacy/v1: `v1-sha-<commit>` and `v1-main`); tarol-deploy deploys a new `:main` within the hour, at once
 when started by hand there, and rolls back by tag.
@@ -25,7 +25,7 @@ when started by hand there, and rolls back by tag.
   here, then there).
 * <https://legacy.dev.lorat.eu>: the first cycle's catalogue from `legacy/v1`.
 
-All ask for one shared user name and password first (basic auth at the proxy). Until D-104 this repository deployed itself
+All ask for one shared user name and password first (basic auth at the proxy). Until D-105 this repository deployed itself
 to `atlas.lorat.eu`, `glpi.lorat.eu` and `legacy.atlas.lorat.eu` (`deploy/staging`, `deploy.yml`, `glpi-cleanup.yml`; in
 git's history); that VM is gone, and its data with it.
 
