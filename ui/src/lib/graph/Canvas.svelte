@@ -15,7 +15,6 @@
         drawWindow,
         meets,
         nearest,
-        path,
         pinPoint,
         reach,
         type Node,
@@ -24,6 +23,7 @@
         type Scene,
         type Side,
     } from './scene';
+    import { routeAll, type Wire } from './route';
 
     let {
         scene,
@@ -84,29 +84,43 @@
     const offset = (id: string): readonly [number, number] => moved[id] ?? [0, 0];
     const byId = $derived(new Map(scene.nodes.map((n) => [n.id, n])));
     const shown = $derived(scene.edges.filter((e) => !hidden.has(e.type)));
-    const routed = $derived(
-        shown.flatMap((e) => {
+    // every edge routed at once (D-111): along tracks in the gaps between the nodes and frames, like an underground map
+    const routed = $derived.by(() => {
+        const wires: Wire[] = [];
+        const kept: Scene['edges'][number][] = [];
+        for (const e of shown) {
             const a = byId.get(e.from[0]),
                 b = byId.get(e.to[0]);
             const pa = a?.pins.find((p) => p.id === e.from[1]),
                 pb = b?.pins.find((p) => p.id === e.to[1]);
-            if (!a || !b || !pa || !pb) return [];
+            if (!a || !b || !pa || !pb) continue;
             const [ax, ay] = offset(a.id),
                 [bx, by] = offset(b.id);
-            const below = Math.max(a.y + a.h + ay, b.y + b.h + by) + 14;
-            const from = pinPoint(a, pa, ax, ay),
-                to = pinPoint(b, pb, bx, by);
-            const p = path(from, pa.side, to, pb.side, e.route, below, e.labelAt);
-            // the area the edge may run through: its ends, its curve's bulge, a loop's way below
-            const box = [
-                Math.min(from[0], to[0]) - 80,
-                Math.min(from[1], to[1]) - 80,
-                Math.max(from[0], to[0]) + 80,
-                Math.max(from[1], to[1], e.route === 'loop' ? below : 0) + 80,
-            ] as const;
-            return [{ e, p, box }];
-        }),
-    );
+            wires.push({
+                id: e.id,
+                a: pinPoint(a, pa, ax, ay),
+                sa: pa.side,
+                b: pinPoint(b, pb, bx, by),
+                sb: pb.side,
+                ...(e.route ? { route: e.route } : {}),
+                below: Math.max(a.y + a.h + ay, b.y + b.h + by) + 14,
+                ...(e.labelAt === undefined ? {} : { at: e.labelAt }),
+            });
+            kept.push(e);
+        }
+        const obstacles: Rect[] = [
+            ...scene.nodes.map((n): Rect => {
+                const [dx, dy] = offset(n.id);
+                return [n.x + dx, n.y + dy, n.x + dx + n.w, n.y + dy + n.h];
+            }),
+            ...scene.groups.filter((g) => g.band !== true).map((g): Rect => [g.x, g.y, g.x + g.w, g.y + g.h]),
+        ];
+        const paths = routeAll(wires, obstacles);
+        return kept.flatMap((e) => {
+            const p = paths.get(e.id);
+            return p ? [{ e, p, box: p.box }] : [];
+        });
+    });
     const lit = $derived(picked ? reach({ ...scene, edges: shown }, picked, how) : null);
     // a quiet edge is drawn only while lit
     const quietOk = $derived(routed.filter(({ e }) => !e.quiet || lit?.edges.has(e.id) === true));

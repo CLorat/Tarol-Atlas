@@ -50,7 +50,7 @@ export interface Node {
     readonly details?: Details;
 }
 
-export type Route = 'curve' | 'loop';
+export type Route = 'track' | 'loop';
 
 export interface Edge {
     readonly id: string;
@@ -60,7 +60,7 @@ export interface Edge {
     readonly type: string;
     readonly label?: string;
     readonly dashed?: boolean;
-    /** `loop`: a returning edge, run below both ends. */
+    /** `loop`: a returning edge, run below both ends; otherwise routed along tracks (route.ts). */
     readonly route?: Route;
     /** Where along the edge its label sits, 0 … 1 (default the middle); near one end, labels of edges side by side don't meet. */
     readonly labelAt?: number;
@@ -118,49 +118,6 @@ export function pinPoint(n: Node, p: Pin, dx = 0, dy = 0): Point {
         case 'bottom':
             return [x + p.at, y + n.h];
     }
-}
-
-/** An edge's path and the point its label sits on. */
-export interface Path {
-    readonly d: string;
-    readonly mid: Point;
-}
-
-/**
- * The path between two pins. A curve leaves and enters each pin straight out of its side, so an edge never meets a pin at
- * an angle (D-103: "the ports and edges need to align better"); two pins on one line give a straight line. A loop runs out
- * of the source, down to `below`, back and up into the target: a returning edge that would otherwise cross the nodes.
- */
-export function path(a: Point, sa: Side, b: Point, sb: Side, route: Route = 'curve', below = 0, at = 0.5): Path {
-    const [x1, y1] = a,
-        [x2, y2] = b;
-    if (route === 'loop') {
-        const o = 24,
-            r = 10;
-        const sx = x1 + direction[sa][0] * o,
-            ex = x2 + direction[sb][0] * o,
-            y = Math.max(below, y1 + r, y2 + r);
-        return {
-            d: `M${x1},${y1} H${sx - r} Q${sx},${y1} ${sx},${y1 + r} V${y - r} Q${sx},${y} ${sx - r},${y} H${ex + r} Q${ex},${y} ${ex},${y - r} V${y2 + r} Q${ex},${y2} ${ex + r},${y2} H${x2}`,
-            mid: [(sx + ex) / 2, y],
-        };
-    }
-    if (Math.abs(y1 - y2) < 0.5 && direction[sa][1] === 0 && direction[sb][1] === 0) {
-        return { d: `M${x1},${y1} H${x2}`, mid: [x1 + (x2 - x1) * at, y1] };
-    }
-    if (Math.abs(x1 - x2) < 0.5 && direction[sa][0] === 0 && direction[sb][0] === 0) {
-        return { d: `M${x1},${y1} V${y2}`, mid: [x1, y1 + (y2 - y1) * at] };
-    }
-    const k = Math.max(40, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 3);
-    const c1: Point = [x1 + direction[sa][0] * k, y1 + direction[sa][1] * k];
-    const c2: Point = [x2 + direction[sb][0] * k, y2 + direction[sb][1] * k];
-    const t = at,
-        u = 1 - at;
-    const mid: Point = [
-        u ** 3 * x1 + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * x2,
-        u ** 3 * y1 + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * y2,
-    ];
-    return { d: `M${x1},${y1} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x2},${y2}`, mid };
 }
 
 export type Reach = 'chain' | 'neighbours';
