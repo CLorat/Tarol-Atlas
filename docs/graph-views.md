@@ -219,7 +219,8 @@ recommended. The questions as they were asked:
 * **G-4 Infrastructure dependency: which option?** A (layers) or B (what stops if one item fails)? *Recommended: B; A
   becomes too wide past a few dozen hosts.*
 * **G-5 Network plan: which option?** A (matrix) or B (zones with segments)? *Recommended: A for the overview, a cell opening
-  B for that pair of zones.*
+  B for that pair of zones.* **Answered** (D-103, then D-112): A for the overview, each cell opening B for its pair of zones,
+  as recommended.
 * **G-6 Libraries.** Our own canvas and a layout per view, no new runtime dependency (§4.4)? *Recommended: yes.*
 * **G-7 Menu and order.** A group **Diagrams**, one entry per view, marked *Prototype*; built in the order of §5?
   *Recommended: yes.*

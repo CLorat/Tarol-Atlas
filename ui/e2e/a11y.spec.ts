@@ -132,12 +132,14 @@ test('the infrastructure diagram', async ({ page }) => {
     await audit(page, 'infrastructure diagram, picked');
 });
 
-// D-103, GV5: the network plan, plain and with the flow without a rule picked
+// D-112: the zone matrix, and a cell opened with the flow without a rule picked
 test('the network plan diagram', async ({ page }) => {
     await page.goto('/#/diagrams/network-plan');
-    await expect(page.getByRole('application', { name: 'Network plan diagram' })).toBeVisible();
-    await audit(page, 'network plan diagram');
+    await expect(page.getByRole('table', { name: 'Zone to zone' })).toBeVisible();
+    await audit(page, 'zone matrix');
+    await page.locator('[data-cell="OT>Management"]').click();
+    await expect(page.getByRole('application', { name: 'Flows from OT to Management' })).toBeVisible();
     await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
-    await audit(page, 'network plan diagram, picked');
+    await audit(page, 'zone matrix, a cell opened and picked');
 });
