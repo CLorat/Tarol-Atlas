@@ -4,11 +4,8 @@
 import { pinPoint, type Rect, type Scene } from './scene';
 import { METRO, routeAll, type Room, type Style, type Wire } from './route';
 
-type Offset = (id: string) => readonly [number, number];
-const none: Offset = () => [0, 0];
-
-/** The scene's edges as wires from pin to pin, nodes moved by `offset` (a person's nudges). */
-export function wiresOf(scene: Scene, offset: Offset = none): { wires: Wire[]; edges: Scene['edges'][number][] } {
+/** The scene's edges as wires from pin to pin. */
+export function wiresOf(scene: Scene): { wires: Wire[]; edges: Scene['edges'][number][] } {
     const byId = new Map(scene.nodes.map((n) => [n.id, n]));
     const wires: Wire[] = [];
     const edges: Scene['edges'][number][] = [];
@@ -18,16 +15,14 @@ export function wiresOf(scene: Scene, offset: Offset = none): { wires: Wire[]; e
         const pa = a?.pins.find((p) => p.id === e.from[1]),
             pb = b?.pins.find((p) => p.id === e.to[1]);
         if (!a || !b || !pa || !pb) continue;
-        const [ax, ay] = offset(a.id),
-            [bx, by] = offset(b.id);
         wires.push({
             id: e.id,
-            a: pinPoint(a, pa, ax, ay),
+            a: pinPoint(a, pa),
             sa: pa.side,
-            b: pinPoint(b, pb, bx, by),
+            b: pinPoint(b, pb),
             sb: pb.side,
             ...(e.route ? { route: e.route } : {}),
-            below: Math.max(a.y + a.h + ay, b.y + b.h + by) + 14,
+            below: Math.max(a.y + a.h, b.y + b.h) + 14,
             ...(e.labelAt === undefined ? {} : { at: e.labelAt }),
         });
         edges.push(e);
@@ -35,13 +30,10 @@ export function wiresOf(scene: Scene, offset: Offset = none): { wires: Wire[]; e
     return { wires, edges };
 }
 
-/** What edges route around: the nodes (moved by `offset`) and the frames that aren't bands across the whole width. */
-export function obstaclesOf(scene: Scene, offset: Offset = none): Rect[] {
+/** What edges route around: the nodes and the frames that aren't bands across the whole width. */
+export function obstaclesOf(scene: Scene): Rect[] {
     return [
-        ...scene.nodes.map((n): Rect => {
-            const [dx, dy] = offset(n.id);
-            return [n.x + dx, n.y + dy, n.x + dx + n.w, n.y + dy + n.h];
-        }),
+        ...scene.nodes.map((n): Rect => [n.x, n.y, n.x + n.w, n.y + n.h]),
         ...scene.groups.filter((g) => g.band !== true).map((g): Rect => [g.x, g.y, g.x + g.w, g.y + g.h]),
     ];
 }
