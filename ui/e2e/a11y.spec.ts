@@ -119,3 +119,15 @@ test('the data flow diagrams', async ({ page }) => {
     await expect(page.getByRole('application', { name: 'Data flow by category diagram' })).toBeVisible();
     await audit(page, 'data flow by category');
 });
+
+// D-103, GV4: infrastructure dependency, with TMS picked
+test('the infrastructure diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.getByRole('application', { name: 'Infrastructure dependency diagram' })).toBeVisible();
+    await audit(page, 'infrastructure diagram');
+    await page
+        .locator('[data-node]')
+        .filter({ has: page.locator('.title', { hasText: /^TMS$/ }) })
+        .click();
+    await audit(page, 'infrastructure diagram, picked');
+});

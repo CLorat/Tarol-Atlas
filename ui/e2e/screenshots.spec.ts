@@ -176,3 +176,16 @@ test('data flow diagrams', async ({ page }) => {
     await expect(page.locator('[data-node]').first()).toBeVisible();
     await page.screenshot({ path: join(out, 'diagram-data-categories.png') });
 });
+
+// D-103, GV4: infrastructure dependency with TMS picked (the owner's example)
+test('infrastructure diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Fit' }).click();
+    await page
+        .locator('[data-node]')
+        .filter({ has: page.locator('.title', { hasText: /^TMS$/ }) })
+        .click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-infrastructure.png') });
+});

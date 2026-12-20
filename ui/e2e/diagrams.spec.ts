@@ -204,3 +204,36 @@ test('the lanes by data category follow one kind of data, saying whose personal 
         'Proof of delivery to the customer portal',
     );
 });
+
+// D-103, GV4: infrastructure dependency, the owner's example: picking TMS greys out everything it doesn't depend on
+test('the layers go from the systems down to the power, and picking TMS lights up its whole stack', async ({
+    page,
+}) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.getByRole('application', { name: 'Infrastructure dependency diagram' })).toBeVisible();
+    const y = async (name: string) => (await node(page, name).boundingBox())!.y;
+    expect(await y('TMS')).toBeLessThan(await y('TMS core'));
+    expect(await y('TMS core')).toBeLessThan(await y('tms-app-01'));
+    expect(await y('tms-app-01')).toBeLessThan(await y('ham-vsan-01'));
+    expect(await y('ham-esx-01')).toBeLessThan(await y('ham-pdu-a'));
+    expect(await y('ham-pdu-a')).toBeLessThan(await y('ham-ups-01'));
+    await node(page, 'TMS').click();
+    for (const lit of ['TMS core', 'tms-db-01', 'ham-vsan-01', 'ham-esx-01', 'ham-core-sw-01', 'ham-ups-01'])
+        await expect(node(page, lit)).not.toHaveClass(/dim/);
+    for (const grey of ['WMS core', 'wms-app-01', 'Monitoring server'])
+        await expect(node(page, grey)).toHaveClass(/dim/);
+    await expect(page.getByRole('region', { name: 'Details' })).toContainText(
+        'Driver app backend, TMS core, TMS database',
+    );
+});
+
+test('a parent’s items fold into one node and open again', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    const fold = page.getByRole('button', { name: 'ham-vsan-01', exact: true }).first();
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(node(page, 'tms-app-01')).toHaveCount(0);
+    await expect(page.locator('[data-node]').filter({ hasText: '× ham-vsan-01' })).toBeVisible();
+    await fold.click();
+    await expect(node(page, 'tms-app-01')).toBeVisible();
+});
