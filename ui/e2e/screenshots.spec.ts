@@ -141,3 +141,16 @@ test('organisation', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Nordwind Logistik', level: 1 })).toBeVisible();
     await page.screenshot({ path: join(out, 'organisation.png') });
 });
+
+// D-103: the process landscape as a graph, Dispatch picked, and Dispatch in focus
+test('process diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/processes');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-processes.png') });
+    await page.locator('[data-node]').filter({ hasText: 'Dispatch' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-processes-picked.png') });
+    await page.getByRole('region', { name: 'Details' }).getByRole('link', { name: 'Show it in focus' }).click();
+    await expect(page.getByRole('heading', { name: 'Process Dispatch', level: 1 })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-process-focus.png') });
+});
