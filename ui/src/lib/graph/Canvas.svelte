@@ -625,6 +625,11 @@
         --graph-server: #475569;
         --graph-equipment: #64748b;
         --graph-storage: #0f766e;
+        --graph-compute: #475569;
+        --graph-member: #8b95a5;
+        --graph-network: #1d4ed8;
+        --graph-power: #dc2626;
+        --graph-peer: #0f766e;
         /* the data categories, in the order they are listed (dataflowgraph.ts) */
         --graph-cat0: #1d4ed8;
         --graph-cat1: #b45309;

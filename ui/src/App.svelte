@@ -21,6 +21,7 @@
     import ProcessGraph from './lib/ProcessGraph.svelte';
     import NetworkGraph from './lib/NetworkGraph.svelte';
     import DataflowGraph from './lib/DataflowGraph.svelte';
+    import InfraGraph from './lib/InfraGraph.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -104,6 +105,7 @@
     />{/snippet}
 {#snippet dataGraphPage()}<DataflowGraph />{/snippet}
 {#snippet dataLanesPage()}<DataflowGraph tab="categories" />{/snippet}
+{#snippet infraGraphPage()}<InfraGraph />{/snippet}
 {#snippet diagramsNav()}
     <li>
         <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
@@ -125,6 +127,18 @@
                 class="t-nav-label"
             >
                 {t('graph.data.title')} · {t('graph.prototype')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a
+            href="#/diagrams/infrastructure"
+            aria-current={current.startsWith('#/diagrams/infrastructure') ? 'page' : undefined}
+        >
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="technical-system" /></span><span
+                class="t-nav-label"
+            >
+                {t('graph.infra.title')} · {t('graph.prototype')}
             </span>
         </a>
     </li>
@@ -218,6 +232,7 @@
         '/diagrams/network/:site': networkSitePage,
         '/diagrams/data': dataGraphPage,
         '/diagrams/data/categories': dataLanesPage,
+        '/diagrams/infrastructure': infraGraphPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
