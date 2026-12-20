@@ -172,3 +172,35 @@ test('picking a server lights up its way to the outside; a link shows its VLANs'
     await expect(row).toContainText('ham-fw-01');
     await expect(row).toContainText('HAM-SRV (20)');
 });
+
+// D-103, GV3: application and data flow, the applications in their systems and the lanes by data category
+test('the applications view draws each component in its system, interfaces as pins coloured by their data', async ({
+    page,
+}) => {
+    await page.goto('/#/diagrams/data');
+    await expect(page.getByRole('application', { name: 'Application and data flow diagram' })).toBeVisible();
+    await expect(page.getByText('Technical system · TMS', { exact: true })).toBeVisible();
+    await expect(node(page, 'TMS database')).toContainText('PostgreSQL over TLS · 5432/tcp');
+    await expect(node(page, 'Driver app backend')).toContainText('Proof of delivery');
+    await node(page, 'Driver app backend').click();
+    await expect(node(page, 'TMS database')).not.toHaveClass(/dim/);
+    await expect(node(page, 'Telematics portal')).toHaveClass(/dim/);
+    await page.getByRole('button', { name: 'As list' }).click();
+    const row = page
+        .getByRole('table', { name: 'Interfaces' })
+        .getByRole('row')
+        .filter({ hasText: 'Driver app to TMS' });
+    await expect(row).toContainText('HTTPS (REST) · 443/tcp');
+});
+
+test('the lanes by data category follow one kind of data, saying whose personal data it is', async ({ page }) => {
+    await page.goto('/#/diagrams/data');
+    await page.getByRole('navigation', { name: 'Views' }).getByRole('link', { name: 'By data category' }).click();
+    await expect(page.getByRole('application', { name: 'Data flow by category diagram' })).toBeVisible();
+    await expect(page.getByText('personal data · Customers, Drivers')).toBeVisible();
+    expect(await node(page, 'TMS core').count()).toBeGreaterThan(1);
+    await page.locator('button.label', { hasText: 'file (by hand)' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toContainText(
+        'Proof of delivery to the customer portal',
+    );
+});

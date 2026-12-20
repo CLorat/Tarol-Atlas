@@ -164,3 +164,15 @@ test('network diagram', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
     await page.screenshot({ path: join(out, 'diagram-network-picked.png') });
 });
+
+// D-103, GV3: the applications view with Driver app backend picked, and the lanes by data category
+test('data flow diagrams', async ({ page }) => {
+    await page.goto('/#/diagrams/data');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.locator('[data-node]').filter({ hasText: 'Driver app backend' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-data.png') });
+    await page.goto('/#/diagrams/data/categories');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-data-categories.png') });
+});
