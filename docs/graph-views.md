@@ -1,4 +1,4 @@
-# Graph views: a design (proposal, in review)
+# Graph views: a design (decided, D-103)
 
 The owner, 2026-12-20: "I think a graph view is correct as next. But I want it to be useful, scrollable, zoomable and so
 on … Design it first locally. I think we need multiple views and use all visible things that are useful. Also I think it
@@ -205,7 +205,10 @@ lane or a frame.
 
 ## 6. Questions for the owner
 
-Each has a recommendation; "as recommended" answers all.
+Answered 2026-12-20 ([D-103](decisions.md)): process landscape A with C as its detail view; network topology A;
+application and data flow A and B; infrastructure dependency A, readable with far more items; network plan B. For every view:
+edges in colours, and picking an item highlights what it depends on and what depends on it, the rest greyed. G-6 … G-10 as
+recommended. The questions as they were asked:
 
 * **G-1 Process landscape: which option?** A (swimlanes, flows as pins), B (process map) or C (one process in focus)?
   *Recommended: A as the view, C as what opens when a process is picked in A.*
