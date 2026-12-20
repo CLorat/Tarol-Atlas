@@ -193,8 +193,8 @@ public sealed class GlpiCleanup(GlpiClient glpi)
 
 /// <summary>
 /// <c>Atlas.Host glpi-cleanup dry-run|trash</c> (D-94): the clean-up as a command of the host, run beside the running one in
-/// its container (<c>deploy/staging/glpi-cleanup.sh</c>), with its configuration: Atlas's current items from the read models in
-/// PostgreSQL, GLPI through <c>Atlas:Glpi</c>. Nothing is started: no web server, no projections, no jobs.
+/// its container (<c>stacks/atlas/glpi-cleanup.sh</c> in CLorat/tarol-deploy), with its configuration: Atlas's current
+/// items from the read models in PostgreSQL, GLPI through <c>Atlas:Glpi</c>. Nothing is started: no web server, no projections, no jobs.
 /// </summary>
 public static class GlpiCleanupCommand
 {

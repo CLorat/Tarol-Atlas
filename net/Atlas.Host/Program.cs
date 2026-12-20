@@ -76,8 +76,8 @@ if (args is ["openapi", var file])
 
 if (args is [GlpiCleanupCommand.Name, ..])
 {
-    // D-94: GLPI cleared of what an earlier Atlas wrote, run beside the running host (deploy/staging/glpi-cleanup.sh); nothing
-    // is started, the seed is not looked at
+    // D-94: GLPI cleared of what an earlier Atlas wrote, run beside the running host (tarol-deploy's
+    // stacks/atlas/glpi-cleanup.sh); nothing is started, the seed is not looked at
     Environment.ExitCode = await GlpiCleanupCommand.Run(app.Services, args, Console.Out, CancellationToken.None);
     return;
 }
