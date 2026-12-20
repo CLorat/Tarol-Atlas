@@ -52,6 +52,8 @@ interface Flow {
     readonly band: readonly [number, number];
     /** For an edge that would run behind the nodes of a row between its ends: from its pin to the corridor beside them. */
     readonly lead: readonly Point[];
+    /** Such an edge's corridor and its pin, before it is given its lane in the corridor and its turn below the row. */
+    readonly detour?: { readonly cx: number; readonly from: Point };
 }
 
 /**
@@ -66,8 +68,11 @@ export interface Room {
 
 /** How edges look where they bend and where several leave or enter one pin (D-113). */
 export interface Style {
-    /** `diagonal`: each bend cut at 45°, like an underground map; `round`: a rounded corner. */
-    readonly bends: 'diagonal' | 'round';
+    /**
+     * `diagonal`: each bend cut at 45°, like an underground map; `round`: a rounded corner; `curve`: no tracks, one smooth
+     * curve from pin to pin, as before the underground map (D-117).
+     */
+    readonly bends: 'diagonal' | 'round' | 'curve';
     /** The space between edges that share a pin, side by side across its pill; 0 keeps them on one line. */
     readonly fan: number;
 }
@@ -95,7 +100,6 @@ export function routeAll(
     const out = new Map<string, Routed>();
     const flows: Flow[] = [];
     const loops: Wire[] = [];
-    const lanes = new Map<string, number>();
     // the obstacles as they are and transposed, each sorted by where it ends downward
     const frames = [obstacles, obstacles.map((o): Rect => [o[1], o[0], o[3], o[2]])].map((list) =>
         [...list].sort((p, q) => p[3] - q[3]),
@@ -105,19 +109,21 @@ export function routeAll(
             loops.push(w);
             continue;
         }
-        const f = asFlow(w, frames, lanes);
+        const f = asFlow(w, frames);
         if (f) flows.push(f);
         else out.set(w.id, finish(other(w), w.at ?? 0.5));
     }
     for (const transposed of [false, true]) {
-        for (const channel of channels(flows.filter((f) => f.transposed === transposed)))
-            placeTracks(channel, out, room);
+        const placed = lanes(flows.filter((f) => f.transposed === transposed));
+        for (const channel of channels(placed)) placeTracks(channel, out, room);
     }
     placeLoops(loops, out, frames[0], room);
     // put each fanned edge back onto its pins, and draw its bends
     for (const wire of fanned) {
         const r = out.get(wire.id);
-        if (r) out.set(wire.id, finish(r.points, wire.at ?? 0.5, style.bends));
+        if (!r) continue;
+        if (style.bends === 'curve' && wire.route !== 'loop') out.set(wire.id, curve(wire));
+        else out.set(wire.id, finish(r.points, wire.at ?? 0.5, style.bends === 'curve' ? 'round' : style.bends));
     }
     return out;
 }
@@ -162,7 +168,7 @@ function fan(wires: readonly Wire[], gap: number): Wire[] {
  * the line straight down from its source would run behind a node or frame in a row between its ends, it turns aside first,
  * just below its source, to the nearest free corridor between them (D-113), and goes down there.
  */
-function asFlow(w: Wire, frames: readonly [Rect[], Rect[]], lanes: Map<string, number>): Flow | null {
+function asFlow(w: Wire, frames: readonly [Rect[], Rect[]]): Flow | null {
     if (vertical(w.sa) !== vertical(w.sb)) return null;
     const transposed = !vertical(w.sa);
     let a = transposed ? T(w.a) : w.a,
@@ -194,7 +200,8 @@ function asFlow(w: Wire, frames: readonly [Rect[], Rect[]], lanes: Map<string, n
     }
     const blocks = (x: number, y0: number, y1: number): boolean =>
         between.some((r) => x > r[0] && x < r[2] && r[3] > y0 && r[1] < y1);
-    let lead: Point[] = [];
+    const lead: Point[] = [];
+    let detour: Flow['detour'];
     if (blocks(a[0], a[1] + STUB, b[1] - STUB)) {
         const y0 = a[1] + STUB,
             y1 = b[1] - STUB;
@@ -219,17 +226,9 @@ function asFlow(w: Wire, frames: readonly [Rect[], Rect[]], lanes: Map<string, n
             next = wider;
         }
         if (cx !== undefined) {
-            // each corridor and each turn below a row is a lane: edges that share one run side by side
-            const ck = `c${Math.round(cx)}`,
-                tk = `t${Math.round(a[1])}`;
-            const ci = lanes.get(ck) ?? 0,
-                ti = lanes.get(tk) ?? 0;
-            lanes.set(ck, ci + 1);
-            lanes.set(tk, ti + 1);
-            cx += (cx >= a[0] ? 1 : -1) * ci * TRACK;
-            const turn = a[1] + STUB / 2 + ti * TRACK;
-            lead = [a, [a[0], turn]];
-            a = [cx, turn];
+            // its lane in the corridor and its turn below the row are given once all edges are known (lanes())
+            detour = { cx, from: a };
+            a = [cx, a[1] + STUB / 2];
         }
     }
     // the gap just above the target: from the lowest thing between the two ends to the target's row
@@ -243,11 +242,106 @@ function asFlow(w: Wire, frames: readonly [Rect[], Rect[]], lanes: Map<string, n
     let bandLo = top + STUB,
         bandHi = b[1] - STUB;
     if (bandHi < bandLo) bandLo = bandHi = (top + b[1]) / 2;
-    return { id: w.id, a, b, transposed, reversed, at: w.at ?? 0.5, band: [bandLo, bandHi], lead };
+    return {
+        id: w.id,
+        a,
+        b,
+        transposed,
+        reversed,
+        at: w.at ?? 0.5,
+        band: [bandLo, bandHi],
+        lead,
+        ...(detour ? { detour } : {}),
+    };
 }
 
 const inside = (p: Point, x0: number, y0: number, x1: number, y1: number): boolean =>
     p[0] >= x0 - 0.5 && p[0] <= x1 + 0.5 && p[1] >= y0 - 0.5 && p[1] <= y1 + 0.5;
+
+/**
+ * The lanes of edges turned aside (D-117): in a corridor, side by side in the order of where they go, so none jogs across
+ * the others at its foot; below their row, each turn on its own line, ordered so that none crosses another's way down:
+ * going right, the one whose lane is furthest right turns first (highest), going left the one furthest left.
+ */
+function lanes(flows: readonly Flow[]): Flow[] {
+    // corridors closer than two tracks are one: their lanes would otherwise run over each other
+    const corridors: Flow[][] = [];
+    for (const f of flows.filter((g) => g.detour).sort((p, q) => (p.detour?.cx ?? 0) - (q.detour?.cx ?? 0))) {
+        const last = corridors.at(-1);
+        const first = last?.[0]?.detour?.cx;
+        if (last && first !== undefined && (f.detour?.cx ?? 0) - first < 2 * TRACK) last.push(f);
+        else corridors.push([f]);
+    }
+    // the lines other edges run straight down on, out of their pin and into their target: a lane on one would run over it
+    const drops: (readonly [number, number, number])[] = flows
+        .filter((f) => !f.detour)
+        .flatMap((f): (readonly [number, number, number])[] => [
+            [f.a[0], f.a[1], f.b[1]],
+            [f.b[0], f.a[1], f.b[1]],
+        ]);
+    const laneX = new Map<string, number>();
+    for (const list of corridors) {
+        const y0 = Math.min(...list.map((f) => f.detour?.from[1] ?? 0)),
+            y1 = Math.max(...list.map((f) => f.b[1]));
+        const sorted = [...list].sort((p, q) => p.b[0] - q.b[0] || p.id.localeCompare(q.id));
+        const base = list.reduce((sum, f) => sum + (f.detour?.cx ?? 0), 0) / list.length;
+        // each lane aims for its edge's target when that lies right below the corridor, so the edge runs straight down
+        // into it; the lanes then keep in order and a track apart (D-117). Otherwise a lane would jog across its
+        // neighbours at the foot.
+        const span = (sorted.length + 1) * TRACK;
+        const aims = sorted.some((f) => Math.abs(f.b[0] - base) <= span);
+        const at = (cx: number, i: number): number => {
+            if (!aims) return cx + (i - (sorted.length - 1) / 2) * TRACK;
+            let lane = -Infinity;
+            for (let j = 0; j <= i; j++) {
+                const want = Math.min(base + span, Math.max(base - span, sorted[j]?.b[0] ?? base));
+                lane = Math.max(want, lane + TRACK);
+            }
+            return lane;
+        };
+        const free = (cx: number): boolean =>
+            sorted.every((_, i) =>
+                drops.every(([x, a, b]) => Math.abs(x - at(cx, i)) >= TRACK / 2 || b <= y0 || a >= y1),
+            );
+        // the nearest place for the corridor where none of its lanes runs over another line, half a track at a time
+        let cx = base;
+        for (let step = 1; step <= 8 && !aims && !free(cx); step++) {
+            const d = Math.ceil(step / 2) * (TRACK / 2) * (step % 2 === 1 ? 1 : -1);
+            if (free(base + d)) {
+                cx = base + d;
+                break;
+            }
+        }
+        sorted.forEach((f, i) => {
+            laneX.set(f.id, at(cx, i));
+            // a later corridor keeps off this one's lanes too
+            drops.push([at(cx, i), f.detour?.from[1] ?? y0, f.b[1]]);
+        });
+    }
+    const rows = new Map<number, Flow[]>();
+    for (const f of flows) {
+        if (!f.detour) continue;
+        const k = Math.round(f.detour.from[1]);
+        rows.set(k, [...(rows.get(k) ?? []), f]);
+    }
+    const turn = new Map<string, number>();
+    for (const list of rows.values()) {
+        const x = (f: Flow): number => laneX.get(f.id) ?? 0;
+        const from = (f: Flow): number => f.detour?.from[0] ?? 0;
+        const right = list.filter((f) => x(f) >= from(f)).sort((p, q) => x(q) - x(p));
+        const left = list.filter((f) => x(f) < from(f)).sort((p, q) => x(p) - x(q));
+        [...right, ...left].forEach((f, i) => turn.set(f.id, (f.detour?.from[1] ?? 0) + STUB / 2 + i * TRACK));
+    }
+    return flows.map((f) => {
+        if (!f.detour) return f;
+        const from = f.detour.from;
+        const y = turn.get(f.id) ?? from[1] + STUB / 2;
+        // its track below its turn, never above it
+        const lo = Math.max(f.band[0], y + TRACK),
+            hi = Math.max(f.band[1], lo);
+        return { ...f, a: [laneX.get(f.id) ?? f.detour.cx, y], lead: [from, [from[0], y]], band: [lo, hi] };
+    });
+}
 
 /** The flows that share a gap: their bands overlap. */
 function channels(flows: readonly Flow[]): Flow[][] {
@@ -405,8 +499,33 @@ function shape(a: Point, b: Point, sb: Side): Point[] {
     }
 }
 
+/**
+ * One smooth curve from pin to pin, leaving and entering each straight out of its side (D-103's first look, D-117): the
+ * pull of each end grows with the distance, so a long edge sweeps and a short one stays tight.
+ */
+function curve(w: Wire): Routed {
+    const [x1, y1] = w.a,
+        [x2, y2] = w.b;
+    const k = Math.max(40, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2);
+    const c1: Point = [x1 + dir[w.sa][0] * k, y1 + dir[w.sa][1] * k];
+    const c2: Point = [x2 + dir[w.sb][0] * k, y2 + dir[w.sb][1] * k];
+    const t = w.at ?? 0.5,
+        u = 1 - t;
+    const mid: Point = [
+        u ** 3 * x1 + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * x2,
+        u ** 3 * y1 + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * y2,
+    ];
+    const points = [w.a, c1, c2, w.b];
+    return {
+        d: `M${fmt(x1)},${fmt(y1)} C${fmt(c1[0])},${fmt(c1[1])} ${fmt(c2[0])},${fmt(c2[1])} ${fmt(x2)},${fmt(y2)}`,
+        mid,
+        box: extent(points),
+        points: [w.a, w.b],
+    };
+}
+
 /** The polyline cleaned, drawn with its bends, its label's point and its extent. */
-function finish(raw: readonly Point[], at: number, bends: Style['bends'] = 'round'): Routed {
+function finish(raw: readonly Point[], at: number, bends: 'diagonal' | 'round' = 'round'): Routed {
     const points: Point[] = [];
     for (const p of raw) {
         const last = points.at(-1);
@@ -429,7 +548,7 @@ const fmt = (v: number): string => String(Math.round(v * 10) / 10);
 /** The bend's size: the radius of a round one, how far a diagonal one cuts back along each run. */
 const CUT = 14;
 
-function draw(p: readonly Point[], bends: Style['bends']): string {
+function draw(p: readonly Point[], bends: 'diagonal' | 'round'): string {
     const first = p[0];
     if (!first) return '';
     let d = `M${fmt(first[0])},${fmt(first[1])}`;
