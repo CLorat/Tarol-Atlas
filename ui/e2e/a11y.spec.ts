@@ -130,6 +130,10 @@ test('the infrastructure diagram', async ({ page }) => {
         .filter({ has: page.locator('.title', { hasText: /^TMS$/ }) })
         .click();
     await audit(page, 'infrastructure diagram, picked');
+    // D-115: the line settings open, coloured by what the lines belong to
+    await page.getByText('Lines', { exact: true }).click();
+    await page.getByRole('radio', { name: 'What they belong to' }).check();
+    await audit(page, 'infrastructure diagram, line settings');
 });
 
 // D-112: the zone matrix, and a cell opened with the flow without a rule picked

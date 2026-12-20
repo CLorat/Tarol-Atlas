@@ -204,3 +204,13 @@ test('network plan diagram', async ({ page }) => {
     });
     await page.screenshot({ path: join(out, 'diagram-network-plan-cell.png') });
 });
+
+// D-115: the infrastructure's lines coloured by what they belong to, power dotted, the settings open
+test('line settings', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.getByText('Lines', { exact: true }).click();
+    await page.getByRole('radio', { name: 'What they belong to' }).check();
+    await page.getByRole('combobox', { name: /^Power/ }).selectOption('dotted');
+    await page.screenshot({ path: join(out, 'diagram-lines.png') });
+});

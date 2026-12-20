@@ -25,6 +25,7 @@
     } from './scene';
     import { pillLength, routeAll } from './route';
     import { obstaclesOf, spread, wiresOf } from './spread';
+    import { belonging, dash, load as loadLines, save as saveLines, type LineSettings, type LineStyle } from './lines';
 
     let {
         scene: given,
@@ -54,6 +55,14 @@
         vh = $state(1);
     let how: Reach = $state('chain');
     let hidden: ReadonlySet<string> = $state(new Set());
+    // how lines are coloured and dashed, as the person set it for this view (D-115)
+    // svelte-ignore state_referenced_locally
+    let lines: LineSettings = $state(loadLines(storageKey));
+    function setLines(next: LineSettings): void {
+        lines = next;
+        saveLines(storageKey, next);
+    }
+    const styleOf = (type: string): LineStyle => lines.styles[type] ?? 'auto';
     let search = $state('');
 
     // nudged positions: per view, in this browser only (G-8); unreadable storage just means none
@@ -86,6 +95,11 @@
     // the view's layout with each gap widened by the room its bundles of edges need (D-114); nudges move nodes after that
     const scene = $derived(spread(given));
     const byId = $derived(new Map(scene.nodes.map((n) => [n.id, n])));
+    const belongs = $derived(belonging(scene));
+    const edgeColour = (e: Scene['edges'][number]): string =>
+        lines.colourBy === 'belongs'
+            ? (belongs.colours.get(belongs.of.get(e.id) ?? '') ?? colour(e.type))
+            : colour(e.type);
     const shown = $derived(scene.edges.filter((e) => !hidden.has(e.type)));
     // every edge routed at once (D-111): along tracks in the gaps between the nodes and frames, like an underground map
     const routed = $derived.by(() => {
@@ -113,7 +127,7 @@
                 [`${e.to[0]}|${e.to[1]}`, p.points.at(-1)],
             ] as const) {
                 if (!at || (degree[key] ?? 1) < 2) continue;
-                (d[key] ??= []).push({ x: at[0], y: at[1], c: colour(e.type) });
+                (d[key] ??= []).push({ x: at[0], y: at[1], c: edgeColour(e) });
             }
         }
         return d;
@@ -428,10 +442,56 @@
                         toggleType(l.type);
                     }}
                 >
-                    <i class:dashed={l.dashed} style="--c:{colour(l.type)}"></i>{l.label}
+                    <i
+                        class:dashed={styleOf(l.type) === 'dashed' || (styleOf(l.type) === 'auto' && l.dashed === true)}
+                        class:dotted={styleOf(l.type) === 'dotted'}
+                        style="--c:{lines.colourBy === 'kind' ? colour(l.type) : 'var(--t-color-fg-muted)'}"
+                    ></i>{l.label}
                 </button>
             {/each}
         </span>
+        <details class="lines">
+            <summary>{t('graph.lines')}</summary>
+            <div class="panel">
+                <fieldset>
+                    <legend>{t('graph.lines.colourBy')}</legend>
+                    {#each ['kind', 'belongs'] as const as by (by)}
+                        <label>
+                            <input
+                                type="radio"
+                                name="{storageKey}-colour"
+                                checked={lines.colourBy === by}
+                                onchange={() => {
+                                    setLines({ ...lines, colourBy: by });
+                                }}
+                            />
+                            {t(`graph.lines.by.${by}`)}
+                        </label>
+                    {/each}
+                </fieldset>
+                <fieldset>
+                    <legend>{t('graph.lines.style')}</legend>
+                    {#each scene.legend as l (l.type + l.label)}
+                        <label class="kind">
+                            <span>{l.label}</span>
+                            <select
+                                value={styleOf(l.type)}
+                                onchange={(ev) => {
+                                    setLines({
+                                        ...lines,
+                                        styles: { ...lines.styles, [l.type]: ev.currentTarget.value as LineStyle },
+                                    });
+                                }}
+                            >
+                                {#each ['auto', 'solid', 'dashed', 'dotted'] as const as st (st)}
+                                    <option value={st}>{t(`graph.lines.${st}`)}</option>
+                                {/each}
+                            </select>
+                        </label>
+                    {/each}
+                </fieldset>
+            </div>
+        </details>
         <span class="gap"></span>
         <button
             type="button"
@@ -470,6 +530,14 @@
             {t('graph.reset')}
         </button>
     </div>
+    {#if lines.colourBy === 'belongs' && belongs.colours.size > 0}
+        <p class="belongs">
+            <span class="muted">{t('graph.lines.belongsTo')}</span>
+            {#each [...belongs.colours] as [name, c] (name)}
+                <span class="owner"><i style="--c:{c}"></i>{name}</span>
+            {/each}
+        </p>
+    {/if}
     <!--
         The canvas is a pointer and keyboard surface (role application, WAI-ARIA's role for exactly that): it takes focus to
         pan and zoom with the keys. Svelte's a11y lint counts application as non-interactive, hence the two ignores.
@@ -533,8 +601,9 @@
                         <path
                             d={p.d}
                             class="line"
-                            style="stroke:{colour(e.type)}"
-                            stroke-dasharray={e.dashed ? '6 4' : undefined}
+                            style="stroke:{edgeColour(e)}"
+                            stroke-dasharray={dash(styleOf(e.type), e)}
+                            stroke-linecap={styleOf(e.type) === 'dotted' ? 'round' : undefined}
                             marker-end="url(#{storageKey}-arrow)"
                         />
                     </g>
@@ -548,7 +617,7 @@
                         class="label"
                         class:dim={lit !== null && !lit.edges.has(e.id)}
                         class:on={picked === e.id}
-                        style="left:{p.mid[0]}px;top:{p.mid[1]}px;--c:{colour(e.type)}"
+                        style="left:{p.mid[0]}px;top:{p.mid[1]}px;--c:{edgeColour(e)}"
                         onclick={() => (picked = picked === e.id ? null : e.id)}
                     >
                         {e.label}
@@ -769,6 +838,77 @@
     }
     .chip i.dashed {
         border-top-style: dashed;
+    }
+    .chip i.dotted {
+        border-top-style: dotted;
+        border-top-width: 3px;
+    }
+    .lines {
+        position: relative;
+    }
+    .lines summary {
+        cursor: pointer;
+        border: 1px solid var(--t-color-border-strong, #7b8291);
+        border-radius: 4px;
+        padding: 2px 10px;
+        list-style: none;
+    }
+    .lines summary::-webkit-details-marker {
+        display: none;
+    }
+    .lines[open] summary {
+        background: #eff6ff;
+        border-color: var(--t-color-accent);
+    }
+    .lines .panel {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 260px;
+        background: var(--t-color-bg);
+        border: 1px solid var(--t-color-border-strong, #7b8291);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgb(15 23 42 / 0.16);
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    .lines fieldset {
+        border: 0;
+        margin: 0 0 8px;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+    }
+    .lines legend {
+        font-weight: 600;
+        padding: 0;
+        margin-bottom: 2px;
+    }
+    .lines .kind {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+    }
+    .belongs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin: 4px 0;
+        font-size: 12px;
+    }
+    .belongs .owner {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .belongs i {
+        width: 16px;
+        border-top: 3px solid var(--c);
+    }
+    .muted {
+        color: var(--t-color-fg-muted);
     }
     .chip[aria-pressed='false'] {
         color: var(--t-color-fg-muted);
