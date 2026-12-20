@@ -3,119 +3,101 @@
 The owner, 2026-12-20: "I think a graph view is correct as next. But I want it to be useful, scrollable, zoomable and so
 on … Design it first locally. I think we need multiple views and use all visible things that are useful. Also I think it
 should be really well structured, like UE engine blueprints. For example process outputs are linked to process inputs, and
-firewall is linked to port and so on. Also edges have information."
+firewall is linked to port and so on. Also edges have information." And: "Also not one solution for every graph but
+optimized for every graph. … I need screenshots, best case multiple options."
 
-This page is the design asked for before any code: the views, the node, pin and edge model of each mapped to what Atlas
-already holds, the interactions, the library comparison with numbers, and the questions G-1 … G-6 for the owner. It is
-built in Atlas first ("locally"); whether it becomes a Tarol-Svelte component is decided after the owner has used it
-(upstream suggestion 86 gets what a generic component would need, §7).
+This page is the design asked for before any code: five views, each **laid out and drawn for its own graph**, with two or
+three options each rendered on the seed data at 1440 px; the interactions; the library comparison with numbers; and the
+questions for the owner (§6), first of all **which option per view**. It is built in Atlas first ("locally"); whether a
+part becomes a Tarol-Svelte component is decided after the owner has used it (§7, upstream suggestion 86).
 
-## 1. One shape for every view: nodes, pins, edges, groups
+**The screenshots** are in [`docs/screenshots/graph/`](screenshots/graph) (on GitHub: the pull request's *Files* tab shows
+them). They come from a working prototype on the real seed (`seed/organisation.json`), not from drawings: pan, zoom, Fit and
+the minimap work in it; search, chips and *As list* are shown but not wired. Each has one edge picked to show its details
+card. The prototype is in [`docs/design/graph-prototype`](design/graph-prototype) (`pnpm install`, `npx vite --port 4790`,
+then `node shoot.cjs ../../screenshots/graph`).
 
-Like a blueprint editor, every view draws the same four things; only the builder that maps Atlas's lists onto them differs.
+## 1. What every view shares, and what each decides itself
 
-```
-            ┌──────────────────────────────┐                ┌──────────────────────────────┐
- Retail ───►● Transport orders    Tour plans●──────────────►● Tour plans  Proof of delivery●───► Retail
- customers  │ Vehicle positions   Freight   ●───► Transporeon│ (from Dispatch)              │     customers
- Webfleet ─►●                     offers    │               │                              │
-            │ DISPATCH        Core · Transport              │ REGIONAL DISTRIBUTION        │
-            └──────────────────────────────┘                └──────────────────────────────┘
-               inputs on the left ●            outputs on the right ●     edge: "Tour plans"
-                                                                          · Orders and tours · through TMS core, Driver app backend
-```
+Shared, because it is the same everywhere: the **canvas** (pan, zoom, Fit, minimap, keyboard, the details card next to a
+picked edge, *As list*), and the parts it draws: a **node** (kind, name, a few facts, a link to its page), a **pin** (a
+typed connection point: an input on the left, an output on the right, or a named port on the side it faces), an **edge**
+(from pin to pin, with a label and details), a **group** (a framed region or a band that can collapse).
 
-| Part | What it is | Shown as |
-|---|---|---|
-| **Node** | one item of a list (a process, an application, a switch, a zone), with its kind, its name, a few badges (state, protection level, owner team) and a link to its page | a card: header with kind icon and name, pins below |
-| **Pin** | a typed connection point of a node: an **input** (left), an **output** (right), or a **port** (a named physical port, either side); its type sets its colour and which pins may be wired | a dot with its label; a pin no edge uses is drawn hollow |
-| **Edge** | one relation between two pins (a flow, an interface, a cable, a dependency), with a **label** and **details** | a curve from pin to pin, coloured by type; label at its middle; hover shows a tooltip, click opens the details panel |
-| **Group** | what nodes belong to (a business domain, a technical system, a site, a rack, a zone), nested | a framed region with a title; **collapsed**, it becomes one node whose pins are the edges that leave it |
+Decided **per view**, because the graphs differ (the owner: "optimized for every graph"):
 
-The data shape (TypeScript, in the app; §7 for the generic version):
+| | Layout | Node | Pins | Edges | Groups |
+|---|---|---|---|---|---|
+| Process landscape | columns along the handovers, lanes by business area | card with its flows as pins | flows (receives, delivers) + *takes over / hands over* | curves, coloured by counterpart | lanes (area), outside left and right |
+| Network topology | tiers from the uplinks (outside → firewall → core → servers) | faceplate, dark like the device | the ports, on the edge they face | straight runs, trunk thick, access thin | site, rack |
+| Application and data flow | left to right along the interfaces | card per component | interfaces: protocol in, data out | coloured by data category, dashed if manual | technical system frames |
+| Infrastructure dependency | layers down to the power supply | compact chip | typed by need: compute, network, storage, power | coloured by need | layer bands, redundant pairs boxed |
+| Network plan | zones by trust | segment with what is in it | one per flow, named by its end | covered green, no rule red and dashed | zones; empty ones collapsed |
 
-```ts
-interface GraphNode { id: string; kind: string; label: string; href: string | null; group: string | null;
-                      badges: Badge[]; inputs: Pin[]; outputs: Pin[] }
-interface Pin       { id: string; label: string; type: string }          // type: 'flow', 'power', 'network', 'port' …
-interface GraphEdge { id: string; from: { node: string; pin: string }; to: { node: string; pin: string };
-                      type: string; label: string; details: [label: string, value: string][]; href: string | null }
-interface GraphGroup { id: string; label: string; parent: string | null; href: string | null }
-```
+Each builder is a pure function from the generated list rows to its scene, unit-tested like `netplan.ts` and `topology.ts`;
+each rule (which pins exist, which edges pair, where a node goes) gets a test that fails once on purpose.
 
-Each builder is a pure function from the generated list rows to `{ nodes, edges, groups }`, unit-tested like
-`netplan.ts` and `topology.ts` are, and each of its rules (which pins exist, which edges pair) gets a test that fails once
-on purpose.
+## 2. The views and their options
 
-## 2. The views
-
-Five views, each from lists the model already has; nothing new in the model is needed for any of them **[verified by
-reading]** `model/flow.tarol`, `business.tarol`, `component.tarol`, `host.tarol`, `equipment.tarol`, `topology.tarol`,
-`network.tarol`, `firewall.tarol`, `wan.tarol`, `vpn.tarol` and the lists in `ui/src/lib/api.ts`.
+Nothing new in the model is needed for any of them **[verified by reading]** `model/flow.tarol`, `business.tarol`,
+`component.tarol`, `host.tarol`, `equipment.tarol`, `topology.tarol`, `network.tarol`, `firewall.tarol`, `wan.tarol`,
+`vpn.tarol` and the lists in `ui/src/lib/api.ts`. Every screenshot below is 1440 × 900 at device scale 2 **[verified]**
+(`shoot.cjs`, no console errors).
 
 ### 2.1 Process landscape: handovers and flows
 
-* **Nodes:** business processes (`BusinessProcesses`), grouped by business domain and subdomain like the landscape page
-  (collapse a domain to one node); interested parties and vendors that flows name, as **source and sink nodes** on the left
-  and right borders.
-* **Pins:** each `ProcessFlow` of a process is a pin: *Receives* on the left, *Delivers* on the right, labelled by its
-  subject (`Transport orders`, `Tour plans`). One more pin on each side, *hands over* / *takes over*, for the deliveries
-  (D-89, `deliversTo`) that no flow details.
-* **Edges:** a *Delivers* flow of P naming process Q is wired to Q's *Receives* flow naming P with the same subject (case
-  ignored); without one it ends at Q's *takes over* pin, drawn dashed ("recorded on Dispatch's side only"). A flow with a
-  party or a vendor is wired to that node. A delivery without a flow connects *hands over* to *takes over*.
-  **Label:** the subject. **Details:** direction, data categories carried, applications it goes through, description, both
-  processes' pages, state.
-* **Seed:** 15 processes, 6 flows, 10 deliveries, 10 parties, 13 vendors **[verified]** `seed/organisation.json`.
+What the graph is like: 15 processes, 10 deliveries with one cycle (returns from Regional distribution back to Inbound goods),
+6 flows, most of them with an outside party; supporting processes deliver to many.
 
-### 2.2 Application and data flow
+| Option | What it optimises for | Screenshot |
+|---|---|---|
+| **A · Swimlanes by business area** | who hands what to whom, blueprint style: each process a card whose **flows are pins** (*Receives* left, *Delivers* right) plus *takes over* / *hands over*; columns follow the handovers (the cycle is broken where it runs against the domains' order), lanes by area (management, core, supporting); parties left (*From outside*) and right (*To outside*). A supporting process's many handovers show as "hands over to 5 ▸" until it is picked. Picked: *Tour plans*, recorded by Dispatch only (dashed). | [processes-lanes.png](screenshots/graph/processes-lanes.png) |
+| **B · Process map (value chain)** | the classic ISO picture for an auditor: management on top, one row per business domain with its value-creating processes, supporting at the bottom, customers' requirements left and deliveries right; arrows only between core processes, what the others deliver written on them. No pins. | [processes-chain.png](screenshots/graph/processes-chain.png) |
+| **C · One process in focus** | everything about one process: the process as a large node with all its pins, what it receives from whom on the left, what it delivers to whom on the right (search picks the process, *2 steps* widens it). Picked: *Vehicle positions and driving times* from Webfleet. | [processes-focus.png](screenshots/graph/processes-focus.png) |
 
-* **Nodes:** applications, data stores, devices and external systems (an interface's `fromExternal` / `toExternal`
-  names), grouped by their technical system and its parts.
-* **Pins:** each interface is an output pin on its source and an input pin on its target, labelled by its protocol and
-  ports (`MQTT over TLS · 8883/tcp`); manual interfaces (file transfer, e-mail, paper) as pins of their own type.
-* **Edges:** the interfaces. **Label:** the interface's name. **Details:** kind, protocol, ports, purpose, data categories,
-  how often, performed by, owner team.
-* **Overlays:** pick a **data category** (`Proof of delivery`) and only the edges carrying it stay bright, with the
-  applications and stores it passes; pick a **process flow** and the applications it goes "through" light up.
-* **Seed:** 5 applications, 5 data stores, 6 devices, 12 interfaces, 2 external systems.
+### 2.2 Network topology: ports and links
 
-### 2.3 Infrastructure dependency
+What the graph is like: few devices, many ports; a strict hierarchy (uplinks) with pairs for redundancy; the physical place
+(rack) matters as much as the logical one.
 
-* **Nodes**, from left to right: processes → applications and data stores → virtual machines and container platforms →
-  clusters and physical servers → network, SAN and power equipment (PDU → UPS); cloud hosts end at their provider.
-  Grouped by site and rack (space), or by technical system.
-* **Pins** typed by what flows: *runs on* (compute), *power*, *network*, *storage* (the equipment's derived `supplies`,
-  D-74), *member of* (cluster).
-* **Edges:** a process's need of an application (`Needs`), an application's or store's hosts, a host's `runsOn` and
-  `memberOf`, a host's or equipment's `dependsOn`. Partners (`redundantWith`, D-75) are drawn as a double line between two
-  nodes, so a dependency without one stands out. **Details:** the relation, both items, the protection a host earns
-  (`HostProtection`).
-* **Seed:** 13 hosts, 7 pieces of equipment with 7 dependency sets, 5 applications on 6 host sets.
+| Option | What it optimises for | Screenshot |
+|---|---|---|
+| **A · Tiers top-down, faceplates** | the hierarchy: WAN providers and VPNs on top, then the firewall, the core pair, servers and equipment; each device a dark faceplate with **its ports as pins** on the edge they face (uplinks on top, downlinks below, the peer link on the side); trunks thick with "trunk · 5 VLANs", access thin with its VLAN. Picked: C-HAM-011, core switch 1 Te1/0/48 → firewall port1, its VLANs and its redundant partner. | [network-tiers.png](screenshots/graph/network-tiers.png) |
+| **B · Racks, cables and power** | the physical view: each rack as it stands (firewall and switches on top, PDUs and UPS below), ports on the side facing the other rack, **network cables and power feeds** (dashed red, PSU A / B) between them. | [network-racks.png](screenshots/graph/network-racks.png) |
+| **C · Left to right, one VLAN traced** | VLANs: the same devices as a blueprint left to right, ports on both sides; a VLAN picked (HAM-SRV, 20) lights up the links and devices that carry it, the rest fades. | [network-vlan.png](screenshots/graph/network-vlan.png) |
 
-### 2.4 Network topology
+### 2.3 Application and data flow
 
-* **Nodes:** network equipment (switch, router, firewall, load balancer), hosts and devices with a link; grouped by site
-  and rack (space), as the page *Topology* (D-96) computes it.
-* **Pins are the ports** (`fromPort`, `toPort`: `Te1/0/48`, `port1`, `vmnic0`), sorted naturally; a port with no name gets
-  one pin per link. A firewall shows its ports, and each port the VLANs its link carries.
-* **Edges:** network links. **Label:** speed (`10 Gbit/s`). **Details:** mode (access or trunk), the VLANs carried with
-  their ids (`HAM-SRV (20)`), purpose (uplink, peer, edge), the link it is redundant with, description. Colour by purpose;
-  a redundant pair drawn as two parallel lines. WAN links end at a provider node; VPNs as dashed tunnels between gateways.
-* **Seed:** 7 links at HAM between two core switches, the firewall, the UPS's management port and two ESX hosts.
+What the graph is like: chains (sensor → gateway → server → store) inside technical systems, a few links between systems,
+two manual handovers to customers; the data categories are what an auditor asks about.
+
+| Option | What it optimises for | Screenshot |
+|---|---|---|
+| **A · Left to right, systems as frames** | the technical picture: components in their technical system's frame, columns along the interfaces, **pins per interface** labelled with protocol and port (in) and the data (out); edges coloured by data category, manual ones dashed, the outside parties in their own frame. Picked: *Driver app to TMS* with protocol, data (personal), purpose, owner and the firewall rule that allows it. | [data-systems.png](screenshots/graph/data-systems.png) |
+| **B · One lane per data category** | GDPR and the record of processing: one lane per data category with whether it is personal and whose; in each lane the path that data takes, component to component (a component shows in every lane it handles). | [data-lanes.png](screenshots/graph/data-lanes.png) |
+| **C · One data category traced** | option A with one category picked (*Proof of delivery*): the components and interfaces it passes stay, the rest fades. | [data-trace.png](screenshots/graph/data-trace.png) |
+
+### 2.4 Infrastructure dependency
+
+What the graph is like: deep (system → application → VM → cluster → server → network and storage → PDU → UPS), wide in the
+middle (eight VMs), with pairs meant to cover each other.
+
+| Option | What it optimises for | Screenshot |
+|---|---|---|
+| **A · Layers down to the power supply** | the whole stack at once: one band per layer, **pins typed by need** (runs on, network, storage, power) on each node's bottom edge, edges coloured by need, redundant pairs boxed; a technical system says how many processes need it. | [infra-layers.png](screenshots/graph/infra-layers.png) |
+| **B · What stops if one item fails** | the question the stack is for: pick an item (here the UPS) and the tree to the right shows what stops (red) and what runs on its partner (amber), down to the technical systems and processes; the card counts them and says "no partner: a single point of failure". | [infra-impact.png](screenshots/graph/infra-impact.png) |
 
 ### 2.5 Network plan: zone to zone
 
-* **Nodes:** the network zones and *Outside*, sorted by trust (D-99), each a group that opens to its segments.
-* **Pins:** per zone, one input and one output pin per zone it talks to (collapsed), or per segment (expanded).
-* **Edges:** the required flows crossing zones, aggregated per pair (`3 flows`), from `netplan.ts`; colour by coverage
-  against the firewall rules (D-100): **allowed by a rule**, **no rule** (red, the label says "no rule"), **into higher
-  trust** (heavier line). **Details:** the interfaces behind it with protocol and ports, and the rule names with their
-  firewall.
-* **Seed:** 6 zones, 7 segments, 6 rules.
+What the graph is like: eight zones, few crossings, and the question is per pair of zones: is the flow allowed by a rule?
 
-Not proposed now (could follow): the organigram as a graph (teams in teams, D-52), requirements → assets, the access of
-roles to applications and spaces. They are trees or matrices, which lists already show well.
+| Option | What it optimises for | Screenshot |
+|---|---|---|
+| **A · Zone matrix** | completeness: from-zone × to-zone by trust, each cell the flows with the rule that covers them, red where one has none, ▲ into higher trust. Picked: OT → Management, the monitoring gateway's MQTT without a rule. Not a node graph: here a matrix is the better picture. | [plan-matrix.png](screenshots/graph/plan-matrix.png) |
+| **B · Zones by trust, segments inside** | the flows themselves: zones as columns from *Outside* to *very high*, zones without a crossing collapsed (▸); each segment lists its hosts and devices and has **a pin per crossing flow** named by its end; edges green with the rule's name, or red and dashed with "no rule". | [plan-zones.png](screenshots/graph/plan-zones.png) |
+
+Not proposed now (could follow): the organigram as a graph (teams in teams, D-52), requirements → assets, roles' access to
+applications and spaces. They are trees or matrices that lists already show well.
 
 ## 3. Interactions
 
@@ -158,7 +140,8 @@ Svelte component (13.4 KB gzip, 12.2 KB brotli) **[verified]**:
 | `elkjs` 0.12.2 (layout only) | +436.9 KB | +333.4 KB | EPL-2.0 OR GPL-3.0-or-later | none | none | 2026-11-25 |
 
 The own renderer will grow with the minimap, groups, search and keyboard support; I expect 15 … 20 KB gzip in all and will
-measure it in each PR.
+measure it in each PR. The design prototype of §2 (all thirteen options, the canvas, minimap, details card and the seed
+reader, unminified Svelte included) builds to 66.2 KB gzip **[verified]** `vite build` in `docs/design/graph-prototype`.
 
 ### 4.2 Drawing and interaction
 
@@ -192,8 +175,11 @@ roughly 300 lines, tested.
 
 ### 4.4 Recommendation
 
-**Build it ourselves: Svelte, HTML nodes and SVG edges under one CSS transform, and our own layered layout. No new
-runtime dependency.**
+**Build it ourselves: Svelte, HTML nodes and SVG edges under one CSS transform, and a layout of its own for each view
+(§2). No new runtime dependency.** The owner's "optimised for every graph" settles most of the layout question: every view
+in §2 places its nodes by rules of its own (lanes and handover columns, tiers from the uplinks, racks, trust order, a
+failure's reach), each a few dozen lines, which no general engine knows. A general layered layout is needed at most inside a
+lane or a frame.
 
 * xyflow would give minimap, controls, node dragging and selection for free, but costs +69 KB gzip (Atlas's whole app shell
   is far smaller than its own bundle), draws 4.8 × slower, brings its own CSS and seven packages; Tarol-Svelte rejected
@@ -206,43 +192,46 @@ runtime dependency.**
 
 ## 5. Where it lives, and the plan
 
-* One page per view under a new menu group **Diagrams** (or a single page *Diagram* with the view as a tab, G-4), each marked
-  **Prototype** in the menu while the owner tries it.
-* The generic part (`ui/src/lib/graph/`: data shape, layout, the canvas with pan, zoom, minimap, groups, keyboard, details
-  panel, list alternative) is written as if it were a Tarol-Svelte component: it knows nothing of Atlas, takes
-  `{ nodes, edges, groups }` and snippets for a node's body and an edge's details, uses only `--t-*` tokens and the message
-  catalogue (no literal text), so moving it upstream later is a copy, not a rewrite.
-* PRs, one usable step each, on the seed data, each with screenshots at 1440 px, e2e tests (pan, zoom, fit, search, collapse,
-  keyboard, click-through, *As list*), axe on the view, and its size and timings measured as in §4:
-  1. **The canvas and the process landscape** (§2.1), the first view.
-  2. **Network topology** (§2.4), ports as pins.
-  3. **Application and data flow** (§2.2) with the data-category overlay.
-  4. **Infrastructure dependency** (§2.3).
-  5. **Network plan** (§2.5).
+* One page per view under a new menu group **Diagrams**, each marked **Prototype** while the owner tries it (G-7).
+* `ui/src/lib/graph/`: the shared canvas (pan, zoom, minimap, groups, keyboard, details card, *As list*) and its parts,
+  written as if it were a Tarol-Svelte component (knows nothing of Atlas, `--t-*` tokens, messages from the catalogue). Each
+  view in its own file with its own layout and its builder from the lists.
+* PRs, one usable step each, on the seed data, each with screenshots at 1440 px, e2e tests (pan, zoom, Fit, search,
+  collapse, keyboard, click-through, *As list*), axe on the view, and its size and timings measured as in §4:
+  1. **The canvas and the process landscape** in the chosen option.
+  2. **Network topology**. 3. **Application and data flow**. 4. **Infrastructure dependency**. 5. **Network plan**.
   6. Upstream suggestion 86 extended with what a generic component needs (§7).
+* An option not chosen now can come later as a second tab of the same view (the views share their data).
 
 ## 6. Questions for the owner
 
 Each has a recommendation; "as recommended" answers all.
 
-* **G-1 The views.** The five of §2, in the order of §5? *Recommended: yes; process landscape first, since the owner's first
-  example is outputs wired to inputs, then the network topology (ports as pins).*
-* **G-2 Libraries.** Our own renderer and layout, no new runtime dependency (§4.4)? *Recommended: yes; elkjs on demand only
-  if the layout disappoints on real data, decided then with its numbers.*
-* **G-3 Nudged positions.** Where does a node dragged by hand stay? *Recommended: in the browser, per person and view
-  (`localStorage`), with Reset layout, for the prototype. Shared positions in the model (a layout aggregate per view) only
-  once a view is used as a document.*
-* **G-4 Menu.** A group **Diagrams** with one entry per view, each marked *Prototype*? Or one page with tabs? *Recommended:
-  one group, one entry per view, marked Prototype.*
-* **G-5 Flows recorded on one side.** A process delivering to another without the receiving process's matching flow: draw it
-  dashed only (recommended), or also list it as a to-do on the overview?
-* **G-6 Size of the target.** Smooth with 600 nodes, first drawing under 150 ms (§3)? *Recommended: yes; that is several
-  times what one view of a medium logistics company holds, and above 1 000 the view should be filtered (by site, domain,
-  zone) rather than drawn whole.*
+* **G-1 Process landscape: which option?** A (swimlanes, flows as pins), B (process map) or C (one process in focus)?
+  *Recommended: A as the view, C as what opens when a process is picked in A.*
+* **G-2 Network topology: which option?** A (tiers, faceplates), B (racks, cables, power) or C (one VLAN traced)?
+  *Recommended: A, with C's VLAN picker as a filter on it.*
+* **G-3 Application and data flow: which option?** A (systems as frames), B (lanes per data category) or C (one category
+  traced)? *Recommended: A, with C as its data-category filter; B later for the record of processing.*
+* **G-4 Infrastructure dependency: which option?** A (layers) or B (what stops if one item fails)? *Recommended: B; A
+  becomes too wide past a few dozen hosts.*
+* **G-5 Network plan: which option?** A (matrix) or B (zones with segments)? *Recommended: A for the overview, a cell opening
+  B for that pair of zones.*
+* **G-6 Libraries.** Our own canvas and a layout per view, no new runtime dependency (§4.4)? *Recommended: yes.*
+* **G-7 Menu and order.** A group **Diagrams**, one entry per view, marked *Prototype*; built in the order of §5?
+  *Recommended: yes.*
+* **G-8 Nudged positions.** A node dragged by hand stays in the browser, per person and view, with *Reset layout*?
+  *Recommended: yes for the prototype; shared positions in the model only once a view is used as a document.*
+* **G-9 Flows recorded on one side** (Tour plans, A in §2.1): drawn dashed only, or also a to-do on the overview?
+  *Recommended: dashed only.*
+* **G-10 Size of the target.** Smooth with 600 nodes, first drawing under 150 ms (§3)? *Recommended: yes; above 1 000 a view
+  is filtered (site, domain, zone) rather than drawn whole.*
 
 ## 7. For upstream suggestion 86: what a Tarol-Svelte component would need
 
-Recorded now, to be filled in from what the prototype teaches: a component `<Graph nodes edges groups>` with the shapes of §1,
+Recorded now, to be filled in from what the prototype teaches. Not one graph for everything (the owner): a generic component
+would offer the **canvas and its parts**, not a layout. A `<GraphCanvas nodes edges groups>` with the shapes of §1 (positions
+given by the caller),
 snippets `node`, `edgeDetails`, `groupHeader` and `empty`, events `onselect` and `onopen`, a `layout` option (`layered`,
 direction, or fixed positions from the caller), the canvas state (`viewport`, `collapsed`, `focus`) bindable so an app can
 keep it in the URL, and a list alternative that renders the edges with the same snippets. On the model side, `shows … as
