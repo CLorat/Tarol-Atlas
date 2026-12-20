@@ -721,3 +721,9 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   switch, router and firewall hangs off and what hangs off it, port by port; a drawn network plan waits for this.
 * **Built in Atlas first (2026-12-20):** the owner asked for graph views built in Atlas before deciding on a component; the
   design and what a generic component would need are in [graph-views.md](graph-views.md) §7, filled in as the prototype goes.
+* **After the five views (D-104 … D-109):** a generic component would be the **canvas, not a layout**: a scene of placed
+  nodes with typed pins, edges from pin to pin with details, groups that fold, and the behaviour around it (pan, zoom,
+  minimap, search, the pick that lights up the chain, keyboard, nudging, a list alternative). Atlas's is `ui/src/lib/graph/`
+  (`Canvas.svelte`, `EdgeList.svelte`, `scene.ts`) and knows nothing of Atlas; its data API, props, events and measurements
+  are in [graph-views.md](graph-views.md) §7. Each view keeps its own layout, so `shows … as graph` would generate a view's
+  input, not its picture.

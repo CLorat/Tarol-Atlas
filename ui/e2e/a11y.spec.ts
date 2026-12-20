@@ -131,3 +131,13 @@ test('the infrastructure diagram', async ({ page }) => {
         .click();
     await audit(page, 'infrastructure diagram, picked');
 });
+
+// D-103, GV5: the network plan, plain and with the flow without a rule picked
+test('the network plan diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/network-plan');
+    await expect(page.getByRole('application', { name: 'Network plan diagram' })).toBeVisible();
+    await audit(page, 'network plan diagram');
+    await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await audit(page, 'network plan diagram, picked');
+});
