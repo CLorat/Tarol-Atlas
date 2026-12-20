@@ -251,7 +251,7 @@ its own builder and layout, and what they share is the **canvas**, `ui/src/lib/g
 * **The list alternative** (`EdgeList`): the same edges as a table, each end with its pin.
 * **Measured:** the canvas with the five views and their texts adds about 26 KB gzip to Atlas (13.6 + 4.1 + 3.0 + 2.6 + 2.7,
   the canvas in the first); pan and zoom keep 60 frames a second at 600 nodes; the first drawing of 600 processes took 328 ms
-  (D-104), so a generic component should draw only what is on screen.
+  (D-104), 121 ms once the canvas draws only what is on screen (D-110), which a generic component should do too.
 
 On the model side, `shows … as graph` (suggestion 86) could generate a builder's input (the lists it reads), but not its
 layout: each of the five layouts uses rules of its own graph (lanes along handovers, tiers from uplinks, frames per system,

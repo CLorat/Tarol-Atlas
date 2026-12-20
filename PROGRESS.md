@@ -118,7 +118,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | GV2 | **The network topology** (D-103, D-106): one site at a time in tiers from the outside in, every device a faceplate with its ports as pins, links with their speed and VLANs, the way to the outside lit when a device is picked | done (#201) |
 | GV3 | **Application and data flow** (D-103, D-107): two tabs, the applications in their technical systems with each interface a pin on both ends, and one lane per data category; edges in the colour of their data | done (#202) |
 | GV4 | **Infrastructure dependency** (D-103, D-108): top-down layers from the systems to the power supply, pins typed by need, partners framed, crowded layers folded, the whole stack lit when an item is picked | done (#203) |
-| GV5 | **Network plan** (D-103, D-109): zones by trust, each segment's hosts as frames with what runs on them and what it belongs to, flows from component to component green with their rule or red without; upstream suggestion 86 written up from the five views | in review |
+| GV5 | **Network plan** (D-103, D-109): zones by trust, each segment's hosts as frames with what runs on them and what it belongs to, flows from component to component green with their rule or red without; upstream suggestion 86 written up from the five views | done (#204) |
+| GV6 | **Only what is on screen, and edges meeting their pins** (the owner, D-110): 600 processes draw in 121 ms instead of 328; the pins sit at their edges' ends and the arrowheads stop at the pin | in review |
 | T1 | **Deploys moved to tarol-deploy**: the test site is a new VM at `*.dev.lorat.eu` (atlas, glpi, legacy), deployed by the private repository CLorat/tarol-deploy with Workbook beside it; `deploy/staging`, `deploy.yml`, `glpi-cleanup.yml` and CI's deploy job removed, CI still publishes the image (D-105) | done |
 
 ### Step 1, what it gives [verified]

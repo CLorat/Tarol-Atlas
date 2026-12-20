@@ -157,30 +157,30 @@ function domainOrder(input: ProcessGraphInput): Map<string, number> {
 export function columns(processes: readonly Pick<Process, 'id'>[], dag: readonly Handover[]): Map<string, number> {
     const col = new Map(processes.map((p) => [p.id, 0]));
     const next = new Map<string, string[]>();
-    for (const [a, b] of dag) next.set(a, [...(next.get(a) ?? []), b]);
-    // longest way: passes until nothing moves (at most one per process, as the handovers have no cycle)
-    for (let changed = true, i = 0; changed && i <= processes.length; i++) {
-        changed = false;
-        for (const [a, b] of dag) {
-            const c = (col.get(a) ?? 0) + 1;
-            if (c > (col.get(b) ?? 0)) {
-                col.set(b, c);
-                changed = true;
-            }
+    const indegree = new Map(processes.map((p) => [p.id, 0]));
+    for (const [a, b] of dag) {
+        next.set(a, [...(next.get(a) ?? []), b]);
+        indegree.set(b, (indegree.get(b) ?? 0) + 1);
+    }
+    // one pass in topological order (the handovers have no cycle): the longest way to each process (D-110: was a pass per
+    // process over every handover)
+    const order: string[] = [];
+    const ready = processes.filter((p) => (indegree.get(p.id) ?? 0) === 0).map((p) => p.id);
+    // the list grows while it is walked: a process is ready once everything handing to it is placed
+    for (const a of ready) {
+        order.push(a);
+        for (const b of next.get(a) ?? []) {
+            col.set(b, Math.max(col.get(b) ?? 0, (col.get(a) ?? 0) + 1));
+            const left = (indegree.get(b) ?? 0) - 1;
+            indegree.set(b, left);
+            if (left === 0) ready.push(b);
         }
     }
-    // then each process as far right as the first it hands to allows, so a handover spans one column where it can
-    for (let changed = true, i = 0; changed && i <= processes.length; i++) {
-        changed = false;
-        for (const p of processes) {
-            const to = next.get(p.id);
-            if (!to) continue;
-            const c = Math.min(...to.map((b) => col.get(b) ?? 0)) - 1;
-            if (c > (col.get(p.id) ?? 0)) {
-                col.set(p.id, c);
-                changed = true;
-            }
-        }
+    // then, backwards, each process as far right as the first it hands to allows, so a handover spans one column where it can
+    for (let i = order.length - 1; i >= 0; i--) {
+        const a = order[i] ?? '';
+        const to = next.get(a);
+        if (to) col.set(a, Math.max(col.get(a) ?? 0, Math.min(...to.map((b) => col.get(b) ?? 0)) - 1));
     }
     return col;
 }
@@ -260,6 +260,9 @@ interface Ctx {
     readonly vendor: Map<string, string>;
     readonly category: Map<string, string>;
     readonly application: Map<string, string>;
+    /** Each process's active flows, and who hands over to it (looked up per card, D-110). */
+    readonly flowsOf: Map<string, Flow[]>;
+    readonly takesFrom: Map<string, string[]>;
 }
 
 function context(input: ProcessGraphInput, t: Texts): Ctx {
@@ -274,6 +277,14 @@ function context(input: ProcessGraphInput, t: Texts): Ctx {
         vendor: names(input.vendors),
         category: names(input.categories),
         application: names(input.applications),
+        flowsOf: input.flows.reduce(
+            (m, f) => (f.state === 'Active' ? m.set(f.process, [...(m.get(f.process) ?? []), f]) : m),
+            new Map<string, Flow[]>(),
+        ),
+        takesFrom: input.processes.reduce((m, p) => {
+            for (const d of p.deliversTo) m.set(d, [...(m.get(d) ?? []), p.name]);
+            return m;
+        }, new Map<string, string[]>()),
     };
 }
 
@@ -290,13 +301,7 @@ function processDetails(c: Ctx, p: Process): Details {
             [t('graph.process.area'), c.area.get(p.area) ?? '–'],
             [t('graph.process.owner'), p.ownerName ?? '–'],
             [t('graph.process.handsTo'), p.deliversTo.map((d) => nameOf(c, d)).join(', ') || '–'],
-            [
-                t('graph.process.takesFrom'),
-                c.input.processes
-                    .filter((q) => q.deliversTo.includes(p.id))
-                    .map((q) => q.name)
-                    .join(', ') || '–',
-            ],
+            [t('graph.process.takesFrom'), (c.takesFrom.get(p.id) ?? []).join(', ') || '–'],
         ],
         links: [
             { label: t('graph.open', { name: p.name }), href: `#/processes/${p.id}` },
@@ -327,7 +332,7 @@ function flowDetails(c: Ctx, w: Wire): Details {
 
 function card(c: Ctx, p: Process, x: number, y: number): Node {
     const t = c.t;
-    const flows = c.input.flows.filter((f) => f.process === p.id && f.state === 'Active');
+    const flows = c.flowsOf.get(p.id) ?? [];
     const pins: Pin[] = [
         { id: 'takes', label: t('graph.process.takes'), side: 'left', at: pinAt(0), type: 'handover', hollow: true },
         {
@@ -442,6 +447,14 @@ export function processLandscape(input: ProcessGraphInput, collapsed: ReadonlySe
     const colX = (k: number): number => laneX + LANE_HEAD + k * (W + GAP);
     const laneRight = colX(maxCol) + W + 30;
     const ws = wires(input.flows, c.live);
+    // looked up per process instead of scanned (D-110)
+    const wired = new Set(ws.flatMap((w) => [w.from[0], w.to[0]]));
+    const wsTo = ws.reduce((m, w) => m.set(w.to[0], [...(m.get(w.to[0]) ?? []), w]), new Map<string, Wire[]>());
+    const wsPair = new Set(ws.map((w) => `${w.from[0]}>${w.to[0]}`));
+    const detailed = new Set(
+        ws.flatMap((w) => (w.flow.counterpart === null ? [] : [`${w.flow.counterpart}>${w.flow.process}`])),
+    );
+    const dagTo = dag.reduce((m, [a, b]) => m.set(b, [...(m.get(b) ?? []), a]), new Map<string, string[]>());
 
     const nodes: Node[] = [],
         groups: Group[] = [];
@@ -517,22 +530,21 @@ export function processLandscape(input: ProcessGraphInput, collapsed: ReadonlySe
             bottom = y + LANE_PAD;
         for (const p of members) {
             let k = col.get(p.id) ?? 0;
-            if (!linked.has(p.id) && !ws.some((w) => w.from[0] === p.id || w.to[0] === p.id)) {
+            if (!linked.has(p.id) && !wired.has(p.id)) {
                 while (bottomOf.has(free)) free++;
                 k = free++;
             }
             // level with what it takes over from in this lane: the pin it receives on at the height of the pin it comes from
             const draft = card(c, p, colX(k), 0);
             let want = y + LANE_PAD;
-            for (const w of ws) {
-                if (w.to[0] !== p.id) continue;
+            for (const w of wsTo.get(p.id) ?? []) {
                 const from = at.get(w.from[0]);
                 const fp = from?.pins.find((q) => q.id === w.from[1]);
                 const tp = draft.pins.find((q) => q.id === w.to[1]);
                 if (from && fp && tp && from.y >= y) want = Math.max(want, from.y + fp.at - tp.at);
             }
-            for (const [a, b] of dag) {
-                if (b !== p.id || ws.some((w) => w.from[0] === a && w.to[0] === b)) continue;
+            for (const a of dagTo.get(p.id) ?? []) {
+                if (wsPair.has(`${a}>${p.id}`)) continue;
                 const from = at.get(a);
                 if (from && from.y >= y) want = Math.max(want, from.y);
             }
@@ -624,8 +636,7 @@ export function processLandscape(input: ProcessGraphInput, collapsed: ReadonlySe
         });
     }
     for (const [a, b] of all) {
-        if (ws.some((w) => (w.from[0] === a && w.to[0] === b) || (w.flow.process === b && w.flow.counterpart === a)))
-            continue;
+        if (wsPair.has(`${a}>${b}`) || detailed.has(`${a}>${b}`)) continue;
         const from = end([a, 'hands'], 'from'),
             to = end([b, 'takes'], 'to');
         const key = `${from[0]}>${to[0]}`;
