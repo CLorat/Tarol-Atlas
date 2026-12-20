@@ -291,6 +291,31 @@ test('the zone matrix counts the flows between zones, red without a rule, and a 
     await expect(page.getByText('Pick a cell to see its flows.')).toBeVisible();
 });
 
+// D-115: lines coloured by what they belong to, a kind dotted, as the person sets it, kept after a reload
+test('the lines can be coloured by what they belong to and a kind dotted, and stay so', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    const strokes = async (): Promise<number> =>
+        new Set(
+            await page
+                .locator('g[data-edge] path.line')
+                .evaluateAll((ls) => ls.map((l) => (l as SVGPathElement).style.stroke)),
+        ).size;
+    const byKind = await strokes();
+    await page.getByText('Lines', { exact: true }).click();
+    await page.getByRole('radio', { name: 'What they belong to' }).check();
+    // the frames the lines come from, each with its colour
+    await expect(page.locator('.belongs')).toContainText('Belongs to:');
+    await expect(page.locator('.belongs')).toContainText('TMS');
+    expect(await strokes()).toBeGreaterThan(byKind);
+    await page.getByRole('combobox', { name: /^Power/ }).selectOption('dotted');
+    await expect(page.locator('g[data-edge] path.line[stroke-dasharray="0.1 6"]').first()).toBeAttached();
+    await page.reload();
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await expect(page.locator('.belongs')).toContainText('TMS');
+    await expect(page.locator('g[data-edge] path.line[stroke-dasharray="0.1 6"]').first()).toBeAttached();
+});
+
 // D-110: every edge ends at the middle of its pin (they were off by the width of a node's coloured border)
 for (const path of [
     '/#/diagrams/processes',

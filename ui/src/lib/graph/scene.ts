@@ -66,6 +66,8 @@ export interface Edge {
     readonly labelAt?: number;
     /** Drawn only while a pick lights it up: for the many edges of one node that would clutter the picture. */
     readonly quiet?: boolean;
+    /** What it belongs to, when colouring by that (D-115); otherwise the frame its source sits in. */
+    readonly belongs?: string;
     /** A line for the list: what is handed over, carried or connected. */
     readonly summary: string;
     readonly details?: Details;
