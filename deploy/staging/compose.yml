@@ -20,6 +20,8 @@ services:
     environment:
       ATLAS_DOMAIN: ${ATLAS_DOMAIN:?set ATLAS_DOMAIN}
       GLPI_DOMAIN: ${GLPI_DOMAIN:?set GLPI_DOMAIN}
+      # Tarol Workbook (its own repository and deploy, /opt/atlas/workbook), reached on the network edge as workbook
+      WORKBOOK_DOMAIN: ${WORKBOOK_DOMAIN:-check.lorat.eu}
       BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER}
       BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?set BASIC_AUTH_HASH}
     volumes:
