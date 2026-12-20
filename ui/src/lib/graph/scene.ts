@@ -244,3 +244,25 @@ export function nearest(nodes: readonly Node[], from: Node, side: Side): Node | 
     }
     return best;
 }
+
+/** A part of the world: [x0, y0, x1, y1]. */
+export type Rect = readonly [number, number, number, number];
+
+/**
+ * What is drawn (D-110): the visible part of the world for a viewport (`tx`, `ty`, zoom `k`, size `vw` × `vh`) and a margin
+ * around it, snapped outward to a grid of `cell`, so panning a little gives the same window and redraws nothing.
+ */
+export function drawWindow(tx: number, ty: number, k: number, vw: number, vh: number, cell = 400): Rect {
+    const m = Math.max(300, 500 / k);
+    const snap = (v: number, f: (x: number) => number): number => f(v / cell) * cell;
+    return [
+        snap(-tx / k - m, Math.floor),
+        snap(-ty / k - m, Math.floor),
+        snap((vw - tx) / k + m, Math.ceil),
+        snap((vh - ty) / k + m, Math.ceil),
+    ];
+}
+
+/** Whether a rectangle meets the window. */
+export const meets = (r: Rect, view: Rect): boolean =>
+    r[2] >= view[0] && r[0] <= view[2] && r[3] >= view[1] && r[1] <= view[3];

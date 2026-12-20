@@ -9,8 +9,21 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { untrack } from 'svelte';
-    import { bounds, nearest, path, pinPoint, reach, type Node, type Reach, type Scene, type Side } from './scene';
+    import { tick, untrack } from 'svelte';
+    import {
+        bounds,
+        drawWindow,
+        meets,
+        nearest,
+        path,
+        pinPoint,
+        reach,
+        type Node,
+        type Reach,
+        type Rect,
+        type Scene,
+        type Side,
+    } from './scene';
 
     let {
         scene,
@@ -81,21 +94,41 @@
             const [ax, ay] = offset(a.id),
                 [bx, by] = offset(b.id);
             const below = Math.max(a.y + a.h + ay, b.y + b.h + by) + 14;
-            const p = path(
-                pinPoint(a, pa, ax, ay),
-                pa.side,
-                pinPoint(b, pb, bx, by),
-                pb.side,
-                e.route,
-                below,
-                e.labelAt,
-            );
-            return [{ e, p }];
+            const from = pinPoint(a, pa, ax, ay),
+                to = pinPoint(b, pb, bx, by);
+            const p = path(from, pa.side, to, pb.side, e.route, below, e.labelAt);
+            // the area the edge may run through: its ends, its curve's bulge, a loop's way below
+            const box = [
+                Math.min(from[0], to[0]) - 80,
+                Math.min(from[1], to[1]) - 80,
+                Math.max(from[0], to[0]) + 80,
+                Math.max(from[1], to[1], e.route === 'loop' ? below : 0) + 80,
+            ] as const;
+            return [{ e, p, box }];
         }),
     );
     const lit = $derived(picked ? reach({ ...scene, edges: shown }, picked, how) : null);
     // a quiet edge is drawn only while lit
-    const drawn = $derived(routed.filter(({ e }) => !e.quiet || lit?.edges.has(e.id) === true));
+    const quietOk = $derived(routed.filter(({ e }) => !e.quiet || lit?.edges.has(e.id) === true));
+
+    // Only what is on screen is drawn (D-110): the visible part of the world and a margin around it, snapped to a grid so
+    // panning redraws only when it crosses a cell. Far out (below `DETAIL`), a node drops its pin labels and small lines.
+    const DETAIL = 0.4;
+    // a string, so a pan within the same grid cells gives an equal value and nothing downstream recomputes
+    const windowKey = $derived(drawWindow(tx, ty, k, vw, vh).join(','));
+    const view = $derived(windowKey.split(',').map(Number) as unknown as Rect);
+    const onScreen = $derived(
+        scene.nodes.filter((n) => {
+            const [dx, dy] = offset(n.id);
+            return n.id === picked || meets([n.x + dx, n.y + dy, n.x + dx + n.w, n.y + dy + n.h], view);
+        }),
+    );
+    const visibleIds = $derived(new Set(onScreen.map((n) => n.id)));
+    const drawn = $derived(
+        quietOk.filter(({ e, box }) => visibleIds.has(e.from[0]) || visibleIds.has(e.to[0]) || meets(box, view)),
+    );
+    const groupsOnScreen = $derived(scene.groups.filter((g) => meets([g.x, g.y, g.x + g.w, g.y + g.h], view)));
+    const detail = $derived(k >= DETAIL);
     const pickedItem = $derived(picked ? (byId.get(picked) ?? scene.edges.find((e) => e.id === picked) ?? null) : null);
 
     function measure(): void {
@@ -269,8 +302,11 @@
             const here = placed.find((m) => m.id === n.id);
             const next = here ? nearest(placed, here, side) : null;
             if (next) {
-                viewport?.querySelector<HTMLElement>(`[data-node="${CSS.escape(next.id)}"]`)?.focus();
                 centre(next);
+                // drawn once it is on screen
+                void tick().then(() =>
+                    viewport?.querySelector<HTMLElement>(`[data-node="${CSS.escape(next.id)}"]`)?.focus(),
+                );
             }
         } else if (e.key === ' ') {
             e.preventDefault();
@@ -317,7 +353,7 @@
         if (!n) return;
         picked = n.id;
         centre(n);
-        viewport?.querySelector<HTMLElement>(`[data-node="${CSS.escape(n.id)}"]`)?.focus();
+        void tick().then(() => viewport?.querySelector<HTMLElement>(`[data-node="${CSS.escape(n.id)}"]`)?.focus());
     }
     function toggleType(type: string): void {
         hidden = new Set(hidden.has(type) ? [...hidden].filter((x) => x !== type) : [...hidden, type]);
@@ -437,7 +473,7 @@
     >
         <p id="{storageKey}-help" class="visually-hidden">{t('graph.help')}</p>
         <div class="world" style="transform: translate({tx}px, {ty}px) scale({k})">
-            {#each scene.groups as g (g.id)}
+            {#each groupsOnScreen as g (g.id)}
                 <div
                     class="group"
                     class:band={g.band}
@@ -459,10 +495,11 @@
                     <marker
                         id="{storageKey}-arrow"
                         viewBox="0 0 10 10"
-                        refX="9"
+                        refX="16"
                         refY="5"
-                        markerWidth="7"
-                        markerHeight="7"
+                        markerWidth="10"
+                        markerHeight="10"
+                        markerUnits="userSpaceOnUse"
                         orient="auto-start-reverse"
                     >
                         <path d="M0,1 L10,5 L0,9 z" fill="context-stroke" />
@@ -497,7 +534,7 @@
                     </button>
                 {/if}
             {/each}
-            {#each scene.nodes as n (n.id)}
+            {#each onScreen as n (n.id)}
                 {@const [dx, dy] = offset(n.id)}
                 <a
                     class="node {n.shape ?? 'card'}"
@@ -516,26 +553,31 @@
                         nodeKeys(e, n);
                     }}
                 >
-                    <span class="kind">{n.kind}</span>
+                    {#if detail}<span class="kind">{n.kind}</span>{/if}
                     <span class="title">{n.title}</span>
-                    {#if n.sub}<span class="sub">{n.sub}</span>{/if}
-                    {#each n.lines ?? [] as l (l)}<span class="line" aria-hidden="true">{l}</span>{/each}
-                    {#each n.pins as p (p.id)}
-                        {@const [px, py] = pinPoint(n, p)}
-                        <span
-                            class="pin"
-                            class:hollow={p.hollow}
-                            aria-hidden="true"
-                            style="left:{px - n.x}px;top:{py - n.y}px;--p:{colour(p.type)}"
-                        ></span>
-                        {#if p.label}<span
-                                class="pl {p.side}"
+                    {#if detail && n.sub}<span class="sub">{n.sub}</span>{/if}
+                    {#if detail}{#each n.lines ?? [] as l (l)}<span class="line" aria-hidden="true">
+                                {l}
+                            </span>{/each}{/if}
+                    <!-- the pins from the node's outer corner, so a thicker border never moves them off their edge's end -->
+                    <span class="pins" aria-hidden="true">
+                        {#each n.pins as p (p.id)}
+                            {@const [px, py] = pinPoint(n, p)}
+                            <span
+                                class="pin"
+                                class:hollow={p.hollow}
                                 aria-hidden="true"
-                                style="left:{px - n.x}px;top:{py - n.y}px"
-                            >
-                                {p.label}
-                            </span>{/if}
-                    {/each}
+                                style="left:{px - n.x}px;top:{py - n.y}px;--p:{colour(p.type)}"
+                            ></span>
+                            {#if detail && p.label}<span
+                                    class="pl {p.side}"
+                                    aria-hidden="true"
+                                    style="left:{px - n.x}px;top:{py - n.y}px"
+                                >
+                                    {p.label}
+                                </span>{/if}
+                        {/each}
+                    </span>
                 </a>
             {/each}
         </div>
@@ -806,15 +848,19 @@
         flex-direction: column;
         padding: 5px 10px;
         background: var(--t-color-bg);
+        /* one width of border on every node, so the pins sit where the edges end (D-110); the colour bar is a shadow */
         border: 1px solid #94a3b8;
-        border-top: 4px solid var(--c);
+        --bar: inset 0 4px 0 var(--c);
+        padding-top: 8px;
         border-radius: 6px;
         color: var(--t-color-fg);
         text-decoration: none;
         font-size: 12px;
         text-align: left;
         align-items: flex-start;
-        box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+        box-shadow:
+            var(--bar),
+            0 1px 2px rgb(15 23 42 / 0.08);
         cursor: pointer;
         user-select: none;
     }
@@ -823,20 +869,31 @@
         outline-offset: 2px;
     }
     .node.on {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, white);
+        box-shadow:
+            var(--bar),
+            0 0 0 3px color-mix(in srgb, var(--c) 35%, white);
     }
     .node.dim {
         opacity: 0.25;
     }
     .node.chip {
-        border-top-width: 1px;
-        border-left: 4px solid var(--c);
+        --bar: inset 4px 0 0 var(--c);
+        padding: 5px 10px 5px 13px;
     }
     .node.focus {
-        border-top-width: 6px;
+        --bar: inset 0 6px 0 var(--c);
+        padding-top: 10px;
         box-shadow:
+            var(--bar),
             0 0 0 4px color-mix(in srgb, var(--c) 18%, white),
             0 4px 14px rgb(15 23 42 / 0.12);
+    }
+    .pins {
+        position: absolute;
+        left: -1px;
+        top: -1px;
+        width: 0;
+        height: 0;
     }
     .node .kind {
         font-size: 10px;
@@ -854,7 +911,7 @@
         font-size: 11px;
         color: var(--t-color-fg-muted);
     }
-    .node > span:not(.pin, .pl) {
+    .node > span:not(.pins) {
         flex-shrink: 0;
     }
     .node .sub,
@@ -905,8 +962,8 @@
     .node.faceplate {
         background: #1e293b;
         border-color: #0f172a;
-        border-top-width: 1px;
-        border-left: 5px solid var(--c);
+        --bar: inset 5px 0 0 var(--c);
+        padding: 5px 10px 5px 14px;
         color: #f8fafc;
     }
     .node.faceplate .kind,

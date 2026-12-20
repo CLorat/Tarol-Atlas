@@ -246,8 +246,9 @@ test('the network plan shows each host with what runs on it, and the flow withou
     await expect(page.getByRole('button', { name: 'Guest', exact: true })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByText('tms-app-01', { exact: true })).toBeVisible();
     await expect(node(page, 'TMS core').first()).toContainText('TMS · Transport');
-    await expect(node(page, 'Monitoring server')).toHaveCount(2);
+    // the second, in the management network, is off screen until Fit: only what is on screen is drawn (D-110)
     await page.getByRole('button', { name: 'Fit' }).click();
+    await expect(node(page, 'Monitoring server')).toHaveCount(2);
     await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
     const details = page.getByRole('region', { name: 'Details' });
     await expect(details).toContainText('Gateway to monitoring server');
@@ -263,3 +264,40 @@ test('the network plan shows each host with what runs on it, and the flow withou
             .first(),
     ).toContainText('Driver app to TMS · 443/tcp · Driver app to TMS');
 });
+
+// D-110: every edge ends at the middle of its pin (they were off by the width of a node's coloured border)
+for (const path of [
+    '/#/diagrams/processes',
+    '/#/diagrams/network',
+    '/#/diagrams/data',
+    '/#/diagrams/infrastructure',
+    '/#/diagrams/network-plan',
+])
+    test(`every edge ends at the middle of its pin: ${path}`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator('[data-node]').first()).toBeVisible();
+        const worst = await page.evaluate(() => {
+            // only what is drawn: an edge's end at a node off screen has no pin to meet (D-110)
+            const nodes = [...document.querySelectorAll('[data-node]')].map((n) => n.getBoundingClientRect());
+            const near = (x: number, y: number): boolean =>
+                nodes.some((r) => x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8);
+            const pins = [...document.querySelectorAll('.pin')].map((p) => {
+                const r = p.getBoundingClientRect();
+                return [r.x + r.width / 2, r.y + r.height / 2] as const;
+            });
+            let max = 0;
+            for (const line of document.querySelectorAll<SVGPathElement>('g[data-edge] path.line')) {
+                const m = line.getScreenCTM();
+                if (!m) continue;
+                for (const at of [0, line.getTotalLength()]) {
+                    const p = line.getPointAtLength(at);
+                    const x = m.a * p.x + m.c * p.y + m.e,
+                        y = m.b * p.x + m.d * p.y + m.f;
+                    if (near(x, y))
+                        max = Math.max(max, Math.min(...pins.map(([px, py]) => Math.hypot(px - x, py - y))));
+                }
+            }
+            return max;
+        });
+        expect(worst).toBeLessThan(1);
+    });
