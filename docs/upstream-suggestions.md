@@ -719,3 +719,5 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** lists: a segment's page lists its hosts, devices and equipment, a zone's its segments, a site's its network
   segments (the owner, 2026-12-19: "list views first; a diagram later"). D-96: the page *Topology* lists per site what each
   switch, router and firewall hangs off and what hangs off it, port by port; a drawn network plan waits for this.
+* **Built in Atlas first (2026-12-20):** the owner asked for graph views built in Atlas before deciding on a component; the
+  design and what a generic component would need are in [graph-views.md](graph-views.md) §7, filled in as the prototype goes.
