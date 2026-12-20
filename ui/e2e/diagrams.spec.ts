@@ -316,6 +316,29 @@ test('the lines can be coloured by what they belong to and a kind dotted, and st
     await expect(page.locator('g[data-edge] path.line[stroke-dasharray="0.1 6"]').first()).toBeAttached();
 });
 
+// D-117: the line shape switched to curves and to rounded bends, kept after a reload
+test('the lines can be drawn as curves or with rounded bends instead of the metro style', async ({ page }) => {
+    await page.goto('/#/diagrams/infrastructure');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    const lines = page.locator('g[data-edge] path.line');
+    const shapes = async (re: RegExp): Promise<number> =>
+        lines.evaluateAll(
+            (ls, src) => ls.filter((l) => new RegExp(src).test(l.getAttribute('d') ?? '')).length,
+            re.source,
+        );
+    expect(await shapes(/C/)).toBe(0);
+    await page.getByText('Lines', { exact: true }).click();
+    await page.getByRole('radio', { name: 'Curves' }).check();
+    expect(await shapes(/C/)).toBeGreaterThan(0);
+    await page.reload();
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    expect(await shapes(/C/)).toBeGreaterThan(0);
+    await page.getByText('Lines', { exact: true }).click();
+    await page.getByRole('radio', { name: 'Rounded bends' }).check();
+    expect(await shapes(/C/)).toBe(0);
+    expect(await shapes(/Q/)).toBeGreaterThan(0);
+});
+
 // D-110: every edge ends at the middle of its pin (they were off by the width of a node's coloured border)
 for (const path of [
     '/#/diagrams/processes',
@@ -364,6 +387,38 @@ for (const path of [
             .locator('g[data-edge] path.line')
             .evaluateAll((ls) => ls.filter((l) => /[CcSsAa]/.test(l.getAttribute('d') ?? '')).length);
         expect(curved).toBe(0);
+        // D-117: no two edges run over each other: no straight runs of two edges on one line, overlapping
+        const over = await page.locator('g[data-edge]').evaluateAll((gs) => {
+            const segs: { id: string; a: number[]; b: number[] }[] = [];
+            for (const g of gs) {
+                const d = g.querySelector('path.line')?.getAttribute('d') ?? '';
+                const n = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+                for (let i = 2; i + 1 < n.length; i += 2)
+                    segs.push({
+                        id: (g as HTMLElement).dataset['edge'] ?? '',
+                        a: [n[i - 2] ?? 0, n[i - 1] ?? 0],
+                        b: [n[i] ?? 0, n[i + 1] ?? 0],
+                    });
+            }
+            let count = 0;
+            for (let i = 0; i < segs.length; i++)
+                for (let j = i + 1; j < segs.length; j++) {
+                    const s = segs[i],
+                        t = segs[j];
+                    if (!s || !t || s.id === t.id) continue;
+                    for (const ax of [0, 1]) {
+                        const o = 1 - ax;
+                        const line = (q: { a: number[]; b: number[] }): boolean =>
+                            Math.abs((q.a[o] ?? 0) - (q.b[o] ?? 0)) < 0.5;
+                        if (!line(s) || !line(t) || Math.abs((s.a[o] ?? 0) - (t.a[o] ?? 0)) >= 3) continue;
+                        const lo = Math.max(Math.min(s.a[ax] ?? 0, s.b[ax] ?? 0), Math.min(t.a[ax] ?? 0, t.b[ax] ?? 0));
+                        const hi = Math.min(Math.max(s.a[ax] ?? 0, s.b[ax] ?? 0), Math.max(t.a[ax] ?? 0, t.b[ax] ?? 0));
+                        if (hi - lo > 6) count++;
+                    }
+                }
+            return count;
+        });
+        expect(over).toBe(0);
         // D-113: under every line a band of the background, so where two edges cross the later one cuts a gap
         const lines = await page.locator('g[data-edge] path.line').count();
         expect(lines).toBeGreaterThan(0);

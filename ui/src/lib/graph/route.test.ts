@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { along, METRO, pillLength, routeAll, STUB, type Style, type Wire } from './route';
+import { along, METRO, pillLength, routeAll, STUB, TRACK, type Style, type Wire } from './route';
 import type { Point } from './scene';
 
 const ROUND: Style = { bends: 'round', fan: 0 };
@@ -194,5 +194,41 @@ describe('edges routed like an underground map (D-111)', () => {
         // B, starting further right, above C: C on a track of its own below, not on A's track above B
         expect(y('C')).toBeGreaterThan(y('B'));
         expect(y('A')).toBeLessThan(y('B'));
+    });
+
+    it('runs an edge turned aside straight down into its target when that lies at its corridor (D-117)', () => {
+        // a node right below both sources; both targets just left of it, 6 apart: one corridor for both
+        const m = routeAll(
+            [
+                { id: 'a', a: [-5, 0], sa: 'bottom', b: [-100, 400], sb: 'top' },
+                { id: 'b', a: [5, 0], sa: 'bottom', b: [-94, 400], sb: 'top' },
+            ],
+            [[-60, 120, 60, 200]],
+        );
+        const a = pts(m, 'a');
+        // the lane is its target's line: straight down into it, no jog at its foot
+        expect(a.at(-2)?.[0]).toBe(-100);
+        // the other on its own lane beside it, a track off
+        const b = pts(m, 'b');
+        const laneB = b.find((p, k) => k > 0 && p[1] > 100)?.[0] ?? NaN;
+        expect(Math.abs(laneB - -100)).toBeGreaterThanOrEqual(TRACK - 0.01);
+    });
+
+    it('makes corridors a few px apart one, so their lanes keep a track apart (D-117)', () => {
+        // two edges past a node to targets 8 apart: each would take its target's line as its corridor
+        const m = routeAll(
+            [
+                { id: 'a', a: [-5, 0], sa: 'bottom', b: [-300, 400], sb: 'top' },
+                { id: 'b', a: [5, 0], sa: 'bottom', b: [-292, 400], sb: 'top' },
+            ],
+            [[-60, 120, 60, 200]],
+        );
+        const lane = (id: string): number => pts(m, id).find((p, k) => k > 0 && p[1] > 100)?.[0] ?? NaN;
+        expect(Math.abs(lane('a') - lane('b'))).toBeGreaterThanOrEqual(TRACK - 0.01);
+    });
+
+    it('draws an edge as one smooth curve from pin to pin when asked (D-117)', () => {
+        const m = routeAll([down('e', [0, 0], [300, 200])], [], { bends: 'curve', fan: 8 });
+        expect(m.get('e')?.d).toMatch(/^M0,0 C0,\d+ 300,\d+ 300,200$/);
     });
 });

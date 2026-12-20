@@ -25,7 +25,15 @@
     } from './scene';
     import { pillLength, routeAll } from './route';
     import { obstaclesOf, spread, wiresOf } from './spread';
-    import { belonging, dash, load as loadLines, save as saveLines, type LineSettings, type LineStyle } from './lines';
+    import {
+        belonging,
+        dash,
+        load as loadLines,
+        save as saveLines,
+        styleOf as routing,
+        type LineSettings,
+        type LineStyle,
+    } from './lines';
 
     let {
         scene: given,
@@ -104,7 +112,7 @@
     // every edge routed at once (D-111): along tracks in the gaps between the nodes and frames, like an underground map
     const routed = $derived.by(() => {
         const { wires, edges } = wiresOf({ ...scene, edges: shown }, offset);
-        const paths = routeAll(wires, obstaclesOf(scene, offset));
+        const paths = routeAll(wires, obstaclesOf(scene, offset), routing(lines.shape));
         return edges.flatMap((e) => {
             const p = paths.get(e.id);
             return p ? [{ e, p, box: p.box }] : [];
@@ -453,6 +461,22 @@
         <details class="lines">
             <summary>{t('graph.lines')}</summary>
             <div class="panel">
+                <fieldset>
+                    <legend>{t('graph.lines.shape')}</legend>
+                    {#each ['metro', 'round', 'curve'] as const as sh (sh)}
+                        <label>
+                            <input
+                                type="radio"
+                                name="{storageKey}-shape"
+                                checked={lines.shape === sh}
+                                onchange={() => {
+                                    setLines({ ...lines, shape: sh });
+                                }}
+                            />
+                            {t(`graph.lines.shape.${sh}`)}
+                        </label>
+                    {/each}
+                </fieldset>
                 <fieldset>
                     <legend>{t('graph.lines.colourBy')}</legend>
                     {#each ['kind', 'belongs'] as const as by (by)}

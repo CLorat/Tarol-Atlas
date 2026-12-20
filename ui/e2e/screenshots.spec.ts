@@ -214,3 +214,17 @@ test('line settings', async ({ page }) => {
     await page.getByRole('combobox', { name: /^Power/ }).selectOption('dotted');
     await page.screenshot({ path: join(out, 'diagram-lines.png') });
 });
+
+// D-117: the infrastructure drawn with rounded bends and as curves, beside the metro style
+for (const [shape, file] of [
+    ['Rounded bends', 'diagram-shape-round.png'],
+    ['Curves', 'diagram-shape-curves.png'],
+] as const)
+    test(`line shape: ${shape}`, async ({ page }) => {
+        await page.goto('/#/diagrams/infrastructure');
+        await expect(page.locator('[data-node]').first()).toBeVisible();
+        await page.getByText('Lines', { exact: true }).click();
+        await page.getByRole('radio', { name: shape }).check();
+        await page.getByText('Lines', { exact: true }).click();
+        await page.screenshot({ path: join(out, file) });
+    });

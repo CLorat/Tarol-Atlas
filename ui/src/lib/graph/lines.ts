@@ -2,14 +2,18 @@
 // belong to (the frame their source sits in: a business area, a technical system, a host), and each kind solid, dashed or
 // dotted, so a line's look says what the person wants it to say (no firewall rule dotted, say). Kept in the browser.
 import type { Edge, Scene } from './scene';
+import { METRO, type Style } from './route';
 
 export type LineStyle = 'auto' | 'solid' | 'dashed' | 'dotted';
+export type Shape = 'metro' | 'round' | 'curve';
 export interface LineSettings {
+    /** Metro: straight runs and 45° bends; round: rounded bends; curve: one smooth curve from pin to pin (D-117). */
+    readonly shape: Shape;
     readonly colourBy: 'kind' | 'belongs';
     /** Per kind; `auto` is how the view draws it (dashed where the view says so). */
     readonly styles: Readonly<Record<string, LineStyle>>;
 }
-export const defaults: LineSettings = { colourBy: 'kind', styles: {} };
+export const defaults: LineSettings = { shape: 'metro', colourBy: 'kind', styles: {} };
 
 /** Colours for what lines belong to: far apart in hue and lightness, readable on white. */
 export const palette = [
@@ -67,6 +71,12 @@ export function belonging(scene: Scene): {
     return { of, colours };
 }
 
+/** The routing style for a shape. */
+export const styleOf = (shape: Shape): Style => ({
+    bends: shape === 'metro' ? 'diagonal' : shape,
+    fan: METRO.fan,
+});
+
 /** The dash pattern for an edge of a kind set to `style` (undefined: solid). */
 export function dash(style: LineStyle, edge: Pick<Edge, 'dashed'>): string | undefined {
     switch (style) {
@@ -87,6 +97,7 @@ export function load(key: string): LineSettings {
         if (!raw) return defaults;
         const v = JSON.parse(raw) as Partial<LineSettings>;
         return {
+            shape: v.shape === 'round' || v.shape === 'curve' ? v.shape : 'metro',
             colourBy: v.colourBy === 'belongs' ? 'belongs' : 'kind',
             styles: typeof v.styles === 'object' ? { ...v.styles } : {},
         };
