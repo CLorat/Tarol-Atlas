@@ -1,7 +1,8 @@
 # The test site's proxy: TLS from Let's Encrypt for every name, and one password in front of both apps (D-16).
 # ATLAS_DOMAIN (atlas.lorat.eu) serves the new product (main); legacy.ATLAS_DOMAIN the first cycle's catalogue (legacy/v1's
 # stack, on the network edge); GLPI_DOMAIN (glpi.lorat.eu) GLPI 12 (D-44); catalogue.ATLAS_DOMAIN, the catalogue's old
-# name, redirects to legacy.ATLAS_DOMAIN.
+# name, redirects to legacy.ATLAS_DOMAIN. WORKBOOK_DOMAIN (check.lorat.eu) serves Tarol Workbook, deployed from its own
+# repository into /opt/atlas/workbook (compose project workbook-staging, on the network edge as workbook).
 # BASIC_AUTH_HASH is the output of `caddy hash-password` (bcrypt), never the password itself.
 
 (locked) {
@@ -21,6 +22,12 @@ legacy.{$ATLAS_DOMAIN} {
 	import locked
 	# the catalogue's hub WebSocket and server-sent events pass through reverse_proxy
 	reverse_proxy legacy-catalogue:8080
+}
+
+# Tarol Workbook behind the same lock; 502 until its stack runs (its deploy/README.md)
+{$WORKBOOK_DOMAIN} {
+	import locked
+	reverse_proxy workbook:8080
 }
 
 {$GLPI_DOMAIN} {

@@ -21,6 +21,9 @@ One Hetzner VM runs both cycles:
   deploy, `deploy/README.md` there).
 * <https://catalogue.atlas.lorat.eu>: the catalogue's old name, a permanent redirect (308) to
   <https://legacy.atlas.lorat.eu> with the path and query.
+* <https://check.lorat.eu>: **Tarol Workbook** (the warehouse's checklists), deployed from its own repository
+  CLorat/Tarol-Workbook into `/opt/atlas/workbook`; this stack's Caddy routes the name to it on the network `edge`. 502
+  until Workbook's first deploy (its `deploy/README.md`).
 * <https://glpi.lorat.eu>: **GLPI 12** (D-44), the asset and service management Atlas will push to; deployed with
   Atlas, its data in MariaDB on the VM. Sign in as `glpi` with `STAGING_GLPI_ADMIN_PASSWORD` (below).
 
@@ -58,7 +61,8 @@ On the VM:
 | `/opt/atlas/.db-password` | the database password (0600), made on the first deploy; **keep a copy**: without it the next deploy stops (below) |
 | `/opt/atlas/backups/` | `atlas-<UTC time>.dump`, one per deploy (`pg_dump -Fc`, taken before the upgrade), the last 10 kept; beside them `glpi-<UTC time>.sql.gz` (`mariadb-dump`) and `glpi-config-<UTC time>.tar.gz` (GLPI's config with its encryption key, without which the stored secrets can't be read), the last 10 of each |
 | `/opt/atlas/legacy` | compose project `atlas-legacy`: the first cycle's catalogue, deployed from `legacy/v1` |
-| network `edge` | shared by both projects: Caddy reaches the catalogue there as `legacy-catalogue:8080` |
+| `/opt/atlas/workbook` | compose project `workbook-staging`: Tarol Workbook and its PostgreSQL, deployed from CLorat/Tarol-Workbook |
+| network `edge` | shared by the projects: Caddy reaches the catalogue there as `legacy-catalogue:8080` and Workbook as `workbook:8080` |
 
 Atlas runs as the environment `Staging`: every request is the fixed user `Atlas:TestUser`, the header `X-Dev-Roles` is
 ignored, and the host refuses to start without that user.
@@ -106,7 +110,7 @@ the GitHub repository.
 
 4. **DNS** for `lorat.eu`: four A records to that address (AAAA to `ipv6` if you like): `atlas.lorat.eu`,
    `legacy.atlas.lorat.eu`, `catalogue.atlas.lorat.eu` (or one `*.atlas.lorat.eu` plus `atlas.lorat.eu`) and
-   `glpi.lorat.eu`.
+   `glpi.lorat.eu`; a fifth, `check.lorat.eu`, for Tarol Workbook.
    Caddy gets the certificates on the first deploy once the names resolve.
 
 5. **The password**: choose a user name and a password, then hash it:
