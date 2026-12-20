@@ -71,12 +71,23 @@ export function legend(t: Texts): LegendEntry[] {
     ];
 }
 
-/** The plan; `toggled` are the zones the person opened (a folded one) or folded (an open one). */
-export function planGraph(input: PlanGraphInput, toggled: ReadonlySet<string>, t: Texts): Scene {
+const zoneTones = ['#64748b', '#dc2626', '#ea580c', '#ca8a04', '#2563eb', '#1e3a8a'];
+
+/** A required flow between two zones, drawn from one component to another. */
+interface Wire {
+    readonly id: string;
+    readonly flow: ReturnType<typeof networkPlan>['flows'][number];
+    readonly from: { readonly comp: string; readonly seg: string; readonly host: string | null };
+    readonly to: { readonly comp: string; readonly seg: string; readonly host: string | null };
+    readonly fromZone: string;
+    readonly toZone: string;
+    readonly kind: 'covered' | 'norule' | 'inside';
+}
+
+/** The zones by trust and the flows between them, each crossing with whether a rule lets it through. */
+function prepare(input: PlanGraphInput, t: Texts) {
     const plan = networkPlan(input);
     const cover = coverage(plan, input.rules, input.segments);
-    const firewall = new Map(input.equipment.map((e) => [e.id, e.name]));
-    const system = new Map(input.systems.map((s) => [s.id, s]));
     const live = <T extends { state: string }>(rows: readonly T[]): T[] => rows.filter((r) => r.state !== 'Retired');
     const segments = live(input.segments);
     const hosts = live(input.hosts);
@@ -85,20 +96,6 @@ export function planGraph(input: PlanGraphInput, toggled: ReadonlySet<string>, t
         { id: outside, name: t('netplan.outside'), rank: 0 },
         ...input.zones.map((z) => ({ id: z.id, name: z.name, rank: ranks[z.trust] ?? 0 })),
     ].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-    const rank = new Map(zones.map((z) => [z.id, z.rank]));
-    const crossed = new Set(plan.flows.flatMap((f) => f.crossings.flat()));
-    const open = (z: string): boolean => crossed.has(z) !== toggled.has(`zone:${z}`);
-
-    // the flows' ends, one per segment of the zone they are drawn in: [flow, from instance, to instance, kind]
-    interface Wire {
-        readonly id: string;
-        readonly flow: (typeof plan.flows)[number];
-        readonly from: { readonly comp: string; readonly seg: string; readonly host: string | null };
-        readonly to: { readonly comp: string; readonly seg: string; readonly host: string | null };
-        readonly fromZone: string;
-        readonly toZone: string;
-        readonly kind: 'covered' | 'norule' | 'inside';
-    }
     const where = (end: FlowEnd, zone: string): { comp: string; seg: string; host: string | null } => {
         const seg = zone === outside ? outside : (end.segments.find((s) => zoneOfSegment.get(s) === zone) ?? '');
         const host = end.hosts.find((h) => hosts.find((x) => x.id === h)?.segments.includes(seg)) ?? null;
@@ -129,6 +126,104 @@ export function planGraph(input: PlanGraphInput, toggled: ReadonlySet<string>, t
             });
         }
     }
+    return { plan, cover, live, segments, hosts, zones, wires };
+}
+
+/** A cell of the zone matrix: the flows from one zone to another. */
+export interface Cell {
+    readonly from: string;
+    readonly to: string;
+    /** How many flows (interfaces) go this way. */
+    readonly flows: number;
+    /** How many of them no firewall rule lets through. */
+    readonly norule: number;
+    /** Within one zone: no firewall between. */
+    readonly inside: boolean;
+    /** Into a zone of higher trust. */
+    readonly higher: boolean;
+    /** The flows' names, for the cell's line. */
+    readonly names: readonly string[];
+}
+
+export interface MatrixZone {
+    readonly id: string;
+    readonly name: string;
+    readonly trust: string;
+    readonly tone: string;
+}
+
+/**
+ * Option A, as the owner chose it (D-112): the zones by trust as rows (from) and columns (to), each cell counting the flows
+ * from one to the other and those no rule lets through; a cell opens its flows.
+ */
+export function zoneMatrix(
+    input: PlanGraphInput,
+    t: Texts,
+): { readonly zones: readonly MatrixZone[]; readonly cells: ReadonlyMap<string, Cell> } {
+    const { zones, wires } = prepare(input, t);
+    const rank = new Map(zones.map((z) => [z.id, z.rank]));
+    const acc = new Map<
+        string,
+        { from: string; to: string; flows: Set<string>; norule: Set<string>; names: string[] }
+    >();
+    for (const w of wires) {
+        const key = cellKey(w.fromZone, w.toZone);
+        const c = acc.get(key) ?? { from: w.fromZone, to: w.toZone, flows: new Set(), norule: new Set(), names: [] };
+        acc.set(key, c);
+        c.flows.add(w.flow.id);
+        if (w.kind === 'norule') c.norule.add(w.flow.id);
+        if (!c.names.includes(w.flow.name)) c.names.push(w.flow.name);
+    }
+    const cells = new Map<string, Cell>(
+        [...acc].map(([key, c]) => [
+            key,
+            {
+                from: c.from,
+                to: c.to,
+                flows: c.flows.size,
+                norule: c.norule.size,
+                inside: c.from === c.to,
+                higher: (rank.get(c.to) ?? 0) > (rank.get(c.from) ?? 0),
+                names: c.names,
+            },
+        ]),
+    );
+    return {
+        zones: zones.map((z) => ({
+            id: z.id,
+            name: z.name,
+            trust:
+                z.id === outside
+                    ? t('graph.plan.outsideSub')
+                    : t(`enum.TrustLevel.${input.zones.find((q) => q.id === z.id)?.trust ?? 'Medium'}`),
+            tone: zoneTones[z.rank] ?? '#64748b',
+        })),
+        cells,
+    };
+}
+
+export const cellKey = (from: string, to: string): string => `${from}>${to}`;
+
+/**
+ * The plan; `toggled` are the zones the person opened (a folded one) or folded (an open one). With `cell` (a from and a to
+ * zone), only those two zones and the flows between them: what a cell of the matrix opens (D-112).
+ */
+export function planGraph(
+    input: PlanGraphInput,
+    toggled: ReadonlySet<string>,
+    t: Texts,
+    cell?: readonly [string, string],
+): Scene {
+    const prepared = prepare(input, t);
+    const { cover, live, segments, hosts } = prepared;
+    const firewall = new Map(input.equipment.map((e) => [e.id, e.name]));
+    const system = new Map(input.systems.map((s) => [s.id, s]));
+    const zones = cell ? prepared.zones.filter((z) => cell.includes(z.id)) : prepared.zones;
+    const wires = cell ? prepared.wires.filter((w) => w.fromZone === cell[0] && w.toZone === cell[1]) : prepared.wires;
+    const rank = new Map(zones.map((z) => [z.id, z.rank]));
+    const crossed = new Set(prepared.plan.flows.flatMap((f) => f.crossings.flat()));
+    const open = (z: string): boolean => cell !== undefined || crossed.has(z) !== toggled.has(`zone:${z}`);
+
     const instance = (w: Wire['from']): string => `c:${w.seg}:${w.host ?? '-'}:${w.comp}`;
 
     // pins per instance: towards the zone the flow goes to (right into higher trust, left into lower), within a zone on the right
@@ -320,8 +415,8 @@ export function planGraph(input: PlanGraphInput, toggled: ReadonlySet<string>, t
                     : t('graph.plan.trust', {
                           trust: t(`enum.TrustLevel.${input.zones.find((q) => q.id === z.id)?.trust ?? 'Medium'}`),
                       }),
-            tone: ['#64748b', '#dc2626', '#ea580c', '#ca8a04', '#2563eb', '#1e3a8a'][z.rank] ?? '#64748b',
-            collapsible: true,
+            tone: zoneTones[z.rank] ?? '#64748b',
+            collapsible: cell === undefined,
             collapsed: !isOpen,
         });
         x += zw + ZONE_GAP;

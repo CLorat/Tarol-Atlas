@@ -238,23 +238,41 @@ test('a parent’s items fold into one node and open again', async ({ page }) =>
     await expect(node(page, 'tms-app-01')).toBeVisible();
 });
 
-// D-103, GV5: the network plan, the zones by trust with each segment's hosts and what runs on them
-test('the network plan shows each host with what runs on it, and the flow without a rule in red', async ({ page }) => {
+// D-112: the network plan is the zone matrix; a cell opens its flows as the graph of its two zones (D-109)
+test('the zone matrix counts the flows between zones, red without a rule, and a cell opens its flows', async ({
+    page,
+}) => {
     await page.goto('/#/diagrams/network-plan');
-    await expect(page.getByRole('application', { name: 'Network plan diagram' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Server', exact: true })).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('button', { name: 'Guest', exact: true })).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.getByText('tms-app-01', { exact: true })).toBeVisible();
-    await expect(node(page, 'TMS core').first()).toContainText('TMS · Transport');
-    // the second, in the management network, is off screen until Fit: only what is on screen is drawn (D-110)
-    await page.getByRole('button', { name: 'Fit' }).click();
-    await expect(node(page, 'Monitoring server')).toHaveCount(2);
+    const matrix = page.getByRole('table', { name: 'Zone to zone' });
+    await expect(matrix).toBeVisible();
+    const gap = matrix.locator('[data-cell="OT>Management"]');
+    await expect(gap).toContainText('1 flow');
+    await expect(gap).toContainText('1 without a rule');
+    await expect(gap).toContainText('into higher trust');
+    await expect(matrix.locator('[data-cell="Cloud>Server"]')).toContainText('Driver app to TMS');
+    await expect(matrix.locator('[data-cell="Server>Server"]')).toContainText('within the zone');
+    await expect(page.getByText('Pick a cell to see its flows.')).toBeVisible();
+
+    // the menu marks the network plan only, not the network topology beside it
+    const nav = page.getByRole('navigation');
+    await expect(nav.getByRole('link', { name: /Network plan · Prototype/ })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: /Network topology · Prototype/ })).not.toHaveAttribute('aria-current');
+    await gap.click();
+    await expect(page).toHaveURL(/#\/diagrams\/network-plan\/[^/]+\/[^/]+$/);
+    await expect(gap).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('heading', { name: 'OT → Management' })).toBeVisible();
+    await expect(page.getByRole('application', { name: 'Flows from OT to Management' })).toBeVisible();
+    await expect(page.locator('[data-edge]')).toHaveCount(1);
+    await expect(node(page, 'Monitoring gateway')).toBeVisible();
+    await expect(page.getByText('mon-01', { exact: true })).toBeVisible();
     await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
     const details = page.getByRole('region', { name: 'Details' });
     await expect(details).toContainText('Gateway to monitoring server');
     await expect(details).toContainText('none lets it through');
-    await page.getByRole('button', { name: 'Guest', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Guest', exact: true })).toHaveAttribute('aria-expanded', 'true');
+
+    await matrix.locator('[data-cell="Cloud>Server"]').click();
+    await expect(page.getByRole('heading', { name: 'Cloud → Server' })).toBeVisible();
+    await expect(node(page, 'TMS core').first()).toContainText('TMS · Transport');
     await page.getByRole('button', { name: 'As list' }).click();
     await expect(
         page
@@ -263,6 +281,8 @@ test('the network plan shows each host with what runs on it, and the flow withou
             .filter({ hasText: 'Driver app to TMS' })
             .first(),
     ).toContainText('Driver app to TMS · 443/tcp · Driver app to TMS');
+    await page.getByRole('link', { name: 'Close' }).click();
+    await expect(page.getByText('Pick a cell to see its flows.')).toBeVisible();
 });
 
 // D-110: every edge ends at the middle of its pin (they were off by the width of a node's coloured border)
@@ -271,10 +291,13 @@ for (const path of [
     '/#/diagrams/network',
     '/#/diagrams/data',
     '/#/diagrams/infrastructure',
-    '/#/diagrams/network-plan',
+    '/#/diagrams/network-plan OT>Management',
 ])
     test(`every edge ends at the middle of its pin: ${path}`, async ({ page }) => {
-        await page.goto(path);
+        const [url = path, cell] = path.split(' ');
+        await page.goto(url);
+        // the network plan's graph is a cell of its zone matrix (D-112)
+        if (cell) await page.locator(`[data-cell="${cell}"]`).click();
         await expect(page.locator('[data-node]').first()).toBeVisible();
         const worst = await page.evaluate(() => {
             // only what is drawn: an edge's end at a node off screen has no pin to meet (D-110)

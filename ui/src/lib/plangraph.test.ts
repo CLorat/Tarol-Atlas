@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planGraph, type PlanGraphInput } from './plangraph';
+import { cellKey, planGraph, zoneMatrix, type PlanGraphInput } from './plangraph';
 import { reach } from './graph/scene';
 
 const t = (key: string, params?: Readonly<Record<string, string | number>>): string =>
@@ -154,5 +154,51 @@ describe('the network plan as a graph', () => {
         const lit = reach(scene, 'flow:gw:otz>management');
         expect([...lit.nodes].some((id) => id.includes(':gateway'))).toBe(true);
         expect([...lit.nodes].some((id) => id.includes(':tms'))).toBe(false);
+    });
+});
+
+describe('the zone matrix (D-112)', () => {
+    const m = zoneMatrix(input(), t);
+    const cell = (from: string, to: string) => m.cells.get(cellKey(from, to));
+
+    it('lists the zones by trust, the outside first, as rows and columns', () => {
+        expect(m.zones.map((z) => z.id)).toEqual(['outside', 'guestz', 'cloud', 'otz', 'server', 'management']);
+        expect(m.zones.find((z) => z.id === 'server')?.trust).toBe('enum.TrustLevel.High');
+    });
+    it('counts the flows from one zone to another and those no rule lets through', () => {
+        expect(cell('otz', 'management')).toMatchObject({ flows: 1, norule: 1, inside: false, higher: true });
+        expect(cell('otz', 'server')).toMatchObject({ flows: 1, norule: 0, higher: false });
+        expect(cell('cloud', 'server')).toMatchObject({ flows: 1, norule: 0, higher: true, names: ['drv'] });
+        expect(cell('server', 'server')).toMatchObject({ flows: 1, inside: true });
+        expect(cell('guestz', 'server')).toBeUndefined();
+    });
+    it('counts a flow once in a cell, however many ends it has there', () => {
+        const more = input();
+        // a second host for the TMS core in the server zone: the driver app's flow has two ends there
+        const twice: PlanGraphInput = {
+            ...more,
+            hosts: [...more.hosts, { id: 'app2', name: 'tms-app-02', segments: ['srv'], state: 'InUse' }],
+            applications: more.applications.map((a) => (a.id === 'tms' ? { ...a, hosts: ['app', 'app2'] } : a)),
+        };
+        expect(zoneMatrix(twice, t).cells.get(cellKey('cloud', 'server'))?.flows).toBe(1);
+    });
+    it('opens a cell as a graph of its two zones and only the flows between them', () => {
+        // and a flow within OT, which the cell OT → Management leaves out
+        const base = input();
+        const withOt: PlanGraphInput = {
+            ...base,
+            interfaces: [...base.interfaces, flow('ot', { fromDevice: 'sensor', toDevice: 'gateway' })],
+            devices: [...base.devices, { id: 'sensor', name: 'Cold store sensor', segments: ['ot'], state: 'InUse' }],
+        };
+        expect(zoneMatrix(withOt, t).cells.get(cellKey('otz', 'otz'))?.flows).toBe(1);
+        const scene = planGraph(withOt, new Set(), t, ['otz', 'management']);
+        expect(
+            scene.groups
+                .filter((g) => g.id.startsWith('zone:'))
+                .map((g) => g.id)
+                .sort(),
+        ).toEqual(['zone:management', 'zone:otz']);
+        expect(scene.edges.map((e) => e.id)).toEqual(['flow:gw:otz>management']);
+        expect(scene.groups.find((g) => g.id === 'zone:otz')).toMatchObject({ collapsed: false, collapsible: false });
     });
 });

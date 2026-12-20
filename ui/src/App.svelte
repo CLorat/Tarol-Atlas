@@ -108,6 +108,10 @@
 {#snippet dataLanesPage()}<DataflowGraph tab="categories" />{/snippet}
 {#snippet infraGraphPage()}<InfraGraph />{/snippet}
 {#snippet planGraphPage()}<PlanGraph />{/snippet}
+{#snippet planCellPage(params: Readonly<Record<string, string>>)}<PlanGraph
+        from={params['from'] ?? null}
+        to={params['to'] ?? null}
+    />{/snippet}
 {#snippet diagramsNav()}
     <li>
         <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
@@ -117,7 +121,7 @@
         </a>
     </li>
     <li>
-        <a href="#/diagrams/network" aria-current={current.startsWith('#/diagrams/network') ? 'page' : undefined}>
+        <a href="#/diagrams/network" aria-current={/^#\/diagrams\/network(\/|$)/.test(current) ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
                 {t('graph.net.title')} · {t('graph.prototype')}
             </span>
@@ -246,6 +250,7 @@
         '/diagrams/data/categories': dataLanesPage,
         '/diagrams/infrastructure': infraGraphPage,
         '/diagrams/network-plan': planGraphPage,
+        '/diagrams/network-plan/:from/:to': planCellPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
