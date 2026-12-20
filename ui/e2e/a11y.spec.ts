@@ -99,3 +99,13 @@ test('the process diagram', async ({ page }) => {
     await page.getByRole('button', { name: 'As list' }).click();
     await audit(page, 'process in focus as a list');
 });
+
+// D-103, V2: the network topology, plain and with a server picked
+test('the network diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/network');
+    await expect(page.getByRole('application', { name: 'Network topology diagram' })).toBeVisible();
+    await audit(page, 'network diagram');
+    await page.locator('[data-node]').filter({ hasText: 'ham-esx-01' }).first().click();
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await audit(page, 'network diagram, picked');
+});

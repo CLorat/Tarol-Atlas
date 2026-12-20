@@ -136,3 +136,39 @@ test('dragging the background pans, dragging a node nudges it and the nudge stay
     await page.getByRole('button', { name: 'Reset layout' }).click();
     await expect(page.getByRole('button', { name: 'Reset layout' })).toBeDisabled();
 });
+
+// D-103, V2: the network topology of HAM, the seed's server room
+const net = (page: Page) => page.getByRole('application', { name: 'Network topology diagram' });
+
+test('the topology draws HAM in tiers, each device a faceplate with its ports as pins', async ({ page }) => {
+    await page.goto('/#/diagrams/network');
+    await expect(net(page)).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Sites' }).getByRole('link', { name: 'HAM' })).toHaveAttribute(
+        'aria-current',
+        'page',
+    );
+    await expect(node(page, 'ham-core-sw-01')).toContainText('Te1/0/48');
+    await expect(node(page, 'ham-fw-01')).toContainText('port1');
+    await expect(node(page, 'Elbe Fibre')).toBeVisible();
+    const fw = (await node(page, 'ham-fw-01').boundingBox())!;
+    const sw = (await node(page, 'ham-core-sw-01').boundingBox())!;
+    const esx = (await node(page, 'ham-esx-01').boundingBox())!;
+    expect(fw.y).toBeLessThan(sw.y);
+    expect(sw.y).toBeLessThan(esx.y);
+});
+
+test('picking a server lights up its way to the outside; a link shows its VLANs', async ({ page }) => {
+    await page.goto('/#/diagrams/network');
+    await node(page, 'ham-esx-01').click();
+    await expect(node(page, 'ham-fw-01')).not.toHaveClass(/dim/);
+    await expect(node(page, 'ham-ups-01')).toHaveClass(/dim/);
+    await page.keyboard.press('Escape');
+    await page.locator('button.label', { hasText: 'HAM-MGMT (10)' }).click();
+    const details = page.getByRole('region', { name: 'Details' });
+    await expect(details).toContainText('C-HAM-020');
+    await expect(details).toContainText('Access');
+    await page.getByRole('button', { name: 'As list' }).click();
+    const row = page.getByRole('table', { name: 'Links' }).getByRole('row').filter({ hasText: 'Te1/0/48' }).first();
+    await expect(row).toContainText('ham-fw-01');
+    await expect(row).toContainText('HAM-SRV (20)');
+});

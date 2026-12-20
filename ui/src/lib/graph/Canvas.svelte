@@ -81,7 +81,15 @@
             const [ax, ay] = offset(a.id),
                 [bx, by] = offset(b.id);
             const below = Math.max(a.y + a.h + ay, b.y + b.h + by) + 14;
-            const p = path(pinPoint(a, pa, ax, ay), pa.side, pinPoint(b, pb, bx, by), pb.side, e.route, below);
+            const p = path(
+                pinPoint(a, pa, ax, ay),
+                pa.side,
+                pinPoint(b, pb, bx, by),
+                pb.side,
+                e.route,
+                below,
+                e.labelAt,
+            );
             return [{ e, p }];
         }),
     );
@@ -497,7 +505,9 @@
                     href={n.href ?? '#/'}
                     data-node={n.id}
                     draggable="false"
-                    style="left:{n.x + dx}px;top:{n.y + dy}px;width:{n.w}px;height:{n.h}px;--c:{colour(n.tone)}"
+                    style="left:{n.x + dx}px;top:{n.y + dy}px;width:{n.w}px;height:{n.h}px;--c:{colour(n.tone)}{n.padTop
+                        ? `;padding-top:${n.padTop}px`
+                        : ''}"
                     onclick={(e) => {
                         nodeClick(e, n);
                     }}
@@ -604,6 +614,16 @@
         --graph-management: #7c3aed;
         --graph-supporting: #5b6577;
         --graph-outside: #b45309;
+        --graph-trunk: #1d4ed8;
+        --graph-access: #15803d;
+        --graph-routed: #0f766e;
+        --graph-wan: #b45309;
+        --graph-vpn: #7c3aed;
+        --graph-firewall: #dc2626;
+        --graph-switch: #1d4ed8;
+        --graph-router: #0f766e;
+        --graph-server: #475569;
+        --graph-equipment: #64748b;
     }
     .bar {
         display: flex;
@@ -773,6 +793,8 @@
         color: var(--t-color-fg);
         text-decoration: none;
         font-size: 12px;
+        text-align: left;
+        align-items: flex-start;
         box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
         cursor: pointer;
         user-select: none;
@@ -840,6 +862,31 @@
     .pl.right {
         transform: translate(-100%, -50%);
         margin-left: -9px;
+    }
+    .pl.top {
+        transform: translate(-50%, 0);
+        margin-top: 7px;
+        font-size: 10px;
+    }
+    .pl.bottom {
+        transform: translate(-50%, -100%);
+        margin-top: -7px;
+        font-size: 10px;
+    }
+    .node.faceplate {
+        background: #1e293b;
+        border-color: #0f172a;
+        border-top-width: 1px;
+        border-left: 5px solid var(--c);
+        color: #f8fafc;
+    }
+    .node.faceplate .kind,
+    .node.faceplate .sub,
+    .node.faceplate .pl {
+        color: #e2e8f0;
+    }
+    .node.faceplate .pin {
+        border-color: #1e293b;
     }
     .details {
         position: absolute;
