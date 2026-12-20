@@ -107,9 +107,8 @@ test('one process in focus: what it receives and delivers, each level with its p
     await expect(details).toContainText('Telematics portal');
 });
 
-test('dragging the background pans, dragging a node nudges it and the nudge stays until Reset layout', async ({
-    page,
-}) => {
+// D-118: nodes stay where the view lays them out; dragging anywhere, a node too, pans, and doesn't pick
+test('dragging the background or a node pans, and a node stays where the view put it', async ({ page }) => {
     await page.goto('/#/diagrams/processes');
     const world = page.locator('.world');
     const before = await world.getAttribute('style');
@@ -121,20 +120,20 @@ test('dragging the background pans, dragging a node nudges it and the nudge stay
     expect(await world.getAttribute('style')).not.toBe(before);
 
     const dispatch = node(page, 'Dispatch');
+    const left = await dispatch.evaluate((n) => (n as HTMLElement).style.left);
+    const top = await dispatch.evaluate((n) => (n as HTMLElement).style.top);
     const at = (await dispatch.boundingBox())!;
+    const panned = await world.getAttribute('style');
     await page.mouse.move(at.x + 40, at.y + 12);
     await page.mouse.down();
     await page.mouse.move(at.x + 40, at.y + 92, { steps: 5 });
     await page.mouse.up();
-    const moved = (await dispatch.boundingBox())!;
-    expect(moved.y).toBeGreaterThan(at.y + 40);
+    // the whole picture moved, the node with it, but not within it
+    expect(await world.getAttribute('style')).not.toBe(panned);
+    expect(await dispatch.evaluate((n) => (n as HTMLElement).style.left)).toBe(left);
+    expect(await dispatch.evaluate((n) => (n as HTMLElement).style.top)).toBe(top);
     await expect(page.getByRole('region', { name: 'Details' })).toBeHidden();
-    const reset = page.getByRole('button', { name: 'Reset layout' });
-    await expect(reset).toBeEnabled();
-    await page.reload();
-    await expect(page.getByRole('button', { name: 'Reset layout' })).toBeEnabled();
-    await page.getByRole('button', { name: 'Reset layout' }).click();
-    await expect(page.getByRole('button', { name: 'Reset layout' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Reset layout' })).toHaveCount(0);
 });
 
 // D-103, V2: the network topology of HAM, the seed's server room

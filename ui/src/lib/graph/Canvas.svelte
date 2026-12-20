@@ -3,8 +3,8 @@
   The graph views' canvas (D-103), shared by every view; the view lays out its scene, the canvas draws it and lets one move
   around: pan (drag the background, arrow keys), zoom (wheel, pinch, the buttons, + and −), Fit (0), a minimap, a search
   that picks and centres a node, the legend's edge types shown or hidden, a picked item lighting up what it depends on and
-  what depends on it (the rest greyed), groups collapsed, nodes nudged by hand (kept in this browser, Reset layout), and the
-  details of the picked node or edge. A node is a link to its page: a click picks it, Enter or a double click opens it;
+  what depends on it (the rest greyed), groups collapsed, and the details of the picked node or edge. Nodes stay where the
+  view lays them out (D-118): dragging anywhere, a node too, pans. A node is a link to its page: a click picks it, Enter or a double click opens it;
   arrow keys on a node move to the nearest node that way, Space picks it, Escape lets go.
 -->
 <script lang="ts">
@@ -45,7 +45,7 @@
         scene: Scene;
         /** The canvas's accessible name. */
         label: string;
-        /** Where nudged positions are kept in this browser (`atlas.graph.<view>`). */
+        /** Where this view's line settings are kept in this browser (`atlas.graph.<view>`). */
         storageKey: string;
         /** The picked node's or edge's id. */
         picked?: string | null;
@@ -73,34 +73,14 @@
     const styleOf = (type: string): LineStyle => lines.styles[type] ?? 'auto';
     let search = $state('');
 
-    // nudged positions: per view, in this browser only (G-8); unreadable storage just means none
-    function load(): Record<string, readonly [number, number]> {
-        try {
-            const raw = localStorage.getItem(storageKey);
-            return raw ? (JSON.parse(raw) as Record<string, readonly [number, number]>) : {};
-        } catch {
-            return {};
-        }
-    }
-    let moved: Record<string, readonly [number, number]> = $state(load());
-    function save(): void {
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(moved));
-        } catch {
-            // private window or storage blocked: the nudge lasts until the page is left
-        }
-    }
-    function resetLayout(): void {
-        moved = {};
-        try {
-            localStorage.removeItem(storageKey);
-        } catch {
-            // nothing kept
-        }
+    // positions nudged by hand were kept here before D-118; nodes stay where the view lays them out now
+    try {
+        localStorage.removeItem(untrack(() => storageKey));
+    } catch {
+        // nothing kept
     }
 
-    const offset = (id: string): readonly [number, number] => moved[id] ?? [0, 0];
-    // the view's layout with each gap widened by the room its bundles of edges need (D-114); nudges move nodes after that
+    // the view's layout with each gap widened by the room its bundles of edges need (D-114)
     const scene = $derived(spread(given));
     const byId = $derived(new Map(scene.nodes.map((n) => [n.id, n])));
     const belongs = $derived(belonging(scene));
@@ -111,8 +91,8 @@
     const shown = $derived(scene.edges.filter((e) => !hidden.has(e.type)));
     // every edge routed at once (D-111): along tracks in the gaps between the nodes and frames, like an underground map
     const routed = $derived.by(() => {
-        const { wires, edges } = wiresOf({ ...scene, edges: shown }, offset);
-        const paths = routeAll(wires, obstaclesOf(scene, offset), routing(lines.shape));
+        const { wires, edges } = wiresOf({ ...scene, edges: shown });
+        const paths = routeAll(wires, obstaclesOf(scene), routing(lines.shape));
         return edges.flatMap((e) => {
             const p = paths.get(e.id);
             return p ? [{ e, p, box: p.box }] : [];
@@ -159,10 +139,7 @@
     const windowKey = $derived(drawWindow(tx, ty, k, vw, vh).join(','));
     const view = $derived(windowKey.split(',').map(Number) as unknown as Rect);
     const onScreen = $derived(
-        scene.nodes.filter((n) => {
-            const [dx, dy] = offset(n.id);
-            return n.id === picked || meets([n.x + dx, n.y + dy, n.x + dx + n.w, n.y + dy + n.h], view);
-        }),
+        scene.nodes.filter((n) => n.id === picked || meets([n.x, n.y, n.x + n.w, n.y + n.h], view)),
     );
     const visibleIds = $derived(new Set(onScreen.map((n) => n.id)));
     const drawn = $derived(
@@ -194,9 +171,8 @@
         k = nk;
     }
     function centre(n: Node): void {
-        const [dx, dy] = offset(n.id);
-        const cx = (n.x + dx + n.w / 2) * k + tx,
-            cy = (n.y + dy + n.h / 2) * k + ty;
+        const cx = (n.x + n.w / 2) * k + tx,
+            cy = (n.y + n.h / 2) * k + ty;
         if (cx < 40 || cx > vw - 40 || cy < 40 || cy > vh - 40) {
             tx += vw / 2 - cx;
             ty += vh / 2 - cy;
@@ -204,7 +180,7 @@
     }
 
     $effect(() => {
-        // a new scene fits; zooming, panning and nudging afterwards don't
+        // a new scene fits; zooming and panning afterwards don't
         void bounds(scene);
         untrack(() => {
             fit(true);
@@ -219,7 +195,7 @@
         };
     });
 
-    // pointer: drag the background to pan, two fingers to pinch, drag a node to nudge it
+    // pointer: drag to pan (on a node too), two fingers to pinch
     // the pointers down on the canvas (not state: only the handlers read them)
     let pointers: readonly (readonly [number, number, number])[] = [];
     const two = (): [readonly [number, number], readonly [number, number]] => [
@@ -232,24 +208,16 @@
     let pan: readonly [number, number] | null = null;
     let panFrom: readonly [number, number] | null = null;
     let pinch: { d: number; k: number } | null = null;
-    let nudge: { id: string; x: number; y: number; ox: number; oy: number; moved: boolean } | null = null;
     let swallowClick = false;
     function down(e: PointerEvent): void {
         track(e);
         const target = e.target as Element;
-        const node = target.closest<HTMLElement>('[data-node]');
         if (pointers.length === 2) {
             const [p, q] = two();
             pinch = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), k };
             pan = null;
-            nudge = null;
-        } else if (node?.dataset['node']) {
-            const [ox, oy] = offset(node.dataset['node']);
-            // captured only once it really moves: a capture now would take the click that picks the node
-            nudge = { id: node.dataset['node'], x: e.clientX, y: e.clientY, ox, oy, moved: false };
-            return;
-        } else if (!target.closest('button, a, input, .details')) {
-            // captured once it moves, like a nudge, so a click on an edge still reaches the edge
+        } else if (target.closest('[data-node]') || !target.closest('button, a, input, .details')) {
+            // captured only once it moves, so a click on a node or an edge still picks it
             pan = [e.clientX - tx, e.clientY - ty];
             panFrom = [e.clientX, e.clientY];
             return;
@@ -267,13 +235,6 @@
                 (p[0] + q[0]) / 2 - r.left,
                 (p[1] + q[1]) / 2 - r.top,
             );
-        } else if (nudge) {
-            const dx = (e.clientX - nudge.x) / k,
-                dy = (e.clientY - nudge.y) / k;
-            if (!nudge.moved && Math.hypot(dx * k, dy * k) < 4) return;
-            if (!nudge.moved) viewport?.setPointerCapture(e.pointerId);
-            nudge.moved = true;
-            moved = { ...moved, [nudge.id]: [Math.round(nudge.ox + dx), Math.round(nudge.oy + dy)] };
         } else if (pan) {
             if (panFrom) {
                 if (Math.hypot(e.clientX - panFrom[0], e.clientY - panFrom[1]) < 3) return;
@@ -286,13 +247,10 @@
     }
     function up(e: PointerEvent): void {
         pointers = pointers.filter((q) => q[0] !== e.pointerId);
-        if (nudge?.moved) {
-            save();
-            swallowClick = true;
-        }
+        // a drag that panned from a node doesn't also pick it
+        if (pan && panFrom === null) swallowClick = true;
         if (pointers.length < 2) pinch = null;
         pan = null;
-        nudge = null;
     }
     function wheel(e: WheelEvent): void {
         if (!viewport) return;
@@ -339,7 +297,7 @@
         const side = sides[e.key];
         if (side) {
             e.preventDefault();
-            const placed = scene.nodes.map((m) => ({ ...m, x: m.x + offset(m.id)[0], y: m.y + offset(m.id)[1] }));
+            const placed = scene.nodes;
             const here = placed.find((m) => m.id === n.id);
             const next = here ? nearest(placed, here, side) : null;
             if (next) {
@@ -550,9 +508,6 @@
         >
             {t('graph.fit')}
         </button>
-        <button type="button" onclick={resetLayout} disabled={Object.keys(moved).length === 0}>
-            {t('graph.reset')}
-        </button>
     </div>
     {#if lines.colourBy === 'belongs' && belongs.colours.size > 0}
         <p class="belongs">
@@ -649,7 +604,6 @@
                 {/if}
             {/each}
             {#each onScreen as n (n.id)}
-                {@const [dx, dy] = offset(n.id)}
                 <a
                     class="node {n.shape ?? 'card'}"
                     class:dim={lit !== null && !lit.nodes.has(n.id)}
@@ -657,7 +611,7 @@
                     href={n.href ?? '#/'}
                     data-node={n.id}
                     draggable="false"
-                    style="left:{n.x + dx}px;top:{n.y + dy}px;width:{n.w}px;height:{n.h}px;--c:{colour(n.tone)}{n.padTop
+                    style="left:{n.x}px;top:{n.y}px;width:{n.w}px;height:{n.h}px;--c:{colour(n.tone)}{n.padTop
                         ? `;padding-top:${n.padTop}px`
                         : ''}"
                     onclick={(e) => {
@@ -692,7 +646,7 @@
                                 <span
                                     class="dot"
                                     aria-hidden="true"
-                                    style="left:{d.x - n.x - dx}px;top:{d.y - n.y - dy}px;--p:{d.c}"
+                                    style="left:{d.x - n.x}px;top:{d.y - n.y}px;--p:{d.c}"
                                 ></span>
                             {/each}
                             {#if detail && p.label}<span
@@ -744,8 +698,8 @@
                     {/each}
                     {#each scene.nodes as n (n.id)}
                         <rect
-                            x={(n.x + offset(n.id)[0] - mm.x0) * mm.s}
-                            y={(n.y + offset(n.id)[1] - mm.y0) * mm.s}
+                            x={(n.x - mm.x0) * mm.s}
+                            y={(n.y - mm.y0) * mm.s}
                             width={Math.max(2, n.w * mm.s)}
                             height={Math.max(2, n.h * mm.s)}
                             class="mn"

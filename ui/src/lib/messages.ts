@@ -336,7 +336,6 @@ export const appEn: Readonly<Record<string, string>> = {
     'graph.zoomIn': 'Zoom in',
     'graph.zoomOut': 'Zoom out',
     'graph.fit': 'Fit',
-    'graph.reset': 'Reset layout',
     'graph.lines': 'Lines',
     'graph.lines.shape': 'Line shape',
     'graph.lines.shape.metro': 'Metro: straight, 45° bends',
