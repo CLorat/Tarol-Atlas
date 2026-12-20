@@ -109,3 +109,13 @@ test('the network diagram', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
     await audit(page, 'network diagram, picked');
 });
+
+// D-103, GV3: application and data flow, both tabs
+test('the data flow diagrams', async ({ page }) => {
+    await page.goto('/#/diagrams/data');
+    await expect(page.getByRole('application', { name: 'Application and data flow diagram' })).toBeVisible();
+    await audit(page, 'data flow diagram');
+    await page.goto('/#/diagrams/data/categories');
+    await expect(page.getByRole('application', { name: 'Data flow by category diagram' })).toBeVisible();
+    await audit(page, 'data flow by category');
+});

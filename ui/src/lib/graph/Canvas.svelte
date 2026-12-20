@@ -624,6 +624,16 @@
         --graph-router: #0f766e;
         --graph-server: #475569;
         --graph-equipment: #64748b;
+        --graph-storage: #0f766e;
+        /* the data categories, in the order they are listed (dataflowgraph.ts) */
+        --graph-cat0: #1d4ed8;
+        --graph-cat1: #b45309;
+        --graph-cat2: #7c3aed;
+        --graph-cat3: #0f766e;
+        --graph-cat4: #be185d;
+        --graph-cat5: #4d7c0f;
+        --graph-cat6: #0369a1;
+        --graph-cat7: #a16207;
     }
     .bar {
         display: flex;

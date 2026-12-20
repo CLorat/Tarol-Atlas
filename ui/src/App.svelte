@@ -20,6 +20,7 @@
     import NetworkPlan from './lib/NetworkPlan.svelte';
     import ProcessGraph from './lib/ProcessGraph.svelte';
     import NetworkGraph from './lib/NetworkGraph.svelte';
+    import DataflowGraph from './lib/DataflowGraph.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -101,6 +102,8 @@
 {#snippet networkSitePage(params: Readonly<Record<string, string>>)}<NetworkGraph
         site={params['site'] ?? null}
     />{/snippet}
+{#snippet dataGraphPage()}<DataflowGraph />{/snippet}
+{#snippet dataLanesPage()}<DataflowGraph tab="categories" />{/snippet}
 {#snippet diagramsNav()}
     <li>
         <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
@@ -113,6 +116,15 @@
         <a href="#/diagrams/network" aria-current={current.startsWith('#/diagrams/network') ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
                 {t('graph.net.title')} · {t('graph.prototype')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="#/diagrams/data" aria-current={current.startsWith('#/diagrams/data') ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
+                class="t-nav-label"
+            >
+                {t('graph.data.title')} · {t('graph.prototype')}
             </span>
         </a>
     </li>
@@ -204,6 +216,8 @@
         '/diagrams/processes/:id': processFocusPage,
         '/diagrams/network': networkGraphPage,
         '/diagrams/network/:site': networkSitePage,
+        '/diagrams/data': dataGraphPage,
+        '/diagrams/data/categories': dataLanesPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
