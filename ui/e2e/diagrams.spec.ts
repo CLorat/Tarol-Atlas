@@ -300,4 +300,9 @@ for (const path of [
             return max;
         });
         expect(worst).toBeLessThan(1);
+        // D-111: like an underground map, straight runs and rounded bends, no curves across the picture
+        const curved = await page
+            .locator('g[data-edge] path.line')
+            .evaluateAll((ls) => ls.filter((l) => /[CcSsAa]/.test(l.getAttribute('d') ?? '')).length);
+        expect(curved).toBe(0);
     });

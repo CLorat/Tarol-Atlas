@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProcessGraphInput } from './processgraph';
 import { acyclic, columns, processFocus, processLandscape, wires } from './processgraph';
-import { path, reach, type Scene } from './graph/scene';
+import { reach, type Scene } from './graph/scene';
 
 const t = (key: string, params?: Readonly<Record<string, string | number>>): string =>
     params ? `${key} ${JSON.stringify(params)}` : key;
@@ -197,13 +197,5 @@ describe('a picked item lights up its chain', () => {
     });
     it('goes one step for neighbours only', () => {
         expect([...reach(scene, 'a', 'neighbours').nodes].sort()).toEqual(['a', 'b']);
-    });
-});
-
-describe('an edge between two pins', () => {
-    it('is a straight line when the pins are level, and leaves a pin straight out of its side otherwise', () => {
-        expect(path([0, 50], 'right', [200, 50], 'left').d).toBe('M0,50 H200');
-        const d = path([0, 50], 'right', [200, 90], 'left').d;
-        expect(d).toMatch(/^M0,50 C\d+,50 \d+,90 200,90$/);
     });
 });

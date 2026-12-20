@@ -327,7 +327,7 @@ export function systemsView(input: DataflowInput, t: Texts): Scene {
             to: [dst(i), `in:${i.id}`] as const,
             type: c.typeOf(i),
             dashed: manual(i),
-            route: (at.get(dst(i))?.x ?? 0) > (at.get(src(i))?.x ?? 0) ? ('curve' as const) : ('loop' as const),
+            route: (at.get(dst(i))?.x ?? 0) > (at.get(src(i))?.x ?? 0) ? ('track' as const) : ('loop' as const),
             summary: [
                 i.name,
                 [i.protocol, i.ports].filter((v) => v).join(' · '),

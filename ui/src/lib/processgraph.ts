@@ -629,7 +629,7 @@ export function processLandscape(input: ProcessGraphInput, collapsed: ReadonlySe
             dashed: !w.paired,
             route:
                 from[0].startsWith('from:') || to[0].startsWith('to:') || colOf(to[0]) > colOf(from[0])
-                    ? 'curve'
+                    ? 'track'
                     : 'loop',
             summary: w.flow.subject,
             details: flowDetails(c, w),
@@ -649,7 +649,7 @@ export function processLandscape(input: ProcessGraphInput, collapsed: ReadonlySe
             type: 'handover',
             // a supporting process hands over to many: its edges show when it (or what it hands to) is picked
             quiet: c.process.get(a)?.kind === 'Supporting',
-            route: colOf(to[0]) > colOf(from[0]) ? 'curve' : 'loop',
+            route: colOf(to[0]) > colOf(from[0]) ? 'track' : 'loop',
             summary: t('graph.handover'),
             details: {
                 kind: t('graph.handover'),
