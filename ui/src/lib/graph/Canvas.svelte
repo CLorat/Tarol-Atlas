@@ -23,7 +23,7 @@
         type Scene,
         type Side,
     } from './scene';
-    import { routeAll, type Wire } from './route';
+    import { pillLength, routeAll, type Wire } from './route';
 
     let {
         scene,
@@ -121,6 +121,22 @@
             return p ? [{ e, p, box: p.box }] : [];
         });
     });
+    // how many shown edges meet each pin: a pin with more is drawn as a pill they run into side by side (D-113)
+    const degree = $derived.by(() => {
+        const d: Record<string, number> = {};
+        for (const { e } of routed) {
+            for (const [node, pin] of [e.from, e.to]) d[`${node}|${pin}`] = (d[`${node}|${pin}`] ?? 0) + 1;
+        }
+        return d;
+    });
+    const pill = (node: string, pin: string, side: Side): string => {
+        const n = degree[`${node}|${pin}`] ?? 1;
+        if (n < 2) return '';
+        const len = pillLength(n);
+        return side === 'top' || side === 'bottom'
+            ? `;width:${len}px;margin-left:${-len / 2}px;border-radius:5px`
+            : `;height:${len}px;margin-top:${-len / 2}px;border-radius:5px`;
+    };
     const lit = $derived(picked ? reach({ ...scene, edges: shown }, picked, how) : null);
     // a quiet edge is drawn only while lit
     const quietOk = $derived(routed.filter(({ e }) => !e.quiet || lit?.edges.has(e.id) === true));
@@ -523,6 +539,8 @@
                     {@const dim = lit !== null && !lit.edges.has(e.id)}
                     <g data-edge={e.id} class="edge" class:dim class:on={picked === e.id}>
                         <path d={p.d} class="hit" />
+                        <!-- a band of the background under the line: where edges cross, the later one cuts a gap (D-113) -->
+                        <path d={p.d} class="casing" />
                         <path
                             d={p.d}
                             class="line"
@@ -581,7 +599,12 @@
                                 class="pin"
                                 class:hollow={p.hollow}
                                 aria-hidden="true"
-                                style="left:{px - n.x}px;top:{py - n.y}px;--p:{colour(p.type)}"
+                                class:pill={(degree[`${n.id}|${p.id}`] ?? 1) > 1}
+                                style="left:{px - n.x}px;top:{py - n.y}px;--p:{colour(p.type)}{pill(
+                                    n.id,
+                                    p.id,
+                                    p.side,
+                                )}"
                             ></span>
                             {#if detail && p.label}<span
                                     class="pl {p.side}"
@@ -820,7 +843,14 @@
     }
     .edge .line {
         fill: none;
-        stroke-width: 1.8;
+        stroke-width: 2.5;
+        stroke-linejoin: round;
+    }
+    .edge .casing {
+        fill: none;
+        stroke: var(--t-color-bg-subtle);
+        stroke-width: 6.5;
+        stroke-linejoin: round;
     }
     .edge .hit {
         fill: none;
@@ -830,7 +860,10 @@
         cursor: pointer;
     }
     .edge.on .line {
-        stroke-width: 3.2;
+        stroke-width: 4;
+    }
+    .edge.on .casing {
+        stroke-width: 8;
     }
     .edge.dim {
         opacity: 0.12;

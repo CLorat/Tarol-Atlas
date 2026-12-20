@@ -210,6 +210,8 @@ test('the layers go from the systems down to the power, and picking TMS lights u
     page,
 }) => {
     await page.goto('/#/diagrams/infrastructure');
+    // the UPS feeds both PDUs from one pin: a pill they run into side by side (D-113)
+    await expect(node(page, 'ham-ups-01').locator('.pin.pill')).toHaveCount(1);
     await expect(page.getByRole('application', { name: 'Infrastructure dependency diagram' })).toBeVisible();
     const y = async (name: string) => (await node(page, name).boundingBox())!.y;
     expect(await y('TMS')).toBeLessThan(await y('TMS core'));
@@ -304,9 +306,15 @@ for (const path of [
             const nodes = [...document.querySelectorAll('[data-node]')].map((n) => n.getBoundingClientRect());
             const near = (x: number, y: number): boolean =>
                 nodes.some((r) => x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8);
+            // a pin's middle line: a point for a round pin, its long axis for a pill several edges run into (D-113)
             const pins = [...document.querySelectorAll('.pin')].map((p) => {
                 const r = p.getBoundingClientRect();
-                return [r.x + r.width / 2, r.y + r.height / 2] as const;
+                const cx = r.x + r.width / 2,
+                    cy = r.y + r.height / 2,
+                    hx = Math.max(0, r.width - r.height) / 2,
+                    hy = Math.max(0, r.height - r.width) / 2;
+                return (x: number, y: number): number =>
+                    Math.hypot(Math.max(0, Math.abs(x - cx) - hx), Math.max(0, Math.abs(y - cy) - hy));
             });
             let max = 0;
             for (const line of document.querySelectorAll<SVGPathElement>('g[data-edge] path.line')) {
@@ -316,8 +324,7 @@ for (const path of [
                     const p = line.getPointAtLength(at);
                     const x = m.a * p.x + m.c * p.y + m.e,
                         y = m.b * p.x + m.d * p.y + m.f;
-                    if (near(x, y))
-                        max = Math.max(max, Math.min(...pins.map(([px, py]) => Math.hypot(px - x, py - y))));
+                    if (near(x, y)) max = Math.max(max, Math.min(...pins.map((d) => d(x, y))));
                 }
             }
             return max;
@@ -328,4 +335,15 @@ for (const path of [
             .locator('g[data-edge] path.line')
             .evaluateAll((ls) => ls.filter((l) => /[CcSsAa]/.test(l.getAttribute('d') ?? '')).length);
         expect(curved).toBe(0);
+        // D-113: under every line a band of the background, so where two edges cross the later one cuts a gap
+        const lines = await page.locator('g[data-edge] path.line').count();
+        expect(lines).toBeGreaterThan(0);
+        await expect(page.locator('g[data-edge] path.casing')).toHaveCount(lines);
+        // a pin several edges meet is a pill along its side, as long as their lanes
+        for (const p of await page.locator('.pin.pill').all()) {
+            const box = await p.boundingBox();
+            expect(Math.max(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThan(
+                Math.min(box?.width ?? 0, box?.height ?? 0),
+            );
+        }
     });
