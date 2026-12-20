@@ -23,10 +23,11 @@
         type Scene,
         type Side,
     } from './scene';
-    import { pillLength, routeAll, type Wire } from './route';
+    import { pillLength, routeAll } from './route';
+    import { obstaclesOf, spread, wiresOf } from './spread';
 
     let {
-        scene,
+        scene: given,
         label,
         storageKey,
         picked = $bindable(null),
@@ -82,41 +83,15 @@
     }
 
     const offset = (id: string): readonly [number, number] => moved[id] ?? [0, 0];
+    // the view's layout with each gap widened by the room its bundles of edges need (D-114); nudges move nodes after that
+    const scene = $derived(spread(given));
     const byId = $derived(new Map(scene.nodes.map((n) => [n.id, n])));
     const shown = $derived(scene.edges.filter((e) => !hidden.has(e.type)));
     // every edge routed at once (D-111): along tracks in the gaps between the nodes and frames, like an underground map
     const routed = $derived.by(() => {
-        const wires: Wire[] = [];
-        const kept: Scene['edges'][number][] = [];
-        for (const e of shown) {
-            const a = byId.get(e.from[0]),
-                b = byId.get(e.to[0]);
-            const pa = a?.pins.find((p) => p.id === e.from[1]),
-                pb = b?.pins.find((p) => p.id === e.to[1]);
-            if (!a || !b || !pa || !pb) continue;
-            const [ax, ay] = offset(a.id),
-                [bx, by] = offset(b.id);
-            wires.push({
-                id: e.id,
-                a: pinPoint(a, pa, ax, ay),
-                sa: pa.side,
-                b: pinPoint(b, pb, bx, by),
-                sb: pb.side,
-                ...(e.route ? { route: e.route } : {}),
-                below: Math.max(a.y + a.h + ay, b.y + b.h + by) + 14,
-                ...(e.labelAt === undefined ? {} : { at: e.labelAt }),
-            });
-            kept.push(e);
-        }
-        const obstacles: Rect[] = [
-            ...scene.nodes.map((n): Rect => {
-                const [dx, dy] = offset(n.id);
-                return [n.x + dx, n.y + dy, n.x + dx + n.w, n.y + dy + n.h];
-            }),
-            ...scene.groups.filter((g) => g.band !== true).map((g): Rect => [g.x, g.y, g.x + g.w, g.y + g.h]),
-        ];
-        const paths = routeAll(wires, obstacles);
-        return kept.flatMap((e) => {
+        const { wires, edges } = wiresOf({ ...scene, edges: shown }, offset);
+        const paths = routeAll(wires, obstaclesOf(scene, offset));
+        return edges.flatMap((e) => {
             const p = paths.get(e.id);
             return p ? [{ e, p, box: p.box }] : [];
         });
@@ -126,6 +101,20 @@
         const d: Record<string, number> = {};
         for (const { e } of routed) {
             for (const [node, pin] of [e.from, e.to]) d[`${node}|${pin}`] = (d[`${node}|${pin}`] ?? 0) + 1;
+        }
+        return d;
+    });
+    // where each edge meets a pill: a dot in its colour on its lane (D-114), relative to the world
+    const dots = $derived.by(() => {
+        const d: Record<string, { x: number; y: number; c: string }[]> = {};
+        for (const { e, p } of routed) {
+            for (const [key, at] of [
+                [`${e.from[0]}|${e.from[1]}`, p.points[0]],
+                [`${e.to[0]}|${e.to[1]}`, p.points.at(-1)],
+            ] as const) {
+                if (!at || (degree[key] ?? 1) < 2) continue;
+                (d[key] ??= []).push({ x: at[0], y: at[1], c: colour(e.type) });
+            }
         }
         return d;
     });
@@ -606,6 +595,13 @@
                                     p.side,
                                 )}"
                             ></span>
+                            {#each dots[`${n.id}|${p.id}`] ?? [] as d, i (i)}
+                                <span
+                                    class="dot"
+                                    aria-hidden="true"
+                                    style="left:{d.x - n.x - dx}px;top:{d.y - n.y - dy}px;--p:{d.c}"
+                                ></span>
+                            {/each}
                             {#if detail && p.label}<span
                                     class="pl {p.side}"
                                     aria-hidden="true"
@@ -981,6 +977,20 @@
     }
     .pin.hollow {
         background: var(--t-color-bg);
+    }
+    /* a pin several edges meet: an interchange, white with a dark rim, a dot in each edge's colour on its lane (D-114) */
+    .pin.pill {
+        background: var(--t-color-bg);
+        border: 2px solid #334155;
+        box-shadow: none;
+    }
+    .dot {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        margin: -2.5px 0 0 -2.5px;
+        border-radius: 50%;
+        background: var(--p);
     }
     .pl {
         position: absolute;

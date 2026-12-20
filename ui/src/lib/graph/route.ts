@@ -54,6 +54,16 @@ interface Flow {
     readonly lead: readonly Point[];
 }
 
+/**
+ * Room a gap lacks for its tracks (D-114): along `axis`, at `at` (inside the gap), `extra` px more would give each track its
+ * full space and two tracks' width to spare, like the verge of a motorway. A view's layout doesn't know how many edges will share a gap; spread.ts widens it.
+ */
+export interface Room {
+    readonly axis: 'x' | 'y';
+    readonly at: number;
+    readonly extra: number;
+}
+
 /** How edges look where they bend and where several leave or enter one pin (D-113). */
 export interface Style {
     /** `diagonal`: each bend cut at 45°, like an underground map; `round`: a rounded corner. */
@@ -62,7 +72,7 @@ export interface Style {
     readonly fan: number;
 }
 
-export const METRO: Style = { bends: 'diagonal', fan: 6 };
+export const METRO: Style = { bends: 'diagonal', fan: 8 };
 
 /** How long a pin's pill is across its side for `n` edges (D-113): a round pin for one, longer for each more. */
 export const pillLength = (n: number, size = 10, style: Style = METRO): number => size + Math.max(0, n - 1) * style.fan;
@@ -79,6 +89,7 @@ export function routeAll(
     wires: readonly Wire[],
     obstacles: readonly Rect[] = [],
     style: Style = METRO,
+    room?: Room[],
 ): Map<string, Routed> {
     const fanned = fan(wires, style.fan);
     const out = new Map<string, Routed>();
@@ -99,9 +110,10 @@ export function routeAll(
         else out.set(w.id, finish(other(w), w.at ?? 0.5));
     }
     for (const transposed of [false, true]) {
-        for (const channel of channels(flows.filter((f) => f.transposed === transposed))) placeTracks(channel, out);
+        for (const channel of channels(flows.filter((f) => f.transposed === transposed)))
+            placeTracks(channel, out, room);
     }
-    placeLoops(loops, out);
+    placeLoops(loops, out, frames[0], room);
     // put each fanned edge back onto its pins, and draw its bends
     for (const wire of fanned) {
         const r = out.get(wire.id);
@@ -266,7 +278,7 @@ function channels(flows: readonly Flow[]): Flow[][] {
  * flows going left below them, the one starting furthest left first: so flows that run side by side don't cross. Flows
  * whose runs don't overlap share a track.
  */
-function placeTracks(channel: readonly Flow[], out: Map<string, Routed>): void {
+function placeTracks(channel: readonly Flow[], out: Map<string, Routed>, room?: Room[]): void {
     const lo = Math.max(...channel.map((f) => f.band[0])),
         hi = Math.min(...channel.map((f) => f.band[1]));
     const right = channel.filter((f) => f.b[0] - f.a[0] >= 0.5).sort((p, q) => q.a[0] - p.a[0] || q.b[0] - p.b[0]);
@@ -284,6 +296,11 @@ function placeTracks(channel: readonly Flow[], out: Map<string, Routed>): void {
         track.set(f.id, k);
     }
     const n = tracks.length;
+    const extra = (n + 2) * TRACK - (hi - lo);
+    if (room && n > 1 && extra > 0) {
+        const at = (lo + hi) / 2;
+        room.push({ axis: channel[0]?.transposed ? 'x' : 'y', at, extra });
+    }
     const step = n > 1 ? Math.max(3, Math.min(TRACK, (hi - lo) / (n - 1))) : 0;
     const first = (lo + hi) / 2 - (step * (n - 1)) / 2;
     for (const f of channel) {
@@ -301,25 +318,37 @@ function placeTracks(channel: readonly Flow[], out: Map<string, Routed>): void {
 }
 
 /** Returning edges, run below their ends; several below the same row each get their own track, one under the other. */
-function placeLoops(loops: readonly Wire[], out: Map<string, Routed>): void {
+function placeLoops(loops: readonly Wire[], out: Map<string, Routed>, obstacles: readonly Rect[], room?: Room[]): void {
     const o = 24;
-    const rows = new Map<number, (readonly [number, number])[][]>();
+    const rows = new Map<number, { base: number; x0: number; x1: number; tracks: (readonly [number, number])[][] }>();
     for (const w of [...loops].sort((p, q) => Math.abs(q.b[0] - q.a[0]) - Math.abs(p.b[0] - p.a[0]))) {
         const sx = w.a[0] + dir[w.sa][0] * o,
             ex = w.b[0] + dir[w.sb][0] * o;
         const base = Math.max(w.below ?? 0, w.a[1] + R, w.b[1] + R);
         const key = Math.round(base / TRACK);
-        const tracks = rows.get(key) ?? [];
-        rows.set(key, tracks);
+        const row = rows.get(key) ?? { base, x0: Infinity, x1: -Infinity, tracks: [] };
+        rows.set(key, row);
         const run = [Math.min(sx, ex) - TRACK, Math.max(sx, ex) + TRACK] as const;
-        let k = tracks.findIndex((list) => list.every(([s, e]) => run[1] < s || run[0] > e));
+        row.x0 = Math.min(row.x0, run[0]);
+        row.x1 = Math.max(row.x1, run[1]);
+        let k = row.tracks.findIndex((list) => list.every(([s, e]) => run[1] < s || run[0] > e));
         if (k < 0) {
-            k = tracks.length;
-            tracks.push([]);
+            k = row.tracks.length;
+            row.tracks.push([]);
         }
-        tracks[k]?.push(run);
+        row.tracks[k]?.push(run);
         const y = base + k * TRACK;
         out.set(w.id, finish([w.a, [sx, w.a[1]], [sx, y], [ex, y], [ex, w.b[1]], w.b], w.at ?? 0.5));
+    }
+    if (!room) return;
+    // the room below a row of returning edges: down to the first thing under them
+    for (const row of rows.values()) {
+        let free = Infinity;
+        for (const r of obstacles) {
+            if (r[1] > row.base && r[0] < row.x1 && r[2] > row.x0) free = Math.min(free, r[1] - row.base);
+        }
+        const extra = (row.tracks.length + 2) * TRACK - free;
+        if (extra > 0 && free < Infinity) room.push({ axis: 'y', at: row.base, extra });
     }
 }
 
