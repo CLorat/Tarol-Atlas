@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { along, routeAll, STUB, type Wire } from './route';
+import { along, METRO, pillLength, routeAll, STUB, type Style, type Wire } from './route';
 import type { Point } from './scene';
 
+const ROUND: Style = { bends: 'round', fan: 0 };
 const down = (id: string, a: Point, b: Point): Wire => ({ id, a, sa: 'bottom', b, sb: 'top' });
 const pts = (m: Map<string, { points: readonly Point[] }>, id: string): readonly Point[] => m.get(id)?.points ?? [];
 
@@ -34,7 +35,7 @@ describe('edges routed like an underground map (D-111)', () => {
         expect(p[1]?.[0]).toBe(0); // straight down out of the bottom pin
         expect(p.at(-2)?.[0]).toBe(300); // straight down into the top pin
         expect(square(p)).toBe(true);
-        expect(m.get('e')?.d).toContain('L0,92 Q0,100 8,100'); // the bends are rounded
+        expect(routeAll([down('e', [0, 0], [300, 200])], [], ROUND).get('e')?.d).toContain('L0,92 Q0,100 8,100');
     });
 
     it('gives edges that share a gap their own tracks, side by side, and keeps edges running alongside from crossing', () => {
@@ -59,7 +60,8 @@ describe('edges routed like an underground map (D-111)', () => {
 
     it('runs the tracks in the gap just above the target, clear of the nodes between', () => {
         // a node in the row between source and target, spanning the edge's run
-        const m = routeAll([down('e', [0, 0], [300, 400])], [[-50, 100, 400, 250]]);
+        // a node in the row between, beside the edge's way down
+        const m = routeAll([down('e', [0, 0], [300, 400])], [[100, 100, 400, 250]]);
         const y = pts(m, 'e')[1]?.[1] ?? NaN;
         expect(y).toBeGreaterThanOrEqual(250 + STUB);
         expect(y).toBeLessThanOrEqual(400 - STUB);
@@ -127,5 +129,57 @@ describe('edges routed like an underground map (D-111)', () => {
                 0.75,
             ),
         ).toEqual([50, 100]);
+    });
+
+    it('cuts each bend at 45°, like an underground map', () => {
+        const d = routeAll([down('e', [0, 0], [300, 200])]).get('e')?.d ?? '';
+        expect(d).not.toContain('Q');
+        // the cut of the first bend: from 14 above the corner to 14 along the track
+        expect(d).toContain('L0,86 L14,100');
+        expect(METRO.bends).toBe('diagonal');
+    });
+
+    it('runs edges that share a pin into its pill side by side, in the order of where they go', () => {
+        const m = routeAll([down('r', [100, 0], [400, 300]), down('l', [100, 0], [-200, 300])]);
+        const r = pts(m, 'r'),
+            l = pts(m, 'l');
+        // each on its own lane across the pin, the one going left on the left, a fan apart
+        expect(l[0]).toEqual([100 - METRO.fan / 2, 0]);
+        expect(r[0]).toEqual([100 + METRO.fan / 2, 0]);
+        // straight out of the pill
+        expect(r[1]?.[0]).toBe(r[0]?.[0]);
+        // the pill is as long as its lanes
+        expect(pillLength(1)).toBe(10);
+        expect(pillLength(3)).toBe(10 + 2 * METRO.fan);
+        // without lanes, they share the pin's middle
+        expect(
+            pts(routeAll([down('r', [100, 0], [400, 300]), down('l', [100, 0], [-200, 300])], [], ROUND), 'r')[0],
+        ).toEqual([100, 0]);
+    });
+
+    it('turns aside below its source to a free corridor when a node of the row between stands in the way', () => {
+        // the row between: a node right below the source, and the next one 240 further
+        const row: [number, number, number, number][] = [
+            [-100, 120, 100, 200],
+            [140, 120, 340, 200],
+        ];
+        const p = pts(routeAll([down('e', [0, 0], [0, 400])], row), 'e');
+        expect(p[0]).toEqual([0, 0]);
+        expect(p.at(-1)).toEqual([0, 400]);
+        // no run of the edge passes through a node of the row between
+        const through = (q: readonly Point[]) =>
+            q.slice(1).some((e, i) => {
+                const s = q[i] ?? e;
+                return row.some(([x0, y0, x1, y1]) => {
+                    const xa = Math.min(s[0], e[0]),
+                        xb = Math.max(s[0], e[0]),
+                        ya = Math.min(s[1], e[1]),
+                        yb = Math.max(s[1], e[1]);
+                    return xb > x0 && xa < x1 && yb > y0 && ya < y1;
+                });
+            });
+        expect(through(p)).toBe(false);
+        // the corridor is the gap between the two nodes (or beside them), not the line straight down
+        expect(p.some((q) => q[0] > 100 && q[0] < 140) || p.some((q) => q[0] < -100)).toBe(true);
     });
 });
