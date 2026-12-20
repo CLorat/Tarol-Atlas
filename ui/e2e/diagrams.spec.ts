@@ -210,8 +210,12 @@ test('the layers go from the systems down to the power, and picking TMS lights u
     page,
 }) => {
     await page.goto('/#/diagrams/infrastructure');
-    // the UPS feeds both PDUs from one pin: a pill they run into side by side (D-113)
+    // the UPS feeds both PDUs from one pin: a pill they run into side by side (D-113); a pin with one edge stays round
     await expect(node(page, 'ham-ups-01').locator('.pin.pill')).toHaveCount(1);
+    // in it a dot in each edge's colour on its lane (D-114)
+    await expect(node(page, 'ham-ups-01').locator('.dot')).toHaveCount(2);
+    await expect(node(page, 'ham-pdu-b').locator('.pin.pill')).toHaveCount(1);
+    await expect(node(page, 'ham-pdu-b').locator('.pin:not(.pill)')).toHaveCount(1);
     await expect(page.getByRole('application', { name: 'Infrastructure dependency diagram' })).toBeVisible();
     const y = async (name: string) => (await node(page, name).boundingBox())!.y;
     expect(await y('TMS')).toBeLessThan(await y('TMS core'));
