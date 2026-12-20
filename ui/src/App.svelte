@@ -18,6 +18,7 @@
     import Gdpr from './lib/Gdpr.svelte';
     import Topology from './lib/Topology.svelte';
     import NetworkPlan from './lib/NetworkPlan.svelte';
+    import ProcessGraph from './lib/ProcessGraph.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -87,6 +88,19 @@
         <a href="#/network-plan" aria-current={current === '#/network-plan' ? 'page' : undefined}>
             <span class="t-nav-icon" aria-hidden="true"><NavIcon name="network-plan" /></span><span class="t-nav-label">
                 {t('netplan.title')}
+            </span>
+        </a>
+    </li>
+{/snippet}
+{#snippet processGraphPage()}<ProcessGraph />{/snippet}
+{#snippet processFocusPage(params: Readonly<Record<string, string>>)}<ProcessGraph
+        focus={params['id'] ?? null}
+    />{/snippet}
+{#snippet diagramsNav()}
+    <li>
+        <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="diagram" /></span><span class="t-nav-label">
+                {t('graph.process.title')} · {t('graph.prototype')}
             </span>
         </a>
     </li>
@@ -174,6 +188,8 @@
         '/gdpr': gdprPage,
         '/topology': topologyPage,
         '/network-plan': networkPlanPage,
+        '/diagrams/processes': processGraphPage,
+        '/diagrams/processes/:id': processFocusPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,
@@ -181,7 +197,7 @@
         '/scope-statements': statementsPage,
         '/scopes/:id/statement': statementPage,
     }}
-    navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav }}
+    navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
     {icon}
 >
     {#snippet nav()}
