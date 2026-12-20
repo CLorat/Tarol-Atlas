@@ -237,3 +237,29 @@ test('a parent’s items fold into one node and open again', async ({ page }) =>
     await fold.click();
     await expect(node(page, 'tms-app-01')).toBeVisible();
 });
+
+// D-103, GV5: the network plan, the zones by trust with each segment's hosts and what runs on them
+test('the network plan shows each host with what runs on it, and the flow without a rule in red', async ({ page }) => {
+    await page.goto('/#/diagrams/network-plan');
+    await expect(page.getByRole('application', { name: 'Network plan diagram' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Server', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'Guest', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('tms-app-01', { exact: true })).toBeVisible();
+    await expect(node(page, 'TMS core').first()).toContainText('TMS · Transport');
+    await expect(node(page, 'Monitoring server')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Fit' }).click();
+    await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
+    const details = page.getByRole('region', { name: 'Details' });
+    await expect(details).toContainText('Gateway to monitoring server');
+    await expect(details).toContainText('none lets it through');
+    await page.getByRole('button', { name: 'Guest', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Guest', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await page.getByRole('button', { name: 'As list' }).click();
+    await expect(
+        page
+            .getByRole('table', { name: 'Required flows' })
+            .getByRole('row')
+            .filter({ hasText: 'Driver app to TMS' })
+            .first(),
+    ).toContainText('Driver app to TMS · 443/tcp · Driver app to TMS');
+});

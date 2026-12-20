@@ -22,6 +22,7 @@
     import NetworkGraph from './lib/NetworkGraph.svelte';
     import DataflowGraph from './lib/DataflowGraph.svelte';
     import InfraGraph from './lib/InfraGraph.svelte';
+    import PlanGraph from './lib/PlanGraph.svelte';
     import ProtectionNeeds from './lib/ProtectionNeeds.svelte';
     import Risks from './lib/Risks.svelte';
     import Audit from './lib/Audit.svelte';
@@ -106,6 +107,7 @@
 {#snippet dataGraphPage()}<DataflowGraph />{/snippet}
 {#snippet dataLanesPage()}<DataflowGraph tab="categories" />{/snippet}
 {#snippet infraGraphPage()}<InfraGraph />{/snippet}
+{#snippet planGraphPage()}<PlanGraph />{/snippet}
 {#snippet diagramsNav()}
     <li>
         <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
@@ -139,6 +141,16 @@
                 class="t-nav-label"
             >
                 {t('graph.infra.title')} · {t('graph.prototype')}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a
+            href="#/diagrams/network-plan"
+            aria-current={current.startsWith('#/diagrams/network-plan') ? 'page' : undefined}
+        >
+            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="network-plan" /></span><span class="t-nav-label">
+                {t('graph.plan.title')} · {t('graph.prototype')}
             </span>
         </a>
     </li>
@@ -233,6 +245,7 @@
         '/diagrams/data': dataGraphPage,
         '/diagrams/data/categories': dataLanesPage,
         '/diagrams/infrastructure': infraGraphPage,
+        '/diagrams/network-plan': planGraphPage,
         '/risks': risksPage,
         '/audit': auditPage,
         '/soa': soaPage,

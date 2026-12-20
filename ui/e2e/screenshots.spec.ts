@@ -189,3 +189,14 @@ test('infrastructure diagram', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
     await page.screenshot({ path: join(out, 'diagram-infrastructure.png') });
 });
+
+// D-103, GV5: the network plan, the flow without a rule picked
+test('network plan diagram', async ({ page }) => {
+    await page.goto('/#/diagrams/network-plan');
+    await expect(page.locator('[data-node]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Fit' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.locator('button.label', { hasText: 'no rule' }).first().dispatchEvent('click');
+    await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'diagram-network-plan.png') });
+});

@@ -232,10 +232,27 @@ recommended. The questions as they were asked:
 
 ## 7. For upstream suggestion 86: what a Tarol-Svelte component would need
 
-Recorded now, to be filled in from what the prototype teaches. Not one graph for everything (the owner): a generic component
-would offer the **canvas and its parts**, not a layout. A `<GraphCanvas nodes edges groups>` with the shapes of §1 (positions
-given by the caller),
-snippets `node`, `edgeDetails`, `groupHeader` and `empty`, events `onselect` and `onopen`, a `layout` option (`layered`,
-direction, or fixed positions from the caller), the canvas state (`viewport`, `collapsed`, `focus`) bindable so an app can
-keep it in the URL, and a list alternative that renders the edges with the same snippets. On the model side, `shows … as
-graph` (suggestion 86) would generate the builders of §2 from references and lists of references.
+Written after the five views were built (GV1 … GV5, D-104 … D-109). Not one graph for everything (the owner): every view kept
+its own builder and layout, and what they share is the **canvas**, `ui/src/lib/graph/` (`Canvas.svelte`, `EdgeList.svelte`,
+`scene.ts`), which knows nothing of Atlas. A generic Tarol-Svelte component would be that canvas:
+
+* **Data API:** `scene = { nodes, edges, groups, legend }` with positions given by the caller. A node: id, x, y, w, h, kind,
+  title, sub, lines, href, shape (`card`, `chip`, `focus`, `faceplate`), tone, `padTop`, pins (id, label, side, at, type,
+  hollow) and details (kind, title, rows, links). An edge: from and to as [node, pin], type, label, `labelAt`, dashed,
+  route (`curve`, `loop`), quiet (drawn only while lit), summary and details. A group: frame or band, tone, collapsible and
+  collapsed. A legend entry per edge type. Colours by type through `--graph-<type>` tokens, or a colour given as such.
+* **Behaviour:** pan (drag, arrow keys), zoom (wheel, pinch, buttons, + and −), Fit (0) and a readable start, a minimap, a
+  search over the nodes, legend chips that hide a type, the details card, nodes nudged by hand and kept per view in the
+  browser with Reset layout, keyboard navigation between nodes (arrows, Space picks, Enter opens, Escape lets go), and a pick
+  that lights up everything along the edges both ways (or one step) and greys the rest (`reach` in `scene.ts`).
+* **Props and events:** `scene`, `label`, `storageKey`, `picked` (bindable), `ontoggle(group)`. What the views also wanted:
+  `onopen(node)` instead of following `href`, snippets for a node's body and the details card, and the viewport and the
+  collapsed groups bindable so an app can keep them in the URL.
+* **The list alternative** (`EdgeList`): the same edges as a table, each end with its pin.
+* **Measured:** the canvas with the five views and their texts adds about 26 KB gzip to Atlas (13.6 + 4.1 + 3.0 + 2.6 + 2.7,
+  the canvas in the first); pan and zoom keep 60 frames a second at 600 nodes; the first drawing of 600 processes took 328 ms
+  (D-104), so a generic component should draw only what is on screen.
+
+On the model side, `shows … as graph` (suggestion 86) could generate a builder's input (the lists it reads), but not its
+layout: each of the five layouts uses rules of its own graph (lanes along handovers, tiers from uplinks, frames per system,
+layers with folds, zones by trust).

@@ -336,7 +336,8 @@
         tx = vw / 2 - wx * k;
         ty = vh / 2 - wy * k;
     }
-    const colour = (type: string): string => `var(--graph-${type}, var(--t-color-fg-muted))`;
+    const colour = (type: string): string =>
+        type.startsWith('#') ? type : `var(--graph-${type}, var(--t-color-fg-muted))`;
 </script>
 
 <div class="graph">
@@ -630,6 +631,9 @@
         --graph-network: #1d4ed8;
         --graph-power: #dc2626;
         --graph-peer: #0f766e;
+        --graph-covered: #15803d;
+        --graph-norule: #dc2626;
+        --graph-inside: #8b95a5;
         /* the data categories, in the order they are listed (dataflowgraph.ts) */
         --graph-cat0: #1d4ed8;
         --graph-cat1: #b45309;
@@ -849,6 +853,16 @@
     .node .line {
         font-size: 11px;
         color: var(--t-color-fg-muted);
+    }
+    .node > span:not(.pin, .pl) {
+        flex-shrink: 0;
+    }
+    .node .sub,
+    .node .title {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .pin {
         position: absolute;
