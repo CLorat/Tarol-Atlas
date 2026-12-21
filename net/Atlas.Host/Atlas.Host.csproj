@@ -17,6 +17,8 @@
     <PackageReference Include="Tarol.Messaging" />
     <PackageReference Include="Tarol.Jobs" />
     <PackageReference Include="Tarol.Security.EntraId" />
+    <!-- /health/live and /health/ready, anonymous, for the image's health check (D-119) -->
+    <PackageReference Include="Tarol.Operations" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <ProjectReference Include="../Atlas/Atlas.csproj" />
   </ItemGroup>

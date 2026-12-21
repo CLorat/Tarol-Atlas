@@ -7,6 +7,7 @@ using Tarol.Changes.AspNetCore;
 using Tarol.Queries;
 using Tarol.Search;
 using Tarol.Kernel;
+using Tarol.Operations;
 using Tarol.Security;
 using Tarol.StronglyTypedId;
 
@@ -33,6 +34,8 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     .AddSecurity(roles => { })
     // the sync to GLPI: a requested run is carried out by an effect after its commit (AtlasGlpi, D-47)
     .AddAtlasGlpi(builder.Configuration)
+    // /health/live and /health/ready (MapTarolHealth), anonymous whatever the sign-in: the image's health check (D-119)
+    .AddOperations()
     .AddEndpoints()
     // Entra ID where Atlas:EntraId is configured (D-78), else the sign-in by environment as before; after AddEndpoints, as
     // Entra sets the HTTP entries' actor rule
@@ -53,6 +56,8 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapModules();
 app.MapTarolMe("/api/me");
+// D-119: anonymous, so the image's health check passes with Entra ID on and off; the host listens only once the seed is in
+app.MapTarolHealth();
 // how the app signs in: Entra ID's ids when configured (D-78), else nothing (the app calls the API as before)
 app.MapAtlasSignIn();
 app.MapTarolSearch("/api/search");
@@ -84,7 +89,7 @@ if (args is [GlpiCleanupCommand.Name, ..])
 
 if (app.Configuration["Atlas:Seed"] is { Length: > 0 } seed)
 {
-    // before the host listens, so /api/me answering means the data is in; into an empty store only, so a restart or a new
+    // before the host listens, so /health/ready (and /api/me) answering means the data is in; into an empty store only, so a restart or a new
     // image keeps what was entered
     if (!await AtlasSeed.RunIfEmpty(app.Services, seed, (Id<ITenant>)AtlasSignIn.SeedTenant(app.Services), app.Lifetime.ApplicationStopping))
         app.Logger.LogInformation("The store holds data; the seed {Seed} is not loaded", seed);

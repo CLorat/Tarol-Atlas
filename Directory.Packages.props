@@ -17,10 +17,13 @@
     <PackageVersion Include="Tarol.Jobs" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Security.EntraId" Version="$(TarolVersion)" />
     <PackageVersion Include="Tarol.Messaging" Version="$(TarolVersion)" />
+    <PackageVersion Include="Tarol.Operations" Version="$(TarolVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <!-- test only: GLPI's MariaDB for GlpiTests (D-44); Testcontainers' own module at the same release as PostgreSql's -->
     <PackageVersion Include="Testcontainers.MariaDb" Version="4.17.0" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <!-- test only: the real host in memory (HealthTests, D-119), at the shared framework's release -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
   </ItemGroup>
 </Project>
