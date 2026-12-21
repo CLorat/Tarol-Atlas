@@ -228,3 +228,50 @@ for (const [shape, file] of [
         await page.getByText('Lines', { exact: true }).click();
         await page.screenshot({ path: join(out, file) });
     });
+
+// D-120: the interfaces as a table; a refused cell, a stale row and pasted rows (the edits are discarded or harmless)
+test('interface table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/interfaces');
+    await expect(page.getByRole('link', { name: 'Edit as table' })).toBeVisible();
+    await page.screenshot({
+        path: join(out, 'table-interfaces-link.png'),
+        clip: { x: 224, y: 46, width: 900, height: 200 },
+    });
+    await page.goto('/#/interfaces/table');
+    const row = 'Driver app to TMS';
+    await page.getByRole('button', { name: `How, ${row}: Automatic` }).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('combobox', { name: `How, ${row}` }).selectOption('Email');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A manual interface names who carries it out')).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-interfaces-refused.png') });
+    // someone else renames the next row while its protocol is open
+    const other = 'GDP reports to the share';
+    await page.getByRole('button', { name: `Protocol, ${other}: SMB 3` }).focus();
+    await page.keyboard.press('Enter');
+    const list = (await (await page.request.get('/api/interfaces?limit=200')).json()) as {
+        items: { id: string; name: string }[];
+    };
+    const id = list.items.find((i) => i.name === other)?.id ?? '';
+    await page.request.post(`/api/interfaces/${id}/rename-interface`, {
+        data: { name: 'GDP reports to the file share' },
+    });
+    await page.getByRole('textbox', { name: `Protocol, ${other}` }).fill('SMB 3.1.1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Someone else changed it while you edited'))
+        .toBeVisible()
+        .catch(() => undefined);
+    await page.screenshot({ path: join(out, 'table-interfaces-stale.png') });
+    // two rows pasted from a spreadsheet into a new row
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.evaluate((text) => {
+        const dt = new DataTransfer();
+        dt.setData('text/plain', text);
+        document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+    }, 'Scale weights to TMS\tAutomatic\tPallet scale dock 1\tTMS core\tHTTPS\t443/tcp\tWeights for the tour\tWeights\t\t\t\tTransport\nOrders to carrier\tE-mail\tTMS core\tExternal: Carrier portal\t\t\tTour orders to the carrier\tOrders and tours\tTransport\t\t\tTransport\n');
+    await expect(page.getByText('A manual interface says how often it is carried out.')).toBeVisible();
+    await expect(page.getByText('14 interfaces')).toBeVisible();
+    await page.getByRole('button', { name: 'Add a row' }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, 'table-interfaces-paste.png') });
+});

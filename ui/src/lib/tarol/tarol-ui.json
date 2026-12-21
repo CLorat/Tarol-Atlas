@@ -6886,6 +6886,7 @@
         "toExternal",
         "protocol",
         "ports",
+        "purpose",
         "data",
         "performedBy",
         "performedByName",

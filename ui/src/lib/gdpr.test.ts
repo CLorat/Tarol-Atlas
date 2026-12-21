@@ -42,6 +42,7 @@ const into = (id: string, toDataStore: string, data: string[]): InterfacesRow =>
     id,
     name: `Interface ${id}`,
     kind: 'Automatic',
+    purpose: 'Test',
     fromDevice: null,
     fromApplication: 'tms',
     fromDataStore: null,

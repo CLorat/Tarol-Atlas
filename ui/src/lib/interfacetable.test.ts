@@ -1,0 +1,227 @@
+import { describe, expect, it } from 'vitest';
+import type { InterfacesRow } from './api';
+import {
+    addition,
+    blank,
+    cellText,
+    changed,
+    columnOf,
+    editable,
+    missing,
+    parseCell,
+    parseTsv,
+    pasteRows,
+    place,
+    plan,
+    valuesOfRow,
+    type Names,
+    type RowValues,
+} from './interfacetable';
+
+const names: Names = {
+    components: [
+        { id: 'tms', name: 'TMS core', kind: 'application' },
+        { id: 'db', name: 'TMS database', kind: 'dataStore' },
+        { id: 'scale', name: 'Pallet scale', kind: 'device' },
+        { id: 'twin1', name: 'Twin', kind: 'device' },
+        { id: 'twin2', name: 'Twin', kind: 'application' },
+    ],
+    categories: [
+        { id: 'orders', name: 'Orders and tours' },
+        { id: 'weights', name: 'Weights' },
+    ],
+    teams: [
+        { id: 'it', name: 'IT' },
+        { id: 'wh', name: 'Warehousing' },
+    ],
+    roles: [{ id: 'dispatcher', name: 'Dispatcher' }],
+    kinds: [
+        { id: 'Automatic', name: 'Automatic' },
+        { id: 'Email', name: 'E-mail' },
+    ],
+    frequencies: [{ id: 'Daily', name: 'Daily' }],
+};
+
+const base: RowValues = {
+    ...blank,
+    name: 'TMS core to its database',
+    from: { kind: 'application', value: 'tms' },
+    to: { kind: 'dataStore', value: 'db' },
+    protocol: 'PostgreSQL',
+    ports: '5432/tcp',
+    purpose: 'Orders',
+    data: ['orders'],
+    owner: 'it',
+};
+
+describe('the commands a changed cell sends', () => {
+    it('sends Change with the row’s other values as they are, so a cell is one event', () => {
+        expect(plan(base, { ports: '5433/tcp' })).toEqual([
+            {
+                command: 'changeInterface',
+                body: {
+                    kind: 'Automatic',
+                    protocol: 'PostgreSQL',
+                    ports: '5433/tcp',
+                    purpose: 'Orders',
+                    data: ['orders'],
+                    performedBy: null,
+                    performedByRole: null,
+                    frequency: null,
+                },
+            },
+        ]);
+    });
+
+    it('renames by Rename and hands over by Change owner, each its own command', () => {
+        expect(plan(base, { name: 'TMS to DB', owner: 'wh' }).map((p) => p.command)).toEqual([
+            'renameInterface',
+            'changeInterfaceOwner',
+        ]);
+    });
+
+    it('sends nothing for a cell set to what it was, also data in another order', () => {
+        expect(
+            plan({ ...base, data: ['orders', 'weights'] }, { data: ['weights', 'orders'], ports: '5432/tcp' }),
+        ).toEqual([]);
+        expect(changed(base, { name: base.name })).toEqual([]);
+    });
+
+    it('sends a draft of several cells as one Change (a manual interface with its performer and frequency)', () => {
+        const [only] = plan(base, { kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
+        expect(only?.body).toMatchObject({ kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
+    });
+
+    it('keeps the ends of an existing interface: no command changes them', () => {
+        expect(editable('from', true)).toBe(false);
+        expect(editable('to', false)).toBe(true);
+        expect(plan(base, { from: { kind: 'device', value: 'scale' } })).toEqual([]);
+    });
+});
+
+describe('a new row', () => {
+    it('is sent once its required cells are filled', () => {
+        expect(missing(blank)).toEqual(['name', 'from', 'to', 'purpose', 'data', 'owner']);
+        expect(missing(base)).toEqual([]);
+    });
+
+    it('is sent as Add an interface with each end in exactly one of its four columns', () => {
+        const body = addition({ ...base, to: { kind: 'external', value: 'Customer portal' } });
+        expect(body).toMatchObject({
+            fromDevice: null,
+            fromApplication: 'tms',
+            fromDataStore: null,
+            fromExternal: null,
+            toDataStore: null,
+            toExternal: 'Customer portal',
+            owner: 'it',
+        });
+    });
+});
+
+describe('where a refusal shows', () => {
+    const errorFields = { addInterface: { 'Interface.InterfaceNameTaken': 'name' } };
+
+    it('puts a field error at its column, an end’s four columns at one', () => {
+        expect(
+            place({ kind: 'invalid', errors: { performedBy: ['Interface.NoPerformer'] } }, 'changeInterface', {}),
+        ).toEqual({
+            cells: { performedBy: 'Interface.NoPerformer' },
+        });
+        expect(columnOf('fromDevice')).toBe('from');
+        expect(columnOf('toExternal')).toBe('to');
+        expect(columnOf('data[1]')).toBe('data');
+    });
+
+    it('puts a coded refusal at the input the model maps it to, else on the row', () => {
+        expect(place({ kind: 'error', code: 'Interface.InterfaceNameTaken' }, 'addInterface', errorFields)).toEqual({
+            cells: { name: 'Interface.InterfaceNameTaken' },
+        });
+        expect(place({ kind: 'error', code: 'Stream.VersionConflict' }, 'changeInterface', errorFields)).toEqual({
+            cells: {},
+            row: 'Stream.VersionConflict',
+        });
+    });
+});
+
+describe('pasting', () => {
+    it('reads a spreadsheet’s range: tabs, line breaks, quoted cells', () => {
+        expect(parseTsv('a\tb\r\nc\t"d\te\n""f"""\n')).toEqual([
+            ['a', 'b'],
+            ['c', 'd\te\n"f"'],
+        ]);
+        expect(parseTsv('one')).toEqual([['one']]);
+        expect(parseTsv('a\t\n')).toEqual([['a', '']]);
+    });
+
+    it('matches names, kinds by their text, data by ;, and an end as a component or External: …', () => {
+        expect(parseCell('kind', 'e-mail', names)).toEqual({ ok: true, value: 'Email' });
+        expect(parseCell('data', 'Weights; orders and tours', names)).toEqual({
+            ok: true,
+            value: ['weights', 'orders'],
+        });
+        expect(parseCell('from', 'pallet scale', names)).toEqual({
+            ok: true,
+            value: { kind: 'device', value: 'scale' },
+        });
+        expect(parseCell('to', 'External: Customer portal', names)).toEqual({
+            ok: true,
+            value: { kind: 'external', value: 'Customer portal' },
+        });
+        expect(parseCell('protocol', '  ', names)).toEqual({ ok: true, value: null });
+    });
+
+    it('refuses a name that matches nothing or several, and an empty required cell', () => {
+        expect(parseCell('from', 'Customer portal', names)).toEqual({ ok: false, code: 'table.noComponent' });
+        expect(parseCell('to', 'Twin', names)).toEqual({ ok: false, code: 'table.ambiguous' });
+        expect(parseCell('owner', 'Sales', names)).toEqual({ ok: false, code: 'table.unknown' });
+        expect(parseCell('name', '', names)).toEqual({ ok: false, code: 'table.required' });
+    });
+
+    it('lays pasted cells onto the columns from the cell pasted into', () => {
+        const [row] = pasteRows([['HTTPS', '443/tcp', 'Tours', 'Nope']], 'protocol', names);
+        expect(row?.draft).toEqual({ protocol: 'HTTPS', ports: '443/tcp', purpose: 'Tours' });
+        expect(row?.errors).toEqual({ data: 'table.unknown' });
+    });
+
+    it('shows a cell as it pastes back', () => {
+        const values = { ...base, to: { kind: 'external', value: 'Portal' } } as RowValues;
+        for (const column of ['kind', 'from', 'to', 'data', 'owner', 'ports'] as const) {
+            const text = cellText(column, values, names);
+            const parsed = parseCell(column, text, names);
+            expect(parsed).toEqual({ ok: true, value: values[column] });
+        }
+    });
+});
+
+describe('a list row', () => {
+    it('gives its ends as one value each', () => {
+        const row = {
+            id: '1',
+            name: 'Scale to WMS',
+            kind: 'Automatic',
+            fromDevice: 'scale',
+            fromApplication: null,
+            fromDataStore: null,
+            fromExternal: null,
+            toDevice: null,
+            toApplication: null,
+            toDataStore: null,
+            toExternal: 'WMS cloud',
+            protocol: 'HTTPS',
+            ports: null,
+            purpose: 'Weights',
+            data: ['weights'],
+            performedBy: null,
+            performedByRole: null,
+            frequency: null,
+            owner: 'wh',
+            state: 'Active',
+            dataCategoriesInterfacesWhere: true,
+        } satisfies InterfacesRow;
+        expect(valuesOfRow(row)).toMatchObject({
+            from: { kind: 'device', value: 'scale' },
+            to: { kind: 'external', value: 'WMS cloud' },
+        });
+    });
+});

@@ -2607,6 +2607,7 @@ export interface InterfacesRow {
   toExternal: string | null;
   protocol: string | null;
   ports: string | null;
+  purpose: string;
   data: string[];
   performedBy: string | null;
   performedByRole: string | null;
@@ -24233,6 +24234,9 @@ export const shapes = {
         ports: {
           type: "text",
           nullable: true,
+        },
+        purpose: {
+          type: "text",
         },
         data: {
           type: "list",
