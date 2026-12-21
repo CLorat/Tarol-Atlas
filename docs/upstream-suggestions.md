@@ -727,3 +727,19 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   (`Canvas.svelte`, `EdgeList.svelte`, `scene.ts`) and knows nothing of Atlas; its data API, props, events and measurements
   are in [graph-views.md](graph-views.md) §7. Each view keeps its own layout, so `shows … as graph` would generate a view's
   input, not its picture.
+
+### 87. A refused sign-in's description, and a sign-in page
+
+* **Met in:** D-120 (Entra ID switched on at the test site; the owner saw no way to sign in).
+* **What happens:** `Oidc.handleRedirect` answers a refusal with `{ kind: 'signed-out', returnTo, error }`: the OAuth error
+  code only. The server's `error_description` (Entra ID's `AADSTS50105: … not assigned to a role …`, which says what the
+  administrator must fix) and `error_uri` are dropped **[verified by reading]** `@clorat/tarol-oidc` 0.1.0-preview.31
+  `dist/oidc.js`. Nothing in Tarol-Svelte shows the signed-out state: each app writes its own sign-in page, its messages per
+  error code, the signed-in name with *Sign out*, and what to do on a 401 or on an account without roles.
+* **Suggestion:** (a) `signed-out` carries `description?: string` and `uri?: string` from the callback (and from a token
+  error's body). (b) A `SignIn` component in tarol-components (or a slot of `ScreenApp`) for an `Oidc`: the redirecting, the
+  signed-out (error in words from the design catalogue, `auth.error.<code>`, the description beneath as a detail) and the
+  signed-in state (name from `name`/`preferred_username`, *Sign out*), and a rule for `ScreenApp` when `/api/me` is 401 or has
+  no roles.
+* **Meanwhile:** Atlas maps the codes to sentences of its own (`signin.error.*`) and names any other code; it does not read
+  `error_description` from the callback URL itself. `SignInPage.svelte` and `access()` in `signin.ts` are the page and the rule.

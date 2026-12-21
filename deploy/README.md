@@ -38,7 +38,9 @@ while either is empty, nothing changes.
 1. In Entra ID, register Atlas: one app registration, `"requestedAccessTokenVersion": 2` in its manifest (v1.0 tokens are
    refused); under *Expose an API* the App ID URI `api://<its client id>` and the scope **`access_as_user`**; the app roles
    **`viewer`** and **`editor`** (Atlas's roles), assigned to the users or groups who may read and change; under
-   *Authentication* a **single-page application** platform with the site's address (`https://<host>/`) as redirect URI. One
+   *Authentication* a **single-page application** platform (not *Web*: the browser redeems the code itself, with PKCE) with
+   the site's root (`https://<host>/`, with the trailing slash) as its one redirect URI. The app sends exactly this on every
+   page and comes back to the page it was opened on through the login's state (D-120), so no other path is registered. One
    directory only: Atlas has one tenant, the directory's (`EntraIdTenants.Of`).
 2. Set the GitHub environment **variables** (not secrets; they are ids) of `development` in tarol-deploy:
    `ATLAS_ENTRA_TENANT_ID` (the directory's tenant id) and `ATLAS_ENTRA_CLIENT_ID` (the API's application id). Its deploy
@@ -49,5 +51,8 @@ while either is empty, nothing changes.
    with Tarol-Svelte's Entra preset (`@clorat/tarol-oidc/entra-id`, PKCE, tokens in memory) and sends its access token.
    The scope it asks for is `api://<client id>/access_as_user` unless `Atlas__EntraId__ApiScope` says otherwise (tarol-deploy doesn't set it yet). Without
    Entra the host answers `{"entraId":null}` and the app calls the API as today.
-4. Users then sign in as `Actor.User(oid)`. The seed's data stays in the test user's tenant; with Entra the tenant is the
+4. Whoever is not signed in sees *Sign in to Atlas* with *Sign in with Microsoft*; when Entra ID refuses, the page says why
+   in plain words (D-120). An account without `viewer` or `editor` is told to ask for
+   one; assign the roles (or set *Assignment required* on the enterprise application so that only assigned users get in).
+   Users then sign in as `Actor.User(oid)`. The seed's data stays in the test user's tenant; with Entra the tenant is the
    directory's, so a test site switched over starts from a reset (or the data moved), which the owner decides then.

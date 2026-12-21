@@ -4,6 +4,37 @@ export const appEn: Readonly<Record<string, string>> = {
     'app.nav': 'Menu',
     'app.reload': 'Reload',
     'app.loading': 'Loading the organisation…',
+    'signin.title': 'Sign in to Atlas',
+    'signin.button': 'Sign in with Microsoft',
+    'signin.again': 'Sign in again',
+    'signin.other': 'Sign in with another account',
+    'signin.out': 'Sign out',
+    'signin.as': 'Signed in as {user}',
+    'signin.redirecting': 'Signing in with Microsoft…',
+    'signin.intro': 'Atlas signs you in with your Microsoft work account.',
+    'signin.expired': 'Your sign-in has expired. Sign in again to go on.',
+    'signin.noRole':
+        'Your account has no Atlas role. Ask the Atlas administrator for the role viewer (to read) or editor (to change), then sign in again.',
+    'signin.error.access_denied':
+        'Microsoft did not sign you in to Atlas: the sign-in was cancelled, or your account is not allowed to use Atlas. If it should be, ask the Atlas administrator for the role viewer or editor.',
+    'signin.error.consent_required':
+        'Atlas needs a Microsoft Entra administrator’s consent before anyone can sign in. Ask the administrator to grant it.',
+    'signin.error.invalid_client':
+        'Atlas’s registration in Microsoft Entra ID refused the sign-in (invalid_client). Tell the Atlas administrator: the app registration needs fixing.',
+    'signin.error.invalid_request':
+        'Microsoft refused Atlas’s sign-in request (invalid_request). Tell the Atlas administrator: the app registration (its redirect URI, its single-page application platform) needs checking.',
+    'signin.error.invalid_scope':
+        'Microsoft refused the scope Atlas asks for (invalid_scope). Tell the Atlas administrator: the API scope access_as_user needs checking.',
+    'signin.error.unauthorized_client':
+        'Atlas’s registration in Microsoft Entra ID may not sign people in this way (unauthorized_client). Tell the Atlas administrator.',
+    'signin.error.unsupported_response_type':
+        'Atlas’s registration in Microsoft Entra ID does not allow its sign-in (unsupported_response_type). Tell the Atlas administrator.',
+    'signin.error.server_error': 'Microsoft’s sign-in failed on its side. Try again in a moment.',
+    'signin.error.temporarily_unavailable': 'Microsoft’s sign-in is busy or down for a moment. Try again shortly.',
+    'signin.error.invalid_response': 'Atlas could not check Microsoft’s answer to the sign-in. Try again.',
+    'signin.error.state_mismatch': 'This sign-in was started in another tab or has run out. Sign in again from here.',
+    'signin.error.offline': 'Microsoft’s sign-in cannot be reached: check the network, then try again.',
+    'signin.error.other': 'The sign-in did not complete. Microsoft answered: {error}.',
     'search.label': 'Find',
     'search.placeholder': 'An area, process, policy, role, scope, site or team …',
     'search.type.policy': 'Policy',
