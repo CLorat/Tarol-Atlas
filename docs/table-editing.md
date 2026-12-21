@@ -1,4 +1,4 @@
-# Editing lists as tables (D-120)
+# Editing lists as tables (D-121)
 
 The owner (2026-12-21): *"I think we should be able to change some models where it makes sense in a table style manner. So
 for example for interfaces, so we are way faster with updating and such."*
@@ -92,9 +92,9 @@ The table is for those who may *Change* an interface (`editor`). The list page s
 | Send a command, its version, read its refusal | `client.change` with `expectedVersion`, `Result.violation` | used as it is |
 | Where a coded refusal belongs | `errorFields` of the generated screens | used as it is |
 | Read again after one's own change | the client's `onChange`, queries revalidate | used as it is |
-| **An editable table**: cells bound to commands, row drafts, refusals at cells, paste | none (`ChangeForm` is one form, one command) | built in Atlas (`InterfaceTable.svelte`, `interfacetable.ts`), **upstream suggestion 87** |
-| **A list row's version** | lists carry no version | the view is read when a row's edit starts; **upstream suggestion 88** |
-| **Inputs for a cell** (no visible label, compact) | `TextField`, `Select`, `Combobox` always draw their label | native inputs named by column and row, styled with the tokens; **upstream suggestion 89** |
+| **An editable table**: cells bound to commands, row drafts, refusals at cells, paste | none (`ChangeForm` is one form, one command) | built in Atlas (`InterfaceTable.svelte`, `interfacetable.ts`), **upstream suggestion 88** |
+| **A list row's version** | lists carry no version | the view is read when a row's edit starts; **upstream suggestion 89** |
+| **Inputs for a cell** (no visible label, compact) | `TextField`, `Select`, `Combobox` always draw their label | native inputs named by column and row, styled with the tokens; **upstream suggestion 90** |
 | Another person's change while the table is open | no push in Atlas yet | *Reload* (suggestion 46) |
 | More than 200 rows | a list's page is at most 200 rows | the table shows the first 200, as Atlas's other pages of their own (13 interfaces today); `DataTable` over a `list` with *Load more* once the table moves upstream |
 
@@ -103,13 +103,13 @@ list and command map, so they can move upstream as a generic component (like the
 
 ## 8. Size
 
-Measured with `pnpm build` before and after (`main` d331e17 → this step):
+Measured with `pnpm build` before and after (`main` 34383df → this step):
 
 | Chunk | Before | After | Added |
 |---|---|---|---|
-| `index` (the app) | 242.59 kB, 69.54 kB gzip | 264.44 kB, 76.68 kB gzip | **+21.9 kB, +7.1 kB gzip** |
-| `framework` | 197.09 kB, 67.89 kB gzip | 197.16 kB, 67.93 kB gzip | +0.07 kB (DataTable and MenuButton were already in) |
-| `index.css` | 24.96 kB, 4.86 kB gzip | 26.50 kB, 5.13 kB gzip | +1.5 kB, +0.3 kB gzip |
+| `index` (the app) | 249.29 kB, 71.68 kB gzip | 271.14 kB, 78.91 kB gzip | **+21.9 kB, +7.2 kB gzip** |
+| `framework` | 197.12 kB, 67.90 kB gzip | 197.17 kB, 67.94 kB gzip | +0.05 kB (DataTable and MenuButton were already in) |
+| `index.css` | 25.65 kB, 4.99 kB gzip | 27.19 kB, 5.25 kB gzip | +1.5 kB, +0.3 kB gzip |
 
 ## 9. The model change
 

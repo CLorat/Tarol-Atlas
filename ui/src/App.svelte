@@ -31,12 +31,14 @@
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import InterfaceTable from './lib/InterfaceTable.svelte';
+    import SignInPage from './lib/SignInPage.svelte';
+    import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
-    // Same origin: the generated paths start with /api. With Entra ID the login's tokens (D-78); without them Atlas.Host
-    // signs every request in (Development, the test site).
-    const { tokens }: { tokens?: TokenProvider | undefined } = $props();
+    // Same origin: the generated paths start with /api. With Entra ID the login's tokens and the signed-in account (D-78,
+    // D-120); without them Atlas.Host signs every request in (Development, the test site).
+    const { tokens, account }: { tokens?: TokenProvider | undefined; account?: Account | undefined } = $props();
     // svelte-ignore state_referenced_locally
     const client = createClient({ baseUrl: '', ...(tokens ? { tokens } : {}) });
     setTarol(client);
@@ -47,8 +49,10 @@
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
     const me = query<{ roles: string[]; subject?: string }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
+    // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
+    const gate = $derived(account ? access(me) : 'ok');
     let route = $state(location.hash);
-    // D-120: editors edit the interfaces as a table; viewers keep the plain list
+    // D-121: editors edit the interfaces as a table; viewers keep the plain list
     const mayEditTable = $derived(app.may('changeInterface', roles));
     const interfacesScreen = app.screens.find((s) => s.name === 'InterfacesScreen');
     const interfacesList = interfacesScreen?.reads.find((r) => r.request === 'interfaces');
@@ -248,80 +252,96 @@
     </li>
 {/snippet}
 
-<ScreenApp
-    {app}
-    api={{ requests, rules, shapes }}
-    {roles}
-    {texts}
-    {locale}
-    {notation}
-    title={t('app.title')}
-    navLabel={t('app.nav')}
-    home="/overview"
-    routes={{
-        '/overview': overviewPage,
-        '/landscape': landscapePage,
-        '/due': duePage,
-        '/protection-needs': protectionPage,
-        '/gdpr': gdprPage,
-        '/topology': topologyPage,
-        '/network-plan': networkPlanPage,
-        '/diagrams/processes': processGraphPage,
-        '/diagrams/processes/:id': processFocusPage,
-        '/diagrams/network': networkGraphPage,
-        '/diagrams/network/:site': networkSitePage,
-        '/diagrams/data': dataGraphPage,
-        '/diagrams/data/categories': dataLanesPage,
-        '/diagrams/infrastructure': infraGraphPage,
-        '/diagrams/network-plan': planGraphPage,
-        '/diagrams/network-plan/:from/:to': planCellPage,
-        '/risks': risksPage,
-        '/audit': auditPage,
-        '/soa': soaPage,
-        '/processing-record': recordPage,
-        '/scope-statements': statementsPage,
-        '/scopes/:id/statement': statementPage,
-        '/interfaces/table': interfaceTablePage,
-    }}
-    pages={{ interfaces: interfacesPage }}
-    navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
-    {icon}
->
-    {#snippet nav()}
-        <li>
-            <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
-            <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
-                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span class="t-nav-label">
-                    {t('overview.title')}
-                </span>
-            </a>
-        </li>
-        <li>
-            <a href="#/due" aria-current={current === '#/due' ? 'page' : undefined}>
-                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="due" /></span><span class="t-nav-label">
-                    {t('due.title')}
-                </span>
-            </a>
-        </li>
-        <li>
-            <a href="#/landscape" aria-current={current === '#/landscape' ? 'page' : undefined}>
-                <span class="t-nav-icon" aria-hidden="true"><NavIcon name="landscape" /></span><span
-                    class="t-nav-label"
-                >
-                    {t('landscape.title')}
-                </span>
-            </a>
-        </li>
-    {/snippet}
-    {#snippet actions()}
-        <SearchBox
-            label={t('search.label')}
-            placeholder={t('search.placeholder')}
-            path="/api/search"
-            snippets={false}
-            describe={(hit) => t(`search.type.${hit.type}`)}
-            onselect={open}
-        />
-        <Button variant="ghost" onclick={reload}>{t('app.reload')}</Button>
-    {/snippet}
-</ScreenApp>
+{#if account && gate !== 'ok'}
+    <SignInPage
+        message={gate === 'expired' ? t('signin.expired') : t('signin.noRole')}
+        user={gate === 'no-role' ? account.user : undefined}
+        signInLabel={gate === 'expired' ? t('signin.again') : t('signin.other')}
+        onsignin={() => void account.signIn()}
+        onsignout={() => void account.signOut()}
+    />
+{:else}
+    <ScreenApp
+        {app}
+        api={{ requests, rules, shapes }}
+        {roles}
+        {texts}
+        {locale}
+        {notation}
+        title={t('app.title')}
+        navLabel={t('app.nav')}
+        home="/overview"
+        routes={{
+            '/overview': overviewPage,
+            '/landscape': landscapePage,
+            '/due': duePage,
+            '/protection-needs': protectionPage,
+            '/gdpr': gdprPage,
+            '/topology': topologyPage,
+            '/network-plan': networkPlanPage,
+            '/diagrams/processes': processGraphPage,
+            '/diagrams/processes/:id': processFocusPage,
+            '/diagrams/network': networkGraphPage,
+            '/diagrams/network/:site': networkSitePage,
+            '/diagrams/data': dataGraphPage,
+            '/diagrams/data/categories': dataLanesPage,
+            '/diagrams/infrastructure': infraGraphPage,
+            '/diagrams/network-plan': planGraphPage,
+            '/diagrams/network-plan/:from/:to': planCellPage,
+            '/risks': risksPage,
+            '/audit': auditPage,
+            '/soa': soaPage,
+            '/processing-record': recordPage,
+            '/scope-statements': statementsPage,
+            '/scopes/:id/statement': statementPage,
+            '/interfaces/table': interfaceTablePage,
+        }}
+        pages={{ interfaces: interfacesPage }}
+        navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
+        {icon}
+    >
+        {#snippet nav()}
+            <li>
+                <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
+                <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
+                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span
+                        class="t-nav-label"
+                    >
+                        {t('overview.title')}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="#/due" aria-current={current === '#/due' ? 'page' : undefined}>
+                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="due" /></span><span class="t-nav-label">
+                        {t('due.title')}
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="#/landscape" aria-current={current === '#/landscape' ? 'page' : undefined}>
+                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="landscape" /></span><span
+                        class="t-nav-label"
+                    >
+                        {t('landscape.title')}
+                    </span>
+                </a>
+            </li>
+        {/snippet}
+        {#snippet actions()}
+            <SearchBox
+                label={t('search.label')}
+                placeholder={t('search.placeholder')}
+                path="/api/search"
+                snippets={false}
+                describe={(hit) => t(`search.type.${hit.type}`)}
+                onselect={open}
+            />
+            <Button variant="ghost" onclick={reload}>{t('app.reload')}</Button>
+            {#if account}
+                <span class="user">{account.user}</span>
+                <Button variant="ghost" onclick={() => void account.signOut()}>{t('signin.out')}</Button>
+            {/if}
+        {/snippet}
+    </ScreenApp>
+{/if}

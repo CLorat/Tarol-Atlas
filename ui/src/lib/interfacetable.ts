@@ -1,5 +1,5 @@
 /**
- * The table of interfaces (D-120): what a cell holds, which command a changed cell sends, where a refusal shows, and how
+ * The table of interfaces (D-121): what a cell holds, which command a changed cell sends, where a refusal shows, and how
  * pasted text becomes cells. Pure, so the rules are tested without a browser; `InterfaceTable.svelte` draws it.
  *
  * A row is edited in the interface's own values, its two ends as one value each (a device, an application, a data store or
@@ -157,7 +157,7 @@ export const commandColumns = {
 } as const satisfies Record<string, readonly ColumnKey[]>;
 export type Command = keyof typeof commandColumns;
 
-/** Whether a cell of an existing interface can be changed: its ends can't (no command changes them, D-120 T-1). */
+/** Whether a cell of an existing interface can be changed: its ends can't (no command changes them, D-121 T-1). */
 export function editable(column: ColumnKey, existing: boolean): boolean {
     return !existing || (column !== 'from' && column !== 'to');
 }

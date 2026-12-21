@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>
-/// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-120:
+/// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-121:
 /// the table of interfaces edits it in place.
 /// </summary>
 [Projection("interfaces", Version = 4)]
@@ -41,7 +41,7 @@ public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Transfer
 public enum InterfacesSort { Name }
 
 /// <summary>
-/// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-120:
+/// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-121:
 /// the table of interfaces edits it in place.
 /// </summary>
 [Endpoint("GET /api/interfaces")]

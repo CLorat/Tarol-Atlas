@@ -1,13 +1,13 @@
 <!--
   @component
-  The interfaces as a table to edit in place (D-120, `#/interfaces/table`), for editors. Every cell is a button in the
+  The interfaces as a table to edit in place (D-121, `#/interfaces/table`), for editors. Every cell is a button in the
   grid (arrow keys, Home/End, Page Up/Down as DataTable gives them); Enter, F2 or typing opens it, Enter or Tab keeps the
   value and Escape drops it. A kept cell is sent at once as the command that owns it (Rename, Change, Change owner), so
   each is one event and the server's guards decide; a refusal shows at the cell it names and the row keeps its changed
   cells until the next one is sent. A stale row (someone else changed it meanwhile) says so and offers to save again over
   the new version or to discard. Pasting a spreadsheet's range fills the cells from the focused one on and adds rows past
   the last. The rules are in `interfacetable.ts`; built in Atlas until Tarol-Svelte has an editable table (upstream
-  suggestion 87).
+  suggestion 88).
 -->
 <script lang="ts">
     import type { Page } from '@clorat/tarol-client';

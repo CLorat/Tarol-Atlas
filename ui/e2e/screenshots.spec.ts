@@ -229,7 +229,7 @@ for (const [shape, file] of [
         await page.screenshot({ path: join(out, file) });
     });
 
-// D-120: the interfaces as a table; a refused cell, a stale row and pasted rows (the edits are discarded or harmless)
+// D-121: the interfaces as a table; a refused cell, a stale row and pasted rows (the edits are discarded or harmless)
 test('interface table', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('/#/interfaces');

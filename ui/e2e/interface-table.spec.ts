@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// D-120 on the seeded fictional company: an editor changes interfaces as a table, cell by cell; each kept cell is one
+// D-121 on the seeded fictional company: an editor changes interfaces as a table, cell by cell; each kept cell is one
 // command, refused cells show the server's message where they are; a viewer keeps the plain list.
 const row = 'WMS to label printer';
 
