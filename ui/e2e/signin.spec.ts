@@ -101,13 +101,31 @@ async function shot(page: Page, name: string): Promise<void> {
 // the owner's report: no login button. A deep link keeps the one registered redirect URI, and Entra's refusal is shown
 test('a refused sign-in shows why and a button to sign in', async ({ page }) => {
     const fake = await fakeEntra(page, (silent) => (silent ? 'login_required' : 'access_denied'));
+    const api: string[] = [];
+    page.on('request', (r) => {
+        const path = new URL(r.url()).pathname;
+        if (path.startsWith('/api/') && path !== '/api/sign-in') api.push(path);
+    });
     await page.goto('/index.html#/diagrams/processes');
     await expect(page.getByRole('heading', { name: 'Sign in to Atlas', level: 1 })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('not allowed to use Atlas');
     await expect(page.getByRole('button', { name: 'Sign in with Microsoft' })).toBeVisible();
     expect(fake.redirects).toEqual([root, root]);
+    // the owner: a landing page, no menu and no calls of the API while nobody is signed in
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    expect(api).toEqual([]);
     expect(page.url()).toBe(`${root}index.html#/diagrams/processes`);
     await shot(page, 'signin-refused.png');
+});
+
+// the owner's second report: on the root, signed in at Microsoft but not yet consented, the silent restore answers
+// consent_required; the app goes on to Microsoft's sign-in instead of showing its menu without a token
+test('the root goes on to Microsoft when the silent sign-in needs the person', async ({ page }) => {
+    const fake = await fakeEntra(page, (silent) => (silent ? 'consent_required' : 'code'));
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'To do' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    expect(fake.redirects).toEqual([root, root]);
 });
 
 test('a signed-in person sees their name and can sign out, back on the page they opened', async ({ page }) => {

@@ -62,6 +62,22 @@ describe('sign-in', () => {
         expect(oidc.login).toHaveBeenCalledWith('/#/sites');
     });
 
+    // the owner's second report: signed in at Microsoft without having consented, the silent restore answers
+    // consent_required; before, the app then showed its menu without a token
+    it('starts a login for every answer that needs the person', async () => {
+        for (const error of ['interaction_required', 'consent_required', 'account_selection_required']) {
+            const { oidc, load } = library({ kind: 'signed-out', returnTo: '/', error });
+            expect(await signIn(entra, here, load), error).toEqual({ kind: 'redirecting' });
+            expect(oidc.login).toHaveBeenCalledWith('/');
+        }
+    });
+
+    it('shows the landing page when the start-up fails outright', async () => {
+        const { oidc, load } = library();
+        oidc.handleRedirect.mockRejectedValue(new TypeError('Failed to fetch'));
+        expect(await signIn(entra, here, load)).toMatchObject({ kind: 'signed-out', error: 'start_failed' });
+    });
+
     it('signs in with the name from the ID token', async () => {
         const { load } = library(
             { kind: 'signed-in', returnTo: '/#/sites' },
@@ -119,6 +135,7 @@ describe('sign-in messages', () => {
             'invalid_response',
             'state_mismatch',
             'offline',
+            'start_failed',
             'other',
         ];
         for (const code of codes) expect(appEn[signInMessage(code)], code).toBeDefined();

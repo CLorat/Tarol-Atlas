@@ -49,6 +49,15 @@ export type SignInState =
 
 const off: SignInSettings = { entraId: null };
 
+// what a silent restore (`prompt=none`) answers when Entra needs the person (OpenID Connect Core §3.1.2.6): no session, a
+// consent not yet given, an account to choose; each starts a login, where Entra asks. Only other errors end signed out
+const interactive = new Set([
+    'login_required',
+    'interaction_required',
+    'consent_required',
+    'account_selection_required',
+]);
+
 /** Reads the host's sign-in settings; a host that does not answer them (an older one) has no Entra ID. */
 export async function readSignIn(fetcher: typeof fetch = fetch): Promise<SignInSettings> {
     const response = await fetcher('/api/sign-in');
@@ -104,6 +113,20 @@ export async function signIn(
             ...(entra.instance ? { instance: entra.instance } : {}),
         }),
     );
+    try {
+        return await start(oidc, here);
+    } catch {
+        // discovery or the token request failed outright (the network, a refused CORS request, an unexpected answer): the
+        // landing page with the button, never a blank page or an app without a token
+        return {
+            kind: 'signed-out',
+            error: 'start_failed',
+            signIn: () => oidc.login({ returnTo: pageOf(here), prompt: 'select_account' }),
+        };
+    }
+}
+
+async function start(oidc: Oidc, here: URL): Promise<SignInState> {
     // the callback's URL is replaced by the page the login started from (tarol-oidc does it), so a reload does not repeat it
     const result = await oidc.handleRedirect(here.href);
     const page = result.kind === 'none' ? pageOf(here) : result.returnTo;
@@ -118,7 +141,7 @@ export async function signIn(
         return { kind: 'signed-in', tokens: oidc.provider, account };
     }
     if (result.kind === 'signed-out') {
-        if (result.error === 'login_required' || result.error === 'interaction_required') {
+        if (interactive.has(result.error)) {
             await oidc.login(page);
             return { kind: 'redirecting' };
         }
@@ -142,6 +165,7 @@ const explained = new Set([
     'invalid_response',
     'state_mismatch',
     'offline',
+    'start_failed',
 ]);
 
 /** The message id that says a sign-in error in plain words; codes without their own sentence share one that names them. */

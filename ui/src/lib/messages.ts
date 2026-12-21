@@ -34,6 +34,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'signin.error.invalid_response': 'Atlas could not check Microsoft’s answer to the sign-in. Try again.',
     'signin.error.state_mismatch': 'This sign-in was started in another tab or has run out. Sign in again from here.',
     'signin.error.offline': 'Microsoft’s sign-in cannot be reached: check the network, then try again.',
+    'signin.error.start_failed':
+        'Atlas could not start the sign-in with Microsoft. Try again; if it keeps failing, tell the Atlas administrator.',
     'signin.error.other': 'The sign-in did not complete. Microsoft answered: {error}.',
     'search.label': 'Find',
     'search.placeholder': 'An area, process, policy, role, scope, site or team …',
