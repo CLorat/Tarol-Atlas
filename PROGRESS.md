@@ -129,6 +129,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | GV13 | **Line shapes, and no lines over each other** (the owner, D-117): the *Lines* panel switches between the metro style, rounded bends and curves; edges turned aside share a corridor in the order of where they go, one whose target lies below runs straight into it, and corridors keep off each other and off other edges' lines | done (#212) |
 | GV14 | **Nodes stay where the view lays them out** (the owner, D-118): no more dragging a node, no *Reset layout*, no positions kept in the browser; dragging a node pans like the background | in review |
 | T1 | **Deploys moved to tarol-deploy**: the test site is a new VM at `*.dev.lorat.eu` (atlas, glpi, legacy), deployed by the private repository CLorat/tarol-deploy with Workbook beside it; `deploy/staging`, `deploy.yml`, `glpi-cleanup.yml` and CI's deploy job removed, CI still publishes the image (D-105) | done |
+| H1 | **A health check that does not need sign-in** (D-119): the image's `HEALTHCHECK` and CI's wait ask Tarol's `/health/ready` (`AddOperations`, `MapTarolHealth`), anonymous, instead of `/api/me`, which is 401 with Entra ID on; the test site's deploy with Entra ID was unhealthy after 180 s. `HealthTests` (with and without Entra ID, fails once on purpose without `MapTarolHealth`); a CI step waits for the image to turn healthy with Entra ID configured | in review |
 
 ### Step 1, what it gives [verified]
 

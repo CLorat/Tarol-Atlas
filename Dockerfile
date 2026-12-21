@@ -45,8 +45,9 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     Atlas__Seed=/app/seed/organisation.json \
     DOTNET_NOLOGO=1
 EXPOSE 8080
-# /api/me answers once the seed is in and somebody is signed in (Staging, Development); in Production it is 401, unhealthy.
+# D-119: Tarol's readiness (MapTarolHealth), anonymous whatever the sign-in: 200 once the host listens (after the seed is in)
+# and the store is ready; /api/me was asked before and is 401 with Entra ID or in Production, so the image never got healthy.
 # bash's /dev/tcp: no curl or wget needed in the image
 HEALTHCHECK --interval=30s --timeout=3s --start-period=30s \
-  CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${ASPNETCORE_HTTP_PORTS%%[;,]*} && printf 'GET /api/me HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
+  CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${ASPNETCORE_HTTP_PORTS%%[;,]*} && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
 ENTRYPOINT ["/app/Atlas.Host"]

@@ -187,7 +187,8 @@ jobs:
           set -euo pipefail
           wait_for() { for _ in $(seq 120); do curl -sf "$1" -o /tmp/answer.json && return 0; sleep 1; done; return 1; }
           docker compose up -d
-          wait_for http://127.0.0.1:8080/api/me
+          # what the image's health check asks (D-119): the host listens once the seed is in, and the store is ready
+          wait_for http://127.0.0.1:8080/health/ready
           wait_for "http://127.0.0.1:8080/api/scopes?limit=10"
           grep -q 'Nordwind Logistik' /tmp/answer.json
           # every list answers 503 until its projection has caught up after the seed: wait for this one as for the scopes
@@ -196,7 +197,7 @@ jobs:
             -d '{"name":"Kept across a new container","responsibilities":"Proves the store outlives the container.","authorities":null,"requirements":[]}'
           docker compose down
           docker compose up -d
-          wait_for http://127.0.0.1:8080/api/me
+          wait_for http://127.0.0.1:8080/health/ready
           # grep reads files, never a pipe: under pipefail, grep -q quitting early fails the writer with SIGPIPE
           for _ in $(seq 60); do
             curl -sf "http://127.0.0.1:8080/api/management-roles?limit=200" -o /tmp/roles.json || true
@@ -208,6 +209,21 @@ jobs:
           grep -q 'The store holds data; the seed /app/seed/organisation.json is not loaded' /tmp/atlas.log
           wait_for "http://127.0.0.1:8080/api/scopes?limit=10"
           test "$(jq '.items | length' /tmp/answer.json)" = 1
+      - name: With Entra ID configured, the image's own health check still turns healthy
+        run: |
+          set -euo pipefail
+          # D-119: the test site's deploy waited in vain on a health check that asked /api/me (401 with Entra ID); the ids are
+          # made up, nothing signs in, the probe must not need to. The image's HEALTHCHECK command, asked every 2 s here
+          docker run -d --name atlas-entra --health-interval=2s --health-start-period=60s \
+            -e Atlas__EntraId__TenantId=72f988bf-86f1-41af-91ab-2d7cd011db47 \
+            -e Atlas__EntraId__ClientId=1b2c3d4e-0000-4000-8000-00000000a71a tarol-atlas
+          for _ in $(seq 90); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' atlas-entra)" = healthy && break
+            sleep 1
+          done
+          docker logs atlas-entra > /tmp/atlas-entra.log 2>&1
+          test "$(docker inspect -f '{{.State.Health.Status}}' atlas-entra)" = healthy || { tail -100 /tmp/atlas-entra.log; exit 1; }
+          docker rm -f atlas-entra
       - if: always()
         working-directory: deploy/atlas
         env:
