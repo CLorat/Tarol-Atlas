@@ -31,6 +31,7 @@
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import InterfaceTable from './lib/InterfaceTable.svelte';
+    import ApplicationTable from './lib/ApplicationTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
@@ -52,10 +53,15 @@
     // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
     const gate = $derived(account ? access(me) : 'ok');
     let route = $state(location.hash);
-    // D-121: editors edit the interfaces as a table; viewers keep the plain list
-    const mayEditTable = $derived(app.may('changeInterface', roles));
-    const interfacesScreen = app.screens.find((s) => s.name === 'InterfacesScreen');
-    const interfacesList = interfacesScreen?.reads.find((r) => r.request === 'interfaces');
+    // D-121, D-123: editors edit some lists as tables (those whose changing command they may run); viewers keep the plain list
+    const listOf = (screen: string, request: string) => {
+        const s = app.screens.find((x) => x.name === screen);
+        const read = s?.reads.find((r) => r.request === request);
+        return s && read ? { screen: s, read } : undefined;
+    };
+    const interfacesList = listOf('InterfacesScreen', 'interfaces');
+    const applicationsList = listOf('ApplicationsScreen', 'applications');
+    const mayEdit = (change: string): boolean => app.may(change, roles);
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
     // global search: a hit opens its aggregate's page, as the model's manifest maps its type
@@ -200,23 +206,32 @@
     </li>
 {/snippet}
 {#snippet icon(name: string)}{#if isIconName(name)}<NavIcon {name} />{/if}{/snippet}
-{#snippet interfacesPage()}
-    {#if mayEditTable}
-        <p class="table-link"><a href="#/interfaces/table">{t('table.open')}</a></p>
+{#snippet listWithTable(list: ReturnType<typeof listOf>, change: string, table: string)}
+    {#if mayEdit(change)}
+        <p class="table-link"><a href={table}>{t('table.open')}</a></p>
     {/if}
-    {#if interfacesScreen && interfacesList}
-        <ScreenList
-            screen={interfacesScreen}
-            read={interfacesList}
-            tab={hashQuery(location.hash).get('tab') ?? undefined}
-        />
+    {#if list}
+        <ScreenList screen={list.screen} read={list.read} tab={hashQuery(location.hash).get('tab') ?? undefined} />
     {/if}
 {/snippet}
+{#snippet interfacesPage()}{@render listWithTable(interfacesList, 'changeInterface', '#/interfaces/table')}{/snippet}
+{#snippet applicationsPage()}{@render listWithTable(
+        applicationsList,
+        'changeApplication',
+        '#/applications/table',
+    )}{/snippet}
 {#snippet interfaceTablePage()}
-    {#if mayEditTable}
+    {#if mayEdit('changeInterface')}
         <InterfaceTable />
-    {:else if interfacesScreen && interfacesList}
-        <ScreenList screen={interfacesScreen} read={interfacesList} />
+    {:else if interfacesList}
+        <ScreenList screen={interfacesList.screen} read={interfacesList.read} />
+    {/if}
+{/snippet}
+{#snippet applicationTablePage()}
+    {#if mayEdit('changeApplication')}
+        <ApplicationTable />
+    {:else if applicationsList}
+        <ScreenList screen={applicationsList.screen} read={applicationsList.read} />
     {/if}
 {/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
@@ -295,8 +310,9 @@
             '/scope-statements': statementsPage,
             '/scopes/:id/statement': statementPage,
             '/interfaces/table': interfaceTablePage,
+            '/applications/table': applicationTablePage,
         }}
-        pages={{ interfaces: interfacesPage }}
+        pages={{ interfaces: interfacesPage, applications: applicationsPage }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
     >

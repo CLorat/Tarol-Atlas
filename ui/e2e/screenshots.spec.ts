@@ -271,7 +271,7 @@ test('interface table', async ({ page }) => {
         document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
     }, 'Scale weights to TMS\tAutomatic\tPallet scale dock 1\tTMS core\tHTTPS\t443/tcp\tWeights for the tour\tWeights\t\t\t\tTransport\nOrders to carrier\tE-mail\tTMS core\tExternal: Carrier portal\t\t\tTour orders to the carrier\tOrders and tours\tTransport\t\t\tTransport\n');
     await expect(page.getByText('A manual interface says how often it is carried out.')).toBeVisible();
-    await expect(page.getByText('14 interfaces')).toBeVisible();
+    await expect(page.getByText('14 rows')).toBeVisible();
     await page.getByRole('button', { name: 'Add a row' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(out, 'table-interfaces-paste.png') });
 });
@@ -286,4 +286,14 @@ test('interface table retire', async ({ page }) => {
     await expect(page.getByRole('dialog', { name: `Retire ${row}?` })).toBeVisible();
     await page.screenshot({ path: join(out, 'table-interfaces-retire.png') });
     await page.getByRole('button', { name: 'Cancel' }).click();
+});
+
+// D-123: the applications as a table, the hosts cell open
+test('application table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/applications/table');
+    await page.getByRole('button', { name: /^Runs on, TMS core:/ }).click();
+    await expect(page.getByRole('checkbox', { name: 'tms-app-01' })).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-applications.png') });
+    await page.keyboard.press('Escape');
 });

@@ -13,7 +13,7 @@ update several rows in one sitting (after a workshop, from a spreadsheet, an inv
 | List | Why a table | Cells | First? |
 |---|---|---|---|
 | **Interfaces** | many rows, all short values; ports, protocols, data and owners are checked in bulk | name, how, ends, protocol, ports, purpose, data, performer, frequency, owner | **built (this step)** |
-| Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, owner, manufacturer, version, state | next, if wanted |
+| Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, manufacturer, version, hosts, frameworks, characteristics, owner | **built (TE3, §11)** |
 | Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | after applications |
 | Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | short list, quick win |
 | Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | with paste, a big win |
@@ -127,3 +127,28 @@ view. The default list page shows it too.
 * **T-3 Retire from the table? Yes:** a *Retire…* item in the row's menu, with a confirmation; built in TE2 (D-122,
   [screenshot](screenshots/table-interfaces-retire.png)). The row's menu also opens the interface's page.
 * **T-4 The purpose on the default list? Yes,** it stays there.
+
+## 11. Applications, and one table for every list (TE3, D-123)
+
+The table is now one component over a **spec per list** (`ui/src/lib/table/`): `engine.ts` holds the rules every table shares
+(cells to commands, drafts, refusals at cells, paste, the column kinds), `EditTable.svelte` draws a table from a spec and
+`TablePage.svelte` its frame. `interfacetable.ts` and `applicationtable.ts` are the specs: their columns (text, one of a
+list, several of a list, a name typed with suggestions), the command that owns each column, the creating command and the
+cells a new row needs. A further list is a spec and a page of about 50 lines.
+
+**Applications** (`#/applications/table`, *Edit as table* on *Applications*, [screenshot](screenshots/table-applications.png)):
+
+| Cell | Command | Event |
+|---|---|---|
+| Name | *Rename* | `Renamed` |
+| Part of (the technical system) | none: no command moves an application; fixed once added, a new row names it by typing | — |
+| Manufacturer | *Manufacturer* (`SetApplicationMaker`); it can't be emptied once set (the model's input is required) | `MakerSet` |
+| Version | *Change*, with the maker as noted and the description as the view has them | `Changed` |
+| Runs on, built on, characteristics | their *Assign* commands, each its own, boxes in the cell, `A; B` when pasted | `HostsAssigned`, `FrameworksAssigned`, `CharacteristicsAssigned` |
+| Owner | *Change owner* | `OwnerChanged` |
+| A new row | *Add an application* once name, system and owner are in (in use); manufacturer, hosts, frameworks and characteristics follow as their own commands on the new application | `Added`, then each |
+
+A click on another cell while one is open now keeps the open one and opens the clicked one (before, the first cell took the
+focus back and closed the second); Enter keeps the boxes of a list too.
+
+Size: the app chunk grows by +6.3 kB (+1.7 kB gzip) over TE2 (272.96 → 279.29 kB) for applications and the shared parts.

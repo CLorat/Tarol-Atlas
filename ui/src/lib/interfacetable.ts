@@ -7,12 +7,12 @@
  */
 import type { InterfaceDetails, InterfacesRow } from './api';
 import {
-    choiceCell,
-    multiCell,
-    multiText,
+    choiceColumn,
+    multiColumn,
     nameOf,
+    pick,
     plainColumn,
-    textCell,
+    textColumn,
     type ColumnSpec,
     type Option,
     type Parsed,
@@ -95,38 +95,15 @@ function endText(end: unknown, names: Names): string {
     return nameOf(names.components, e.value);
 }
 
-const text = (
-    key: string,
-    label: string,
-    required: boolean,
-    extra: Partial<ColumnSpec<Names>> = {},
-): ColumnSpec<Names> => ({
-    key,
-    label,
-    editor: 'text',
-    text: (v) => {
-        const value = v[key];
-        return typeof value === 'string' ? value : '';
-    },
-    parse: textCell(required),
-    ...extra,
-});
-
+const text = (key: string, label: string, required: boolean, extra: Partial<ColumnSpec<Names>> = {}) =>
+    textColumn<Names>(key, label, required, extra);
 const choice = (
     key: string,
     label: string,
     all: (n: Names) => readonly Option[],
     offered: (n: Names) => readonly Option[],
     required: boolean,
-): ColumnSpec<Names> => ({
-    key,
-    label,
-    editor: 'choice',
-    empty: !required,
-    options: offered,
-    text: (v, n) => nameOf(all(n), v[key]),
-    parse: (t, n) => choiceCell(required, all(n), t),
-});
+) => choiceColumn<Names>(key, label, all, offered, required);
 
 const end = (key: 'from' | 'to', label: string): ColumnSpec<Names> => ({
     key,
@@ -153,15 +130,12 @@ export const columns: readonly ColumnSpec<Names>[] = [
     text('protocol', 'table.column.protocol', false),
     text('ports', 'table.column.ports', false),
     text('purpose', 'table.column.purpose', true, { width: '16rem', wrap: true }),
-    {
-        key: 'data',
-        label: 'table.column.data',
-        editor: 'multi',
-        wrap: true,
-        options: (n) => n.activeCategories,
-        text: (v, n) => multiText(n.categories, v['data']),
-        parse: (t, n) => multiCell(n.categories, t),
-    },
+    multiColumn<Names>(
+        'data',
+        'table.column.data',
+        (n) => n.categories,
+        (n) => n.activeCategories,
+    ),
     choice(
         'performedBy',
         'table.column.performedBy',
@@ -191,9 +165,6 @@ export const columns: readonly ColumnSpec<Names>[] = [
         true,
     ),
 ];
-
-const pick = (values: Values, keys: readonly string[]): Record<string, unknown> =>
-    Object.fromEntries(keys.map((k) => [k, values[k]]));
 
 const changeColumns = ['kind', 'protocol', 'ports', 'purpose', 'data', 'performedBy', 'performedByRole', 'frequency'];
 

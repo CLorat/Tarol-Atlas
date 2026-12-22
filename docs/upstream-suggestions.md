@@ -775,6 +775,10 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   refusals at cells through `errorFields`, a draft until it saves, `If-Match` per row (suggestion 89), paste of TSV.
 * **Built in Atlas first:** `ui/src/lib/InterfaceTable.svelte` (the grid on `DataTable`) and `ui/src/lib/interfacetable.ts`
   (cells ↔ commands, refusals → cells, TSV, names ↔ ids; unit tests), against public APIs only; +7.2 kB gzip.
+* **A spec per list (D-123):** `ui/src/lib/table/` (`engine.ts`, `EditTable.svelte`, `TablePage.svelte`) is generic: a
+  table is a spec of columns (text, one of, several of, a lookup) and the commands that own them (`interfacetable.ts`,
+  `applicationtable.ts`). What the model already knows (each command's inputs, the creating command, the picker lists) is
+  what such a spec repeats by hand, so `edit … by …` in the model would generate it.
 
 ### 90. Inputs for a table's cell
 

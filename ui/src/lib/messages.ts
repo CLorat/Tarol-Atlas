@@ -627,13 +627,17 @@ export const appEn: Readonly<Record<string, string>> = {
     'table.open': 'Edit as table',
     'table.back': 'Back to the list',
     'table.lead':
-        'Change an interface where it stands: each cell you keep is saved at once, as one change in its history, and checked as a form would check it.',
+        'Change each item where it stands: each cell you keep is saved at once, as one change in its history, and checked as a form would check it.',
     'table.keys':
         'Arrow keys move between cells. Enter, F2 or typing opens a cell; Enter keeps it and goes down, Tab keeps it and goes right, Escape drops it. Delete empties a cell that may be empty. Paste a range from a spreadsheet into a cell to fill the cells from there on; rows past the last are added.',
     'table.retired': 'Show retired interfaces too',
     'table.add': 'Add a row',
-    'table.count': '{count} interfaces',
-    'table.newRow': 'New interface',
+    'table.count': '{count} rows',
+    'table.newRow': 'New row',
+    'table.fixed': 'This can’t be changed once it is added (no command changes it).',
+    // D-123: the applications as a table
+    'table.applications.title': 'Applications as a table',
+    'table.applications.retired': 'Show retired applications too',
     'table.external': 'External',
     'table.end.device': 'Device',
     'table.end.application': 'Application',

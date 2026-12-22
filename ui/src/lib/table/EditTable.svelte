@@ -320,8 +320,11 @@
         return [key, to ?? column];
     }
 
-    /** Keeps the open cell (from its text, or its chosen value), moves on, then sends the row. */
-    function close(keepIt: boolean, move?: 'down' | 'right' | 'left'): void {
+    /**
+     * Keeps the open cell (from its text, or its chosen value), moves on, then sends the row. Leaving it by a click elsewhere
+     * (`refocus` false) keeps the focus where the click put it, so the next cell's editor isn't closed again.
+     */
+    function close(keepIt: boolean, move?: 'down' | 'right' | 'left', refocus = true): void {
         const o = open;
         if (!o) return;
         let value = o.value;
@@ -336,7 +339,7 @@
         }
         open = null;
         const [key, to] = move ? neighbour(o.key, o.column, move) : [o.key, o.column];
-        void focusCell(key, to);
+        if (refocus) void focusCell(key, to);
         if (keepIt) void keep(o.key, o.column, value);
     }
 
@@ -344,7 +347,7 @@
         if (e.key === 'Escape') {
             e.preventDefault();
             close(false);
-        } else if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement && e.target.type === 'checkbox')) {
+        } else if (e.key === 'Enter') {
             e.preventDefault();
             close(true, 'down');
         } else if (e.key === 'Tab' && open && columnOf(open.column)?.editor !== 'multi') {
@@ -476,7 +479,7 @@
                             }}
                             onkeydown={editorKeys}
                             onblur={() => {
-                                close(true);
+                                close(true, undefined, false);
                             }}
                         >
                             {#if column.empty}<option value="">—</option>{/if}
@@ -494,7 +497,8 @@
                                         onkeydown={editorKeys}
                                         onfocusout={(ev) => {
                                             const box = ev.currentTarget.closest('fieldset');
-                                            if (!box?.contains(ev.relatedTarget as Node | null)) close(true);
+                                            if (!box?.contains(ev.relatedTarget as Node | null))
+                                                close(true, undefined, false);
                                         }}
                                         checked={((open.value as readonly string[] | null) ?? []).includes(o.id)}
                                         onchange={(ev) => {
@@ -523,7 +527,7 @@
                             }}
                             onkeydown={editorKeys}
                             onblur={() => {
-                                close(true);
+                                close(true, undefined, false);
                             }}
                         />
                     {/if}

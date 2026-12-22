@@ -288,3 +288,91 @@ export function multiCell(list: readonly Option[], text: string): Parsed {
 export function multiText(list: readonly Option[], ids: unknown): string {
     return Array.isArray(ids) ? ids.map((id) => nameOf(list, id)).join('; ') : '';
 }
+
+// Columns most tables have, for a spec's `columns`.
+
+/** A text cell, required or optional. */
+export function textColumn<N>(
+    key: string,
+    label: string,
+    required: boolean,
+    extra: Partial<ColumnSpec<N>> = {},
+): ColumnSpec<N> {
+    return {
+        key,
+        label,
+        editor: 'text',
+        text: (v) => {
+            const value = v[key];
+            return typeof value === 'string' ? value : '';
+        },
+        parse: textCell(required),
+        ...extra,
+    };
+}
+
+/** One of a list: named from `all`, offered from `offered` (what is in use). */
+export function choiceColumn<N>(
+    key: string,
+    label: string,
+    all: (names: N) => readonly Option[],
+    offered: (names: N) => readonly Option[],
+    required: boolean,
+    extra: Partial<ColumnSpec<N>> = {},
+): ColumnSpec<N> {
+    return {
+        key,
+        label,
+        editor: 'choice',
+        empty: !required,
+        options: offered,
+        text: (v, n) => nameOf(all(n), v[key]),
+        parse: (t, n) => choiceCell(required, all(n), t),
+        ...extra,
+    };
+}
+
+/** Any of a list, written `A; B`. */
+export function multiColumn<N>(
+    key: string,
+    label: string,
+    all: (names: N) => readonly Option[],
+    offered: (names: N) => readonly Option[],
+    extra: Partial<ColumnSpec<N>> = {},
+): ColumnSpec<N> {
+    return {
+        key,
+        label,
+        editor: 'multi',
+        wrap: true,
+        options: offered,
+        text: (v, n) => multiText(all(n), v[key]),
+        parse: (t, n) => multiCell(all(n), t),
+        ...extra,
+    };
+}
+
+/** One of a list typed by name, with the list as suggestions (many rows: a select would be long). */
+export function lookupColumn<N>(
+    key: string,
+    label: string,
+    all: (names: N) => readonly Option[],
+    offered: (names: N) => readonly Option[],
+    required: boolean,
+    extra: Partial<ColumnSpec<N>> = {},
+): ColumnSpec<N> {
+    return {
+        key,
+        label,
+        editor: 'lookup',
+        options: offered,
+        text: (v, n) => nameOf(all(n), v[key]),
+        parse: (t, n) => choiceCell(required, all(n), t),
+        ...extra,
+    };
+}
+
+/** The values of the keys (a command's body from a row's values). */
+export function pick(values: Values, keys: readonly string[]): Record<string, unknown> {
+    return Object.fromEntries(keys.map((k) => [k, values[k]]));
+}
