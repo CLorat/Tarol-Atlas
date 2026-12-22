@@ -244,7 +244,7 @@
     "Devices/DeviceDetails.View.cs": "adcc2cbefe448ae57c8f76d9bd25b2ffcdd8c7ea622ed6062180fb491649655b",
     "Devices/DeviceMakerAsText.Finding.cs": "035d7b3ceb54def13dbddb42d51a613b1cb550c9f89c11721dd30aba89b336da",
     "Devices/DeviceState.Lifecycle.cs": "bc82635309994933c88bed318d53de7b503dd699f30ff959c3fc72e9ae3bdf01",
-    "Devices/DevicesRow.Projection.cs": "97f10420953195a519f21bdd7bfb78ef93c3b0a04b8246f7a973371b7ae82b76",
+    "Devices/DevicesRow.Projection.cs": "4b48662c897a82864211dc54f25ae1f919275a4b1a3f3d534d6c5e96baf15259",
     "Devices/GlpiDevicesRow.Projection.cs": "bb9153edee32348aeacc87065615442dc7022cc782e179e9868051b74216c8ee",
     "Devices/PlanDevice.Change.cs": "bbaa85f972d563404249f3582cc49d5668cde6217d268424773b8e4468967ffb",
     "Devices/PutDeviceIntoUse.Change.cs": "2b5cc24809a63913c29d9362fc29cd3fdd78aaa8959421e62ec23af1e4b21384",

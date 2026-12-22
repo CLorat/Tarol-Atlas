@@ -5953,6 +5953,7 @@ export const reads = {
       "model",
       "space",
       "spaceName",
+      "segments",
       "owner",
       "ownerName",
       "state"
@@ -5960,6 +5961,7 @@ export const reads = {
     references: {
       maker: "Maker",
       owner: "Team",
+      segments: "Segment",
       space: "Space",
       system: "TechnicalSystem"
     },

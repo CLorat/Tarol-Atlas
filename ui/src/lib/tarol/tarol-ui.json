@@ -5932,6 +5932,7 @@
         "model",
         "space",
         "spaceName",
+        "segments",
         "owner",
         "ownerName",
         "state"
@@ -5939,6 +5940,7 @@
       "references": {
         "maker": "Maker",
         "owner": "Team",
+        "segments": "Segment",
         "space": "Space",
         "system": "TechnicalSystem"
       },

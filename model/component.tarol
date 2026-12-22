@@ -320,9 +320,9 @@ view DeviceDetails of Device {
 }
 
 /// Every device with its system, kind, model, where it is and its owner.
-list Devices of Device version 3 {
-  // D-91: the manufacturer from the list instead of the text noted
-  columns name sort default, system, system.name, kind, maker, maker.name, model, space, space.name, owner, owner.name, state
+list Devices of Device version 4 {
+  // D-91: the manufacturer from the list instead of the text noted; D-126: the segments, so the table of devices edits them
+  columns name sort default, system, system.name, kind, maker, maker.name, model, space, space.name, segments, owner, owner.name, state
   filter system, kind, maker, space, owner, state
   picker
 }

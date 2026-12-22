@@ -131051,6 +131051,7 @@
           "maker",
           "model",
           "space",
+          "segments",
           "owner",
           "state",
           "makersDevicesWhere"
@@ -131090,6 +131091,13 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "owner": {
             "type": "string",

@@ -3016,6 +3016,20 @@ test ADatabaseEnginePastItsSupportIsDue {
 
 // D-95: network zones and segments; hosts, devices and equipment placed in segments
 
+// D-126: the list of devices carries the segments, which the table of devices edits
+
+test TheListOfDevicesShowsTheirSegments {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineNetworkZone { name <- "OT"  trust <- High } by ada -> ot
+  given AddSegment { name <- "HAM-OT"  zone <- ot  site <- ham  vlan <- 30  subnet <- "10.10.30.0/24"  gateway <- "10.10.30.1"  owner <- itTeam } by ada -> otSegment
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Monitoring"  type <- itType  owner <- itTeam } by ada -> monitoring
+  given AddDevice { system <- monitoring  name <- "Sensor 1"  kind <- Sensor  owner <- itTeam } by ada -> sensor
+  when AssignDeviceSegments { segments <- [otSegment] } on sensor by ada
+  then list Devices row sensor { segments <- [otSegment] }
+}
+
 test ASegmentCountsWhatIsInIt {
   given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
   given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham

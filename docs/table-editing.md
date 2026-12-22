@@ -14,7 +14,7 @@ update several rows in one sitting (after a workshop, from a spreadsheet, an inv
 |---|---|---|---|
 | **Interfaces** | many rows, all short values; ports, protocols, data and owners are checked in bulk | name, how, ends, protocol, ports, purpose, data, performer, frequency, owner | **built (this step)** |
 | Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, manufacturer, version, hosts, frameworks, characteristics, owner | **built (TE3, §11)** |
-| Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | after applications |
+| Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | devices **built (§14)**, hosts next (the owner, 2026-12-22) |
 | Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | **built (TE4, §12)** |
 | Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | **built (TE5, §13)** |
 | Fulfilment (requirement × asset) | a matrix filled in during an audit | state, day, note, evidence | its own shape (a matrix), later |
@@ -192,3 +192,21 @@ its reason at the cell and waits as a draft to be fixed or discarded.
 The *Firewall rules* list gains the zones and segments, the purpose and the interfaces (list version 2, a model test that the
 row holds them, which failed once with the projection broken on purpose). A table's menu says *Remove* where the model
 removes rather than retires (`ending` in the spec).
+
+## 14. Devices (D-126)
+
+The owner (2026-12-22): *"do hosts and devices as tables too"*. `#/devices/table` (*Edit as table* on *Devices*,
+[screenshot](screenshots/table-devices.png)):
+
+| Cell | Command | Event |
+|---|---|---|
+| Name | *Rename* | `Renamed` |
+| Part of (the technical system) | none: fixed once added (no command moves a device) | — |
+| Kind, model, where (a space, typed by name) | *Change*, together, with the maker as noted and the description as the view has them | `Changed` |
+| Manufacturer | *Manufacturer* (`SetDeviceMaker`) | `MakerSet` |
+| Segments | *Segments* (`AssignDeviceSegments`) | `SegmentsAssigned` |
+| Owner | *Change owner* | `OwnerChanged` |
+| A new row | *Add a device* once name, system and owner are in; manufacturer and segments follow | `Added`, then each |
+
+The *Devices* list gains the segments (version 4), with a model test that its row holds them (it failed once with the
+projection broken on purpose).
