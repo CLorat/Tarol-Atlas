@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tarol.Changes;
 using Tarol.Kernel;
 using Tarol.Options;
+using Tarol.Persistence;
 using Tarol.Primitives;
 using Tarol.Queries;
 using Tarol.Results;
@@ -2225,6 +2226,7 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
         private ServiceProvider services = null!;
         private List<Microsoft.Extensions.Hosting.IHostedService> hosted = [];
         private Id<Team> team;
+        private GlobalPosition teamFormed;
 
         public static async Task<Host> Start(Dictionary<string, string?> settings)
         {
@@ -2242,17 +2244,23 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
             host.hosted = [.. host.services.GetServices<Microsoft.Extensions.Hosting.IHostedService>()];
             foreach (var service in host.hosted)
                 await service.StartAsync(Cancel);
-            host.team = Id<Team>.From((await host.Change(new FormTeam(TeamName.Create("IT").GetValueOrThrow(),
-                Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None))).StreamId);
+            var formed = await host.Change(new FormTeam(TeamName.Create("IT").GetValueOrThrow(),
+                Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None));
+            host.team = Id<Team>.From(formed.StreamId);
+            host.teamFormed = formed.Position;
             return host;
         }
 
         public async Task<Id<Site>> Site(string name)
         {
-            var site = Id<Site>.From((await Change(new OpenSite(team, SiteName.Create(name).GetValueOrThrow(), [], Option.None, Option.None))).StreamId);
-            // the sync reads the list: wait until the site is in it, as it is long before anyone syncs
-            await Until(async () => (await Rows<GlpiSitesRow>()).Any(r => r.Id == site.Value));
-            return site;
+            var opened = await Change(new OpenSite(team, SiteName.Create(name).GetValueOrThrow(), [], Option.None, Option.None));
+            // the sync reads the lists, as they are long before anyone syncs: wait until the site and the team that owns it are in
+            // them. Each list has a projection host of its own, so the site's row says nothing about the team's (a run that read
+            // the teams too early counted 1, not 2)
+            var positions = services.GetRequiredService<IProjectionPositions>();
+            Assert.True(await positions.WaitFor<GlpiTeamsRow>(teamFormed, TimeSpan.FromSeconds(30), Cancel), "GlpiTeams did not take in the team");
+            Assert.True(await positions.WaitFor<GlpiSitesRow>(opened.Position, TimeSpan.FromSeconds(30), Cancel), "GlpiSites did not take in the site");
+            return Id<Site>.From(opened.StreamId);
         }
 
         public async Task<GlpiSyncRunsRow> Run(RequestGlpiSync request)
