@@ -137,7 +137,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE4 | **Data categories as a table** (T-2, D-124): name, personal data, special category and data subjects edited in place (*Rename*, *Classify*), added as rows; a yes-or-no column kind | in review |
 | TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
 | TE6 | **Devices as a table** (the owner: "do hosts and devices as tables too", D-126): name, kind, manufacturer, model, where, segments and owner edited in place, added as rows; the list carries the segments (version 4) | in review |
-| TE7 | **Hosts as a table** (the owner, as TE6) | next |
+| TE7 | **Hosts as a table** (the owner, D-127): name, type, operating system, runs on, where, provider, segments, IP address and owner edited in place, added as rows; the table reads a list of its own with segments and IP address (the Hosts list still fits 1440 px) | in review |
 
 ### Step 1, what it gives [verified]
 

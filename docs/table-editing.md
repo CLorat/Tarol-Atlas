@@ -14,7 +14,7 @@ update several rows in one sitting (after a workshop, from a spreadsheet, an inv
 |---|---|---|---|
 | **Interfaces** | many rows, all short values; ports, protocols, data and owners are checked in bulk | name, how, ends, protocol, ports, purpose, data, performer, frequency, owner | **built (this step)** |
 | Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, manufacturer, version, hosts, frameworks, characteristics, owner | **built (TE3, §11)** |
-| Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | devices **built (§14)**, hosts next (the owner, 2026-12-22) |
+| Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | devices and hosts **built (§14, §15)** (the owner, 2026-12-22) |
 | Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | **built (TE4, §12)** |
 | Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | **built (TE5, §13)** |
 | Fulfilment (requirement × asset) | a matrix filled in during an audit | state, day, note, evidence | its own shape (a matrix), later |
@@ -210,3 +210,24 @@ The owner (2026-12-22): *"do hosts and devices as tables too"*. `#/devices/table
 
 The *Devices* list gains the segments (version 4), with a model test that its row holds them (it failed once with the
 projection broken on purpose).
+
+## 15. Hosts (D-127)
+
+`#/hosts/table` (*Edit as table* on *Hosts*, [screenshot](screenshots/table-hosts.png)):
+
+| Cell | Command | Event |
+|---|---|---|
+| Host name | *Rename* | `Renamed` |
+| Kind | none: fixed once added (no command changes a host's kind); a new row chooses it | — |
+| Type | *Set the type*; one of another kind is refused at the cell (`HostTypeBehaviour`), and once set it can't be emptied | `Typed` |
+| Operating system | *Change*, with the description as the view has it | `Changed` |
+| Runs on, where, provider | *Move*, together, with the region as the view has it, so the rules per kind decide at the cell they name (a virtual machine runs on a host, only a physical server stands in a space, a cloud instance stands nowhere) | `Moved` |
+| Segments | *Segments* | `SegmentsAssigned` |
+| IP address | *IP address* | `AddressSet` |
+| Owner | *Change owner* | `OwnerChanged` |
+| A new row | *Add a host* once name and owner are in (and the kind's rules hold); type, segments and IP address follow | `Added`, then each |
+
+Cluster membership, the cluster's manager, dependencies on equipment and characteristics stay on the host's page. The
+table reads a list of its own, *HostTable* (on no screen), with the segments and the IP address: added to the *Hosts* list
+they made it too wide for 1440 px (D-30, its e2e test failed). A model test checks that its row holds them (it failed once
+with the projection broken on purpose).

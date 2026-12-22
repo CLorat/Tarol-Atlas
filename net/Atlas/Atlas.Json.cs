@@ -809,6 +809,7 @@ namespace Atlas;
 [JsonSerializable(typeof(GlpiNetworkLinksRow))]
 [JsonSerializable(typeof(OperatingSystemsRow))]
 [JsonSerializable(typeof(HostsRow))]
+[JsonSerializable(typeof(HostTableRow))]
 [JsonSerializable(typeof(SystemHostsRow))]
 [JsonSerializable(typeof(HostProtectionRow))]
 [JsonSerializable(typeof(ClusterMembersRow))]

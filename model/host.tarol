@@ -381,6 +381,13 @@ list Hosts of Host version 3 {
   picker
 }
 
+/// D-127: what the table of hosts shows and edits, the segments and the IP address too; on no screen, so the Hosts list stays
+/// as it is and fits 1440 px (D-30).
+list HostTable of Host {
+  columns name sort default, type, kind, operatingSystem, runsOn, space, provider, segments, address, owner, state
+  filter state
+}
+
 /// A host in use whose operating system's support has ended (D-28).
 finding host-out-of-support warning about Host h
   when h.state == InUse and h.operatingSystem != null and h.operatingSystem.endOfSupport != null

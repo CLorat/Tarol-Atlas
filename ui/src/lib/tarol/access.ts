@@ -821,6 +821,10 @@ export const access = {
     viewer: "always",
     editor: "always"
   },
+  hostTable: {
+    viewer: "always",
+    editor: "always"
+  },
   hostTypeDetails: {
     viewer: "always",
     editor: "always"
