@@ -136,6 +136,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE3 | **Applications as a table** (T-2, D-123): one table component over a spec per list; applications edited in place (name, version, manufacturer, hosts, frameworks, characteristics, owner), added as rows | in review |
 | TE4 | **Data categories as a table** (T-2, D-124): name, personal data, special category and data subjects edited in place (*Rename*, *Classify*), added as rows; a yes-or-no column kind | in review |
 | TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
+| TE6 | **Devices as a table** (the owner: "do hosts and devices as tables too", D-126): name, kind, manufacturer, model, where, segments and owner edited in place, added as rows; the list carries the segments (version 4) | in review |
+| TE7 | **Hosts as a table** (the owner, as TE6) | next |
 
 ### Step 1, what it gives [verified]
 

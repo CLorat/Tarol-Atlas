@@ -8304,6 +8304,41 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task TheListOfDevicesShowsTheirSegments()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("OT"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var ot = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(ot, ham, itTeam, new SegmentName("HAM-OT"), new VlanId(30), new Subnet("10.10.30.0/24"), new IpAddress("10.10.30.1"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var otSegment = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("Monitoring"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
+        var monitoring = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddDevice(monitoring, itTeam, new ComponentName("Sensor 1"), DeviceKind.Sensor, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddDevice: {outcome7.Result}");
+        var sensor = (Id<Device>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new AssignDeviceSegments(sensor, new Id<Segment>[] { otSegment }), Actor.User("ada"));
+        var devicesRows = ProjectionTest<DevicesRow>.Over(test.Store);
+        await devicesRows.CatchUp();
+        var row1 = devicesRows.Row(sensor.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(new Guid[] { otSegment.Value }, row1.Segments);
+    }
+
+    [Fact]
     public async Task ASegmentCountsWhatIsInIt()
     {
         var tenant = Id<ITenant>.New();

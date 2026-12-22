@@ -1673,6 +1673,7 @@ export interface DevicesRow {
   maker: string | null;
   model: string | null;
   space: string | null;
+  segments: string[];
   owner: string;
   state: DeviceState;
   makersDevicesWhere: boolean;
@@ -21589,6 +21590,12 @@ export const shapes = {
         space: {
           type: "uuid",
           nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         owner: {
           type: "uuid",

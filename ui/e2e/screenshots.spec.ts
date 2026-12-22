@@ -330,3 +330,12 @@ test('firewall rule table', async ({ page }) => {
     await page.getByRole('button', { name: 'Not saved : Lab access' }).click();
     await page.getByRole('menuitem', { name: 'Discard my changes' }).click();
 });
+
+// D-126: the devices as a table
+test('device table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/devices/table');
+    await expect(page.getByRole('heading', { name: 'Devices as a table' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Name, Pallet scale dock 1:/ })).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-devices.png') });
+});

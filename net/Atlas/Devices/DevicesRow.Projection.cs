@@ -2,14 +2,15 @@
 namespace Atlas;
 
 /// <summary>Every device with its system, kind, model, where it is and its owner.</summary>
-[Projection("devices", Version = 3)]
-public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, Guid? Maker, string? Model, Guid? Space, Guid Owner, DeviceState State)
+[Projection("devices", Version = 4)]
+public sealed partial record DevicesRow(Guid Id, [Sort] string Name, Guid System, DeviceKind Kind, Guid? Maker, string? Model, Guid? Space, Guid[] Segments, Guid Owner, DeviceState State)
 {
-    public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, default, DeviceState.InUse);
+    public static DevicesRow Empty(RecordedEvent r) => new(r.StreamId, "", default, DeviceKind.Sensor, null, null, null, [], default, DeviceState.InUse);
     public DevicesRow When(Device.Added e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.InUse };
     public DevicesRow When(Device.Planned e) => this with { Name = e.Name.Value, System = e.System.Value, Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable(), Owner = e.Owner.Value, State = DeviceState.Planned };
     public DevicesRow When(Device.PutIntoUse e) => this with { State = DeviceState.InUse };
     public DevicesRow When(Device.MakerSet e) => this with { Maker = e.Maker.Map(static v => v.Value).ToNullable() };
+    public DevicesRow When(Device.SegmentsAssigned e) => this with { Segments = [.. e.Segments.Select(static v => v.Value)] };
     public DevicesRow When(Device.Renamed e) => this with { Name = e.Name.Value };
     public DevicesRow When(Device.Changed e) => this with { Kind = e.Kind, Model = e.Model.Map(static v => v.Value).ToNullable(), Space = e.Space.Map(static v => v.Value).ToNullable() };
     public DevicesRow When(Device.OwnerChanged e) => this with { Owner = e.Owner.Value };

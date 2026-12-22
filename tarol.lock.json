@@ -7285,7 +7285,7 @@
       ]
     },
     "Atlas/Devices": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -7316,6 +7316,12 @@
           "name": "space",
           "type": "Space?",
           "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "owner",

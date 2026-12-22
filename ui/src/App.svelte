@@ -34,6 +34,7 @@
     import ApplicationTable from './lib/ApplicationTable.svelte';
     import DataCategoryTable from './lib/DataCategoryTable.svelte';
     import FirewallRuleTable from './lib/FirewallRuleTable.svelte';
+    import DeviceTable from './lib/DeviceTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
@@ -65,6 +66,7 @@
     const applicationsList = listOf('ApplicationsScreen', 'applications');
     const categoriesList = listOf('DataCategoriesScreen', 'dataCategories');
     const rulesList = listOf('FirewallRulesScreen', 'firewallRules');
+    const devicesList = listOf('DevicesScreen', 'devices');
     const mayEdit = (change: string): boolean => app.may(change, roles);
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
@@ -244,6 +246,14 @@
         <ScreenList screen={rulesList.screen} read={rulesList.read} />
     {/if}
 {/snippet}
+{#snippet devicesPage()}{@render listWithTable(devicesList, 'changeDevice', '#/devices/table')}{/snippet}
+{#snippet deviceTablePage()}
+    {#if mayEdit('changeDevice')}
+        <DeviceTable />
+    {:else if devicesList}
+        <ScreenList screen={devicesList.screen} read={devicesList.read} />
+    {/if}
+{/snippet}
 {#snippet interfaceTablePage()}
     {#if mayEdit('changeInterface')}
         <InterfaceTable />
@@ -337,12 +347,14 @@
             '/applications/table': applicationTablePage,
             '/data-categories/table': categoryTablePage,
             '/firewall-rules/table': ruleTablePage,
+            '/devices/table': deviceTablePage,
         }}
         pages={{
             interfaces: interfacesPage,
             applications: applicationsPage,
             dataCategories: categoriesPage,
             firewallRules: rulesPage,
+            devices: devicesPage,
         }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
