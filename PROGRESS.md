@@ -133,7 +133,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | H2 | **A sign-in page with Entra ID** (D-120; the owner: "where is the login oO? there seem no login button"): the redirect URI is always the site's root (`https://<host>/`), the page to come back to goes in the login's state; whatever does not end signed in shows *Sign in to Atlas* with Entra's refusal in plain words and *Sign in with Microsoft*; signed in, the header shows the name and *Sign out*; an expired sign-in (401) or an account without `viewer`/`editor` shows the sign-in page, not empty lists. Unit tests and an e2e against a fake Entra ID, each failing once on purpose | in review |
 | TE1 | **Interfaces as a table** (the owner: "change some models in a table style manner … interfaces first", D-121): the design ([docs/table-editing.md](docs/table-editing.md)) and the interfaces edited in place, cell by cell as commands, refusals at cells, stale rows caught, paste from a spreadsheet; editors only; the owner answered T-1 … T-4 (yes to each) | in review |
 | TE2 | **Interfaces: reconnect and retire in the table** (T-1, T-3, D-122): a command *Reconnect* for both ends, so *From* and *To* are editable; *Retire…* in the row's menu with a confirmation | in review |
-| TE3 | **Applications as a table** (T-2) | next |
+| TE3 | **Applications as a table** (T-2, D-123): one table component over a spec per list; applications edited in place (name, version, manufacturer, hosts, frameworks, characteristics, owner), added as rows | in review |
 | TE4 | **Data categories as a table** (T-2) | next |
 | TE5 | **Firewall rules as a table, with paste** (T-2) | next |
 
