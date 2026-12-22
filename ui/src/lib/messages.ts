@@ -638,6 +638,12 @@ export const appEn: Readonly<Record<string, string>> = {
     // D-123: the applications as a table
     'table.applications.title': 'Applications as a table',
     'table.applications.retired': 'Show retired applications too',
+    // D-124: the data categories as a table
+    'table.categories.title': 'Data categories as a table',
+    'table.categories.retired': 'Show retired data categories too',
+    'table.yes': 'Yes',
+    'table.no': 'No',
+    'table.yesNo': 'Write Yes or No.',
     'table.external': 'External',
     'table.end.device': 'Device',
     'table.end.application': 'Application',

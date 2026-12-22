@@ -487,6 +487,23 @@
                                     {o.name}
                                 </option>{/each}
                         </select>
+                    {:else if column.editor === 'check'}
+                        <label class="editor check">
+                            <input
+                                type="checkbox"
+                                data-editor="{r.key}|{key}"
+                                aria-label={label}
+                                checked={open.value === true}
+                                onchange={(ev) => {
+                                    if (open) open.value = ev.currentTarget.checked;
+                                }}
+                                onkeydown={editorKeys}
+                                onblur={() => {
+                                    close(true, undefined, false);
+                                }}
+                            />
+                            {open.value === true ? t('table.yes') : t('table.no')}
+                        </label>
                     {:else if column.editor === 'multi'}
                         <fieldset class="editor multi" data-editor="{r.key}|{key}">
                             <legend><VisuallyHidden>{label}</VisuallyHidden></legend>
@@ -637,6 +654,12 @@
     .editor {
         min-width: 10rem;
         font: inherit;
+    }
+    .editor.check {
+        display: inline-flex;
+        gap: var(--t-space-2);
+        align-items: center;
+        min-width: 0;
     }
     .editor.multi {
         display: grid;

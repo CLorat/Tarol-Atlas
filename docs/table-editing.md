@@ -15,7 +15,7 @@ update several rows in one sitting (after a workshop, from a spreadsheet, an inv
 | **Interfaces** | many rows, all short values; ports, protocols, data and owners are checked in bulk | name, how, ends, protocol, ports, purpose, data, performer, frequency, owner | **built (this step)** |
 | Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, manufacturer, version, hosts, frameworks, characteristics, owner | **built (TE3, §11)** |
 | Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | after applications |
-| Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | short list, quick win |
+| Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | **built (TE4, §12)** |
 | Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | with paste, a big win |
 | Fulfilment (requirement × asset) | a matrix filled in during an audit | state, day, note, evidence | its own shape (a matrix), later |
 
@@ -152,3 +152,18 @@ A click on another cell while one is open now keeps the open one and opens the c
 focus back and closed the second); Enter keeps the boxes of a list too.
 
 Size: the app chunk grows by +6.3 kB (+1.7 kB gzip) over TE2 (272.96 → 279.29 kB) for applications and the shared parts.
+
+## 12. Data categories (TE4, D-124)
+
+`#/data-categories/table` (*Edit as table* on *Data categories*, [screenshot](screenshots/table-data-categories.png)):
+
+| Cell | Command | Event |
+|---|---|---|
+| Name | *Rename* | `Renamed` |
+| Personal data, special category (Art. 9), data subjects | *Classify*, the three together | `Classified` |
+| A new row | *Add a data category* once it has a name, with its classification | `Defined` |
+
+A new column kind, **yes or no** (`checkColumn`): a box in the cell, shown and copied as *Yes*/*No*, pasted also as
+true/false, ja/nein, 1/0 or x. The model's rules on the classification decide per row: a special category without personal
+data is refused at *Special category*, then personal data without subjects at *Data subjects*, the row keeping its draft;
+once all three are in, one `Classified` carries them. The description is not a column (not on the list); it stays as it is.

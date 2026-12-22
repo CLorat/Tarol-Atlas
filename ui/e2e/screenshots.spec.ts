@@ -297,3 +297,20 @@ test('application table', async ({ page }) => {
     await page.screenshot({ path: join(out, 'table-applications.png') });
     await page.keyboard.press('Escape');
 });
+
+// D-124: the data categories as a table; a special category without personal data refused at its cell (then discarded)
+test('data category table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const list = (await (await page.request.get('/api/data-categories?limit=200')).json()) as {
+        items: { name: string; personal: boolean }[];
+    };
+    const plain = list.items.find((c) => !c.personal)?.name ?? '';
+    await page.goto('/#/data-categories/table');
+    await page.getByRole('button', { name: `Special category (Art. 9), ${plain}: No` }).click();
+    await page.getByRole('checkbox', { name: `Special category (Art. 9), ${plain}` }).check();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A special category (Art. 9) is personal data.')).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-data-categories.png') });
+    await page.getByRole('button', { name: `Not saved : ${plain}` }).click();
+    await page.getByRole('menuitem', { name: 'Discard my changes' }).click();
+});

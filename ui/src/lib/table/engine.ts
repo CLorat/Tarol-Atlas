@@ -27,13 +27,13 @@ export type Parsed = { readonly ok: true; readonly value: unknown } | { readonly
 
 /**
  * One column: how its cell is edited and shown. `text` and `lookup` (text with suggestions) read the typed text through
- * `parse`; `choice` (one of `options`) and `multi` (any of `options`) take the chosen ids.
+ * `parse`; `choice` (one of `options`) and `multi` (any of `options`) take the chosen ids; `check` is a yes or no.
  */
 export interface ColumnSpec<N> {
     readonly key: string;
     /** The message key of its header. */
     readonly label: string;
-    readonly editor: 'text' | 'lookup' | 'choice' | 'multi';
+    readonly editor: 'text' | 'lookup' | 'choice' | 'multi' | 'check';
     /** An existing row's cell can't change: no command changes it (a new row's can). */
     readonly fixed?: boolean;
     /** A choice offers "none". */
@@ -375,4 +375,29 @@ export function lookupColumn<N>(
 /** The values of the keys (a command's body from a row's values). */
 export function pick(values: Values, keys: readonly string[]): Record<string, unknown> {
     return Object.fromEntries(keys.map((k) => [k, values[k]]));
+}
+
+/** The words a yes-or-no cell is shown in (and pasted as, besides yes/no, true/false, ja/nein, 1/0, x). */
+export interface YesNo {
+    readonly yes: string;
+    readonly no: string;
+}
+
+const yesWords = ['yes', 'true', 'ja', '1', 'x'];
+const noWords = ['no', 'false', 'nein', '0', ''];
+
+/** A yes or no, shown in the table's words. */
+export function checkColumn<N>(key: string, label: string, words: (names: N) => YesNo): ColumnSpec<N> {
+    return {
+        key,
+        label,
+        editor: 'check',
+        text: (v, n) => (v[key] === true ? words(n).yes : words(n).no),
+        parse: (text, n) => {
+            const t = fold(text);
+            if (t === fold(words(n).yes) || yesWords.includes(t)) return { ok: true, value: true };
+            if (t === fold(words(n).no) || noWords.includes(t)) return { ok: true, value: false };
+            return { ok: false, code: 'table.yesNo' };
+        },
+    };
 }
