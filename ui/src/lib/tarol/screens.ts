@@ -6142,13 +6142,24 @@ export const reads = {
       "firewallName",
       "action",
       "sourceScope",
+      "sourceZone",
+      "sourceSegment",
       "destinationScope",
+      "destinationZone",
+      "destinationSegment",
       "ports",
+      "purpose",
+      "serves",
       "reviewedOn",
       "state"
     ],
     references: {
-      firewall: "Equipment"
+      destinationSegment: "Segment",
+      destinationZone: "NetworkZone",
+      firewall: "Equipment",
+      serves: "Interface",
+      sourceSegment: "Segment",
+      sourceZone: "NetworkZone"
     },
     copies: {
       firewallName: "firewall"

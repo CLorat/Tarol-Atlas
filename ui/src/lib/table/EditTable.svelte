@@ -49,6 +49,8 @@
 
     const t = getMessages();
     const { client } = getTarol();
+    // the words of ending an item: retire it (the default) or remove it (a firewall rule), `table.<word>…`
+    const word = $derived(`table.${spec.aggregate.ending ?? 'retire'}`);
     // the generated requests by name: the spec names its commands, as the model's screens do
     const changes = requests as unknown as Record<string, (input: Record<string, unknown>) => ChangeRequest<unknown>>;
     const reads = requests as unknown as Record<string, (input: Record<string, unknown>) => { path: string }>;
@@ -260,7 +262,7 @@
             return;
         }
         edits = omit(edits, key);
-        announce = t('table.retiredDone', { name: titleOf(key) });
+        announce = t(`${word}Done`, { name: titleOf(key) });
     }
 
     function addRow(): string {
@@ -293,7 +295,7 @@
         if (isFixed(key, column)) {
             edit(key).errors = {
                 ...edit(key).errors,
-                [column]: rowOf(key)?.editable === false ? 'table.retiredRow' : 'table.fixed',
+                [column]: rowOf(key)?.editable === false ? `${word}Row` : 'table.fixed',
             };
             return;
         }
@@ -444,7 +446,7 @@
                         variant="ghost"
                         items={[
                             { id: 'open', label: t('table.openShort') },
-                            { id: 'retire', label: t('table.retire') },
+                            { id: 'retire', label: t(word) },
                         ]}
                         onselect={(id: string) => {
                             if (id === 'open') location.hash = `#${spec.aggregate.route}/${r.key}`;
@@ -457,7 +459,7 @@
                     </MenuButton>
                 {:else if r.row}
                     <a href="#{spec.aggregate.route}/{r.key}" aria-label={t('table.openRow', { name: titleOf(r.key) })}>
-                        {t('table.retiredShort')}
+                        {t(`${word}Shown`)}
                     </a>
                 {/if}
             {:else}
@@ -587,10 +589,10 @@
 </div>
 <Dialog
     open={retiring !== null}
-    title={t('table.retireTitle', { name: retiring ? titleOf(retiring) : '' })}
+    title={t(`${word}Title`, { name: retiring ? titleOf(retiring) : '' })}
     onclose={() => (retiring = null)}
 >
-    <p>{t('table.retireBody')}</p>
+    <p>{t(`${word}Body`)}</p>
     {#snippet footer()}
         <Button variant="secondary" onclick={() => (retiring = null)}>{t('table.cancel')}</Button>
         <Button
@@ -599,7 +601,7 @@
                 if (retiring) void retire(retiring);
             }}
         >
-            {t('table.retireConfirm')}
+            {t(`${word}Confirm`)}
         </Button>
     {/snippet}
 </Dialog>

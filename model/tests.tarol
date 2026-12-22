@@ -3185,6 +3185,22 @@ test ALinkNameIsTakenOnce {
 
 // D-100: firewall rules on a firewall
 
+// D-125: the list of firewall rules carries what the table edits
+
+test TheListOfRulesShowsZonesSegmentsPurposeAndInterfaces {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw
+  given DefineNetworkZone { name <- "OT"  trust <- High } by ada -> ot
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "Warehouse"  type <- itType  owner <- itTeam } by ada -> warehouse
+  given AddDevice { system <- warehouse  name <- "Pallet scale"  kind <- Scale  owner <- itTeam } by ada -> palletScale
+  given DefineDataCategory { name <- "Weights"  subjects <- [] } by ada -> weightData
+  given AddInterface { name <- "Scale to WMS"  fromDevice <- palletScale  toExternal <- "WMS"  protocol <- "TCP"  ports <- "4305/tcp"  purpose <- "Sends weights."  data <- [weightData]  owner <- itTeam } by ada -> weights
+  when RecordFirewallRule { name <- "Scale to WMS"  firewall <- fw  action <- Allow  sourceScope <- InZone  sourceZone <- ot  destinationScope <- InZone  destinationZone <- server  ports <- "4305/tcp"  purpose <- "Weights to the WMS."  serves <- [weights] } by ada -> fwRule
+  then list FirewallRules row fwRule { sourceZone <- ot  sourceSegment <- null  destinationZone <- server  purpose <- "Weights to the WMS."  serves <- [weights] }
+}
+
 test ARuleServingAnInterfaceAndReviewedIsNoToDo {
   given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
   given AddEquipment { name <- "ham-fw-01"  kind <- Firewall  owner <- itTeam } by ada -> fw

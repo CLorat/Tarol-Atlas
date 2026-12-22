@@ -1873,8 +1873,14 @@ export interface FirewallRulesRow {
   firewall: string;
   action: RuleAction;
   sourceScope: RuleScope;
+  sourceZone: string | null;
+  sourceSegment: string | null;
   destinationScope: RuleScope;
+  destinationZone: string | null;
+  destinationSegment: string | null;
   ports: string | null;
+  purpose: string | null;
+  serves: string[];
   reviewedOn: string | null;
   state: FirewallRuleState;
   firewallName?: string;
@@ -22119,13 +22125,39 @@ export const shapes = {
           type: "enum",
           enum: "RuleScope",
         },
+        sourceZone: {
+          type: "uuid",
+          nullable: true,
+        },
+        sourceSegment: {
+          type: "uuid",
+          nullable: true,
+        },
         destinationScope: {
           type: "enum",
           enum: "RuleScope",
         },
+        destinationZone: {
+          type: "uuid",
+          nullable: true,
+        },
+        destinationSegment: {
+          type: "uuid",
+          nullable: true,
+        },
         ports: {
           type: "text",
           nullable: true,
+        },
+        purpose: {
+          type: "text",
+          nullable: true,
+        },
+        serves: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
         },
         reviewedOn: {
           type: "date",

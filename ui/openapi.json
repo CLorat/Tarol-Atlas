@@ -132057,8 +132057,14 @@
           "firewall",
           "action",
           "sourceScope",
+          "sourceZone",
+          "sourceSegment",
           "destinationScope",
+          "destinationZone",
+          "destinationSegment",
           "ports",
+          "purpose",
+          "serves",
           "reviewedOn",
           "state"
         ],
@@ -132081,14 +132087,55 @@
           "sourceScope": {
             "$ref": "#/components/schemas/RuleScope"
           },
+          "sourceZone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sourceSegment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
           "destinationScope": {
             "$ref": "#/components/schemas/RuleScope"
+          },
+          "destinationZone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "destinationSegment": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "ports": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "purpose": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "serves": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "reviewedOn": {
             "type": [

@@ -33,6 +33,7 @@
     import InterfaceTable from './lib/InterfaceTable.svelte';
     import ApplicationTable from './lib/ApplicationTable.svelte';
     import DataCategoryTable from './lib/DataCategoryTable.svelte';
+    import FirewallRuleTable from './lib/FirewallRuleTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
@@ -63,6 +64,7 @@
     const interfacesList = listOf('InterfacesScreen', 'interfaces');
     const applicationsList = listOf('ApplicationsScreen', 'applications');
     const categoriesList = listOf('DataCategoriesScreen', 'dataCategories');
+    const rulesList = listOf('FirewallRulesScreen', 'firewallRules');
     const mayEdit = (change: string): boolean => app.may(change, roles);
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
@@ -234,6 +236,14 @@
         <ScreenList screen={categoriesList.screen} read={categoriesList.read} />
     {/if}
 {/snippet}
+{#snippet rulesPage()}{@render listWithTable(rulesList, 'changeFirewallRule', '#/firewall-rules/table')}{/snippet}
+{#snippet ruleTablePage()}
+    {#if mayEdit('changeFirewallRule')}
+        <FirewallRuleTable />
+    {:else if rulesList}
+        <ScreenList screen={rulesList.screen} read={rulesList.read} />
+    {/if}
+{/snippet}
 {#snippet interfaceTablePage()}
     {#if mayEdit('changeInterface')}
         <InterfaceTable />
@@ -326,8 +336,14 @@
             '/interfaces/table': interfaceTablePage,
             '/applications/table': applicationTablePage,
             '/data-categories/table': categoryTablePage,
+            '/firewall-rules/table': ruleTablePage,
         }}
-        pages={{ interfaces: interfacesPage, applications: applicationsPage, dataCategories: categoriesPage }}
+        pages={{
+            interfaces: interfacesPage,
+            applications: applicationsPage,
+            dataCategories: categoriesPage,
+            firewallRules: rulesPage,
+        }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
     >

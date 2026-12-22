@@ -16,7 +16,7 @@ update several rows in one sitting (after a workshop, from a spreadsheet, an inv
 | Applications | the longest inventory; owner, maker, state and system are often fixed in bulk | name, system, manufacturer, version, hosts, frameworks, characteristics, owner | **built (TE3, §11)** |
 | Devices, data stores, hosts | same shape as applications | name, system or space, owner, type, maker | after applications |
 | Data categories (GDPR) | personal, special, whose: three columns ticked per row | name, personal, special, subjects | **built (TE4, §12)** |
-| Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | with paste, a big win |
+| Firewall rules | recorded from an export, row by row | from, to, ports, action, purpose, interfaces | **built (TE5, §13)** |
 | Fulfilment (requirement × asset) | a matrix filled in during an audit | state, day, note, evidence | its own shape (a matrix), later |
 
 Not as tables: anything with long text or nested records (policies, scopes, risks with their per-regime judgement, process
@@ -167,3 +167,28 @@ A new column kind, **yes or no** (`checkColumn`): a box in the cell, shown and c
 true/false, ja/nein, 1/0 or x. The model's rules on the classification decide per row: a special category without personal
 data is refused at *Special category*, then personal data without subjects at *Data subjects*, the row keeping its draft;
 once all three are in, one `Classified` carries them. The description is not a column (not on the list); it stays as it is.
+
+## 13. Firewall rules, with paste (TE5, D-125)
+
+`#/firewall-rules/table` (*Edit as table* on *Firewall rules*, [screenshot](screenshots/table-firewall-rules.png)):
+
+| Cell | Command | Event |
+|---|---|---|
+| Name | *Rename* | `Renamed` |
+| Firewall | none: no command moves a rule to another firewall; fixed once recorded, a new row names it | — |
+| Action, from, to, ports, purpose | *Change*, together | `Changed` |
+| Serves (interfaces) | *Serves* (`AssignRuleInterfaces`) | `InterfacesAssigned` |
+| A new row | *Record a rule* once name, firewall, from and to are in | `Recorded` |
+| *Remove…* in the row's menu, after a confirmation | *Remove* | `Removed` |
+
+**From** and **to** are one cell each, as an interface's ends are: *Any*, *Outside (external)*, or a zone's or a segment's
+name, which the model holds as a scope and a zone or a segment (exactly one, its guards `SourceUnclear` and
+`DestinationUnclear` decide as in the form). A name that is a zone and a segment alike is refused as ambiguous.
+
+**A rule export pastes in as rules:** the columns in the table's order (name, firewall, action, from, to, ports, purpose,
+serves), one rule per line, into the first cell of a new row. Each row that reads is recorded at once; one that doesn't keeps
+its reason at the cell and waits as a draft to be fixed or discarded.
+
+The *Firewall rules* list gains the zones and segments, the purpose and the interfaces (list version 2, a model test that the
+row holds them, which failed once with the projection broken on purpose). A table's menu says *Remove* where the model
+removes rather than retires (`ending` in the spec).

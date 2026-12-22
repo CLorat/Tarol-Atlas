@@ -135,7 +135,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE2 | **Interfaces: reconnect and retire in the table** (T-1, T-3, D-122): a command *Reconnect* for both ends, so *From* and *To* are editable; *Retire…* in the row's menu with a confirmation | in review |
 | TE3 | **Applications as a table** (T-2, D-123): one table component over a spec per list; applications edited in place (name, version, manufacturer, hosts, frameworks, characteristics, owner), added as rows | in review |
 | TE4 | **Data categories as a table** (T-2, D-124): name, personal data, special category and data subjects edited in place (*Rename*, *Classify*), added as rows; a yes-or-no column kind | in review |
-| TE5 | **Firewall rules as a table, with paste** (T-2) | next |
+| TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
 
 ### Step 1, what it gives [verified]
 
