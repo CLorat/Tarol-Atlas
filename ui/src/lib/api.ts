@@ -3147,6 +3147,17 @@ export type PutHostIntoUse = object;
 
 export type PutTechnicalSystemIntoUse = object;
 
+export interface ReconnectInterface {
+  fromDevice: IdOfDevice | null;
+  fromApplication: IdOfApplication | null;
+  fromDataStore: IdOfDataStore | null;
+  fromExternal: ExternalSystemName | null;
+  toDevice: IdOfDevice | null;
+  toApplication: IdOfApplication | null;
+  toDataStore: IdOfDataStore | null;
+  toExternal: ExternalSystemName | null;
+}
+
 export interface RecordAccountRotation {
   rotatedOn: string;
 }
@@ -9097,6 +9108,12 @@ export type PutTechnicalSystemIntoUseCode = "Auth.Forbidden" | "Idempotency.Dupl
 
 /** The input of PutTechnicalSystemIntoUse. */
 export type PutTechnicalSystemIntoUseInput = { readonly technicalSystem: TechnicalSystemId } & PutTechnicalSystemIntoUse;
+
+/** The codes ReconnectInterface answers with, as the backend declares them (x-tarol-errors). */
+export type ReconnectInterfaceCode = "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Interface.BothExternal" | "Interface.InterfaceNameTaken" | "Interface.InterfaceRetired" | "Interface.NotFound" | "Interface.OneSource" | "Interface.OneTarget" | "Interface.SameComponent" | "Stream.VersionConflict";
+
+/** The input of ReconnectInterface. */
+export type ReconnectInterfaceInput = { readonly interface: InterfaceId } & ReconnectInterface;
 
 /** The codes RecordAccountRotation answers with, as the backend declares them (x-tarol-errors). */
 export type RecordAccountRotationCode = "Account.AccountNameTaken" | "Account.AccountRetired" | "Account.NotFound" | "Account.RotatedInTheFuture" | "Auth.Forbidden" | "Idempotency.DuplicateKey" | "Idempotency.KeyReused" | "Stream.VersionConflict";
@@ -16978,6 +16995,55 @@ export const shapes = {
         },
       },
       fields: {},
+    },
+    reconnectInterface: {
+      kind: "change",
+      params: {
+        interface: {
+          type: "id",
+          id: "Interface",
+        },
+      },
+      fields: {
+        fromDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        fromApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        fromDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        fromExternal: {
+          type: "text",
+          nullable: true,
+        },
+        toDevice: {
+          type: "id",
+          id: "Device",
+          nullable: true,
+        },
+        toApplication: {
+          type: "id",
+          id: "Application",
+          nullable: true,
+        },
+        toDataStore: {
+          type: "id",
+          id: "DataStore",
+          nullable: true,
+        },
+        toExternal: {
+          type: "text",
+          nullable: true,
+        },
+      },
     },
     recordAccountRotation: {
       kind: "change",
@@ -30501,6 +30567,8 @@ export const requests = {
   putHostIntoUse: ({ host, ...body }: PutHostIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/hosts/${enc(host)}/put-host-into-use`, body }),
   /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
   putTechnicalSystemIntoUse: ({ technicalSystem, ...body }: PutTechnicalSystemIntoUseInput): ChangeRequest => ({ method: 'POST', path: `/api/technical-systems/${enc(technicalSystem)}/put-technical-system-into-use`, body }),
+  /** POST /api/interfaces/{interface}/reconnect-interface */
+  reconnectInterface: ({ interface: interface_, ...body }: ReconnectInterfaceInput): ChangeRequest => ({ method: 'POST', path: `/api/interfaces/${enc(interface_)}/reconnect-interface`, body }),
   /** POST /api/accounts/{account}/record-account-rotation */
   recordAccountRotation: ({ account, ...body }: RecordAccountRotationInput): ChangeRequest => ({ method: 'POST', path: `/api/accounts/${enc(account)}/record-account-rotation`, body }),
   /** POST /api/clauses */
@@ -31795,6 +31863,10 @@ export const rules = {
     "description": [{"rule":"Length","code":"Length","min":1,"max":4000}],
     "units": [{"rule":"Range","code":"Range","min":1}],
   },
+  reconnectInterface: {
+    "fromExternal": [{"rule":"Length","code":"Length","min":1,"max":150}],
+    "toExternal": [{"rule":"Length","code":"Length","min":1,"max":150}],
+  },
   recordAccountRotation: {
     "rotatedOn": [{"rule":"Required","code":"Required"}],
   },
@@ -32549,6 +32621,7 @@ export const errors = {
   putEquipmentIntoUse: ["Auth.Forbidden", "Equipment.EquipmentNameTaken", "Equipment.EquipmentRetired", "Equipment.NotFound", "EquipmentState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putHostIntoUse: ["Auth.Forbidden", "Host.HostNameTaken", "Host.HostRetired", "Host.NotFound", "HostState.NotAllowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   putTechnicalSystemIntoUse: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict", "TechnicalSystem.NotFound", "TechnicalSystem.SystemNameTaken", "TechnicalSystem.SystemRetired", "TechnicalSystemState.NotAllowed"],
+  reconnectInterface: ["Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Interface.BothExternal", "Interface.InterfaceNameTaken", "Interface.InterfaceRetired", "Interface.NotFound", "Interface.OneSource", "Interface.OneTarget", "Interface.SameComponent", "Stream.VersionConflict"],
   recordAccountRotation: ["Account.AccountNameTaken", "Account.AccountRetired", "Account.NotFound", "Account.RotatedInTheFuture", "Auth.Forbidden", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
   recordClause: ["Auth.Forbidden", "Clause.RegimeNotFollowed", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Regime.NotFound", "Stream.VersionConflict"],
   recordDataProcessing: ["Application.NotFound", "Auth.Forbidden", "DataCategory.NotFound", "DataProcessing.DataProcessingExists", "DataProcessing.ProcessingApplicationRetired", "DataProcessing.ProcessingCategoryRetired", "Idempotency.DuplicateKey", "Idempotency.KeyReused", "Stream.VersionConflict"],
@@ -33349,6 +33422,9 @@ export function tarol(client: TarolClient) {
       /** POST /api/technical-systems/{technicalSystem}/put-technical-system-into-use */
       putTechnicalSystemIntoUse: (input: PutTechnicalSystemIntoUseInput, options?: ChangeOptions): Promise<Result<undefined, PutTechnicalSystemIntoUseCode>> =>
         client.change(requests.putTechnicalSystemIntoUse(input), options) as Promise<Result<undefined, PutTechnicalSystemIntoUseCode>>,
+      /** POST /api/interfaces/{interface}/reconnect-interface */
+      reconnectInterface: (input: ReconnectInterfaceInput, options?: ChangeOptions): Promise<Result<undefined, ReconnectInterfaceCode>> =>
+        client.change(requests.reconnectInterface(input), options) as Promise<Result<undefined, ReconnectInterfaceCode>>,
       /** POST /api/accounts/{account}/record-account-rotation */
       recordAccountRotation: (input: RecordAccountRotationInput, options?: ChangeOptions): Promise<Result<undefined, RecordAccountRotationCode>> =>
         client.change(requests.recordAccountRotation(input), options) as Promise<Result<undefined, RecordAccountRotationCode>>,

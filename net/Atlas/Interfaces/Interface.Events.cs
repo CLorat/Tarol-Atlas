@@ -48,6 +48,20 @@ public partial class Interface
     public sealed record OwnerChanged(Id<Team> Owner) : Event;
     private void On(OwnerChanged e) => Owner = e.Owner;
 
+    /// <summary>Both ends set anew (D-122, the owner's T-1): before, an interface kept its ends for good.</summary>
+    public sealed record Reconnected(Option<Id<Device>> FromDevice, Option<Id<Application>> FromApplication, Option<Id<DataStore>> FromDataStore, Option<ExternalSystemName> FromExternal, Option<Id<Device>> ToDevice, Option<Id<Application>> ToApplication, Option<Id<DataStore>> ToDataStore, Option<ExternalSystemName> ToExternal) : Event;
+    private void On(Reconnected e)
+    {
+        FromDevice = e.FromDevice;
+        FromApplication = e.FromApplication;
+        FromDataStore = e.FromDataStore;
+        FromExternal = e.FromExternal;
+        ToDevice = e.ToDevice;
+        ToApplication = e.ToApplication;
+        ToDataStore = e.ToDataStore;
+        ToExternal = e.ToExternal;
+    }
+
     public sealed record Retired : Event;
     private void On(Retired e) => State = InterfaceState.Retired;
 }

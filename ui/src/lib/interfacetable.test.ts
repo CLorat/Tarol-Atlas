@@ -92,10 +92,29 @@ describe('the commands a changed cell sends', () => {
         expect(only?.body).toMatchObject({ kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
     });
 
-    it('keeps the ends of an existing interface: no command changes them', () => {
-        expect(editable('from', true)).toBe(false);
-        expect(editable('to', false)).toBe(true);
-        expect(plan(base, { from: { kind: 'device', value: 'scale' } })).toEqual([]);
+    it('reconnects by Reconnect with both ends, each in exactly one of its four fields', () => {
+        expect(plan(base, { from: { kind: 'device', value: 'scale' } })).toEqual([
+            {
+                command: 'reconnectInterface',
+                body: {
+                    fromDevice: 'scale',
+                    fromApplication: null,
+                    fromDataStore: null,
+                    fromExternal: null,
+                    toDevice: null,
+                    toApplication: null,
+                    toDataStore: 'db',
+                    toExternal: null,
+                },
+            },
+        ]);
+        expect(plan(base, { to: { kind: 'dataStore', value: 'db' } })).toEqual([]);
+    });
+
+    it('keeps a retired row as it is', () => {
+        expect(editable('Retired')).toBe(false);
+        expect(editable('Active')).toBe(true);
+        expect(editable(undefined)).toBe(true);
     });
 });
 

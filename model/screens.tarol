@@ -284,7 +284,7 @@ screen InterfacesScreen {
   icon "interface"
   shows Interfaces, InterfaceDetails
   tab "active" Interfaces where state = Active en "Active" de "Aktiv"
-  actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
+  actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, ReconnectInterface, RetireInterface
 }
 
 screen SegmentsScreen {

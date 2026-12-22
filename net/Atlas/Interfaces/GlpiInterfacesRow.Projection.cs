@@ -10,6 +10,7 @@ public sealed partial record GlpiInterfacesRow(Guid Id, [Sort] string Name, Tran
     public GlpiInterfacesRow When(Interface.Renamed e) => this with { Name = e.Name.Value };
     public GlpiInterfacesRow When(Interface.Changed e) => this with { Kind = e.Kind, Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Ports = e.Ports.Map(static v => v.Value).ToNullable(), Purpose = e.Purpose.Value, Data = [.. e.Data.Select(static v => v.Value)], PerformedBy = e.PerformedBy.Map(static v => v.Value).ToNullable(), PerformedByRole = e.PerformedByRole.Map(static v => v.Value).ToNullable(), Frequency = e.Frequency.ToNullable() };
     public GlpiInterfacesRow When(Interface.OwnerChanged e) => this with { Owner = e.Owner.Value };
+    public GlpiInterfacesRow When(Interface.Reconnected e) => this with { FromDevice = e.FromDevice.Map(static v => v.Value).ToNullable(), FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable(), FromDataStore = e.FromDataStore.Map(static v => v.Value).ToNullable(), FromExternal = e.FromExternal.Map(static v => v.Value).ToNullable(), ToDevice = e.ToDevice.Map(static v => v.Value).ToNullable(), ToApplication = e.ToApplication.Map(static v => v.Value).ToNullable(), ToDataStore = e.ToDataStore.Map(static v => v.Value).ToNullable(), ToExternal = e.ToExternal.Map(static v => v.Value).ToNullable() };
     public GlpiInterfacesRow When(Interface.Retired e) => this with { State = InterfaceState.Retired };
 }
 

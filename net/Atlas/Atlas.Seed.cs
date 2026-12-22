@@ -135,6 +135,8 @@ public static class AtlasSeed
             { Members = ["interface", "kind", "protocol", "ports", "purpose", "data", "performedBy", "performedByRole", "frequency"], Required = ["interface", "purpose"], Lists = ["data"], References = [new("interface", "Interface"), new("data", "DataCategory"), new("performedBy", "Team"), new("performedByRole", "ManagementRole")] },
         new SeedCommand<ChangeInterfaceOwner>("ChangeInterfaceOwner", "Interface", Json.GetTypeInfo<ChangeInterfaceOwner>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["interface", "owner"], Required = ["interface", "owner"], References = [new("interface", "Interface"), new("owner", "Team")] },
+        new SeedCommand<ReconnectInterface>("ReconnectInterface", "Interface", Json.GetTypeInfo<ReconnectInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
+            { Members = ["interface", "fromDevice", "fromApplication", "fromDataStore", "fromExternal", "toDevice", "toApplication", "toDataStore", "toExternal"], Required = ["interface"], References = [new("interface", "Interface"), new("fromDevice", "Device"), new("fromApplication", "Application"), new("fromDataStore", "DataStore"), new("toDevice", "Device"), new("toApplication", "Application"), new("toDataStore", "DataStore")] },
         new SeedCommand<RetireInterface>("RetireInterface", "Interface", Json.GetTypeInfo<RetireInterface>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))
             { Members = ["interface"], Required = ["interface"], References = [new("interface", "Interface")] },
         new SeedCommand<AddEquipment>("AddEquipment", "Equipment", Json.GetTypeInfo<AddEquipment>(), static (p, c, x, t) => p.Run(c, x, cancellationToken: t))

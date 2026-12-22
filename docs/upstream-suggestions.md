@@ -620,6 +620,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a key with optional fields claims nothing while one of them is empty (as a SQL unique index treats `NULL`).
 * **Meanwhile:** nothing refuses a second VLAN 20 at the same site; the Segments list filters by site and shows the VLAN.
 
+### 91. Comparing two optional values
+
+* **Met in:** D-122 (`ReconnectInterface`: the same ends again should change nothing).
+* **What happens:** `skip when fromDevice == input.fromDevice and …` is refused: "compare an optional value with null"
+  **[verified]** (`tarol check`, Tarol 0.1.0-preview.33); an optional is compared only with `null`.
+* **Suggestion:** `==` and `!=` between two optionals of the same type, absent equal to absent, so a command can skip when
+  optional inputs equal the state.
+* **Meanwhile:** *Reconnect* records the same ends again as an event; the table sends it only when an end changed.
+
 ## Tarol-Svelte
 
 ### 46. Reload: read every open query again

@@ -655,6 +655,48 @@ test AnInterfaceCarriesSomeData {
   then error NoData
 }
 
+// D-122: an interface is reconnected to other ends (the owner's T-1)
+
+test AnInterfaceIsReconnectedToOtherEnds {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given AddDataStore { system <- tms  name <- "TMS archive"  kind <- Database  owner <- transport } by ada -> archive
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
+  given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Orders."  data <- [orders]  owner <- transport } by ada -> link
+  when ReconnectInterface { fromApplication <- core  toDataStore <- archive } on link by ada
+  then emits Reconnected { fromApplication <- core  toDataStore <- archive }
+  then list Interfaces row link { fromApplication <- core  toDataStore <- archive  toExternal <- null }
+}
+
+test AReconnectedInterfaceStillHasOneEndInAtlas {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given AddDataStore { system <- tms  name <- "TMS archive"  kind <- Database  owner <- transport } by ada -> archive
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
+  given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Orders."  data <- [orders]  owner <- transport } by ada -> link
+  when ReconnectInterface { fromExternal <- "Carrier portal"  toExternal <- "Customer portal" } on link by ada
+  then error BothExternal
+}
+
+test AReconnectedInterfaceGoesToExactlyOneComponent {
+  given FormTeam { name <- "Transport" } by ada at 2026-12-14T10:00 -> transport
+  given DefineSystemType { name <- "IT system"  isoRelevant <- true } by ada -> itType
+  given AddTechnicalSystem { name <- "TMS"  type <- itType  owner <- transport } by ada -> tms
+  given AddApplication { system <- tms  name <- "TMS core"  owner <- transport } by ada -> core
+  given AddDataStore { system <- tms  name <- "TMS database"  kind <- Database  owner <- transport } by ada -> db
+  given AddDataStore { system <- tms  name <- "TMS archive"  kind <- Database  owner <- transport } by ada -> archive
+  given DefineDataCategory { name <- "Orders and tours"  subjects <- [] } by ada -> orders
+  given AddInterface { name <- "TMS core to its database"  fromApplication <- core  toDataStore <- db  protocol <- "HTTPS"  purpose <- "Orders."  data <- [orders]  owner <- transport } by ada -> link
+  when ReconnectInterface { fromApplication <- core  toDataStore <- db  toExternal <- "Customer portal" } on link by ada
+  then error OneTarget
+}
+
 // D-28: hosts and operating systems
 
 test AVirtualMachineRunsOnAPhysicalHost {

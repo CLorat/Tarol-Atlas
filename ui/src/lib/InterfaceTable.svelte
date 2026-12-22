@@ -12,7 +12,7 @@
 <script lang="ts">
     import type { Page } from '@clorat/tarol-client';
     import { DataTable, type Column } from '@clorat/tarol-components';
-    import { Button, getMessages, MenuButton, VisuallyHidden } from '@clorat/tarol-design';
+    import { Button, Dialog, getMessages, MenuButton, VisuallyHidden } from '@clorat/tarol-design';
     import { getTarol, query } from '@clorat/tarol-svelte';
     import { tick } from 'svelte';
     import {
@@ -188,6 +188,7 @@
         const input = { interface: id, ...body } as never;
         if (command === 'renameInterface') return requests.renameInterface(input);
         if (command === 'changeInterfaceOwner') return requests.changeInterfaceOwner(input);
+        if (command === 'reconnectInterface') return requests.reconnectInterface(input);
         return requests.changeInterface(input);
     }
 
@@ -274,6 +275,23 @@
         await save(key);
     }
 
+    // the row whose retiring waits for its confirmation (D-122, the owner's T-3)
+    let retiring = $state<string | null>(null);
+    async function retire(key: string): Promise<void> {
+        retiring = null;
+        const e = edit(key);
+        if (!(await start(key, true))) return;
+        const r = await client.change(requests.retireInterface({ interface: key as never }), {
+            ...(e.version !== undefined ? { expectedVersion: e.version } : {}),
+        });
+        if (!r.ok) {
+            refuse(e, r.violation, 'retireInterface');
+            return;
+        }
+        edits = omit(edits, key);
+        announce = t('table.retiredDone', { name: titleOf(key) });
+    }
+
     function addRow(): string {
         counter += 1;
         const key = `new-${String(counter)}`;
@@ -300,8 +318,8 @@
                 : 'text';
 
     function openCell(key: string, column: ColumnKey, typed?: string): void {
-        if (!editable(column, rowOf(key) !== null)) {
-            edit(key).errors[column] = 'table.endFixed';
+        if (!editable(rowOf(key)?.state)) {
+            edit(key).errors[column] = 'table.retiredRow';
             return;
         }
         const v = shown(key);
@@ -364,7 +382,7 @@
         if (e.key === 'Enter' || e.key === 'F2') {
             e.preventDefault();
             openCell(key, column);
-        } else if ((e.key === 'Delete' || e.key === 'Backspace') && editable(column, rowOf(key) !== null)) {
+        } else if ((e.key === 'Delete' || e.key === 'Backspace') && editable(rowOf(key)?.state)) {
             e.preventDefault();
             const parsed = parseCell(column, '', names);
             if (parsed.ok) void keep(key, column, parsed.value);
@@ -390,21 +408,16 @@
             const target = rows[i]?.key ?? addRow();
             i += 1;
             count += 1;
-            const existing = rowOf(target) !== null;
+            if (!editable(rowOf(target)?.state)) continue;
             const e = edit(target);
-            const now = shown(target);
-            const fixed: Partial<Record<ColumnKey, string>> = {};
-            for (const c of ['from', 'to'] as const) {
-                if (existing && c in draft && !same(draft[c], now[c])) fixed[c] = 'table.endFixed';
-            }
-            const kept = existing ? omit(draft, 'from', 'to') : draft;
+            const kept = draft;
             void start(target).then(async (ok) => {
                 if (!ok) return;
                 const base = e.base ?? blank;
                 for (const [c, v] of Object.entries(kept)) {
                     e.draft = same(v, base[c as ColumnKey]) ? omit(e.draft, c) : { ...e.draft, [c]: v };
                 }
-                e.errors = { ...e.errors, ...errors, ...fixed };
+                e.errors = { ...e.errors, ...errors };
                 await save(target);
             });
         }
@@ -453,9 +466,26 @@
                         >
                             {t('table.resolve')}<VisuallyHidden>: {titleOf(r.key)}</VisuallyHidden>
                         </MenuButton>
+                    {:else if r.row && editable(r.row.state)}
+                        <!-- one widget per cell: opening the interface and retiring it are the row's menu (D-122, T-3) -->
+                        <MenuButton
+                            variant="ghost"
+                            items={[
+                                { id: 'open', label: t('table.openShort') },
+                                { id: 'retire', label: t('table.retire') },
+                            ]}
+                            onselect={(id: string) => {
+                                if (id === 'open') location.hash = `#/interfaces/${r.key}`;
+                                else retiring = r.key;
+                            }}
+                        >
+                            {e?.saved ? t('table.savedShort') : t('table.actions')}<VisuallyHidden>
+                                : {titleOf(r.key)}
+                            </VisuallyHidden>
+                        </MenuButton>
                     {:else if r.row}
                         <a href="#/interfaces/{r.key}" aria-label={t('table.openRow', { name: titleOf(r.key) })}>
-                            {e?.saved ? t('table.savedShort') : t('table.openShort')}
+                            {t('table.retiredShort')}
                         </a>
                     {/if}
                 {:else}
@@ -463,7 +493,7 @@
                     {@const error =
                         (open?.key === r.key && open.column === column ? open.error : undefined) ?? e?.errors[column]}
                     {@const pending = e !== undefined && column in e.draft}
-                    {@const fixed = !editable(column, r.row !== null)}
+                    {@const fixed = !editable(r.row?.state)}
                     {#if open?.key === r.key && open.column === column}
                         {@const label = `${labelOf(column)}, ${titleOf(r.key)}`}
                         {#if kind(column) === 'choice'}
@@ -572,6 +602,24 @@
             {/snippet}
         </DataTable>
     </div>
+    <Dialog
+        open={retiring !== null}
+        title={t('table.retireTitle', { name: retiring ? titleOf(retiring) : '' })}
+        onclose={() => (retiring = null)}
+    >
+        <p>{t('table.retireBody')}</p>
+        {#snippet footer()}
+            <Button variant="secondary" onclick={() => (retiring = null)}>{t('table.cancel')}</Button>
+            <Button
+                variant="danger"
+                onclick={() => {
+                    if (retiring) void retire(retiring);
+                }}
+            >
+                {t('table.retireConfirm')}
+            </Button>
+        {/snippet}
+    </Dialog>
     <div class="actions">
         <Button
             variant="secondary"

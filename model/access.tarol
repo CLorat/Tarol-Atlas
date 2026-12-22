@@ -51,7 +51,7 @@ role Editor claim "editor" en "Editor" de "Bearbeitende" {
   can execute ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
   can execute AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, SetApplicationMaker, ChangeApplicationOwner, RetireApplication
   can execute AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, SetDataStoreEngine, ChangeDataStoreOwner, RetireDataStore
-  can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, RetireInterface
+  can execute AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, ReconnectInterface, RetireInterface
   can execute FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
   can execute DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
   can execute EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea

@@ -2989,6 +2989,51 @@
         }
       ]
     },
+    "Atlas/interface.reconnected": {
+      "version": 1,
+      "fields": [
+        {
+          "name": "fromDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "fromApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "fromDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "fromExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        },
+        {
+          "name": "toDevice",
+          "type": "Device?",
+          "pii": false
+        },
+        {
+          "name": "toApplication",
+          "type": "Application?",
+          "pii": false
+        },
+        {
+          "name": "toDataStore",
+          "type": "DataStore?",
+          "pii": false
+        },
+        {
+          "name": "toExternal",
+          "type": "ExternalSystemName?",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/interface.renamed": {
       "version": 1,
       "fields": [
@@ -9200,7 +9245,7 @@
       ]
     },
     "Atlas/Interfaces": {
-      "version": 4,
+      "version": 5,
       "columns": [
         {
           "name": "name",

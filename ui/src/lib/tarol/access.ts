@@ -1022,6 +1022,9 @@ export const access = {
   putTechnicalSystemIntoUse: {
     editor: "always"
   },
+  reconnectInterface: {
+    editor: "always"
+  },
   recordAccountRotation: {
     editor: "always"
   },

@@ -76,6 +76,21 @@ public partial class Interface : AggregateRoot<Interface>
         return Raise(new OwnerChanged(owner));
     }
 
+    /// <summary>
+    /// Connects it to other ends (D-122, the owner's T-1): both ends anew, each exactly one of four as when it was added, at most
+    /// one external, never a component to itself. Nothing else changes. The same ends again are recorded too: an optional can't be
+    /// compared with another (upstream suggestion 91); the table sends it only when an end changed.
+    /// </summary>
+    public Result ReconnectInterface(Option<Id<Device>> fromDevice, Option<Id<Application>> fromApplication, Option<Id<DataStore>> fromDataStore, Option<ExternalSystemName> fromExternal, Option<Id<Device>> toDevice, Option<Id<Application>> toApplication, Option<Id<DataStore>> toDataStore, Option<ExternalSystemName> toExternal)
+    {
+        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
+        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
+        if (!(fromExternal.IsNone || toExternal.IsNone)) return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
+        if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true))) return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
+        return Raise(new Reconnected(fromDevice, fromApplication, fromDataStore, fromExternal, toDevice, toApplication, toDataStore, toExternal));
+    }
+
     public Result RetireInterface()
     {
         if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);

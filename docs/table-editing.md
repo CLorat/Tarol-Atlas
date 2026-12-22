@@ -32,7 +32,8 @@ they do for the forms:
 | Name | *Rename* (`RenameInterface`) | `Renamed` |
 | How, protocol, ports, purpose, data, performed by (team, role), how often | *Change* (`ChangeInterface`), with the row's other values as they are | `Changed` |
 | Owner | *Change owner* (`ChangeInterfaceOwner`) | `OwnerChanged` |
-| From, to | none: the model has no command that changes an interface's ends (question T-1) | shown greyed; editing says so |
+| From, to | *Reconnect* (`ReconnectInterface`, D-122, the owner's T-1) with both ends, the unchanged one as it is | `Reconnected` |
+| *Retire…* in the row's menu, after a confirmation (D-122, T-3) | *Retire* (`RetireInterface`) | `Retired`; the row leaves the table of active ones, a retired row can't be edited |
 | A new row | *Add an interface* (`AddInterface`) once name, ends, purpose, data and owner are filled in | `Added` |
 
 * **Saved when kept.** Enter, Tab or leaving the cell keeps it, and the row's changed cells are sent at once. A cell set to
@@ -119,8 +120,10 @@ view. The default list page shows it too.
 ## 10. The owner's answers (2026-12-22)
 
 * **T-1 Change an interface's ends? Yes.** A command *Reconnect* (both ends, the same guards as *Add*) makes *From* and *To*
-  editable in the table; its own step (TE2).
+  editable in the table; built in TE2 (D-122). The same ends again are recorded too: the model can't compare two optional
+  values (upstream suggestion 91), so the table sends *Reconnect* only when an end changed.
 * **T-2 Which list next? Yes, as recommended:** applications (TE3), then data categories (TE4), then firewall rules with paste
   (TE5). The interfaces table is merged first so the owner can try it while the others are built.
-* **T-3 Retire from the table? Yes:** a *Retire* item in the row's menu, with a confirmation (TE2).
+* **T-3 Retire from the table? Yes:** a *Retire…* item in the row's menu, with a confirmation; built in TE2 (D-122,
+  [screenshot](screenshots/table-interfaces-retire.png)). The row's menu also opens the interface's page.
 * **T-4 The purpose on the default list? Yes,** it stays there.

@@ -5,7 +5,7 @@ namespace Atlas;
 /// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-121:
 /// the table of interfaces edits it in place.
 /// </summary>
-[Projection("interfaces", Version = 4)]
+[Projection("interfaces", Version = 5)]
 public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, TransferKind Kind, Guid? FromDevice, Guid? FromApplication, Guid? FromDataStore, string? FromExternal, Guid? ToDevice, Guid? ToApplication, Guid? ToDataStore, string? ToExternal, string? Protocol, string? Ports, string Purpose, Guid[] Data, Guid? PerformedBy, Guid? PerformedByRole, TransferFrequency? Frequency, Guid Owner, InterfaceState State)
 {
     public static InterfacesRow Empty(RecordedEvent r) => new(r.StreamId, "", TransferKind.Automatic, null, null, null, null, null, null, null, null, null, null, "", [], null, null, null, default, InterfaceState.Active);
@@ -13,6 +13,7 @@ public sealed partial record InterfacesRow(Guid Id, [Sort] string Name, Transfer
     public InterfacesRow When(Interface.Renamed e) => this with { Name = e.Name.Value };
     public InterfacesRow When(Interface.Changed e) => this with { Kind = e.Kind, Protocol = e.Protocol.Map(static v => v.Value).ToNullable(), Ports = e.Ports.Map(static v => v.Value).ToNullable(), Purpose = e.Purpose.Value, Data = [.. e.Data.Select(static v => v.Value)], PerformedBy = e.PerformedBy.Map(static v => v.Value).ToNullable(), PerformedByRole = e.PerformedByRole.Map(static v => v.Value).ToNullable(), Frequency = e.Frequency.ToNullable() };
     public InterfacesRow When(Interface.OwnerChanged e) => this with { Owner = e.Owner.Value };
+    public InterfacesRow When(Interface.Reconnected e) => this with { FromDevice = e.FromDevice.Map(static v => v.Value).ToNullable(), FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable(), FromDataStore = e.FromDataStore.Map(static v => v.Value).ToNullable(), FromExternal = e.FromExternal.Map(static v => v.Value).ToNullable(), ToDevice = e.ToDevice.Map(static v => v.Value).ToNullable(), ToApplication = e.ToApplication.Map(static v => v.Value).ToNullable(), ToDataStore = e.ToDataStore.Map(static v => v.Value).ToNullable(), ToExternal = e.ToExternal.Map(static v => v.Value).ToNullable() };
     public InterfacesRow When(Interface.Retired e) => this with { State = InterfaceState.Retired };
 
     /// <summary>Whether the row counts in DataCategories.interfaces (a rollup over Interfaces): state == Active.</summary>
