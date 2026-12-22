@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
     import { createClient, type TokenProvider } from '@clorat/tarol-client';
-    import { detailRoute, ScreenApp, SearchBox, type SearchHit } from '@clorat/tarol-components';
+    import { detailRoute, hashQuery, ScreenApp, ScreenList, SearchBox, type SearchHit } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
@@ -30,6 +30,7 @@
     import ProcessingRecord from './lib/ProcessingRecord.svelte';
     import ScopeStatement from './lib/ScopeStatement.svelte';
     import ScopeStatements from './lib/ScopeStatements.svelte';
+    import InterfaceTable from './lib/InterfaceTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
@@ -51,6 +52,10 @@
     // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
     const gate = $derived(account ? access(me) : 'ok');
     let route = $state(location.hash);
+    // D-121: editors edit the interfaces as a table; viewers keep the plain list
+    const mayEditTable = $derived(app.may('changeInterface', roles));
+    const interfacesScreen = app.screens.find((s) => s.name === 'InterfacesScreen');
+    const interfacesList = interfacesScreen?.reads.find((r) => r.request === 'interfaces');
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
     // global search: a hit opens its aggregate's page, as the model's manifest maps its type
@@ -195,6 +200,25 @@
     </li>
 {/snippet}
 {#snippet icon(name: string)}{#if isIconName(name)}<NavIcon {name} />{/if}{/snippet}
+{#snippet interfacesPage()}
+    {#if mayEditTable}
+        <p class="table-link"><a href="#/interfaces/table">{t('table.open')}</a></p>
+    {/if}
+    {#if interfacesScreen && interfacesList}
+        <ScreenList
+            screen={interfacesScreen}
+            read={interfacesList}
+            tab={hashQuery(location.hash).get('tab') ?? undefined}
+        />
+    {/if}
+{/snippet}
+{#snippet interfaceTablePage()}
+    {#if mayEditTable}
+        <InterfaceTable />
+    {:else if interfacesScreen && interfacesList}
+        <ScreenList screen={interfacesScreen} read={interfacesList} />
+    {/if}
+{/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
 {#snippet contextNav()}
@@ -270,7 +294,9 @@
             '/processing-record': recordPage,
             '/scope-statements': statementsPage,
             '/scopes/:id/statement': statementPage,
+            '/interfaces/table': interfaceTablePage,
         }}
+        pages={{ interfaces: interfacesPage }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
     >

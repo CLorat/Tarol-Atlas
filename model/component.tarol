@@ -829,11 +829,12 @@ view InterfaceDetails of Interface {
   related RuleCoverage by serves en "Firewall rules" de "Firewall-Regeln"
 }
 
-/// Every interface with both ends, its protocol, ports, the data it carries and its owner.
-list Interfaces of Interface version 3 {
+/// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-121:
+/// the table of interfaces edits it in place.
+list Interfaces of Interface version 4 {
   columns name sort default, kind, fromDevice, fromDevice.name, fromApplication, fromApplication.name, fromDataStore, fromDataStore.name,
     fromExternal, toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, toExternal, protocol, ports,
-    data, performedBy, performedBy.name, performedByRole, performedByRole.name, frequency, owner, owner.name, state
+    purpose, data, performedBy, performedBy.name, performedByRole, performedByRole.name, frequency, owner, owner.name, state
   filter kind, fromDevice, fromApplication, fromDataStore, toDevice, toApplication, toDataStore, data, performedBy, performedByRole, frequency,
     owner, state
   // D-100: a firewall rule's form picks the interfaces it serves here

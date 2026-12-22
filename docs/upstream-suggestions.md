@@ -61,6 +61,16 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   a log line at start with the number; and in the docs what a host needs (a floor) and what to leave PostgreSQL.
 * **Meanwhile:** `Maximum Pool Size=50` in Atlas's connection string and `max_connections=150` for PostgreSQL (D-71).
 
+### 89. A list row carries its aggregate's version
+
+* **Met in:** D-121 (the interfaces as a table).
+* **What happens:** a list row has the aggregate's columns but not its version, so a change sent from a row can't say which
+  version it was made on **[verified]** (`InterfacesRow` in `ui/src/lib/api.ts`; the view answers `ETag: "1"`).
+* **Suggestion:** a `version` member on every list row (the stream version after the last event the row applied), so an
+  editable list sends `If-Match` without reading the view.
+* **Meanwhile:** the table reads the view when a row's edit starts (`InterfaceTable.svelte`, `start`); a stale version is
+  then caught between that read and the save, not since the list was loaded.
+
 ## Tarol-Language
 * **Done:** Tarol 0.1.0-preview.31's `AddProjections(p => p.MaxConcurrentBatches(n))` (default 8): Atlas sets 8 and peaks at
   15 connections on an empty store, 24 with 16, all 105 projections current in 15 s either way **[verified]** (D-78).
@@ -743,3 +753,26 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   no roles.
 * **Meanwhile:** Atlas maps the codes to sentences of its own (`signin.error.*`) and names any other code; it does not read
   `error_description` from the callback URL itself. `SignInPage.svelte` and `access()` in `signin.ts` are the page and the rule.
+
+### 88. An editable table over a list
+
+* **Met in:** D-121 (the owner: "change some models … in a table style manner … for interfaces, so we are way faster").
+* **What happens:** `DataTable` shows a list and `CommandForm` edits one aggregate with one command; nothing edits a list in
+  place: cells bound to commands, a row's changed cells kept as a draft, refusals placed at the cells they name, paste of a
+  spreadsheet's range **[verified by reading]** the components' skills and `DataTable`'s source (0.1.0-preview.31).
+* **Suggestion:** `EditableTable` (or `editable` on `DataTable`/`ScreenList`) from the model: a column names the command that
+  changes it (`edit protocol by ChangeInterface`), the command's other inputs are taken from the row; a creating command adds
+  rows. Behaviour as [table-editing.md](table-editing.md) §2–§6: send when a cell is kept, one command per changed command,
+  refusals at cells through `errorFields`, a draft until it saves, `If-Match` per row (suggestion 89), paste of TSV.
+* **Built in Atlas first:** `ui/src/lib/InterfaceTable.svelte` (the grid on `DataTable`) and `ui/src/lib/interfacetable.ts`
+  (cells ↔ commands, refusals → cells, TSV, names ↔ ids; unit tests), against public APIs only; +7.2 kB gzip.
+
+### 90. Inputs for a table's cell
+
+* **Met in:** D-121.
+* **What happens:** `TextField`, `Select`, `Combobox` and `FormField` always draw a visible label and their own spacing, which
+  a cell doesn't have room for; the column header names the cell **[verified by reading]** their props (no hidden label).
+* **Suggestion:** a `labelHidden` (or a cell variant) on the inputs, named by an `aria-label`, compact; and a multi-choice
+  for a list of references (boxes or chips) that fits in a cell.
+* **Meanwhile:** native `<input>` (with a `<datalist>` for an end), `<select>` and boxes, named by column and row, styled
+  with the design tokens.

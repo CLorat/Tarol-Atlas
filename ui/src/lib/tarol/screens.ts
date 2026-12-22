@@ -6907,6 +6907,7 @@ export const reads = {
       "toExternal",
       "protocol",
       "ports",
+      "purpose",
       "data",
       "performedBy",
       "performedByName",

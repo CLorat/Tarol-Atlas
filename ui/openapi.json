@@ -135649,6 +135649,7 @@
           "toExternal",
           "protocol",
           "ports",
+          "purpose",
           "data",
           "performedBy",
           "performedByRole",
@@ -135734,6 +135735,9 @@
               "null",
               "string"
             ]
+          },
+          "purpose": {
+            "type": "string"
           },
           "data": {
             "type": "array",

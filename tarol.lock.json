@@ -9200,7 +9200,7 @@
       ]
     },
     "Atlas/Interfaces": {
-      "version": 3,
+      "version": 4,
       "columns": [
         {
           "name": "name",
@@ -9260,6 +9260,11 @@
         {
           "name": "ports",
           "type": "Ports?",
+          "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose",
           "pii": false
         },
         {
