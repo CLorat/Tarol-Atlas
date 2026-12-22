@@ -644,6 +644,10 @@ export const appEn: Readonly<Record<string, string>> = {
     'table.yes': 'Yes',
     'table.no': 'No',
     'table.yesNo': 'Write Yes or No.',
+    // D-125: the firewall rules as a table
+    'table.rules.title': 'Firewall rules as a table',
+    'table.rules.removed': 'Show removed rules too',
+    'table.noSide': 'Write Any, Outside, or the name of a zone or a segment.',
     'table.external': 'External',
     'table.end.device': 'Device',
     'table.end.application': 'Application',
@@ -680,7 +684,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'table.ambiguous': 'Several have this name; choose one from the list.',
     'table.noComponent':
         'No device, application or data store has this name. Write an external system as External: its name.',
-    'table.retiredRow': 'It is no longer used; it can’t be changed.',
+    'table.retireRow': 'It is no longer used; it can’t be changed.',
     'table.actions': 'Actions',
     'table.retire': 'Retire…',
     'table.retireTitle': 'Retire {name}?',
@@ -688,7 +692,16 @@ export const appEn: Readonly<Record<string, string>> = {
         'It is no longer used from then on: it stays in the history and on the list as retired, but can’t be changed any more.',
     'table.retireConfirm': 'Retire',
     'table.cancel': 'Cancel',
-    'table.retiredDone': '{name} retired',
-    'table.retiredShort': 'Retired · open',
+    'table.retireDone': '{name} retired',
+    'table.retireShown': 'Retired · open',
+    // D-125: a firewall rule is removed, not retired
+    'table.remove': 'Remove…',
+    'table.removeTitle': 'Remove {name}?',
+    'table.removeBody':
+        'It is no longer on the firewall from then on: it stays in the history and on the list as removed, but can’t be changed any more.',
+    'table.removeConfirm': 'Remove',
+    'table.removeDone': '{name} removed',
+    'table.removeShown': 'Removed · open',
+    'table.removeRow': 'It is removed; it can’t be changed.',
     'table.invalid': 'This could not be read.',
 };

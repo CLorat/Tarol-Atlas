@@ -299,7 +299,7 @@
     "FirewallRules/FirewallRuleReviewDue.Finding.cs": "08d5c66ec6825945d9ab428988fac172f874c23b8f3bb132f775a38502f3a24e",
     "FirewallRules/FirewallRuleServesNothing.Finding.cs": "7e294f75fe8ab150f55c7f5501eb824ed22579960af76435e56954a520e24291",
     "FirewallRules/FirewallRuleState.Lifecycle.cs": "2bfd26579b8ca09db63daef2c2ca015952e3e18fca1c334f067d0ba4e2b41c7a",
-    "FirewallRules/FirewallRulesRow.Projection.cs": "bd2ff1b4eb44922d958ab17e7587729be3a1f2b29baf00c6f18d1fb6498fd2d4",
+    "FirewallRules/FirewallRulesRow.Projection.cs": "393d209068cd4cdd9c681766a195d00f626d6bc7801cd52d233ca871039de5f2",
     "FirewallRules/RecordFirewallRule.Change.cs": "69c4fa0d676729395aacf74cd1de1b9676db63ac4249d6240eb88ef37158c12b",
     "FirewallRules/RemoveFirewallRule.Change.cs": "f9471e46d8840aecbea80cb528dd1d47722f5c4ae451b07c72212c7adc21893a",
     "FirewallRules/RenameFirewallRule.Change.cs": "c017111de9533f3a4b3575fd90528d453e188f5d9f9b5e94d85186068c06e11e",

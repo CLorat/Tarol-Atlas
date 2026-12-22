@@ -8758,6 +8758,52 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task TheListOfRulesShowsZonesSegmentsPurposeAndInterfaces()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new AddEquipment(itTeam, Option.None, new EquipmentName("ham-fw-01"), EquipmentKind.Firewall, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given AddEquipment: {outcome2.Result}");
+        var fw = (Id<Equipment>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("OT"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var ot = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given DefineNetworkZone: {outcome4.Result}");
+        var server = (Id<NetworkZone>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new DefineSystemType(new SystemTypeName("IT system"), Option.None, true), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given DefineSystemType: {outcome5.Result}");
+        var itType = (Id<SystemType>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AddTechnicalSystem(itTeam, itType, Option.None, new SystemName("Warehouse"), Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AddTechnicalSystem: {outcome6.Result}");
+        var warehouse = (Id<TechnicalSystem>)outcome6.Result.GetValueOrThrow().StreamId;
+        var outcome7 = await test.When(new AddDevice(warehouse, itTeam, new ComponentName("Pallet scale"), DeviceKind.Scale, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome7.Result.IsSuccess, $"given AddDevice: {outcome7.Result}");
+        var palletScale = (Id<Device>)outcome7.Result.GetValueOrThrow().StreamId;
+        var outcome8 = await test.When(new DefineDataCategory(new DataCategoryName("Weights"), Option.None, null, null, new DataSubject[] { }), Actor.User("ada"));
+        Assert.True(outcome8.Result.IsSuccess, $"given DefineDataCategory: {outcome8.Result}");
+        var weightData = (Id<DataCategory>)outcome8.Result.GetValueOrThrow().StreamId;
+        var outcome9 = await test.When(new AddInterface(itTeam, new InterfaceName("Scale to WMS"), null, palletScale, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, new ExternalSystemName("WMS"), new Protocol("TCP"), new Ports("4305/tcp"), new InterfacePurpose("Sends weights."), new Id<DataCategory>[] { weightData }, Option.None, Option.None, null), Actor.User("ada"));
+        Assert.True(outcome9.Result.IsSuccess, $"given AddInterface: {outcome9.Result}");
+        var weights = (Id<Interface>)outcome9.Result.GetValueOrThrow().StreamId;
+        var outcome10 = await test.When(new RecordFirewallRule(fw, new RuleName("Scale to WMS"), RuleAction.Allow, RuleScope.InZone, ot, Option.None, RuleScope.InZone, server, Option.None, new Ports("4305/tcp"), new InterfacePurpose("Weights to the WMS."), new Id<Interface>[] { weights }), Actor.User("ada"));
+        var fwRule = (Id<FirewallRule>)outcome10.Result.GetValueOrThrow().StreamId;
+        var firewallRulesRows = ProjectionTest<FirewallRulesRow>.Over(test.Store);
+        await firewallRulesRows.CatchUp();
+        var row1 = firewallRulesRows.Row(fwRule.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(ot.Value, row1.SourceZone);
+        Assert.Null(row1.SourceSegment);
+        Assert.Equal(server.Value, row1.DestinationZone);
+        Assert.Equal("Weights to the WMS.", row1.Purpose);
+        Assert.Equal(new Guid[] { weights.Value }, row1.Serves);
+    }
+
+    [Fact]
     public async Task ARuleServingAnInterfaceAndReviewedIsNoToDo()
     {
         var tenant = Id<ITenant>.New();

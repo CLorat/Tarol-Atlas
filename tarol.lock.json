@@ -7576,7 +7576,7 @@
       ]
     },
     "Atlas/FirewallRules": {
-      "version": 1,
+      "version": 2,
       "columns": [
         {
           "name": "name",
@@ -7599,14 +7599,45 @@
           "pii": false
         },
         {
+          "name": "sourceZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "sourceSegment",
+          "type": "Segment?",
+          "pii": false
+        },
+        {
           "name": "destinationScope",
           "type": "RuleScope",
+          "pii": false
+        },
+        {
+          "name": "destinationZone",
+          "type": "NetworkZone?",
+          "pii": false
+        },
+        {
+          "name": "destinationSegment",
+          "type": "Segment?",
           "pii": false
         },
         {
           "name": "ports",
           "type": "Ports?",
           "pii": false
+        },
+        {
+          "name": "purpose",
+          "type": "InterfacePurpose?",
+          "pii": false
+        },
+        {
+          "name": "serves",
+          "type": "List<Interface>",
+          "pii": false,
+          "column": "uuid[]"
         },
         {
           "name": "reviewedOn",

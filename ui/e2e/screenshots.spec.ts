@@ -314,3 +314,19 @@ test('data category table', async ({ page }) => {
     await page.getByRole('button', { name: `Not saved : ${plain}` }).click();
     await page.getByRole('menuitem', { name: 'Discard my changes' }).click();
 });
+
+// D-125: the firewall rules as a table; a pasted row naming no zone or segment keeps its reason (then discarded)
+test('firewall rule table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/firewall-rules/table');
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.evaluate((text) => {
+        const dt = new DataTransfer();
+        dt.setData('text/plain', text);
+        document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+    }, 'Lab access\tham-fw-01\tDeny\tAny\tThe lab\t\t\t');
+    await expect(page.getByText('Write Any, Outside, or the name of a zone or a segment.')).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-firewall-rules.png') });
+    await page.getByRole('button', { name: 'Not saved : Lab access' }).click();
+    await page.getByRole('menuitem', { name: 'Discard my changes' }).click();
+});

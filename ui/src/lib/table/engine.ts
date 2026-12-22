@@ -64,7 +64,14 @@ export interface TableSpec<N> {
     /** The creating command and the columns it takes; the others follow as their commands. */
     readonly create: CommandSpec;
     /** The route parameter of the aggregate's id (`interface`), its view and retiring requests, its pages' route. */
-    readonly aggregate: { readonly id: string; readonly view: string; readonly retire: string; readonly route: string };
+    readonly aggregate: {
+        readonly id: string;
+        readonly view: string;
+        readonly retire: string;
+        readonly route: string;
+        /** How its ending is worded: `retire` (default) or `remove` (the texts `table.<ending>…`). */
+        readonly ending?: 'retire' | 'remove';
+    };
     /** The values of the aggregate's view, which an edit starts from (fresher than the list, and with its version). */
     ofView(view: Readonly<Record<string, unknown>>): Values;
     /** The cells a new row needs before it is sent; the server's guards check the rest. */

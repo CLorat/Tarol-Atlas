@@ -163,8 +163,10 @@ view FirewallRuleDetails of FirewallRule {
 }
 
 /// Every rule with its firewall, action, where from and to, ports and review.
-list FirewallRules of FirewallRule version 1 {
-  columns name sort default, firewall, firewall.name, action, sourceScope, destinationScope, ports, reviewedOn, state
+/// D-125: with the zones and segments, purpose and interfaces, so the table of firewall rules shows and edits them.
+list FirewallRules of FirewallRule version 2 {
+  columns name sort default, firewall, firewall.name, action, sourceScope, sourceZone, sourceSegment, destinationScope, destinationZone,
+    destinationSegment, ports, purpose, serves, reviewedOn, state
   filter firewall, action, sourceScope, destinationScope, state
   picker
 }
