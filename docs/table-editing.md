@@ -116,12 +116,11 @@ Measured with `pnpm build` before and after (`main` 34383df → this step):
 The *Interfaces* list gains the **purpose** column (list version 4), so the table can show and edit it without reading every
 view. The default list page shows it too.
 
-## 10. Questions for the owner
+## 10. The owner's answers (2026-12-22)
 
-* **T-1 Change an interface's ends?** There is no command for it; today one retires the interface and adds a new one. A
-  command *Reconnect* (both ends, the same guards as *Add*) would make *From* and *To* editable in the table. Recommendation:
-  yes, as its own small step.
-* **T-2 Which list next?** Recommendation: applications, then data categories (a quick one), then firewall rules with paste.
-* **T-3 Retire from the table?** Recommendation: not in a cell; a *Retire* item in the row's menu with a confirmation.
-* **T-4 The purpose on the default list?** It now shows there too (section 9). Recommendation: keep it; the alternative is a
-  second list only for the table.
+* **T-1 Change an interface's ends? Yes.** A command *Reconnect* (both ends, the same guards as *Add*) makes *From* and *To*
+  editable in the table; its own step (TE2).
+* **T-2 Which list next? Yes, as recommended:** applications (TE3), then data categories (TE4), then firewall rules with paste
+  (TE5). The interfaces table is merged first so the owner can try it while the others are built.
+* **T-3 Retire from the table? Yes:** a *Retire* item in the row's menu, with a confirmation (TE2).
+* **T-4 The purpose on the default list? Yes,** it stays there.
