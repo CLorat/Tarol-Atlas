@@ -3016,6 +3016,19 @@ test ADatabaseEnginePastItsSupportIsDue {
 
 // D-95: network zones and segments; hosts, devices and equipment placed in segments
 
+// D-127: the table's list of hosts carries the segments and the IP address, which the table of hosts edits
+
+test TheTableOfHostsShowsTheirSegmentsAndAddress {
+  given FormTeam { name <- "IT" } by ada at 2026-12-19T10:00 -> itTeam
+  given OpenSite { owner <- itTeam  name <- "HAM"  categories <- [] } by ada -> ham
+  given DefineNetworkZone { name <- "Server"  trust <- High } by ada -> server
+  given AddSegment { name <- "HAM-SRV"  zone <- server  site <- ham  vlan <- 20  subnet <- "10.10.20.0/24"  gateway <- "10.10.20.1"  owner <- itTeam } by ada -> srv
+  given AddHost { name <- "tms-app-01"  kind <- Physical  owner <- itTeam } by ada -> app
+  given AssignHostSegments { segments <- [srv] } on app by ada
+  when SetHostAddress { address <- "10.10.20.11" } on app by ada
+  then list HostTable row app { segments <- [srv]  address <- "10.10.20.11" }
+}
+
 // D-126: the list of devices carries the segments, which the table of devices edits
 
 test TheListOfDevicesShowsTheirSegments {

@@ -651,6 +651,8 @@ export const appEn: Readonly<Record<string, string>> = {
     // D-126: devices and hosts as tables
     'table.devices.title': 'Devices as a table',
     'table.devices.retired': 'Show retired devices too',
+    'table.hosts.title': 'Hosts as a table',
+    'table.hosts.retired': 'Show retired hosts too',
     'table.external': 'External',
     'table.end.device': 'Device',
     'table.end.application': 'Application',

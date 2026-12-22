@@ -34,6 +34,7 @@
     import ApplicationTable from './lib/ApplicationTable.svelte';
     import DataCategoryTable from './lib/DataCategoryTable.svelte';
     import FirewallRuleTable from './lib/FirewallRuleTable.svelte';
+    import HostTable from './lib/HostTable.svelte';
     import DeviceTable from './lib/DeviceTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
@@ -66,6 +67,7 @@
     const applicationsList = listOf('ApplicationsScreen', 'applications');
     const categoriesList = listOf('DataCategoriesScreen', 'dataCategories');
     const rulesList = listOf('FirewallRulesScreen', 'firewallRules');
+    const hostsList = listOf('HostsScreen', 'hosts');
     const devicesList = listOf('DevicesScreen', 'devices');
     const mayEdit = (change: string): boolean => app.may(change, roles);
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
@@ -254,6 +256,14 @@
         <ScreenList screen={devicesList.screen} read={devicesList.read} />
     {/if}
 {/snippet}
+{#snippet hostsPage()}{@render listWithTable(hostsList, 'changeHost', '#/hosts/table')}{/snippet}
+{#snippet hostTablePage()}
+    {#if mayEdit('changeHost')}
+        <HostTable />
+    {:else if hostsList}
+        <ScreenList screen={hostsList.screen} read={hostsList.read} />
+    {/if}
+{/snippet}
 {#snippet interfaceTablePage()}
     {#if mayEdit('changeInterface')}
         <InterfaceTable />
@@ -347,6 +357,7 @@
             '/applications/table': applicationTablePage,
             '/data-categories/table': categoryTablePage,
             '/firewall-rules/table': ruleTablePage,
+            '/hosts/table': hostTablePage,
             '/devices/table': deviceTablePage,
         }}
         pages={{
@@ -355,6 +366,7 @@
             dataCategories: categoriesPage,
             firewallRules: rulesPage,
             devices: devicesPage,
+            hosts: hostsPage,
         }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}

@@ -339,3 +339,11 @@ test('device table', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Name, Pallet scale dock 1:/ })).toBeVisible();
     await page.screenshot({ path: join(out, 'table-devices.png') });
 });
+
+// D-127: the hosts as a table
+test('host table', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/hosts/table');
+    await expect(page.getByRole('button', { name: /^Host name, tms-app-01:/ })).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-hosts.png') });
+});

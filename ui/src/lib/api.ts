@@ -2408,6 +2408,21 @@ export interface HostProtectionRow {
 
 export type HostState = "InUse" | "Planned" | "Retired";
 
+export interface HostTableRow {
+  id: string;
+  name: string;
+  type: string | null;
+  kind: HostKind;
+  operatingSystem: string | null;
+  runsOn: string | null;
+  space: string | null;
+  provider: string | null;
+  segments: string[];
+  address: string | null;
+  owner: string;
+  state: HostState;
+}
+
 export interface HostTypeDetails {
   id: string;
   name: HostTypeName;
@@ -7896,6 +7911,36 @@ export type HostProtectionQuery = {
   readonly limit?: number | undefined;
   /** Also count every row of the filters (total) */
   readonly count?: boolean | undefined;
+};
+
+/** The codes HostTable answers with, as the backend declares them (x-tarol-errors). */
+export type HostTableCode = "Auth.Forbidden" | "Projection.Building";
+
+/** The query-string parameters of HostTable. */
+export type HostTableQuery = {
+  /** Equal to the row's state; absent: any */
+  readonly state?: "InUse" | "Planned" | "Retired" | undefined;
+  /** The order (default Name); the id breaks ties */
+  readonly sort?: "Name" | undefined;
+  /** The cursor of the previous page (its next) */
+  readonly after?: string | undefined;
+  /** The page size (default and maximum: the endpoint options) */
+  readonly limit?: number | undefined;
+  /** Also count every row of the filters (total) */
+  readonly count?: boolean | undefined;
+  /** Also count the rows of the filters per value of these filters (facets); repeat the key or separate by commas */
+  readonly facets?: readonly "state"[] | undefined;
+};
+
+/** The facet counts of HostTable (`facets: [...]`): per facet the values held, the most frequent first. */
+export type HostTableFacets = {
+  /** The values of state held by the rows of the filters, the most frequent first (an array column: per element) */
+  state?: ({
+  /** A value of state (null: the rows without one) */
+  value: "InUse" | "Planned" | "Retired" | null;
+  /** The rows that hold the value */
+  count: number;
+})[];
 };
 
 /** The codes HostTypeDetails answers with, as the backend declares them (x-tarol-errors). */
@@ -23937,6 +23982,68 @@ export const shapes = {
       filters: {},
       sort: ["Name"],
     },
+    hostTable: {
+      kind: "list",
+      params: {},
+      fields: {
+        id: {
+          type: "uuid",
+        },
+        name: {
+          type: "text",
+        },
+        type: {
+          type: "uuid",
+          nullable: true,
+        },
+        kind: {
+          type: "enum",
+          enum: "HostKind",
+        },
+        operatingSystem: {
+          type: "uuid",
+          nullable: true,
+        },
+        runsOn: {
+          type: "uuid",
+          nullable: true,
+        },
+        space: {
+          type: "uuid",
+          nullable: true,
+        },
+        provider: {
+          type: "uuid",
+          nullable: true,
+        },
+        segments: {
+          type: "list",
+          of: {
+            type: "uuid",
+          },
+        },
+        address: {
+          type: "text",
+          nullable: true,
+        },
+        owner: {
+          type: "uuid",
+        },
+        state: {
+          type: "enum",
+          enum: "HostState",
+        },
+      },
+      filters: {
+        state: {
+          type: "enum",
+          values: ["InUse", "Planned", "Retired"],
+          optional: true,
+        },
+      },
+      sort: ["Name"],
+      facets: ["state"],
+    },
     hostTypeDetails: {
       kind: "view",
       params: {
@@ -30490,6 +30597,8 @@ export const requests = {
   hostDetails: ({ host }: { readonly host: HostId }): ReadRequest => ({ path: `/api/hosts/${enc(host)}`, subject: host, stream: "Host" }),
   /** GET /api/host-protection */
   hostProtection: (query: HostProtectionQuery = {}): ReadRequest => ({ path: `/api/host-protection`, query }),
+  /** GET /api/host-table */
+  hostTable: (query: HostTableQuery = {}): ReadRequest => ({ path: `/api/host-table`, query }),
   /** GET /api/host-types/{hostType} */
   hostTypeDetails: ({ hostType }: { readonly hostType: HostTypeId }): ReadRequest => ({ path: `/api/host-types/${enc(hostType)}`, subject: hostType, stream: "HostType" }),
   /** GET /api/host-types */
@@ -32299,6 +32408,7 @@ export const limits = {
   hostCharacteristics: { facets: { maxItems: 8 } },
   hostContracts: { facets: { maxItems: 8 } },
   hostDependencies: { facets: { maxItems: 8 } },
+  hostTable: { facets: { maxItems: 8 } },
   hostTypes: { facets: { maxItems: 8 } },
   hosts: { facets: { maxItems: 8 } },
   interestedParties: { facets: { maxItems: 8 } },
@@ -32602,6 +32712,7 @@ export const errors = {
   hostDependencies: ["Auth.Forbidden", "Projection.Building"],
   hostDetails: ["Auth.Forbidden", "Host.NotFound"],
   hostProtection: ["Auth.Forbidden", "Projection.Building"],
+  hostTable: ["Auth.Forbidden", "Projection.Building"],
   hostTypeDetails: ["Auth.Forbidden", "HostType.NotFound"],
   hostTypes: ["Auth.Forbidden", "Projection.Building"],
   hosts: ["Auth.Forbidden", "Projection.Building"],
@@ -34248,6 +34359,11 @@ export function tarol(client: TarolClient) {
       hostProtection: (query?: HostProtectionQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostProtectionRow>, HostProtectionCode>> => {
         const r = requests.hostProtection(query);
         return client.read<Page<HostProtectionRow>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostProtectionRow>, HostProtectionCode>>;
+      },
+      /** GET /api/host-table */
+      hostTable: (query?: HostTableQuery, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<Page<HostTableRow, HostTableFacets>, HostTableCode>> => {
+        const r = requests.hostTable(query);
+        return client.read<Page<HostTableRow, HostTableFacets>>(r.path, r.query ? { ...options, query: r.query } : options) as Promise<Result<Page<HostTableRow, HostTableFacets>, HostTableCode>>;
       },
       /** GET /api/host-types/{hostType} */
       hostTypeDetails: (p: { readonly hostType: HostTypeId }, options: Omit<ReadOptions, 'query'> = {}): Promise<Result<HostTypeDetails, HostTypeDetailsCode>> => {

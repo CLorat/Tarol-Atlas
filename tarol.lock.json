@@ -9224,6 +9224,67 @@
         }
       ]
     },
+    "Atlas/HostTable": {
+      "version": 1,
+      "columns": [
+        {
+          "name": "name",
+          "type": "HostName",
+          "pii": false
+        },
+        {
+          "name": "type",
+          "type": "HostType?",
+          "pii": false
+        },
+        {
+          "name": "kind",
+          "type": "HostKind",
+          "pii": false
+        },
+        {
+          "name": "operatingSystem",
+          "type": "OperatingSystem?",
+          "pii": false
+        },
+        {
+          "name": "runsOn",
+          "type": "Host?",
+          "pii": false
+        },
+        {
+          "name": "space",
+          "type": "Space?",
+          "pii": false
+        },
+        {
+          "name": "provider",
+          "type": "Vendor?",
+          "pii": false
+        },
+        {
+          "name": "segments",
+          "type": "List<Segment>",
+          "pii": false,
+          "column": "uuid[]"
+        },
+        {
+          "name": "address",
+          "type": "IpAddress?",
+          "pii": false
+        },
+        {
+          "name": "owner",
+          "type": "Team",
+          "pii": false
+        },
+        {
+          "name": "state",
+          "type": "HostState",
+          "pii": false
+        }
+      ]
+    },
     "Atlas/HostTypes": {
       "version": 1,
       "columns": [

@@ -6827,6 +6827,32 @@ export const reads = {
       typeName: "type"
     }
   },
+  hostTable: {
+    kind: "list",
+    aggregate: "Host",
+    columns: [
+      "name",
+      "type",
+      "kind",
+      "operatingSystem",
+      "runsOn",
+      "space",
+      "provider",
+      "segments",
+      "address",
+      "owner",
+      "state"
+    ],
+    references: {
+      operatingSystem: "OperatingSystem",
+      owner: "Team",
+      provider: "Vendor",
+      runsOn: "Host",
+      segments: "Segment",
+      space: "Space",
+      type: "HostType"
+    }
+  },
   hostTypeDetails: {
     kind: "view",
     aggregate: "HostType",

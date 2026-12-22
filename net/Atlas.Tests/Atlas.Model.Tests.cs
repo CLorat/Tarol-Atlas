@@ -8304,6 +8304,38 @@ public sealed class AtlasModelTests
     }
 
     [Fact]
+    public async Task TheTableOfHostsShowsTheirSegmentsAndAddress()
+    {
+        var tenant = Id<ITenant>.New();
+        var test = ChangeTest.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), Json).InTenant(tenant);
+        test.At(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero));
+        var outcome1 = await test.When(new FormTeam(new TeamName("IT"), Option.None, Option.None, Option.None, Option.None, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome1.Result.IsSuccess, $"given FormTeam: {outcome1.Result}");
+        var itTeam = (Id<Team>)outcome1.Result.GetValueOrThrow().StreamId;
+        var outcome2 = await test.When(new OpenSite(itTeam, new SiteName("HAM"), new Id<SiteCategory>[] { }, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome2.Result.IsSuccess, $"given OpenSite: {outcome2.Result}");
+        var ham = (Id<Site>)outcome2.Result.GetValueOrThrow().StreamId;
+        var outcome3 = await test.When(new DefineNetworkZone(new ZoneName("Server"), TrustLevel.High, Option.None), Actor.User("ada"));
+        Assert.True(outcome3.Result.IsSuccess, $"given DefineNetworkZone: {outcome3.Result}");
+        var server = (Id<NetworkZone>)outcome3.Result.GetValueOrThrow().StreamId;
+        var outcome4 = await test.When(new AddSegment(server, ham, itTeam, new SegmentName("HAM-SRV"), new VlanId(20), new Subnet("10.10.20.0/24"), new IpAddress("10.10.20.1"), Option.None), Actor.User("ada"));
+        Assert.True(outcome4.Result.IsSuccess, $"given AddSegment: {outcome4.Result}");
+        var srv = (Id<Segment>)outcome4.Result.GetValueOrThrow().StreamId;
+        var outcome5 = await test.When(new AddHost(Option.None, Option.None, itTeam, Option.None, new HostName("tms-app-01"), HostKind.Physical, Option.None, Option.None, Option.None), Actor.User("ada"));
+        Assert.True(outcome5.Result.IsSuccess, $"given AddHost: {outcome5.Result}");
+        var app = (Id<Host>)outcome5.Result.GetValueOrThrow().StreamId;
+        var outcome6 = await test.When(new AssignHostSegments(app, new Id<Segment>[] { srv }), Actor.User("ada"));
+        Assert.True(outcome6.Result.IsSuccess, $"given AssignHostSegments: {outcome6.Result}");
+        var outcome7 = await test.When(new SetHostAddress(app, new IpAddress("10.10.20.11")), Actor.User("ada"));
+        var hostTableRows = ProjectionTest<HostTableRow>.Over(test.Store);
+        await hostTableRows.CatchUp();
+        var row1 = hostTableRows.Row(app.Value, tenant);
+        Assert.NotNull(row1);
+        Assert.Equal(new Guid[] { srv.Value }, row1.Segments);
+        Assert.Equal("10.10.20.11", row1.Address);
+    }
+
+    [Fact]
     public async Task TheListOfDevicesShowsTheirSegments()
     {
         var tenant = Id<ITenant>.New();
