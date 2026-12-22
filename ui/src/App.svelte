@@ -32,6 +32,7 @@
     import ScopeStatements from './lib/ScopeStatements.svelte';
     import InterfaceTable from './lib/InterfaceTable.svelte';
     import ApplicationTable from './lib/ApplicationTable.svelte';
+    import DataCategoryTable from './lib/DataCategoryTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, search } from './lib/tarol/screens';
@@ -61,6 +62,7 @@
     };
     const interfacesList = listOf('InterfacesScreen', 'interfaces');
     const applicationsList = listOf('ApplicationsScreen', 'applications');
+    const categoriesList = listOf('DataCategoriesScreen', 'dataCategories');
     const mayEdit = (change: string): boolean => app.may(change, roles);
     const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
@@ -220,6 +222,18 @@
         'changeApplication',
         '#/applications/table',
     )}{/snippet}
+{#snippet categoriesPage()}{@render listWithTable(
+        categoriesList,
+        'classifyDataCategory',
+        '#/data-categories/table',
+    )}{/snippet}
+{#snippet categoryTablePage()}
+    {#if mayEdit('classifyDataCategory')}
+        <DataCategoryTable />
+    {:else if categoriesList}
+        <ScreenList screen={categoriesList.screen} read={categoriesList.read} />
+    {/if}
+{/snippet}
 {#snippet interfaceTablePage()}
     {#if mayEdit('changeInterface')}
         <InterfaceTable />
@@ -311,8 +325,9 @@
             '/scopes/:id/statement': statementPage,
             '/interfaces/table': interfaceTablePage,
             '/applications/table': applicationTablePage,
+            '/data-categories/table': categoryTablePage,
         }}
-        pages={{ interfaces: interfacesPage, applications: applicationsPage }}
+        pages={{ interfaces: interfacesPage, applications: applicationsPage, dataCategories: categoriesPage }}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
     >
