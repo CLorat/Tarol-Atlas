@@ -730,6 +730,17 @@ aggregate Interface {
     upcast from 1 { kind <- "Automatic"  performedBy <- null  performedByRole <- null  frequency <- null }
   }
   event OwnerChanged en "Owner changed" de "Verantwortung übergeben" { owner: Team }
+  /// Both ends set anew (D-122, the owner's T-1): before, an interface kept its ends for good.
+  event Reconnected en "Reconnected" de "Neu verbunden" {
+    fromDevice: Device?
+    fromApplication: Application?
+    fromDataStore: DataStore?
+    fromExternal: ExternalSystemName?
+    toDevice: Device?
+    toApplication: Application?
+    toDataStore: DataStore?
+    toExternal: ExternalSystemName?
+  }
   event Retired en "Retired" de "Aufgegeben" { -> Retired }
 
   frozen in Retired raises InterfaceRetired
@@ -816,6 +827,26 @@ command ChangeInterfaceOwner on Interface {
   emits OwnerChanged from input
 }
 
+/// Connects it to other ends (D-122, the owner's T-1): both ends anew, each exactly one of four as when it was added, at most
+/// one external, never a component to itself. Nothing else changes. The same ends again are recorded too: an optional can't be
+/// compared with another (upstream suggestion 91); the table sends it only when an end changed.
+command ReconnectInterface on Interface {
+  label en "Reconnect" de "Neu verbinden"
+  fromDevice: Device? en "From device" de "Von Gerät"
+  fromApplication: Application? en "From application" de "Von Anwendung"
+  fromDataStore: DataStore? en "From data store" de "Von Datenspeicher"
+  fromExternal: ExternalSystemName? en "From external system" de "Von externem System"
+  toDevice: Device? en "To device" de "Zu Gerät"
+  toApplication: Application? en "To application" de "Zu Anwendung"
+  toDataStore: DataStore? en "To data store" de "Zu Datenspeicher"
+  toExternal: ExternalSystemName? en "To external system" de "Zu externem System"
+  guard oneSource: (if input.fromDevice != null then 1 else 0) + (if input.fromApplication != null then 1 else 0) + (if input.fromDataStore != null then 1 else 0) + (if input.fromExternal != null then 1 else 0) == 1 raises OneSource at fromDevice
+  guard oneTarget: (if input.toDevice != null then 1 else 0) + (if input.toApplication != null then 1 else 0) + (if input.toDataStore != null then 1 else 0) + (if input.toExternal != null then 1 else 0) == 1 raises OneTarget at toDevice
+  guard oneInAtlas: input.fromExternal == null or input.toExternal == null raises BothExternal at toExternal
+  guard twoComponents: (if input.fromDevice != null and input.toDevice != null then input.fromDevice != input.toDevice else true) and (if input.fromApplication != null and input.toApplication != null then input.fromApplication != input.toApplication else true) and (if input.fromDataStore != null and input.toDataStore != null then input.fromDataStore != input.toDataStore else true) raises SameComponent at toDevice
+  emits Reconnected from input
+}
+
 command RetireInterface on Interface {
   label en "Retire" de "Aufgeben"
   transitions Active -> Retired
@@ -831,7 +862,7 @@ view InterfaceDetails of Interface {
 
 /// Every interface with both ends, its protocol, ports, purpose, the data it carries and its owner. The purpose since D-121:
 /// the table of interfaces edits it in place.
-list Interfaces of Interface version 4 {
+list Interfaces of Interface version 5 {
   columns name sort default, kind, fromDevice, fromDevice.name, fromApplication, fromApplication.name, fromDataStore, fromDataStore.name,
     fromExternal, toDevice, toDevice.name, toApplication, toApplication.name, toDataStore, toDataStore.name, toExternal, protocol, ports,
     purpose, data, performedBy, performedBy.name, performedByRole, performedByRole.name, frequency, owner, owner.name, state

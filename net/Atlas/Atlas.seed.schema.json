@@ -3066,6 +3066,102 @@
             "additionalProperties": false
           },
           {
+            "description": "Connects it to other ends (D-122, the owner's T-1): both ends anew, each exactly one of four as when it was added, at most one external, never a component to itself. Nothing else changes. The same ends again are recorded too: an optional can't be compared with another (upstream suggestion 91); the table sends it only when an end changed.",
+            "type": "object",
+            "properties": {
+              "ReconnectInterface": {
+                "type": "object",
+                "properties": {
+                  "interface": {
+                    "description": "The name of a Interface an earlier step created.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fromDevice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Device an earlier step created."
+                  },
+                  "fromApplication": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "fromDataStore": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a DataStore an earlier step created."
+                  },
+                  "fromExternal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "toDevice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Device an earlier step created."
+                  },
+                  "toApplication": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a Application an earlier step created."
+                  },
+                  "toDataStore": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The name of a DataStore an earlier step created."
+                  },
+                  "toExternal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "interface"
+                ]
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A name for the Interface, for later steps to refer to it by."
+              },
+              "$comment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ReconnectInterface"
+            ],
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "properties": {
               "RetireInterface": {

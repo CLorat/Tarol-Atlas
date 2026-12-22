@@ -1463,6 +1463,13 @@
           "kind": "change"
         },
         {
+          "operation": "ReconnectInterface",
+          "request": "reconnectInterface",
+          "label": "command.ReconnectInterface",
+          "aggregate": "Interface",
+          "kind": "change"
+        },
+        {
           "operation": "RetireInterface",
           "request": "retireInterface",
           "label": "command.RetireInterface",
@@ -10611,6 +10618,9 @@
       "editor": "always"
     },
     "putTechnicalSystemIntoUse": {
+      "editor": "always"
+    },
+    "reconnectInterface": {
       "editor": "always"
     },
     "recordAccountRotation": {

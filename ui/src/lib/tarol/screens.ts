@@ -1465,6 +1465,13 @@ export const screens = [
         kind: "change"
       },
       {
+        operation: "ReconnectInterface",
+        request: "reconnectInterface",
+        label: "command.ReconnectInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
         operation: "RetireInterface",
         request: "retireInterface",
         label: "command.RetireInterface",

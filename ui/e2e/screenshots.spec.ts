@@ -275,3 +275,15 @@ test('interface table', async ({ page }) => {
     await page.getByRole('button', { name: 'Add a row' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(out, 'table-interfaces-paste.png') });
 });
+
+// D-122: retiring from the row's menu asks first (cancelled here, so nothing changes)
+test('interface table retire', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/#/interfaces/table');
+    const row = 'WMS to label printer';
+    await page.getByRole('button', { name: new RegExp(`^(Actions|Saved · open) ?: ${row}$`) }).click();
+    await page.getByRole('menuitem', { name: 'Retire…' }).click();
+    await expect(page.getByRole('dialog', { name: `Retire ${row}?` })).toBeVisible();
+    await page.screenshot({ path: join(out, 'table-interfaces-retire.png') });
+    await page.getByRole('button', { name: 'Cancel' }).click();
+});

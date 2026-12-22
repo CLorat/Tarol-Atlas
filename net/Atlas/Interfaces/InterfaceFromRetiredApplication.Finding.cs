@@ -8,6 +8,7 @@ public sealed partial record InterfaceFromRetiredApplicationFindingRow(Guid Id, 
     public static InterfaceFromRetiredApplicationFindingRow Empty(RecordedEvent r) => new(r.StreamId, InterfaceState.Active, null, "");
     public InterfaceFromRetiredApplicationFindingRow When(Interface.Added e) => this with { FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable(), Name = e.Name.Value, State = InterfaceState.Active };
     public InterfaceFromRetiredApplicationFindingRow When(Interface.Renamed e) => this with { Name = e.Name.Value };
+    public InterfaceFromRetiredApplicationFindingRow When(Interface.Reconnected e) => this with { FromApplication = e.FromApplication.Map(static v => v.Value).ToNullable() };
     public InterfaceFromRetiredApplicationFindingRow When(Interface.Retired e) => this with { State = InterfaceState.Retired };
 
     /// <summary>The finding's condition without the clock: ((i.state == Interface.Active) and (i.fromApplication != null)) and (i.fromApplication.state == Application.Retired).</summary>

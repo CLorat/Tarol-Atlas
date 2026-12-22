@@ -627,7 +627,7 @@ export const appEn: Readonly<Record<string, string>> = {
     'table.open': 'Edit as table',
     'table.back': 'Back to the list',
     'table.lead':
-        'Change an interface where it stands: each cell you keep is saved at once, as one change in its history, and checked as a form would check it. An interface keeps its ends; the rest can be changed here.',
+        'Change an interface where it stands: each cell you keep is saved at once, as one change in its history, and checked as a form would check it.',
     'table.keys':
         'Arrow keys move between cells. Enter, F2 or typing opens a cell; Enter keeps it and goes down, Tab keeps it and goes right, Escape drops it. Delete empties a cell that may be empty. Paste a range from a spreadsheet into a cell to fill the cells from there on; rows past the last are added.',
     'table.retired': 'Show retired interfaces too',
@@ -670,6 +670,15 @@ export const appEn: Readonly<Record<string, string>> = {
     'table.ambiguous': 'Several have this name; choose one from the list.',
     'table.noComponent':
         'No device, application or data store has this name. Write an external system as External: its name.',
-    'table.endFixed': 'An interface keeps its ends: retire it and add a new one to connect others.',
+    'table.retiredRow': 'It is no longer used; it can’t be changed.',
+    'table.actions': 'Actions',
+    'table.retire': 'Retire…',
+    'table.retireTitle': 'Retire {name}?',
+    'table.retireBody':
+        'It is no longer used from then on: it stays in the history and on the list as retired, but can’t be changed any more.',
+    'table.retireConfirm': 'Retire',
+    'table.cancel': 'Cancel',
+    'table.retiredDone': '{name} retired',
+    'table.retiredShort': 'Retired · open',
     'table.invalid': 'This could not be read.',
 };

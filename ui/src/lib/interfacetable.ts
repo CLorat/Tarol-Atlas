@@ -149,17 +149,18 @@ export function changed(base: RowValues, draft: Draft): ColumnKey[] {
     return columnKeys.filter((k) => k in draft && !same(draft[k], base[k]));
 }
 
-/** The commands of an existing interface, and the columns each one sends. The ends have none (no command changes them). */
+/** The commands of an existing interface, and the columns each one sends; the ends by *Reconnect* (D-122, the owner's T-1). */
 export const commandColumns = {
     renameInterface: ['name'],
     changeInterface: ['kind', 'protocol', 'ports', 'purpose', 'data', 'performedBy', 'performedByRole', 'frequency'],
+    reconnectInterface: ['from', 'to'],
     changeInterfaceOwner: ['owner'],
 } as const satisfies Record<string, readonly ColumnKey[]>;
 export type Command = keyof typeof commandColumns;
 
-/** Whether a cell of an existing interface can be changed: its ends can't (no command changes them, D-121 T-1). */
-export function editable(column: ColumnKey, existing: boolean): boolean {
-    return !existing || (column !== 'from' && column !== 'to');
+/** Whether a row's cells can be changed: not once it is retired (the model freezes it, `InterfaceRetired`). */
+export function editable(state: string | undefined): boolean {
+    return state !== 'Retired';
 }
 
 /** One command to send: the request's name and its body. */
@@ -179,8 +180,11 @@ export function plan(base: RowValues, draft: Draft): Planned[] {
     for (const command of Object.keys(commandColumns) as Command[]) {
         const columns: readonly ColumnKey[] = commandColumns[command];
         if (!columns.some((c) => cells.has(c))) continue;
-        const body: Record<string, unknown> = {};
-        for (const c of columns) body[c] = merged[c];
+        // Reconnect sends both ends as the model's four fields each, the unchanged end as it is
+        const body: Record<string, unknown> =
+            command === 'reconnectInterface'
+                ? { ...endFields('from', merged.from), ...endFields('to', merged.to) }
+                : Object.fromEntries(columns.map((c) => [c, merged[c]]));
         out.push({ command, body });
     }
     return out;
