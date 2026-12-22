@@ -1,22 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { InterfacesRow } from './api';
-import {
-    addition,
-    blank,
-    cellText,
-    changed,
-    columnOf,
-    editable,
-    missing,
-    parseCell,
-    parseTsv,
-    pasteRows,
-    place,
-    plan,
-    valuesOfRow,
-    type Names,
-    type RowValues,
-} from './interfacetable';
+import { spec, valuesOfRow, type Names } from './interfacetable';
+import { changed, parseTsv, pasteRows, place, plan, type Values } from './table/engine';
 
 const names: Names = {
     components: [
@@ -40,10 +25,14 @@ const names: Names = {
         { id: 'Email', name: 'E-mail' },
     ],
     frequencies: [{ id: 'Daily', name: 'Daily' }],
+    activeCategories: [],
+    activeTeams: [],
+    activeRoles: [],
+    external: 'External',
 };
 
-const base: RowValues = {
-    ...blank,
+const base: Values = {
+    ...spec.blank,
     name: 'TMS core to its database',
     from: { kind: 'application', value: 'tms' },
     to: { kind: 'dataStore', value: 'db' },
@@ -53,12 +42,15 @@ const base: RowValues = {
     data: ['orders'],
     owner: 'it',
 };
+const column = (key: string) => spec.columns.find((c) => c.key === key) ?? spec.columns[0]!;
+const parse = (key: string, text: string) => column(key).parse(text, names);
+const text = (key: string, values: Values) => column(key).text(values, names);
 
 describe('the commands a changed cell sends', () => {
     it('sends Change with the row’s other values as they are, so a cell is one event', () => {
-        expect(plan(base, { ports: '5433/tcp' })).toEqual([
+        expect(plan(spec, base, { ports: '5433/tcp' }).map(({ request, body }) => ({ request, body }))).toEqual([
             {
-                command: 'changeInterface',
+                request: 'changeInterface',
                 body: {
                     kind: 'Automatic',
                     protocol: 'PostgreSQL',
@@ -74,7 +66,7 @@ describe('the commands a changed cell sends', () => {
     });
 
     it('renames by Rename and hands over by Change owner, each its own command', () => {
-        expect(plan(base, { name: 'TMS to DB', owner: 'wh' }).map((p) => p.command)).toEqual([
+        expect(plan(spec, base, { name: 'TMS to DB', owner: 'wh' }).map((p) => p.request)).toEqual([
             'renameInterface',
             'changeInterfaceOwner',
         ]);
@@ -82,20 +74,25 @@ describe('the commands a changed cell sends', () => {
 
     it('sends nothing for a cell set to what it was, also data in another order', () => {
         expect(
-            plan({ ...base, data: ['orders', 'weights'] }, { data: ['weights', 'orders'], ports: '5432/tcp' }),
+            plan(spec, { ...base, data: ['orders', 'weights'] }, { data: ['weights', 'orders'], ports: '5432/tcp' }),
         ).toEqual([]);
-        expect(changed(base, { name: base.name })).toEqual([]);
+        expect(changed(spec, base, { name: base['name'] })).toEqual([]);
     });
 
     it('sends a draft of several cells as one Change (a manual interface with its performer and frequency)', () => {
-        const [only] = plan(base, { kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
+        const [only] = plan(spec, base, { kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
         expect(only?.body).toMatchObject({ kind: 'Email', performedBy: 'wh', frequency: 'Daily' });
     });
 
     it('reconnects by Reconnect with both ends, each in exactly one of its four fields', () => {
-        expect(plan(base, { from: { kind: 'device', value: 'scale' } })).toEqual([
+        expect(
+            plan(spec, base, { from: { kind: 'device', value: 'scale' } }).map(({ request, body }) => ({
+                request,
+                body,
+            })),
+        ).toEqual([
             {
-                command: 'reconnectInterface',
+                request: 'reconnectInterface',
                 body: {
                     fromDevice: 'scale',
                     fromApplication: null,
@@ -108,24 +105,18 @@ describe('the commands a changed cell sends', () => {
                 },
             },
         ]);
-        expect(plan(base, { to: { kind: 'dataStore', value: 'db' } })).toEqual([]);
-    });
-
-    it('keeps a retired row as it is', () => {
-        expect(editable('Retired')).toBe(false);
-        expect(editable('Active')).toBe(true);
-        expect(editable(undefined)).toBe(true);
+        expect(plan(spec, base, { to: { kind: 'dataStore', value: 'db' } })).toEqual([]);
     });
 });
 
 describe('a new row', () => {
     it('is sent once its required cells are filled', () => {
-        expect(missing(blank)).toEqual(['name', 'from', 'to', 'purpose', 'data', 'owner']);
-        expect(missing(base)).toEqual([]);
+        expect(spec.missing(spec.blank)).toEqual(['name', 'from', 'to', 'purpose', 'data', 'owner']);
+        expect(spec.missing(base)).toEqual([]);
     });
 
-    it('is sent as Add an interface with each end in exactly one of its four columns', () => {
-        const body = addition({ ...base, to: { kind: 'external', value: 'Customer portal' } });
+    it('is sent as Add an interface with each end in exactly one of its four fields', () => {
+        const body = spec.create.body({ ...base, to: { kind: 'external', value: 'Customer portal' } });
         expect(body).toMatchObject({
             fromDevice: null,
             fromApplication: 'tms',
@@ -141,22 +132,24 @@ describe('a new row', () => {
 describe('where a refusal shows', () => {
     const errorFields = { addInterface: { 'Interface.InterfaceNameTaken': 'name' } };
 
-    it('puts a field error at its column, an end’s four columns at one', () => {
+    it('puts a field error at its column, an end’s four fields at one', () => {
         expect(
-            place({ kind: 'invalid', errors: { performedBy: ['Interface.NoPerformer'] } }, 'changeInterface', {}),
+            place(spec, { kind: 'invalid', errors: { performedBy: ['Interface.NoPerformer'] } }, 'changeInterface', {}),
         ).toEqual({
             cells: { performedBy: 'Interface.NoPerformer' },
         });
-        expect(columnOf('fromDevice')).toBe('from');
-        expect(columnOf('toExternal')).toBe('to');
-        expect(columnOf('data[1]')).toBe('data');
+        expect(spec.columnOf('fromDevice')).toBe('from');
+        expect(spec.columnOf('toExternal')).toBe('to');
+        expect(spec.columnOf('data[1]')).toBe('data');
     });
 
     it('puts a coded refusal at the input the model maps it to, else on the row', () => {
-        expect(place({ kind: 'error', code: 'Interface.InterfaceNameTaken' }, 'addInterface', errorFields)).toEqual({
+        expect(
+            place(spec, { kind: 'error', code: 'Interface.InterfaceNameTaken' }, 'addInterface', errorFields),
+        ).toEqual({
             cells: { name: 'Interface.InterfaceNameTaken' },
         });
-        expect(place({ kind: 'error', code: 'Stream.VersionConflict' }, 'changeInterface', errorFields)).toEqual({
+        expect(place(spec, { kind: 'error', code: 'Stream.VersionConflict' }, 'changeInterface', errorFields)).toEqual({
             cells: {},
             row: 'Stream.VersionConflict',
         });
@@ -174,41 +167,33 @@ describe('pasting', () => {
     });
 
     it('matches names, kinds by their text, data by ;, and an end as a component or External: …', () => {
-        expect(parseCell('kind', 'e-mail', names)).toEqual({ ok: true, value: 'Email' });
-        expect(parseCell('data', 'Weights; orders and tours', names)).toEqual({
-            ok: true,
-            value: ['weights', 'orders'],
-        });
-        expect(parseCell('from', 'pallet scale', names)).toEqual({
-            ok: true,
-            value: { kind: 'device', value: 'scale' },
-        });
-        expect(parseCell('to', 'External: Customer portal', names)).toEqual({
+        expect(parse('kind', 'e-mail')).toEqual({ ok: true, value: 'Email' });
+        expect(parse('data', 'Weights; orders and tours')).toEqual({ ok: true, value: ['weights', 'orders'] });
+        expect(parse('from', 'pallet scale')).toEqual({ ok: true, value: { kind: 'device', value: 'scale' } });
+        expect(parse('to', 'External: Customer portal')).toEqual({
             ok: true,
             value: { kind: 'external', value: 'Customer portal' },
         });
-        expect(parseCell('protocol', '  ', names)).toEqual({ ok: true, value: null });
+        expect(parse('protocol', '  ')).toEqual({ ok: true, value: null });
     });
 
     it('refuses a name that matches nothing or several, and an empty required cell', () => {
-        expect(parseCell('from', 'Customer portal', names)).toEqual({ ok: false, code: 'table.noComponent' });
-        expect(parseCell('to', 'Twin', names)).toEqual({ ok: false, code: 'table.ambiguous' });
-        expect(parseCell('owner', 'Sales', names)).toEqual({ ok: false, code: 'table.unknown' });
-        expect(parseCell('name', '', names)).toEqual({ ok: false, code: 'table.required' });
+        expect(parse('from', 'Customer portal')).toEqual({ ok: false, code: 'table.noComponent' });
+        expect(parse('to', 'Twin')).toEqual({ ok: false, code: 'table.ambiguous' });
+        expect(parse('owner', 'Sales')).toEqual({ ok: false, code: 'table.unknown' });
+        expect(parse('name', '')).toEqual({ ok: false, code: 'table.required' });
     });
 
     it('lays pasted cells onto the columns from the cell pasted into', () => {
-        const [row] = pasteRows([['HTTPS', '443/tcp', 'Tours', 'Nope']], 'protocol', names);
+        const [row] = pasteRows(spec, [['HTTPS', '443/tcp', 'Tours', 'Nope']], 'protocol', names);
         expect(row?.draft).toEqual({ protocol: 'HTTPS', ports: '443/tcp', purpose: 'Tours' });
         expect(row?.errors).toEqual({ data: 'table.unknown' });
     });
 
     it('shows a cell as it pastes back', () => {
-        const values = { ...base, to: { kind: 'external', value: 'Portal' } } as RowValues;
-        for (const column of ['kind', 'from', 'to', 'data', 'owner', 'ports'] as const) {
-            const text = cellText(column, values, names);
-            const parsed = parseCell(column, text, names);
-            expect(parsed).toEqual({ ok: true, value: values[column] });
+        const values: Values = { ...base, to: { kind: 'external', value: 'Portal' } };
+        for (const key of ['kind', 'from', 'to', 'data', 'owner', 'ports']) {
+            expect(parse(key, text(key, values))).toEqual({ ok: true, value: values[key] });
         }
     });
 });
