@@ -112,6 +112,7 @@
         zones,
         rules,
         equipment,
+        hostDependencies,
         wanLinks,
         routing,
     ];

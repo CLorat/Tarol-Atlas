@@ -55,3 +55,10 @@ test('a page says so when one of its lists was not read whole', async ({ page })
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.map((v) => v.id)).toEqual([]);
 });
+
+// The start page's single-homed hosts come from a list that was not among the lists it waits for and reports on.
+test('the start page says so when the hosts’ dependencies were not read whole', async ({ page }) => {
+    await page.route('**/api/host-dependencies?*', (route) => route.fulfill({ json: { items: [], next: 'more' } }));
+    await page.goto('/');
+    await expect(page.getByRole('note')).toHaveText(/^This page is not complete/);
+});

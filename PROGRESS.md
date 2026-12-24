@@ -149,10 +149,12 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   hand-written app. The pure modules and their unit tests are untouched.
 * `Incomplete.svelte`: the notice (`role="note"`, the text `list.incomplete`) when one of a page's lists is `truncated`;
   on all 24 pages (the six tables through `table/TablePage.svelte`, whose `reads` are whole lists now).
-* `ui/e2e/whole-lists.spec.ts` (2), on the real host **[verified]**: a regime of the test's own with 230 clauses (the
+* `ui/e2e/whole-lists.spec.ts` (3), on the real host **[verified]**: a regime of the test's own with 230 clauses (the
   Clauses list's first page is then 200 rows with a `next`) reads "230 clauses apply …" on the statement of applicability,
   with no notice; and a Clauses list faked as never ending shows the notice, which passes axe. Both fail on the code before
-  this step (the count stays short of 230; there is no notice) and pass on it. The file runs last by its name, so the
+  this step (the count stays short of 230; there is no notice) and pass on it. A third (the review's): the start page's
+  `hostDependencies` read was in none of its `lists`, so it was neither waited for nor reported; it is now, and the test
+  (that list faked as never ending) fails without it. The file runs last by its name, so the
   seed's lists stay as the other specs expect them.
 * `pnpm verify` and the whole `pnpm e2e` pass; the notice looked at in a screenshot **[verified]**. The notice at a real
   list of more than 5,000 rows **[unverified]**: the fake stands for it.
