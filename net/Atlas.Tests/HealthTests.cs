@@ -1,4 +1,5 @@
 using System.Net;
+using Atlas.Hosting;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -46,11 +47,12 @@ public sealed class HealthTests
         return status;
     }
 
-    // Production as in the image, in memory, without the seed; Entra ID as the test site sets it (ATLAS_ENTRA_*)
+    // Production as in the image, in memory because the settings say so (D-129), without the seed; Entra ID as the test site sets it (ATLAS_ENTRA_*)
     private static WebApplicationFactory<Program> Host(bool entraId) => new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
     {
         b.UseEnvironment("Production");
         b.UseSetting("Atlas:Seed", "");
+        b.UseSetting(AtlasStorage.InMemorySetting, "true");
         if (entraId)
         {
             b.UseSetting("Atlas:EntraId:TenantId", "72f988bf-86f1-41af-91ab-2d7cd011db47");

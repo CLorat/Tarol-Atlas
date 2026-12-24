@@ -151,11 +151,11 @@ public sealed class ProtectionRollupTests
         services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-            .UseAtlasStore(null)
+            .UseAtlasStore(null, TestEnvironment.Development)
             .AddProjections(p => p.AddModules())
             .AddAudit(a => a.Add<Organisation>())
             .AddSearch(s => s.AddAtlas())
-            .UseAtlasIndexes(null)
+            .UseAtlasIndexes()
             .AddSecurity(roles => { });
         return services.BuildServiceProvider();
     }

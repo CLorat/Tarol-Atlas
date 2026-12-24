@@ -20,6 +20,7 @@ public sealed class SearchVersionTests
         {
             b.UseEnvironment("Production");
             b.UseSetting("Atlas:Seed", "");
+            b.UseSetting(AtlasStorage.InMemorySetting, "true");
         });
 
         Assert.Equal(AtlasSearch.Version + AtlasStorage.SearchIndexesBeforeTheCount, host.Services.GetRequiredService<SearchRegistry>().Version);

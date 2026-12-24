@@ -21,11 +21,11 @@ public sealed class AuditTests
         services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-            .UseAtlasStore(null)
+            .UseAtlasStore(null, TestEnvironment.Development)
             .AddProjections(p => p.AddModules())
             .AddAudit(AtlasAudit.Aggregates)
             .AddSearch(s => s.AddAtlas())
-            .UseAtlasIndexes(null)
+            .UseAtlasIndexes()
             .AddSecurity(roles => { });
         using var provider = services.BuildServiceProvider();
         var stored = provider.GetRequiredService<EventCodec>().StreamTypes.Except(AtlasAudit.Removed).Order(StringComparer.Ordinal);

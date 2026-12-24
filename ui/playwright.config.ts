@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { resolve } from 'node:path';
 
-// End-to-end tests on the real backend: Atlas.Host on the in-memory store, seeded with seed/organisation.json (the seed runs
+// End-to-end tests on the real backend: Atlas.Host on the in-memory store (Development, so no database is asked for, D-129), seeded with seed/organisation.json (the seed runs
 // before the host listens, so /api/me answering means the data is in), and the built app (`vite preview`, which proxies /api
 // to the host). PW_CHROMIUM points at a preinstalled Chromium where this Playwright version's browsers are not installed.
 const executablePath = process.env['PW_CHROMIUM'];

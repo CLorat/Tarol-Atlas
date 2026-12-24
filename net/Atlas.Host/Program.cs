@@ -11,14 +11,19 @@ using Tarol.Operations;
 using Tarol.Security;
 using Tarol.StronglyTypedId;
 
-// Atlas's host (hand-written). With ConnectionStrings:Atlas the data is kept in PostgreSQL, else in memory (AtlasStorage, D-15);
+// Atlas's host (hand-written). With ConnectionStrings:Atlas the data is kept in PostgreSQL; without it in memory in Development
+// or with Atlas:InMemory, and anywhere else the host refuses to start (AtlasStorage, D-15, D-129);
 // the seed (seed/organisation.json, through the generated AtlasSeed) is loaded when Atlas:Seed names a file and the store is still empty. Development signs every request in as Atlas:Dev and Staging
 // as the fixed test user Atlas:TestUser (no identity provider yet, AtlasSignIn); other environments have no sign-in configured
 // and refuse every call. The built app, when it is in wwwroot (the container image), is served from the same origin.
 var builder = WebApplication.CreateSlimBuilder(args);
 var database = builder.Configuration.GetConnectionString(AtlasStorage.ConnectionName);
+// D-129: in memory outside Development only when the installation says so, or for the OpenAPI document, which is written
+// from a host that keeps nothing (`pnpm api:generate` runs it without an environment). The GLPI clean-up is not excepted:
+// it compares GLPI with what Atlas holds, and an empty in-memory Atlas holds nothing
+var inMemory = builder.Configuration.GetValue(AtlasStorage.InMemorySetting, false) || args is ["openapi", _];
 var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-    .UseAtlasStore(database)
+    .UseAtlasStore(database, builder.Environment, inMemory)
     // D-78: at most this many projection batches at once, so a feed NOTIFY waking all projections borrows this many of the
     // pool's 50 connections (D-71), not one each (upstream suggestion 74); the number can be set for a measurement
     .AddProjections(p => p.AddModules().MaxConcurrentBatches(
@@ -31,7 +36,7 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     // so the host's index starts one above it and is built anew once. Never set the version (=): that drops the counted steps
     .AddSearch(s => s.AddAtlas().Version += AtlasStorage.SearchIndexesBeforeTheCount)
     // the history and the search index where the store is
-    .UseAtlasIndexes(database)
+    .UseAtlasIndexes()
     // what is due (a policy past its review day): the model's findings, shown by the app as due, never as findings (D-13)
     .AddFindings(f => f.Add(AtlasFindings.Rules))
     .AddSecurity(roles => { })
