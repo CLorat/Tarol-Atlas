@@ -143,6 +143,39 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13² | **Whole lists**: the 24 pages of Atlas's own read every list to its end with Tarol-Svelte's `all()` in place of one page of 200 rows, and show a notice when a list was cut at 5,000 rows (D-130) | in review |
 | 13³ | **The GLPI sync's effect**: it loads its run first and does nothing once the run is over, stops without recording on a lost lease (Tarol-Net renews the lease now), and reads the lists with Tarol's `QueryRows` in place of a paging loop of its own (D-131) | in review |
 | 13⁴ | **The change history on the detail pages**: every detail page shows its item's changes beside its fields (time, who, event, values before and after), with Tarol-Svelte's `ChangeHistory`; ids in values are named; offered to those the host lets read `/api/history` (D-132) | in review |
+| 13⁵ | **The upstream suggestions checked against Tarol 0.8.0-beta.2**: each of the 72 tried or read again in the three frameworks; 53 open, 2 partly done, 17 done (28, 34, 37 and 64 newly so), three duplicates merged (72 into 38, 79 into 37, 83 into 61), 86 corrected (Tarol-Svelte has a `Graph`), three found on the way (97 … 99); a table of where each stands. Documents only | in review |
+
+### Step 13⁵, the upstream suggestions against Tarol 0.8.0-beta.2 [verified, as each entry says]
+
+* [docs/upstream-suggestions.md](docs/upstream-suggestions.md) starts with a table of every number: which framework, open /
+  partly done / done in which version / merged, and the id it has upstream where it has one. Below it the open ones per
+  framework, then the done ones, then the merged numbers. Every open entry from before this refactor has a **Checked
+  (2026-12-24)** line; 92 … 99 were written against 0.8.0-beta.2.
+* How it was checked. Tarol-Language (35 open or partly done): for 26 the refused or broken form was written into a copy
+  of Atlas's model, then `tarol check` and `tarol generate` of 0.8.0-beta.2 run on it, and `dotnet build` where the entry
+  names a compiler error (27, 29, 30, 31, 38, 61 and 78 fail as written) **[verified]**; nine by reading (62 and 80 in
+  Atlas's generated code, the others in the skill's `cannot-say.md` and findings reference and Tarol-Language's D-77)
+  **[verified by reading]**. Tarol-Net and Tarol-Svelte: read in the code
+  at 0.8.0-beta.2 **[verified by reading]**; 15 also by two starts of the host on a new PostgreSQL database, which logged
+  no `12004` **[verified]** (a race: not proof that it is gone).
+* Newly done upstream: 28 (a `route` outside the `routePrefix` is a warning, 0.8.0-beta.1), 34 (two entries on one route
+  are refused in `check`, 0.8.0-beta.1), 37 with 79 (a test without a required list input is a diagnostic at the test,
+  0.8.0-beta.2) and 64 (`then state` without a binding is refused in `check`, 0.8.0-beta.2) **[verified]**. Nothing in
+  Atlas changes for them: the written routes, the tests' `<- []` and the bound links are what the checks ask for.
+* Merged: 72 into 38, 79 into 37, 83 into 61; the numbers stay as pointers, since comments in the model and the generated
+  code name them. Corrected: 86 said Tarol-Svelte has no graph component; it has `Graph` since 0.1.0-preview.13, and
+  Atlas's canvas was built without looking at it. Which of the two is the product is the framework's to decide (86).
+  49: the slot it asked for exists (`asides`, used for the history since D-132); print styles are still open.
+* Found on the way: 97 (a search index built before the version was counted needs one step by hand, and a refused
+  version is only logged; Tarol-Language's N-49), 98 (Tarol-Svelte's `ReferenceField`, `names` and `Findings` still read
+  one page of 200 rows), 99 (the operations snapshot warns once on a first start: its first poll runs before the read-model
+  tables exist; seen in one of two starts **[verified]**).
+* 41 of the 55 open or partly done items have no id in a framework's own files. Filing them there is the next step and
+  belongs to the frameworks' repositories; nothing was filed from here.
+* Changed outside the documents: one stale comment in `ui/src/lib/Overview.svelte` (the to-dos read whole lists since
+  D-130). No model, no generated file, no behaviour.
+* Not in this step: undoing a workaround (none of the four newly done items leaves one in Atlas); linking the scope
+  statement from the scope's page through `asides` (49); the graph decision (86).
 
 ### Step 13⁴, the change history on the detail pages (D-132) [verified, except with Entra ID]
 
@@ -251,7 +284,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
   **[unverified]**.
 * Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()` (step 13²), the GLPI sync's check that its run
-  is still requested (step 13³), and re-testing the open upstream suggestions against this version.
+  is still requested (step 13³), and re-testing the open upstream suggestions against this version (step 13⁵).
 
 ### Step 1, what it gives [verified]
 
@@ -971,4 +1004,5 @@ comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent'
 What this cycle takes over from `legacy/v1`, and why: [docs/legacy.md](docs/legacy.md). Decisions: [docs/decisions.md](docs/decisions.md).
 Framework gaps: [docs/upstream-suggestions.md](docs/upstream-suggestions.md).
 
-* `deploy/` and `.github/workflows/deploy.yml`: the test site's stack, now for this cycle (D-16).
+* `deploy/`: the image with PostgreSQL on a machine of one's own and GLPI for development; the test site's stack and
+  `deploy.yml` moved to CLorat/tarol-deploy (D-105).
