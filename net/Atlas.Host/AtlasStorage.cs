@@ -27,6 +27,12 @@ public static class AtlasStorage
     /// <summary>The name of the connection string (<c>ConnectionStrings:Atlas</c>, or <c>ConnectionStrings__Atlas</c>).</summary>
     public const string ConnectionName = "Atlas";
 
+    /// <summary>
+    /// The search index versions an installation used up before <c>tarol generate</c> counted them: one, built with whatever
+    /// was searchable at the time. The host adds it to the counted version (<c>AtlasSearch.Version</c>), once and for good.
+    /// </summary>
+    public const int SearchIndexesBeforeTheCount = 1;
+
     /// <summary>The store and the read models: PostgreSQL with <paramref name="connectionString"/>, else in memory.</summary>
     /// <param name="tarol">The Tarol builder.</param>
     /// <param name="connectionString">The PostgreSQL connection string, or <see langword="null"/>.</param>

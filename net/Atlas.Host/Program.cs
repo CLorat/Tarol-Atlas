@@ -26,7 +26,10 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     // the history of every item, field by field (AtlasAudit)
     .AddAudit(AtlasAudit.Aggregates)
     // one search box over the organisation: the model's searchable aggregates (AtlasSearch)
-    .AddSearch(s => s.AddAtlas())
+    // AddAtlas counts the index version from tarol.lock.json (Tarol 0.8.0-beta.2). The one step by hand: the index of an
+    // installation older than that count was built as version 1 with other searchable members than the lock's first entry,
+    // so the host's index starts one above it and is built anew once. Never set the version (=): that drops the counted steps
+    .AddSearch(s => s.AddAtlas().Version += AtlasStorage.SearchIndexesBeforeTheCount)
     // the history and the search index where the store is
     .UseAtlasIndexes(database)
     // what is due (a policy past its review day): the model's findings, shown by the app as due, never as findings (D-13)
