@@ -61,7 +61,7 @@ public partial class DataStore : AggregateRoot<DataStore>
     public Result AssignDataStoreHosts(IReadOnlyList<Id<Host>> hosts)
     {
         if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (Hosts == hosts) return Result.Success();
+        if (Hosts.SequenceEqual(hosts)) return Result.Success();
         return Raise(new HostsAssigned(hosts));
     }
 

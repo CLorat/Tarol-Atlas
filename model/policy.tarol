@@ -50,6 +50,8 @@ aggregate Policy {
     requirements: List<Requirement>
     areas: List<BusinessArea>
     sites: List<Site>
+    upcast from 1 { requirements <- [] }
+    upcast from 2 { areas <- []  sites <- [] }
     upcast from 3 { approver <- null }
     -> Draft
   }
@@ -62,6 +64,8 @@ aggregate Policy {
     requirements: List<Requirement>
     areas: List<BusinessArea>
     sites: List<Site>
+    upcast from 1 { requirements <- [] }
+    upcast from 2 { areas <- []  sites <- [] }
     upcast from 3 { approver <- null }
   }
   event Approved en "Approved" de "Freigegeben" {

@@ -9458,4 +9458,137 @@ public sealed class AtlasModelTests
         Assert.True(outcome5.Result.TryGetValue(out Violation? violation5), "expected the error SegmentRouterKind");
         Assert.Equal(SegmentErrors.SegmentRouterKind, Assert.IsType<Error>(violation5).Code);
     }
+
+    [Fact]
+    public void AnAreaEstablishedWithAKindHasNoDomains()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var established1 = Assert.IsType<BusinessArea.Established>(codec.Decode(BusinessArea.StreamType, new EventType("business_area.established", 1), """{"owner":"00000000-0000-0000-0000-000000000001","name":"Transport","kind":"Core"}"""u8));
+        Assert.Equal("Transport", established1.Name.Value);
+        Assert.Empty(established1.Domains);
+        Assert.True(established1.Description.IsNone);
+    }
+
+    [Fact]
+    public void AnAreasFirstChangeKeepsItsDescription()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var changed1 = Assert.IsType<BusinessArea.Changed>(codec.Decode(BusinessArea.StreamType, new EventType("business_area.changed", 1), """{"kind":"Core","description":"Moves goods."}"""u8));
+        Assert.Equal("Moves goods.", changed1.Description.GetValueOrThrow().Value);
+    }
+
+    [Fact]
+    public void AProcessDefinedFirstIsValueCreating()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var defined1 = Assert.IsType<BusinessProcess.Defined>(codec.Decode(BusinessProcess.StreamType, new EventType("business_process.defined", 1), """{"area":"00000000-0000-0000-0000-000000000001","owner":"00000000-0000-0000-0000-000000000002","name":"Line haul","sites":[]}"""u8));
+        Assert.Equal("Line haul", defined1.Name.Value);
+        Assert.Equal(ProcessKind.ValueCreating, defined1.Kind);
+        Assert.Empty(defined1.Domains);
+        Assert.Empty(defined1.Regimes);
+    }
+
+    [Fact]
+    public void ARequirementRecordedFirstHasNoRegimeOrAssets()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var recorded1 = Assert.IsType<Requirement.Recorded>(codec.Decode(Requirement.StreamType, new EventType("requirement.recorded", 1), """{"party":"00000000-0000-0000-0000-000000000001","owner":"00000000-0000-0000-0000-000000000002","title":"Keep driving times","source":"Law","addressed":false,"areas":[],"sites":[]}"""u8));
+        Assert.Equal("Keep driving times", recorded1.Title.Value);
+        Assert.True(recorded1.Regime.IsNone);
+        Assert.Empty(recorded1.Spaces);
+        Assert.Empty(recorded1.SpaceTypes);
+        Assert.Empty(recorded1.Systems);
+        Assert.Empty(recorded1.SystemTypes);
+    }
+
+    [Fact]
+    public void ARequirementsFirstChangeHasNoRegimeOrAssets()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var changed1 = Assert.IsType<Requirement.Changed>(codec.Decode(Requirement.StreamType, new EventType("requirement.changed", 1), """{"title":"Keep driving times","source":"Law","addressed":true,"areas":[],"sites":[]}"""u8));
+        Assert.Equal("Keep driving times", changed1.Title.Value);
+        Assert.True(changed1.Regime.IsNone);
+        Assert.Empty(changed1.Spaces);
+        Assert.Empty(changed1.SpaceTypes);
+        Assert.Empty(changed1.Systems);
+        Assert.Empty(changed1.SystemTypes);
+    }
+
+    [Fact]
+    public void APolicyDraftedFirstLosesItsPersonAsApprover()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var drafted1 = Assert.IsType<Policy.Drafted>(codec.Decode(Policy.StreamType, new EventType("policy.drafted", 1), """{"owner":"00000000-0000-0000-0000-000000000001","approver":"00000000-0000-0000-0000-000000000002","title":"Information security policy","reviewDays":365,"scopes":[]}"""u8));
+        Assert.Equal("Information security policy", drafted1.Title.Value);
+        Assert.True(drafted1.Approver.IsNone);
+        Assert.Empty(drafted1.Requirements);
+        Assert.Empty(drafted1.Areas);
+        Assert.Empty(drafted1.Sites);
+    }
+
+    [Fact]
+    public void APolicysFirstChangeLosesItsPersonAsApprover()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var changed1 = Assert.IsType<Policy.Changed>(codec.Decode(Policy.StreamType, new EventType("policy.changed", 1), """{"approver":"00000000-0000-0000-0000-000000000002","title":"Information security policy","reviewDays":365,"scopes":[]}"""u8));
+        Assert.Equal(365, changed1.ReviewDays.Value);
+        Assert.True(changed1.Approver.IsNone);
+        Assert.Empty(changed1.Requirements);
+        Assert.Empty(changed1.Areas);
+        Assert.Empty(changed1.Sites);
+    }
+
+    [Fact]
+    public void ASpaceAddedFirstIsFixed()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var added1 = Assert.IsType<Space.Added>(codec.Decode(Space.StreamType, new EventType("space.added", 1), """{"site":"00000000-0000-0000-0000-000000000001","type":"00000000-0000-0000-0000-000000000002","name":"Server room","protection":"Restricted","owner":"00000000-0000-0000-0000-000000000003"}"""u8));
+        Assert.Equal("Server room", added1.Name.Value);
+        Assert.Equal(Mobility.Fixed, added1.Mobility);
+        Assert.True(added1.Units.IsNone);
+    }
+
+    [Fact]
+    public void ASystemAddedFirstKeepsItsVendorAsANote()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var added1 = Assert.IsType<TechnicalSystem.Added>(codec.Decode(TechnicalSystem.StreamType, new EventType("technical_system.added", 1), """{"name":"TMS","type":"00000000-0000-0000-0000-000000000001","vendor":"SAP","owner":"00000000-0000-0000-0000-000000000002"}"""u8));
+        Assert.True(added1.Parent.IsNone);
+        Assert.True(added1.Units.IsNone);
+        Assert.Equal("SAP", added1.VendorText.GetValueOrThrow().Value);
+        Assert.True(added1.Vendor.IsNone);
+    }
+
+    [Fact]
+    public void ASystemNeedRecordedFirstHasNormalNeeds()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var recorded1 = Assert.IsType<SystemNeed.Recorded>(codec.Decode(SystemNeed.StreamType, new EventType("system_need.recorded", 1), """{"process":"00000000-0000-0000-0000-000000000001","technicalSystem":"00000000-0000-0000-0000-000000000002","importance":"Needed"}"""u8));
+        Assert.Equal(NeedImportance.Needed, recorded1.Importance);
+        Assert.Equal(ProtectionNeed.Normal, recorded1.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, recorded1.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, recorded1.Availability);
+    }
+
+    [Fact]
+    public void ASystemNeedsFirstChangeHasNormalNeeds()
+    {
+        var codec = new EventCodec(Json);
+        global::Atlas.GeneratedModule.Module.Aggregates!(codec);
+        var changed1 = Assert.IsType<SystemNeed.Changed>(codec.Decode(SystemNeed.StreamType, new EventType("system_need.changed", 1), """{"importance":"Helpful","note":"Only for planning."}"""u8));
+        Assert.Equal(NeedImportance.Helpful, changed1.Importance);
+        Assert.Equal(ProtectionNeed.Normal, changed1.Confidentiality);
+        Assert.Equal(ProtectionNeed.Normal, changed1.Integrity);
+        Assert.Equal(ProtectionNeed.Normal, changed1.Availability);
+    }
 }

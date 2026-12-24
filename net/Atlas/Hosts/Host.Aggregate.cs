@@ -42,7 +42,7 @@ public partial class Host : AggregateRoot<Host>
     public Result AssignHostDependencies(IReadOnlyList<Id<Equipment>> dependsOn)
     {
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (DependsOn == dependsOn) return Result.Success();
+        if (DependsOn.SequenceEqual(dependsOn)) return Result.Success();
         return Raise(new DependenciesAssigned(dependsOn));
     }
 
@@ -183,7 +183,7 @@ public partial class Host : AggregateRoot<Host>
     public Result AssignHostSegments(IReadOnlyList<Id<Segment>> segments)
     {
         if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Segments == segments) return Result.Success();
+        if (Segments.SequenceEqual(segments)) return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 

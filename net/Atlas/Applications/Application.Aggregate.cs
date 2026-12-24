@@ -64,7 +64,7 @@ public partial class Application : AggregateRoot<Application>
     public Result AssignApplicationHosts(IReadOnlyList<Id<Host>> hosts)
     {
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
-        if (Hosts == hosts) return Result.Success();
+        if (Hosts.SequenceEqual(hosts)) return Result.Success();
         return Raise(new HostsAssigned(hosts));
     }
 
@@ -99,7 +99,7 @@ public partial class Application : AggregateRoot<Application>
     public Result AssignApplicationFrameworks(IReadOnlyList<Id<Framework>> frameworks)
     {
         if (State is ApplicationState.Retired) return Error.Conflict(ApplicationErrors.ApplicationRetired);
-        if (Frameworks == frameworks) return Result.Success();
+        if (Frameworks.SequenceEqual(frameworks)) return Result.Success();
         return Raise(new FrameworksAssigned(frameworks));
     }
 

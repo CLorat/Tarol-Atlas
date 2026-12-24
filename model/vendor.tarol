@@ -321,7 +321,7 @@ command SetContractCoverage on Contract {
 command RenewContract on Contract {
   label en "Renew" de "Verlängern"
   ends: Date? en "Ends" de "Endet"
-  guard later: ends == null or input.ends == null or input.ends > ends raises RenewalNotLater at ends
+  guard laterEnd: ends == null or input.ends == null or input.ends > ends raises RenewalNotLater at ends
   guard noticeNeedsEnd: noticeDays == null or input.ends != null raises NoticeWithoutEnd at ends
   emits Renewed from input
 }

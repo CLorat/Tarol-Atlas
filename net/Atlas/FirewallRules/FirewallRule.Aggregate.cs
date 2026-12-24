@@ -59,7 +59,7 @@ public partial class FirewallRule : AggregateRoot<FirewallRule>
     public Result AssignRuleInterfaces(IReadOnlyList<Id<Interface>> serves)
     {
         if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (Serves == serves) return Result.Success();
+        if (Serves.SequenceEqual(serves)) return Result.Success();
         return Raise(new InterfacesAssigned(serves));
     }
 

@@ -138,6 +138,8 @@ aggregate TechnicalSystem {
     parent: TechnicalSystem?
     units: Units?
     isoRelevant: Bool
+    upcast from 1 { parent <- null }
+    upcast from 2 { units <- null  isoRelevant <- true }
     // D-43: the vendor was a text; it is kept as a note until a vendor is chosen
     upcast from 3 { rename vendor to vendorText  vendor <- null }
     -> InUse
@@ -354,6 +356,7 @@ aggregate SystemNeed {
     integrity: ProtectionNeed?
     availability: ProtectionNeed?
     note: Description?
+    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
     upcast from 2 { }
     -> Active
   }
@@ -363,6 +366,7 @@ aggregate SystemNeed {
     integrity: ProtectionNeed?
     availability: ProtectionNeed?
     note: Description?
+    upcast from 1 { confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
     upcast from 2 { }
   }
   event Dropped en "Dropped" de "Entfallen" { -> Dropped }

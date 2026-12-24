@@ -80,7 +80,7 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Result AssignEquipmentDependencies(IReadOnlyList<Id<Equipment>> dependsOn)
     {
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (DependsOn == dependsOn) return Result.Success();
+        if (DependsOn.SequenceEqual(dependsOn)) return Result.Success();
         return Raise(new DependenciesAssigned(dependsOn));
     }
 
@@ -133,7 +133,7 @@ public partial class Equipment : AggregateRoot<Equipment>
     public Result AssignEquipmentSegments(IReadOnlyList<Id<Segment>> segments)
     {
         if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (Segments == segments) return Result.Success();
+        if (Segments.SequenceEqual(segments)) return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 

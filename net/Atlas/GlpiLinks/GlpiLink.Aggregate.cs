@@ -56,7 +56,7 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
     /// <summary>The impact relations the sync wrote for the item and still has a reason for (D-77).</summary>
     public Result RecordGlpiImpacts(IReadOnlyList<GlpiImpactRef> impacts)
     {
-        if (Impacts == impacts) return Result.Success();
+        if (Impacts.SequenceEqual(impacts)) return Result.Success();
         return Raise(new ImpactsRecorded(impacts));
     }
 

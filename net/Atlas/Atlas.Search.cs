@@ -4,6 +4,16 @@ namespace Atlas;
 /// <summary>The searchable aggregates of Atlas: <c>AddSearch(s => s.AddAtlas())</c> and an index, served by <c>MapTarolSearch()</c>.</summary>
 public static class AtlasSearch
 {
-    /// <summary>Adds Account, BusinessDomain, BusinessArea, BusinessProcess, DataCategory, Device, Application, DataStore, Interface, Equipment, FirewallRule, ProcessFlow, Framework, GlpiLink, OperatingSystem, Host, Maker, NetworkZone, Segment, InterestedParty, Requirement, Policy, ManagementRole, Regime, Clause, Risk, Scope, Site, SiteCategory, SpaceType, Space, Objective, ManagementReview, Communication, Team, SystemType, TechnicalSystem, NetworkLink, HostType, EquipmentType, DataStoreType, AccountType, Characteristic, VendorKind, Vendor, Contract, Vpn, WanLink to global search. Raise <c>Version</c> when a searchable member changes.</summary>
-    public static SearchRegistry AddAtlas(this SearchRegistry search) => search.Add<Account>().Add<BusinessDomain>().Add<BusinessArea>().Add<BusinessProcess>().Add<DataCategory>().Add<Device>().Add<Application>().Add<DataStore>().Add<Interface>().Add<Equipment>().Add<FirewallRule>().Add<ProcessFlow>().Add<Framework>().Add<GlpiLink>().Add<OperatingSystem>().Add<Host>().Add<Maker>().Add<NetworkZone>().Add<Segment>().Add<InterestedParty>().Add<Requirement>().Add<Policy>().Add<ManagementRole>().Add<Regime>().Add<Clause>().Add<Risk>().Add<Scope>().Add<Site>().Add<SiteCategory>().Add<SpaceType>().Add<Space>().Add<Objective>().Add<ManagementReview>().Add<Communication>().Add<Team>().Add<SystemType>().Add<TechnicalSystem>().Add<NetworkLink>().Add<HostType>().Add<EquipmentType>().Add<DataStoreType>().Add<AccountType>().Add<Characteristic>().Add<VendorKind>().Add<Vendor>().Add<Contract>().Add<Vpn>().Add<WanLink>();
+    /// <summary>The search index version the searchable members of Atlas ask for, counted in <c>tarol.lock.json</c>: it goes up when one changes.</summary>
+    public const int Version = 1;
+
+    /// <summary>
+    /// Adds Account, BusinessDomain, BusinessArea, BusinessProcess, DataCategory, Device, Application, DataStore, Interface, Equipment, FirewallRule, ProcessFlow, Framework, GlpiLink, OperatingSystem, Host, Maker, NetworkZone, Segment, InterestedParty, Requirement, Policy, ManagementRole, Regime, Clause, Risk, Scope, Site, SiteCategory, SpaceType, Space, Objective, ManagementReview, Communication, Team, SystemType, TechnicalSystem, NetworkLink, HostType, EquipmentType, DataStoreType, AccountType, Characteristic, VendorKind, Vendor, Contract, Vpn, WanLink to global search and raises the index's <c>Version</c> by this part's steps past 1,
+    /// so a change of the searchable members builds a new index. Set <c>Version</c> in the host only for what it marks by hand.
+    /// </summary>
+    public static SearchRegistry AddAtlas(this SearchRegistry search)
+    {
+        search.Version += Version - 1;
+        return search.Add<Account>().Add<BusinessDomain>().Add<BusinessArea>().Add<BusinessProcess>().Add<DataCategory>().Add<Device>().Add<Application>().Add<DataStore>().Add<Interface>().Add<Equipment>().Add<FirewallRule>().Add<ProcessFlow>().Add<Framework>().Add<GlpiLink>().Add<OperatingSystem>().Add<Host>().Add<Maker>().Add<NetworkZone>().Add<Segment>().Add<InterestedParty>().Add<Requirement>().Add<Policy>().Add<ManagementRole>().Add<Regime>().Add<Clause>().Add<Risk>().Add<Scope>().Add<Site>().Add<SiteCategory>().Add<SpaceType>().Add<Space>().Add<Objective>().Add<ManagementReview>().Add<Communication>().Add<Team>().Add<SystemType>().Add<TechnicalSystem>().Add<NetworkLink>().Add<HostType>().Add<EquipmentType>().Add<DataStoreType>().Add<AccountType>().Add<Characteristic>().Add<VendorKind>().Add<Vendor>().Add<Contract>().Add<Vpn>().Add<WanLink>();
+    }
 }
