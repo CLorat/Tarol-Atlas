@@ -71,6 +71,18 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** the table reads the view when a row's edit starts (`InterfaceTable.svelte`, `start`); a stale version is
   then caught between that read and the save, not since the list was loaded.
 
+### 93. The store's refusal names a parameter, not the application's setting
+
+* **Met in:** D-129 (`UseNpgsqlOrInMemoryStore` in `AtlasStorage`).
+* **What happens:** a host without its connection string outside Development stops with "… Set the connection string, or
+  pass allowInMemory: true for an installation that may start empty" **[verified]** (the host started in Production, Tarol
+  0.8.0-beta.2). `setting:` names the connection string for that text, but the way out it offers is a C# argument; whoever
+  runs the container can only set what the application reads for it (here `Atlas:InMemory`), and the text doesn't say it.
+* **Suggestion:** a second name beside `setting:` (say `allowInMemorySetting: "Atlas:InMemory"`), written into the refusal
+  in place of "pass allowInMemory: true"; or read both from configuration in an overload that takes `IConfiguration`.
+* **Meanwhile:** Atlas passes the framework's refusal on unchanged; `README.md`, the `Dockerfile` and D-129 name
+  `Atlas__InMemory=true`.
+
 ## Tarol-Language
 * **Done:** Tarol 0.1.0-preview.31's `AddProjections(p => p.MaxConcurrentBatches(n))` (default 8): Atlas sets 8 and peaks at
   15 connections on an empty store, 24 with 16, all 105 projections current in 15 s either way **[verified]** (D-78).

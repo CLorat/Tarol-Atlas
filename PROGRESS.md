@@ -138,7 +138,33 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
 | TE6 | **Devices as a table** (the owner: "do hosts and devices as tables too", D-126): name, kind, manufacturer, model, where, segments and owner edited in place, added as rows; the list carries the segments (version 4) | in review |
 | TE7 | **Hosts as a table** (the owner, D-127): name, type, operating system, runs on, where, provider, segments, IP address and owner edited in place, added as rows; the table reads a list of its own with segments and IP address (the Hosts list still fits 1440 px) | in review |
-| 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | in review |
+| 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | done (#224) |
+| 13¹ | **No start without a database outside Development**: `AtlasStorage` on Tarol-Net's `UseNpgsqlOrInMemoryStore`; the read models, the history and the search index follow `UsesInMemoryStore`; in memory outside Development only with `Atlas:InMemory` (D-129) | in review |
+
+### Step 13¹, the storage switch (D-129) [verified, except the image and the test site]
+
+* `net/Atlas.Host/AtlasStorage.cs`: `UseAtlasStore(connectionString, environment, allowInMemory)` calls Tarol-Net's
+  `UseNpgsqlOrInMemoryStore` (`setting: "ConnectionStrings:Atlas"`); the read models and `UseAtlasIndexes()` (history,
+  search) follow `TarolBuilder.UsesInMemoryStore`. The hand-written `IsNullOrEmpty(connectionString)` switch is gone.
+* `Program.cs`: in memory outside Development only with `Atlas:InMemory`, or for the `openapi` command; `glpi-cleanup` is
+  not excepted.
+* Who starts the host, and how each still does: `pnpm e2e` and the README's `dotnet run` in Development (in memory, nothing
+  to set); `pnpm api:generate` through the `openapi` exception; `deploy/atlas/compose.yml` with its connection string
+  (unchanged); CI's Entra ID health check on the bare image with `-e Atlas__InMemory=true`; `HealthTests` and
+  `SearchVersionTests` (Production) with the setting; the tests that wire `AtlasStorage` themselves as Development.
+* `StorageSwitchTests` (5): Production and Staging without a connection string refuse to start and name the setting and the
+  environment; Development, and Production with `Atlas:InMemory`, run in memory; the read models, the history and the search
+  index are registered from their Npgsql packages with a connection string and not without. Broken on purpose, each fails
+  and passes restored **[verified]**: `allowInMemory: true` passed always (both refusals fail); the history and search, then
+  the read models, left in memory beside a PostgreSQL store (the follow test fails).
+* By hand **[verified]**: the built host in Production without a connection string exits with "No connection string for the
+  store (ConnectionStrings:Atlas) in the environment 'Production'", also for `glpi-cleanup dry-run`; with
+  `Atlas__InMemory=true` it starts, `/health/ready` is 200, `/health/tarol` is Degraded (`tarol-store`), warning 8020 is logged.
+* CI has a new step, "Without a connection string the image refuses to start". The image is built in CI only, so that step
+  and the changed Entra ID step are **[unverified]** here until CI ran them. The test site (CLorat/tarol-deploy's stack)
+  **[unverified]**: its compose must set `ConnectionStrings__Atlas` as `deploy/atlas/compose.yml` does; if it didn't, the
+  next deploy would stop at start instead of running on an empty store.
+* The refusal's text offers `allowInMemory: true`, a C# argument, not Atlas's setting: upstream suggestion 93.
 
 ### Step 13, Tarol 0.8.0-beta.2 (D-128) [verified, except on the test site]
 
@@ -159,7 +185,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   grant gets 403 before the request is read; `/health/tarol` has the entry `tarol-store`, Degraded on the in-memory store
   outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
   **[unverified]**.
-* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage`, whole lists with `all()`, the GLPI sync's check that its run
+* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()`, the GLPI sync's check that its run
   is still requested, and re-testing the open upstream suggestions against this version.
 
 ### Step 1, what it gives [verified]
