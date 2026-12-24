@@ -64,11 +64,11 @@ public sealed class StorageTests : IAsyncLifetime
         services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-            .UseAtlasStore(connectionString)
+            .UseAtlasStore(connectionString, TestEnvironment.Development)
             .AddProjections(p => p.AddModules())
             .AddAudit(a => a.Add<Organisation>())
             .AddSearch(s => s.AddAtlas())
-            .UseAtlasIndexes(connectionString)
+            .UseAtlasIndexes()
             .AddSecurity(roles => { });
         return services.BuildServiceProvider();
     }

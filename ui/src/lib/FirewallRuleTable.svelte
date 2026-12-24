@@ -5,9 +5,8 @@
   pasted into the first cell of a new row comes in as rules.
 -->
 <script lang="ts">
-    import type { Page } from '@clorat/tarol-client';
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type EquipmentListRow,
@@ -22,28 +21,28 @@
 
     const t = getMessages();
     let removed = $state(false);
-    const rules = query<Page<FirewallRulesRow>>(() => requests.firewallRules({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
+    const rules = all<FirewallRulesRow>(() => requests.firewallRules());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const zones = all<NetworkZonesRow>(() => requests.networkZones());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
     const reads = [rules, equipment, zones, segments, interfaces];
 
     const named = (items: readonly { id: string; name: string }[] | undefined) =>
         (items ?? []).map((x) => ({ id: x.id, name: x.name }));
-    const firewalls = $derived((equipment.value?.items ?? []).filter((e) => e.kind === 'Firewall'));
+    const firewalls = $derived(equipment.items.filter((e) => e.kind === 'Firewall'));
     const names: Names = $derived({
         firewalls: named(firewalls),
         activeFirewalls: named(firewalls.filter((e) => e.state !== 'Retired')),
         actions: (['Allow', 'Deny'] as const).map((a) => ({ id: a, name: t(`enum.RuleAction.${a}`) })),
         scopes: (['Any', 'Outside'] as const).map((s) => ({ id: s, name: t(`enum.RuleScope.${s}`) })),
-        zones: named(zones.value?.items),
-        segments: named(segments.value?.items),
-        interfaces: named(interfaces.value?.items),
-        activeInterfaces: named(interfaces.value?.items.filter((i) => i.state === 'Active')),
+        zones: named(zones.items),
+        segments: named(segments.items),
+        interfaces: named(interfaces.items),
+        activeInterfaces: named(interfaces.items.filter((i) => i.state === 'Active')),
     });
     const rows = $derived(
-        (rules.value?.items ?? [])
+        rules.items
             .filter((r) => removed || r.state === 'Active')
             .map((r) => ({ key: r.id, values: valuesOfRow(r), editable: r.state === 'Active' })),
     );

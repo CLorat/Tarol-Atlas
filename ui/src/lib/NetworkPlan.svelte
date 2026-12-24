@@ -8,8 +8,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -22,37 +21,38 @@
         type SegmentHostsRow,
         type SegmentsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { cell, coverage, crossingKey, networkPlan, outside, type FlowEnd, type PlanZone } from './netplan';
 
     const t = getMessages();
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const devices = query<Page<SegmentDevicesRow>>(() => requests.segmentDevices({ limit: 200 }));
-    const hosts = query<Page<SegmentHostsRow>>(() => requests.segmentHosts({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const dataStores = all<DataStoresRow>(() => requests.dataStores());
+    const devices = all<SegmentDevicesRow>(() => requests.segmentDevices());
+    const hosts = all<SegmentHostsRow>(() => requests.segmentHosts());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const zones = all<NetworkZonesRow>(() => requests.networkZones());
     // D-100: the firewall rules compared with the flows, and the firewalls' names
-    const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
+    const rules = all<RuleCoverageRow>(() => requests.ruleCoverage());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
     const lists = [interfaces, applications, dataStores, devices, hosts, segments, zones, rules, equipment];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const plan = $derived(
         networkPlan({
-            interfaces: interfaces.value?.items ?? [],
-            applications: applications.value?.items ?? [],
-            dataStores: dataStores.value?.items ?? [],
-            devices: devices.value?.items ?? [],
-            hosts: hosts.value?.items ?? [],
-            segments: segments.value?.items ?? [],
-            zones: zones.value?.items ?? [],
+            interfaces: interfaces.items,
+            applications: applications.items,
+            dataStores: dataStores.items,
+            devices: devices.items,
+            hosts: hosts.items,
+            segments: segments.items,
+            zones: zones.items,
         }),
     );
     const zoneName = (id: string): string =>
         id === outside ? t('netplan.outside') : (plan.zones.find((z) => z.id === id)?.name ?? id);
-    const covered = $derived(coverage(plan, rules.value?.items ?? [], segments.value?.items ?? []));
-    const firewallName = (id: string): string => equipment.value?.items.find((e) => e.id === id)?.name ?? id;
+    const covered = $derived(coverage(plan, rules.items, segments.items));
+    const firewallName = (id: string): string => equipment.items.find((e) => e.id === id)?.name ?? id;
     const zoneHref = (z: PlanZone): string | null => (z.id === outside ? null : `#/network-zones/${z.id}`);
 </script>
 
@@ -60,6 +60,7 @@
     <h1>{t('netplan.title')}</h1>
     <p>{t('netplan.lead')}</p>
     <p class="muted">{t('netplan.computed')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

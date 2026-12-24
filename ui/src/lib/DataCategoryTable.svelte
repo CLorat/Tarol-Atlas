@@ -4,9 +4,8 @@
   (`table/EditTable.svelte`) over the data categories spec (`datacategorytable.ts`).
 -->
 <script lang="ts">
-    import type { Page } from '@clorat/tarol-client';
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
+    import { all } from '@clorat/tarol-svelte';
     import { requests, type DataCategoriesRow } from './api';
     import { spec, valuesOfRow, type Names } from './datacategorytable';
     import EditTable from './table/EditTable.svelte';
@@ -14,7 +13,7 @@
 
     const t = getMessages();
     let retired = $state(false);
-    const categories = query<Page<DataCategoriesRow>>(() => requests.dataCategories({ limit: 200 }));
+    const categories = all<DataCategoriesRow>(() => requests.dataCategories());
     const names: Names = $derived({
         subjects: (['Employees', 'Drivers', 'Customers', 'SuppliersStaff', 'OtherSubjects'] as const).map((s) => ({
             id: s,
@@ -24,7 +23,7 @@
         no: t('table.no'),
     });
     const rows = $derived(
-        (categories.value?.items ?? [])
+        categories.items
             .filter((r) => retired || r.state === 'Active')
             .map((r) => ({ key: r.id, values: valuesOfRow(r), editable: r.state === 'Active' })),
     );

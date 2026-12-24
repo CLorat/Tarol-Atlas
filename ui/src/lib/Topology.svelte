@@ -6,8 +6,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type DevicesRow,
@@ -20,41 +19,42 @@
         type TopologyLinksRow,
         type WanLinksRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { topology, type Port } from './topology';
     import { singlePoints, type Spof } from './spof';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
-    const links = query<Page<TopologyLinksRow>>(() => requests.topologyLinks({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
+    const links = all<TopologyLinksRow>(() => requests.topologyLinks());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const devices = all<DevicesRow>(() => requests.devices());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const sites = all<SitesRow>(() => requests.sites());
     // D-102: the WAN links and who routes each segment, for the single points of failure
-    const wanLinks = query<Page<WanLinksRow>>(() => requests.wanLinks({ limit: 200 }));
-    const routing = query<Page<SegmentRoutingRow>>(() => requests.segmentRouting({ limit: 200 }));
+    const wanLinks = all<WanLinksRow>(() => requests.wanLinks());
+    const routing = all<SegmentRoutingRow>(() => requests.segmentRouting());
     const lists = [links, equipment, hosts, devices, segments, spaces, sites, wanLinks, routing];
     const spofs = $derived(
         singlePoints({
-            wanLinks: wanLinks.value?.items ?? [],
-            segments: routing.value?.items ?? [],
-            equipment: equipment.value?.items ?? [],
-            sites: sites.value?.items ?? [],
+            wanLinks: wanLinks.items,
+            segments: routing.items,
+            equipment: equipment.items,
+            sites: sites.items,
         }),
     );
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const plan = $derived(
         topology({
-            links: links.value?.items ?? [],
-            equipment: equipment.value?.items ?? [],
-            hosts: hosts.value?.items ?? [],
-            devices: devices.value?.items ?? [],
-            segments: segments.value?.items ?? [],
-            spaces: spaces.value?.items ?? [],
-            sites: sites.value?.items ?? [],
+            links: links.items,
+            equipment: equipment.items,
+            hosts: hosts.items,
+            devices: devices.items,
+            segments: segments.items,
+            spaces: spaces.items,
+            sites: sites.items,
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -63,6 +63,7 @@
 <article class="topology">
     <h1>{t('topology.title')}</h1>
     <p>{t('topology.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

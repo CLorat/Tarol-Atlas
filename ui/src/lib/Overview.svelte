@@ -12,8 +12,7 @@
 <script lang="ts">
     import { Figures } from '@clorat/tarol-components';
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all, query } from '@clorat/tarol-svelte';
     import {
         type SystemNeedsRow,
         type TechnicalSystemsRow,
@@ -44,6 +43,7 @@
         type OrganisationDetails,
         type SitesRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { businessToDos } from './landscape';
     import { drafts, due, toDos } from './leadership';
     import { protectionNeeds } from './protection';
@@ -57,37 +57,37 @@
     const organisation = query<OrganisationDetails>(() => requests.organisationDetails());
     // the figures: the backend's counts, without rows (D-35)
     const figures = app.screens.find((s) => s.name === 'OverviewScreen')?.figures ?? [];
-    // the to-dos the app still computes read one page of each list (the server's limit is 200, upstream suggestion 53)
-    const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
-    const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
-    const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const scopes = query<Page<ScopesRow>>(() => requests.scopes({ limit: 200 }));
-    const policies = query<Page<PoliciesRow>>(() => requests.policies({ limit: 200 }));
-    const dueRows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ limit: 200 }));
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
+    // the to-dos the app still computes read each list to its end (D-130); a finding can't say them yet (upstream suggestion 53)
+    const sites = all<SitesRow>(() => requests.sites());
+    const domains = all<BusinessDomainsRow>(() => requests.businessDomains());
+    const areas = all<BusinessAreasRow>(() => requests.businessAreas());
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
+    const scopes = all<ScopesRow>(() => requests.scopes());
+    const policies = all<PoliciesRow>(() => requests.policies());
+    const dueRows = all<TarolFindingsRow>(() => requests.tarolFindings());
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const spaceNeeds = all<NeedsRow>(() => requests.needs());
+    const spaceTypeNeeds = all<SpaceTypeNeedsRow>(() => requests.spaceTypeNeeds());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const dataStores = all<DataStoresRow>(() => requests.dataStores());
+    const hosts = all<HostsRow>(() => requests.hosts());
     // D-75: what the hosts depend on and the equipment's redundant pairs, for the single points of failure
-    const hostDependencies = query<Page<HostDependenciesRow>>(() => requests.hostDependencies({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    const hostDependencies = all<HostDependenciesRow>(() => requests.hostDependencies());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const systemNeeds = all<SystemNeedsRow>(() => requests.systemNeeds());
     // D-100: the network plan's flows (D-99) against the firewall rules
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
-    const segmentHosts = query<Page<SegmentHostsRow>>(() => requests.segmentHosts({ limit: 200 }));
-    const segmentDevices = query<Page<SegmentDevicesRow>>(() => requests.segmentDevices({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
-    const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
+    const segmentHosts = all<SegmentHostsRow>(() => requests.segmentHosts());
+    const segmentDevices = all<SegmentDevicesRow>(() => requests.segmentDevices());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const zones = all<NetworkZonesRow>(() => requests.networkZones());
+    const rules = all<RuleCoverageRow>(() => requests.ruleCoverage());
     // D-102: the WAN links and the routing, for the single points of failure
-    const wanLinks = query<Page<WanLinksRow>>(() => requests.wanLinks({ limit: 200 }));
-    const routing = query<Page<SegmentRoutingRow>>(() => requests.segmentRouting({ limit: 200 }));
+    const wanLinks = all<WanLinksRow>(() => requests.wanLinks());
+    const routing = all<SegmentRoutingRow>(() => requests.segmentRouting());
     // D-41: what a space earns through its type, kept by the server
-    const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
+    const spaceTypeProtection = all<SpaceTypeProtectionRow>(() => requests.spaceTypeProtection());
     const lists = [
         sites,
         domains,
@@ -112,30 +112,31 @@
         zones,
         rules,
         equipment,
+        hostDependencies,
         wanLinks,
         routing,
     ];
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const b = $derived(businessToDos(domains.value?.items ?? [], processes.value?.items ?? []));
-    const open = $derived(undecided(scopes.value?.items ?? [], areas.value?.items ?? [], sites.value?.items ?? []));
-    const toApprove = $derived(drafts(policies.value?.items ?? []));
+    const b = $derived(businessToDos(domains.items, processes.items));
+    const open = $derived(undecided(scopes.items, areas.items, sites.items));
+    const toApprove = $derived(drafts(policies.items));
     // D-31: what is due and what the server says is to do come from one answer of /api/due, the due first
-    const dueNow = $derived(due(dueRows.value?.items ?? []));
-    const serverToDos = $derived(toDos(dueRows.value?.items ?? []));
+    const dueNow = $derived(due(dueRows.items));
+    const serverToDos = $derived(toDos(dueRows.items));
     // D-21, D-23: a space or technical system nothing needs has no protection need
     const unneeded = $derived(
         protectionNeeds({
-            spaces: spaces.value?.items ?? [],
-            spaceNeeds: spaceNeeds.value?.items ?? [],
-            spaceTypeNeeds: spaceTypeNeeds.value?.items ?? [],
-            processes: processes.value?.items ?? [],
-            systems: systems.value?.items ?? [],
-            systemNeeds: systemNeeds.value?.items ?? [],
-            hosts: hosts.value?.items ?? [],
-            applications: applications.value?.items ?? [],
-            dataStores: dataStores.value?.items ?? [],
-            spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
+            spaces: spaces.items,
+            spaceNeeds: spaceNeeds.items,
+            spaceTypeNeeds: spaceTypeNeeds.items,
+            processes: processes.items,
+            systems: systems.items,
+            systemNeeds: systemNeeds.items,
+            hosts: hosts.items,
+            applications: applications.items,
+            dataStores: dataStores.items,
+            spaceTypeProtection: spaceTypeProtection.items,
             // nor what vendors earn (D-43)
             vendors: [],
             coverage: [],
@@ -146,37 +147,35 @@
         }).unneeded,
     );
     // D-28: an application or data store in use on a host no longer used (a host on one is the server's, D-31)
-    const stranded = $derived(
-        onRetiredHosts(hosts.value?.items ?? [], applications.value?.items ?? [], dataStores.value?.items ?? []),
-    );
+    const stranded = $derived(onRetiredHosts(hosts.items, applications.items, dataStores.items));
     const strandedPage = { application: 'applications', store: 'data-stores' } as const;
     // D-75: a host in use that depends on power or network equipment without both of a redundant pair
-    const spof = $derived(singleHomed(hostDependencies.value?.items ?? [], equipment.value?.items ?? []));
+    const spof = $derived(singleHomed(hostDependencies.items, equipment.items));
     // D-100: a flow crossing zones that no firewall rule lets through, and an allowing rule no flow needs
     const network = $derived(
         coverage(
             networkPlan({
-                interfaces: interfaces.value?.items ?? [],
-                applications: applications.value?.items ?? [],
-                dataStores: dataStores.value?.items ?? [],
-                devices: segmentDevices.value?.items ?? [],
-                hosts: segmentHosts.value?.items ?? [],
-                segments: segments.value?.items ?? [],
-                zones: zones.value?.items ?? [],
+                interfaces: interfaces.items,
+                applications: applications.items,
+                dataStores: dataStores.items,
+                devices: segmentDevices.items,
+                hosts: segmentHosts.items,
+                segments: segments.items,
+                zones: zones.items,
             }),
-            rules.value?.items ?? [],
-            segments.value?.items ?? [],
+            rules.items,
+            segments.items,
         ),
     );
     const zoneName = (id: string): string =>
-        id === outside ? t('netplan.outside') : (zones.value?.items.find((z) => z.id === id)?.name ?? id);
-    const equipmentName = (id: string): string => equipment.value?.items.find((e) => e.id === id)?.name ?? id;
+        id === outside ? t('netplan.outside') : (zones.items.find((z) => z.id === id)?.name ?? id);
+    const equipmentName = (id: string): string => equipment.items.find((e) => e.id === id)?.name ?? id;
     const spofs = $derived(
         singlePoints({
-            wanLinks: wanLinks.value?.items ?? [],
-            segments: routing.value?.items ?? [],
-            equipment: equipment.value?.items ?? [],
-            sites: sites.value?.items ?? [],
+            wanLinks: wanLinks.items,
+            segments: routing.items,
+            equipment: equipment.items,
+            sites: sites.items,
         }),
     );
     const nothingToDo = $derived(
@@ -207,6 +206,7 @@
     <Figures {figures} label={t('overview.figures')} />
     <p><a href="#/landscape">{t('overview.landscape')}</a></p>
 
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

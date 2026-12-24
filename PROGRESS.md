@@ -138,7 +138,133 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
 | TE6 | **Devices as a table** (the owner: "do hosts and devices as tables too", D-126): name, kind, manufacturer, model, where, segments and owner edited in place, added as rows; the list carries the segments (version 4) | in review |
 | TE7 | **Hosts as a table** (the owner, D-127): name, type, operating system, runs on, where, provider, segments, IP address and owner edited in place, added as rows; the table reads a list of its own with segments and IP address (the Hosts list still fits 1440 px) | in review |
-| 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | in review |
+| 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | done (#224) |
+| 13¹ | **No start without a database outside Development**: `AtlasStorage` on Tarol-Net's `UseNpgsqlOrInMemoryStore`; the read models, the history and the search index follow `UsesInMemoryStore`; in memory outside Development only with `Atlas:InMemory` (D-129) | in review (#225) |
+| 13² | **Whole lists**: the 24 pages of Atlas's own read every list to its end with Tarol-Svelte's `all()` in place of one page of 200 rows, and show a notice when a list was cut at 5,000 rows (D-130) | in review |
+| 13³ | **The GLPI sync's effect**: it loads its run first and does nothing once the run is over, stops without recording on a lost lease (Tarol-Net renews the lease now), and reads the lists with Tarol's `QueryRows` in place of a paging loop of its own (D-131) | in review |
+| 13⁴ | **The change history on the detail pages**: every detail page shows its item's changes beside its fields (time, who, event, values before and after), with Tarol-Svelte's `ChangeHistory`; ids in values are named; offered to those the host lets read `/api/history` (D-132) | in review |
+| 13⁵ | **The upstream suggestions checked against Tarol 0.8.0-beta.2**: each of the 72 tried or read again in the three frameworks; 53 open, 2 partly done, 17 done (28, 34, 37 and 64 newly so), three duplicates merged (72 into 38, 79 into 37, 83 into 61), 86 corrected (Tarol-Svelte has a `Graph`), three found on the way (97 … 99); a table of where each stands. Documents only | in review |
+
+### Step 13⁵, the upstream suggestions against Tarol 0.8.0-beta.2 [verified, as each entry says]
+
+* [docs/upstream-suggestions.md](docs/upstream-suggestions.md) starts with a table of every number: which framework, open /
+  partly done / done in which version / merged, and the id it has upstream where it has one. Below it the open ones per
+  framework, then the done ones, then the merged numbers. Every open entry from before this refactor has a **Checked
+  (2026-12-24)** line; 92 … 99 were written against 0.8.0-beta.2.
+* How it was checked. Tarol-Language (35 open or partly done): for 26 the refused or broken form was written into a copy
+  of Atlas's model, then `tarol check` and `tarol generate` of 0.8.0-beta.2 run on it, and `dotnet build` where the entry
+  names a compiler error (27, 29, 30, 31, 38, 61 and 78 fail as written) **[verified]**; nine by reading (62 and 80 in
+  Atlas's generated code, the others in the skill's `cannot-say.md` and findings reference and Tarol-Language's D-77)
+  **[verified by reading]**. Tarol-Net and Tarol-Svelte: read in the code
+  at 0.8.0-beta.2 **[verified by reading]**; 15 also by two starts of the host on a new PostgreSQL database, which logged
+  no `12004` **[verified]** (a race: not proof that it is gone).
+* Newly done upstream: 28 (a `route` outside the `routePrefix` is a warning, 0.8.0-beta.1), 34 (two entries on one route
+  are refused in `check`, 0.8.0-beta.1), 37 with 79 (a test without a required list input is a diagnostic at the test,
+  0.8.0-beta.2) and 64 (`then state` without a binding is refused in `check`, 0.8.0-beta.2) **[verified]**. Nothing in
+  Atlas changes for them: the written routes, the tests' `<- []` and the bound links are what the checks ask for.
+* Merged: 72 into 38, 79 into 37, 83 into 61; the numbers stay as pointers, since comments in the model and the generated
+  code name them. Corrected: 86 said Tarol-Svelte has no graph component; it has `Graph` since 0.1.0-preview.13, and
+  Atlas's canvas was built without looking at it. Which of the two is the product is the framework's to decide (86).
+  49: the slot it asked for exists (`asides`, used for the history since D-132); print styles are still open.
+* Found on the way: 97 (a search index built before the version was counted needs one step by hand, and a refused
+  version is only logged; Tarol-Language's N-49), 98 (Tarol-Svelte's `ReferenceField`, `names` and `Findings` still read
+  one page of 200 rows), 99 (the operations snapshot warns once on a first start: its first poll runs before the read-model
+  tables exist; seen in one of two starts **[verified]**).
+* 41 of the 55 open or partly done items have no id in a framework's own files. Filing them there is the next step and
+  belongs to the frameworks' repositories; nothing was filed from here.
+* Changed outside the documents: one stale comment in `ui/src/lib/Overview.svelte` (the to-dos read whole lists since
+  D-130). No model, no generated file, no behaviour.
+* `npm run model:verify`, `dotnet test` 553/553 (PostgreSQL and GLPI in containers), `pnpm api:verify`, `pnpm verify` and
+  `pnpm e2e` (173 passed, 60 skipped) pass on it **[verified]**.
+* Not in this step: undoing a workaround (none of the four newly done items leaves one in Atlas); linking the scope
+  statement from the scope's page through `asides` (49); the graph decision (86).
+
+### Step 13⁴, the change history on the detail pages (D-132) [verified, except with Entra ID]
+
+* `ui/src/lib/History.svelte`: `changeHistory(requests.tarolAudit, () => [id], { limits: limits.tarolAudit })` and
+  `<ChangeHistory>` under the heading *Change history*; `label` is `batchLabels` over the lists of the aggregates the
+  shown ids refer to, read whole with `readAll`, each once and only when the history shows such an id.
+* `ui/src/lib/history.ts` (pure): `historyReaders` / `mayReadHistory` (the host's policy `history`), `viewRequests` (the
+  manifest's 59 views), `referencesOf` and `referencedIds` (which aggregate an id in a changed value belongs to),
+  `rowNames`. `App.svelte` gives ScreenApp one `asides` entry per view; the aside shows the history once the roles may
+  read it. (Review: the map itself depended on the roles, and ScreenDetail takes its aside once, so a page opened by its
+  address, before `/api/me` answered, had no history; the e2e test now reloads the page. Suggestion 96, point 5.)
+* `net/Atlas.Host/Program.cs`: comments only (the stale "not in the OpenAPI document" at `MapAudit`; the policy names
+  the app's `historyReaders`). No model change, no generated file changed.
+* Tests: `history.test.ts` (6) and `e2e/history.spec.ts` (2: a viewer on a seeded host, ids named, axe clean; an editor's
+  rename of the test's own characteristic joins the list). Each fails once on purpose (the role check always true, lists
+  taken as views, references from the view only, a record's keys not looked up, an empty name kept; in the app: no
+  names looked up, no `asides`) and passes restored **[verified]**. Four older e2e checks (`steering`, `assets`,
+  `business`) name the fields part of the page now: the history shows the same values, and they failed on and off.
+* `pnpm verify` (204 unit tests), `pnpm e2e` (173 passed, 60 skipped, three runs), `dotnet test` 553/553 **[verified]**.
+  The page run and looked at: `docs/screenshots/history.png` (1440 px) and at 700 px, where the history is below the
+  fields **[verified]**. With Entra ID (the person's name on their own changes) **[unverified]**: no directory here.
+* Changed for users: a detail page is two columns on a wide screen; a wide related list scrolls sideways sooner.
+* Not in this step: names for other people's changes (a users directory is the owner's decision, D-132); a history by
+  default from the model and ScreenApp (upstream suggestion 96); the other screenshots of detail pages in
+  `docs/screenshots/` are from before the history.
+
+### Step 13³, the GLPI sync's effect (D-131) [verified, except on the test site]
+
+* `net/Atlas.Host/Glpi/GlpiSyncEffect.cs`: the run is loaded first (`IAggregateReader`); one that is not *Requested* any
+  more is left alone, GLPI is not asked. The lists are read through `QueryRows.Rows<TRow>()` (`GlpiSyncEffect.Rows`); the
+  loop over `ListQuery.After` is gone. `GlpiCleanup` reads through the same.
+* The lease: nothing to set in Atlas. Tarol-Net 0.8.0-beta.2 extends the running row's lease and cancels the effect's
+  token when it is lost; the effect passed the token on everywhere already, and a test now holds it to that.
+* `net/Atlas.Tests/GlpiSyncEffectRunTests.cs` (3, no Docker): a second call for a finished run; a lease lost during GLPI's
+  first write, and the next call; a list of 205 rows. Each fails once with the code broken on purpose (the check dropped,
+  the sync given no token, the first page only) and passes restored **[verified]**.
+* `dotnet test` 553/553 (with GLPI and PostgreSQL in containers), `model:verify`, `pnpm api:verify`, `pnpm verify` and
+  `pnpm e2e` (171 passed, 59 skipped) pass **[verified]**. A sync on the test site that outlives a minute **[unverified]**: its
+  duration there is not measured.
+* Changed behaviour: a list the store refuses to read is retried by the worker, no longer recorded as a failed run.
+* Not in this step: waiting for the projections before the lists are read (an effect is not told its event's position,
+  upstream suggestion 95); a lease per effect.
+
+### Step 13², whole lists (D-130) [verified]
+
+* `ui/src/lib/*.svelte` (24 pages): 197 reads `query<Page<Row>>(() => requests.x({ limit: 200 }))` are
+  `all<Row>(() => requests.x())`; `x.value?.items ?? []` is `x.items`, "read" is `x.ready`. No `limit: 200` is left in the
+  hand-written app. The pure modules and their unit tests are untouched.
+* `Incomplete.svelte`: the notice (`role="note"`, the text `list.incomplete`) when one of a page's lists is `truncated`;
+  on all 24 pages (the six tables through `table/TablePage.svelte`, whose `reads` are whole lists now).
+* `ui/e2e/whole-lists.spec.ts` (3), on the real host **[verified]**: a regime of the test's own with 230 clauses (the
+  Clauses list's first page is then 200 rows with a `next`) reads "230 clauses apply …" on the statement of applicability,
+  with no notice; and a Clauses list faked as never ending shows the notice, which passes axe. Both fail on the code before
+  this step (the count stays short of 230; there is no notice) and pass on it. A third (the review's): the start page's
+  `hostDependencies` read was in none of its `lists`, so it was neither waited for nor reported; it is now, and the test
+  (that list faked as never ending) fails without it. The file runs last by its name, so the
+  seed's lists stay as the other specs expect them.
+* `pnpm verify` and the whole `pnpm e2e` pass; the notice looked at in a screenshot **[verified]**. The notice at a real
+  list of more than 5,000 rows **[unverified]**: the fake stands for it.
+* What the reads cost: as many requests as before while a list has at most 200 rows; one more per further 200.
+* Not in this step: Tarol-Svelte's own components and the generated screens (they page as before); a combiner for several
+  reads' states (upstream suggestion 94); the e2e helpers' own `?limit=200` reads of seed lists.
+
+### Step 13¹, the storage switch (D-129) [verified, except on the test site]
+
+* `net/Atlas.Host/AtlasStorage.cs`: `UseAtlasStore(connectionString, environment, allowInMemory)` calls Tarol-Net's
+  `UseNpgsqlOrInMemoryStore` (`setting: "ConnectionStrings:Atlas"`); the read models and `UseAtlasIndexes()` (history,
+  search) follow `TarolBuilder.UsesInMemoryStore`. The hand-written `IsNullOrEmpty(connectionString)` switch is gone.
+* `Program.cs`: in memory outside Development only with `Atlas:InMemory`, or for the `openapi` command; `glpi-cleanup` is
+  not excepted.
+* Who starts the host, and how each still does: `pnpm e2e` and the README's `dotnet run` in Development (in memory, nothing
+  to set); `pnpm api:generate` through the `openapi` exception; `deploy/atlas/compose.yml` with its connection string
+  (unchanged); CI's Entra ID health check on the bare image with `-e Atlas__InMemory=true`; `HealthTests` and
+  `SearchVersionTests` (Production) with the setting; the tests that wire `AtlasStorage` themselves as Development.
+* `StorageSwitchTests` (5): Production and Staging without a connection string refuse to start and name the setting and the
+  environment; Development, and Production with `Atlas:InMemory`, run in memory; the read models, the history and the search
+  index are registered from their Npgsql packages with a connection string and not without. Broken on purpose, each fails
+  and passes restored **[verified]**: `allowInMemory: true` passed always (both refusals fail); the history and search, then
+  the read models, left in memory beside a PostgreSQL store (the follow test fails).
+* By hand **[verified]**: the built host in Production without a connection string exits with "No connection string for the
+  store (ConnectionStrings:Atlas) in the environment 'Production'", also for `glpi-cleanup dry-run`; with
+  `Atlas__InMemory=true` it starts, `/health/ready` is 200, `/health/tarol` is Degraded (`tarol-store`), warning 8020 is logged.
+* CI has a new step, "Without a connection string the image refuses to start". The image is built in CI only; that step
+  and the changed Entra ID step passed there **[verified]** (the job "container image" on #225). The test site (CLorat/tarol-deploy's stack)
+  **[unverified]**: its compose must set `ConnectionStrings__Atlas` as `deploy/atlas/compose.yml` does; if it didn't, the
+  next deploy would stop at start instead of running on an empty store.
+* The refusal's text offers `allowInMemory: true`, a C# argument, not Atlas's setting: upstream suggestion 93.
 
 ### Step 13, Tarol 0.8.0-beta.2 (D-128) [verified, except on the test site]
 
@@ -159,8 +285,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   grant gets 403 before the request is read; `/health/tarol` has the entry `tarol-store`, Degraded on the in-memory store
   outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
   **[unverified]**.
-* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage`, whole lists with `all()`, the GLPI sync's check that its run
-  is still requested, and re-testing the open upstream suggestions against this version.
+* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()` (step 13²), the GLPI sync's check that its run
+  is still requested (step 13³), and re-testing the open upstream suggestions against this version (step 13⁵).
 
 ### Step 1, what it gives [verified]
 
@@ -880,4 +1006,5 @@ comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent'
 What this cycle takes over from `legacy/v1`, and why: [docs/legacy.md](docs/legacy.md). Decisions: [docs/decisions.md](docs/decisions.md).
 Framework gaps: [docs/upstream-suggestions.md](docs/upstream-suggestions.md).
 
-* `deploy/` and `.github/workflows/deploy.yml`: the test site's stack, now for this cycle (D-16).
+* `deploy/`: the image with PostgreSQL on a machine of one's own and GLPI for development; the test site's stack and
+  `deploy.yml` moved to CLorat/tarol-deploy (D-105).

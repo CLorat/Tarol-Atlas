@@ -6,8 +6,8 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import { asId, type Page } from '@clorat/tarol-client';
+    import { all, query } from '@clorat/tarol-svelte';
+    import { asId } from '@clorat/tarol-client';
     import {
         requests,
         type BusinessAreasRow,
@@ -22,47 +22,41 @@
         type TeamsRow,
         type TechnicalSystemsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { statement } from './scope';
 
     const { id }: { id: string } = $props();
     const t = getMessages();
     const scope = query<ScopeDetails>(() => requests.scopeDetails({ scope: asId<'Scope'>(id) }));
-    const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
-    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
-    const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
-    const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
+    const areas = all<BusinessAreasRow>(() => requests.businessAreas());
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
+    const sites = all<SitesRow>(() => requests.sites());
+    const requirements = all<RequirementsRow>(() => requests.requirements());
+    const teams = all<TeamsRow>(() => requests.teams());
+    const regimes = all<RegimesRow>(() => requests.regimes());
     // the assets a requirement can reach the scope through (D-22)
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const systemNeeds = all<SystemNeedsRow>(() => requests.systemNeeds());
     const lists = [areas, processes, sites, requirements, teams, regimes, spaces, systems, systemNeeds];
     const failed = $derived(scope.violation ?? lists.find((l) => l.violation)?.violation);
-    const ready = $derived(scope.value !== undefined && lists.every((l) => l.value !== undefined));
+    const ready = $derived(scope.value !== undefined && lists.every((l) => l.ready));
     const s = $derived(
         scope.value
-            ? statement(
-                  scope.value,
-                  areas.value?.items ?? [],
-                  processes.value?.items ?? [],
-                  sites.value?.items ?? [],
-                  requirements.value?.items ?? [],
-                  regimes.value?.items ?? [],
-                  {
-                      spaces: spaces.value?.items ?? [],
-                      systems: systems.value?.items ?? [],
-                      systemNeeds: systemNeeds.value?.items ?? [],
-                  },
-              )
+            ? statement(scope.value, areas.items, processes.items, sites.items, requirements.items, regimes.items, {
+                  spaces: spaces.items,
+                  systems: systems.items,
+                  systemNeeds: systemNeeds.items,
+              })
             : undefined,
     );
-    const owner = $derived(teams.value?.items.find((x) => x.id === scope.value?.owner)?.name ?? '');
+    const owner = $derived(teams.items.find((x) => x.id === scope.value?.owner)?.name ?? '');
     const today = new Date().toLocaleDateString('en-CA');
     const sources: readonly RequirementSource[] = ['Standard', 'Law', 'Contract', 'Other'];
 </script>
 
 <article class="statement">
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready || !scope.value || !s}

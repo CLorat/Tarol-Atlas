@@ -4,6 +4,8 @@ export const appEn: Readonly<Record<string, string>> = {
     'app.nav': 'Menu',
     'app.reload': 'Reload',
     'app.loading': 'Loading the organisation…',
+    'list.incomplete':
+        'This page is not complete: one of its lists has more rows than Atlas reads at once (5,000). What it shows, counts or draws is only a part.',
     'signin.title': 'Sign in to Atlas',
     'signin.button': 'Sign in with Microsoft',
     'signin.again': 'Sign in again',

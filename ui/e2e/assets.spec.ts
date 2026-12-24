@@ -410,7 +410,8 @@ test('a trailer fleet is a mobile space at its home site, and the systems in it 
         .getByRole('link', { name: 'Standard client laptop', exact: true })
         .click();
     await expect(page.getByRole('heading', { name: 'Standard client laptop', level: 1 })).toBeVisible();
-    await expect(page.getByText('250', { exact: true })).toBeVisible();
+    // the fields, not the change history beside them (D-132), which holds the same values
+    await expect(page.locator('.t-detail-main').getByText('250', { exact: true })).toBeVisible();
 });
 
 // D-88: a page shows what refers to it, not only what it refers to

@@ -4,9 +4,8 @@
   (`table/EditTable.svelte`) over the hosts spec (`hosttable.ts`).
 -->
 <script lang="ts">
-    import type { Page } from '@clorat/tarol-client';
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type HostTableRow,
@@ -24,13 +23,13 @@
     const t = getMessages();
     let retired = $state(false);
     // the table's own list (segments and IP address too); the hosts' names for Runs on come from the same rows
-    const hosts = query<Page<HostTableRow>>(() => requests.hostTable({ limit: 200 }));
-    const types = query<Page<HostTypesRow>>(() => requests.hostTypes({ limit: 200 }));
-    const systems = query<Page<OperatingSystemsRow>>(() => requests.operatingSystems({ limit: 200 }));
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
+    const hosts = all<HostTableRow>(() => requests.hostTable());
+    const types = all<HostTypesRow>(() => requests.hostTypes());
+    const systems = all<OperatingSystemsRow>(() => requests.operatingSystems());
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const vendors = all<VendorsRow>(() => requests.vendors());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const teams = all<TeamsRow>(() => requests.teams());
     const reads = [hosts, types, systems, spaces, vendors, segments, teams];
 
     const named = (items: readonly { id: string; name: string }[] | undefined) =>
@@ -40,23 +39,23 @@
             id: k,
             name: t(`enum.HostKind.${k}`),
         })),
-        types: named(types.value?.items),
-        systems: named(systems.value?.items),
-        hosts: named(hosts.value?.items),
-        spaces: named(spaces.value?.items),
-        vendors: named(vendors.value?.items),
-        segments: named(segments.value?.items),
-        teams: named(teams.value?.items),
-        activeTypes: named(types.value?.items.filter((x) => x.state === 'Active')),
-        activeSystems: named(systems.value?.items.filter((x) => x.state === 'Active')),
-        activeHosts: named(hosts.value?.items.filter((x) => x.state !== 'Retired')),
-        activeSpaces: named(spaces.value?.items.filter((x) => x.state === 'Active')),
-        activeVendors: named(vendors.value?.items.filter((x) => x.state === 'Active')),
-        activeSegments: named(segments.value?.items.filter((x) => x.state === 'Active')),
-        activeTeams: named(teams.value?.items.filter((x) => x.state === 'Active')),
+        types: named(types.items),
+        systems: named(systems.items),
+        hosts: named(hosts.items),
+        spaces: named(spaces.items),
+        vendors: named(vendors.items),
+        segments: named(segments.items),
+        teams: named(teams.items),
+        activeTypes: named(types.items.filter((x) => x.state === 'Active')),
+        activeSystems: named(systems.items.filter((x) => x.state === 'Active')),
+        activeHosts: named(hosts.items.filter((x) => x.state !== 'Retired')),
+        activeSpaces: named(spaces.items.filter((x) => x.state === 'Active')),
+        activeVendors: named(vendors.items.filter((x) => x.state === 'Active')),
+        activeSegments: named(segments.items.filter((x) => x.state === 'Active')),
+        activeTeams: named(teams.items.filter((x) => x.state === 'Active')),
     });
     const rows = $derived(
-        (hosts.value?.items ?? [])
+        hosts.items
             .filter((r) => retired || r.state !== 'Retired')
             .map((r) => ({ key: r.id, values: valuesOfRow(r), editable: r.state !== 'Retired' })),
     );

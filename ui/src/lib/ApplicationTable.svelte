@@ -4,9 +4,8 @@
   the shared table (`table/EditTable.svelte`) over the applications spec (`applicationtable.ts`).
 -->
 <script lang="ts">
-    import type { Page } from '@clorat/tarol-client';
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -23,34 +22,34 @@
 
     const t = getMessages();
     let retired = $state(false);
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const makers = query<Page<MakersRow>>(() => requests.makers({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const frameworks = query<Page<FrameworksRow>>(() => requests.frameworks({ limit: 200 }));
-    const characteristics = query<Page<CharacteristicsRow>>(() => requests.characteristics({ limit: 200 }));
-    const teams = query<Page<TeamsRow>>(() => requests.teams({ limit: 200 }));
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const makers = all<MakersRow>(() => requests.makers());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const frameworks = all<FrameworksRow>(() => requests.frameworks());
+    const characteristics = all<CharacteristicsRow>(() => requests.characteristics());
+    const teams = all<TeamsRow>(() => requests.teams());
     const reads = [applications, systems, makers, hosts, frameworks, characteristics, teams];
 
     const named = (items: readonly { id: string; name: string }[] | undefined) =>
         (items ?? []).map((x) => ({ id: x.id, name: x.name }));
     // all of each list names a row's cells (a retired one too); what is in use is offered
     const names: Names = $derived({
-        systems: named(systems.value?.items),
-        makers: named(makers.value?.items),
-        hosts: named(hosts.value?.items),
-        frameworks: named(frameworks.value?.items),
-        characteristics: named(characteristics.value?.items),
-        teams: named(teams.value?.items),
-        activeSystems: named(systems.value?.items.filter((x) => x.state !== 'Retired')),
-        activeMakers: named(makers.value?.items.filter((x) => x.state === 'Active')),
-        activeHosts: named(hosts.value?.items.filter((x) => x.state !== 'Retired')),
-        activeFrameworks: named(frameworks.value?.items.filter((x) => x.state === 'Active')),
-        activeCharacteristics: named(characteristics.value?.items.filter((x) => x.state === 'Active')),
-        activeTeams: named(teams.value?.items.filter((x) => x.state === 'Active')),
+        systems: named(systems.items),
+        makers: named(makers.items),
+        hosts: named(hosts.items),
+        frameworks: named(frameworks.items),
+        characteristics: named(characteristics.items),
+        teams: named(teams.items),
+        activeSystems: named(systems.items.filter((x) => x.state !== 'Retired')),
+        activeMakers: named(makers.items.filter((x) => x.state === 'Active')),
+        activeHosts: named(hosts.items.filter((x) => x.state !== 'Retired')),
+        activeFrameworks: named(frameworks.items.filter((x) => x.state === 'Active')),
+        activeCharacteristics: named(characteristics.items.filter((x) => x.state === 'Active')),
+        activeTeams: named(teams.items.filter((x) => x.state === 'Active')),
     });
     const rows = $derived(
-        (applications.value?.items ?? [])
+        applications.items
             .filter((r) => retired || r.state !== 'Retired')
             .map((r) => ({ key: r.id, values: valuesOfRow(r), editable: r.state !== 'Retired' })),
     );

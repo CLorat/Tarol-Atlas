@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
+using Tarol.Kernel;
 using Tarol.Queries;
+using Tarol.StronglyTypedId;
 
 namespace Atlas.Hosting.Glpi;
 
@@ -214,8 +216,8 @@ public static class GlpiCleanupCommand
             await output.WriteLineAsync($"GLPI is not configured ({GlpiSyncEffect.Section}).");
             return 2;
         }
-        var (items, links) = await GlpiSyncEffect.Read(
-            services.GetRequiredService<IReadModels>(), AtlasSignIn.SeedTenant(services), cancellationToken);
+        var (items, links) = await GlpiSyncEffect.Read(GlpiSyncEffect.Rows(services.GetRequiredService<IReadModels>(),
+            services.GetRequiredService<IProjectionPositions>(), (Id<ITenant>)AtlasSignIn.SeedTenant(services)), cancellationToken);
         // what the sync writes now, and whatever it wrote and still has a link for: both are current
         var current = items.Select(i => i.Key).Concat(links.Select(l => l.Item)).ToHashSet(StringComparer.Ordinal);
         if (current.Count == 0)

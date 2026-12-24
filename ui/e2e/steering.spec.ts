@@ -23,8 +23,10 @@ test('an objective names its measure, target, plan, regimes and processes', asyn
         .getByRole('link', { name: 'On-time delivery of at least 97 %' })
         .click();
     await expect(page.getByRole('heading', { name: 'On-time delivery of at least 97 %', level: 1 })).toBeVisible();
-    await expect(page.getByText('≥ 97 % in each month of the second quarter')).toBeVisible();
-    await expect(page.getByText('ISO 9001:2015')).toBeVisible();
+    // the fields, not the change history beside them (D-132), which holds the same values
+    const fields = page.locator('.t-detail-main');
+    await expect(fields.getByText('≥ 97 % in each month of the second quarter')).toBeVisible();
+    await expect(fields.getByText('ISO 9001:2015')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dispatch', exact: true })).toBeVisible();
 });
 
@@ -33,7 +35,8 @@ test('the management reviews: one held with its decisions, the next planned', as
     await expect(rows(page)).toHaveCount(2);
     await expect(row(page, 'Management review 2027')).toContainText('Planned');
     await row(page, 'Management review 2026').getByRole('link', { name: 'Management review 2026' }).click();
-    await expect(page.getByText('Integrated scope confirmed')).toBeVisible();
+    // the fields, not the change history beside them (D-132), which holds the same values
+    await expect(page.locator('.t-detail-main').getByText('Integrated scope confirmed')).toBeVisible();
 });
 
 test('a review is not recorded as held ahead', async ({ page }) => {

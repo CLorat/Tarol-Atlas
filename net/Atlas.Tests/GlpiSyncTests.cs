@@ -2237,7 +2237,7 @@ public sealed class GlpiSyncEffectTests(GlpiFixture glpi) : IClassFixture<GlpiFi
             collection.AddLogging();
             AtlasGlpi.AddAtlasGlpi(
                 collection.AddTarol(GeneratedModule.Module.With(new SecurityModule(AtlasSecurity.Map)))
-                    .UseAtlasStore(null)
+                    .UseAtlasStore(null, TestEnvironment.Development)
                     .AddProjections(p => p.AddModules())
                     .AddSecurity(roles => { }), configuration);
             host.services = collection.BuildServiceProvider();

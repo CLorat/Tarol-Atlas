@@ -7,18 +7,18 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import { requests, type BusinessAreasRow, type BusinessDomainsRow, type BusinessProcessesRow } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { landscape, type LandscapeProcess } from './landscape';
 
     const t = getMessages();
-    const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
-    const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
+    const domains = all<BusinessDomainsRow>(() => requests.businessDomains());
+    const areas = all<BusinessAreasRow>(() => requests.businessAreas());
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
     const failed = $derived(domains.violation ?? areas.violation ?? processes.violation);
-    const ready = $derived(domains.value !== undefined && areas.value !== undefined && processes.value !== undefined);
-    const map = $derived(landscape(domains.value?.items ?? [], areas.value?.items ?? [], processes.value?.items ?? []));
+    const ready = $derived(domains.ready && areas.ready && processes.ready);
+    const map = $derived(landscape(domains.items, areas.items, processes.items));
 </script>
 
 {#snippet chain(domain: string, list: readonly LandscapeProcess[])}
@@ -53,6 +53,7 @@
 <article class="landscape">
     <h1>{t('landscape.title')}</h1>
     <p class="lead">{t('landscape.lead')}</p>
+    <Incomplete lists={[domains, areas, processes]} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

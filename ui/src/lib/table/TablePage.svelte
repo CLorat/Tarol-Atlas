@@ -6,13 +6,14 @@
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
     import type { Snippet } from 'svelte';
+    import Incomplete from '../Incomplete.svelte';
 
     interface Props {
         title: string;
         /** The list's route (`#/interfaces`). */
         back: string;
-        /** The reads the table needs; it shows once all of them have a value. */
-        reads: readonly { readonly value: unknown; readonly violation?: unknown }[];
+        /** The whole lists the table needs (`all`); it shows once all of them are read. */
+        reads: readonly { readonly ready: boolean; readonly truncated: boolean; readonly violation?: unknown }[];
         retired: boolean;
         retiredLabel: string;
         children: Snippet;
@@ -21,7 +22,7 @@
 
     const t = getMessages();
     const failed = $derived(reads.find((r) => r.violation)?.violation as { kind: string; code?: string } | undefined);
-    const ready = $derived(reads.every((r) => r.value !== undefined));
+    const ready = $derived(reads.every((r) => r.ready));
 </script>
 
 <header class="head">
@@ -32,6 +33,7 @@
 <p class="keys">{t('table.keys')}</p>
 <label class="retired"><input type="checkbox" bind:checked={retired} /> {retiredLabel}</label>
 
+<Incomplete lists={reads} />
 {#if failed}
     <p role="alert">{t(failed.kind === 'error' && failed.code ? failed.code : 'error.generic')}</p>
 {:else if !ready}

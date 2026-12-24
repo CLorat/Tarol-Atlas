@@ -7,8 +7,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -23,23 +22,24 @@
         type SegmentsRow,
         type TechnicalSystemsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import Canvas from './graph/Canvas.svelte';
     import EdgeList from './graph/EdgeList.svelte';
     import { cellKey, planGraph, zoneMatrix } from './plangraph';
 
     const { from = null, to = null }: { from?: string | null; to?: string | null } = $props();
     const t = getMessages();
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const devices = query<Page<SegmentDevicesRow>>(() => requests.segmentDevices({ limit: 200 }));
-    const hosts = query<Page<SegmentHostsRow>>(() => requests.segmentHosts({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const zones = query<Page<NetworkZonesRow>>(() => requests.networkZones({ limit: 200 }));
-    const rules = query<Page<RuleCoverageRow>>(() => requests.ruleCoverage({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const deviceRows = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const dataStores = all<DataStoresRow>(() => requests.dataStores());
+    const devices = all<SegmentDevicesRow>(() => requests.segmentDevices());
+    const hosts = all<SegmentHostsRow>(() => requests.segmentHosts());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const zones = all<NetworkZonesRow>(() => requests.networkZones());
+    const rules = all<RuleCoverageRow>(() => requests.ruleCoverage());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const deviceRows = all<DevicesRow>(() => requests.devices());
     const lists = [
         interfaces,
         applications,
@@ -54,22 +54,22 @@
         deviceRows,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     let asList = $state(false);
     let picked: string | null = $state(null);
     let toggled: ReadonlySet<string> = $state(new Set());
     const input = $derived({
-        interfaces: interfaces.value?.items ?? [],
-        applications: applications.value?.items ?? [],
-        dataStores: dataStores.value?.items ?? [],
-        devices: devices.value?.items ?? [],
-        hosts: hosts.value?.items ?? [],
-        segments: segments.value?.items ?? [],
-        zones: zones.value?.items ?? [],
-        rules: rules.value?.items ?? [],
-        equipment: equipment.value?.items ?? [],
-        systems: systems.value?.items ?? [],
-        deviceSystems: deviceRows.value?.items ?? [],
+        interfaces: interfaces.items,
+        applications: applications.items,
+        dataStores: dataStores.items,
+        devices: devices.items,
+        hosts: hosts.items,
+        segments: segments.items,
+        zones: zones.items,
+        rules: rules.items,
+        equipment: equipment.items,
+        systems: systems.items,
+        deviceSystems: deviceRows.items,
     });
     const matrix = $derived(zoneMatrix(input, t));
     const pair = $derived(from !== null && to !== null ? ([from, to] as const) : null);
@@ -89,6 +89,7 @@
         <span class="proto">{t('graph.prototype')}</span>
     </header>
     <p class="lead">{t('graph.plan.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

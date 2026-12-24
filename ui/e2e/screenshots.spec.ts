@@ -347,3 +347,13 @@ test('host table', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Host name, tms-app-01:/ })).toBeVisible();
     await page.screenshot({ path: join(out, 'table-hosts.png') });
 });
+
+// D-132: a detail page with its item's change history beside the fields
+test('a host with its change history', async ({ page }) => {
+    await page.goto('/#/hosts');
+    await page.getByRole('link', { name: 'ham-esx-01', exact: true }).first().click();
+    const history = page.getByRole('list', { name: 'Change history' });
+    await expect(history.locator('> li', { hasText: 'Type set' })).toContainText('Physical server');
+    await expect(history.locator('> li', { hasText: 'Dependencies assigned' })).toContainText('ham-san-01');
+    await page.screenshot({ path: join(out, 'history.png'), fullPage: true });
+});

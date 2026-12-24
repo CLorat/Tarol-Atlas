@@ -6,32 +6,33 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import { requests, type ClausesRow, type RegimesRow, type RequirementsRow } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { soa } from './soa';
 
     const t = getMessages();
-    const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
-    const clauses = query<Page<ClausesRow>>(() => requests.clauses({ limit: 200 }));
-    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
+    const regimes = all<RegimesRow>(() => requests.regimes());
+    const clauses = all<ClausesRow>(() => requests.clauses());
+    const requirements = all<RequirementsRow>(() => requests.requirements());
     const lists = [regimes, clauses, requirements];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     // the followed regimes that have clauses, by name; the first is chosen until the reader picks another
     const withClauses = $derived(
-        (regimes.value?.items ?? [])
-            .filter((g) => g.state === 'Active' && (clauses.value?.items ?? []).some((c) => c.regime === g.id))
+        regimes.items
+            .filter((g) => g.state === 'Active' && clauses.items.some((c) => c.regime === g.id))
             .sort((a, b) => a.name.localeCompare(b.name)),
     );
     let picked = $state('');
     const regime = $derived(picked !== '' ? picked : (withClauses[0]?.id ?? ''));
-    const result = $derived(soa(regime, clauses.value?.items ?? [], requirements.value?.items ?? []));
+    const result = $derived(soa(regime, clauses.items, requirements.items));
 </script>
 
 <article class="soa">
     <h1>{t('soa.title')}</h1>
     <p>{t('soa.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

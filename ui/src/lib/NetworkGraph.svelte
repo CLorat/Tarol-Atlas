@@ -5,8 +5,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type DevicesRow,
@@ -19,36 +18,37 @@
         type VpnsRow,
         type WanLinksRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import Canvas from './graph/Canvas.svelte';
     import EdgeList from './graph/EdgeList.svelte';
     import { networkTopology, sitesWithLinks } from './networkgraph';
 
     const { site = null }: { site?: string | null } = $props();
     const t = getMessages();
-    const links = query<Page<TopologyLinksRow>>(() => requests.topologyLinks({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
-    const segments = query<Page<SegmentsRow>>(() => requests.segments({ limit: 200 }));
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const sites = query<Page<SitesRow>>(() => requests.sites({ limit: 200 }));
-    const wans = query<Page<WanLinksRow>>(() => requests.wanLinks({ limit: 200 }));
-    const vpns = query<Page<VpnsRow>>(() => requests.vpns({ limit: 200 }));
+    const links = all<TopologyLinksRow>(() => requests.topologyLinks());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const devices = all<DevicesRow>(() => requests.devices());
+    const segments = all<SegmentsRow>(() => requests.segments());
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const sites = all<SitesRow>(() => requests.sites());
+    const wans = all<WanLinksRow>(() => requests.wanLinks());
+    const vpns = all<VpnsRow>(() => requests.vpns());
     const lists = [links, equipment, hosts, devices, segments, spaces, sites, wans, vpns];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     let asList = $state(false);
     let picked: string | null = $state(null);
     const input = $derived({
-        links: links.value?.items ?? [],
-        equipment: equipment.value?.items ?? [],
-        hosts: hosts.value?.items ?? [],
-        devices: devices.value?.items ?? [],
-        segments: segments.value?.items ?? [],
-        spaces: spaces.value?.items ?? [],
-        sites: sites.value?.items ?? [],
-        wans: wans.value?.items ?? [],
-        vpns: vpns.value?.items ?? [],
+        links: links.items,
+        equipment: equipment.items,
+        hosts: hosts.items,
+        devices: devices.items,
+        segments: segments.items,
+        spaces: spaces.items,
+        sites: sites.items,
+        wans: wans.items,
+        vpns: vpns.items,
     });
     const choices = $derived(sitesWithLinks(input));
     // the site asked for, else the one with most links; `none` is the equipment in no space
@@ -71,6 +71,7 @@
         <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>{t('graph.asList')}</button>
     </header>
     <p class="lead">{t('graph.net.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

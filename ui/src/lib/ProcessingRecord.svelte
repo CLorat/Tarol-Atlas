@@ -6,8 +6,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -17,27 +16,28 @@
         type ProcessFlowsRow,
         type ProcessingActivitiesRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { record, type Named } from './record';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
-    const activities = query<Page<ProcessingActivitiesRow>>(() => requests.processingActivities({ limit: 200 }));
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const flows = query<Page<ProcessFlowsRow>>(() => requests.processFlows({ limit: 200 }));
-    const categories = query<Page<DataCategoriesRow>>(() => requests.dataCategories({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const processings = query<Page<DataProcessingsRow>>(() => requests.dataProcessings({ limit: 200 }));
+    const activities = all<ProcessingActivitiesRow>(() => requests.processingActivities());
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
+    const flows = all<ProcessFlowsRow>(() => requests.processFlows());
+    const categories = all<DataCategoriesRow>(() => requests.dataCategories());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const processings = all<DataProcessingsRow>(() => requests.dataProcessings());
     const lists = [activities, processes, flows, categories, applications, processings];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const entries = $derived(
         record({
-            activities: activities.value?.items ?? [],
-            processes: processes.value?.items ?? [],
-            flows: flows.value?.items ?? [],
-            categories: categories.value?.items ?? [],
-            applications: applications.value?.items ?? [],
-            processings: processings.value?.items ?? [],
+            activities: activities.items,
+            processes: processes.items,
+            flows: flows.items,
+            categories: categories.items,
+            applications: applications.items,
+            processings: processings.items,
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -53,6 +53,7 @@
 <article class="record">
     <h1>{t('record.title')}</h1>
     <p>{t('record.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

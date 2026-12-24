@@ -6,8 +6,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -19,35 +18,36 @@
         type ProcessFlowsRow,
         type VendorsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import Canvas from './graph/Canvas.svelte';
     import EdgeList from './graph/EdgeList.svelte';
     import { processFocus, processLandscape } from './processgraph';
 
     const { focus = null }: { focus?: string | null } = $props();
     const t = getMessages();
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const flows = query<Page<ProcessFlowsRow>>(() => requests.processFlows({ limit: 200 }));
-    const domains = query<Page<BusinessDomainsRow>>(() => requests.businessDomains({ limit: 200 }));
-    const areas = query<Page<BusinessAreasRow>>(() => requests.businessAreas({ limit: 200 }));
-    const parties = query<Page<InterestedPartiesRow>>(() => requests.interestedParties({ limit: 200 }));
-    const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
-    const categories = query<Page<DataCategoriesRow>>(() => requests.dataCategories({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
+    const flows = all<ProcessFlowsRow>(() => requests.processFlows());
+    const domains = all<BusinessDomainsRow>(() => requests.businessDomains());
+    const areas = all<BusinessAreasRow>(() => requests.businessAreas());
+    const parties = all<InterestedPartiesRow>(() => requests.interestedParties());
+    const vendors = all<VendorsRow>(() => requests.vendors());
+    const categories = all<DataCategoriesRow>(() => requests.dataCategories());
+    const applications = all<ApplicationsRow>(() => requests.applications());
     const lists = [processes, flows, domains, areas, parties, vendors, categories, applications];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     let collapsed: ReadonlySet<string> = $state(new Set());
     let asList = $state(false);
     let picked: string | null = $state(null);
     const input = $derived({
-        processes: processes.value?.items ?? [],
-        flows: flows.value?.items ?? [],
-        domains: domains.value?.items ?? [],
-        areas: areas.value?.items ?? [],
-        parties: parties.value?.items ?? [],
-        vendors: vendors.value?.items ?? [],
-        categories: categories.value?.items ?? [],
-        applications: applications.value?.items ?? [],
+        processes: processes.items,
+        flows: flows.items,
+        domains: domains.items,
+        areas: areas.items,
+        parties: parties.items,
+        vendors: vendors.items,
+        categories: categories.items,
+        applications: applications.items,
     });
     const scene = $derived(focus ? processFocus(input, focus, t) : processLandscape(input, collapsed, t));
     const focusName = $derived(focus ? (input.processes.find((p) => p.id === focus)?.name ?? '') : '');
@@ -65,6 +65,7 @@
         <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>{t('graph.asList')}</button>
     </header>
     <p class="lead">{t(focus ? 'graph.process.focusLead' : 'graph.process.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}
