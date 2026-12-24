@@ -13,6 +13,8 @@
     import NavIcon from './lib/NavIcon.svelte';
     import { isIconName } from './lib/icons';
     import Due from './lib/Due.svelte';
+    import History from './lib/History.svelte';
+    import { mayReadHistory, viewRequests } from './lib/history';
     import Landscape from './lib/Landscape.svelte';
     import Overview from './lib/Overview.svelte';
     import Gdpr from './lib/Gdpr.svelte';
@@ -38,7 +40,7 @@
     import DeviceTable from './lib/DeviceTable.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
-    import { app, search } from './lib/tarol/screens';
+    import { app, reads, search } from './lib/tarol/screens';
     import { en as texts } from './lib/tarol/messages';
 
     // Same origin: the generated paths start with /api. With Entra ID the login's tokens and the signed-in account (D-78,
@@ -52,8 +54,14 @@
     const locale = 'en-CA';
     const notation = { dateTime: { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' } } as const;
     // the caller's roles decide which screens and commands are offered (the server decides what is allowed)
-    const me = query<{ roles: string[]; subject?: string }>(() => requests.tarolMe());
+    const me = query<{ roles: string[]; subject?: string; actor?: { id: string } }>(() => requests.tarolMe());
     const roles = $derived(me.value?.roles ?? []);
+    // D-132: every detail page shows its item's change history beside its fields, to those the host lets read it. With
+    // Entra ID the signed-in person's own changes carry their name (the others' their id: no users directory, suggestion 96)
+    const self = $derived(account && me.value?.actor ? { id: me.value.actor.id, name: account.user } : undefined);
+    const asides = $derived(
+        mayReadHistory(roles) ? Object.fromEntries(viewRequests(reads).map((r) => [r, historyAside])) : undefined,
+    );
     // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
     const gate = $derived(account ? access(me) : 'ok');
     let route = $state(location.hash);
@@ -213,6 +221,9 @@
         </a>
     </li>
 {/snippet}
+{#snippet historyAside(view: Readonly<Record<string, unknown>>)}
+    {#if typeof view['id'] === 'string'}<History id={view['id']} {self} {locale} />{/if}
+{/snippet}
 {#snippet icon(name: string)}{#if isIconName(name)}<NavIcon {name} />{/if}{/snippet}
 {#snippet listWithTable(list: ReturnType<typeof listOf>, change: string, table: string)}
     {#if mayEdit(change)}
@@ -368,6 +379,7 @@
             devices: devicesPage,
             hosts: hostsPage,
         }}
+        {asides}
         navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
         {icon}
     >
