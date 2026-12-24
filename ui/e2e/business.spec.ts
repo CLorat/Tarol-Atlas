@@ -158,8 +158,10 @@ test('a process says which regimes it falls under', async ({ page }) => {
     await page.goto('/#/processes');
     await page.getByRole('link', { name: 'Vehicle maintenance', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Vehicle maintenance', level: 1 })).toBeVisible();
-    await expect(page.getByText('ISO 9001:2015')).toBeVisible();
-    await expect(page.getByText('TAPA FSR 2023')).toHaveCount(0);
+    // the fields, not the change history beside them (D-132), which holds the same values
+    const fields = page.locator('.t-detail-main');
+    await expect(fields.getByText('ISO 9001:2015')).toBeVisible();
+    await expect(fields.getByText('TAPA FSR 2023')).toHaveCount(0);
 });
 
 // D-88: a page shows what refers to it, not only what it refers to
