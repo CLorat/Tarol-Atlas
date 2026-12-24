@@ -57,7 +57,7 @@
     const organisation = query<OrganisationDetails>(() => requests.organisationDetails());
     // the figures: the backend's counts, without rows (D-35)
     const figures = app.screens.find((s) => s.name === 'OverviewScreen')?.figures ?? [];
-    // the to-dos the app still computes read one page of each list (the server's limit is 200, upstream suggestion 53)
+    // the to-dos the app still computes read each list to its end (D-130); a finding can't say them yet (upstream suggestion 53)
     const sites = all<SitesRow>(() => requests.sites());
     const domains = all<BusinessDomainsRow>(() => requests.businessDomains());
     const areas = all<BusinessAreasRow>(() => requests.businessAreas());
