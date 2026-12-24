@@ -141,6 +141,24 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | done (#224) |
 | 13¹ | **No start without a database outside Development**: `AtlasStorage` on Tarol-Net's `UseNpgsqlOrInMemoryStore`; the read models, the history and the search index follow `UsesInMemoryStore`; in memory outside Development only with `Atlas:InMemory` (D-129) | in review (#225) |
 | 13² | **Whole lists**: the 24 pages of Atlas's own read every list to its end with Tarol-Svelte's `all()` in place of one page of 200 rows, and show a notice when a list was cut at 5,000 rows (D-130) | in review |
+| 13³ | **The GLPI sync's effect**: it loads its run first and does nothing once the run is over, stops without recording on a lost lease (Tarol-Net renews the lease now), and reads the lists with Tarol's `QueryRows` in place of a paging loop of its own (D-131) | in review |
+
+### Step 13³, the GLPI sync's effect (D-131) [verified, except on the test site]
+
+* `net/Atlas.Host/Glpi/GlpiSyncEffect.cs`: the run is loaded first (`IAggregateReader`); one that is not *Requested* any
+  more is left alone, GLPI is not asked. The lists are read through `QueryRows.Rows<TRow>()` (`GlpiSyncEffect.Rows`); the
+  loop over `ListQuery.After` is gone. `GlpiCleanup` reads through the same.
+* The lease: nothing to set in Atlas. Tarol-Net 0.8.0-beta.2 extends the running row's lease and cancels the effect's
+  token when it is lost; the effect passed the token on everywhere already, and a test now holds it to that.
+* `net/Atlas.Tests/GlpiSyncEffectRunTests.cs` (3, no Docker): a second call for a finished run; a lease lost during GLPI's
+  first write, and the next call; a list of 205 rows. Each fails once with the code broken on purpose (the check dropped,
+  the sync given no token, the first page only) and passes restored **[verified]**.
+* `dotnet test` 553/553 (with GLPI and PostgreSQL in containers), `model:verify`, `pnpm api:verify`, `pnpm verify` and
+  `pnpm e2e` (171 passed, 59 skipped) pass **[verified]**. A sync on the test site that outlives a minute **[unverified]**: its
+  duration there is not measured.
+* Changed behaviour: a list the store refuses to read is retried by the worker, no longer recorded as a failed run.
+* Not in this step: waiting for the projections before the lists are read (an effect is not told its event's position,
+  upstream suggestion 95); a lease per effect.
 
 ### Step 13², whole lists (D-130) [verified]
 
@@ -207,7 +225,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
   **[unverified]**.
 * Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()` (step 13²), the GLPI sync's check that its run
-  is still requested, and re-testing the open upstream suggestions against this version.
+  is still requested (step 13³), and re-testing the open upstream suggestions against this version.
 
 ### Step 1, what it gives [verified]
 

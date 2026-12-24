@@ -83,6 +83,21 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Meanwhile:** Atlas passes the framework's refusal on unchanged; `README.md`, the `Dockerfile` and D-129 name
   `Atlas__InMemory=true`.
 
+### 95. An effect that reads lists
+
+* **Met in:** D-131 (the GLPI sync's effect reads about 30 lists to their end).
+* **What happens:** a reaction and a reading change are given `QueryRows` (the rows of a list to its end, after the
+  projection has handled the event), an effect is not: `IEffect<TEvent>.Run` gets the event and `EffectContext(Name,
+  Recorded, IdempotencyKey)`, and a `RecordedEvent` has no feed position **[verified by reading]** (Tarol-Net
+  0.8.0-beta.2, `Effects.cs`, `QueryRows.cs`, `RecordedEvent.cs`). An effect that reads lists builds the reader from its
+  public constructor and cannot wait for the projections to reach its own event, so a sync requested right after a change
+  may read the lists without it.
+* **Suggestion:** the event's position on `EffectContext` (or the `PositionedEvent`), and a reader for effects as reactions
+  have one (`QueryRows` as a constructor or `Run` argument, created per row), so `rows.Rows<TRow>()` waits as it does in a
+  reaction.
+* **Meanwhile:** `GlpiSyncEffect.Rows`: `new QueryRows(reads, positions, tenant, GlobalPosition.Start, TimeSpan.Zero)`, which
+  reads without waiting, as the loop of Atlas's own did before; the next run (every 15 minutes) reads what one missed.
+
 ## Tarol-Language
 * **Done:** Tarol 0.1.0-preview.31's `AddProjections(p => p.MaxConcurrentBatches(n))` (default 8): Atlas sets 8 and peaks at
   15 connections on an empty store, 24 with 16, all 105 projections current in 15 s either way **[verified]** (D-78).
