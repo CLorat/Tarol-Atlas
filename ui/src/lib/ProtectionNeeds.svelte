@@ -8,8 +8,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -37,40 +36,39 @@
         type VendorProtectionRow,
         type VendorsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { protectionNeeds, type Source } from './protection';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const spaceNeeds = query<Page<NeedsRow>>(() => requests.needs({ limit: 200 }));
-    const spaceTypeNeeds = query<Page<SpaceTypeNeedsRow>>(() => requests.spaceTypeNeeds({ limit: 200 }));
-    const processes = query<Page<BusinessProcessesRow>>(() => requests.businessProcesses({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const systemNeeds = query<Page<SystemNeedsRow>>(() => requests.systemNeeds({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const spaceNeeds = all<NeedsRow>(() => requests.needs());
+    const spaceTypeNeeds = all<SpaceTypeNeedsRow>(() => requests.spaceTypeNeeds());
+    const processes = all<BusinessProcessesRow>(() => requests.businessProcesses());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const systemNeeds = all<SystemNeedsRow>(() => requests.systemNeeds());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const dataStores = all<DataStoresRow>(() => requests.dataStores());
     // D-41: what spaces earn through their type and hosts from what runs on them, kept by the server
-    const spaceTypeProtection = query<Page<SpaceTypeProtectionRow>>(() => requests.spaceTypeProtection({ limit: 200 }));
-    const hostProtection = query<Page<HostProtectionRow>>(() => requests.hostProtection({ limit: 200 }));
+    const spaceTypeProtection = all<SpaceTypeProtectionRow>(() => requests.spaceTypeProtection());
+    const hostProtection = all<HostProtectionRow>(() => requests.hostProtection());
     // D-70: what a cluster member earns through its cluster, kept by the server
-    const clusterMembers = query<Page<ClusterMembersRow>>(() => requests.clusterMembers({ limit: 200 }));
+    const clusterMembers = all<ClusterMembersRow>(() => requests.clusterMembers());
     // D-74: the equipment, what it earns from the hosts that depend on it (the server's), and what each host depends on
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const equipmentProtection = query<Page<EquipmentProtectionRow>>(() => requests.equipmentProtection({ limit: 200 }));
-    const hostDependencies = query<Page<HostDependenciesRow>>(() => requests.hostDependencies({ limit: 200 }));
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const equipmentProtection = all<EquipmentProtectionRow>(() => requests.equipmentProtection());
+    const hostDependencies = all<HostDependenciesRow>(() => requests.hostDependencies());
     // D-43: the vendors, their contracts, what the server keeps of what they cover, and the devices a contract may cover
-    const vendors = query<Page<VendorsRow>>(() => requests.vendors({ limit: 200 }));
-    const systemContracts = query<Page<SystemContractsRow>>(() => requests.systemContracts({ limit: 200 }));
-    const applicationContracts = query<Page<ApplicationContractsRow>>(() =>
-        requests.applicationContracts({ limit: 200 }),
-    );
-    const dataStoreContracts = query<Page<DataStoreContractsRow>>(() => requests.dataStoreContracts({ limit: 200 }));
-    const deviceContracts = query<Page<DeviceContractsRow>>(() => requests.deviceContracts({ limit: 200 }));
-    const hostContracts = query<Page<HostContractsRow>>(() => requests.hostContracts({ limit: 200 }));
-    const spaceContracts = query<Page<SpaceContractsRow>>(() => requests.spaceContracts({ limit: 200 }));
-    const vendorProtection = query<Page<VendorProtectionRow>>(() => requests.vendorProtection({ limit: 200 }));
-    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
+    const vendors = all<VendorsRow>(() => requests.vendors());
+    const systemContracts = all<SystemContractsRow>(() => requests.systemContracts());
+    const applicationContracts = all<ApplicationContractsRow>(() => requests.applicationContracts());
+    const dataStoreContracts = all<DataStoreContractsRow>(() => requests.dataStoreContracts());
+    const deviceContracts = all<DeviceContractsRow>(() => requests.deviceContracts());
+    const hostContracts = all<HostContractsRow>(() => requests.hostContracts());
+    const spaceContracts = all<SpaceContractsRow>(() => requests.spaceContracts());
+    const vendorProtection = all<VendorProtectionRow>(() => requests.vendorProtection());
+    const devices = all<DevicesRow>(() => requests.devices());
     const lists = [
         spaces,
         spaceNeeds,
@@ -98,35 +96,35 @@
         devices,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const p = $derived(
         protectionNeeds({
-            spaces: spaces.value?.items ?? [],
-            spaceNeeds: spaceNeeds.value?.items ?? [],
-            spaceTypeNeeds: spaceTypeNeeds.value?.items ?? [],
-            processes: processes.value?.items ?? [],
-            systems: systems.value?.items ?? [],
-            systemNeeds: systemNeeds.value?.items ?? [],
-            hosts: hosts.value?.items ?? [],
-            applications: applications.value?.items ?? [],
-            dataStores: dataStores.value?.items ?? [],
-            spaceTypeProtection: spaceTypeProtection.value?.items ?? [],
-            hostProtection: hostProtection.value?.items ?? [],
-            clusterMembers: clusterMembers.value?.items ?? [],
-            equipment: equipment.value?.items ?? [],
-            equipmentProtection: equipmentProtection.value?.items ?? [],
-            hostDependencies: hostDependencies.value?.items ?? [],
-            vendors: vendors.value?.items ?? [],
+            spaces: spaces.items,
+            spaceNeeds: spaceNeeds.items,
+            spaceTypeNeeds: spaceTypeNeeds.items,
+            processes: processes.items,
+            systems: systems.items,
+            systemNeeds: systemNeeds.items,
+            hosts: hosts.items,
+            applications: applications.items,
+            dataStores: dataStores.items,
+            spaceTypeProtection: spaceTypeProtection.items,
+            hostProtection: hostProtection.items,
+            clusterMembers: clusterMembers.items,
+            equipment: equipment.items,
+            equipmentProtection: equipmentProtection.items,
+            hostDependencies: hostDependencies.items,
+            vendors: vendors.items,
             coverage: [
-                ...(systemContracts.value?.items ?? []),
-                ...(applicationContracts.value?.items ?? []),
-                ...(dataStoreContracts.value?.items ?? []),
-                ...(deviceContracts.value?.items ?? []),
-                ...(hostContracts.value?.items ?? []),
-                ...(spaceContracts.value?.items ?? []),
+                ...systemContracts.items,
+                ...applicationContracts.items,
+                ...dataStoreContracts.items,
+                ...deviceContracts.items,
+                ...hostContracts.items,
+                ...spaceContracts.items,
             ],
-            vendorProtection: vendorProtection.value?.items ?? [],
-            devices: devices.value?.items ?? [],
+            vendorProtection: vendorProtection.items,
+            devices: devices.items,
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -153,6 +151,7 @@
 <article class="protection">
     <h1>{t('protection.title')}</h1>
     <p>{t('protection.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

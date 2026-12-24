@@ -5,26 +5,27 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import { requests, type ScopesRow } from './api';
+    import Incomplete from './Incomplete.svelte';
 
     const t = getMessages();
-    const scopes = query<Page<ScopesRow>>(() => requests.scopes({ limit: 200, state: 'Active' }));
+    const scopes = all<ScopesRow>(() => requests.scopes({ state: 'Active' }));
 </script>
 
 <article>
     <h1>{t('statements.title')}</h1>
     <p>{t('statements.lead')}</p>
+    <Incomplete lists={[scopes]} />
     {#if scopes.violation}
         <p role="alert">{t(scopes.violation.kind === 'invalid' ? 'error.generic' : scopes.violation.code)}</p>
-    {:else if scopes.value === undefined}
+    {:else if !scopes.ready}
         <p aria-busy="true">{t('statement.loading')}</p>
-    {:else if scopes.value.items.length === 0}
+    {:else if scopes.items.length === 0}
         <p>{t('statements.none')} <a href="#/scopes">{t('statements.set')}</a></p>
     {:else}
         <ul>
-            {#each scopes.value.items as s (s.id)}
+            {#each scopes.items as s (s.id)}
                 <li>
                     <a href="#/scopes/{s.id}/statement">{s.name}</a>
                 </li>

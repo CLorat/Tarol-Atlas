@@ -6,8 +6,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -17,30 +16,31 @@
         type InterfacesRow,
         type TechnicalSystemsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import Canvas from './graph/Canvas.svelte';
     import EdgeList from './graph/EdgeList.svelte';
     import { categoryLanes, systemsView } from './dataflowgraph';
 
     const { tab = 'systems' }: { tab?: 'systems' | 'categories' } = $props();
     const t = getMessages();
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const stores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const devices = query<Page<DevicesRow>>(() => requests.devices({ limit: 200 }));
-    const categories = query<Page<DataCategoriesRow>>(() => requests.dataCategories({ limit: 200 }));
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const stores = all<DataStoresRow>(() => requests.dataStores());
+    const devices = all<DevicesRow>(() => requests.devices());
+    const categories = all<DataCategoriesRow>(() => requests.dataCategories());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
     const lists = [interfaces, applications, stores, devices, categories, systems];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     let asList = $state(false);
     let picked: string | null = $state(null);
     const input = $derived({
-        interfaces: interfaces.value?.items ?? [],
-        applications: applications.value?.items ?? [],
-        stores: stores.value?.items ?? [],
-        devices: devices.value?.items ?? [],
-        categories: categories.value?.items ?? [],
-        systems: systems.value?.items ?? [],
+        interfaces: interfaces.items,
+        applications: applications.items,
+        stores: stores.items,
+        devices: devices.items,
+        categories: categories.items,
+        systems: systems.items,
     });
     const scene = $derived(tab === 'categories' ? categoryLanes(input, t) : systemsView(input, t));
 </script>
@@ -61,6 +61,7 @@
         <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>{t('graph.asList')}</button>
     </header>
     <p class="lead">{t(tab === 'categories' ? 'graph.data.leadCategories' : 'graph.data.leadSystems')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

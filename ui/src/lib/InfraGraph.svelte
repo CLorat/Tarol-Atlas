@@ -5,8 +5,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type ApplicationsRow,
@@ -16,30 +15,31 @@
         type HostsRow,
         type TechnicalSystemsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import Canvas from './graph/Canvas.svelte';
     import EdgeList from './graph/EdgeList.svelte';
     import { infraLayers } from './infragraph';
 
     const t = getMessages();
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const stores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const members = query<Page<ClusterMembersRow>>(() => requests.clusterMembers({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const stores = all<DataStoresRow>(() => requests.dataStores());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const members = all<ClusterMembersRow>(() => requests.clusterMembers());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
     const lists = [systems, applications, stores, hosts, members, equipment];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     let asList = $state(false);
     let picked: string | null = $state(null);
     let toggled: ReadonlySet<string> = $state(new Set());
     const input = $derived({
-        systems: systems.value?.items ?? [],
-        applications: applications.value?.items ?? [],
-        stores: stores.value?.items ?? [],
-        hosts: hosts.value?.items ?? [],
-        members: members.value?.items ?? [],
-        equipment: equipment.value?.items ?? [],
+        systems: systems.items,
+        applications: applications.items,
+        stores: stores.items,
+        hosts: hosts.items,
+        members: members.items,
+        equipment: equipment.items,
     });
     const scene = $derived(infraLayers(input, toggled, t));
     function toggle(group: string): void {
@@ -55,6 +55,7 @@
         <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>{t('graph.asList')}</button>
     </header>
     <p class="lead">{t('graph.infra.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

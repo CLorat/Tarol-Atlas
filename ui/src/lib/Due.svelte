@@ -6,22 +6,23 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import { requests, type TarolFindingsRow } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { due, dueCodes } from './leadership';
 
     const t = getMessages();
-    const rows = query<Page<TarolFindingsRow>>(() => requests.tarolFindings({ code: dueCodes, limit: 200 }));
-    const items = $derived(due(rows.value?.items ?? []));
+    const rows = all<TarolFindingsRow>(() => requests.tarolFindings({ code: dueCodes }));
+    const items = $derived(due(rows.items));
 </script>
 
 <article>
     <h1>{t('due.title')}</h1>
     <p>{t('due.lead')}</p>
+    <Incomplete lists={[rows]} />
     {#if rows.violation}
         <p role="alert">{t(rows.violation.kind === 'invalid' ? 'error.generic' : rows.violation.code)}</p>
-    {:else if rows.value === undefined}
+    {:else if !rows.ready}
         <p aria-busy="true">{t('due.loading')}</p>
     {:else if items.length === 0}
         <p>{t('due.none')}</p>

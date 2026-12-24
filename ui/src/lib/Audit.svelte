@@ -7,8 +7,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type AccountsRow,
@@ -27,30 +26,29 @@
         type TechnicalSystemCharacteristicsRow,
         type TechnicalSystemsRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { audit, met, type AuditRow } from './audit';
     import { inherited, register } from './risks';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
-    const risks = query<Page<RisksRow>>(() => requests.risks({ limit: 200 }));
-    const regimes = query<Page<RegimesRow>>(() => requests.regimes({ limit: 200 }));
-    const requirements = query<Page<RequirementsRow>>(() => requests.requirements({ limit: 200 }));
-    const fulfilments = query<Page<FulfilmentsRow>>(() => requests.fulfilments({ limit: 200 }));
-    const spaces = query<Page<SpacesRow>>(() => requests.spaces({ limit: 200 }));
-    const spaceCharacteristics = query<Page<SpaceCharacteristicsRow>>(() =>
-        requests.spaceCharacteristics({ limit: 200 }),
+    const risks = all<RisksRow>(() => requests.risks());
+    const regimes = all<RegimesRow>(() => requests.regimes());
+    const requirements = all<RequirementsRow>(() => requests.requirements());
+    const fulfilments = all<FulfilmentsRow>(() => requests.fulfilments());
+    const spaces = all<SpacesRow>(() => requests.spaces());
+    const spaceCharacteristics = all<SpaceCharacteristicsRow>(() => requests.spaceCharacteristics());
+    const systems = all<TechnicalSystemsRow>(() => requests.technicalSystems());
+    const systemCharacteristics = all<TechnicalSystemCharacteristicsRow>(() =>
+        requests.technicalSystemCharacteristics(),
     );
-    const systems = query<Page<TechnicalSystemsRow>>(() => requests.technicalSystems({ limit: 200 }));
-    const systemCharacteristics = query<Page<TechnicalSystemCharacteristicsRow>>(() =>
-        requests.technicalSystemCharacteristics({ limit: 200 }),
-    );
-    const applications = query<Page<ApplicationsRow>>(() => requests.applications({ limit: 200 }));
-    const hosts = query<Page<HostsRow>>(() => requests.hosts({ limit: 200 }));
-    const hostCharacteristics = query<Page<HostCharacteristicsRow>>(() => requests.hostCharacteristics({ limit: 200 }));
-    const equipment = query<Page<EquipmentListRow>>(() => requests.equipmentList({ limit: 200 }));
-    const dataStores = query<Page<DataStoresRow>>(() => requests.dataStores({ limit: 200 }));
-    const accounts = query<Page<AccountsRow>>(() => requests.accounts({ limit: 200 }));
-    const vpns = query<Page<VpnsRow>>(() => requests.vpns({ limit: 200 }));
+    const applications = all<ApplicationsRow>(() => requests.applications());
+    const hosts = all<HostsRow>(() => requests.hosts());
+    const hostCharacteristics = all<HostCharacteristicsRow>(() => requests.hostCharacteristics());
+    const equipment = all<EquipmentListRow>(() => requests.equipmentList());
+    const dataStores = all<DataStoresRow>(() => requests.dataStores());
+    const accounts = all<AccountsRow>(() => requests.accounts());
+    const vpns = all<VpnsRow>(() => requests.vpns());
     const lists = [
         risks,
         regimes,
@@ -69,39 +67,34 @@
         vpns,
     ];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const rows = $derived(
-        register(
-            risks.value?.items ?? [],
-            regimes.value?.items ?? [],
-            { systems: systems.value?.items ?? [], spaces: spaces.value?.items ?? [] },
-            requirements.value?.items ?? [],
-        ),
+        register(risks.items, regimes.items, { systems: systems.items, spaces: spaces.items }, requirements.items),
     );
     const carried = $derived(
         inherited(rows, {
-            spaces: spaces.value?.items ?? [],
-            spaceCharacteristics: spaceCharacteristics.value?.items ?? [],
-            systems: systems.value?.items ?? [],
-            systemCharacteristics: systemCharacteristics.value?.items ?? [],
-            applications: applications.value?.items ?? [],
-            hosts: hosts.value?.items ?? [],
-            hostCharacteristics: hostCharacteristics.value?.items ?? [],
-            equipment: equipment.value?.items ?? [],
-            dataStores: dataStores.value?.items ?? [],
-            accounts: accounts.value?.items ?? [],
-            vpns: vpns.value?.items ?? [],
+            spaces: spaces.items,
+            spaceCharacteristics: spaceCharacteristics.items,
+            systems: systems.items,
+            systemCharacteristics: systemCharacteristics.items,
+            applications: applications.items,
+            hosts: hosts.items,
+            hostCharacteristics: hostCharacteristics.items,
+            equipment: equipment.items,
+            dataStores: dataStores.items,
+            accounts: accounts.items,
+            vpns: vpns.items,
         }),
     );
     // the regimes that have risks, by name; the first is chosen until the reader picks another
     const withRisks = $derived(
-        (regimes.value?.items ?? [])
+        regimes.items
             .filter((g) => rows.some((r) => r.regimes.some((x) => x.id === g.id)))
             .sort((a, b) => a.name.localeCompare(b.name)),
     );
     let picked = $state('');
     const regime = $derived(picked !== '' ? picked : (withRisks[0]?.id ?? ''));
-    const result = $derived(audit(regime, rows, carried, fulfilments.value?.items ?? []));
+    const result = $derived(audit(regime, rows, carried, fulfilments.items));
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
     const status = (s: string | null): string =>
         s === null ? t('audit.neverReviewed') : label(`enum.FulfilmentStatus.${s}`);
@@ -163,6 +156,7 @@
 <article class="audit">
     <h1>{t('audit.title')}</h1>
     <p>{t('audit.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}

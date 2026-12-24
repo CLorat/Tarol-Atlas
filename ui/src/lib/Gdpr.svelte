@@ -8,8 +8,7 @@
 -->
 <script lang="ts">
     import { getMessages } from '@clorat/tarol-design';
-    import { query } from '@clorat/tarol-svelte';
-    import type { Page } from '@clorat/tarol-client';
+    import { all } from '@clorat/tarol-svelte';
     import {
         requests,
         type DataCategoriesRow,
@@ -17,23 +16,24 @@
         type DataStoragesRow,
         type InterfacesRow,
     } from './api';
+    import Incomplete from './Incomplete.svelte';
     import { gdpr, type GdprUse } from './gdpr';
     import { en as texts } from './tarol/messages';
 
     const t = getMessages();
-    const categories = query<Page<DataCategoriesRow>>(() => requests.dataCategories({ limit: 200 }));
-    const storages = query<Page<DataStoragesRow>>(() => requests.dataStorages({ limit: 200 }));
-    const processings = query<Page<DataProcessingsRow>>(() => requests.dataProcessings({ limit: 200 }));
-    const interfaces = query<Page<InterfacesRow>>(() => requests.interfaces({ limit: 200 }));
+    const categories = all<DataCategoriesRow>(() => requests.dataCategories());
+    const storages = all<DataStoragesRow>(() => requests.dataStorages());
+    const processings = all<DataProcessingsRow>(() => requests.dataProcessings());
+    const interfaces = all<InterfacesRow>(() => requests.interfaces());
     const lists = [categories, storages, processings, interfaces];
     const failed = $derived(lists.find((l) => l.violation)?.violation);
-    const ready = $derived(lists.every((l) => l.value !== undefined));
+    const ready = $derived(lists.every((l) => l.ready));
     const record = $derived(
         gdpr({
-            categories: categories.value?.items ?? [],
-            storages: storages.value?.items ?? [],
-            processings: processings.value?.items ?? [],
-            interfaces: interfaces.value?.items ?? [],
+            categories: categories.items,
+            storages: storages.items,
+            processings: processings.items,
+            interfaces: interfaces.items,
         }),
     );
     const label = (key: string): string => (texts as Record<string, string>)[key] ?? key;
@@ -42,6 +42,7 @@
 <article class="gdpr">
     <h1>{t('gdpr.title')}</h1>
     <p>{t('gdpr.lead')}</p>
+    <Incomplete {lists} />
     {#if failed}
         <p role="alert">{t(failed.kind === 'invalid' ? 'error.generic' : failed.code)}</p>
     {:else if !ready}
