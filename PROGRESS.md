@@ -138,6 +138,29 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE5 | **Firewall rules as a table, with paste** (T-2, D-125): name, action, from, to, ports, purpose and interfaces edited in place, a rule export pasted in as rules, removed from the row's menu; the list carries zones, segments, purpose and interfaces (version 2) | in review |
 | TE6 | **Devices as a table** (the owner: "do hosts and devices as tables too", D-126): name, kind, manufacturer, model, where, segments and owner edited in place, added as rows; the list carries the segments (version 4) | in review |
 | TE7 | **Hosts as a table** (the owner, D-127): name, type, operating system, runs on, where, provider, segments, IP address and owner edited in place, added as rows; the table reads a list of its own with segments and IP address (the Hosts list still fits 1440 px) | in review |
+| 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | in review |
+
+### Step 13, Tarol 0.8.0-beta.2 (D-128) [verified, except on the test site]
+
+* `Directory.Build.props`, `package.json`, `ui/package.json` and both lock files at 0.8.0-beta.2.
+* `model/vendor.tarol`: the guard `later` is `laterEnd` (a keyword now, upstream suggestion 92). `model/business.tarol`,
+  `party.tarol`, `policy.tarol`, `space.tarol`, `technical-system.tarol`: 16 `upcast from` blocks of older versions, from
+  the history (`git log -p -- model`), which `tarol check` asks for now. `model/tests.tarol`: 11 tests, each reads a
+  version 1 payload through every block.
+* Generated: 16 more upcasters, `Atlas.Search.cs` with `Version` (the lock's `search`, version 1), ten skips with
+  `SequenceEqual`, the `tarol-model` skill of this version. `ui/openapi.json` and `ui/src/lib/api.ts` regenerated: no change.
+* `net/Atlas.Host`: `AddSearch(s => s.AddAtlas().Version += AtlasStorage.SearchIndexesBeforeTheCount)`, the one step by
+  hand; `SearchVersionTests` holds it.
+* `npm run model:verify`, `dotnet build` (0 warnings) and `dotnet test` (PostgreSQL and GLPI in containers), `pnpm api:verify`,
+  `pnpm verify`, `pnpm e2e` **[verified]**. Broken on purpose, each fails and passes restored **[verified]**: the host
+  without the `+= 1` (`SearchVersionTests`), `upcast from 2 { kind <- "Supporting" … }` (`AProcessDefinedFirstIsValueCreating`).
+* What changes for whoever runs Atlas, from Tarol-Net's changelog **[verified by reading]**: the PostgreSQL schema goes to
+  version 7 at start (the table `seeds`, additive); a seed that stopped half-way refuses the next start; a caller without a
+  grant gets 403 before the request is read; `/health/tarol` has the entry `tarol-store`, Degraded on the in-memory store
+  outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
+  **[unverified]**.
+* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage`, whole lists with `all()`, the GLPI sync's check that its run
+  is still requested, and re-testing the open upstream suggestions against this version.
 
 ### Step 1, what it gives [verified]
 

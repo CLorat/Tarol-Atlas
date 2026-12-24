@@ -121,18 +121,17 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   the generated code uses.
 * **Meanwhile:** the field is `outcome`.
 
-### 32. Upcasts from more than the version before
+### 32. Upcasts from more than the version before (done, Tarol 0.8.0-beta.2)
 
 * **Met in:** D-19 (`BusinessProcess.Defined`, `Policy.Drafted` and `Policy.Changed` go from version 2 to 3); again in D-52
   (`Team.Formed` would have gone to version 3 for its parent: a sub-team gets the event `FormedInside` instead, so the
   version 1 upcast stays).
-* **What happens:** an event may carry only `upcast from n-1`; `check` refuses a second block (`version 3 upcasts from 2, not 1`), and
-  the generator then writes only the V2ToV3 upcaster, so a stored version 1 payload no longer reads **[verified]**
+* **What happened:** an event carried only `upcast from n-1`; `check` refused a second block (`version 3 upcasts from 2, not 1`),
+  and the generator wrote only the V2ToV3 upcaster, so a stored version 1 payload no longer read **[verified]**
   (`@clorat/tarol` 0.1.0-preview.25).
-* **Suggestion:** keep every `upcast from k` block and generate the chain (V1ToV2, V2ToV3), or keep the earlier upcasters
-  from the last released model.
-* **Meanwhile:** none of Atlas's stores holds a version 1 payload of these events (the test site was reset with version 2);
-  D-19 says so.
+* **Done:** `@clorat/tarol` 0.8.0-beta.2 keeps one `upcast from k` block per older version and generates the chain; `check`
+  refuses a version 3 event without them. D-128 wrote the 16 dropped blocks of Atlas's 11 events again, from the model's
+  history, and a model test reads a version 1 payload of each **[verified]**.
 
 ### 33. An enum member in an upcast
 
@@ -628,6 +627,19 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** `==` and `!=` between two optionals of the same type, absent equal to absent, so a command can skip when
   optional inputs equal the state.
 * **Meanwhile:** *Reconnect* records the same ends again as an event; the table sends it only when an end changed.
+
+### 92. A new keyword takes a name the model already uses, and the changelog doesn't say so
+
+* **Met in:** D-128 (the upgrade from 0.1.0-preview.33 to 0.8.0-beta.2).
+* **What happens:** `later` became a keyword with the model tests' `later 1 d` (0.1.0-preview.34). Atlas's guard `later` in
+  `RenewContract` then stops `tarol check` with nine parser errors on its line (`Expecting token of type 'ID' but found
+  'later'`, `Could not resolve reference to Typeable named 'ends'`, …), none of which says that the name is a keyword now
+  **[verified]**. The changelog names `Photo` as a new keyword (0.1.0-preview.35), not `later`.
+* **Suggestion:** let a keyword that only begins a test step stay a name elsewhere (a guard's, a field's), as the grammar
+  does for other words; or say "`later` is a keyword: rename it" in one diagnostic; and list every new keyword in the
+  changelog's upgrade line.
+* **Meanwhile:** the guard is named `laterEnd`. A guard's name is in no generated file; the error clients see
+  (`Contract.RenewalNotLater`) is the same.
 
 ## Tarol-Svelte
 
