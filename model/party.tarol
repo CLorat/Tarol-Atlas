@@ -172,6 +172,7 @@ aggregate Requirement {
     spaceTypes: List<SpaceType>
     systems: List<TechnicalSystem>
     systemTypes: List<SystemType>
+    upcast from 1 { regime <- null }
     upcast from 2 { spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
     -> InForce
   }
@@ -188,6 +189,7 @@ aggregate Requirement {
     spaceTypes: List<SpaceType>
     systems: List<TechnicalSystem>
     systemTypes: List<SystemType>
+    upcast from 1 { regime <- null }
     upcast from 2 { spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
   }
   /// D-85: a requirement the organisation asks of itself to reduce a risk, without an interested party.

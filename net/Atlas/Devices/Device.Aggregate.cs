@@ -92,7 +92,7 @@ public partial class Device : AggregateRoot<Device>
     public Result AssignDeviceSegments(IReadOnlyList<Id<Segment>> segments)
     {
         if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (Segments == segments) return Result.Success();
+        if (Segments.SequenceEqual(segments)) return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 }

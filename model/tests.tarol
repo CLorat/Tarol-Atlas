@@ -3439,3 +3439,61 @@ test ASegmentIsRoutedByARouterFirewallOrSwitch {
   when RouteSegment { routedBy <- ups } on srv by ada
   then error SegmentRouterKind
 }
+
+// Tarol 0.8.0-beta.2 (D-77 there): an event keeps the upcast of every older version. Each of these reads a payload as
+// version 1 stored it, through every block up to today's version; before, only the newest block was kept and it didn't read.
+
+test AnAreaEstablishedWithAKindHasNoDomains {
+  when upcast BusinessArea.Established from 1 { owner <- "00000000-0000-0000-0000-000000000001"  name <- "Transport"  kind <- "Core" }
+  then reads { name <- "Transport"  domains <- []  description <- null }
+}
+
+test AnAreasFirstChangeKeepsItsDescription {
+  when upcast BusinessArea.Changed from 1 { kind <- "Core"  description <- "Moves goods." }
+  then reads { description <- "Moves goods." }
+}
+
+test AProcessDefinedFirstIsValueCreating {
+  when upcast BusinessProcess.Defined from 1 { area <- "00000000-0000-0000-0000-000000000001"  owner <- "00000000-0000-0000-0000-000000000002"  name <- "Line haul"  sites <- [] }
+  then reads { name <- "Line haul"  kind <- ValueCreating  domains <- []  regimes <- [] }
+}
+
+test ARequirementRecordedFirstHasNoRegimeOrAssets {
+  when upcast Requirement.Recorded from 1 { party <- "00000000-0000-0000-0000-000000000001"  owner <- "00000000-0000-0000-0000-000000000002"  title <- "Keep driving times"  source <- "Law"  addressed <- false  areas <- []  sites <- [] }
+  then reads { title <- "Keep driving times"  regime <- null  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
+}
+
+test ARequirementsFirstChangeHasNoRegimeOrAssets {
+  when upcast Requirement.Changed from 1 { title <- "Keep driving times"  source <- "Law"  addressed <- true  areas <- []  sites <- [] }
+  then reads { title <- "Keep driving times"  regime <- null  spaces <- []  spaceTypes <- []  systems <- []  systemTypes <- [] }
+}
+
+test APolicyDraftedFirstLosesItsPersonAsApprover {
+  when upcast Policy.Drafted from 1 { owner <- "00000000-0000-0000-0000-000000000001"  approver <- "00000000-0000-0000-0000-000000000002"  title <- "Information security policy"  reviewDays <- 365  scopes <- [] }
+  then reads { title <- "Information security policy"  approver <- null  requirements <- []  areas <- []  sites <- [] }
+}
+
+test APolicysFirstChangeLosesItsPersonAsApprover {
+  when upcast Policy.Changed from 1 { approver <- "00000000-0000-0000-0000-000000000002"  title <- "Information security policy"  reviewDays <- 365  scopes <- [] }
+  then reads { reviewDays <- 365  approver <- null  requirements <- []  areas <- []  sites <- [] }
+}
+
+test ASpaceAddedFirstIsFixed {
+  when upcast Space.Added from 1 { site <- "00000000-0000-0000-0000-000000000001"  type <- "00000000-0000-0000-0000-000000000002"  name <- "Server room"  protection <- "Restricted"  owner <- "00000000-0000-0000-0000-000000000003" }
+  then reads { name <- "Server room"  mobility <- Fixed  units <- null }
+}
+
+test ASystemAddedFirstKeepsItsVendorAsANote {
+  when upcast TechnicalSystem.Added from 1 { name <- "TMS"  type <- "00000000-0000-0000-0000-000000000001"  vendor <- "SAP"  owner <- "00000000-0000-0000-0000-000000000002" }
+  then reads { parent <- null  units <- null  vendorText <- "SAP"  vendor <- null }
+}
+
+test ASystemNeedRecordedFirstHasNormalNeeds {
+  when upcast SystemNeed.Recorded from 1 { process <- "00000000-0000-0000-0000-000000000001"  technicalSystem <- "00000000-0000-0000-0000-000000000002"  importance <- "Needed" }
+  then reads { importance <- Needed  confidentiality <- Normal  integrity <- Normal  availability <- Normal }
+}
+
+test ASystemNeedsFirstChangeHasNormalNeeds {
+  when upcast SystemNeed.Changed from 1 { importance <- "Helpful"  note <- "Only for planning." }
+  then reads { importance <- Helpful  confidentiality <- Normal  integrity <- Normal  availability <- Normal }
+}

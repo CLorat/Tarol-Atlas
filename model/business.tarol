@@ -157,12 +157,14 @@ aggregate BusinessArea {
     name: BusinessAreaName
     domains: List<BusinessDomain>
     description: Description?
+    upcast from 1 { domains <- [] }
     upcast from 2 { }
     -> Active
   }
   event Renamed en "Renamed" de "Umbenannt" { name: BusinessAreaName }
   event Changed version 3 en "Changed" de "Geändert" {
     description: Description?
+    upcast from 1 { }
     upcast from 2 { }
   }
   event DomainsSet en "Domains set" de "Domänen gesetzt" { domains: List<BusinessDomain> }
@@ -284,6 +286,9 @@ aggregate BusinessProcess {
     boundary: ProcessBoundary?
     sites: List<Site>
     regimes: List<Regime>
+    upcast from 1 { regimes <- [] }
+    upcast from 2 { kind <- "ValueCreating"  domains <- [] }
+    upcast from 3 { protection <- "Internal"  confidentiality <- "Normal"  integrity <- "Normal"  availability <- "Normal" }
     upcast from 4 { }
     -> Active
   }

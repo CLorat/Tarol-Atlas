@@ -15057,5 +15057,156 @@
         }
       ]
     }
+  },
+  "search": {
+    "Atlas": {
+      "version": 1,
+      "types": {
+        "Account": [
+          "title name: AccountName weight A"
+        ],
+        "AccountType": [
+          "title name: AccountTypeName weight A"
+        ],
+        "Application": [
+          "title name: ComponentName weight A"
+        ],
+        "BusinessArea": [
+          "title name: BusinessAreaName weight A"
+        ],
+        "BusinessDomain": [
+          "title name: BusinessDomainName weight A"
+        ],
+        "BusinessProcess": [
+          "title name: ProcessName weight A"
+        ],
+        "Characteristic": [
+          "title name: CharacteristicName weight A"
+        ],
+        "Clause": [
+          "title title: ClauseTitle weight A"
+        ],
+        "Communication": [
+          "title subject: CommunicationSubject weight A"
+        ],
+        "Contract": [
+          "title subject: ContractSubject weight A"
+        ],
+        "DataCategory": [
+          "title name: DataCategoryName weight A"
+        ],
+        "DataStore": [
+          "title name: ComponentName weight A"
+        ],
+        "DataStoreType": [
+          "title name: DataStoreTypeName weight A"
+        ],
+        "Device": [
+          "title name: ComponentName weight A"
+        ],
+        "Equipment": [
+          "title name: EquipmentName weight A"
+        ],
+        "EquipmentType": [
+          "title name: EquipmentTypeName weight A"
+        ],
+        "FirewallRule": [
+          "title name: RuleName weight A"
+        ],
+        "Framework": [
+          "title name: FrameworkName weight A"
+        ],
+        "GlpiLink": [
+          "title name: AtlasItemName weight A"
+        ],
+        "Host": [
+          "title name: HostName weight A"
+        ],
+        "HostType": [
+          "title name: HostTypeName weight A"
+        ],
+        "InterestedParty": [
+          "title name: PartyName weight A"
+        ],
+        "Interface": [
+          "title name: InterfaceName weight A"
+        ],
+        "Maker": [
+          "title name: MakerName weight A"
+        ],
+        "ManagementReview": [
+          "title title: ReviewTitle weight A"
+        ],
+        "ManagementRole": [
+          "title name: RoleName weight A"
+        ],
+        "NetworkLink": [
+          "title name: LinkName weight A"
+        ],
+        "NetworkZone": [
+          "title name: ZoneName weight A"
+        ],
+        "Objective": [
+          "title title: ObjectiveTitle weight A"
+        ],
+        "OperatingSystem": [
+          "title name: OperatingSystemName weight A"
+        ],
+        "Policy": [
+          "title title: PolicyTitle weight A"
+        ],
+        "ProcessFlow": [
+          "title subject: FlowSubject weight A"
+        ],
+        "Regime": [
+          "title name: RegimeName weight A"
+        ],
+        "Requirement": [
+          "title title: RequirementTitle weight A"
+        ],
+        "Risk": [
+          "title title: RiskTitle weight A"
+        ],
+        "Scope": [
+          "title name: ScopeName weight A"
+        ],
+        "Segment": [
+          "title name: SegmentName weight A"
+        ],
+        "Site": [
+          "title name: SiteName weight A"
+        ],
+        "SiteCategory": [
+          "title name: SiteCategoryName weight A"
+        ],
+        "Space": [
+          "title name: SpaceName weight A"
+        ],
+        "SpaceType": [
+          "title name: SpaceTypeName weight A"
+        ],
+        "SystemType": [
+          "title name: SystemTypeName weight A"
+        ],
+        "Team": [
+          "title name: TeamName weight A"
+        ],
+        "TechnicalSystem": [
+          "title name: SystemName weight A"
+        ],
+        "Vendor": [
+          "title name: VendorName weight A"
+        ],
+        "VendorKind": [
+          "title name: VendorKindName weight A"
+        ],
+        "Vpn": [
+          "title name: VpnName weight A"
+        ],
+        "WanLink": [
+          "title name: WanLinkName weight A"
+        ]
+      }
+    }
   }
 }
