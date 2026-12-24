@@ -142,6 +142,30 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹ | **No start without a database outside Development**: `AtlasStorage` on Tarol-Net's `UseNpgsqlOrInMemoryStore`; the read models, the history and the search index follow `UsesInMemoryStore`; in memory outside Development only with `Atlas:InMemory` (D-129) | in review (#225) |
 | 13² | **Whole lists**: the 24 pages of Atlas's own read every list to its end with Tarol-Svelte's `all()` in place of one page of 200 rows, and show a notice when a list was cut at 5,000 rows (D-130) | in review |
 | 13³ | **The GLPI sync's effect**: it loads its run first and does nothing once the run is over, stops without recording on a lost lease (Tarol-Net renews the lease now), and reads the lists with Tarol's `QueryRows` in place of a paging loop of its own (D-131) | in review |
+| 13⁴ | **The change history on the detail pages**: every detail page shows its item's changes beside its fields (time, who, event, values before and after), with Tarol-Svelte's `ChangeHistory`; ids in values are named; offered to those the host lets read `/api/history` (D-132) | in review |
+
+### Step 13⁴, the change history on the detail pages (D-132) [verified, except with Entra ID]
+
+* `ui/src/lib/History.svelte`: `changeHistory(requests.tarolAudit, () => [id], { limits: limits.tarolAudit })` and
+  `<ChangeHistory>` under the heading *Change history*; `label` is `batchLabels` over the lists of the aggregates the
+  shown ids refer to, read whole with `readAll`, each once and only when the history shows such an id.
+* `ui/src/lib/history.ts` (pure): `historyReaders` / `mayReadHistory` (the host's policy `history`), `viewRequests` (the
+  manifest's 59 views), `referencesOf` and `referencedIds` (which aggregate an id in a changed value belongs to),
+  `rowNames`. `App.svelte` gives ScreenApp one `asides` entry per view when the roles may read the history.
+* `net/Atlas.Host/Program.cs`: comments only (the stale "not in the OpenAPI document" at `MapAudit`; the policy names
+  the app's `historyReaders`). No model change, no generated file changed.
+* Tests: `history.test.ts` (6) and `e2e/history.spec.ts` (2: a viewer on a seeded host, ids named, axe clean; an editor's
+  rename of the test's own characteristic joins the list). Each fails once on purpose (the role check always true, lists
+  taken as views, references from the view only, a record's keys not looked up, an empty name kept; in the app: no
+  names looked up, no `asides`) and passes restored **[verified]**. Four older e2e checks (`steering`, `assets`,
+  `business`) name the fields part of the page now: the history shows the same values, and they failed on and off.
+* `pnpm verify` (204 unit tests), `pnpm e2e` (173 passed, 60 skipped, three runs), `dotnet test` 553/553 **[verified]**.
+  The page run and looked at: `docs/screenshots/history.png` (1440 px) and at 700 px, where the history is below the
+  fields **[verified]**. With Entra ID (the person's name on their own changes) **[unverified]**: no directory here.
+* Changed for users: a detail page is two columns on a wide screen; a wide related list scrolls sideways sooner.
+* Not in this step: names for other people's changes (a users directory is the owner's decision, D-132); a history by
+  default from the model and ScreenApp (upstream suggestion 96); the other screenshots of detail pages in
+  `docs/screenshots/` are from before the history.
 
 ### Step 13³, the GLPI sync's effect (D-131) [verified, except on the test site]
 

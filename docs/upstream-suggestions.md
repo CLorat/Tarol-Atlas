@@ -843,3 +843,29 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   `refresh()`), and a default component for "not complete" beside the default error and loading texts, so a page can't
   forget the notice.
 * **Meanwhile:** the three lines per page, and `Incomplete.svelte` with the text `list.incomplete`.
+
+### 96. The change history on a generated detail page
+
+* **Met in:** D-132 (the history on Atlas's 59 detail pages).
+* **What happens:** an app that maps Tarol.Audit's list gets `requests.tarolAudit`, `limits.tarolAudit` and the texts
+  `event.…` generated, and `ChangeHistory` exists, but nothing puts them together: ScreenApp shows no history, the model
+  has no word for one, and each app writes the `asides` map, the loader and the names by hand **[verified by reading]**
+  (tarol-components 0.8.0-beta.2: `ScreenApp.svelte` and `ScreenDetail.svelte` have no audit reference; ScreenApp
+  already finds `tarolFindings` in the generated requests). Four things are missing with it:
+  1. **Who may read it.** The audit entry's policy is the host's (`MapAudit("/api/history", "history")`); the generated
+     `access` has `tarolFindings` but no `tarolAudit`, so `app.may('tarolAudit', roles)` cannot answer and the app repeats
+     the roles (`historyReaders`).
+  2. **Names for ids in values.** `ChangeHistory` asks `label(id)` without saying which member the id is a value of;
+     `referenceNames` (the names ScreenDetail shows) is not exported. The app works the aggregate out again from the
+     manifest's references and reads the pickers' lists itself.
+  3. **Names for actors.** With an identity provider the actor is its user id; ScreenApp's `users` resolver names the
+     members typed `User`, not a history's actors.
+  4. **A member without a text.** A member the model gives no label is shown as `Owner` on the page (`humanize`) and as
+     `owner` in the history (`readableName`).
+* **Suggestion:** Tarol-Language: a word in the model (`history` on a view or for the app, with the roles that may read
+  it), written into the manifest and `access`. Tarol-Svelte: ScreenDetail shows `ChangeHistory` when the manifest asks
+  for it and the roles may read it, names ids through the references it already resolves and actors through `users`,
+  and uses one fallback for a member's label; until then an `asides` recipe in the tarol-change-history skill, and
+  `label(id, { change, field })`.
+* **Meanwhile:** `ui/src/lib/History.svelte`, `history.ts` and the `asides` map in `App.svelte`; `historyReaders` repeats
+  the host's policy (Program.cs names it, and the server decides); other people's changes show the actor's id.
