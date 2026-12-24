@@ -48,7 +48,8 @@ var tarol = builder.Services.AddTarol(Atlas.GeneratedModule.Module.With(new Secu
     // Entra ID where Atlas:EntraId is configured (D-78), else the sign-in by environment as before; after AddEndpoints, as
     // Entra sets the HTTP entries' actor rule
     .AddAtlasSignIn(builder.Environment, builder.Configuration);
-// the history: who may read the organisation may read how it came to be (the model's roles have no policy of their own yet)
+// the history: who may read the organisation may read how it came to be (the model's roles have no policy of their own yet);
+// the app offers the history to the same roles (ui/src/lib/history.ts, historyReaders: change both together, D-132)
 builder.Services.AddAuthorization(o => o.AddPolicy("history", p => p.RequireRole("viewer", "editor")));
 builder.Services.AddOpenApi(o => tarol.Modules.ConfigureOpenApi(o));
 
@@ -71,7 +72,7 @@ app.MapAtlasSignIn();
 app.MapTarolSearch("/api/search");
 // what is due, at /api/due (the app says "due", never "findings")
 app.MapTarolFindings("/api/due");
-// not in the OpenAPI document (a RequestDelegate endpoint): the app reads it untyped
+// the change log of every item, in the OpenAPI document as the list TarolAudit: the detail pages show it (D-132)
 app.MapAudit("/api/history", "history");
 
 if (args is ["openapi", var file])
