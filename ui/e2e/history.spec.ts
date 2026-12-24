@@ -25,6 +25,11 @@ test('a viewer reads how a host came to be, ids named', async ({ browser }) => {
     await expect(created).toContainText('Host name: ham-esx-01');
     await expect(created).toContainText('Kind: Physical server');
     await expect(history).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+    // opened by its address (a reload, a bookmark, a link in a mail), the page is made before the roles are known:
+    // the history is there all the same
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'ham-esx-01', level: 1 })).toBeVisible();
+    await expect(history.locator('> li').first()).toContainText('IP address set');
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.map((v) => v.id)).toEqual([]);
     await context.close();

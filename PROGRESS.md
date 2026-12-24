@@ -151,7 +151,9 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   shown ids refer to, read whole with `readAll`, each once and only when the history shows such an id.
 * `ui/src/lib/history.ts` (pure): `historyReaders` / `mayReadHistory` (the host's policy `history`), `viewRequests` (the
   manifest's 59 views), `referencesOf` and `referencedIds` (which aggregate an id in a changed value belongs to),
-  `rowNames`. `App.svelte` gives ScreenApp one `asides` entry per view when the roles may read the history.
+  `rowNames`. `App.svelte` gives ScreenApp one `asides` entry per view; the aside shows the history once the roles may
+  read it. (Review: the map itself depended on the roles, and ScreenDetail takes its aside once, so a page opened by its
+  address, before `/api/me` answered, had no history; the e2e test now reloads the page. Suggestion 96, point 5.)
 * `net/Atlas.Host/Program.cs`: comments only (the stale "not in the OpenAPI document" at `MapAudit`; the policy names
   the app's `historyReaders`). No model change, no generated file changed.
 * Tests: `history.test.ts` (6) and `e2e/history.spec.ts` (2: a viewer on a seeded host, ids named, axe clean; an editor's

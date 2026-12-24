@@ -862,10 +862,15 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
      members typed `User`, not a history's actors.
   4. **A member without a text.** A member the model gives no label is shown as `Owner` on the page (`humanize`) and as
      `owner` in the history (`readableName`).
+  5. **An aside given later is not shown.** ScreenDetail reads `overrides.asides` once, when the page is made
+     (`const aside = ctx.overrides.asides?.[read.request]`). A map that depends on the roles is still empty on a page
+     opened by its address (a reload, a bookmark), as `/api/me` has not answered yet, and the aside never appears
+     **[verified]** (the app run: the history was there after a click from the list and missing after a reload).
 * **Suggestion:** Tarol-Language: a word in the model (`history` on a view or for the app, with the roles that may read
-  it), written into the manifest and `access`. Tarol-Svelte: ScreenDetail shows `ChangeHistory` when the manifest asks
+  it), written into the manifest and `access`. ScreenDetail reads `asides` reactively (`$derived`). Tarol-Svelte: ScreenDetail shows `ChangeHistory` when the manifest asks
   for it and the roles may read it, names ids through the references it already resolves and actors through `users`,
   and uses one fallback for a member's label; until then an `asides` recipe in the tarol-change-history skill, and
   `label(id, { change, field })`.
 * **Meanwhile:** `ui/src/lib/History.svelte`, `history.ts` and the `asides` map in `App.svelte`; `historyReaders` repeats
-  the host's policy (Program.cs names it, and the server decides); other people's changes show the actor's id.
+  the host's policy (Program.cs names it, and the server decides); other people's changes show the actor's id. Every view has its aside from the start and the aside
+  waits for the roles, so a caller without them gets an empty side column (the server lets such a caller read no page).

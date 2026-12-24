@@ -59,9 +59,11 @@
     // D-132: every detail page shows its item's change history beside its fields, to those the host lets read it. With
     // Entra ID the signed-in person's own changes carry their name (the others' their id: no users directory, suggestion 96)
     const self = $derived(account && me.value?.actor ? { id: me.value.actor.id, name: account.user } : undefined);
-    const asides = $derived(
-        mayReadHistory(roles) ? Object.fromEntries(viewRequests(reads).map((r) => [r, historyAside])) : undefined,
-    );
+    // ScreenDetail takes its aside once, when the page is made: on a page opened by its address (a reload, a bookmark)
+    // that is before /api/me has answered. So every view has the aside from the start and the aside itself waits for the
+    // roles (suggestion 96).
+    const historyOffered = $derived(mayReadHistory(roles));
+    const asides = Object.fromEntries(viewRequests(reads).map((r) => [r, historyAside]));
     // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
     const gate = $derived(account ? access(me) : 'ok');
     let route = $state(location.hash);
@@ -222,7 +224,7 @@
     </li>
 {/snippet}
 {#snippet historyAside(view: Readonly<Record<string, unknown>>)}
-    {#if typeof view['id'] === 'string'}<History id={view['id']} {self} {locale} />{/if}
+    {#if historyOffered && typeof view['id'] === 'string'}<History id={view['id']} {self} {locale} />{/if}
 {/snippet}
 {#snippet icon(name: string)}{#if isIconName(name)}<NavIcon {name} />{/if}{/snippet}
 {#snippet listWithTable(list: ReturnType<typeof listOf>, change: string, table: string)}
