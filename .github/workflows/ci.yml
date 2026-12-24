@@ -3,7 +3,7 @@ name: CI
 # The model, the .NET backend and the web app on every push and pull request: the generated code is what the model gives,
 # the backend builds with warnings as errors and its tests pass, the web app passes format, lint, typecheck, unit tests and
 # the build (with the 500 kB chunk budget), and the end-to-end and accessibility tests pass on the seeded host. The backend
-# tests include PostgreSQL in a container (StorageTests) and GLPI 12 with MariaDB (GlpiTests, D-44); the container image is built and run with PostgreSQL (D-15). On a
+# tests include PostgreSQL in a container (StorageTests) and GLPI 12 with MariaDB (GlpiTests, D-44); the container image is built and run with PostgreSQL (D-15) and must refuse to start without it (D-129). On a
 # push to main, once every job passed, the tested image is published to GHCR as tarol-atlas:sha-<commit> and :main; the
 # private repository CLorat/tarol-deploy deploys it to the test site (D-105, deploy/README.md).
 # Every image CI pulls comes from GHCR: Atlas's own, Microsoft's, or the mirror of the Docker Hub images
@@ -214,7 +214,8 @@ jobs:
           set -euo pipefail
           # D-119: the test site's deploy waited in vain on a health check that asked /api/me (401 with Entra ID); the ids are
           # made up, nothing signs in, the probe must not need to. The image's HEALTHCHECK command, asked every 2 s here
-          docker run -d --name atlas-entra --health-interval=2s --health-start-period=60s \
+          # in memory because it says so (D-129): without a connection string the image starts only with Atlas__InMemory
+          docker run -d --name atlas-entra --health-interval=2s --health-start-period=60s -e Atlas__InMemory=true \
             -e Atlas__EntraId__TenantId=72f988bf-86f1-41af-91ab-2d7cd011db47 \
             -e Atlas__EntraId__ClientId=1b2c3d4e-0000-4000-8000-00000000a71a tarol-atlas
           for _ in $(seq 90); do
@@ -224,6 +225,16 @@ jobs:
           docker logs atlas-entra > /tmp/atlas-entra.log 2>&1
           test "$(docker inspect -f '{{.State.Health.Status}}' atlas-entra)" = healthy || { tail -100 /tmp/atlas-entra.log; exit 1; }
           docker rm -f atlas-entra
+      - name: Without a connection string the image refuses to start
+        run: |
+          set -euo pipefail
+          # D-129: a container whose connection string is missing or misspelt must not answer healthy on an empty store
+          if docker run --name atlas-no-database tarol-atlas > /tmp/atlas-no-database.log 2>&1; then
+            echo "::error::the image started without ConnectionStrings__Atlas"; exit 1
+          fi
+          grep -q 'No connection string for the store (ConnectionStrings:Atlas)' /tmp/atlas-no-database.log \
+            || { tail -50 /tmp/atlas-no-database.log; exit 1; }
+          docker rm -f atlas-no-database
       - if: always()
         working-directory: deploy/atlas
         env:

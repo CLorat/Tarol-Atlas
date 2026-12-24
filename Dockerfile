@@ -4,8 +4,9 @@
 #   docker compose -f deploy/atlas/compose.yml up        # with PostgreSQL; see deploy/atlas/README.md
 #
 # packages_token reads the @clorat npm packages and the Tarol NuGet packages from GitHub Packages (scope read:packages); it is
-# a build secret, never a layer. The data is kept in PostgreSQL when ConnectionStrings__Atlas is set, else in memory (every
-# start begins with the seed again). The seed goes into an empty store only. Production (the default environment) signs
+# a build secret, never a layer. The data is kept in PostgreSQL (ConnectionStrings__Atlas). Without the connection string the
+# image refuses to start (D-129), unless Atlas__InMemory=true says it may run in memory (every start begins with the seed
+# again). The seed goes into an empty store only. Production (the default environment) signs
 # nobody in and refuses every call; Staging signs every request in as Atlas:TestUser and belongs only behind a proxy that asks
 # for a password.
 
