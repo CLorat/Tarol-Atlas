@@ -97,7 +97,7 @@ The table is for those who may *Change* an interface (`editor`). The list page s
 | **A list row's version** | lists carry no version | the view is read when a row's edit starts; **upstream suggestion 89** |
 | **Inputs for a cell** (no visible label, compact) | `TextField`, `Select`, `Combobox` always draw their label | native inputs named by column and row, styled with the tokens; **upstream suggestion 90** |
 | Another person's change while the table is open | no push in Atlas yet | *Reload* (suggestion 46) |
-| More than 200 rows | a list's page is at most 200 rows | the table shows the first 200, as Atlas's other pages of their own (13 interfaces today); `DataTable` over a `list` with *Load more* once the table moves upstream |
+| More than 200 rows | a list's page is at most 200 rows; `all()` follows the pages to the end (Tarol-Svelte 0.8.0-beta.2) | the table and the lists its cells name are read whole (D-130), up to 5,000 rows each, and the page says so when a list is longer; `DataTable` over a `list` with *Load more* once the table moves upstream |
 
 The Atlas parts are written against public APIs only and know nothing of interfaces outside `interfacetable.ts`'s column
 list and command map, so they can move upstream as a generic component (like the graph canvas, suggestion 86).

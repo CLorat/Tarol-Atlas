@@ -336,6 +336,8 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
 * **Suggestion:** a reverse question through a list column (`any(L where domains contains d …)`), and findings about the
   elements of a list against another list (or a `for each` in a finding).
 * **Meanwhile:** `landscape.ts` (`businessToDos`), `scope.ts` (`undecided`) and `hosts.ts` (`onRetiredHosts`) in the app.
+  Since D-130 they are computed over the whole lists (`all()`), no longer over one page of 200 rows; they are still the
+  browser's, not the server's.
 
 ### 54. The generated seed's `RunIfEmpty` on a new PostgreSQL database (done, Tarol 0.1.0-preview.28)
 
@@ -813,3 +815,16 @@ Tarol-Svelte 44 … 45 and writes them out here in the step that first meets the
   for a list of references (boxes or chips) that fits in a cell.
 * **Meanwhile:** native `<input>` (with a `<datalist>` for an end), `<select>` and boxes, named by column and row, styled
   with the design tokens.
+
+### 94. The state of several reads as one
+
+* **Met in:** D-130 (the pages of Atlas's own on `all()`).
+* **What happens:** a page that joins several lists asks each read the same three questions and combines them by hand: is
+  every one read (`lists.every((l) => l.ready)`), did one fail (`lists.find((l) => l.violation)?.violation`), was one cut
+  (`lists.some((l) => l.truncated)`); 18 pages and the table's frame repeat the first two lines, and Atlas's
+  `Incomplete.svelte` holds the third **[verified by reading]** (Tarol-Svelte 0.8.0-beta.2 exports `all`, `list`, `query`,
+  no combiner; its step note read-all.md lists it as left out).
+* **Suggestion:** a combiner over reads (`reads(a, b, c)` → `ready`, `violation`, `requestId`, `truncated`, `loading`,
+  `refresh()`), and a default component for "not complete" beside the default error and loading texts, so a page can't
+  forget the notice.
+* **Meanwhile:** the three lines per page, and `Incomplete.svelte` with the text `list.incomplete`.

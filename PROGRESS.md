@@ -140,6 +140,25 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | TE7 | **Hosts as a table** (the owner, D-127): name, type, operating system, runs on, where, provider, segments, IP address and owner edited in place, added as rows; the table reads a list of its own with segments and IP address (the Hosts list still fits 1440 px) | in review |
 | 13 | **Tarol 0.8.0-beta.2**: the upgrade alone (`TarolVersion`, `@clorat/tarol`, the six `@clorat/tarol-*` packages, all one version again); the guard `later` renamed, the upcast blocks of older versions written again, the search index version counted in `tarol.lock.json` and raised once in the host, list skips that compare what the lists hold (D-128) | done (#224) |
 | 13¹ | **No start without a database outside Development**: `AtlasStorage` on Tarol-Net's `UseNpgsqlOrInMemoryStore`; the read models, the history and the search index follow `UsesInMemoryStore`; in memory outside Development only with `Atlas:InMemory` (D-129) | in review (#225) |
+| 13² | **Whole lists**: the 24 pages of Atlas's own read every list to its end with Tarol-Svelte's `all()` in place of one page of 200 rows, and show a notice when a list was cut at 5,000 rows (D-130) | in review |
+
+### Step 13², whole lists (D-130) [verified]
+
+* `ui/src/lib/*.svelte` (24 pages): 197 reads `query<Page<Row>>(() => requests.x({ limit: 200 }))` are
+  `all<Row>(() => requests.x())`; `x.value?.items ?? []` is `x.items`, "read" is `x.ready`. No `limit: 200` is left in the
+  hand-written app. The pure modules and their unit tests are untouched.
+* `Incomplete.svelte`: the notice (`role="note"`, the text `list.incomplete`) when one of a page's lists is `truncated`;
+  on all 24 pages (the six tables through `table/TablePage.svelte`, whose `reads` are whole lists now).
+* `ui/e2e/whole-lists.spec.ts` (2), on the real host **[verified]**: a regime of the test's own with 230 clauses (the
+  Clauses list's first page is then 200 rows with a `next`) reads "230 clauses apply …" on the statement of applicability,
+  with no notice; and a Clauses list faked as never ending shows the notice, which passes axe. Both fail on the code before
+  this step (the count stays short of 230; there is no notice) and pass on it. The file runs last by its name, so the
+  seed's lists stay as the other specs expect them.
+* `pnpm verify` and the whole `pnpm e2e` pass; the notice looked at in a screenshot **[verified]**. The notice at a real
+  list of more than 5,000 rows **[unverified]**: the fake stands for it.
+* What the reads cost: as many requests as before while a list has at most 200 rows; one more per further 200.
+* Not in this step: Tarol-Svelte's own components and the generated screens (they page as before); a combiner for several
+  reads' states (upstream suggestion 94); the e2e helpers' own `?limit=200` reads of seed lists.
 
 ### Step 13¹, the storage switch (D-129) [verified, except on the test site]
 
@@ -185,7 +204,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   grant gets 403 before the request is read; `/health/tarol` has the entry `tarol-store`, Degraded on the in-memory store
   outside Development (readiness unchanged). The test site after its next deploy (schema 7, the new search index)
   **[unverified]**.
-* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()`, the GLPI sync's check that its run
+* Not in this step: `UseNpgsqlOrInMemoryStore` in `AtlasStorage` (step 13¹), whole lists with `all()` (step 13²), the GLPI sync's check that its run
   is still requested, and re-testing the open upstream suggestions against this version.
 
 ### Step 1, what it gives [verified]
