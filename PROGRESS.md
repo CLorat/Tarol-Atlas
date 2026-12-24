@@ -174,6 +174,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   belongs to the frameworks' repositories; nothing was filed from here.
 * Changed outside the documents: one stale comment in `ui/src/lib/Overview.svelte` (the to-dos read whole lists since
   D-130). No model, no generated file, no behaviour.
+* `npm run model:verify`, `dotnet test` 553/553 (PostgreSQL and GLPI in containers), `pnpm api:verify`, `pnpm verify` and
+  `pnpm e2e` (173 passed, 60 skipped) pass on it **[verified]**.
 * Not in this step: undoing a workaround (none of the four newly done items leaves one in Atlas); linking the scope
   statement from the scope's page through `asides` (49); the graph decision (86).
 
