@@ -2,10 +2,10 @@
   "generator": "tarol",
   "files": {
     "SKILL.md": "264106008402661da46a46cd224047ae16754489b2d8b981d23de096aa055058",
-    "reference/access.md": "9527bba98d8a521d1d611bf4e0ac377f42ecf5b5f0462d86be84c8314aa7acc3",
+    "reference/access.md": "fdaa8ac000f275bad97bfae75a0e1ee6a6f10b75f59e7c25b3f0c9f5f984462a",
     "reference/aggregates.md": "3123efa497ca79def91575c0bbc51900261f6477efbcca5a3e63120b61557d69",
     "reference/calendars.md": "21b700145d65903a820187bd0e73148eb035409cb5e37b283c731cd34af92a76",
-    "reference/cannot-say.md": "78d93b46d49e955a68d10d55502bf5f0841ca85b579f56a74f3d4013033daa0d",
+    "reference/cannot-say.md": "95d5eef788a2754790b7e4d446b1cb830cd2425e5e6d05dbd2b5f5131ad3badb",
     "reference/choosing.md": "e97f3ddb76c4369e5e65b1f5a6985576dfcd1758c25f3967758040ac4575c388",
     "reference/commands.md": "f1f0f716c50510e7c783b7ad4abfca3fc14e96f7f2c4f570a0ab29cb879dd0d9",
     "reference/expressions.md": "bbbb235f4a720f1930e2066c87facf694271dc1b4149185ab957f1baad70abe2",
@@ -19,6 +19,6 @@
     "reference/screens.md": "7ead4258915cc03b1e8f47e63ee18428ff10f1aa4aef25d8568f8f7e62da2b38",
     "reference/search.md": "46525879a1e955b50c807e81c9bcb681c23fbf36826c9486a09c4392f43e71fa",
     "reference/tasks.md": "64ade115f95e381e3b5c758d31d1b8295eb70472690ef67e25a22262a1a0cf54",
-    "reference/tests.md": "9d6a3e424061130eacd28129695ba343fa770960facd7b0ffbf474e4c4e25225"
+    "reference/tests.md": "9005c1462394d7c9a14ecad3e01c75e1356c1f853e2a78055105f17e934c9bbb"
   }
 }
