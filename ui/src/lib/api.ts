@@ -11559,7 +11559,7 @@ export type TarolFindingsRow = {
 };
 
 /** The codes TarolMe answers with, as the backend declares them (x-tarol-errors). */
-export type TarolMeCode = "Auth.Tenant" | "Auth.Required";
+export type TarolMeCode = "Auth.Tenant" | "Auth.Subject" | "Auth.Required";
 
 /** The codes TarolSearch answers with, as the backend declares them (x-tarol-errors). */
 export type TarolSearchCode = "Search.Building" | "Auth.Forbidden" | "Tenant.NotFound";
@@ -32938,7 +32938,7 @@ export const errors = {
   systemVendors: ["Auth.Forbidden", "Projection.Building"],
   tarolAudit: ["Auth.Forbidden", "Auth.Tenant"],
   tarolFindings: ["Projection.Building", "Findings.TooMany", "Auth.Forbidden", "Tenant.NotFound"],
-  tarolMe: ["Auth.Tenant", "Auth.Required"],
+  tarolMe: ["Auth.Tenant", "Auth.Subject", "Auth.Required"],
   tarolSearch: ["Search.Building", "Auth.Forbidden", "Tenant.NotFound"],
   teamDetails: ["Auth.Forbidden", "Team.NotFound"],
   teams: ["Auth.Forbidden", "Projection.Building"],
