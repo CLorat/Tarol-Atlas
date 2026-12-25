@@ -8,7 +8,8 @@ const rows = (page: Page) => page.locator('table[role=grid] tbody tr:not([aria-h
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('link', { name, exact: true }) });
 
 async function openStatement(page: Page, name: string): Promise<void> {
-    await page.goto('/');
+    // the statements are a tab of the scopes (D-136)
+    await page.goto('/#/scopes');
     await page.getByRole('link', { name: 'Scope statements' }).click();
     await page.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name: `Scope statement: ${name}`, level: 1 })).toBeVisible();

@@ -36,7 +36,7 @@ test('the statement of applicability counts a regime of more than 200 clauses wh
     expect(first.next).not.toBeNull();
 
     await page.goto('/#/soa');
-    await page.getByLabel('Regime').selectOption({ label: regimeName });
+    await page.getByRole('combobox', { name: 'Regime' }).selectOption({ label: regimeName });
     await expect(page.getByRole('status')).toHaveText(
         `${count} clauses apply: 0 covered, ${count} not covered; 0 do not apply.`,
     );

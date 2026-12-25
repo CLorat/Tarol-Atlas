@@ -193,6 +193,7 @@ lane or a frame.
 ## 5. Where it lives, and the plan
 
 * One page per view under a new menu group **Diagrams**, each marked **Prototype** while the owner tries it (G-7).
+  Since D-136 each is a tab of the page it draws (*Diagram* beside *Processes*); the pages keep the mark.
 * `ui/src/lib/graph/`: the shared canvas (pan, zoom, minimap, groups, keyboard, details card, *As list*) and its parts,
   written as if it were a Tarol-Svelte component (knows nothing of Atlas, `--t-*` tokens, messages from the catalogue). Each
   view in its own file with its own layout and its builder from the lists.

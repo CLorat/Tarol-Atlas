@@ -29,6 +29,9 @@ test('the page starts below one row, and the menu leads to a page', async ({ pag
     await page.screenshot({ path: 'test-results/phone-menu.png', animations: 'disabled' });
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ') ?? ''}`)).toEqual([]);
+    // another group is folded until its heading is tapped (D-136)
+    await expect(menu.locator('a[href="#/devices"]')).toBeHidden();
+    await menu.getByRole('button', { name: 'Assets' }).click();
     await menu.locator('a[href="#/devices"]').click();
     await expect(menu).toBeHidden();
     await expect(page).toHaveURL(/#\/devices$/);

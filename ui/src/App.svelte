@@ -3,6 +3,7 @@
   Atlas over the generated client: ScreenApp from the model's screens (navigation, routes, lists, detail pages and command
   forms of every aggregate), with the app's own overview as the start page and one search box. The route is the URL's hash
   (#/sites, #/sites/<id>). Taken over from legacy/v1's catalogue shell, without its computed lists.
+  The menu is the model's (D-136): the pages the app writes are screens there too, rendered here by their route.
 -->
 <script lang="ts">
     import { createClient, type TokenProvider } from '@clorat/tarol-client';
@@ -66,7 +67,6 @@
     const asides = Object.fromEntries(viewRequests(reads).map((r) => [r, historyAside]));
     // with Entra ID: an expired sign-in (401) or an account without viewer or editor shows the sign-in page, not empty lists
     const gate = $derived(account ? access(me) : 'ok');
-    let route = $state(location.hash);
     // D-121, D-123: editors edit some lists as tables (those whose changing command they may run); viewers keep the plain list
     const listOf = (screen: string, request: string) => {
         const s = app.screens.find((x) => x.name === screen);
@@ -80,7 +80,6 @@
     const hostsList = listOf('HostsScreen', 'hosts');
     const devicesList = listOf('DevicesScreen', 'devices');
     const mayEdit = (change: string): boolean => app.may(change, roles);
-    const current = $derived(route === '' || route === '#/' ? '#/overview' : route);
 
     // global search: a hit opens its aggregate's page, as the model's manifest maps its type
     function open(hit: SearchHit): void {
@@ -94,16 +93,6 @@
     function reload(): void {
         location.reload();
     }
-
-    $effect(() => {
-        const hash = (): void => {
-            route = location.hash;
-        };
-        addEventListener('hashchange', hash);
-        return () => {
-            removeEventListener('hashchange', hash);
-        };
-    });
 </script>
 
 {#snippet overviewPage()}<Overview />{/snippet}
@@ -113,22 +102,6 @@
 {#snippet gdprPage()}<Gdpr />{/snippet}
 {#snippet topologyPage()}<Topology />{/snippet}
 {#snippet networkPlanPage()}<NetworkPlan />{/snippet}
-{#snippet networkNav()}
-    <li>
-        <a href="#/topology" aria-current={current === '#/topology' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
-                {t('topology.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/network-plan" aria-current={current === '#/network-plan' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="network-plan" /></span><span class="t-nav-label">
-                {t('netplan.title')}
-            </span>
-        </a>
-    </li>
-{/snippet}
 {#snippet processGraphPage()}<ProcessGraph />{/snippet}
 {#snippet processFocusPage(params: Readonly<Record<string, string>>)}<ProcessGraph
         focus={params['id'] ?? null}
@@ -145,84 +118,10 @@
         from={params['from'] ?? null}
         to={params['to'] ?? null}
     />{/snippet}
-{#snippet diagramsNav()}
-    <li>
-        <a href="#/diagrams/processes" aria-current={current.startsWith('#/diagrams/processes') ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="diagram" /></span><span class="t-nav-label">
-                {t('graph.process.title')} · {t('graph.prototype')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/diagrams/network" aria-current={/^#\/diagrams\/network(\/|$)/.test(current) ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="topology" /></span><span class="t-nav-label">
-                {t('graph.net.title')} · {t('graph.prototype')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/diagrams/data" aria-current={current.startsWith('#/diagrams/data') ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
-                class="t-nav-label"
-            >
-                {t('graph.data.title')} · {t('graph.prototype')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a
-            href="#/diagrams/infrastructure"
-            aria-current={current.startsWith('#/diagrams/infrastructure') ? 'page' : undefined}
-        >
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="technical-system" /></span><span
-                class="t-nav-label"
-            >
-                {t('graph.infra.title')} · {t('graph.prototype')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a
-            href="#/diagrams/network-plan"
-            aria-current={current.startsWith('#/diagrams/network-plan') ? 'page' : undefined}
-        >
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="network-plan" /></span><span class="t-nav-label">
-                {t('graph.plan.title')} · {t('graph.prototype')}
-            </span>
-        </a>
-    </li>
-{/snippet}
 {#snippet risksPage()}<Risks />{/snippet}
 {#snippet auditPage()}<Audit />{/snippet}
 {#snippet soaPage()}<Soa />{/snippet}
 {#snippet recordPage()}<ProcessingRecord />{/snippet}
-{#snippet assetsNav()}
-    <li>
-        <a href="#/protection-needs" aria-current={current === '#/protection-needs' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="protection" /></span><span class="t-nav-label">
-                {t('protection.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/gdpr" aria-current={current === '#/gdpr' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
-                class="t-nav-label"
-            >
-                {t('gdpr.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/processing-record" aria-current={current === '#/processing-record' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="data-category" /></span><span
-                class="t-nav-label"
-            >
-                {t('record.title')}
-            </span>
-        </a>
-    </li>
-{/snippet}
 {#snippet historyAside(view: Readonly<Record<string, unknown>>)}
     {#if historyOffered && typeof view['id'] === 'string'}<History id={view['id']} {self} {locale} />{/if}
 {/snippet}
@@ -293,36 +192,6 @@
 {/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
-{#snippet contextNav()}
-    <li>
-        <a href="#/scope-statements" aria-current={current.startsWith('#/scope-statements') ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="statement" /></span><span class="t-nav-label">
-                {t('statements.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/risks" aria-current={current === '#/risks' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="protection" /></span><span class="t-nav-label">
-                {t('risks.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/audit" aria-current={current === '#/audit' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="statement" /></span><span class="t-nav-label">
-                {t('audit.title')}
-            </span>
-        </a>
-    </li>
-    <li>
-        <a href="#/soa" aria-current={current === '#/soa' ? 'page' : undefined}>
-            <span class="t-nav-icon" aria-hidden="true"><NavIcon name="clause" /></span><span class="t-nav-label">
-                {t('soa.title')}
-            </span>
-        </a>
-    </li>
-{/snippet}
 
 {#if account && gate !== 'ok'}
     <SignInPage
@@ -382,37 +251,9 @@
             hosts: hostsPage,
         }}
         {asides}
-        navGroups={{ Context: contextNav, Assets: assetsNav, Network: networkNav, Diagrams: diagramsNav }}
+        navFold
         {icon}
     >
-        {#snippet nav()}
-            <li>
-                <!-- as ScreenApp marks its entries: closed, the menu keeps the icon and hides the label -->
-                <a href="#/overview" aria-current={current === '#/overview' ? 'page' : undefined}>
-                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="overview" /></span><span
-                        class="t-nav-label"
-                    >
-                        {t('overview.title')}
-                    </span>
-                </a>
-            </li>
-            <li>
-                <a href="#/due" aria-current={current === '#/due' ? 'page' : undefined}>
-                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="due" /></span><span class="t-nav-label">
-                        {t('due.title')}
-                    </span>
-                </a>
-            </li>
-            <li>
-                <a href="#/landscape" aria-current={current === '#/landscape' ? 'page' : undefined}>
-                    <span class="t-nav-icon" aria-hidden="true"><NavIcon name="landscape" /></span><span
-                        class="t-nav-label"
-                    >
-                        {t('landscape.title')}
-                    </span>
-                </a>
-            </li>
-        {/snippet}
         {#snippet actions()}
             <SearchBox
                 label={t('search.label')}
