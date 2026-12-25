@@ -148,9 +148,9 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁷ | **Tarol 0.8.0-beta.6**: every pin; on a phone the menu opens from a button in the header (Tarol-Svelte's `AppShell`), with an e2e test on a phone's screen (D-134) | in review |
 | 13⁸ | **Roll-forward**: a nightly workflow opens the pull request to a newer Tarol release (D-135); its `regenerate` commands run on a copy from 0.8.0-beta.6 to beta.8 [verified], the workflow on GitHub [unverified] until its first run on `main` | in review |
 | 13⁹ | **Tarol 0.8.0-beta.8**: every pin; the frameworks' code is that of beta.6, and the model and the typed client generate the same files | in review |
-| 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136) | built; waits for the Tarol release after 0.8.0-beta.8 |
+| 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136); every pin at Tarol 0.8.0-beta.9 | in review |
 
-### Step 13¹⁰, the menu (D-136) [verified with local builds of Tarol-Language and Tarol-Svelte]
+### Step 13¹⁰, the menu (D-136) [verified with Tarol 0.8.0-beta.9]
 
 * `model/screens.tarol` is ordered as the menu is; `ui/src/App.svelte` lost its hand-written entries. The backend's generated
   code is unchanged.
@@ -158,9 +158,9 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   and are marked in the menu and in their tabs. It failed when a page's route was broken on purpose.
 * The other e2e tests pass; those of the scope statements, the statement of applicability, the zone matrix and the phone's menu
   find their links at the new place.
-* **To finish after the release**: every pin to it, `npm run model:generate`, `pnpm install`, and the pictures in
-  `docs/screenshots/`, which still show the old menu (`SCREENSHOTS=1 pnpm e2e screenshots`). Until then CI is red: the
-  released `tarol` doesn't know `navigation under` and `implemented in code`.
+* Every pin is at Tarol 0.8.0-beta.9, the first release that knows `navigation under` and `implemented in code`. The model and the
+  typed client generate the same files as with the local builds; three pages of the `tarol-model` skill changed.
+* The pictures in `docs/screenshots/` show the new menu.
 
 ### Step 13⁷, Tarol 0.8.0-beta.6 (D-134) [verified, except on the test site and a real phone]
 
