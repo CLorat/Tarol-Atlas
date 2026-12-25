@@ -41,6 +41,10 @@ test("an editor's change joins the history with who made it and the values befor
         headers: { 'Idempotency-Key': crypto.randomUUID() },
     });
     expect(made.ok(), await made.text()).toBe(true);
+    // the list catches up with the add (the request sends no read-after), and the page reads it once
+    await expect
+        .poll(async () => await (await page.request.get('/api/characteristics?limit=200')).text())
+        .toContain(`"${name}"`);
     await page.goto('/#/characteristics');
     await page.getByRole('link', { name, exact: true }).click();
     const history = page.getByRole('list', { name: 'Change history' });
