@@ -147,6 +147,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁶ | **Tarol 0.8.0-beta.4, the security release**: every pin, the refusals of text the store can't keep said in words, GLPI's text cleaned of U+0000 in the sync's notes, tests of what the host refuses (D-133) | in review |
 | 13⁷ | **Tarol 0.8.0-beta.6**: every pin; on a phone the menu opens from a button in the header (Tarol-Svelte's `AppShell`), with an e2e test on a phone's screen (D-134) | in review |
 | 13⁸ | **Roll-forward**: a nightly workflow opens the pull request to a newer Tarol release (D-135); its `regenerate` commands run on a copy from 0.8.0-beta.6 to beta.8 [verified], the workflow on GitHub [unverified] until its first run on `main` | in review |
+| 13⁹ | **Tarol 0.8.0-beta.8**: every pin; the frameworks' code is that of beta.6, and the model and the typed client generate the same files | in review |
 
 ### Step 13⁷, Tarol 0.8.0-beta.6 (D-134) [verified, except on the test site and a real phone]
 
