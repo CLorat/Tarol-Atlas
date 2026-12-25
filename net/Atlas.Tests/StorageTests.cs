@@ -23,7 +23,7 @@ namespace Atlas.Tests;
 public sealed class StorageTests : IAsyncLifetime
 {
     private static readonly Id<ITenant> Tenant = Id<ITenant>.From(Guid.Parse("0193f3c2-5a00-7000-8000-0000000000aa"));
-    private static readonly string Seed = Path.Combine(Root(), "seed", "organisation.json");
+    internal static readonly string Seed = Path.Combine(Root(), "seed", "organisation.json");
     private readonly PostgreSqlContainer database = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public async ValueTask InitializeAsync()
