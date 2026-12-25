@@ -145,6 +145,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁴ | **The change history on the detail pages**: every detail page shows its item's changes beside its fields (time, who, event, values before and after), with Tarol-Svelte's `ChangeHistory`; ids in values are named; offered to those the host lets read `/api/history` (D-132) | in review |
 | 13⁵ | **The upstream suggestions checked against Tarol 0.8.0-beta.2**: each of the 72 tried or read again in the three frameworks; 53 open, 2 partly done, 17 done (28, 34, 37 and 64 newly so), three duplicates merged (72 into 38, 79 into 37, 83 into 61), 86 corrected (Tarol-Svelte has a `Graph`), three found on the way (97 … 99); a table of where each stands. Documents only | in review |
 | 13⁶ | **Tarol 0.8.0-beta.4, the security release**: every pin, the refusals of text the store can't keep said in words, GLPI's text cleaned of U+0000 in the sync's notes, tests of what the host refuses (D-133) | in review |
+| 13⁷ | **Tarol 0.8.0-beta.6**: every pin; on a phone the menu opens from a button in the header (Tarol-Svelte's `AppShell`), with an e2e test on a phone's screen (D-134) | in review |
+
+### Step 13⁷, Tarol 0.8.0-beta.6 (D-134) [verified, except on the test site and a real phone]
+
+* `Directory.Build.props`, `package.json`, `ui/package.json` and both lock files at 0.8.0-beta.6. `model:generate`: the same
+  code, three pages of the `tarol-model` skill changed. `api:generate`: `/api/me` documents its 403 with `Auth.Subject`.
+* A database of beta.4 (PostgreSQL 17, the seed: 773 events) under beta.6: sites, teams and the search answer the same rows,
+  `deleted_streams` is there, `/health/tarol` is Healthy with nothing quarantined.
+* `e2e/phone-menu.spec.ts` (2, a Pixel 7's screen): the page starts below one row and the menu leads to another page, axe clean;
+  the search in the menu leads to its hit and is no wider than the phone. Each fails when broken on purpose (the page pushed
+  down; the search box made wider).
+* Seen on the way, not changed: a search hit of a kind without a text `search.type.…` (16 of the 48 searchable kinds have one)
+  says "Something went wrong." where its kind belongs, on every screen size.
+* Open: the test site after its next deploy, a real phone **[unverified]**.
 
 ### Step 13⁶, Tarol 0.8.0-beta.4 (D-133) [verified, except on the test site]
 
