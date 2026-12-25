@@ -72,6 +72,37 @@ public sealed class GlpiSyncEffectRunTests
         Assert.True(atlas.Glpi.Writes > writes, "the second call did not write");
     }
 
+    // D-133: the event store refuses U+0000 (Text.Nul); GLPI, or a proxy in front of it, may answer with it
+    [Fact]
+    public async Task A_run_GLPI_answers_with_a_NUL_ends_as_failed()
+    {
+        await using var atlas = await Host.Start();
+        await atlas.Site("Hamburg Hub");
+        var run = await atlas.Request(dryRun: false);
+        atlas.Glpi.OnToken = (HttpStatusCode.BadGateway, "bad\0gateway");
+
+        await atlas.Effect(run, Cancel);
+
+        var over = await atlas.Load(run);
+        Assert.Equal(GlpiSyncRunState.Failed, over.State);
+        Assert.Contains("bad\uFFFDgateway", over.Note.ToNullable()?.Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_item_GLPI_refuses_with_a_NUL_is_recorded_as_refused()
+    {
+        await using var atlas = await Host.Start();
+        await atlas.Site("Hamburg Hub");
+        var run = await atlas.Request(dryRun: false);
+        atlas.Glpi.OnWrite = (HttpStatusCode.BadRequest, "no\0such field");
+
+        await atlas.Effect(run, Cancel);
+
+        var link = await atlas.Link("Site:");
+        Assert.Equal(GlpiStatus.Refused, link.Status);
+        Assert.Contains("no\uFFFDsuch field", link.Note.ToNullable()?.Value, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task The_sync_reads_a_list_past_its_first_page()
     {
@@ -169,6 +200,17 @@ public sealed class GlpiSyncEffectRunTests
             (await services.GetRequiredService<IAggregateReader>().Load(Id<GlpiSyncRun>.From(run.StreamId), Context, Cancel)).ToNullable()
             ?? throw new InvalidOperationException("the run is not in the store");
 
+        /// <summary>The link of the one item whose key starts so, from the events' stream.</summary>
+        public async Task<GlpiLink> Link(string prefix)
+        {
+            await foreach (var positioned in services.GetRequiredService<IEventFeed>().ReadAll(GlobalPosition.Start, 1000, Cancel))
+            {
+                if (positioned.Event.Event.Event is GlpiLink.Started started && started.Item.Value.StartsWith(prefix, StringComparison.Ordinal))
+                    return (await services.GetRequiredService<IAggregateReader>().Load(Id<GlpiLink>.From(positioned.Event.StreamId), Context, Cancel)).ToNullable()!;
+            }
+            throw new InvalidOperationException($"no link of {prefix} was recorded");
+        }
+
         public async Task<int> Events()
         {
             var count = 0;
@@ -205,13 +247,19 @@ public sealed class GlpiSyncEffectRunTests
 
         public Action? OnFirstWrite { get; set; }
 
+        /// <summary>Answers the sign-in in place of a token.</summary>
+        public (HttpStatusCode Status, string Body)? OnToken { get; set; }
+
+        /// <summary>Answers every write in place of "created".</summary>
+        public (HttpStatusCode Status, string Body)? OnWrite { get; set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref requests);
             var path = request.RequestUri!.AbsolutePath;
             var (status, body) = path switch
             {
-                _ when path.EndsWith("/token", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"access_token":"t","expires_in":3600}"""),
+                _ when path.EndsWith("/token", StringComparison.Ordinal) => OnToken ?? (HttpStatusCode.OK, """{"access_token":"t","expires_in":3600}"""),
                 _ when path.EndsWith("/initSession", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"session_token":"s"}"""),
                 _ when path.Contains("/listSearchOptions/", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"76666":{"name":"Atlas - Atlas id"}}"""),
                 _ when path.Contains("/apirest.php/search/", StringComparison.Ordinal) => (HttpStatusCode.OK, """{"totalcount":0}"""),
@@ -229,7 +277,7 @@ public sealed class GlpiSyncEffectRunTests
         {
             if (Interlocked.Increment(ref writes) == 1)
                 OnFirstWrite?.Invoke();
-            return (HttpStatusCode.Created, """{"id":1}""");
+            return OnWrite ?? (HttpStatusCode.Created, """{"id":1}""");
         }
     }
 }

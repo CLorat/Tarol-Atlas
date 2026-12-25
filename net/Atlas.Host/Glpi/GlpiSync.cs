@@ -1070,7 +1070,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                     differs++;
                     await record(new RecordGlpiDifference(
                         AtlasItem.Create(item.Key).GetValueOrThrow(), AtlasItemName.Create(item.Name).GetValueOrThrow(), item.Site, item.Space, GlpiItemType.Create(item.Type).GetValueOrThrow(),
-                        outcome.GlpiId is { } known ? GlpiId.Create((int)known).GetValueOrThrow() : Option.None, GlpiNote.Create(Shorten(difference)).GetValueOrThrow(), now),
+                        outcome.GlpiId is { } known ? GlpiId.Create((int)known).GetValueOrThrow() : Option.None, Note(difference), now),
                         cancellationToken);
                 }
                 else
@@ -1100,7 +1100,7 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
                 refused++;
                 await record(new RecordGlpiRefusal(
                     AtlasItem.Create(item.Key).GetValueOrThrow(), AtlasItemName.Create(item.Name).GetValueOrThrow(), item.Site, item.Space, GlpiItemType.Create(item.Type).GetValueOrThrow(),
-                    GlpiNote.Create(Shorten(refusal.Message)).GetValueOrThrow(), now), cancellationToken);
+                    Note(refusal.Message), now), cancellationToken);
             }
         }
         return new GlpiSyncCounts(inSync, differs, refused);
@@ -1772,6 +1772,15 @@ public sealed class GlpiSync(GlpiClient glpi, TimeProvider time)
 
     // GLPI stores text with \r\n where a form sent it; Atlas's line breaks are \n
     private static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+
+    /// <summary>
+    /// A note from text that is partly GLPI's: its answer to a refused call, or a value held there. It is cut to the note's
+    /// length, and U+0000, which GLPI can hold and the event store refuses (400 <c>Text.Nul</c>, Tarol 0.8.0-beta.4), is shown as
+    /// U+FFFD: otherwise the note is refused, so the item's outcome or the end of the run is never recorded.
+    /// </summary>
+    /// <param name="text">The text; never empty.</param>
+    /// <returns>The note.</returns>
+    public static GlpiNote Note(string text) => GlpiNote.Create(Shorten(text.Replace('\0', '\uFFFD'))).GetValueOrThrow();
 
     private static string Shorten(string text, int length = 2000) => text.Length <= length ? text : text[..(length - 1)] + "…";
 }

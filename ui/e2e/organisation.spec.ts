@@ -86,3 +86,26 @@ test('the search finds a role and opens its page, with the teams it leads', asyn
     await expect(page.getByRole('heading', { name: 'Information security officer', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Leads the teams' })).toContainText('Compliance');
 });
+
+// D-133: what the event store refuses (Tarol 0.8.0-beta.4) is said at the field, and nothing is saved
+test('text the store can’t keep is refused at its field, in words', async ({ page }) => {
+    await page.goto('/#/teams');
+    await page.getByRole('button', { name: 'Form a team', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Form a team' });
+    const name = dialog.getByRole('textbox', { name: /^Name/ });
+    await name.fill('tdp1.night shift');
+    await dialog.getByRole('button', { name: 'Form a team' }).click();
+    await expect(name).toHaveAccessibleDescription(/Text can’t start with “tdp1\.”/);
+    // U+0000 can’t be typed into a field: the request is changed on its way
+    await page.route('**/api/teams', async (route) => {
+        const body = route.request().postDataJSON() as { name: string };
+        await route.continue({ postData: JSON.stringify({ ...body, name: 'Night\u0000shift' }) });
+    });
+    await name.fill('Night shift');
+    await dialog.getByRole('button', { name: 'Form a team' }).click();
+    await expect(name).toHaveAccessibleDescription(/a character that can’t be stored/);
+    await page.unroute('**/api/teams');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(row(page, 'Night shift')).toHaveCount(0);
+});
