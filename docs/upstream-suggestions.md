@@ -3,9 +3,11 @@
 What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
 [list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Net up to 14,
 Tarol-Language up to 22, Tarol-Svelte up to 43); [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
-Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 100.
+Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 102.
 
 ## Where each one stands
+
+The upgrade to Tarol 0.8.0-beta.4 (D-133) added 100 and 101; the others were not checked again on it, and its changelogs name none of them.
 
 Checked on 2026-12-24 against Tarol 0.8.0-beta.2 (Tarol-Net, Tarol-Language and Tarol-Svelte at the commits that ship it;
 step 13⁵): 53 open, 2 partly done, 17 done, 3 merged into another. None is obsolete. How each was
@@ -16,7 +18,7 @@ written into a copy of Atlas's model and `tarol check`, `tarol generate` and, wh
 *Upstream* is the id the item has in the framework's own files (Tarol-Language's `docs/decisions.md` D-…,
 `docs/framework-changes.md` N-… and S-…, the skill's `reference/cannot-say.md`; Tarol-Svelte's `docs/backend/changes.md`
 BC-… and step notes; a pull request). A dash means it is tracked here only: 41 of the 55 open or partly done items have
-no id upstream, which is the next thing to do with this list, in the frameworks' repositories.
+no id upstream (counted before 100 and 101), which is the next thing to do with this list, in the frameworks' repositories.
 
 | # | For | What | State | Upstream |
 |---|---|---|---|---|
@@ -95,6 +97,8 @@ no id upstream, which is the next thing to do with this list, in the frameworks'
 | [97](#s97) | Net | A search index built before the version was counted, and a refused version that is only logged | **open (found in this refactor)** | Tarol-Language N-49, D-78 |
 | [98](#s98) | Svelte | The generated screens and the default components read one page of 200 rows | **open (found in this refactor)** | Tarol-Svelte BC-30 (a list's text query), read-all.md §6 |
 | [99](#s99) | Net | The operations snapshot polls before the read-model tables exist | **open (found in this refactor)** | - |
+| [100](#s100) | Svelte | No text for `Text.Reserved` and `Text.Nul` | **open (0.8.0-beta.4)** | - |
+| [101](#s101) | Net | U+0000 in a text query is a 500 on PostgreSQL | **open (0.8.0-beta.4)** | - |
 
 ## Tarol-Net: open
 
@@ -219,6 +223,17 @@ no id upstream, which is the next thing to do with this list, in the frameworks'
 * **Suggestion:** the snapshot waits for the read models to be prepared (or prepares the `projections` table itself, as
   `TarolStore.IsEmpty` does for the store since 54), or reads a missing table as "no lag yet" below `warn`.
 * **Meanwhile:** nothing to do in Atlas; one `warn` line on a first start is expected, like the `fail` line of 15.
+
+### <a id="s101"></a>101. U+0000 in a text query is a 500 on PostgreSQL
+
+* **Met in:** D-133 (the upgrade to 0.8.0-beta.4).
+* **What happens:** 0.8.0-beta.4 refuses U+0000 in what is written (400 `Text.Nul`) and answers `Find` with `None`, but a read
+  with it in a text parameter still reaches PostgreSQL, which refuses it (`22021`), and is a 500: `/api/search?q=a%00b`,
+  `/api/glpi-links?glpiType=a%00` (a String filter), `/api/history?field=a%00`, `?streamType=a%00` and `?actor=a%00`
+  **[verified]** (the host on PostgreSQL 17). Only the request itself fails: nothing is stored, and the next one is answered.
+  A caller without a role is refused before (403).
+* **Suggestion:** the query binder answers 400 `Text.Nul` at the parameter, for lists, search and the change log alike.
+* **Meanwhile:** nothing in Atlas; it would have to stand in front of the framework's own binding.
 
 ## Tarol-Language: open
 
@@ -890,6 +905,14 @@ no id upstream, which is the next thing to do with this list, in the frameworks'
   shows (a filter by id, or `readAll`); `Findings` reads on with *More* or says that there are more.
 * **Meanwhile:** nothing in Atlas; it is the framework's to change (D-130). Whether a picker or a to-do list of the test
   site has more than 200 rows was not looked at.
+
+### <a id="s100"></a>100. No text for `Text.Reserved` and `Text.Nul`
+
+* **Met in:** D-133 (the upgrade to 0.8.0-beta.4).
+* **What happens:** the event store's two new refusals arrive at the right field, but tarol-design's catalogues (`en.ts`,
+  `de.ts`) have no text for them, so every app shows "Something went wrong." at the field **[verified]** (0.8.0-beta.4).
+* **Suggestion:** a text for both in tarol-design, as for `Stream.VersionConflict` and the other framework codes.
+* **Meanwhile:** Atlas has its own two (`ui/src/lib/messages.ts`); they go once the framework's exist.
 
 ## Done
 

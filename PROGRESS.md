@@ -144,6 +144,29 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13³ | **The GLPI sync's effect**: it loads its run first and does nothing once the run is over, stops without recording on a lost lease (Tarol-Net renews the lease now), and reads the lists with Tarol's `QueryRows` in place of a paging loop of its own (D-131) | in review |
 | 13⁴ | **The change history on the detail pages**: every detail page shows its item's changes beside its fields (time, who, event, values before and after), with Tarol-Svelte's `ChangeHistory`; ids in values are named; offered to those the host lets read `/api/history` (D-132) | in review |
 | 13⁵ | **The upstream suggestions checked against Tarol 0.8.0-beta.2**: each of the 72 tried or read again in the three frameworks; 53 open, 2 partly done, 17 done (28, 34, 37 and 64 newly so), three duplicates merged (72 into 38, 79 into 37, 83 into 61), 86 corrected (Tarol-Svelte has a `Graph`), three found on the way (97 … 99); a table of where each stands. Documents only | in review |
+| 13⁶ | **Tarol 0.8.0-beta.4, the security release**: every pin, the refusals of text the store can't keep said in words, GLPI's text cleaned of U+0000 in the sync's notes, tests of what the host refuses (D-133) | in review |
+
+### Step 13⁶, Tarol 0.8.0-beta.4 (D-133) [verified, except on the test site]
+
+* `Directory.Build.props`, `package.json`, `ui/package.json` and both lock files at 0.8.0-beta.4 (beta.3 changed only
+  Tarol-Svelte's outbox, which Atlas doesn't use). `model:generate` and `api:generate`: no change.
+* Atlas was open to one of the closed findings: on beta.2 with PostgreSQL, a team named `tdp1.stuck` was accepted (201), and
+  the teams list never showed it or the team formed after it; `Nul\u0000x` was a 500. The same database under beta.4: both
+  teams are in the list, and search and history go on, without a rebuild; the table `projection_quarantine` is there and
+  empty **[verified]** (the host of each version on one PostgreSQL 17 database). The schema stays at version 7 **[verified by
+  reading]**.
+* `net/Atlas.Tests/EndpointSecurityTests.cs` (5): a caller without a role is refused at every endpoint under `/api`, at an
+  existing item for each of the 55 kinds the seed has (`/api/due` answers it, with nothing); a viewer is refused at every change; a refusal comes also with a
+  reader's `ETag`; U+0000 and `tdp1.` are a 400 on the member, and the list goes on (PostgreSQL). `GlpiSyncEffectRunTests`
+  (2 new): a run and an item GLPI answers with U+0000 end as failed and refused. `e2e/organisation.spec.ts` (1 new): both
+  refusals in words at the field.
+* Each fails when broken on purpose **[verified]**: the two text cases on beta.2 (201 and 500 instead of 400); a grant for
+  the role `stranger` (the list, and with that check taken out the item by its id); a change granted to `viewer`; the note without the
+  replacement (the run stays *Requested*, no link is recorded); the app without its two texts ("Something went wrong.").
+* For whoever runs Atlas: upgrade soon. `/health/tarol`'s `tarol-dead-letters` ends with "0 quarantined projection streams"
+  and is Degraded when there are any; nothing in the repository reads that text. Text of the old kind still in the store
+  reads as text: `SELECT tenant, type, stream_id FROM tarol.events WHERE payload::text LIKE '%"tdp1.%'` finds it.
+* Open: suggestions 100 and 101. The test site after its next deploy **[unverified]**.
 
 ### Step 13⁵, the upstream suggestions against Tarol 0.8.0-beta.2 [verified, as each entry says]
 
