@@ -1,522 +1,20 @@
 context Atlas
 
-// The menu: the business domain first (D-6), then the organisation that carries it; later interested parties, scopes and
-// policies (ISO/IEC 27001 clauses 4 and 5); the assets the processes need (D-20); last the catalogues an organisation
-// configures. Each screen names its menu icon, a picture the web app draws (ui/src/lib/NavIcon.svelte).
-navigation order "Business", "Assets", "Network", "Suppliers", "Context", "Leadership", "Organisation", "Configuration"
+// The menu, by what people look for (D-136): an entry is a thing someone looks for; what links two things (which space needs
+// what), another view of a thing (a diagram, a matrix) and its catalogue are tabs of its page (`navigation under`). The pages the
+// web app writes itself are screens `implemented in code` (ui/src/App.svelte renders them by their route); what they show says
+// who may open them. Each screen names its menu icon, a picture the web app draws (ui/src/lib/NavIcon.svelte).
+navigation order "Business", "Assets", "Network", "Compliance", "Governance", "Settings"
 
-screen BusinessDomainsScreen {
-  route "/business-domains"
-  title en "Business domains" de "Geschäftsdomänen"
-  navigation group "Business" en "Business" de "Geschäft"
-  icon "business-domain"
-  shows BusinessDomains, BusinessDomainDetails
-  tab "active" BusinessDomains where state = Active en "Active" de "Aktiv"
-  actions DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
-}
-
-screen BusinessAreasScreen {
-  route "/business-areas"
-  title en "Business areas" de "Geschäftsbereiche"
-  navigation group "Business"
-  icon "business-area"
-  shows BusinessAreas, BusinessAreaDetails
-  tab "active" BusinessAreas where state = Active en "Active" de "Aktiv"
-  actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
-}
-
-screen ProcessesScreen {
-  route "/processes"
-  title en "Processes" de "Prozesse"
-  navigation group "Business"
-  icon "process"
-  shows BusinessProcesses, BusinessProcessDetails
-  // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
-  tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
-  tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
-  tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
-  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, DescribeProcessing, MoveProcess, ChangeProcessOwner, RetireProcess
-}
-
-screen InterestedPartiesScreen {
-  route "/interested-parties"
-  title en "Interested parties" de "Interessierte Parteien"
-  navigation group "Context" en "Context" de "Kontext"
-  icon "interested-party"
-  shows InterestedParties, InterestedPartyDetails
-  tab "active" InterestedParties where state = Active en "Active" de "Aktiv"
-  tab "customers" InterestedParties where kind = Customer and state = Active en "Customers" de "Kunden"
-  tab "authorities" InterestedParties where kind = Authority and state = Active en "Authorities" de "Behörden"
-  actions AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
-}
-
-screen RequirementsScreen {
-  route "/requirements"
-  title en "Requirements" de "Anforderungen"
-  navigation group "Context"
-  icon "requirement"
-  shows Requirements, RequirementDetails
-  // 4.2 c: the requirements the management system addresses; the others are recorded but handled elsewhere (D-11)
-  tab "addressed" Requirements where addressed = true and state = InForce en "Addressed" de "Behandelt"
-  // D-14: ISO/IEC 27001, ISO 9001, GDP are requirements like the laws
-  tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
-  tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
-  tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
-  actions RecordRequirement, RecordTreatmentRequirement, LinkRequirementAssets, CoverClauses, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
-}
-
-// D-17: the standards, laws and schemes the integrated management system follows, with their clauses as data
-screen RegimesScreen {
-  route "/regimes"
-  title en "Regimes" de "Regelwerke"
-  navigation group "Context"
-  icon "regime"
-  shows Regimes, RegimeDetails
-  tab "followed" Regimes where state = Active en "Followed" de "Befolgt"
-  tab "standards" Regimes where kind = Standard and state = Active en "Standards" de "Normen"
-  tab "laws" Regimes where kind = Law and state = Active en "Laws" de "Gesetze"
-  tab "schemes" Regimes where kind = Scheme and state = Active en "Industry schemes" de "Branchenstandards"
-  actions AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, SetRegimeThresholds, RetireRegime
-}
-
-screen ClausesScreen {
-  route "/clauses"
-  title en "Clauses and controls" de "Kapitel und Maßnahmen"
-  navigation group "Context"
-  icon "clause"
-  shows Clauses, ClauseDetails
-  tab "in-force" Clauses where state = InForce en "In force" de "Gültig"
-  actions RecordClause, ChangeClause, SetClauseApplicability, WithdrawClause
-}
-
-screen ScopesScreen {
-  route "/scopes"
-  title en "Scopes" de "Geltungsbereiche"
-  navigation group "Context"
-  icon "scope"
-  shows Scopes, ScopeDetails
-  tab "active" Scopes where state = Active en "Active" de "Aktiv"
-  actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
-}
-
-screen PoliciesScreen {
-  route "/policies"
-  title en "Policies" de "Leitlinien"
-  navigation group "Leadership" en "Leadership" de "Führung"
-  icon "policy"
-  shows Policies, PolicyDetails
-  tab "in-force" Policies where state = InForce en "In force" de "In Kraft"
-  tab "draft" Policies where state = Draft en "Drafts" de "Entwürfe"
-  actions DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
-}
-
-screen RolesScreen {
-  route "/roles"
-  title en "Roles" de "Rollen"
-  navigation group "Leadership"
-  icon "role"
-  shows ManagementRoles, ManagementRoleDetails
-  tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
-  tab "operational" ManagementRoles where kind = Operational en "Operational" de "Operativ"
-  actions EstablishRole, EstablishOperationalRole, ChangeRole, ChangeRoleOwner, ReviewRoleAccess, RetireRole
-}
-
-// D-58: what a role grants, application by application and space by space
-screen RoleConflictsScreen {
-  route "/role-conflicts"
-  title en "Roles kept apart" de "Getrennte Rollen"
-  navigation group "Leadership"
-  icon "role"
-  shows RoleConflicts, RoleConflictDetails
-  tab "declared" RoleConflicts where state = Declared en "Declared" de "Festgelegt"
-  actions DeclareRoleConflict, WithdrawRoleConflict
-}
-
-screen ApplicationAccessesScreen {
-  route "/application-access"
-  title en "Application access" de "Anwendungszugriffe"
-  navigation group "Leadership"
-  icon "role"
-  shows ApplicationAccesses, ApplicationAccessDetails
-  tab "granted" ApplicationAccesses where state = Granted en "Granted" de "Gewährt"
-  actions GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
-}
-
-screen SpaceAccessesScreen {
-  route "/space-access"
-  title en "Space access" de "Raumzutritte"
-  navigation group "Leadership"
-  icon "role"
-  shows SpaceAccesses, SpaceAccessDetails
-  tab "granted" SpaceAccesses where state = Granted en "Granted" de "Gewährt"
-  actions GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
-}
-
-// D-18, the DQS whitepaper's K2: objectives, the management review and the communication matrix beside policies and roles
-screen ObjectivesScreen {
-  route "/objectives"
-  title en "Objectives" de "Ziele"
-  navigation group "Leadership"
-  icon "objective"
-  shows Objectives, ObjectiveDetails
-  tab "open" Objectives where state = Open en "Open" de "Offen"
-  actions SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
-}
-
-screen ManagementReviewsScreen {
-  route "/management-reviews"
-  title en "Management reviews" de "Managementbewertungen"
-  navigation group "Leadership"
-  icon "management-review"
-  shows ManagementReviews, ManagementReviewDetails
-  tab "planned" ManagementReviews where state = Planned en "Planned" de "Geplant"
-  tab "held" ManagementReviews where state = Held en "Held" de "Durchgeführt"
-  actions PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
-}
-
-screen CommunicationScreen {
-  route "/communication"
-  title en "Communication" de "Kommunikation"
-  navigation group "Leadership"
-  icon "communication"
-  shows Communications, CommunicationDetails
-  tab "active" Communications where state = Active en "Active" de "Aktiv"
-  actions AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
-}
-
-screen OrganisationScreen {
-  route "/organisation"
-  title en "Organisation" de "Organisation"
-  navigation group "Organisation" en "Organisation" de "Organisation"
-  icon "organisation"
-  shows OrganisationDetails
-  actions DescribeOrganisation
-}
-
-screen SitesScreen {
-  route "/sites"
-  title en "Sites" de "Standorte"
-  navigation group "Organisation"
-  icon "site"
-  shows Sites, SiteDetails
-  tab "open" Sites where state = Open en "Open" de "In Betrieb"
-  actions OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
-}
-
-screen SpacesScreen {
-  route "/spaces"
-  title en "Spaces" de "Räume"
-  navigation group "Assets" en "Assets" de "Werte"
-  icon "space"
-  shows Spaces, SpaceDetails
-  tab "active" Spaces where state = Active en "Active" de "Aktiv"
-  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace, AssignSpaceCharacteristics
-}
-
-screen TechnicalSystemsScreen {
-  route "/technical-systems"
-  title en "Technical systems" de "Technische Anlagen"
-  navigation group "Assets"
-  icon "technical-system"
-  shows TechnicalSystems, TechnicalSystemDetails
-  tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
-  tab "planned" TechnicalSystems where state = Planned en "Planned" de "Geplant"
-  actions AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem, AssignTechnicalSystemCharacteristics
-}
-
-screen DevicesScreen {
-  route "/devices"
-  title en "Devices" de "Geräte"
-  navigation group "Assets"
-  icon "device"
-  shows Devices, DeviceDetails
-  tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
-  tab "planned" Devices where state = Planned en "Planned" de "Geplant"
-  actions AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, SetDeviceMaker, AssignDeviceSegments, ChangeDeviceOwner, RetireDevice
-}
-
-screen ApplicationsScreen {
-  route "/applications"
-  title en "Applications" de "Anwendungen"
-  navigation group "Assets"
-  icon "application"
-  shows Applications, ApplicationDetails
-  tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
-  tab "planned" Applications where state = Planned en "Planned" de "Geplant"
-  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, SetApplicationMaker, AssignApplicationHosts, AssignApplicationFrameworks, ChangeApplicationOwner, RetireApplication, AssignApplicationCharacteristics
-}
-
-screen DataStoresScreen {
-  route "/data-stores"
-  title en "Data stores" de "Datenspeicher"
-  navigation group "Assets"
-  icon "data-store"
-  shows DataStores, DataStoreDetails
-  tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
-  tab "planned" DataStores where state = Planned en "Planned" de "Geplant"
-  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, SetDataStoreEngine, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore, SetDataStoreType, AssignDataStoreCharacteristics
-}
-
-screen HostsScreen {
-  route "/hosts"
-  title en "Hosts" de "Hosts"
-  navigation group "Assets"
-  icon "host"
-  shows Hosts, HostDetails
-  tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
-  tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
-  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies, AssignHostSegments, SetHostAddress, SetHostType, AssignHostCharacteristics
-}
-screen EquipmentScreen {
-  route "/equipment"
-  title en "Equipment" de "Geräte"
-  navigation group "Assets"
-  icon "equipment"
-  shows EquipmentList, EquipmentDetails
-  tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
-  tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
-  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, SetEquipmentMaker, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, AssignEquipmentSegments, ChangeEquipmentOwner, RetireEquipment, SetEquipmentType, AssignEquipmentCharacteristics
-}
-screen InterfacesScreen {
-  route "/interfaces"
-  title en "Interfaces" de "Schnittstellen"
-  navigation group "Assets"
-  icon "interface"
-  shows Interfaces, InterfaceDetails
-  tab "active" Interfaces where state = Active en "Active" de "Aktiv"
-  actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, ReconnectInterface, RetireInterface
-}
-
-screen SegmentsScreen {
-  route "/segments"
-  title en "Segments" de "Segmente"
-  navigation group "Network" en "Network" de "Netzwerk"
-  icon "segment"
-  shows Segments, SegmentDetails
-  tab "active" Segments where state = Active en "In use" de "In Verwendung"
-  actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, RouteSegment, ChangeSegmentOwner, RetireSegment
-}
-
-screen NetworkLinksScreen {
-  route "/network-links"
-  title en "Links" de "Verbindungen"
-  navigation group "Network"
-  icon "network-link"
-  shows NetworkLinks, NetworkLinkDetails
-  tab "connected" NetworkLinks where state = Active en "Connected" de "Verbunden"
-  actions ConnectLink, RenameLink, ChangeLink, AssignLinkVlans, PairLink, UnpairLink, RemoveLink
-}
-
-screen FirewallRulesScreen {
-  route "/firewall-rules"
-  title en "Firewall rules" de "Firewall-Regeln"
-  navigation group "Network"
-  icon "firewall-rule"
-  shows FirewallRules, FirewallRuleDetails
-  tab "active" FirewallRules where state = Active en "Active" de "Aktiv"
-  actions RecordFirewallRule, RenameFirewallRule, ChangeFirewallRule, AssignRuleInterfaces, ReviewFirewallRule, RemoveFirewallRule
-}
-
-screen VpnsScreen {
-  route "/vpns"
-  title en "VPNs" de "VPNs"
-  navigation group "Network"
-  icon "vpn"
-  shows Vpns, VpnDetails
-  tab "in-use" Vpns where state = Active en "In use" de "In Verwendung"
-  actions AddVpn, RenameVpn, ChangeVpn, ChangeVpnAccess, ChangeVpnOwner, ReviewVpn, RetireVpn
-}
-
-screen WanLinksScreen {
-  route "/wan-links"
-  title en "WAN links" de "WAN-Verbindungen"
-  navigation group "Network"
-  icon "wan"
-  shows WanLinks, WanLinkDetails
-  tab "in-use" WanLinks where state = Active en "In use" de "In Verwendung"
-  actions AddWanLink, RenameWanLink, ChangeWanLink, TerminateWanLink, PairWanLink, UnpairWanLink, ChangeWanLinkOwner, RetireWanLink
-}
-
-screen NetworkZonesScreen {
-  route "/network-zones"
-  title en "Network zones" de "Netzzonen"
-  navigation group "Network"
-  icon "network-zone"
-  shows NetworkZones, NetworkZoneDetails
-  tab "active" NetworkZones where state = Active en "In use" de "In Verwendung"
-  actions DefineNetworkZone, RenameNetworkZone, ChangeNetworkZone, RetireNetworkZone
-}
-
-screen VendorsScreen {
-  route "/vendors"
-  title en "Vendors" de "Lieferanten"
-  navigation group "Suppliers" en "Suppliers" de "Lieferanten"
-  icon "vendor"
-  shows Vendors, VendorDetails
-  tab "active" Vendors where state = Active en "Active" de "Aktiv"
-  actions AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
-}
-
-screen ContractsScreen {
-  route "/contracts"
-  title en "Contracts" de "Verträge"
-  navigation group "Suppliers"
-  icon "contract"
-  shows Contracts, ContractDetails
-  tab "in-force" Contracts where state = Active en "In force" de "Gültig"
-  tab "dpa" Contracts where dpa = true and state = Active en "With a DPA" de "Mit AVV"
-  actions ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
-}
-
-screen SystemNeedsScreen {
-  route "/system-needs"
-  title en "System needs" de "Anlagenbedarfe"
-  navigation group "Assets"
-  icon "system-need"
-  shows SystemNeeds, SystemNeedDetails
-  tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
-  tab "needed" SystemNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
-  actions RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
-}
-
-screen NeedsScreen {
-  route "/needs"
-  title en "Space needs" de "Raumbedarfe"
-  navigation group "Assets"
-  icon "space-need"
-  shows Needs, NeedDetails
-  tab "active" Needs where state = Active en "Active" de "Aktiv"
-  tab "needed" Needs where importance = Needed and state = Active en "Needed" de "Notwendig"
-  actions RecordNeed, ChangeNeed, DropNeed
-}
-
-screen SpaceTypeNeedsScreen {
-  route "/space-type-needs"
-  title en "Needs of kinds of space" de "Bedarfe an Raumarten"
-  navigation group "Assets"
-  icon "space-type-need"
-  shows SpaceTypeNeeds, SpaceTypeNeedDetails
-  tab "active" SpaceTypeNeeds where state = Active en "Active" de "Aktiv"
-  actions RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
-}
-
-screen SiteCategoriesScreen {
-  route "/site-categories"
-  title en "Site categories" de "Standortkategorien"
-  navigation group "Configuration" en "Configuration" de "Einstellungen"
-  icon "site-category"
-  shows SiteCategories, SiteCategoryDetails
-  tab "active" SiteCategories where state = Active en "In use" de "In Verwendung"
-  actions DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
-}
-
-screen SpaceTypesScreen {
-  route "/space-types"
-  title en "Space types" de "Raumtypen"
-  navigation group "Configuration"
-  icon "space-type"
-  shows SpaceTypes, SpaceTypeDetails
-  tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
-  actions DefineSpaceType, RenameSpaceType, SetSpaceTypeRack, DescribeSpaceType, RetireSpaceType
-}
-
-screen SystemTypesScreen {
-  route "/system-types"
-  title en "System types" de "Anlagentypen"
-  navigation group "Configuration"
-  icon "system-type"
-  shows SystemTypes, SystemTypeDetails
-  tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
-  actions DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
-}
-
-screen VendorKindsScreen {
-  route "/vendor-kinds"
-  title en "Vendor kinds" de "Lieferantenarten"
-  navigation group "Configuration"
-  icon "vendor-kind"
-  shows VendorKinds, VendorKindDetails
-  tab "active" VendorKinds where state = Active en "In use" de "In Verwendung"
-  actions DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
-}
-
-/// Where each Atlas item stands in GLPI (D-47): what differs or was refused is a to-do; a sync run writes it.
-screen GlpiLinksScreen {
-  route "/glpi"
-  title en "GLPI" de "GLPI"
-  navigation group "Configuration"
-  icon "glpi"
-  shows GlpiLinks, GlpiLinkDetails
-  tab "differs" GlpiLinks where status = Differs en "Differs" de "Abweichend"
-  tab "refused" GlpiLinks where status = Refused en "Refused" de "Abgelehnt"
-  actions RequestGlpiSync
-}
-
-/// The sync runs, newest first, with what each found.
-screen GlpiSyncRunsScreen {
-  route "/glpi-runs"
-  title en "GLPI sync runs" de "GLPI-Abgleiche"
-  navigation group "Configuration"
-  icon "glpi-run"
-  shows GlpiSyncRuns, GlpiSyncRunDetails
-  actions RequestGlpiSync
-}
-
-screen OperatingSystemsScreen {
-  route "/operating-systems"
-  title en "Operating systems" de "Betriebssysteme"
-  navigation group "Configuration"
-  icon "operating-system"
-  shows OperatingSystems, OperatingSystemDetails
-  tab "active" OperatingSystems where state = Active en "In use" de "In Verwendung"
-  actions DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
-}
-screen FrameworksScreen {
-  route "/frameworks"
-  title en "Frameworks" de "Frameworks"
-  navigation group "Configuration"
-  icon "framework"
-  shows Frameworks, FrameworkDetails
-  tab "active" Frameworks where state = Active en "In use" de "In Verwendung"
-  actions DefineFramework, RenameFramework, ChangeFramework, RetireFramework
-}
-// D-91: the manufacturers devices, equipment and applications name
-screen ManufacturersScreen {
-  route "/manufacturers"
-  title en "Manufacturers" de "Hersteller"
-  navigation group "Configuration"
-  icon "vendor"
-  shows Makers, MakerDetails
-  tab "active" Makers where state = Active en "In use" de "In Verwendung"
-  actions DefineMaker, RenameMaker, DescribeMaker, RetireMaker
-}
-screen DataCategoriesScreen {
-  route "/data-categories"
-  title en "Data categories" de "Datenkategorien"
-  navigation group "Configuration"
-  icon "data-category"
-  shows DataCategories, DataCategoryDetails
-  tab "active" DataCategories where state = Active en "In use" de "In Verwendung"
-  actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, ClassifyDataCategory, RetireDataCategory
-}
-
-screen TeamsScreen {
-  route "/teams"
-  title en "Teams" de "Teams"
-  navigation group "Organisation"
-  icon "team"
-  shows Teams, TeamDetails
-  tab "active" Teams where state = Active en "Active" de "Aktiv"
-  actions FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
-}
+// ---- the start: no group ----
 
 // The start page's figures (D-35): the backend counts every row of a list with fixed values, and per value of a filter
 // (Tarol-Net's facets), without reading a row, so they stay right past a list's 200 rows. The page itself is the web app's
-// (ui/src/lib/Overview.svelte, which shows these figures with the organisation and its to-dos); the screen is not in the menu.
+// (ui/src/lib/Overview.svelte, which shows these figures with the organisation and its to-dos).
 screen OverviewScreen {
   route "/overview"
   title en "Overview" de "Übersicht"
-  navigation hidden
+  icon "overview"
   figures {
     count BusinessAreas where state = Active as areas en "Business areas" de "Geschäftsbereiche"
     // per kind and per source by the enum's texts (Tarol 0.1.0-preview.28, upstream suggestion 56; D-40)
@@ -533,36 +31,270 @@ screen OverviewScreen {
   }
 }
 
-// D-80: what data stores store and applications process, beside the data categories
-screen DataStoragesScreen {
-  route "/data-storage"
-  title en "Data stored" de "Gespeicherte Daten"
-  navigation group "Assets"
-  icon "data-category"
-  shows DataStorages, DataStorageDetails
-  tab "stored" DataStorages where state = Stored en "Stored" de "Gespeichert"
-  actions RecordDataStorage, ChangeDataStorage, EndDataStorage
+// what is due comes from every aggregate's findings (/api/due), which every reader may ask
+screen DueScreen implemented in code {
+  route "/due"
+  title en "Due" de "Fällig"
+  icon "due"
+  shows Policies, BusinessProcesses
+}
+
+// ---- Business ----
+
+screen ProcessesScreen {
+  route "/processes"
+  title en "Processes" de "Prozesse"
+  navigation group "Business" en "Business" de "Geschäft"
+  icon "process"
+  shows BusinessProcesses, BusinessProcessDetails
+  // the value-creating processes: what clauses 4.1 … 4.3 and the risk assessment start from (D-6)
+  tab "core" BusinessProcesses where kind = ValueCreating and state = Active en "Value-creating" de "Wertschöpfend"
+  tab "management" BusinessProcesses where kind = Management and state = Active en "Management" de "Management"
+  tab "supporting" BusinessProcesses where kind = Supporting and state = Active en "Supporting" de "Unterstützend"
+  actions DefineProcess, RenameProcess, ClassifyProcess, SetProcessDomains, DescribeProcess, SetProcessSites, SetProcessRegimes, SetProcessDeliveries, DescribeProcessing, MoveProcess, ChangeProcessOwner, RetireProcess
+}
+
+screen LandscapeScreen implemented in code {
+  route "/landscape"
+  title en "Landscape" de "Landkarte"
+  navigation under ProcessesScreen
+  icon "landscape"
+  shows BusinessProcesses, BusinessAreas, BusinessDomains
+}
+
+screen ProcessDiagramScreen implemented in code {
+  route "/diagrams/processes"
+  title en "Diagram" de "Diagramm"
+  navigation under ProcessesScreen
+  icon "diagram"
+  shows BusinessProcesses, ProcessFlows
 }
 
 // D-90: what processes receive and deliver
 screen ProcessFlowsScreen {
   route "/process-flows"
   title en "Process inputs and outputs" de "Prozess-Ein- und Ausgaben"
-  navigation group "Business"
+  navigation under ProcessesScreen
   icon "process"
   shows ProcessFlows, ProcessFlowDetails
   tab "active" ProcessFlows where state = Active en "Active" de "Aktiv"
   actions RecordProcessFlow, ChangeProcessFlow, EndProcessFlow
 }
 
-screen DataProcessingsScreen {
-  route "/data-processing"
-  title en "Data processed" de "Verarbeitete Daten"
+screen BusinessAreasScreen {
+  route "/business-areas"
+  title en "Business areas" de "Geschäftsbereiche"
+  navigation group "Business"
+  icon "business-area"
+  shows BusinessAreas, BusinessAreaDetails
+  tab "active" BusinessAreas where state = Active en "Active" de "Aktiv"
+  actions EstablishBusinessArea, RenameBusinessArea, ChangeBusinessArea, SetAreaDomains, ChangeBusinessAreaOwner, RetireBusinessArea
+}
+
+screen BusinessDomainsScreen {
+  route "/business-domains"
+  title en "Business domains" de "Geschäftsdomänen"
+  navigation under BusinessAreasScreen
+  icon "business-domain"
+  shows BusinessDomains, BusinessDomainDetails
+  tab "active" BusinessDomains where state = Active en "Active" de "Aktiv"
+  actions DefineBusinessDomain, DefineSubdomain, RenameBusinessDomain, DescribeBusinessDomain, RetireBusinessDomain
+}
+
+screen OrganisationScreen {
+  route "/organisation"
+  title en "Organisation" de "Organisation"
+  navigation group "Business"
+  icon "organisation"
+  shows OrganisationDetails
+  actions DescribeOrganisation
+}
+
+screen TeamsScreen {
+  route "/teams"
+  title en "Teams" de "Teams"
+  navigation under OrganisationScreen
+  icon "team"
+  shows Teams, TeamDetails
+  tab "active" Teams where state = Active en "Active" de "Aktiv"
+  actions FormTeam, FormSubTeam, RenameTeam, ChangeTeam, ReportTeamTo, StopTeamReporting, DisbandTeam
+}
+
+screen SitesScreen {
+  route "/sites"
+  title en "Sites" de "Standorte"
+  navigation group "Business"
+  icon "site"
+  shows Sites, SiteDetails
+  tab "open" Sites where state = Open en "Open" de "In Betrieb"
+  actions OpenSite, RenameSite, ChangeSite, SetSiteCategories, ChangeSiteOwner, CloseSite
+}
+
+screen SpacesScreen {
+  route "/spaces"
+  title en "Spaces" de "Räume"
+  navigation under SitesScreen
+  icon "space"
+  shows Spaces, SpaceDetails
+  tab "active" Spaces where state = Active en "Active" de "Aktiv"
+  actions AddSpace, AddSubSpace, RenameSpace, ChangeSpace, CountFleet, ChangeSpaceOwner, RetireSpace, AssignSpaceCharacteristics
+}
+
+screen NeedsScreen {
+  route "/needs"
+  title en "Space needs" de "Raumbedarfe"
+  navigation under SitesScreen
+  icon "space-need"
+  shows Needs, NeedDetails
+  tab "active" Needs where state = Active en "Active" de "Aktiv"
+  tab "needed" Needs where importance = Needed and state = Active en "Needed" de "Notwendig"
+  actions RecordNeed, ChangeNeed, DropNeed
+}
+
+screen SpaceTypeNeedsScreen {
+  route "/space-type-needs"
+  title en "Needs of kinds of space" de "Bedarfe an Raumarten"
+  navigation under SitesScreen
+  icon "space-type-need"
+  shows SpaceTypeNeeds, SpaceTypeNeedDetails
+  tab "active" SpaceTypeNeeds where state = Active en "Active" de "Aktiv"
+  actions RecordSpaceTypeNeed, ChangeSpaceTypeNeed, DropSpaceTypeNeed
+}
+
+screen VendorsScreen {
+  route "/vendors"
+  title en "Vendors" de "Lieferanten"
+  navigation group "Business"
+  icon "vendor"
+  shows Vendors, VendorDetails
+  tab "active" Vendors where state = Active en "Active" de "Aktiv"
+  actions AddVendor, RenameVendor, ChangeVendor, ChangeVendorOwner, EndVendor
+}
+
+screen ContractsScreen {
+  route "/contracts"
+  title en "Contracts" de "Verträge"
+  navigation under VendorsScreen
+  icon "contract"
+  shows Contracts, ContractDetails
+  tab "in-force" Contracts where state = Active en "In force" de "Gültig"
+  tab "dpa" Contracts where dpa = true and state = Active en "With a DPA" de "Mit AVV"
+  actions ConcludeContract, ChangeContract, SetContractCoverage, RenewContract, ChangeContractOwner, EndContract
+}
+
+screen VendorKindsScreen {
+  route "/vendor-kinds"
+  title en "Vendor kinds" de "Lieferantenarten"
+  navigation under VendorsScreen
+  icon "vendor-kind"
+  shows VendorKinds, VendorKindDetails
+  tab "active" VendorKinds where state = Active en "In use" de "In Verwendung"
+  actions DefineVendorKind, RenameVendorKind, DescribeVendorKind, RetireVendorKind
+}
+
+// ---- Assets ----
+
+screen TechnicalSystemsScreen {
+  route "/technical-systems"
+  title en "Technical systems" de "Technische Anlagen"
+  navigation group "Assets" en "Assets" de "Werte"
+  icon "technical-system"
+  shows TechnicalSystems, TechnicalSystemDetails
+  tab "in-use" TechnicalSystems where state = InUse en "In use" de "In Verwendung"
+  tab "planned" TechnicalSystems where state = Planned en "Planned" de "Geplant"
+  actions AddTechnicalSystem, PlanTechnicalSystem, PutTechnicalSystemIntoUse, AddSubsystem, RenameTechnicalSystem, ChangeTechnicalSystem, LocateTechnicalSystem, CountTechnicalSystemUnits, SetTechnicalSystemIsoRelevance, ChangeTechnicalSystemOwner, RetireTechnicalSystem, AssignTechnicalSystemCharacteristics
+}
+
+screen SystemNeedsScreen {
+  route "/system-needs"
+  title en "System needs" de "Anlagenbedarfe"
+  navigation under TechnicalSystemsScreen
+  icon "system-need"
+  shows SystemNeeds, SystemNeedDetails
+  tab "active" SystemNeeds where state = Active en "Active" de "Aktiv"
+  tab "needed" SystemNeeds where importance = Needed and state = Active en "Needed" de "Notwendig"
+  actions RecordSystemNeed, ChangeSystemNeed, DropSystemNeed
+}
+
+screen InfrastructureDiagramScreen implemented in code {
+  route "/diagrams/infrastructure"
+  title en "Infrastructure diagram" de "Infrastrukturdiagramm"
+  navigation under TechnicalSystemsScreen
+  icon "technical-system"
+  shows TechnicalSystems, Applications, DataStores, Hosts, EquipmentList
+}
+
+screen ApplicationsScreen {
+  route "/applications"
+  title en "Applications" de "Anwendungen"
   navigation group "Assets"
+  icon "application"
+  shows Applications, ApplicationDetails
+  tab "in-use" Applications where state = InUse en "In use" de "In Verwendung"
+  tab "planned" Applications where state = Planned en "Planned" de "Geplant"
+  actions AddApplication, PlanApplication, PutApplicationIntoUse, RenameApplication, ChangeApplication, SetApplicationMaker, AssignApplicationHosts, AssignApplicationFrameworks, ChangeApplicationOwner, RetireApplication, AssignApplicationCharacteristics
+}
+
+screen DataflowDiagramScreen implemented in code {
+  route "/diagrams/data"
+  title en "Data flow" de "Datenfluss"
+  navigation under ApplicationsScreen
   icon "data-category"
-  shows DataProcessings, DataProcessingDetails
-  tab "processed" DataProcessings where state = Processed en "Processed" de "Verarbeitet"
-  actions RecordDataProcessing, ChangeDataProcessing, EndDataProcessing
+  shows Applications, DataStores, Interfaces, DataCategories
+}
+
+screen DataStoresScreen {
+  route "/data-stores"
+  title en "Data stores" de "Datenspeicher"
+  navigation group "Assets"
+  icon "data-store"
+  shows DataStores, DataStoreDetails
+  tab "in-use" DataStores where state = InUse en "In use" de "In Verwendung"
+  tab "planned" DataStores where state = Planned en "Planned" de "Geplant"
+  actions AddDataStore, PlanDataStore, PutDataStoreIntoUse, RenameDataStore, ChangeDataStore, SetDataStoreEngine, AssignDataStoreHosts, ChangeDataStoreOwner, RetireDataStore, SetDataStoreType, AssignDataStoreCharacteristics
+}
+
+screen InterfacesScreen {
+  route "/interfaces"
+  title en "Interfaces" de "Schnittstellen"
+  navigation group "Assets"
+  icon "interface"
+  shows Interfaces, InterfaceDetails
+  tab "active" Interfaces where state = Active en "Active" de "Aktiv"
+  actions AddInterface, RenameInterface, ChangeInterface, ChangeInterfaceOwner, ReconnectInterface, RetireInterface
+}
+
+screen HostsScreen {
+  route "/hosts"
+  title en "Hosts" de "Hosts"
+  navigation group "Assets"
+  icon "host"
+  shows Hosts, HostDetails
+  tab "in-use" Hosts where state = InUse en "In use" de "In Verwendung"
+  tab "planned" Hosts where state = Planned en "Planned" de "Geplant"
+  actions AddHost, PlanHost, PutHostIntoUse, RenameHost, ChangeHost, MoveHost, JoinCluster, LeaveCluster, NameClusterManager, DropClusterManager, ChangeHostOwner, RetireHost, AssignHostDependencies, AssignHostSegments, SetHostAddress, SetHostType, AssignHostCharacteristics
+}
+
+screen DevicesScreen {
+  route "/devices"
+  title en "Devices" de "Geräte"
+  navigation group "Assets"
+  icon "device"
+  shows Devices, DeviceDetails
+  tab "in-use" Devices where state = InUse en "In use" de "In Verwendung"
+  tab "planned" Devices where state = Planned en "Planned" de "Geplant"
+  actions AddDevice, PlanDevice, PutDeviceIntoUse, RenameDevice, ChangeDevice, SetDeviceMaker, AssignDeviceSegments, ChangeDeviceOwner, RetireDevice
+}
+
+screen EquipmentScreen {
+  route "/equipment"
+  title en "Equipment" de "Geräte"
+  navigation group "Assets"
+  icon "equipment"
+  shows EquipmentList, EquipmentDetails
+  tab "in-use" EquipmentList where state = InUse en "In use" de "In Verwendung"
+  tab "planned" EquipmentList where state = Planned en "Planned" de "Geplant"
+  actions AddEquipment, PlanEquipment, PutEquipmentIntoUse, RenameEquipment, ChangeEquipment, SetEquipmentMaker, MoveEquipment, AssignEquipmentDependencies, PairEquipment, UnpairEquipment, AssignEquipmentSegments, ChangeEquipmentOwner, RetireEquipment, SetEquipmentType, AssignEquipmentCharacteristics
 }
 
 // D-81: service accounts, beside the hosts and applications that use them
@@ -576,30 +308,395 @@ screen AccountsScreen {
   actions AddAccount, RenameAccount, ChangeAccount, ChangeAccountOwner, RecordAccountRotation, RetireAccount, SetAccountType, AssignAccountCharacteristics
 }
 
-screen HostTypesScreen {
-  route "/host-types"
-  title en "Host types" de "Host-Typen"
-  navigation group "Configuration"
+// ---- Network ----
+
+screen TopologyScreen implemented in code {
+  route "/topology"
+  title en "Topology" de "Topologie"
+  navigation group "Network" en "Network" de "Netzwerk"
+  icon "topology"
+  shows TopologyLinks, Segments, Hosts, Devices, EquipmentList, WanLinks
+}
+
+screen NetworkDiagramScreen implemented in code {
+  route "/diagrams/network"
+  title en "Topology diagram" de "Topologiediagramm"
+  navigation under TopologyScreen
+  icon "topology"
+  shows TopologyLinks, Segments, Hosts, Devices, EquipmentList, WanLinks, Vpns
+}
+
+screen NetworkPlanScreen implemented in code {
+  route "/network-plan"
+  title en "Network plan" de "Netzplan"
+  navigation under TopologyScreen
+  icon "network-plan"
+  shows Interfaces, Segments, NetworkZones, RuleCoverage
+}
+
+screen ZoneMatrixScreen implemented in code {
+  route "/diagrams/network-plan"
+  title en "Zone matrix" de "Zonenmatrix"
+  navigation under TopologyScreen
+  icon "network-plan"
+  shows Interfaces, Segments, NetworkZones, RuleCoverage
+}
+
+screen SegmentsScreen {
+  route "/segments"
+  title en "Segments" de "Segmente"
+  navigation group "Network"
+  icon "segment"
+  shows Segments, SegmentDetails
+  tab "active" Segments where state = Active en "In use" de "In Verwendung"
+  actions AddSegment, RenameSegment, ChangeSegment, ChangeSegmentZone, RouteSegment, ChangeSegmentOwner, RetireSegment
+}
+
+screen NetworkZonesScreen {
+  route "/network-zones"
+  title en "Network zones" de "Netzzonen"
+  navigation under SegmentsScreen
+  icon "network-zone"
+  shows NetworkZones, NetworkZoneDetails
+  tab "active" NetworkZones where state = Active en "In use" de "In Verwendung"
+  actions DefineNetworkZone, RenameNetworkZone, ChangeNetworkZone, RetireNetworkZone
+}
+
+screen NetworkLinksScreen {
+  route "/network-links"
+  title en "Links" de "Verbindungen"
+  navigation group "Network"
+  icon "network-link"
+  shows NetworkLinks, NetworkLinkDetails
+  tab "connected" NetworkLinks where state = Active en "Connected" de "Verbunden"
+  actions ConnectLink, RenameLink, ChangeLink, AssignLinkVlans, PairLink, UnpairLink, RemoveLink
+}
+
+screen WanLinksScreen {
+  route "/wan-links"
+  title en "WAN links" de "WAN-Verbindungen"
+  navigation under NetworkLinksScreen
+  icon "wan"
+  shows WanLinks, WanLinkDetails
+  tab "in-use" WanLinks where state = Active en "In use" de "In Verwendung"
+  actions AddWanLink, RenameWanLink, ChangeWanLink, TerminateWanLink, PairWanLink, UnpairWanLink, ChangeWanLinkOwner, RetireWanLink
+}
+
+screen VpnsScreen {
+  route "/vpns"
+  title en "VPNs" de "VPNs"
+  navigation under NetworkLinksScreen
+  icon "vpn"
+  shows Vpns, VpnDetails
+  tab "in-use" Vpns where state = Active en "In use" de "In Verwendung"
+  actions AddVpn, RenameVpn, ChangeVpn, ChangeVpnAccess, ChangeVpnOwner, ReviewVpn, RetireVpn
+}
+
+screen FirewallRulesScreen {
+  route "/firewall-rules"
+  title en "Firewall rules" de "Firewall-Regeln"
+  navigation group "Network"
+  icon "firewall-rule"
+  shows FirewallRules, FirewallRuleDetails
+  tab "active" FirewallRules where state = Active en "Active" de "Aktiv"
+  actions RecordFirewallRule, RenameFirewallRule, ChangeFirewallRule, AssignRuleInterfaces, ReviewFirewallRule, RemoveFirewallRule
+}
+
+// ---- Compliance ----
+
+screen RequirementsScreen {
+  route "/requirements"
+  title en "Requirements" de "Anforderungen"
+  navigation group "Compliance" en "Compliance" de "Compliance"
+  icon "requirement"
+  shows Requirements, RequirementDetails
+  // 4.2 c: the requirements the management system addresses; the others are recorded but handled elsewhere (D-11)
+  tab "addressed" Requirements where addressed = true and state = InForce en "Addressed" de "Behandelt"
+  // D-14: ISO/IEC 27001, ISO 9001, GDP are requirements like the laws
+  tab "standard" Requirements where source = Standard and state = InForce en "Standards" de "Normen"
+  tab "law" Requirements where source = Law and state = InForce en "Laws" de "Gesetze"
+  tab "contract" Requirements where source = Contract and state = InForce en "Contracts" de "Verträge"
+  actions RecordRequirement, RecordTreatmentRequirement, LinkRequirementAssets, CoverClauses, ChangeRequirement, ChangeRequirementOwner, WithdrawRequirement
+}
+
+// D-86: whether each requirement is fulfilled on each asset (the page Audit groups the risks per regime)
+screen FulfilmentsScreen {
+  route "/fulfilment"
+  title en "Fulfilment" de "Erfüllung"
+  navigation under RequirementsScreen
+  icon "requirement"
+  shows Fulfilments, FulfilmentDetails
+  tab "active" Fulfilments where state = Active en "Reviewed" de "Überprüft"
+  actions RecordFulfilment, ReviewFulfilment, WithdrawFulfilment
+}
+
+// D-17: the standards, laws and schemes the integrated management system follows, with their clauses as data
+screen RegimesScreen {
+  route "/regimes"
+  title en "Regimes" de "Regelwerke"
+  navigation group "Compliance"
+  icon "regime"
+  shows Regimes, RegimeDetails
+  tab "followed" Regimes where state = Active en "Followed" de "Befolgt"
+  tab "standards" Regimes where kind = Standard and state = Active en "Standards" de "Normen"
+  tab "laws" Regimes where kind = Law and state = Active en "Laws" de "Gesetze"
+  tab "schemes" Regimes where kind = Scheme and state = Active en "Industry schemes" de "Branchenstandards"
+  actions AdoptRegime, RenameRegime, ChangeRegime, ChangeRegimeOwner, SetRegimeThresholds, RetireRegime
+}
+
+screen ClausesScreen {
+  route "/clauses"
+  title en "Clauses and controls" de "Kapitel und Maßnahmen"
+  navigation under RegimesScreen
+  icon "clause"
+  shows Clauses, ClauseDetails
+  tab "in-force" Clauses where state = InForce en "In force" de "Gültig"
+  actions RecordClause, ChangeClause, SetClauseApplicability, WithdrawClause
+}
+
+screen StatementOfApplicabilityScreen implemented in code {
+  route "/soa"
+  title en "Statement of applicability" de "Erklärung zur Anwendbarkeit"
+  navigation under RegimesScreen
+  icon "clause"
+  shows Clauses, Regimes, Requirements
+}
+
+screen ScopesScreen {
+  route "/scopes"
+  title en "Scopes" de "Geltungsbereiche"
+  navigation group "Compliance"
+  icon "scope"
+  shows Scopes, ScopeDetails
+  tab "active" Scopes where state = Active en "Active" de "Aktiv"
+  actions SetScope, ChangeScope, SetScopeBoundary, ExcludeArea, RemoveAreaExclusion, ExcludeSite, RemoveSiteExclusion, AddScopeInterface, RemoveScopeInterface, ChangeScopeOwner, WithdrawScope
+}
+
+screen ScopeStatementsScreen implemented in code {
+  route "/scope-statements"
+  title en "Scope statements" de "Erklärungen zum Geltungsbereich"
+  navigation under ScopesScreen
+  icon "statement"
+  shows Scopes
+}
+
+screen RiskAssessmentScreen implemented in code {
+  route "/risks"
+  title en "Risks" de "Risiken"
+  navigation group "Compliance"
+  icon "protection"
+  shows Risks, Requirements, Regimes
+}
+
+// D-84: the risk register (the page Risks shows each risk per regime and what each asset inherits)
+screen RisksScreen {
+  route "/risk-register"
+  title en "Risk register" de "Risikoregister"
+  navigation under RiskAssessmentScreen
+  icon "protection"
+  shows Risks, RiskDetails
+  tab "open" Risks where state = Open en "Open" de "Offen"
+  actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, ReduceRisk, CloseRisk
+}
+
+screen ProtectionNeedsScreen implemented in code {
+  route "/protection-needs"
+  title en "Protection needs" de "Schutzbedarf"
+  navigation group "Compliance"
+  icon "protection"
+  shows BusinessProcesses, Needs, SystemNeeds, TechnicalSystems, Spaces
+}
+
+screen DataProtectionScreen implemented in code {
+  route "/gdpr"
+  title en "Data protection" de "Datenschutz"
+  navigation group "Compliance"
+  icon "data-category"
+  shows DataCategories, DataProcessings, DataStorages, Interfaces
+}
+
+screen ProcessingRecordScreen implemented in code {
+  route "/processing-record"
+  title en "Record of processing" de "Verarbeitungsverzeichnis"
+  navigation under DataProtectionScreen
+  icon "data-category"
+  shows ProcessingActivities, DataProcessings, DataCategories
+}
+
+screen DataProcessingsScreen {
+  route "/data-processing"
+  title en "Data processed" de "Verarbeitete Daten"
+  navigation under DataProtectionScreen
+  icon "data-category"
+  shows DataProcessings, DataProcessingDetails
+  tab "processed" DataProcessings where state = Processed en "Processed" de "Verarbeitet"
+  actions RecordDataProcessing, ChangeDataProcessing, EndDataProcessing
+}
+
+// D-80: what data stores store and applications process, beside the data categories
+screen DataStoragesScreen {
+  route "/data-storage"
+  title en "Data stored" de "Gespeicherte Daten"
+  navigation under DataProtectionScreen
+  icon "data-category"
+  shows DataStorages, DataStorageDetails
+  tab "stored" DataStorages where state = Stored en "Stored" de "Gespeichert"
+  actions RecordDataStorage, ChangeDataStorage, EndDataStorage
+}
+
+screen DataCategoriesScreen {
+  route "/data-categories"
+  title en "Data categories" de "Datenkategorien"
+  navigation under DataProtectionScreen
+  icon "data-category"
+  shows DataCategories, DataCategoryDetails
+  tab "active" DataCategories where state = Active en "In use" de "In Verwendung"
+  actions DefineDataCategory, RenameDataCategory, DescribeDataCategory, ClassifyDataCategory, RetireDataCategory
+}
+
+screen AuditScreen implemented in code {
+  route "/audit"
+  title en "Audit" de "Audit"
+  navigation group "Compliance"
+  icon "statement"
+  shows Requirements, Regimes, Fulfilments, Risks
+}
+
+// ---- Governance ----
+
+screen PoliciesScreen {
+  route "/policies"
+  title en "Policies" de "Leitlinien"
+  navigation group "Governance" en "Governance" de "Steuerung"
+  icon "policy"
+  shows Policies, PolicyDetails
+  tab "in-force" Policies where state = InForce en "In force" de "In Kraft"
+  tab "draft" Policies where state = Draft en "Drafts" de "Entwürfe"
+  actions DraftPolicy, ChangePolicy, ApprovePolicy, ReviewPolicy, ChangePolicyOwner, RetirePolicy
+}
+
+// D-18, the DQS whitepaper's K2: objectives, the management review and the communication matrix beside policies and roles
+screen ObjectivesScreen {
+  route "/objectives"
+  title en "Objectives" de "Ziele"
+  navigation group "Governance"
+  icon "objective"
+  shows Objectives, ObjectiveDetails
+  tab "open" Objectives where state = Open en "Open" de "Offen"
+  actions SetObjective, ChangeObjective, ChangeObjectiveOwner, AchieveObjective, MissObjective
+}
+
+screen ManagementReviewsScreen {
+  route "/management-reviews"
+  title en "Management reviews" de "Managementbewertungen"
+  navigation under ObjectivesScreen
+  icon "management-review"
+  shows ManagementReviews, ManagementReviewDetails
+  tab "planned" ManagementReviews where state = Planned en "Planned" de "Geplant"
+  tab "held" ManagementReviews where state = Held en "Held" de "Durchgeführt"
+  actions PlanManagementReview, ReplanManagementReview, HoldManagementReview, CancelManagementReview
+}
+
+screen CommunicationScreen {
+  route "/communication"
+  title en "Communication" de "Kommunikation"
+  navigation under ObjectivesScreen
+  icon "communication"
+  shows Communications, CommunicationDetails
+  tab "active" Communications where state = Active en "Active" de "Aktiv"
+  actions AddCommunication, ChangeCommunication, ChangeCommunicationOwner, RetireCommunication
+}
+
+screen RolesScreen {
+  route "/roles"
+  title en "Roles" de "Rollen"
+  navigation group "Governance"
+  icon "role"
+  shows ManagementRoles, ManagementRoleDetails
+  tab "active" ManagementRoles where state = Active en "Active" de "Aktiv"
+  tab "operational" ManagementRoles where kind = Operational en "Operational" de "Operativ"
+  actions EstablishRole, EstablishOperationalRole, ChangeRole, ChangeRoleOwner, ReviewRoleAccess, RetireRole
+}
+
+screen ApplicationAccessesScreen {
+  route "/application-access"
+  title en "Application access" de "Anwendungszugriffe"
+  navigation under RolesScreen
+  icon "role"
+  shows ApplicationAccesses, ApplicationAccessDetails
+  tab "granted" ApplicationAccesses where state = Granted en "Granted" de "Gewährt"
+  actions GrantApplicationAccess, ChangeApplicationAccess, WithdrawApplicationAccess
+}
+
+screen SpaceAccessesScreen {
+  route "/space-access"
+  title en "Space access" de "Raumzutritte"
+  navigation under RolesScreen
+  icon "role"
+  shows SpaceAccesses, SpaceAccessDetails
+  tab "granted" SpaceAccesses where state = Granted en "Granted" de "Gewährt"
+  actions GrantSpaceAccess, ChangeSpaceAccess, WithdrawSpaceAccess
+}
+
+// D-58: what a role grants, application by application and space by space
+screen RoleConflictsScreen {
+  route "/role-conflicts"
+  title en "Roles kept apart" de "Getrennte Rollen"
+  navigation under RolesScreen
+  icon "role"
+  shows RoleConflicts, RoleConflictDetails
+  tab "declared" RoleConflicts where state = Declared en "Declared" de "Festgelegt"
+  actions DeclareRoleConflict, WithdrawRoleConflict
+}
+
+screen InterestedPartiesScreen {
+  route "/interested-parties"
+  title en "Interested parties" de "Interessierte Parteien"
+  navigation group "Governance"
+  icon "interested-party"
+  shows InterestedParties, InterestedPartyDetails
+  tab "active" InterestedParties where state = Active en "Active" de "Aktiv"
+  tab "customers" InterestedParties where kind = Customer and state = Active en "Customers" de "Kunden"
+  tab "authorities" InterestedParties where kind = Authority and state = Active en "Authorities" de "Behörden"
+  actions AddInterestedParty, RenameInterestedParty, ChangeInterestedParty, ChangeInterestedPartyOwner, RetireInterestedParty
+}
+
+// ---- Settings ----
+
+screen SystemTypesScreen {
+  route "/system-types"
+  title en "System types" de "Anlagentypen"
+  navigation group "Settings" en "Settings" de "Einstellungen"
   icon "system-type"
-  shows HostTypes, HostTypeDetails
-  tab "active" HostTypes where state = Active en "In use" de "In Verwendung"
-  actions DefineHostType, RenameHostType, DescribeHostType, RetireHostType
+  shows SystemTypes, SystemTypeDetails
+  tab "active" SystemTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineSystemType, RenameSystemType, DescribeSystemType, SetSystemTypeIsoDefault, RetireSystemType
 }
 
 screen EquipmentTypesScreen {
   route "/equipment-types"
   title en "Equipment types" de "Ausstattungstypen"
-  navigation group "Configuration"
+  navigation under SystemTypesScreen
   icon "system-type"
   shows EquipmentTypes, EquipmentTypeDetails
   tab "active" EquipmentTypes where state = Active en "In use" de "In Verwendung"
   actions DefineEquipmentType, RenameEquipmentType, DescribeEquipmentType, RetireEquipmentType
 }
 
+screen HostTypesScreen {
+  route "/host-types"
+  title en "Host types" de "Host-Typen"
+  navigation under SystemTypesScreen
+  icon "system-type"
+  shows HostTypes, HostTypeDetails
+  tab "active" HostTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineHostType, RenameHostType, DescribeHostType, RetireHostType
+}
+
 screen DataStoreTypesScreen {
   route "/data-store-types"
   title en "Data store types" de "Datenspeichertypen"
-  navigation group "Configuration"
+  navigation under SystemTypesScreen
   icon "system-type"
   shows DataStoreTypes, DataStoreTypeDetails
   tab "active" DataStoreTypes where state = Active en "In use" de "In Verwendung"
@@ -609,7 +706,7 @@ screen DataStoreTypesScreen {
 screen AccountTypesScreen {
   route "/account-types"
   title en "Service account types" de "Dienstkontotypen"
-  navigation group "Configuration"
+  navigation under SystemTypesScreen
   icon "system-type"
   shows AccountTypes, AccountTypeDetails
   tab "active" AccountTypes where state = Active en "In use" de "In Verwendung"
@@ -620,31 +717,82 @@ screen AccountTypesScreen {
 screen CharacteristicsScreen {
   route "/characteristics"
   title en "Characteristics" de "Merkmale"
-  navigation group "Configuration"
+  navigation under SystemTypesScreen
   icon "data-category"
   shows Characteristics, CharacteristicDetails
   tab "active" Characteristics where state = Active en "In use" de "In Verwendung"
   actions DefineCharacteristic, RenameCharacteristic, DescribeCharacteristic, RetireCharacteristic
 }
 
-// D-84: the risk register (the page Risks shows each risk per regime and what each asset inherits)
-screen RisksScreen {
-  route "/risk-register"
-  title en "Risk register" de "Risikoregister"
-  navigation group "Context"
-  icon "protection"
-  shows Risks, RiskDetails
-  tab "open" Risks where state = Open en "Open" de "Offen"
-  actions IdentifyRisk, DescribeRisk, ScoreRisk, ChangeRiskRegimes, ChangeRiskOwner, TreatRisk, AcceptRisk, ReduceRisk, CloseRisk
+screen SiteCategoriesScreen {
+  route "/site-categories"
+  title en "Site categories" de "Standortkategorien"
+  navigation group "Settings"
+  icon "site-category"
+  shows SiteCategories, SiteCategoryDetails
+  tab "active" SiteCategories where state = Active en "In use" de "In Verwendung"
+  actions DefineSiteCategory, RenameSiteCategory, DescribeSiteCategory, RetireSiteCategory
 }
 
-// D-86: whether each requirement is fulfilled on each asset (the page Audit groups the risks per regime)
-screen FulfilmentsScreen {
-  route "/fulfilment"
-  title en "Fulfilment" de "Erfüllung"
-  navigation group "Context"
-  icon "requirement"
-  shows Fulfilments, FulfilmentDetails
-  tab "active" Fulfilments where state = Active en "Reviewed" de "Überprüft"
-  actions RecordFulfilment, ReviewFulfilment, WithdrawFulfilment
+screen SpaceTypesScreen {
+  route "/space-types"
+  title en "Space types" de "Raumtypen"
+  navigation under SiteCategoriesScreen
+  icon "space-type"
+  shows SpaceTypes, SpaceTypeDetails
+  tab "active" SpaceTypes where state = Active en "In use" de "In Verwendung"
+  actions DefineSpaceType, RenameSpaceType, SetSpaceTypeRack, DescribeSpaceType, RetireSpaceType
+}
+
+screen OperatingSystemsScreen {
+  route "/operating-systems"
+  title en "Operating systems" de "Betriebssysteme"
+  navigation group "Settings"
+  icon "operating-system"
+  shows OperatingSystems, OperatingSystemDetails
+  tab "active" OperatingSystems where state = Active en "In use" de "In Verwendung"
+  actions DefineOperatingSystem, RenameOperatingSystem, ChangeOperatingSystem, RetireOperatingSystem
+}
+
+screen FrameworksScreen {
+  route "/frameworks"
+  title en "Frameworks" de "Frameworks"
+  navigation under OperatingSystemsScreen
+  icon "framework"
+  shows Frameworks, FrameworkDetails
+  tab "active" Frameworks where state = Active en "In use" de "In Verwendung"
+  actions DefineFramework, RenameFramework, ChangeFramework, RetireFramework
+}
+
+// D-91: the manufacturers devices, equipment and applications name
+screen ManufacturersScreen {
+  route "/manufacturers"
+  title en "Manufacturers" de "Hersteller"
+  navigation under OperatingSystemsScreen
+  icon "vendor"
+  shows Makers, MakerDetails
+  tab "active" Makers where state = Active en "In use" de "In Verwendung"
+  actions DefineMaker, RenameMaker, DescribeMaker, RetireMaker
+}
+
+/// Where each Atlas item stands in GLPI (D-47): what differs or was refused is a to-do; a sync run writes it.
+screen GlpiLinksScreen {
+  route "/glpi"
+  title en "GLPI" de "GLPI"
+  navigation group "Settings"
+  icon "glpi"
+  shows GlpiLinks, GlpiLinkDetails
+  tab "differs" GlpiLinks where status = Differs en "Differs" de "Abweichend"
+  tab "refused" GlpiLinks where status = Refused en "Refused" de "Abgelehnt"
+  actions RequestGlpiSync
+}
+
+/// The sync runs, newest first, with what each found.
+screen GlpiSyncRunsScreen {
+  route "/glpi-runs"
+  title en "GLPI sync runs" de "GLPI-Abgleiche"
+  navigation under GlpiLinksScreen
+  icon "glpi-run"
+  shows GlpiSyncRuns, GlpiSyncRunDetails
+  actions RequestGlpiSync
 }

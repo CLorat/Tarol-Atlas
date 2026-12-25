@@ -258,10 +258,10 @@ test('the zone matrix counts the flows between zones, red without a rule, and a 
     await expect(matrix.locator('[data-cell="Server>Server"]')).toContainText('within the zone');
     await expect(page.getByText('Pick a cell to see its flows.')).toBeVisible();
 
-    // the menu marks the network plan only, not the network topology beside it
-    const nav = page.getByRole('navigation');
-    await expect(nav.getByRole('link', { name: /Network plan · Prototype/ })).toHaveAttribute('aria-current', 'page');
-    await expect(nav.getByRole('link', { name: /Network topology · Prototype/ })).not.toHaveAttribute('aria-current');
+    // the tabs mark the zone matrix only, not the topology diagram beside it
+    const tabs = page.getByRole('navigation', { name: 'Topology', exact: true });
+    await expect(tabs.getByRole('link', { name: 'Zone matrix' })).toHaveAttribute('aria-current', 'page');
+    await expect(tabs.getByRole('link', { name: 'Topology diagram' })).not.toHaveAttribute('aria-current');
     await gap.click();
     await expect(page).toHaveURL(/#\/diagrams\/network-plan\/[^/]+\/[^/]+$/);
     await expect(gap).toHaveAttribute('aria-current', 'true');

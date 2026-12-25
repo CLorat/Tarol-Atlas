@@ -15,8 +15,9 @@ export const screens = [
       "viewer"
     ],
     navigation: {
-      hidden: true
+      hidden: false
     },
+    icon: "overview",
     figures: [
       {
         key: "areas",
@@ -122,165 +123,21 @@ export const screens = [
     ]
   },
   {
-    name: "BusinessDomainsScreen",
+    name: "DueScreen",
     context: "Atlas",
-    route: "/business-domains",
-    title: "screen.BusinessDomainsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "BusinessDomains",
-        request: "businessDomains",
-        aggregate: "BusinessDomain",
-        route: "/business-domains",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.BusinessDomainsScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "BusinessDomainDetails",
-        request: "businessDomainDetails",
-        aggregate: "BusinessDomain",
-        route: "/business-domains/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineBusinessDomain",
-        request: "defineBusinessDomain",
-        label: "command.DefineBusinessDomain",
-        aggregate: "BusinessDomain",
-        kind: "create"
-      },
-      {
-        operation: "DefineSubdomain",
-        request: "defineSubdomain",
-        label: "command.DefineSubdomain",
-        aggregate: "BusinessDomain",
-        kind: "create"
-      },
-      {
-        operation: "RenameBusinessDomain",
-        request: "renameBusinessDomain",
-        label: "command.RenameBusinessDomain",
-        aggregate: "BusinessDomain",
-        kind: "change"
-      },
-      {
-        operation: "DescribeBusinessDomain",
-        request: "describeBusinessDomain",
-        label: "command.DescribeBusinessDomain",
-        aggregate: "BusinessDomain",
-        kind: "change"
-      },
-      {
-        operation: "RetireBusinessDomain",
-        request: "retireBusinessDomain",
-        label: "command.RetireBusinessDomain",
-        aggregate: "BusinessDomain",
-        kind: "change"
-      }
-    ],
+    route: "/due",
+    title: "screen.DueScreen",
+    reads: [],
+    actions: [],
     roles: [
       "editor",
       "viewer"
     ],
     navigation: {
-      hidden: false,
-      group: "Business"
+      hidden: false
     },
-    icon: "business-domain"
-  },
-  {
-    name: "BusinessAreasScreen",
-    context: "Atlas",
-    route: "/business-areas",
-    title: "screen.BusinessAreasScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "BusinessAreas",
-        request: "businessAreas",
-        aggregate: "BusinessArea",
-        route: "/business-areas",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.BusinessAreasScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "BusinessAreaDetails",
-        request: "businessAreaDetails",
-        aggregate: "BusinessArea",
-        route: "/business-areas/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "EstablishBusinessArea",
-        request: "establishBusinessArea",
-        label: "command.EstablishBusinessArea",
-        aggregate: "BusinessArea",
-        kind: "create"
-      },
-      {
-        operation: "RenameBusinessArea",
-        request: "renameBusinessArea",
-        label: "command.RenameBusinessArea",
-        aggregate: "BusinessArea",
-        kind: "change"
-      },
-      {
-        operation: "ChangeBusinessArea",
-        request: "changeBusinessArea",
-        label: "command.ChangeBusinessArea",
-        aggregate: "BusinessArea",
-        kind: "change"
-      },
-      {
-        operation: "SetAreaDomains",
-        request: "setAreaDomains",
-        label: "command.SetAreaDomains",
-        aggregate: "BusinessArea",
-        kind: "change"
-      },
-      {
-        operation: "ChangeBusinessAreaOwner",
-        request: "changeBusinessAreaOwner",
-        label: "command.ChangeBusinessAreaOwner",
-        aggregate: "BusinessArea",
-        kind: "change"
-      },
-      {
-        operation: "RetireBusinessArea",
-        request: "retireBusinessArea",
-        label: "command.RetireBusinessArea",
-        aggregate: "BusinessArea",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Business"
-    },
-    icon: "business-area"
+    code: true,
+    icon: "due"
   },
   {
     name: "ProcessesScreen",
@@ -426,6 +283,44 @@ export const screens = [
     icon: "process"
   },
   {
+    name: "LandscapeScreen",
+    context: "Atlas",
+    route: "/landscape",
+    title: "screen.LandscapeScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "ProcessesScreen"
+    },
+    code: true,
+    icon: "landscape"
+  },
+  {
+    name: "ProcessDiagramScreen",
+    context: "Atlas",
+    route: "/diagrams/processes",
+    title: "screen.ProcessDiagramScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "ProcessesScreen"
+    },
+    code: true,
+    icon: "diagram"
+  },
+  {
     name: "ProcessFlowsScreen",
     context: "Atlas",
     route: "/process-flows",
@@ -484,9 +379,381 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Business"
+      group: "Business",
+      under: "ProcessesScreen"
     },
     icon: "process"
+  },
+  {
+    name: "BusinessAreasScreen",
+    context: "Atlas",
+    route: "/business-areas",
+    title: "screen.BusinessAreasScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "BusinessAreas",
+        request: "businessAreas",
+        aggregate: "BusinessArea",
+        route: "/business-areas",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.BusinessAreasScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BusinessAreaDetails",
+        request: "businessAreaDetails",
+        aggregate: "BusinessArea",
+        route: "/business-areas/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "EstablishBusinessArea",
+        request: "establishBusinessArea",
+        label: "command.EstablishBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "create"
+      },
+      {
+        operation: "RenameBusinessArea",
+        request: "renameBusinessArea",
+        label: "command.RenameBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "ChangeBusinessArea",
+        request: "changeBusinessArea",
+        label: "command.ChangeBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "SetAreaDomains",
+        request: "setAreaDomains",
+        label: "command.SetAreaDomains",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "ChangeBusinessAreaOwner",
+        request: "changeBusinessAreaOwner",
+        label: "command.ChangeBusinessAreaOwner",
+        aggregate: "BusinessArea",
+        kind: "change"
+      },
+      {
+        operation: "RetireBusinessArea",
+        request: "retireBusinessArea",
+        label: "command.RetireBusinessArea",
+        aggregate: "BusinessArea",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    },
+    icon: "business-area"
+  },
+  {
+    name: "BusinessDomainsScreen",
+    context: "Atlas",
+    route: "/business-domains",
+    title: "screen.BusinessDomainsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "BusinessDomains",
+        request: "businessDomains",
+        aggregate: "BusinessDomain",
+        route: "/business-domains",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.BusinessDomainsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "BusinessDomainDetails",
+        request: "businessDomainDetails",
+        aggregate: "BusinessDomain",
+        route: "/business-domains/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineBusinessDomain",
+        request: "defineBusinessDomain",
+        label: "command.DefineBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "create"
+      },
+      {
+        operation: "DefineSubdomain",
+        request: "defineSubdomain",
+        label: "command.DefineSubdomain",
+        aggregate: "BusinessDomain",
+        kind: "create"
+      },
+      {
+        operation: "RenameBusinessDomain",
+        request: "renameBusinessDomain",
+        label: "command.RenameBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      },
+      {
+        operation: "DescribeBusinessDomain",
+        request: "describeBusinessDomain",
+        label: "command.DescribeBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      },
+      {
+        operation: "RetireBusinessDomain",
+        request: "retireBusinessDomain",
+        label: "command.RetireBusinessDomain",
+        aggregate: "BusinessDomain",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "BusinessAreasScreen"
+    },
+    icon: "business-domain"
+  },
+  {
+    name: "OrganisationScreen",
+    context: "Atlas",
+    route: "/organisation",
+    title: "screen.OrganisationScreen",
+    reads: [
+      {
+        kind: "view",
+        operation: "OrganisationDetails",
+        request: "organisationDetails",
+        aggregate: "Organisation",
+        route: "/organisation"
+      }
+    ],
+    actions: [
+      {
+        operation: "DescribeOrganisation",
+        request: "describeOrganisation",
+        label: "command.DescribeOrganisation",
+        aggregate: "Organisation",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    },
+    icon: "organisation"
+  },
+  {
+    name: "TeamsScreen",
+    context: "Atlas",
+    route: "/teams",
+    title: "screen.TeamsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Teams",
+        request: "teams",
+        aggregate: "Team",
+        route: "/teams",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.TeamsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "TeamDetails",
+        request: "teamDetails",
+        aggregate: "Team",
+        route: "/teams/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "FormTeam",
+        request: "formTeam",
+        label: "command.FormTeam",
+        aggregate: "Team",
+        kind: "create"
+      },
+      {
+        operation: "FormSubTeam",
+        request: "formSubTeam",
+        label: "command.FormSubTeam",
+        aggregate: "Team",
+        kind: "create"
+      },
+      {
+        operation: "RenameTeam",
+        request: "renameTeam",
+        label: "command.RenameTeam",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "ChangeTeam",
+        request: "changeTeam",
+        label: "command.ChangeTeam",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "ReportTeamTo",
+        request: "reportTeamTo",
+        label: "command.ReportTeamTo",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "StopTeamReporting",
+        request: "stopTeamReporting",
+        label: "command.StopTeamReporting",
+        aggregate: "Team",
+        kind: "change"
+      },
+      {
+        operation: "DisbandTeam",
+        request: "disbandTeam",
+        label: "command.DisbandTeam",
+        aggregate: "Team",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "OrganisationScreen"
+    },
+    icon: "team"
+  },
+  {
+    name: "SitesScreen",
+    context: "Atlas",
+    route: "/sites",
+    title: "screen.SitesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Sites",
+        request: "sites",
+        aggregate: "Site",
+        route: "/sites",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.SitesScreen.open",
+            query: {
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SiteDetails",
+        request: "siteDetails",
+        aggregate: "Site",
+        route: "/sites/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "OpenSite",
+        request: "openSite",
+        label: "command.OpenSite",
+        aggregate: "Site",
+        kind: "create"
+      },
+      {
+        operation: "RenameSite",
+        request: "renameSite",
+        label: "command.RenameSite",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSite",
+        request: "changeSite",
+        label: "command.ChangeSite",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "SetSiteCategories",
+        request: "setSiteCategories",
+        label: "command.SetSiteCategories",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "ChangeSiteOwner",
+        request: "changeSiteOwner",
+        label: "command.ChangeSiteOwner",
+        aggregate: "Site",
+        kind: "change"
+      },
+      {
+        operation: "CloseSite",
+        request: "closeSite",
+        label: "command.CloseSite",
+        aggregate: "Site",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    },
+    icon: "site"
   },
   {
     name: "SpacesScreen",
@@ -582,9 +849,387 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Assets"
+      group: "Business",
+      under: "SitesScreen"
     },
     icon: "space"
+  },
+  {
+    name: "NeedsScreen",
+    context: "Atlas",
+    route: "/needs",
+    title: "screen.NeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Needs",
+        request: "needs",
+        aggregate: "Need",
+        route: "/needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.NeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "needed",
+            label: "tab.NeedsScreen.needed",
+            query: {
+              importance: "Needed",
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NeedDetails",
+        request: "needDetails",
+        aggregate: "Need",
+        route: "/needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordNeed",
+        request: "recordNeed",
+        label: "command.RecordNeed",
+        aggregate: "Need",
+        kind: "create"
+      },
+      {
+        operation: "ChangeNeed",
+        request: "changeNeed",
+        label: "command.ChangeNeed",
+        aggregate: "Need",
+        kind: "change"
+      },
+      {
+        operation: "DropNeed",
+        request: "dropNeed",
+        label: "command.DropNeed",
+        aggregate: "Need",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "SitesScreen"
+    },
+    icon: "space-need"
+  },
+  {
+    name: "SpaceTypeNeedsScreen",
+    context: "Atlas",
+    route: "/space-type-needs",
+    title: "screen.SpaceTypeNeedsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "SpaceTypeNeeds",
+        request: "spaceTypeNeeds",
+        aggregate: "SpaceTypeNeed",
+        route: "/space-type-needs",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.SpaceTypeNeedsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "SpaceTypeNeedDetails",
+        request: "spaceTypeNeedDetails",
+        aggregate: "SpaceTypeNeed",
+        route: "/space-type-needs/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordSpaceTypeNeed",
+        request: "recordSpaceTypeNeed",
+        label: "command.RecordSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
+        kind: "create"
+      },
+      {
+        operation: "ChangeSpaceTypeNeed",
+        request: "changeSpaceTypeNeed",
+        label: "command.ChangeSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
+        kind: "change"
+      },
+      {
+        operation: "DropSpaceTypeNeed",
+        request: "dropSpaceTypeNeed",
+        label: "command.DropSpaceTypeNeed",
+        aggregate: "SpaceTypeNeed",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "SitesScreen"
+    },
+    icon: "space-type-need"
+  },
+  {
+    name: "VendorsScreen",
+    context: "Atlas",
+    route: "/vendors",
+    title: "screen.VendorsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Vendors",
+        request: "vendors",
+        aggregate: "Vendor",
+        route: "/vendors",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.VendorsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "VendorDetails",
+        request: "vendorDetails",
+        aggregate: "Vendor",
+        route: "/vendors/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddVendor",
+        request: "addVendor",
+        label: "command.AddVendor",
+        aggregate: "Vendor",
+        kind: "create"
+      },
+      {
+        operation: "RenameVendor",
+        request: "renameVendor",
+        label: "command.RenameVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVendor",
+        request: "changeVendor",
+        label: "command.ChangeVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVendorOwner",
+        request: "changeVendorOwner",
+        label: "command.ChangeVendorOwner",
+        aggregate: "Vendor",
+        kind: "change"
+      },
+      {
+        operation: "EndVendor",
+        request: "endVendor",
+        label: "command.EndVendor",
+        aggregate: "Vendor",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business"
+    },
+    icon: "vendor"
+  },
+  {
+    name: "ContractsScreen",
+    context: "Atlas",
+    route: "/contracts",
+    title: "screen.ContractsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Contracts",
+        request: "contracts",
+        aggregate: "Contract",
+        route: "/contracts",
+        tabs: [
+          {
+            key: "in-force",
+            label: "tab.ContractsScreen.in-force",
+            query: {
+              state: "Active"
+            }
+          },
+          {
+            key: "dpa",
+            label: "tab.ContractsScreen.dpa",
+            query: {
+              dpa: true,
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ContractDetails",
+        request: "contractDetails",
+        aggregate: "Contract",
+        route: "/contracts/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "ConcludeContract",
+        request: "concludeContract",
+        label: "command.ConcludeContract",
+        aggregate: "Contract",
+        kind: "create"
+      },
+      {
+        operation: "ChangeContract",
+        request: "changeContract",
+        label: "command.ChangeContract",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "SetContractCoverage",
+        request: "setContractCoverage",
+        label: "command.SetContractCoverage",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "RenewContract",
+        request: "renewContract",
+        label: "command.RenewContract",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "ChangeContractOwner",
+        request: "changeContractOwner",
+        label: "command.ChangeContractOwner",
+        aggregate: "Contract",
+        kind: "change"
+      },
+      {
+        operation: "EndContract",
+        request: "endContract",
+        label: "command.EndContract",
+        aggregate: "Contract",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "VendorsScreen"
+    },
+    icon: "contract"
+  },
+  {
+    name: "VendorKindsScreen",
+    context: "Atlas",
+    route: "/vendor-kinds",
+    title: "screen.VendorKindsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "VendorKinds",
+        request: "vendorKinds",
+        aggregate: "VendorKind",
+        route: "/vendor-kinds",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.VendorKindsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "VendorKindDetails",
+        request: "vendorKindDetails",
+        aggregate: "VendorKind",
+        route: "/vendor-kinds/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineVendorKind",
+        request: "defineVendorKind",
+        label: "command.DefineVendorKind",
+        aggregate: "VendorKind",
+        kind: "create"
+      },
+      {
+        operation: "RenameVendorKind",
+        request: "renameVendorKind",
+        label: "command.RenameVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      },
+      {
+        operation: "DescribeVendorKind",
+        request: "describeVendorKind",
+        label: "command.DescribeVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      },
+      {
+        operation: "RetireVendorKind",
+        request: "retireVendorKind",
+        label: "command.RetireVendorKind",
+        aggregate: "VendorKind",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Business",
+      under: "VendorsScreen"
+    },
+    icon: "vendor-kind"
   },
   {
     name: "TechnicalSystemsScreen",
@@ -720,104 +1365,63 @@ export const screens = [
     icon: "technical-system"
   },
   {
-    name: "DevicesScreen",
+    name: "SystemNeedsScreen",
     context: "Atlas",
-    route: "/devices",
-    title: "screen.DevicesScreen",
+    route: "/system-needs",
+    title: "screen.SystemNeedsScreen",
     reads: [
       {
         kind: "list",
-        operation: "Devices",
-        request: "devices",
-        aggregate: "Device",
-        route: "/devices",
+        operation: "SystemNeeds",
+        request: "systemNeeds",
+        aggregate: "SystemNeed",
+        route: "/system-needs",
         tabs: [
           {
-            key: "in-use",
-            label: "tab.DevicesScreen.in-use",
+            key: "active",
+            label: "tab.SystemNeedsScreen.active",
             query: {
-              state: "InUse"
+              state: "Active"
             }
           },
           {
-            key: "planned",
-            label: "tab.DevicesScreen.planned",
+            key: "needed",
+            label: "tab.SystemNeedsScreen.needed",
             query: {
-              state: "Planned"
+              importance: "Needed",
+              state: "Active"
             }
           }
         ]
       },
       {
         kind: "view",
-        operation: "DeviceDetails",
-        request: "deviceDetails",
-        aggregate: "Device",
-        route: "/devices/:id"
+        operation: "SystemNeedDetails",
+        request: "systemNeedDetails",
+        aggregate: "SystemNeed",
+        route: "/system-needs/:id"
       }
     ],
     actions: [
       {
-        operation: "AddDevice",
-        request: "addDevice",
-        label: "command.AddDevice",
-        aggregate: "Device",
+        operation: "RecordSystemNeed",
+        request: "recordSystemNeed",
+        label: "command.RecordSystemNeed",
+        aggregate: "SystemNeed",
         kind: "create"
       },
       {
-        operation: "PlanDevice",
-        request: "planDevice",
-        label: "command.PlanDevice",
-        aggregate: "Device",
-        kind: "create"
-      },
-      {
-        operation: "PutDeviceIntoUse",
-        request: "putDeviceIntoUse",
-        label: "command.PutDeviceIntoUse",
-        aggregate: "Device",
+        operation: "ChangeSystemNeed",
+        request: "changeSystemNeed",
+        label: "command.ChangeSystemNeed",
+        aggregate: "SystemNeed",
         kind: "change"
       },
       {
-        operation: "RenameDevice",
-        request: "renameDevice",
-        label: "command.RenameDevice",
-        aggregate: "Device",
-        kind: "change"
-      },
-      {
-        operation: "ChangeDevice",
-        request: "changeDevice",
-        label: "command.ChangeDevice",
-        aggregate: "Device",
-        kind: "change"
-      },
-      {
-        operation: "SetDeviceMaker",
-        request: "setDeviceMaker",
-        label: "command.SetDeviceMaker",
-        aggregate: "Device",
-        kind: "change"
-      },
-      {
-        operation: "AssignDeviceSegments",
-        request: "assignDeviceSegments",
-        label: "command.AssignDeviceSegments",
-        aggregate: "Device",
-        kind: "change"
-      },
-      {
-        operation: "ChangeDeviceOwner",
-        request: "changeDeviceOwner",
-        label: "command.ChangeDeviceOwner",
-        aggregate: "Device",
-        kind: "change"
-      },
-      {
-        operation: "RetireDevice",
-        request: "retireDevice",
-        label: "command.RetireDevice",
-        aggregate: "Device",
+        operation: "DropSystemNeed",
+        request: "dropSystemNeed",
+        label: "command.DropSystemNeed",
+        aggregate: "SystemNeed",
         kind: "change"
       }
     ],
@@ -827,9 +1431,29 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Assets"
+      group: "Assets",
+      under: "TechnicalSystemsScreen"
     },
-    icon: "device"
+    icon: "system-need"
+  },
+  {
+    name: "InfrastructureDiagramScreen",
+    context: "Atlas",
+    route: "/diagrams/infrastructure",
+    title: "screen.InfrastructureDiagramScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets",
+      under: "TechnicalSystemsScreen"
+    },
+    code: true,
+    icon: "technical-system"
   },
   {
     name: "ApplicationsScreen",
@@ -958,6 +1582,25 @@ export const screens = [
     icon: "application"
   },
   {
+    name: "DataflowDiagramScreen",
+    context: "Atlas",
+    route: "/diagrams/data",
+    title: "screen.DataflowDiagramScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets",
+      under: "ApplicationsScreen"
+    },
+    code: true,
+    icon: "data-category"
+  },
+  {
     name: "DataStoresScreen",
     context: "Atlas",
     route: "/data-stores",
@@ -1082,6 +1725,90 @@ export const screens = [
       group: "Assets"
     },
     icon: "data-store"
+  },
+  {
+    name: "InterfacesScreen",
+    context: "Atlas",
+    route: "/interfaces",
+    title: "screen.InterfacesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Interfaces",
+        request: "interfaces",
+        aggregate: "Interface",
+        route: "/interfaces",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.InterfacesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "InterfaceDetails",
+        request: "interfaceDetails",
+        aggregate: "Interface",
+        route: "/interfaces/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddInterface",
+        request: "addInterface",
+        label: "command.AddInterface",
+        aggregate: "Interface",
+        kind: "create"
+      },
+      {
+        operation: "RenameInterface",
+        request: "renameInterface",
+        label: "command.RenameInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterface",
+        request: "changeInterface",
+        label: "command.ChangeInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "ChangeInterfaceOwner",
+        request: "changeInterfaceOwner",
+        label: "command.ChangeInterfaceOwner",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "ReconnectInterface",
+        request: "reconnectInterface",
+        label: "command.ReconnectInterface",
+        aggregate: "Interface",
+        kind: "change"
+      },
+      {
+        operation: "RetireInterface",
+        request: "retireInterface",
+        label: "command.RetireInterface",
+        aggregate: "Interface",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "interface"
   },
   {
     name: "HostsScreen",
@@ -1252,6 +1979,118 @@ export const screens = [
     icon: "host"
   },
   {
+    name: "DevicesScreen",
+    context: "Atlas",
+    route: "/devices",
+    title: "screen.DevicesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Devices",
+        request: "devices",
+        aggregate: "Device",
+        route: "/devices",
+        tabs: [
+          {
+            key: "in-use",
+            label: "tab.DevicesScreen.in-use",
+            query: {
+              state: "InUse"
+            }
+          },
+          {
+            key: "planned",
+            label: "tab.DevicesScreen.planned",
+            query: {
+              state: "Planned"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DeviceDetails",
+        request: "deviceDetails",
+        aggregate: "Device",
+        route: "/devices/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddDevice",
+        request: "addDevice",
+        label: "command.AddDevice",
+        aggregate: "Device",
+        kind: "create"
+      },
+      {
+        operation: "PlanDevice",
+        request: "planDevice",
+        label: "command.PlanDevice",
+        aggregate: "Device",
+        kind: "create"
+      },
+      {
+        operation: "PutDeviceIntoUse",
+        request: "putDeviceIntoUse",
+        label: "command.PutDeviceIntoUse",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "RenameDevice",
+        request: "renameDevice",
+        label: "command.RenameDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDevice",
+        request: "changeDevice",
+        label: "command.ChangeDevice",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "SetDeviceMaker",
+        request: "setDeviceMaker",
+        label: "command.SetDeviceMaker",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "AssignDeviceSegments",
+        request: "assignDeviceSegments",
+        label: "command.AssignDeviceSegments",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "ChangeDeviceOwner",
+        request: "changeDeviceOwner",
+        label: "command.ChangeDeviceOwner",
+        aggregate: "Device",
+        kind: "change"
+      },
+      {
+        operation: "RetireDevice",
+        request: "retireDevice",
+        label: "command.RetireDevice",
+        aggregate: "Device",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Assets"
+    },
+    icon: "device"
+  },
+  {
     name: "EquipmentScreen",
     context: "Atlas",
     route: "/equipment",
@@ -1406,421 +2245,6 @@ export const screens = [
     icon: "equipment"
   },
   {
-    name: "InterfacesScreen",
-    context: "Atlas",
-    route: "/interfaces",
-    title: "screen.InterfacesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Interfaces",
-        request: "interfaces",
-        aggregate: "Interface",
-        route: "/interfaces",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.InterfacesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "InterfaceDetails",
-        request: "interfaceDetails",
-        aggregate: "Interface",
-        route: "/interfaces/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "AddInterface",
-        request: "addInterface",
-        label: "command.AddInterface",
-        aggregate: "Interface",
-        kind: "create"
-      },
-      {
-        operation: "RenameInterface",
-        request: "renameInterface",
-        label: "command.RenameInterface",
-        aggregate: "Interface",
-        kind: "change"
-      },
-      {
-        operation: "ChangeInterface",
-        request: "changeInterface",
-        label: "command.ChangeInterface",
-        aggregate: "Interface",
-        kind: "change"
-      },
-      {
-        operation: "ChangeInterfaceOwner",
-        request: "changeInterfaceOwner",
-        label: "command.ChangeInterfaceOwner",
-        aggregate: "Interface",
-        kind: "change"
-      },
-      {
-        operation: "ReconnectInterface",
-        request: "reconnectInterface",
-        label: "command.ReconnectInterface",
-        aggregate: "Interface",
-        kind: "change"
-      },
-      {
-        operation: "RetireInterface",
-        request: "retireInterface",
-        label: "command.RetireInterface",
-        aggregate: "Interface",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "interface"
-  },
-  {
-    name: "SystemNeedsScreen",
-    context: "Atlas",
-    route: "/system-needs",
-    title: "screen.SystemNeedsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "SystemNeeds",
-        request: "systemNeeds",
-        aggregate: "SystemNeed",
-        route: "/system-needs",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.SystemNeedsScreen.active",
-            query: {
-              state: "Active"
-            }
-          },
-          {
-            key: "needed",
-            label: "tab.SystemNeedsScreen.needed",
-            query: {
-              importance: "Needed",
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "SystemNeedDetails",
-        request: "systemNeedDetails",
-        aggregate: "SystemNeed",
-        route: "/system-needs/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordSystemNeed",
-        request: "recordSystemNeed",
-        label: "command.RecordSystemNeed",
-        aggregate: "SystemNeed",
-        kind: "create"
-      },
-      {
-        operation: "ChangeSystemNeed",
-        request: "changeSystemNeed",
-        label: "command.ChangeSystemNeed",
-        aggregate: "SystemNeed",
-        kind: "change"
-      },
-      {
-        operation: "DropSystemNeed",
-        request: "dropSystemNeed",
-        label: "command.DropSystemNeed",
-        aggregate: "SystemNeed",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "system-need"
-  },
-  {
-    name: "NeedsScreen",
-    context: "Atlas",
-    route: "/needs",
-    title: "screen.NeedsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Needs",
-        request: "needs",
-        aggregate: "Need",
-        route: "/needs",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.NeedsScreen.active",
-            query: {
-              state: "Active"
-            }
-          },
-          {
-            key: "needed",
-            label: "tab.NeedsScreen.needed",
-            query: {
-              importance: "Needed",
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "NeedDetails",
-        request: "needDetails",
-        aggregate: "Need",
-        route: "/needs/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordNeed",
-        request: "recordNeed",
-        label: "command.RecordNeed",
-        aggregate: "Need",
-        kind: "create"
-      },
-      {
-        operation: "ChangeNeed",
-        request: "changeNeed",
-        label: "command.ChangeNeed",
-        aggregate: "Need",
-        kind: "change"
-      },
-      {
-        operation: "DropNeed",
-        request: "dropNeed",
-        label: "command.DropNeed",
-        aggregate: "Need",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "space-need"
-  },
-  {
-    name: "SpaceTypeNeedsScreen",
-    context: "Atlas",
-    route: "/space-type-needs",
-    title: "screen.SpaceTypeNeedsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "SpaceTypeNeeds",
-        request: "spaceTypeNeeds",
-        aggregate: "SpaceTypeNeed",
-        route: "/space-type-needs",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.SpaceTypeNeedsScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "SpaceTypeNeedDetails",
-        request: "spaceTypeNeedDetails",
-        aggregate: "SpaceTypeNeed",
-        route: "/space-type-needs/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordSpaceTypeNeed",
-        request: "recordSpaceTypeNeed",
-        label: "command.RecordSpaceTypeNeed",
-        aggregate: "SpaceTypeNeed",
-        kind: "create"
-      },
-      {
-        operation: "ChangeSpaceTypeNeed",
-        request: "changeSpaceTypeNeed",
-        label: "command.ChangeSpaceTypeNeed",
-        aggregate: "SpaceTypeNeed",
-        kind: "change"
-      },
-      {
-        operation: "DropSpaceTypeNeed",
-        request: "dropSpaceTypeNeed",
-        label: "command.DropSpaceTypeNeed",
-        aggregate: "SpaceTypeNeed",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "space-type-need"
-  },
-  {
-    name: "DataStoragesScreen",
-    context: "Atlas",
-    route: "/data-storage",
-    title: "screen.DataStoragesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "DataStorages",
-        request: "dataStorages",
-        aggregate: "DataStorage",
-        route: "/data-storage",
-        tabs: [
-          {
-            key: "stored",
-            label: "tab.DataStoragesScreen.stored",
-            query: {
-              state: "Stored"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "DataStorageDetails",
-        request: "dataStorageDetails",
-        aggregate: "DataStorage",
-        route: "/data-storage/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordDataStorage",
-        request: "recordDataStorage",
-        label: "command.RecordDataStorage",
-        aggregate: "DataStorage",
-        kind: "create"
-      },
-      {
-        operation: "ChangeDataStorage",
-        request: "changeDataStorage",
-        label: "command.ChangeDataStorage",
-        aggregate: "DataStorage",
-        kind: "change"
-      },
-      {
-        operation: "EndDataStorage",
-        request: "endDataStorage",
-        label: "command.EndDataStorage",
-        aggregate: "DataStorage",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "data-category"
-  },
-  {
-    name: "DataProcessingsScreen",
-    context: "Atlas",
-    route: "/data-processing",
-    title: "screen.DataProcessingsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "DataProcessings",
-        request: "dataProcessings",
-        aggregate: "DataProcessing",
-        route: "/data-processing",
-        tabs: [
-          {
-            key: "processed",
-            label: "tab.DataProcessingsScreen.processed",
-            query: {
-              state: "Processed"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "DataProcessingDetails",
-        request: "dataProcessingDetails",
-        aggregate: "DataProcessing",
-        route: "/data-processing/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordDataProcessing",
-        request: "recordDataProcessing",
-        label: "command.RecordDataProcessing",
-        aggregate: "DataProcessing",
-        kind: "create"
-      },
-      {
-        operation: "ChangeDataProcessing",
-        request: "changeDataProcessing",
-        label: "command.ChangeDataProcessing",
-        aggregate: "DataProcessing",
-        kind: "change"
-      },
-      {
-        operation: "EndDataProcessing",
-        request: "endDataProcessing",
-        label: "command.EndDataProcessing",
-        aggregate: "DataProcessing",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Assets"
-    },
-    icon: "data-category"
-  },
-  {
     name: "AccountsScreen",
     context: "Atlas",
     route: "/accounts",
@@ -1919,6 +2343,81 @@ export const screens = [
     icon: "role"
   },
   {
+    name: "TopologyScreen",
+    context: "Atlas",
+    route: "/topology",
+    title: "screen.TopologyScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network"
+    },
+    code: true,
+    icon: "topology"
+  },
+  {
+    name: "NetworkDiagramScreen",
+    context: "Atlas",
+    route: "/diagrams/network",
+    title: "screen.NetworkDiagramScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network",
+      under: "TopologyScreen"
+    },
+    code: true,
+    icon: "topology"
+  },
+  {
+    name: "NetworkPlanScreen",
+    context: "Atlas",
+    route: "/network-plan",
+    title: "screen.NetworkPlanScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network",
+      under: "TopologyScreen"
+    },
+    code: true,
+    icon: "network-plan"
+  },
+  {
+    name: "ZoneMatrixScreen",
+    context: "Atlas",
+    route: "/diagrams/network-plan",
+    title: "screen.ZoneMatrixScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network",
+      under: "TopologyScreen"
+    },
+    code: true,
+    icon: "network-plan"
+  },
+  {
     name: "SegmentsScreen",
     context: "Atlas",
     route: "/segments",
@@ -2010,6 +2509,77 @@ export const screens = [
     icon: "segment"
   },
   {
+    name: "NetworkZonesScreen",
+    context: "Atlas",
+    route: "/network-zones",
+    title: "screen.NetworkZonesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "NetworkZones",
+        request: "networkZones",
+        aggregate: "NetworkZone",
+        route: "/network-zones",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.NetworkZonesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "NetworkZoneDetails",
+        request: "networkZoneDetails",
+        aggregate: "NetworkZone",
+        route: "/network-zones/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineNetworkZone",
+        request: "defineNetworkZone",
+        label: "command.DefineNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "create"
+      },
+      {
+        operation: "RenameNetworkZone",
+        request: "renameNetworkZone",
+        label: "command.RenameNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      },
+      {
+        operation: "ChangeNetworkZone",
+        request: "changeNetworkZone",
+        label: "command.ChangeNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      },
+      {
+        operation: "RetireNetworkZone",
+        request: "retireNetworkZone",
+        label: "command.RetireNetworkZone",
+        aggregate: "NetworkZone",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network",
+      under: "SegmentsScreen"
+    },
+    icon: "network-zone"
+  },
+  {
     name: "NetworkLinksScreen",
     context: "Atlas",
     route: "/network-links",
@@ -2099,181 +2669,6 @@ export const screens = [
       group: "Network"
     },
     icon: "network-link"
-  },
-  {
-    name: "FirewallRulesScreen",
-    context: "Atlas",
-    route: "/firewall-rules",
-    title: "screen.FirewallRulesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "FirewallRules",
-        request: "firewallRules",
-        aggregate: "FirewallRule",
-        route: "/firewall-rules",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.FirewallRulesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "FirewallRuleDetails",
-        request: "firewallRuleDetails",
-        aggregate: "FirewallRule",
-        route: "/firewall-rules/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RecordFirewallRule",
-        request: "recordFirewallRule",
-        label: "command.RecordFirewallRule",
-        aggregate: "FirewallRule",
-        kind: "create"
-      },
-      {
-        operation: "RenameFirewallRule",
-        request: "renameFirewallRule",
-        label: "command.RenameFirewallRule",
-        aggregate: "FirewallRule",
-        kind: "change"
-      },
-      {
-        operation: "ChangeFirewallRule",
-        request: "changeFirewallRule",
-        label: "command.ChangeFirewallRule",
-        aggregate: "FirewallRule",
-        kind: "change"
-      },
-      {
-        operation: "AssignRuleInterfaces",
-        request: "assignRuleInterfaces",
-        label: "command.AssignRuleInterfaces",
-        aggregate: "FirewallRule",
-        kind: "change"
-      },
-      {
-        operation: "ReviewFirewallRule",
-        request: "reviewFirewallRule",
-        label: "command.ReviewFirewallRule",
-        aggregate: "FirewallRule",
-        kind: "change"
-      },
-      {
-        operation: "RemoveFirewallRule",
-        request: "removeFirewallRule",
-        label: "command.RemoveFirewallRule",
-        aggregate: "FirewallRule",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Network"
-    },
-    icon: "firewall-rule"
-  },
-  {
-    name: "VpnsScreen",
-    context: "Atlas",
-    route: "/vpns",
-    title: "screen.VpnsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Vpns",
-        request: "vpns",
-        aggregate: "Vpn",
-        route: "/vpns",
-        tabs: [
-          {
-            key: "in-use",
-            label: "tab.VpnsScreen.in-use",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "VpnDetails",
-        request: "vpnDetails",
-        aggregate: "Vpn",
-        route: "/vpns/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "AddVpn",
-        request: "addVpn",
-        label: "command.AddVpn",
-        aggregate: "Vpn",
-        kind: "create"
-      },
-      {
-        operation: "RenameVpn",
-        request: "renameVpn",
-        label: "command.RenameVpn",
-        aggregate: "Vpn",
-        kind: "change"
-      },
-      {
-        operation: "ChangeVpn",
-        request: "changeVpn",
-        label: "command.ChangeVpn",
-        aggregate: "Vpn",
-        kind: "change"
-      },
-      {
-        operation: "ChangeVpnAccess",
-        request: "changeVpnAccess",
-        label: "command.ChangeVpnAccess",
-        aggregate: "Vpn",
-        kind: "change"
-      },
-      {
-        operation: "ChangeVpnOwner",
-        request: "changeVpnOwner",
-        label: "command.ChangeVpnOwner",
-        aggregate: "Vpn",
-        kind: "change"
-      },
-      {
-        operation: "ReviewVpn",
-        request: "reviewVpn",
-        label: "command.ReviewVpn",
-        aggregate: "Vpn",
-        kind: "change"
-      },
-      {
-        operation: "RetireVpn",
-        request: "retireVpn",
-        label: "command.RetireVpn",
-        aggregate: "Vpn",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Network"
-    },
-    icon: "vpn"
   },
   {
     name: "WanLinksScreen",
@@ -2369,26 +2764,27 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Network"
+      group: "Network",
+      under: "NetworkLinksScreen"
     },
     icon: "wan"
   },
   {
-    name: "NetworkZonesScreen",
+    name: "VpnsScreen",
     context: "Atlas",
-    route: "/network-zones",
-    title: "screen.NetworkZonesScreen",
+    route: "/vpns",
+    title: "screen.VpnsScreen",
     reads: [
       {
         kind: "list",
-        operation: "NetworkZones",
-        request: "networkZones",
-        aggregate: "NetworkZone",
-        route: "/network-zones",
+        operation: "Vpns",
+        request: "vpns",
+        aggregate: "Vpn",
+        route: "/vpns",
         tabs: [
           {
-            key: "active",
-            label: "tab.NetworkZonesScreen.active",
+            key: "in-use",
+            label: "tab.VpnsScreen.in-use",
             query: {
               state: "Active"
             }
@@ -2397,39 +2793,145 @@ export const screens = [
       },
       {
         kind: "view",
-        operation: "NetworkZoneDetails",
-        request: "networkZoneDetails",
-        aggregate: "NetworkZone",
-        route: "/network-zones/:id"
+        operation: "VpnDetails",
+        request: "vpnDetails",
+        aggregate: "Vpn",
+        route: "/vpns/:id"
       }
     ],
     actions: [
       {
-        operation: "DefineNetworkZone",
-        request: "defineNetworkZone",
-        label: "command.DefineNetworkZone",
-        aggregate: "NetworkZone",
+        operation: "AddVpn",
+        request: "addVpn",
+        label: "command.AddVpn",
+        aggregate: "Vpn",
         kind: "create"
       },
       {
-        operation: "RenameNetworkZone",
-        request: "renameNetworkZone",
-        label: "command.RenameNetworkZone",
-        aggregate: "NetworkZone",
+        operation: "RenameVpn",
+        request: "renameVpn",
+        label: "command.RenameVpn",
+        aggregate: "Vpn",
         kind: "change"
       },
       {
-        operation: "ChangeNetworkZone",
-        request: "changeNetworkZone",
-        label: "command.ChangeNetworkZone",
-        aggregate: "NetworkZone",
+        operation: "ChangeVpn",
+        request: "changeVpn",
+        label: "command.ChangeVpn",
+        aggregate: "Vpn",
         kind: "change"
       },
       {
-        operation: "RetireNetworkZone",
-        request: "retireNetworkZone",
-        label: "command.RetireNetworkZone",
-        aggregate: "NetworkZone",
+        operation: "ChangeVpnAccess",
+        request: "changeVpnAccess",
+        label: "command.ChangeVpnAccess",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ChangeVpnOwner",
+        request: "changeVpnOwner",
+        label: "command.ChangeVpnOwner",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "ReviewVpn",
+        request: "reviewVpn",
+        label: "command.ReviewVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      },
+      {
+        operation: "RetireVpn",
+        request: "retireVpn",
+        label: "command.RetireVpn",
+        aggregate: "Vpn",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Network",
+      under: "NetworkLinksScreen"
+    },
+    icon: "vpn"
+  },
+  {
+    name: "FirewallRulesScreen",
+    context: "Atlas",
+    route: "/firewall-rules",
+    title: "screen.FirewallRulesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "FirewallRules",
+        request: "firewallRules",
+        aggregate: "FirewallRule",
+        route: "/firewall-rules",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.FirewallRulesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "FirewallRuleDetails",
+        request: "firewallRuleDetails",
+        aggregate: "FirewallRule",
+        route: "/firewall-rules/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordFirewallRule",
+        request: "recordFirewallRule",
+        label: "command.RecordFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "create"
+      },
+      {
+        operation: "RenameFirewallRule",
+        request: "renameFirewallRule",
+        label: "command.RenameFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "ChangeFirewallRule",
+        request: "changeFirewallRule",
+        label: "command.ChangeFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "AssignRuleInterfaces",
+        request: "assignRuleInterfaces",
+        label: "command.AssignRuleInterfaces",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "ReviewFirewallRule",
+        request: "reviewFirewallRule",
+        label: "command.ReviewFirewallRule",
+        aggregate: "FirewallRule",
+        kind: "change"
+      },
+      {
+        operation: "RemoveFirewallRule",
+        request: "removeFirewallRule",
+        label: "command.RemoveFirewallRule",
+        aggregate: "FirewallRule",
         kind: "change"
       }
     ],
@@ -2441,269 +2943,7 @@ export const screens = [
       hidden: false,
       group: "Network"
     },
-    icon: "network-zone"
-  },
-  {
-    name: "VendorsScreen",
-    context: "Atlas",
-    route: "/vendors",
-    title: "screen.VendorsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Vendors",
-        request: "vendors",
-        aggregate: "Vendor",
-        route: "/vendors",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.VendorsScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "VendorDetails",
-        request: "vendorDetails",
-        aggregate: "Vendor",
-        route: "/vendors/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "AddVendor",
-        request: "addVendor",
-        label: "command.AddVendor",
-        aggregate: "Vendor",
-        kind: "create"
-      },
-      {
-        operation: "RenameVendor",
-        request: "renameVendor",
-        label: "command.RenameVendor",
-        aggregate: "Vendor",
-        kind: "change"
-      },
-      {
-        operation: "ChangeVendor",
-        request: "changeVendor",
-        label: "command.ChangeVendor",
-        aggregate: "Vendor",
-        kind: "change"
-      },
-      {
-        operation: "ChangeVendorOwner",
-        request: "changeVendorOwner",
-        label: "command.ChangeVendorOwner",
-        aggregate: "Vendor",
-        kind: "change"
-      },
-      {
-        operation: "EndVendor",
-        request: "endVendor",
-        label: "command.EndVendor",
-        aggregate: "Vendor",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Suppliers"
-    },
-    icon: "vendor"
-  },
-  {
-    name: "ContractsScreen",
-    context: "Atlas",
-    route: "/contracts",
-    title: "screen.ContractsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Contracts",
-        request: "contracts",
-        aggregate: "Contract",
-        route: "/contracts",
-        tabs: [
-          {
-            key: "in-force",
-            label: "tab.ContractsScreen.in-force",
-            query: {
-              state: "Active"
-            }
-          },
-          {
-            key: "dpa",
-            label: "tab.ContractsScreen.dpa",
-            query: {
-              dpa: true,
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "ContractDetails",
-        request: "contractDetails",
-        aggregate: "Contract",
-        route: "/contracts/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "ConcludeContract",
-        request: "concludeContract",
-        label: "command.ConcludeContract",
-        aggregate: "Contract",
-        kind: "create"
-      },
-      {
-        operation: "ChangeContract",
-        request: "changeContract",
-        label: "command.ChangeContract",
-        aggregate: "Contract",
-        kind: "change"
-      },
-      {
-        operation: "SetContractCoverage",
-        request: "setContractCoverage",
-        label: "command.SetContractCoverage",
-        aggregate: "Contract",
-        kind: "change"
-      },
-      {
-        operation: "RenewContract",
-        request: "renewContract",
-        label: "command.RenewContract",
-        aggregate: "Contract",
-        kind: "change"
-      },
-      {
-        operation: "ChangeContractOwner",
-        request: "changeContractOwner",
-        label: "command.ChangeContractOwner",
-        aggregate: "Contract",
-        kind: "change"
-      },
-      {
-        operation: "EndContract",
-        request: "endContract",
-        label: "command.EndContract",
-        aggregate: "Contract",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Suppliers"
-    },
-    icon: "contract"
-  },
-  {
-    name: "InterestedPartiesScreen",
-    context: "Atlas",
-    route: "/interested-parties",
-    title: "screen.InterestedPartiesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "InterestedParties",
-        request: "interestedParties",
-        aggregate: "InterestedParty",
-        route: "/interested-parties",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.InterestedPartiesScreen.active",
-            query: {
-              state: "Active"
-            }
-          },
-          {
-            key: "customers",
-            label: "tab.InterestedPartiesScreen.customers",
-            query: {
-              kind: "Customer",
-              state: "Active"
-            }
-          },
-          {
-            key: "authorities",
-            label: "tab.InterestedPartiesScreen.authorities",
-            query: {
-              kind: "Authority",
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "InterestedPartyDetails",
-        request: "interestedPartyDetails",
-        aggregate: "InterestedParty",
-        route: "/interested-parties/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "AddInterestedParty",
-        request: "addInterestedParty",
-        label: "command.AddInterestedParty",
-        aggregate: "InterestedParty",
-        kind: "create"
-      },
-      {
-        operation: "RenameInterestedParty",
-        request: "renameInterestedParty",
-        label: "command.RenameInterestedParty",
-        aggregate: "InterestedParty",
-        kind: "change"
-      },
-      {
-        operation: "ChangeInterestedParty",
-        request: "changeInterestedParty",
-        label: "command.ChangeInterestedParty",
-        aggregate: "InterestedParty",
-        kind: "change"
-      },
-      {
-        operation: "ChangeInterestedPartyOwner",
-        request: "changeInterestedPartyOwner",
-        label: "command.ChangeInterestedPartyOwner",
-        aggregate: "InterestedParty",
-        kind: "change"
-      },
-      {
-        operation: "RetireInterestedParty",
-        request: "retireInterestedParty",
-        label: "command.RetireInterestedParty",
-        aggregate: "InterestedParty",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Context"
-    },
-    icon: "interested-party"
+    icon: "firewall-rule"
   },
   {
     name: "RequirementsScreen",
@@ -2817,7 +3057,71 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance"
+    },
+    icon: "requirement"
+  },
+  {
+    name: "FulfilmentsScreen",
+    context: "Atlas",
+    route: "/fulfilment",
+    title: "screen.FulfilmentsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Fulfilments",
+        request: "fulfilments",
+        aggregate: "Fulfilment",
+        route: "/fulfilment",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.FulfilmentsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "FulfilmentDetails",
+        request: "fulfilmentDetails",
+        aggregate: "Fulfilment",
+        route: "/fulfilment/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordFulfilment",
+        request: "recordFulfilment",
+        label: "command.RecordFulfilment",
+        aggregate: "Fulfilment",
+        kind: "create"
+      },
+      {
+        operation: "ReviewFulfilment",
+        request: "reviewFulfilment",
+        label: "command.ReviewFulfilment",
+        aggregate: "Fulfilment",
+        kind: "change"
+      },
+      {
+        operation: "WithdrawFulfilment",
+        request: "withdrawFulfilment",
+        label: "command.WithdrawFulfilment",
+        aggregate: "Fulfilment",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "RequirementsScreen"
     },
     icon: "requirement"
   },
@@ -2925,7 +3229,7 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance"
     },
     icon: "regime"
   },
@@ -2995,8 +3299,28 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance",
+      under: "RegimesScreen"
     },
+    icon: "clause"
+  },
+  {
+    name: "StatementOfApplicabilityScreen",
+    context: "Atlas",
+    route: "/soa",
+    title: "screen.StatementOfApplicabilityScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "RegimesScreen"
+    },
+    code: true,
     icon: "clause"
   },
   {
@@ -3114,9 +3438,46 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance"
     },
     icon: "scope"
+  },
+  {
+    name: "ScopeStatementsScreen",
+    context: "Atlas",
+    route: "/scope-statements",
+    title: "screen.ScopeStatementsScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "ScopesScreen"
+    },
+    code: true,
+    icon: "statement"
+  },
+  {
+    name: "RiskAssessmentScreen",
+    context: "Atlas",
+    route: "/risks",
+    title: "screen.RiskAssessmentScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance"
+    },
+    code: true,
+    icon: "protection"
   },
   {
     name: "RisksScreen",
@@ -3219,60 +3580,116 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance",
+      under: "RiskAssessmentScreen"
     },
     icon: "protection"
   },
   {
-    name: "FulfilmentsScreen",
+    name: "ProtectionNeedsScreen",
     context: "Atlas",
-    route: "/fulfilment",
-    title: "screen.FulfilmentsScreen",
+    route: "/protection-needs",
+    title: "screen.ProtectionNeedsScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance"
+    },
+    code: true,
+    icon: "protection"
+  },
+  {
+    name: "DataProtectionScreen",
+    context: "Atlas",
+    route: "/gdpr",
+    title: "screen.DataProtectionScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance"
+    },
+    code: true,
+    icon: "data-category"
+  },
+  {
+    name: "ProcessingRecordScreen",
+    context: "Atlas",
+    route: "/processing-record",
+    title: "screen.ProcessingRecordScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "DataProtectionScreen"
+    },
+    code: true,
+    icon: "data-category"
+  },
+  {
+    name: "DataProcessingsScreen",
+    context: "Atlas",
+    route: "/data-processing",
+    title: "screen.DataProcessingsScreen",
     reads: [
       {
         kind: "list",
-        operation: "Fulfilments",
-        request: "fulfilments",
-        aggregate: "Fulfilment",
-        route: "/fulfilment",
+        operation: "DataProcessings",
+        request: "dataProcessings",
+        aggregate: "DataProcessing",
+        route: "/data-processing",
         tabs: [
           {
-            key: "active",
-            label: "tab.FulfilmentsScreen.active",
+            key: "processed",
+            label: "tab.DataProcessingsScreen.processed",
             query: {
-              state: "Active"
+              state: "Processed"
             }
           }
         ]
       },
       {
         kind: "view",
-        operation: "FulfilmentDetails",
-        request: "fulfilmentDetails",
-        aggregate: "Fulfilment",
-        route: "/fulfilment/:id"
+        operation: "DataProcessingDetails",
+        request: "dataProcessingDetails",
+        aggregate: "DataProcessing",
+        route: "/data-processing/:id"
       }
     ],
     actions: [
       {
-        operation: "RecordFulfilment",
-        request: "recordFulfilment",
-        label: "command.RecordFulfilment",
-        aggregate: "Fulfilment",
+        operation: "RecordDataProcessing",
+        request: "recordDataProcessing",
+        label: "command.RecordDataProcessing",
+        aggregate: "DataProcessing",
         kind: "create"
       },
       {
-        operation: "ReviewFulfilment",
-        request: "reviewFulfilment",
-        label: "command.ReviewFulfilment",
-        aggregate: "Fulfilment",
+        operation: "ChangeDataProcessing",
+        request: "changeDataProcessing",
+        label: "command.ChangeDataProcessing",
+        aggregate: "DataProcessing",
         kind: "change"
       },
       {
-        operation: "WithdrawFulfilment",
-        request: "withdrawFulfilment",
-        label: "command.WithdrawFulfilment",
-        aggregate: "Fulfilment",
+        operation: "EndDataProcessing",
+        request: "endDataProcessing",
+        label: "command.EndDataProcessing",
+        aggregate: "DataProcessing",
         kind: "change"
       }
     ],
@@ -3282,9 +3699,170 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Context"
+      group: "Compliance",
+      under: "DataProtectionScreen"
     },
-    icon: "requirement"
+    icon: "data-category"
+  },
+  {
+    name: "DataStoragesScreen",
+    context: "Atlas",
+    route: "/data-storage",
+    title: "screen.DataStoragesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataStorages",
+        request: "dataStorages",
+        aggregate: "DataStorage",
+        route: "/data-storage",
+        tabs: [
+          {
+            key: "stored",
+            label: "tab.DataStoragesScreen.stored",
+            query: {
+              state: "Stored"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataStorageDetails",
+        request: "dataStorageDetails",
+        aggregate: "DataStorage",
+        route: "/data-storage/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "RecordDataStorage",
+        request: "recordDataStorage",
+        label: "command.RecordDataStorage",
+        aggregate: "DataStorage",
+        kind: "create"
+      },
+      {
+        operation: "ChangeDataStorage",
+        request: "changeDataStorage",
+        label: "command.ChangeDataStorage",
+        aggregate: "DataStorage",
+        kind: "change"
+      },
+      {
+        operation: "EndDataStorage",
+        request: "endDataStorage",
+        label: "command.EndDataStorage",
+        aggregate: "DataStorage",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "DataProtectionScreen"
+    },
+    icon: "data-category"
+  },
+  {
+    name: "DataCategoriesScreen",
+    context: "Atlas",
+    route: "/data-categories",
+    title: "screen.DataCategoriesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataCategories",
+        request: "dataCategories",
+        aggregate: "DataCategory",
+        route: "/data-categories",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.DataCategoriesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataCategoryDetails",
+        request: "dataCategoryDetails",
+        aggregate: "DataCategory",
+        route: "/data-categories/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineDataCategory",
+        request: "defineDataCategory",
+        label: "command.DefineDataCategory",
+        aggregate: "DataCategory",
+        kind: "create"
+      },
+      {
+        operation: "RenameDataCategory",
+        request: "renameDataCategory",
+        label: "command.RenameDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
+        operation: "DescribeDataCategory",
+        request: "describeDataCategory",
+        label: "command.DescribeDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
+        operation: "ClassifyDataCategory",
+        request: "classifyDataCategory",
+        label: "command.ClassifyDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      },
+      {
+        operation: "RetireDataCategory",
+        request: "retireDataCategory",
+        label: "command.RetireDataCategory",
+        aggregate: "DataCategory",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance",
+      under: "DataProtectionScreen"
+    },
+    icon: "data-category"
+  },
+  {
+    name: "AuditScreen",
+    context: "Atlas",
+    route: "/audit",
+    title: "screen.AuditScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Compliance"
+    },
+    code: true,
+    icon: "statement"
   },
   {
     name: "PoliciesScreen",
@@ -3373,9 +3951,235 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Governance"
     },
     icon: "policy"
+  },
+  {
+    name: "ObjectivesScreen",
+    context: "Atlas",
+    route: "/objectives",
+    title: "screen.ObjectivesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Objectives",
+        request: "objectives",
+        aggregate: "Objective",
+        route: "/objectives",
+        tabs: [
+          {
+            key: "open",
+            label: "tab.ObjectivesScreen.open",
+            query: {
+              state: "Open"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ObjectiveDetails",
+        request: "objectiveDetails",
+        aggregate: "Objective",
+        route: "/objectives/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "SetObjective",
+        request: "setObjective",
+        label: "command.SetObjective",
+        aggregate: "Objective",
+        kind: "create"
+      },
+      {
+        operation: "ChangeObjective",
+        request: "changeObjective",
+        label: "command.ChangeObjective",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "ChangeObjectiveOwner",
+        request: "changeObjectiveOwner",
+        label: "command.ChangeObjectiveOwner",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "AchieveObjective",
+        request: "achieveObjective",
+        label: "command.AchieveObjective",
+        aggregate: "Objective",
+        kind: "change"
+      },
+      {
+        operation: "MissObjective",
+        request: "missObjective",
+        label: "command.MissObjective",
+        aggregate: "Objective",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Governance"
+    },
+    icon: "objective"
+  },
+  {
+    name: "ManagementReviewsScreen",
+    context: "Atlas",
+    route: "/management-reviews",
+    title: "screen.ManagementReviewsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "ManagementReviews",
+        request: "managementReviews",
+        aggregate: "ManagementReview",
+        route: "/management-reviews",
+        tabs: [
+          {
+            key: "planned",
+            label: "tab.ManagementReviewsScreen.planned",
+            query: {
+              state: "Planned"
+            }
+          },
+          {
+            key: "held",
+            label: "tab.ManagementReviewsScreen.held",
+            query: {
+              state: "Held"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "ManagementReviewDetails",
+        request: "managementReviewDetails",
+        aggregate: "ManagementReview",
+        route: "/management-reviews/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "PlanManagementReview",
+        request: "planManagementReview",
+        label: "command.PlanManagementReview",
+        aggregate: "ManagementReview",
+        kind: "create"
+      },
+      {
+        operation: "ReplanManagementReview",
+        request: "replanManagementReview",
+        label: "command.ReplanManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      },
+      {
+        operation: "HoldManagementReview",
+        request: "holdManagementReview",
+        label: "command.HoldManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      },
+      {
+        operation: "CancelManagementReview",
+        request: "cancelManagementReview",
+        label: "command.CancelManagementReview",
+        aggregate: "ManagementReview",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Governance",
+      under: "ObjectivesScreen"
+    },
+    icon: "management-review"
+  },
+  {
+    name: "CommunicationScreen",
+    context: "Atlas",
+    route: "/communication",
+    title: "screen.CommunicationScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Communications",
+        request: "communications",
+        aggregate: "Communication",
+        route: "/communication",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.CommunicationScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "CommunicationDetails",
+        request: "communicationDetails",
+        aggregate: "Communication",
+        route: "/communication/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "AddCommunication",
+        request: "addCommunication",
+        label: "command.AddCommunication",
+        aggregate: "Communication",
+        kind: "create"
+      },
+      {
+        operation: "ChangeCommunication",
+        request: "changeCommunication",
+        label: "command.ChangeCommunication",
+        aggregate: "Communication",
+        kind: "change"
+      },
+      {
+        operation: "ChangeCommunicationOwner",
+        request: "changeCommunicationOwner",
+        label: "command.ChangeCommunicationOwner",
+        aggregate: "Communication",
+        kind: "change"
+      },
+      {
+        operation: "RetireCommunication",
+        request: "retireCommunication",
+        label: "command.RetireCommunication",
+        aggregate: "Communication",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Governance",
+      under: "ObjectivesScreen"
+    },
+    icon: "communication"
   },
   {
     name: "RolesScreen",
@@ -3464,63 +4268,7 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
-    },
-    icon: "role"
-  },
-  {
-    name: "RoleConflictsScreen",
-    context: "Atlas",
-    route: "/role-conflicts",
-    title: "screen.RoleConflictsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "RoleConflicts",
-        request: "roleConflicts",
-        aggregate: "RoleConflict",
-        route: "/role-conflicts",
-        tabs: [
-          {
-            key: "declared",
-            label: "tab.RoleConflictsScreen.declared",
-            query: {
-              state: "Declared"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "RoleConflictDetails",
-        request: "roleConflictDetails",
-        aggregate: "RoleConflict",
-        route: "/role-conflicts/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DeclareRoleConflict",
-        request: "declareRoleConflict",
-        label: "command.DeclareRoleConflict",
-        aggregate: "RoleConflict",
-        kind: "create"
-      },
-      {
-        operation: "WithdrawRoleConflict",
-        request: "withdrawRoleConflict",
-        label: "command.WithdrawRoleConflict",
-        aggregate: "RoleConflict",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Leadership"
+      group: "Governance"
     },
     icon: "role"
   },
@@ -3583,7 +4331,8 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Governance",
+      under: "RolesScreen"
     },
     icon: "role"
   },
@@ -3646,74 +4395,54 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Governance",
+      under: "RolesScreen"
     },
     icon: "role"
   },
   {
-    name: "ObjectivesScreen",
+    name: "RoleConflictsScreen",
     context: "Atlas",
-    route: "/objectives",
-    title: "screen.ObjectivesScreen",
+    route: "/role-conflicts",
+    title: "screen.RoleConflictsScreen",
     reads: [
       {
         kind: "list",
-        operation: "Objectives",
-        request: "objectives",
-        aggregate: "Objective",
-        route: "/objectives",
+        operation: "RoleConflicts",
+        request: "roleConflicts",
+        aggregate: "RoleConflict",
+        route: "/role-conflicts",
         tabs: [
           {
-            key: "open",
-            label: "tab.ObjectivesScreen.open",
+            key: "declared",
+            label: "tab.RoleConflictsScreen.declared",
             query: {
-              state: "Open"
+              state: "Declared"
             }
           }
         ]
       },
       {
         kind: "view",
-        operation: "ObjectiveDetails",
-        request: "objectiveDetails",
-        aggregate: "Objective",
-        route: "/objectives/:id"
+        operation: "RoleConflictDetails",
+        request: "roleConflictDetails",
+        aggregate: "RoleConflict",
+        route: "/role-conflicts/:id"
       }
     ],
     actions: [
       {
-        operation: "SetObjective",
-        request: "setObjective",
-        label: "command.SetObjective",
-        aggregate: "Objective",
+        operation: "DeclareRoleConflict",
+        request: "declareRoleConflict",
+        label: "command.DeclareRoleConflict",
+        aggregate: "RoleConflict",
         kind: "create"
       },
       {
-        operation: "ChangeObjective",
-        request: "changeObjective",
-        label: "command.ChangeObjective",
-        aggregate: "Objective",
-        kind: "change"
-      },
-      {
-        operation: "ChangeObjectiveOwner",
-        request: "changeObjectiveOwner",
-        label: "command.ChangeObjectiveOwner",
-        aggregate: "Objective",
-        kind: "change"
-      },
-      {
-        operation: "AchieveObjective",
-        request: "achieveObjective",
-        label: "command.AchieveObjective",
-        aggregate: "Objective",
-        kind: "change"
-      },
-      {
-        operation: "MissObjective",
-        request: "missObjective",
-        label: "command.MissObjective",
-        aggregate: "Objective",
+        operation: "WithdrawRoleConflict",
+        request: "withdrawRoleConflict",
+        label: "command.WithdrawRoleConflict",
+        aggregate: "RoleConflict",
         kind: "change"
       }
     ],
@@ -3723,74 +4452,91 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Governance",
+      under: "RolesScreen"
     },
-    icon: "objective"
+    icon: "role"
   },
   {
-    name: "ManagementReviewsScreen",
+    name: "InterestedPartiesScreen",
     context: "Atlas",
-    route: "/management-reviews",
-    title: "screen.ManagementReviewsScreen",
+    route: "/interested-parties",
+    title: "screen.InterestedPartiesScreen",
     reads: [
       {
         kind: "list",
-        operation: "ManagementReviews",
-        request: "managementReviews",
-        aggregate: "ManagementReview",
-        route: "/management-reviews",
+        operation: "InterestedParties",
+        request: "interestedParties",
+        aggregate: "InterestedParty",
+        route: "/interested-parties",
         tabs: [
           {
-            key: "planned",
-            label: "tab.ManagementReviewsScreen.planned",
+            key: "active",
+            label: "tab.InterestedPartiesScreen.active",
             query: {
-              state: "Planned"
+              state: "Active"
             }
           },
           {
-            key: "held",
-            label: "tab.ManagementReviewsScreen.held",
+            key: "customers",
+            label: "tab.InterestedPartiesScreen.customers",
             query: {
-              state: "Held"
+              kind: "Customer",
+              state: "Active"
+            }
+          },
+          {
+            key: "authorities",
+            label: "tab.InterestedPartiesScreen.authorities",
+            query: {
+              kind: "Authority",
+              state: "Active"
             }
           }
         ]
       },
       {
         kind: "view",
-        operation: "ManagementReviewDetails",
-        request: "managementReviewDetails",
-        aggregate: "ManagementReview",
-        route: "/management-reviews/:id"
+        operation: "InterestedPartyDetails",
+        request: "interestedPartyDetails",
+        aggregate: "InterestedParty",
+        route: "/interested-parties/:id"
       }
     ],
     actions: [
       {
-        operation: "PlanManagementReview",
-        request: "planManagementReview",
-        label: "command.PlanManagementReview",
-        aggregate: "ManagementReview",
+        operation: "AddInterestedParty",
+        request: "addInterestedParty",
+        label: "command.AddInterestedParty",
+        aggregate: "InterestedParty",
         kind: "create"
       },
       {
-        operation: "ReplanManagementReview",
-        request: "replanManagementReview",
-        label: "command.ReplanManagementReview",
-        aggregate: "ManagementReview",
+        operation: "RenameInterestedParty",
+        request: "renameInterestedParty",
+        label: "command.RenameInterestedParty",
+        aggregate: "InterestedParty",
         kind: "change"
       },
       {
-        operation: "HoldManagementReview",
-        request: "holdManagementReview",
-        label: "command.HoldManagementReview",
-        aggregate: "ManagementReview",
+        operation: "ChangeInterestedParty",
+        request: "changeInterestedParty",
+        label: "command.ChangeInterestedParty",
+        aggregate: "InterestedParty",
         kind: "change"
       },
       {
-        operation: "CancelManagementReview",
-        request: "cancelManagementReview",
-        label: "command.CancelManagementReview",
-        aggregate: "ManagementReview",
+        operation: "ChangeInterestedPartyOwner",
+        request: "changeInterestedPartyOwner",
+        label: "command.ChangeInterestedPartyOwner",
+        aggregate: "InterestedParty",
+        kind: "change"
+      },
+      {
+        operation: "RetireInterestedParty",
+        request: "retireInterestedParty",
+        label: "command.RetireInterestedParty",
+        aggregate: "InterestedParty",
         kind: "change"
       }
     ],
@@ -3800,26 +4546,26 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Governance"
     },
-    icon: "management-review"
+    icon: "interested-party"
   },
   {
-    name: "CommunicationScreen",
+    name: "SystemTypesScreen",
     context: "Atlas",
-    route: "/communication",
-    title: "screen.CommunicationScreen",
+    route: "/system-types",
+    title: "screen.SystemTypesScreen",
     reads: [
       {
         kind: "list",
-        operation: "Communications",
-        request: "communications",
-        aggregate: "Communication",
-        route: "/communication",
+        operation: "SystemTypes",
+        request: "systemTypes",
+        aggregate: "SystemType",
+        route: "/system-types",
         tabs: [
           {
             key: "active",
-            label: "tab.CommunicationScreen.active",
+            label: "tab.SystemTypesScreen.active",
             query: {
               state: "Active"
             }
@@ -3828,39 +4574,46 @@ export const screens = [
       },
       {
         kind: "view",
-        operation: "CommunicationDetails",
-        request: "communicationDetails",
-        aggregate: "Communication",
-        route: "/communication/:id"
+        operation: "SystemTypeDetails",
+        request: "systemTypeDetails",
+        aggregate: "SystemType",
+        route: "/system-types/:id"
       }
     ],
     actions: [
       {
-        operation: "AddCommunication",
-        request: "addCommunication",
-        label: "command.AddCommunication",
-        aggregate: "Communication",
+        operation: "DefineSystemType",
+        request: "defineSystemType",
+        label: "command.DefineSystemType",
+        aggregate: "SystemType",
         kind: "create"
       },
       {
-        operation: "ChangeCommunication",
-        request: "changeCommunication",
-        label: "command.ChangeCommunication",
-        aggregate: "Communication",
+        operation: "RenameSystemType",
+        request: "renameSystemType",
+        label: "command.RenameSystemType",
+        aggregate: "SystemType",
         kind: "change"
       },
       {
-        operation: "ChangeCommunicationOwner",
-        request: "changeCommunicationOwner",
-        label: "command.ChangeCommunicationOwner",
-        aggregate: "Communication",
+        operation: "DescribeSystemType",
+        request: "describeSystemType",
+        label: "command.DescribeSystemType",
+        aggregate: "SystemType",
         kind: "change"
       },
       {
-        operation: "RetireCommunication",
-        request: "retireCommunication",
-        label: "command.RetireCommunication",
-        aggregate: "Communication",
+        operation: "SetSystemTypeIsoDefault",
+        request: "setSystemTypeIsoDefault",
+        label: "command.SetSystemTypeIsoDefault",
+        aggregate: "SystemType",
+        kind: "change"
+      },
+      {
+        operation: "RetireSystemType",
+        request: "retireSystemType",
+        label: "command.RetireSystemType",
+        aggregate: "SystemType",
         kind: "change"
       }
     ],
@@ -3870,143 +4623,26 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Leadership"
+      group: "Settings"
     },
-    icon: "communication"
+    icon: "system-type"
   },
   {
-    name: "OrganisationScreen",
+    name: "EquipmentTypesScreen",
     context: "Atlas",
-    route: "/organisation",
-    title: "screen.OrganisationScreen",
-    reads: [
-      {
-        kind: "view",
-        operation: "OrganisationDetails",
-        request: "organisationDetails",
-        aggregate: "Organisation",
-        route: "/organisation"
-      }
-    ],
-    actions: [
-      {
-        operation: "DescribeOrganisation",
-        request: "describeOrganisation",
-        label: "command.DescribeOrganisation",
-        aggregate: "Organisation",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Organisation"
-    },
-    icon: "organisation"
-  },
-  {
-    name: "SitesScreen",
-    context: "Atlas",
-    route: "/sites",
-    title: "screen.SitesScreen",
+    route: "/equipment-types",
+    title: "screen.EquipmentTypesScreen",
     reads: [
       {
         kind: "list",
-        operation: "Sites",
-        request: "sites",
-        aggregate: "Site",
-        route: "/sites",
-        tabs: [
-          {
-            key: "open",
-            label: "tab.SitesScreen.open",
-            query: {
-              state: "Open"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "SiteDetails",
-        request: "siteDetails",
-        aggregate: "Site",
-        route: "/sites/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "OpenSite",
-        request: "openSite",
-        label: "command.OpenSite",
-        aggregate: "Site",
-        kind: "create"
-      },
-      {
-        operation: "RenameSite",
-        request: "renameSite",
-        label: "command.RenameSite",
-        aggregate: "Site",
-        kind: "change"
-      },
-      {
-        operation: "ChangeSite",
-        request: "changeSite",
-        label: "command.ChangeSite",
-        aggregate: "Site",
-        kind: "change"
-      },
-      {
-        operation: "SetSiteCategories",
-        request: "setSiteCategories",
-        label: "command.SetSiteCategories",
-        aggregate: "Site",
-        kind: "change"
-      },
-      {
-        operation: "ChangeSiteOwner",
-        request: "changeSiteOwner",
-        label: "command.ChangeSiteOwner",
-        aggregate: "Site",
-        kind: "change"
-      },
-      {
-        operation: "CloseSite",
-        request: "closeSite",
-        label: "command.CloseSite",
-        aggregate: "Site",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Organisation"
-    },
-    icon: "site"
-  },
-  {
-    name: "TeamsScreen",
-    context: "Atlas",
-    route: "/teams",
-    title: "screen.TeamsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Teams",
-        request: "teams",
-        aggregate: "Team",
-        route: "/teams",
+        operation: "EquipmentTypes",
+        request: "equipmentTypes",
+        aggregate: "EquipmentType",
+        route: "/equipment-types",
         tabs: [
           {
             key: "active",
-            label: "tab.TeamsScreen.active",
+            label: "tab.EquipmentTypesScreen.active",
             query: {
               state: "Active"
             }
@@ -4015,60 +4651,39 @@ export const screens = [
       },
       {
         kind: "view",
-        operation: "TeamDetails",
-        request: "teamDetails",
-        aggregate: "Team",
-        route: "/teams/:id"
+        operation: "EquipmentTypeDetails",
+        request: "equipmentTypeDetails",
+        aggregate: "EquipmentType",
+        route: "/equipment-types/:id"
       }
     ],
     actions: [
       {
-        operation: "FormTeam",
-        request: "formTeam",
-        label: "command.FormTeam",
-        aggregate: "Team",
+        operation: "DefineEquipmentType",
+        request: "defineEquipmentType",
+        label: "command.DefineEquipmentType",
+        aggregate: "EquipmentType",
         kind: "create"
       },
       {
-        operation: "FormSubTeam",
-        request: "formSubTeam",
-        label: "command.FormSubTeam",
-        aggregate: "Team",
-        kind: "create"
-      },
-      {
-        operation: "RenameTeam",
-        request: "renameTeam",
-        label: "command.RenameTeam",
-        aggregate: "Team",
+        operation: "RenameEquipmentType",
+        request: "renameEquipmentType",
+        label: "command.RenameEquipmentType",
+        aggregate: "EquipmentType",
         kind: "change"
       },
       {
-        operation: "ChangeTeam",
-        request: "changeTeam",
-        label: "command.ChangeTeam",
-        aggregate: "Team",
+        operation: "DescribeEquipmentType",
+        request: "describeEquipmentType",
+        label: "command.DescribeEquipmentType",
+        aggregate: "EquipmentType",
         kind: "change"
       },
       {
-        operation: "ReportTeamTo",
-        request: "reportTeamTo",
-        label: "command.ReportTeamTo",
-        aggregate: "Team",
-        kind: "change"
-      },
-      {
-        operation: "StopTeamReporting",
-        request: "stopTeamReporting",
-        label: "command.StopTeamReporting",
-        aggregate: "Team",
-        kind: "change"
-      },
-      {
-        operation: "DisbandTeam",
-        request: "disbandTeam",
-        label: "command.DisbandTeam",
-        aggregate: "Team",
+        operation: "RetireEquipmentType",
+        request: "retireEquipmentType",
+        label: "command.RetireEquipmentType",
+        aggregate: "EquipmentType",
         kind: "change"
       }
     ],
@@ -4078,9 +4693,294 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Organisation"
+      group: "Settings",
+      under: "SystemTypesScreen"
     },
-    icon: "team"
+    icon: "system-type"
+  },
+  {
+    name: "HostTypesScreen",
+    context: "Atlas",
+    route: "/host-types",
+    title: "screen.HostTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "HostTypes",
+        request: "hostTypes",
+        aggregate: "HostType",
+        route: "/host-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.HostTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "HostTypeDetails",
+        request: "hostTypeDetails",
+        aggregate: "HostType",
+        route: "/host-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineHostType",
+        request: "defineHostType",
+        label: "command.DefineHostType",
+        aggregate: "HostType",
+        kind: "create"
+      },
+      {
+        operation: "RenameHostType",
+        request: "renameHostType",
+        label: "command.RenameHostType",
+        aggregate: "HostType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeHostType",
+        request: "describeHostType",
+        label: "command.DescribeHostType",
+        aggregate: "HostType",
+        kind: "change"
+      },
+      {
+        operation: "RetireHostType",
+        request: "retireHostType",
+        label: "command.RetireHostType",
+        aggregate: "HostType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Settings",
+      under: "SystemTypesScreen"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "DataStoreTypesScreen",
+    context: "Atlas",
+    route: "/data-store-types",
+    title: "screen.DataStoreTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "DataStoreTypes",
+        request: "dataStoreTypes",
+        aggregate: "DataStoreType",
+        route: "/data-store-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.DataStoreTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "DataStoreTypeDetails",
+        request: "dataStoreTypeDetails",
+        aggregate: "DataStoreType",
+        route: "/data-store-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineDataStoreType",
+        request: "defineDataStoreType",
+        label: "command.DefineDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "create"
+      },
+      {
+        operation: "RenameDataStoreType",
+        request: "renameDataStoreType",
+        label: "command.RenameDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeDataStoreType",
+        request: "describeDataStoreType",
+        label: "command.DescribeDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      },
+      {
+        operation: "RetireDataStoreType",
+        request: "retireDataStoreType",
+        label: "command.RetireDataStoreType",
+        aggregate: "DataStoreType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Settings",
+      under: "SystemTypesScreen"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "AccountTypesScreen",
+    context: "Atlas",
+    route: "/account-types",
+    title: "screen.AccountTypesScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "AccountTypes",
+        request: "accountTypes",
+        aggregate: "AccountType",
+        route: "/account-types",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.AccountTypesScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "AccountTypeDetails",
+        request: "accountTypeDetails",
+        aggregate: "AccountType",
+        route: "/account-types/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineAccountType",
+        request: "defineAccountType",
+        label: "command.DefineAccountType",
+        aggregate: "AccountType",
+        kind: "create"
+      },
+      {
+        operation: "RenameAccountType",
+        request: "renameAccountType",
+        label: "command.RenameAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      },
+      {
+        operation: "DescribeAccountType",
+        request: "describeAccountType",
+        label: "command.DescribeAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      },
+      {
+        operation: "RetireAccountType",
+        request: "retireAccountType",
+        label: "command.RetireAccountType",
+        aggregate: "AccountType",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Settings",
+      under: "SystemTypesScreen"
+    },
+    icon: "system-type"
+  },
+  {
+    name: "CharacteristicsScreen",
+    context: "Atlas",
+    route: "/characteristics",
+    title: "screen.CharacteristicsScreen",
+    reads: [
+      {
+        kind: "list",
+        operation: "Characteristics",
+        request: "characteristics",
+        aggregate: "Characteristic",
+        route: "/characteristics",
+        tabs: [
+          {
+            key: "active",
+            label: "tab.CharacteristicsScreen.active",
+            query: {
+              state: "Active"
+            }
+          }
+        ]
+      },
+      {
+        kind: "view",
+        operation: "CharacteristicDetails",
+        request: "characteristicDetails",
+        aggregate: "Characteristic",
+        route: "/characteristics/:id"
+      }
+    ],
+    actions: [
+      {
+        operation: "DefineCharacteristic",
+        request: "defineCharacteristic",
+        label: "command.DefineCharacteristic",
+        aggregate: "Characteristic",
+        kind: "create"
+      },
+      {
+        operation: "RenameCharacteristic",
+        request: "renameCharacteristic",
+        label: "command.RenameCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      },
+      {
+        operation: "DescribeCharacteristic",
+        request: "describeCharacteristic",
+        label: "command.DescribeCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      },
+      {
+        operation: "RetireCharacteristic",
+        request: "retireCharacteristic",
+        label: "command.RetireCharacteristic",
+        aggregate: "Characteristic",
+        kind: "change"
+      }
+    ],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Settings",
+      under: "SystemTypesScreen"
+    },
+    icon: "data-category"
   },
   {
     name: "SiteCategoriesScreen",
@@ -4148,7 +5048,7 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings"
     },
     icon: "site-category"
   },
@@ -4225,252 +5125,10 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings",
+      under: "SiteCategoriesScreen"
     },
     icon: "space-type"
-  },
-  {
-    name: "SystemTypesScreen",
-    context: "Atlas",
-    route: "/system-types",
-    title: "screen.SystemTypesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "SystemTypes",
-        request: "systemTypes",
-        aggregate: "SystemType",
-        route: "/system-types",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.SystemTypesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "SystemTypeDetails",
-        request: "systemTypeDetails",
-        aggregate: "SystemType",
-        route: "/system-types/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineSystemType",
-        request: "defineSystemType",
-        label: "command.DefineSystemType",
-        aggregate: "SystemType",
-        kind: "create"
-      },
-      {
-        operation: "RenameSystemType",
-        request: "renameSystemType",
-        label: "command.RenameSystemType",
-        aggregate: "SystemType",
-        kind: "change"
-      },
-      {
-        operation: "DescribeSystemType",
-        request: "describeSystemType",
-        label: "command.DescribeSystemType",
-        aggregate: "SystemType",
-        kind: "change"
-      },
-      {
-        operation: "SetSystemTypeIsoDefault",
-        request: "setSystemTypeIsoDefault",
-        label: "command.SetSystemTypeIsoDefault",
-        aggregate: "SystemType",
-        kind: "change"
-      },
-      {
-        operation: "RetireSystemType",
-        request: "retireSystemType",
-        label: "command.RetireSystemType",
-        aggregate: "SystemType",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "system-type"
-  },
-  {
-    name: "VendorKindsScreen",
-    context: "Atlas",
-    route: "/vendor-kinds",
-    title: "screen.VendorKindsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "VendorKinds",
-        request: "vendorKinds",
-        aggregate: "VendorKind",
-        route: "/vendor-kinds",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.VendorKindsScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "VendorKindDetails",
-        request: "vendorKindDetails",
-        aggregate: "VendorKind",
-        route: "/vendor-kinds/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineVendorKind",
-        request: "defineVendorKind",
-        label: "command.DefineVendorKind",
-        aggregate: "VendorKind",
-        kind: "create"
-      },
-      {
-        operation: "RenameVendorKind",
-        request: "renameVendorKind",
-        label: "command.RenameVendorKind",
-        aggregate: "VendorKind",
-        kind: "change"
-      },
-      {
-        operation: "DescribeVendorKind",
-        request: "describeVendorKind",
-        label: "command.DescribeVendorKind",
-        aggregate: "VendorKind",
-        kind: "change"
-      },
-      {
-        operation: "RetireVendorKind",
-        request: "retireVendorKind",
-        label: "command.RetireVendorKind",
-        aggregate: "VendorKind",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "vendor-kind"
-  },
-  {
-    name: "GlpiLinksScreen",
-    context: "Atlas",
-    route: "/glpi",
-    title: "screen.GlpiLinksScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "GlpiLinks",
-        request: "glpiLinks",
-        aggregate: "GlpiLink",
-        route: "/glpi",
-        tabs: [
-          {
-            key: "differs",
-            label: "tab.GlpiLinksScreen.differs",
-            query: {
-              status: "Differs"
-            }
-          },
-          {
-            key: "refused",
-            label: "tab.GlpiLinksScreen.refused",
-            query: {
-              status: "Refused"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "GlpiLinkDetails",
-        request: "glpiLinkDetails",
-        aggregate: "GlpiLink",
-        route: "/glpi/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RequestGlpiSync",
-        request: "requestGlpiSync",
-        label: "command.RequestGlpiSync",
-        aggregate: "GlpiSyncRun",
-        kind: "create"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "glpi"
-  },
-  {
-    name: "GlpiSyncRunsScreen",
-    context: "Atlas",
-    route: "/glpi-runs",
-    title: "screen.GlpiSyncRunsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "GlpiSyncRuns",
-        request: "glpiSyncRuns",
-        aggregate: "GlpiSyncRun",
-        route: "/glpi-runs"
-      },
-      {
-        kind: "view",
-        operation: "GlpiSyncRunDetails",
-        request: "glpiSyncRunDetails",
-        aggregate: "GlpiSyncRun",
-        route: "/glpi-runs/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "RequestGlpiSync",
-        request: "requestGlpiSync",
-        label: "command.RequestGlpiSync",
-        aggregate: "GlpiSyncRun",
-        kind: "create"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "glpi-run"
   },
   {
     name: "OperatingSystemsScreen",
@@ -4538,7 +5196,7 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings"
     },
     icon: "operating-system"
   },
@@ -4608,7 +5266,8 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings",
+      under: "OperatingSystemsScreen"
     },
     icon: "framework"
   },
@@ -4678,75 +5337,55 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings",
+      under: "OperatingSystemsScreen"
     },
     icon: "vendor"
   },
   {
-    name: "DataCategoriesScreen",
+    name: "GlpiLinksScreen",
     context: "Atlas",
-    route: "/data-categories",
-    title: "screen.DataCategoriesScreen",
+    route: "/glpi",
+    title: "screen.GlpiLinksScreen",
     reads: [
       {
         kind: "list",
-        operation: "DataCategories",
-        request: "dataCategories",
-        aggregate: "DataCategory",
-        route: "/data-categories",
+        operation: "GlpiLinks",
+        request: "glpiLinks",
+        aggregate: "GlpiLink",
+        route: "/glpi",
         tabs: [
           {
-            key: "active",
-            label: "tab.DataCategoriesScreen.active",
+            key: "differs",
+            label: "tab.GlpiLinksScreen.differs",
             query: {
-              state: "Active"
+              status: "Differs"
+            }
+          },
+          {
+            key: "refused",
+            label: "tab.GlpiLinksScreen.refused",
+            query: {
+              status: "Refused"
             }
           }
         ]
       },
       {
         kind: "view",
-        operation: "DataCategoryDetails",
-        request: "dataCategoryDetails",
-        aggregate: "DataCategory",
-        route: "/data-categories/:id"
+        operation: "GlpiLinkDetails",
+        request: "glpiLinkDetails",
+        aggregate: "GlpiLink",
+        route: "/glpi/:id"
       }
     ],
     actions: [
       {
-        operation: "DefineDataCategory",
-        request: "defineDataCategory",
-        label: "command.DefineDataCategory",
-        aggregate: "DataCategory",
+        operation: "RequestGlpiSync",
+        request: "requestGlpiSync",
+        label: "command.RequestGlpiSync",
+        aggregate: "GlpiSyncRun",
         kind: "create"
-      },
-      {
-        operation: "RenameDataCategory",
-        request: "renameDataCategory",
-        label: "command.RenameDataCategory",
-        aggregate: "DataCategory",
-        kind: "change"
-      },
-      {
-        operation: "DescribeDataCategory",
-        request: "describeDataCategory",
-        label: "command.DescribeDataCategory",
-        aggregate: "DataCategory",
-        kind: "change"
-      },
-      {
-        operation: "ClassifyDataCategory",
-        request: "classifyDataCategory",
-        label: "command.ClassifyDataCategory",
-        aggregate: "DataCategory",
-        kind: "change"
-      },
-      {
-        operation: "RetireDataCategory",
-        request: "retireDataCategory",
-        label: "command.RetireDataCategory",
-        aggregate: "DataCategory",
-        kind: "change"
       }
     ],
     roles: [
@@ -4755,68 +5394,38 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings"
     },
-    icon: "data-category"
+    icon: "glpi"
   },
   {
-    name: "HostTypesScreen",
+    name: "GlpiSyncRunsScreen",
     context: "Atlas",
-    route: "/host-types",
-    title: "screen.HostTypesScreen",
+    route: "/glpi-runs",
+    title: "screen.GlpiSyncRunsScreen",
     reads: [
       {
         kind: "list",
-        operation: "HostTypes",
-        request: "hostTypes",
-        aggregate: "HostType",
-        route: "/host-types",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.HostTypesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
+        operation: "GlpiSyncRuns",
+        request: "glpiSyncRuns",
+        aggregate: "GlpiSyncRun",
+        route: "/glpi-runs"
       },
       {
         kind: "view",
-        operation: "HostTypeDetails",
-        request: "hostTypeDetails",
-        aggregate: "HostType",
-        route: "/host-types/:id"
+        operation: "GlpiSyncRunDetails",
+        request: "glpiSyncRunDetails",
+        aggregate: "GlpiSyncRun",
+        route: "/glpi-runs/:id"
       }
     ],
     actions: [
       {
-        operation: "DefineHostType",
-        request: "defineHostType",
-        label: "command.DefineHostType",
-        aggregate: "HostType",
+        operation: "RequestGlpiSync",
+        request: "requestGlpiSync",
+        label: "command.RequestGlpiSync",
+        aggregate: "GlpiSyncRun",
         kind: "create"
-      },
-      {
-        operation: "RenameHostType",
-        request: "renameHostType",
-        label: "command.RenameHostType",
-        aggregate: "HostType",
-        kind: "change"
-      },
-      {
-        operation: "DescribeHostType",
-        request: "describeHostType",
-        label: "command.DescribeHostType",
-        aggregate: "HostType",
-        kind: "change"
-      },
-      {
-        operation: "RetireHostType",
-        request: "retireHostType",
-        label: "command.RetireHostType",
-        aggregate: "HostType",
-        kind: "change"
       }
     ],
     roles: [
@@ -4825,289 +5434,10 @@ export const screens = [
     ],
     navigation: {
       hidden: false,
-      group: "Configuration"
+      group: "Settings",
+      under: "GlpiLinksScreen"
     },
-    icon: "system-type"
-  },
-  {
-    name: "EquipmentTypesScreen",
-    context: "Atlas",
-    route: "/equipment-types",
-    title: "screen.EquipmentTypesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "EquipmentTypes",
-        request: "equipmentTypes",
-        aggregate: "EquipmentType",
-        route: "/equipment-types",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.EquipmentTypesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "EquipmentTypeDetails",
-        request: "equipmentTypeDetails",
-        aggregate: "EquipmentType",
-        route: "/equipment-types/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineEquipmentType",
-        request: "defineEquipmentType",
-        label: "command.DefineEquipmentType",
-        aggregate: "EquipmentType",
-        kind: "create"
-      },
-      {
-        operation: "RenameEquipmentType",
-        request: "renameEquipmentType",
-        label: "command.RenameEquipmentType",
-        aggregate: "EquipmentType",
-        kind: "change"
-      },
-      {
-        operation: "DescribeEquipmentType",
-        request: "describeEquipmentType",
-        label: "command.DescribeEquipmentType",
-        aggregate: "EquipmentType",
-        kind: "change"
-      },
-      {
-        operation: "RetireEquipmentType",
-        request: "retireEquipmentType",
-        label: "command.RetireEquipmentType",
-        aggregate: "EquipmentType",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "system-type"
-  },
-  {
-    name: "DataStoreTypesScreen",
-    context: "Atlas",
-    route: "/data-store-types",
-    title: "screen.DataStoreTypesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "DataStoreTypes",
-        request: "dataStoreTypes",
-        aggregate: "DataStoreType",
-        route: "/data-store-types",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.DataStoreTypesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "DataStoreTypeDetails",
-        request: "dataStoreTypeDetails",
-        aggregate: "DataStoreType",
-        route: "/data-store-types/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineDataStoreType",
-        request: "defineDataStoreType",
-        label: "command.DefineDataStoreType",
-        aggregate: "DataStoreType",
-        kind: "create"
-      },
-      {
-        operation: "RenameDataStoreType",
-        request: "renameDataStoreType",
-        label: "command.RenameDataStoreType",
-        aggregate: "DataStoreType",
-        kind: "change"
-      },
-      {
-        operation: "DescribeDataStoreType",
-        request: "describeDataStoreType",
-        label: "command.DescribeDataStoreType",
-        aggregate: "DataStoreType",
-        kind: "change"
-      },
-      {
-        operation: "RetireDataStoreType",
-        request: "retireDataStoreType",
-        label: "command.RetireDataStoreType",
-        aggregate: "DataStoreType",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "system-type"
-  },
-  {
-    name: "AccountTypesScreen",
-    context: "Atlas",
-    route: "/account-types",
-    title: "screen.AccountTypesScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "AccountTypes",
-        request: "accountTypes",
-        aggregate: "AccountType",
-        route: "/account-types",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.AccountTypesScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "AccountTypeDetails",
-        request: "accountTypeDetails",
-        aggregate: "AccountType",
-        route: "/account-types/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineAccountType",
-        request: "defineAccountType",
-        label: "command.DefineAccountType",
-        aggregate: "AccountType",
-        kind: "create"
-      },
-      {
-        operation: "RenameAccountType",
-        request: "renameAccountType",
-        label: "command.RenameAccountType",
-        aggregate: "AccountType",
-        kind: "change"
-      },
-      {
-        operation: "DescribeAccountType",
-        request: "describeAccountType",
-        label: "command.DescribeAccountType",
-        aggregate: "AccountType",
-        kind: "change"
-      },
-      {
-        operation: "RetireAccountType",
-        request: "retireAccountType",
-        label: "command.RetireAccountType",
-        aggregate: "AccountType",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "system-type"
-  },
-  {
-    name: "CharacteristicsScreen",
-    context: "Atlas",
-    route: "/characteristics",
-    title: "screen.CharacteristicsScreen",
-    reads: [
-      {
-        kind: "list",
-        operation: "Characteristics",
-        request: "characteristics",
-        aggregate: "Characteristic",
-        route: "/characteristics",
-        tabs: [
-          {
-            key: "active",
-            label: "tab.CharacteristicsScreen.active",
-            query: {
-              state: "Active"
-            }
-          }
-        ]
-      },
-      {
-        kind: "view",
-        operation: "CharacteristicDetails",
-        request: "characteristicDetails",
-        aggregate: "Characteristic",
-        route: "/characteristics/:id"
-      }
-    ],
-    actions: [
-      {
-        operation: "DefineCharacteristic",
-        request: "defineCharacteristic",
-        label: "command.DefineCharacteristic",
-        aggregate: "Characteristic",
-        kind: "create"
-      },
-      {
-        operation: "RenameCharacteristic",
-        request: "renameCharacteristic",
-        label: "command.RenameCharacteristic",
-        aggregate: "Characteristic",
-        kind: "change"
-      },
-      {
-        operation: "DescribeCharacteristic",
-        request: "describeCharacteristic",
-        label: "command.DescribeCharacteristic",
-        aggregate: "Characteristic",
-        kind: "change"
-      },
-      {
-        operation: "RetireCharacteristic",
-        request: "retireCharacteristic",
-        label: "command.RetireCharacteristic",
-        aggregate: "Characteristic",
-        kind: "change"
-      }
-    ],
-    roles: [
-      "editor",
-      "viewer"
-    ],
-    navigation: {
-      hidden: false,
-      group: "Configuration"
-    },
-    icon: "data-category"
+    icon: "glpi-run"
   }
 ] as const;
 
