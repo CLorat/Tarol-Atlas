@@ -6,6 +6,9 @@ export const appEn: Readonly<Record<string, string>> = {
     'app.loading': 'Loading the organisation…',
     'list.incomplete':
         'This page is not complete: one of its lists has more rows than Atlas reads at once (5,000). What it shows, counts or draws is only a part.',
+    // what the event store refuses since Tarol 0.8.0-beta.4 (D-133); tarol-design has no text for them (upstream suggestion 100)
+    'Text.Reserved': 'Text can’t start with “tdp1.”. Write it another way.',
+    'Text.Nul': 'This text holds a character that can’t be stored (U+0000). Type it again instead of pasting it.',
     'signin.title': 'Sign in to Atlas',
     'signin.button': 'Sign in with Microsoft',
     'signin.again': 'Sign in again',
