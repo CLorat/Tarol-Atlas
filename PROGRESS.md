@@ -146,6 +146,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁵ | **The upstream suggestions checked against Tarol 0.8.0-beta.2**: each of the 72 tried or read again in the three frameworks; 53 open, 2 partly done, 17 done (28, 34, 37 and 64 newly so), three duplicates merged (72 into 38, 79 into 37, 83 into 61), 86 corrected (Tarol-Svelte has a `Graph`), three found on the way (97 … 99); a table of where each stands. Documents only | in review |
 | 13⁶ | **Tarol 0.8.0-beta.4, the security release**: every pin, the refusals of text the store can't keep said in words, GLPI's text cleaned of U+0000 in the sync's notes, tests of what the host refuses (D-133) | in review |
 | 13⁷ | **Tarol 0.8.0-beta.6**: every pin; on a phone the menu opens from a button in the header (Tarol-Svelte's `AppShell`), with an e2e test on a phone's screen (D-134) | in review |
+| 13⁸ | **Roll-forward**: a nightly workflow opens the pull request to a newer Tarol release (D-135); its `regenerate` commands run on a copy from 0.8.0-beta.6 to beta.8 [verified], the workflow on GitHub [unverified] until its first run on `main` | in review |
 
 ### Step 13⁷, Tarol 0.8.0-beta.6 (D-134) [verified, except on the test site and a real phone]
 
