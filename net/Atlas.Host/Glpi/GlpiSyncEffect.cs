@@ -82,8 +82,7 @@ public sealed class GlpiSyncEffect(
         catch (Exception failure) when (failure is HttpRequestException or GlpiException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
             log.LogWarning(failure, "GLPI sync {Run} failed", run);
-            var note = failure.Message.Length <= 1900 ? failure.Message : failure.Message[..1900] + "…";
-            await Record(new FailGlpiSync(run, time.GetUtcNow(), GlpiNote.Create("GLPI could not be reached: " + note).GetValueOrThrow()), cancellationToken);
+            await Record(new FailGlpiSync(run, time.GetUtcNow(), GlpiSync.Note("GLPI could not be reached: " + failure.Message)), cancellationToken);
         }
         return Result.Success();
     }
