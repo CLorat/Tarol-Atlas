@@ -1,7 +1,7 @@
 # Upstream suggestions
 
 What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Net up to 14,
+[list](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/upstream-suggestions.md) (Tarol-Net up to 14,
 Tarol-Language up to 22, Tarol-Svelte up to 43); [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
 Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 102.
 
