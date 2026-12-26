@@ -151,7 +151,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136); every pin at Tarol 0.8.0-beta.9 | in review |
 | 13¹¹ | **Tarol 0.8.0-beta.11 and Tarol Lens**: every pin (D-137); `npm run lens -- live .` shows Atlas beside its model with two editors, a viewer and a GLPI that answers what you choose, `npm run lens -- test .` plays the model's tests on the running host, in CI too (D-138) | in review |
 | 13¹² | **Windows and tabs**: every page opens in a browser window of its own and leads the app from there (D-139); *Protection needs*, *Network plan* and *Risks* have tabs, in the address and with windows of their own (D-140); every pin at Tarol 0.8.0-beta.12 | in review |
-| 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | in review |
+| 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | done (#234) |
+| 13¹⁴ | **Screenshots out of Git**: CI takes them on every run and keeps them as the artifact `screenshots`; CI refuses a committed picture (D-142) | in review |
 
 ### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
 
@@ -372,7 +373,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   (minified). The 500 kB budget fails a build when lowered on purpose (`CHUNK_BUDGET=100000 pnpm build`).
 * `pnpm e2e`: 9 tests on the seeded host (overview, lists, a team page, the disband refusal, a new site with its owner, the
   search, axe on four pages).
-* Screenshots: [docs/screenshots](docs/screenshots) (`SCREENSHOTS=1 pnpm e2e screenshots`).
+* Screenshots: `SCREENSHOTS=1 pnpm e2e screenshots` (since D-142 in `ui/test-results/screenshots`, no longer committed).
 
 ### Step 2, what it gives [verified]
 
