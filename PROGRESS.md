@@ -153,7 +153,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹² | **Windows and tabs**: every page opens in a browser window of its own and leads the app from there (D-139); *Protection needs*, *Network plan* and *Risks* have tabs, in the address and with windows of their own (D-140); every pin at Tarol 0.8.0-beta.12 | in review |
 | 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | done (#234) |
 | 13¹⁴ | **Screenshots out of Git**: CI takes them on every run and keeps them as the artifact `screenshots`; CI refuses a committed picture (D-142) | done (#235) |
-| 13¹⁵ | **The first cycle archived**: `legacy/v1` moved to the repository Tarol-Atlas-Legacy, the links with it (D-143) | in review |
+| 13¹⁵ | **The first cycle archived**: `legacy/v1` moved to the repository Tarol-Atlas-Legacy, the links with it, and 175 old branches deleted here (D-143); a fresh clone is 227 MB instead of 1.8 GB | done (#236, #237) |
 
 ### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
 
