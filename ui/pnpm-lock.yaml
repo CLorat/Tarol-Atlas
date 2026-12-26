@@ -94,27 +94,27 @@ packages:
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
   '@clorat/tarol-client@0.8.0-beta.11':
-    resolution: {integrity: sha512-HqMCJOFGFSiBeoqxbNRBXzKjhxd9YVxQcFwjDgQ2tCB05HTPxAnOn8ggl5F6zxsDezZsW6dTkZXdkJ4jPTqCWg==}
+    resolution: {integrity: sha512-HqMCJOFGFSiBeoqxbNRBXzKjhxd9YVxQcFwjDgQ2tCB05HTPxAnOn8ggl5F6zxsDezZsW6dTkZXdkJ4jPTqCWg==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-client/0.8.0-beta.11/76f02f4d122cbc75468298fb27217d6b2a491b81}
 
   '@clorat/tarol-codegen@0.8.0-beta.11':
-    resolution: {integrity: sha512-1dFVwQtah7tE63ZoLtuIvzH40dlja+2WUWncCbJDd45DMByKhWP1CzuecJOEVaJRBYN8k4nkgNvfTevXPXInIw==}
+    resolution: {integrity: sha512-1dFVwQtah7tE63ZoLtuIvzH40dlja+2WUWncCbJDd45DMByKhWP1CzuecJOEVaJRBYN8k4nkgNvfTevXPXInIw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-codegen/0.8.0-beta.11/ee2c0c6a9b2067372059fe9b0431fdf74d693db2}
     hasBin: true
 
   '@clorat/tarol-components@0.8.0-beta.11':
-    resolution: {integrity: sha512-l9Do7FUZtzVlkMefv4LxgQM8mwaciJKCQ9gUPzR2YxBuE71fXL+DY7xMX++8y0ixDgx2JbQiJgf1XEshFm6WpA==}
+    resolution: {integrity: sha512-l9Do7FUZtzVlkMefv4LxgQM8mwaciJKCQ9gUPzR2YxBuE71fXL+DY7xMX++8y0ixDgx2JbQiJgf1XEshFm6WpA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-components/0.8.0-beta.11/a1983e5f75505b6eb241911b423627c28eda46e0}
     peerDependencies:
       svelte: ^5.58.0
 
   '@clorat/tarol-design@0.8.0-beta.11':
-    resolution: {integrity: sha512-o8SKOUDdkvp7n5U79pqIcpkbMHqy2+4FEIYKNUdHFSLu+OAw63O4mZlRgDmLyZ7uC1LaeJLz+DDM2nFR4wo2Hg==}
+    resolution: {integrity: sha512-o8SKOUDdkvp7n5U79pqIcpkbMHqy2+4FEIYKNUdHFSLu+OAw63O4mZlRgDmLyZ7uC1LaeJLz+DDM2nFR4wo2Hg==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-design/0.8.0-beta.11/32c6748e65c0381685f6b65947cd9abf1f34ec85}
     peerDependencies:
       svelte: ^5.58.0
 
   '@clorat/tarol-oidc@0.8.0-beta.11':
-    resolution: {integrity: sha512-A6u6WPOxkoByrgYPHbVT3XuLvBfV/XiAvdGjEKJcz5gX3j1jqsTH2oCfJdr9BkyXKiVLgYrEE2qhG33qb3r+aA==}
+    resolution: {integrity: sha512-A6u6WPOxkoByrgYPHbVT3XuLvBfV/XiAvdGjEKJcz5gX3j1jqsTH2oCfJdr9BkyXKiVLgYrEE2qhG33qb3r+aA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-oidc/0.8.0-beta.11/16b1342f514a911ab9e3b502f28ecf038c6283ed}
 
   '@clorat/tarol-svelte@0.8.0-beta.11':
-    resolution: {integrity: sha512-mmjqoh8UU7jfgIiHgfHnPfigDAcauhNFSZLkXdnKFa6ACJXTuycrmAHyllStJkgfl/0hCl4nzniRZUZgl8vsPw==}
+    resolution: {integrity: sha512-mmjqoh8UU7jfgIiHgfHnPfigDAcauhNFSZLkXdnKFa6ACJXTuycrmAHyllStJkgfl/0hCl4nzniRZUZgl8vsPw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-svelte/0.8.0-beta.11/ac0ae56217e3fd4a595e8bacf4bb5f04c5ec6d8b}
     peerDependencies:
       svelte: ^5.58.0
 
