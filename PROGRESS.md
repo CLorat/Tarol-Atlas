@@ -154,6 +154,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | done (#234) |
 | 13¹⁴ | **Screenshots out of Git**: CI takes them on every run and keeps them as the artifact `screenshots`; CI refuses a committed picture (D-142) | done (#235) |
 | 13¹⁵ | **The first cycle archived**: `legacy/v1` moved to the repository Tarol-Atlas-Legacy, the links with it, and 175 old branches deleted here (D-143); a fresh clone is 227 MB instead of 1.8 GB | done (#236, #237) |
+| 13¹⁶ | **The first cycle off the test site**: legacy.dev.lorat.eu is gone (D-144) | done |
 
 ### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
 

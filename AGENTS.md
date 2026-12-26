@@ -9,8 +9,8 @@ processes need (roles, applications, vehicles, devices, facilities, information)
 apply (ISO 27001, driver qualification, vehicle inspection, …). IT is one supplier of assets among others.
 
 This `main` is the **second product cycle**, started on 2026-12-13 from an empty tree. The first cycle (an IT landscape
-catalogue) is archived in the repository **Tarol-Atlas-Legacy** ("`legacy/v1`" below, its former branch); the test site shows both (`deploy/README.md`). Read `PROGRESS.md` (where the
-work stands) and `docs/adr/` first; ADR-007 (organisation-driven landscape) is the starting point.
+catalogue) is archived in the repository **Tarol-Atlas-Legacy** ("`legacy/v1`" below, its former branch). Read
+`PROGRESS.md` (where the work stands) and `docs/adr/` first; ADR-007 (organisation-driven landscape) is the starting point.
 
 ## How the work goes
 

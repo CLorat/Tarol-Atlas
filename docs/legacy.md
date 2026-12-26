@@ -7,8 +7,7 @@ moved to the branch `legacy/v1`, and `main` was started again with fresh history
 * Since 2026-12-26 it lives in a repository of its own, the private
   [Tarol-Atlas-Legacy](https://github.com/CLorat/Tarol-Atlas-Legacy), whose `main` is the branch's last commit (D-143).
   "`legacy/v1`" in these documents and in the code's comments means that.
-* The test site shows both (D-16): `main` at atlas.<domain>, and the first cycle's catalogue at legacy.<domain>, from the
-  image `tarol-atlas:v1-main` on GHCR, which the branch's CI published last on 2026-12-13.
+* The test site showed it beside `main` (D-16) until 2026-12-26; the owner no longer needs it (D-144).
 * It is an archive: nothing builds there and it takes no changes. New work goes to this repository's `main`.
 * What this cycle takes over from `legacy/v1`, and why, is listed here as it happens.
 
