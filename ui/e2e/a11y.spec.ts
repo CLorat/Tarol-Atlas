@@ -1,5 +1,5 @@
 // Accessibility: axe-core (WCAG 2.1 A and AA) on the main pages with Atlas's theme, on the seeded organisation. The theme's
-// colours were chosen for 4.5:1 text and 3:1 borders; this keeps them so (taken over from legacy/v1).
+// colours were chosen for 4.5:1 text and 3:1 borders; this keeps them so.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 

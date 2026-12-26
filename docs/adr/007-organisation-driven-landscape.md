@@ -25,22 +25,15 @@
 * Added by the owner the same day: the cycle starts **the way an ISMS starts**, with context, scope and policy (ISO/IEC
   27001 clauses 4 and 5). Business areas and sites are the organisation's building blocks; a **scope** is a decision that
   picks from them (§2.0, §3.6).
-* The first cycle, an IT landscape catalogue, is frozen on the branch
-  [`legacy/v1`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main) (see [docs/legacy.md](../legacy.md)). It is a
-  **reference to reuse from deliberately**, not a base: §7 says what this cycle takes over and in which step. Decision
-  numbers like "D-43" below are `legacy/v1`'s, in its
-  [`catalogue/docs/model.md`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/docs/model.md); "ADR-006" is
-  its [landscape-work ADR](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/adr/006-landscape-work.md).
-* Numbering: experiences are **O-1 …**, questions **Q-1 …**. (`legacy/v1`'s ADR-005 also numbered questions O-1 …; outside
-  this file, write "ADR-007 O-n".)
+* Numbering: experiences are **O-1 …**, questions **Q-1 …**; outside this file, write "ADR-007 O-n". Numbers like "D-14"
+  are in [docs/decisions.md](../decisions.md). §7 was taken out (D-145); the other sections keep their numbers.
 
 ## 0. In one paragraph
 
 The cycle starts where a management system starts: **the organisation and its context** (business areas, sites, internal
 and external issues, interested parties and their requirements), then **scopes** chosen from areas and sites, integrated
 across the standards (D-14), then **policies and responsible roles**. On that ground it builds the operational picture.
-`legacy/v1` started from IT: systems, components, hosts, network, identity and devices, each with an owner team
-**[verified by reading its `catalogue/model/*.tarol`]**. This cycle puts **the business process** at the centre. Business
+Atlas puts **the business process** at the centre, not the IT landscape. Business
 areas (core: Transport, Warehousing; supporting: HR, Fleet garage, Facility, IT, Purchasing) have processes. A process
 **needs assets**: roles (drivers, forklift operators), applications, physical assets (trailers, forklifts), devices
 (telematics boxes, scanners), facilities (a cold store, a server room) and information. Supporting processes **provide or
@@ -126,8 +119,7 @@ days." The same for vehicles ("needs 140 trailers; 132 in service").
 **O-9 What stops, from anywhere.** An impact page, started from any asset, walks to the processes that need it:
 "Telematics platform down: 140 telematics boxes offline → 140 reefer trailers without tracking → Line haul **impaired**,
 Customer ETA **stopped**." It starts from an application, a device, a physical asset, a role ("Forklift operators HAM
-short"), a room and a training. `legacy/v1`'s impact page walked IT chains the same way (D-46,
-[`impact.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/impact.ts)).
+short"), a room and a training.
 
 **O-10 Who owns each piece of a process.** A process's needs as a matrix: rows are the needed assets, columns the owner
 teams, so "for Line haul to run, HR, the garage, IT and Facility each own a part" is one look. This is the first answer an
@@ -148,7 +140,7 @@ licence: 6 at HAM expire by 31 March, renew".
 
 **O-13 Physical assets and fleets (garage).** A physical asset is a vehicle, a trailer, a forklift, a conveyor, a rack: its
 kind, maker and model, an owner team, a home site, and a **quantity**: by default a fleet ("Reefer trailers HAM, 140"),
-single where it matters ("Crane 1, HAM-2"), like `legacy/v1`'s device groups (D-62). A fleet records how many are in
+single where it matters ("Crane 1, HAM-2"). A fleet records how many are in
 service, in the workshop and set aside, as of a day, imported from fleet management (Q-3, Q-4). Inspections due come from
 requirements (O-16) and land in the Due inbox.
 
@@ -187,8 +179,7 @@ assessed**), the day it was last checked, evidence (a link) and the next due day
 
 **O-17 Coverage, not findings.** Per requirement and control: a coverage list of every asset in scope with its status, "not
 assessed" included. "ISO 27001 applies at HAM and FRA: 3 server rooms in scope, 1 has no access control recorded" is a
-list with a count. Next due days land in the Due inbox of the asset's owner. Nothing turns red on its own (`legacy/v1`
-D-22, D-50).
+list with a count. Next due days land in the Due inbox of the asset's owner. Nothing turns red on its own.
 
 **O-18 Does ISO 27001 apply to the server room?** The owner's question, answered by the model: ISO 27001 applies to what
 the organisation puts **in its ISMS scope**. If a site is in the scope, the standard's physical controls (Annex A, theme 7)
@@ -202,20 +193,17 @@ server-room door (O-15) shows as "access control: badge reader recorded".
 
 **O-19 My area and the Due inbox.** A start page per person: their team's areas, processes and assets, what is due for them
 (trainings, inspections, requirement checks, fitted-in consequences), open questions ("process without needs", "role
-without training", "asset without owner") and reviews waiting. Built on `legacy/v1`'s My landscape, Due inbox and open
-questions (D-45, D-51, D-52).
+without training", "asset without owner") and reviews waiting.
 
 **O-20 Review campaigns per owner.** Compliance starts a campaign; each owner team confirms its own assets ("Still right",
-a fix in place, "Not mine"), as `legacy/v1` did per system (D-56, D-57), now for every asset kind.
+a fix in place, "Not mine"), for every asset kind.
 
 **O-21 Import from the sources of truth.** HR (roles, head counts, training holders per site), fleet management (fleets and
-counts by status) and the ERP or facility system (sites, rooms) are imported from spreadsheets first (as `legacy/v1`'s
-D-70 … D-73), later by a scheduled pull. Atlas describes, links and checks; it doesn't replace those systems (Q-4).
+counts by status) and the ERP or facility system (sites, rooms) are imported from spreadsheets first, later by a scheduled pull. Atlas describes, links and checks; it doesn't replace those systems (Q-4).
 
-**O-22 Reports.** A process sheet and a coverage report per standard, each clean to print or attach (as `legacy/v1`'s D-74,
-D-76).
+**O-22 Reports.** A process sheet and a coverage report per standard, each clean to print or attach.
 
-**O-23 Activity, plans and compare (later).** A feed of who changed what (`legacy/v1` D-58). Later, plans as change sets
+**O-23 Activity, plans and compare (later).** A feed of who changed what. Later, plans as change sets
 and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 
 ## 3. The model sketch
@@ -224,7 +212,7 @@ and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 
 | Item | What it is | Key fields | Owner |
 |---|---|---|---|
-| **Team**, **Person** | who owns and whom to call | as `legacy/v1` D-42: contact, on-call, members; a team names its business area | — |
+| **Team**, **Person** | who owns and whom to call | contact, on-call, members; a team names its business area | — |
 | **Organisation** | the company itself (one per installation, Q-20) | name, description, legal form, the scope statements' header | a team (management) |
 | **BusinessArea** | Transport, Warehousing, HR, Fleet garage, Facility, IT, Purchasing; Management | name, kind (core, supporting, management; D-6), description, accountable person (optional) | a team |
 | **Issue** (4.1) | "Driver shortage", "NIS2 applies" | kind (internal, external), description, effect, business areas, state (open, closed) | a team |
@@ -240,7 +228,7 @@ and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 | **Qualification** | holders of a training in a role at a site | role, training, site, holders, expiring in 90 days, next expiry, as of | follows the training; imported |
 | **Application** | an IT system ("Telematics platform", "TMS") | name, description, C/I/A, lifecycle, environment; later its parts (Q-5) | a team |
 | **PhysicalAsset** | a fleet or a single vehicle, trailer, forklift, conveyor | name, kind, maker, model, quantity, in service / workshop / set aside counts, home site or room | a team |
-| **Device** | a telematics box group, scanners, a PLC, a badge reader | as `legacy/v1` D-62 (kind, vendor, model, firmware, quantity), its application, its room, fitted in a physical asset or a room | a team |
+| **Device** | a telematics box group, scanners, a PLC, a badge reader | kind, vendor, model, firmware, quantity, its application, its room, fitted in a physical asset or a room | a team |
 | **Site**, **Room** | "HAM", "HAM-2 server room", "HAM-2 cold store" | site: name, kind, location; room: site, building, floor, name, purpose | a team (Facility) |
 | **Requirement** beneath a requirement (step 13, Q-19) | "ISO 27001 A.7.2 physical entry" | the requirement above it (a standard or law), code, title, applies to (asset kind), filter, interval, guidance | a team |
 | **Assessment** | the status of one requirement on one asset | requirement, asset, status, reason, checked on, evidence link | the asset's owner |
@@ -260,15 +248,12 @@ and comparing two points in time, as the closed PR #72 proposed (Q-17, Q-18).
 
 Why no common `Asset` aggregate: every kind has its own life (a role is staffed, a trailer inspected, an application goes
 live) and its own commands. What they share (an owner team, a name, a lifecycle, due items, reviews, notes) is shared by
-convention, as in `legacy/v1` (D-43, D-47, D-51, D-57). The price: "a need points at one of six kinds" has no type in the
-language. A need names its asset by id beside typed optional references, as `legacy/v1`'s
-[Link](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/link.tarol) does for a component or a device
-(D-63; §6).
+convention. The price: "a need points at one of six kinds" has no type in the
+language. A need names its asset by id beside typed optional references (§6).
 
 ### 3.3 The ownership and containment rule
 
-1. **Every asset has exactly one owner team, required from the first event.** A new product can require it from day one;
-   `legacy/v1` had to keep it optional (D-43) because it added owners late.
+1. **Every asset has exactly one owner team, required from the first event.** A new product can require it from day one.
 2. **Containment never moves ownership.** "Fitted in" (a device in a physical asset or a room) and "part of" (a room in a
    site, a sub-process in a process) link items; each keeps its own owner. The telematics box is a Device owned by IT,
    fitted in Reefer trailers HAM owned by the garage, belonging to the application Telematics platform owned by IT.
@@ -279,11 +264,10 @@ language. A need names its asset by id beside typed optional references, as `leg
 
 ### 3.4 "System": the IT word, and the name in the UI
 
-In `legacy/v1` "System" (SoftwareSystem → Subsystem → Component) was the top of the model, and ADR-006 said processes go
-into the system. Here processes and business areas are on top, and an application is one asset kind. Q-1 asks for the
+Processes and business areas are on top, and an application is one asset kind. Q-1 asks for the
 word: **Application** in the UI (what a dispatcher calls the TMS), "IT system" where IT talks about it. An item is in the
 **IT landscape** if it has an IT relation (an application or a device); a trailer reaches it only through its box. An IT
-map, as `legacy/v1` had, is a later view (Q-5); the organisation gets its own views first (O-6, O-10).
+map is a later view (Q-5); the organisation gets its own views first (O-6, O-10).
 
 ### 3.5 Requirements: from a law or standard down to assets
 
@@ -294,7 +278,7 @@ map, as `legacy/v1` had, is a later view (Q-5); the organisation gets its own vi
 * A **control's asset filter** is data: an asset kind and at most one filter from a fixed set (room purpose; physical-asset
   kind; a role; a device kind; an application's data category or classification). No free query language: a fixed set is
   enough for the examples and a person can read it.
-* Which assets match is **computed in the browser**, like `legacy/v1`'s lists and impact page. An **Assessment** exists only
+* Which assets match is **computed in the browser**. An **Assessment** exists only
   once someone records one; the coverage list joins matching assets with their assessments, and a missing one reads "not
   assessed". So recording a standard creates nothing, and no fan-out over rows is needed (the language can't do one by a
   condition: N-8 in [`cannot-say.md`](../../.claude/skills/tarol-model/reference/cannot-say.md)).
@@ -362,7 +346,7 @@ Checked against the `tarol-model` skill and its
 
 | Need | Can it be said? | Do instead | Upstream |
 |---|---|---|---|
-| a need, an assessment or a "fitted in" pointing at one of several kinds | no union reference | the asset's id (`asset: Guid`) beside typed optional references, derived by hand-written rules, as `legacy/v1`'s Link (D-63) | Tarol-Language 16 (on `legacy/v1`; this adds three more users) |
+| a need, an assessment or a "fitted in" pointing at one of several kinds | no union reference | the asset's id (`asset: Guid`) beside typed optional references, derived by hand-written rules | — |
 | "processes that need this role" on a role's page | yes, with Need as its own aggregate (a list of Need filtered by role); not as `Process.roles: List<Role>` (a reverse question by a list, N-23) | Need as its own aggregate | — |
 | "trainings for this role" | not as `Training.qualifies: List<Role>` (N-23) | the role names its trainings (`Role.trainings`) | — |
 | what stops when the platform is down (application → device → asset → process) | no transitive rollup (N-23) | the impact page computes it in the browser | — |
@@ -374,51 +358,22 @@ Checked against the `tarol-model` skill and its
 | "which scopes include this site / area" with `Scope.sites: List<Site>` | no reverse question by a list (N-23) | the site's page computes it in the browser from the scopes | — |
 | a scope's exclusions and interfaces | yes, record lists on the scope | — | — |
 | a scope or policy changing what is in or out only as a new version | the data yes (a version field, a draft state); no "versioned document" construct | a Draft → Approved cycle per version, the earlier version read from the change history | — |
-| a policy past its review day as a Due item | a derived date yes (`approvedOn + days(n)`); due lists are computed in the browser, as in `legacy/v1` | — | — |
-| the printable scope statement | no print layout in Tarol-Svelte | a hand-written report page, as `legacy/v1`'s reports | Tarol-Svelte 40 (on `legacy/v1`) |
+| a policy past its review day as a Due item | a derived date yes (`approvedOn + days(n)`); due lists are computed in the browser | — | — |
+| the printable scope statement | no print layout in Tarol-Svelte | a hand-written report page | — |
 | the area → process → sub-process tree | the data yes; no tree list in the UI | a hand-written tree | **Tarol-Svelte 44** (new) |
 | who owns each piece of a process (assets × owner teams) | no matrix view | a hand-written matrix | **Tarol-Svelte 45** (new) |
 
-No new Tarol-Net request is needed for the first steps. The numbers follow `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/upstream-suggestions.md) (Tarol-Language up to 22,
-Tarol-Svelte up to 43). This cycle's [docs/upstream-suggestions.md](../upstream-suggestions.md) reserves them and the
+No new Tarol-Net request is needed for the first steps. [docs/upstream-suggestions.md](../upstream-suggestions.md) reserves the numbers and the
 build step that first meets a gap writes it out there; what each will ask for:
 
-## 7. What this cycle takes over from `legacy/v1`, and in which step
+## 8. What is different from starting with IT
 
-Taken over means: read the `legacy/v1` part, take what still fits into a new model or page, and record it in
-[docs/legacy.md](../legacy.md). Nothing is copied wholesale.
-
-| From `legacy/v1` | What is taken | Step (§10) |
-|---|---|---|
-| [`catalogue/`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main/catalogue) project layout, the model generator (`npm run model:generate`), the host, the CI jobs | the skeleton: Tarol-Net host, Tarol-Svelte app, generator, .NET and web jobs, Playwright | 1 |
-| [`team.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/team.tarol), `TeamCard.svelte` (D-42, D-44) | Team and Person, the contact card | 1 |
-| ADR-006's owner rule (D-43) | an owner team on every item, **required** here | 1 onward  |
-| the prototype's `process` (its C/I/A, RTO/RPO) and the closed PR #78 (P-21 … P-23) | process fields, needed/helpful, "Processes ask" | 6, 7 |
-| [`system.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/system.tarol) (D-8, D-34, D-35) | the application's core: name, owner, C/I/A, lifecycle, environment, data classification | 7 |
-| [`site.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/site.tarol) (D-24) | Site, without site connections; rooms follow in step 8 | 1 |
-| [`device.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/device.tarol) (D-62) | Device and device groups; links and network later | 9 |
-| [`link.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/link.tarol) (D-63) | the pattern for a reference to one of several kinds (Need, fitted in, Assessment) | 7, 9, 13 |
-| [`impact.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/impact.ts) (D-46) | the walk and its start-kind registry, re-pointed at needs and fitted in | 10 |
-| `TeamCard.svelte`, [`due.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/due.ts) (D-44, D-51) | holders of governance roles on contact cards; the first Due source: policies past review | 5 |
-| [`due.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/due.ts), [`questions.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/questions.ts) (D-50 … D-52) | the Due inbox and open questions as to-do lists | 11 |
-| [`ui/src/lib/import`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main/catalogue/ui/src/lib/import) (D-70 … D-73) | CSV/XLSX import, column mapping, preview, apply as commands | 12 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/data.tarol) (D-36), [`reports.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/reports.ts) (D-74) | the regime as the seed of requirements with a source; the report layout for the scope statement | 3, 4 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/data.tarol) (D-36) | ComplianceRegime, grown into standard requirements with clauses and controls beneath them, and assessments | 13 |
-| [`review.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/review.tarol), My landscape, reports, activity, notes (D-45, D-47, D-56 … D-58, D-74 … D-76) | reviews per asset kind, My area, process sheet and coverage report, the activity feed, notes | 14, 15 |
-| hosts, components, subsystems, network, identity, continuity, operations, roadmap (D-23 … D-41, D-48, D-49, D-54, D-66 … D-69) | **not yet**: IT depth comes back when an IT process needs it (Q-5) | later |
-
-## 8. What changes against `legacy/v1`'s thinking
-
-* **The cycle starts with context, scope and policy**, as an ISMS does; `legacy/v1` had a regime as a label on a system and
-  no scope, policy or interested party.
-* **Processes are above applications**, not inside the system (reverses ADR-006 E-34's "the system is the overarching one,
-  where we also put processes in").
-* **Owners are required** from the first event (`legacy/v1` D-43 kept them optional).
-* **Devices are placed in rooms** instead of a free-text location (D-62), and can be fitted in a physical asset.
-* **Laws and standards are requirements** with clauses and controls beneath them, taken in by an integrated scope (D-14);
-  `legacy/v1`'s regime was a label a system named (D-36).
-* **User groups** (ADR-006 E-30, the closed PR #78's P-24): staff become roles; customers and partners stay a property of
+* **The cycle starts with context, scope and policy**, as an ISMS does.
+* **Processes are above applications**, not inside the system.
+* **Owners are required** from the first event.
+* **Devices are placed in rooms** instead of a free-text location, and can be fitted in a physical asset.
+* **Laws and standards are requirements** with clauses and controls beneath them, taken in by an integrated scope (D-14).
+* **User groups** (the closed PR #78's P-24): staff become roles; customers and partners stay a property of
   how an application is used, when sign-ins return.
 * **Capabilities** (the closed PR #78's P-20) give way to business area → process; they may come back as a label (Q-13).
 
@@ -433,9 +388,9 @@ policy.
 |---|---|---|---|
 | Q-1 | The words | **"Asset" for what a process needs; "Application" for IT systems in the UI** / "System" as the general word / no umbrella word | **Asset and Application**: in logistics "system" means software to most people, and "asset" is the word ISO 27001 and fleet management use. The UI says "Assets" where kinds mix (a process's needs, the Due inbox) and the kind's own name elsewhere |
 | Q-2 | People | **roles and head counts only** / named people with qualifications | **roles and counts**: named staff with qualifications is personal data under GDPR and, in Germany, needs the works council (it can be used to monitor performance); HR's system already holds it. Counts per role, training and site answer every question in §4. Named people stay team members and contacts |
-| Q-3 | Granularity of physical assets | single items / **fleets by default, single where it matters** | **fleets by default**, as `legacy/v1`'s device groups: 140 trailers are one row with counts by status; a crane or a special vehicle is single. Single trailers would make Atlas a fleet register |
+| Q-3 | Granularity of physical assets | single items / **fleets by default, single where it matters** | **fleets by default**: 140 trailers are one row with counts by status; a crane or a special vehicle is single. Single trailers would make Atlas a fleet register |
 | Q-4 | Boundary | **Atlas describes, links and checks; HR, fleet management, ERP and facility systems stay the source of truth, imported** / Atlas becomes the register | **describe, link, check**: Atlas's value is the links between owners, which no single source system has. Imported values show where they came from and as of when |
-| Q-5 | How much IT depth comes back, and when | **applications first (name, owner, C/I/A, lifecycle, environment, data); parts (subsystems, as P-22 proposed), devices' links, hosts and network later, when an IT process needs them** / all of `legacy/v1`'s IT model early / none | **applications first**: the questions in §4 need an application and its devices, not its hosts. `legacy/v1` shows the IT depth works; it returns step by step, each step taken over deliberately |
+| Q-5 | How much IT depth comes back, and when | **applications first (name, owner, C/I/A, lifecycle, environment, data); parts (subsystems, as P-22 proposed), devices' links, hosts and network later, when an IT process needs them** / all of the IT model early / none | **applications first**: the questions in §4 need an application and its devices, not its hosts. The IT depth comes step by step |
 | Q-6 | Requirements: where to start | **a few standards (ISO 27001 physical controls, driver qualification, vehicle inspection)** / a general catalogue first | **a few**, with the general mechanism (§3.5) from the start, so a new standard is data, not code. The three cover a room, a role and a physical asset, so every scope kind is tried |
 | Q-7 | Business area and team | **business area its own item; a team names its area** / an area is a top-level team (teams in a tree) | **own item**: an area has a head and processes, and teams change more often. A team tree can come later |
 | Q-8 | Needs with quantity and site | **optional quantity and site on a need** / no quantity | **optional**: "needs 12 qualified forklift operators at HAM" is what O-8 answers; without it a need is only a line |
@@ -445,7 +400,7 @@ policy.
 | Q-12 | Depth of processes | **two levels (process → sub-process)** / any depth | **two levels**: deeper trees are rarely kept up to date (the argument #78 made for capabilities) |
 | Q-13 | Capabilities (P-20) | **later, as a label on processes** / their own items now / drop | **later**: area → process answers §4; a capability map is a planning view on top |
 | Q-14 | Validity and intervals | **days now, months and years once the language has them (Tarol-Language 25)** / hand-written month arithmetic now | **days now**: 365 days for a yearly inspection is off by a day in a leap year, visible and harmless for a to-do list |
-| Q-15 | Reviews | **per owner team over all its assets, from step 14** / per asset kind, one campaign each | **per owner team**: the garage confirms its fleets and the boxes' fit in one go; same mechanism as `legacy/v1` D-56/D-57 |
+| Q-15 | Reviews | **per owner team over all its assets, from step 14** / per asset kind, one campaign each | **per owner team**: the garage confirms its fleets and the boxes' fit in one go |
 | Q-16 | Agreements between areas | **out of scope: a need is the process owner's statement** / internal service levels | **out of scope for now**; Provision makes it possible later |
 | Q-17 | Plans (P-16 … P-18) | **later: a plan is a change set of the app's own commands, readable by all, changed by its author's team, applied step by step** / a copy of the landscape / sketches only | **later, as #72 recommended**: every step is a command the model already checks; nothing in the first steps needs plans |
 | Q-18 | Compare (P-19) | **later: first what changed between two dates, from the audit; the whole landscape as of a date after an upstream request** / both at once | **later, as #72 recommended**; the activity feed (step 15) is its first half |
@@ -459,8 +414,8 @@ policy.
 
 ## 10. First build steps
 
-Each step is one small PR (two at most), usable on its own, merged when green, deployed once the test site switches to
-this cycle, with screenshots. Every check has a test that fails once on purpose (AGENTS.md).
+Each step is one small PR (two at most), usable on its own, merged when green, deployed once the test site runs
+`main`, with screenshots. Every check has a test that fails once on purpose (AGENTS.md).
 
 | Step | What | Usable result | Needs |
 |---|---|---|---|

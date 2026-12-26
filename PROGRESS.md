@@ -2,14 +2,14 @@
 
 How the work on Tarol Atlas stands. Updated with every step; if a session is interrupted, continue from here.
 
-## Cycle 2: organisation-driven (since 2026-12-13)
+## Organisation-driven (since 2026-12-13)
 
 Built like an ISMS starts (ISO/IEC 27001 clauses 4 and 5), with the business domain first (D-6), one small PR per step,
 deployed to the test site after every merge to `main` since step 5c (D-16), by CLorat/tarol-deploy since D-105.
 
 | Step | What | State |
 |---|---|---|
-| Reset | the first cycle frozen on `legacy/v1`, `main` started with the agent rules, the build setup and CI | done |
+| Reset | `main` started from an empty tree with the agent rules, the build setup and CI | done |
 | ADR-007 | organisation-driven landscape: context, scopes and policies first, then processes, assets, owners and requirements; first build steps and questions Q-1 … Q-25 ([docs/adr/007-organisation-driven-landscape.md](docs/adr/007-organisation-driven-landscape.md)) | in review: waiting for the owner's answers |
 | 1 | **Skeleton**: the model at the root, the generated backend, the host with sign-in and seed, the web app (ScreenApp, overview, search), CI; Organisation, sites, teams, people | done (#84) |
 | 2 | **Business domain (4.1)**: business areas (core / supporting / management, owner team, description), core first with their value-creating processes (D-6, D-9); internal and external issues (D-10); the process landscape | done (#85) |
@@ -18,7 +18,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 5 | **Policies and roles (5.2, 5.3)**; policies past review in the Due list (D-13); the plan for what comes next ([docs/plan.md](docs/plan.md)) | done (#88) |
 | 5′ | **The owner's correction**: integrated scopes, standards as requirements, policies and roles linked to requirements (D-14) | done (#89) |
 | 5b | **Persistence**: PostgreSQL when configured, the container image, the seed into an empty store only (D-15) | done (#90, #91) |
-| 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`, the first cycle at legacy.atlas.lorat.eu from `legacy/v1`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
+| 5c | **The test site**: Atlas with PostgreSQL at atlas.lorat.eu from `main`; a backup and an event count around each deploy (D-16) | done (#92, #93) |
 | 6′ | **Regimes**: standards, laws (GDPR, ADR, …), guidelines and industry schemes with their clauses as data; processes name the regimes they fall under; the scope statement lists them (D-17) | done (#94, #95) |
 | K2 | **Leadership and planning (6.2, 9.3, 7.4)**: objectives with their due day, management reviews, the communication matrix; overdue ones in Due (D-18) | done (#96) |
 | 6″ | **Business domains**: Warehousing and Transport as the pillars; a process chooses its kind and the domains it supports; areas are pieces of the domains with an owner team, no kind; policies touch areas and sites (D-19) | done (#98) |
@@ -128,7 +128,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | GV12 | **Lines that don't cross below their card** (the owner, D-116): a server's needs and a switch's ports change places along their side to face where their lines go, and flows sharing a track keep the crossing-free order | done (#211) |
 | GV13 | **Line shapes, and no lines over each other** (the owner, D-117): the *Lines* panel switches between the metro style, rounded bends and curves; edges turned aside share a corridor in the order of where they go, one whose target lies below runs straight into it, and corridors keep off each other and off other edges' lines | done (#212) |
 | GV14 | **Nodes stay where the view lays them out** (the owner, D-118): no more dragging a node, no *Reset layout*, no positions kept in the browser; dragging a node pans like the background | in review |
-| T1 | **Deploys moved to tarol-deploy**: the test site is a new VM at `*.dev.lorat.eu` (atlas, glpi, legacy), deployed by the private repository CLorat/tarol-deploy with Workbook beside it; `deploy/staging`, `deploy.yml`, `glpi-cleanup.yml` and CI's deploy job removed, CI still publishes the image (D-105) | done |
+| T1 | **Deploys moved to tarol-deploy**: the test site is a new VM at `*.dev.lorat.eu` (atlas, glpi), deployed by the private repository CLorat/tarol-deploy with Workbook beside it; `deploy/staging`, `deploy.yml`, `glpi-cleanup.yml` and CI's deploy job removed, CI still publishes the image (D-105) | done |
 | H1 | **A health check that does not need sign-in** (D-119): the image's `HEALTHCHECK` and CI's wait ask Tarol's `/health/ready` (`AddOperations`, `MapTarolHealth`), anonymous, instead of `/api/me`, which is 401 with Entra ID on; the test site's deploy with Entra ID was unhealthy after 180 s. `HealthTests` (with and without Entra ID, fails once on purpose without `MapTarolHealth`); a CI step waits for the image to turn healthy with Entra ID configured | in review |
 | H2 | **A sign-in page with Entra ID** (D-120; the owner: "where is the login oO? there seem no login button"): the redirect URI is always the site's root (`https://<host>/`), the page to come back to goes in the login's state; whatever does not end signed in shows *Sign in to Atlas* with Entra's refusal in plain words and *Sign in with Microsoft*; signed in, the header shows the name and *Sign out*; an expired sign-in (401) or an account without `viewer`/`editor` shows the sign-in page, not empty lists. Unit tests and an e2e against a fake Entra ID, each failing once on purpose | in review |
 | TE1 | **Interfaces as a table** (the owner: "change some models in a table style manner … interfaces first", D-121): the design ([docs/table-editing.md](docs/table-editing.md)) and the interfaces edited in place, cell by cell as commands, refusals at cells, stale rows caught, paste from a spreadsheet; editors only; the owner answered T-1 … T-4 (yes to each) | in review |
@@ -153,8 +153,8 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹² | **Windows and tabs**: every page opens in a browser window of its own and leads the app from there (D-139); *Protection needs*, *Network plan* and *Risks* have tabs, in the address and with windows of their own (D-140); every pin at Tarol 0.8.0-beta.12 | in review |
 | 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | done (#234) |
 | 13¹⁴ | **Screenshots out of Git**: CI takes them on every run and keeps them as the artifact `screenshots`; CI refuses a committed picture (D-142) | done (#235) |
-| 13¹⁵ | **The first cycle archived**: `legacy/v1` moved to the repository Tarol-Atlas-Legacy, the links with it, and 175 old branches deleted here (D-143); a fresh clone is 227 MB instead of 1.8 GB | done (#236, #237) |
-| 13¹⁶ | **The first cycle off the test site**: legacy.dev.lorat.eu is gone (D-144) | done |
+| 13¹⁵ | **Old branches gone**: 175 old branches deleted here (D-143); a fresh clone is 227 MB instead of 1.8 GB | done (#236, #237) |
+| 13¹⁶ | **The first cycle removed**: off the test site (D-144), then its files, links and mentions here (D-145) | done |
 
 ### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
 
@@ -469,8 +469,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
   lost events: 108 before, 107 after").
 * `check.sh` against a stand-in for Caddy (host names, basic auth, the redirect) passes; with a 301 instead of the 308 it
   fails.
-* Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy; the order is legacy/v1's
-  deploy first (deploy/README.md).
+* Caddy's own routing with real certificates, and the VM, are [unverified] until the first deploy.
 * Later, for the owner's "reset it" after step 6′: *Deploy* run by hand with **reset** dumps the database, removes its volume
   and starts on the seed. `deploy/staging/deploy.test.sh` (fake docker, in CI) checks that only `--reset` removes the volume,
   only after the dump, never when the dump fails or the database isn't running, and that `.db-password` stays; it fails when
@@ -1079,10 +1078,9 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 After step 5, clauses 4 and 5 are recorded: context, interested parties, scopes, policies and roles, with what is due. What
 comes next is proposed in [docs/plan.md](docs/plan.md) and waits for the parent's go.
 
-## Kept from the first cycle
+## Where things are written down
 
-What this cycle takes over from `legacy/v1`, and why: [docs/legacy.md](docs/legacy.md). Decisions: [docs/decisions.md](docs/decisions.md).
-Framework gaps: [docs/upstream-suggestions.md](docs/upstream-suggestions.md).
+Decisions: [docs/decisions.md](docs/decisions.md). Framework gaps: [docs/upstream-suggestions.md](docs/upstream-suggestions.md).
 
 * `deploy/`: the image with PostgreSQL on a machine of one's own and GLPI for development; the test site's stack and
   `deploy.yml` moved to CLorat/tarol-deploy (D-105).

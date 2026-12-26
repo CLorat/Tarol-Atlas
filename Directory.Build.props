@@ -2,7 +2,7 @@
   <!--
     Atlas builds as a Tarol application, with the settings Tarol-Language's generated example is verified against
     (examples/rentals/net/Directory.Build.props there): warnings are errors, AOT-ready, no reflection-based JSON (D-2).
-    The stricter analysis of the first cycle's root projects (latest-recommended, code style in the build) is not used: the
+    The stricter analysis (latest-recommended, code style in the build) is not used: the
     generated code doesn't pass it yet (docs/upstream-suggestions.md, Tarol-Language 27).
   -->
   <PropertyGroup>

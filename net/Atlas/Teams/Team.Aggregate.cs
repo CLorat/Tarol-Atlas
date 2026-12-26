@@ -2,7 +2,7 @@
 namespace Atlas;
 
 /// <summary>
-/// A team that owns part of the organisation (taken over from legacy/v1's D-42): how to reach it, how it is on call, and the
+/// A team that owns part of the organisation: how to reach it, how it is on call, and the
 /// management role that leads it. Named people are gone (D-24); every item that has an owner names one team (D-4).
 /// </summary>
 [Searchable]
