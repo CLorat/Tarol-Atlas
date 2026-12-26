@@ -62,7 +62,11 @@
         <span class="proto">{t('graph.prototype')}</span>
         <nav aria-label={t('graph.net.sites')}>
             {#each choices as c (c.id ?? 'none')}
-                <a href="#/diagrams/network/{c.id ?? 'none'}" aria-current={c.id === current ? 'page' : undefined}>
+                <a
+                    href="#/diagrams/network/{c.id ?? 'none'}"
+                    data-t-stay
+                    aria-current={c.id === current ? 'page' : undefined}
+                >
                     {c.id === null ? t('graph.net.noSite') : c.name}
                 </a>
             {/each}

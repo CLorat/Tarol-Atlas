@@ -60,7 +60,7 @@
     <header>
         <h1>{focus ? t('graph.process.focusTitle', { name: focusName }) : t('graph.process.title')}</h1>
         <span class="proto">{t('graph.prototype')}</span>
-        {#if focus}<a href="#/diagrams/processes">{t('graph.process.back')}</a>{/if}
+        {#if focus}<a href="#/diagrams/processes" data-t-stay>{t('graph.process.back')}</a>{/if}
         <span class="gap"></span>
         <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>{t('graph.asList')}</button>
     </header>
