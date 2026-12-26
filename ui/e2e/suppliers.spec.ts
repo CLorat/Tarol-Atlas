@@ -57,8 +57,8 @@ test('a contract that ran out is due, and vendors and systems without what they 
 });
 
 test('a vendor earns the highest of what its contracts in force cover, and says through what', async ({ page }) => {
-    await page.goto('/#/protection-needs');
-    const vendors = page.locator('section', { has: page.getByRole('heading', { name: 'Vendors', level: 2 }) });
+    await page.goto('/#/protection-needs?part=vendors');
+    const vendors = page.getByRole('tabpanel', { name: /^Vendors \(/ });
     const line = (name: string) =>
         vendors.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
     // the TMS earns High, Very high, Very high (assets.spec.ts); the contract covers it, the driver app and their applications

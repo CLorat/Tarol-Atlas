@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 // and the telematics vendor's outage on the telematics portal with no decision yet (to do). The tests run in order on one server.
 test('the register judges a risk per regime, with its treatment and who accepted it', async ({ page }) => {
     await page.goto('/#/risks');
-    const register = page.getByRole('region', { name: 'Risk register' });
+    const register = page.getByRole('tabpanel', { name: /^Risk register \(/ });
     const door = register.getByRole('row').filter({ hasText: 'Cold room door left open' });
     await expect(door).toContainText('160');
     await expect(door).toContainText('EU GDP guidelines 2013/C 343/01: action required');
@@ -21,8 +21,8 @@ test('the register judges a risk per regime, with its treatment and who accepted
 });
 
 test('an asset carries the risks of its type and of its characteristics', async ({ page }) => {
-    await page.goto('/#/risks');
-    const carried = page.getByRole('region', { name: 'What each asset carries' });
+    await page.goto('/#/risks?part=assets');
+    const carried = page.getByRole('tabpanel', { name: /^What each asset carries \(/ });
     await expect(
         carried.getByRole('row').filter({ hasText: 'tms-app-01' }).filter({ hasText: 'Snapshots' }),
     ).toContainText('its type VMware VM');
@@ -44,7 +44,7 @@ test('a risk nobody has decided about is to do on the overview', async ({ page }
 // D-85: reduced by requirements from risk treatment; the residual judged per regime (GDP acceptable up to 40, ISO up to 60)
 test('a reduced risk shows its requirements and whether each regime accepts its residual', async ({ page }) => {
     await page.goto('/#/risks');
-    const register = page.getByRole('region', { name: 'Risk register' });
+    const register = page.getByRole('tabpanel', { name: /^Risk register \(/ });
     const door = register.getByRole('row').filter({ hasText: 'Cold room door left open' });
     await expect(door).toContainText('7 · 3 · 2 = 42');
     await expect(door).toContainText('Cold room doors alarm after 60 seconds');

@@ -28,6 +28,6 @@ test('remote access without a second factor or roles, and an unreviewed VPN, are
 });
 
 test('the risks page shows the VPN carrying its risk', async ({ page }) => {
-    await page.goto('/#/risks');
+    await page.goto('/#/risks?part=assets');
     await expect(page.getByText('Staff remote access').first()).toBeVisible();
 });

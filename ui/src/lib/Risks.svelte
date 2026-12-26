@@ -28,6 +28,7 @@
         type TechnicalSystemsRow,
     } from './api';
     import Incomplete from './Incomplete.svelte';
+    import PageTabs from './PageTabs.svelte';
     import { inherited, register, type RegisterRow } from './risks';
     import { en as texts } from './tarol/messages';
 
@@ -98,103 +99,118 @@
     {:else if !ready}
         <p aria-busy="true">{t('risks.loading')}</p>
     {:else}
-        <section aria-labelledby="risks-register">
-            <h2 id="risks-register">{t('risks.register')}</h2>
-            {#if rows.length === 0}
-                <p>{t('risks.empty')}</p>
-            {:else}
-                <table aria-labelledby="risks-register">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('risks.risk')}</th>
-                            <th scope="col">{t('risks.on')}</th>
-                            <th scope="col">{t('risks.sod')}</th>
-                            <th scope="col">{t('risks.rpn')}</th>
-                            <th scope="col">{t('risks.residual')}</th>
-                            <th scope="col">{t('risks.regimes')}</th>
-                            <th scope="col">{t('risks.treatment')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each rows as r (r.id)}
-                            <tr>
-                                <td><a href="#/risk-register/{r.id}">{r.title}</a></td>
-                                <td>
-                                    {#if r.target}
-                                        <span class="muted">{r.target.kind}</span>
-                                        <a href={r.target.href}>{r.target.name}</a>
-                                    {/if}
-                                    {#if r.hint}<div class="muted">{t('risks.hint', { hint: r.hint })}</div>{/if}
-                                </td>
-                                <td>{r.severity} · {r.occurrence} · {r.detection}</td>
-                                <td>{r.rpn}</td>
-                                <td>
-                                    {#if r.residual}
-                                        {r.residual.severity} · {r.residual.occurrence} · {r.residual.detection} = {r
-                                            .residual.rpn}
-                                    {:else}<span class="muted">{t('risks.noResidual')}</span>{/if}
-                                    {#each r.reducedBy as q (q.id)}
-                                        <div class="muted">
-                                            {t('risks.reducedBy')} <a href="#/requirements/{q.id}">{q.title}</a>
-                                        </div>
-                                    {/each}
-                                </td>
-                                <td>
-                                    {#each r.regimes as g (g.id)}
-                                        <div>
-                                            {g.name}:
-                                            {g.actionRequired
-                                                ? t('risks.actionRequired')
-                                                : t('risks.noAction')}{#if g.residualAcceptable !== null}; {g.residualAcceptable
-                                                    ? t('risks.residualAcceptable')
-                                                    : t('risks.residualNotAcceptable')}{/if}
-                                        </div>
-                                    {/each}
-                                </td>
-                                <td>
-                                    {treatment(r)}
-                                    {#if r.accepted}
-                                        <div class="muted">
-                                            {t('risks.acceptedBy', { by: r.accepted.by, on: r.accepted.on ?? '' })}
-                                        </div>
-                                    {/if}
-                                </td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="risks-assets">
-            <h2 id="risks-assets">{t('risks.assets')}</h2>
-            <p class="muted">{t('risks.assetsLead')}</p>
-            {#if carried.length === 0}
-                <p>{t('risks.assetsEmpty')}</p>
-            {:else}
-                <table aria-labelledby="risks-assets">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('risks.asset')}</th>
-                            <th scope="col">{t('risks.risk')}</th>
-                            <th scope="col">{t('risks.via')}</th>
-                            <th scope="col">{t('risks.rpn')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each carried as c (`${c.asset.href} ${c.risk.id}`)}
-                            <tr>
-                                <td>
-                                    <span class="muted">{c.asset.kind}</span> <a href={c.asset.href}>{c.asset.name}</a>
-                                </td>
-                                <td><a href="#/risk-register/{c.risk.id}">{c.risk.title}</a></td>
-                                <td>{t(`risks.via.${c.via.kind}`, { name: c.via.name })}</td>
-                                <td>{c.risk.rpn}{c.risk.actionRequired ? ` · ${t('risks.actionRequired')}` : ''}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
+        <PageTabs
+            label={t('risks.title')}
+            tabs={[
+                { id: 'register', title: t('risks.register'), count: rows.length },
+                { id: 'assets', title: t('risks.assets'), count: carried.length },
+            ]}
+        >
+            {#snippet children(tab: string)}
+                {#if tab === 'register'}
+                    {#if rows.length === 0}
+                        <p>{t('risks.empty')}</p>
+                    {:else}
+                        <table aria-label={t('risks.register')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('risks.risk')}</th>
+                                    <th scope="col">{t('risks.on')}</th>
+                                    <th scope="col">{t('risks.sod')}</th>
+                                    <th scope="col">{t('risks.rpn')}</th>
+                                    <th scope="col">{t('risks.residual')}</th>
+                                    <th scope="col">{t('risks.regimes')}</th>
+                                    <th scope="col">{t('risks.treatment')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each rows as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/risk-register/{r.id}">{r.title}</a></td>
+                                        <td>
+                                            {#if r.target}
+                                                <span class="muted">{r.target.kind}</span>
+                                                <a href={r.target.href}>{r.target.name}</a>
+                                            {/if}
+                                            {#if r.hint}<div class="muted">
+                                                    {t('risks.hint', { hint: r.hint })}
+                                                </div>{/if}
+                                        </td>
+                                        <td>{r.severity} · {r.occurrence} · {r.detection}</td>
+                                        <td>{r.rpn}</td>
+                                        <td>
+                                            {#if r.residual}
+                                                {r.residual.severity} · {r.residual.occurrence} · {r.residual.detection} =
+                                                {r.residual.rpn}
+                                            {:else}<span class="muted">{t('risks.noResidual')}</span>{/if}
+                                            {#each r.reducedBy as q (q.id)}
+                                                <div class="muted">
+                                                    {t('risks.reducedBy')} <a href="#/requirements/{q.id}">{q.title}</a>
+                                                </div>
+                                            {/each}
+                                        </td>
+                                        <td>
+                                            {#each r.regimes as g (g.id)}
+                                                <div>
+                                                    {g.name}:
+                                                    {g.actionRequired
+                                                        ? t('risks.actionRequired')
+                                                        : t('risks.noAction')}{#if g.residualAcceptable !== null}; {g.residualAcceptable
+                                                            ? t('risks.residualAcceptable')
+                                                            : t('risks.residualNotAcceptable')}{/if}
+                                                </div>
+                                            {/each}
+                                        </td>
+                                        <td>
+                                            {treatment(r)}
+                                            {#if r.accepted}
+                                                <div class="muted">
+                                                    {t('risks.acceptedBy', {
+                                                        by: r.accepted.by,
+                                                        on: r.accepted.on ?? '',
+                                                    })}
+                                                </div>
+                                            {/if}
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'assets'}
+                    <p class="muted">{t('risks.assetsLead')}</p>
+                    {#if carried.length === 0}
+                        <p>{t('risks.assetsEmpty')}</p>
+                    {:else}
+                        <table aria-label={t('risks.assets')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('risks.asset')}</th>
+                                    <th scope="col">{t('risks.risk')}</th>
+                                    <th scope="col">{t('risks.via')}</th>
+                                    <th scope="col">{t('risks.rpn')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each carried as c (`${c.asset.href} ${c.risk.id}`)}
+                                    <tr>
+                                        <td>
+                                            <span class="muted">{c.asset.kind}</span>
+                                            <a href={c.asset.href}>{c.asset.name}</a>
+                                        </td>
+                                        <td><a href="#/risk-register/{c.risk.id}">{c.risk.title}</a></td>
+                                        <td>{t(`risks.via.${c.via.kind}`, { name: c.via.name })}</td>
+                                        <td>
+                                            {c.risk.rpn}{c.risk.actionRequired ? ` · ${t('risks.actionRequired')}` : ''}
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {/if}
+            {/snippet}
+        </PageTabs>
     {/if}
 </article>
 

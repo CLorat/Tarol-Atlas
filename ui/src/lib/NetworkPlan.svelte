@@ -22,6 +22,7 @@
         type SegmentsRow,
     } from './api';
     import Incomplete from './Incomplete.svelte';
+    import PageTabs from './PageTabs.svelte';
     import { cell, coverage, crossingKey, networkPlan, outside, type FlowEnd, type PlanZone } from './netplan';
 
     const t = getMessages();
@@ -66,129 +67,138 @@
     {:else if !ready}
         <p aria-busy="true">{t('netplan.loading')}</p>
     {:else}
-        <section aria-labelledby="netplan-matrix">
-            <h2 id="netplan-matrix">{t('netplan.matrix')}</h2>
-            {#if plan.zones.length === 0}
-                <p>{t('netplan.empty')}</p>
-            {:else}
-                <table aria-labelledby="netplan-matrix" class="matrix">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('netplan.fromTo')}</th>
-                            {#each plan.zones as to (to.id)}
-                                <th scope="col">{zoneName(to.id)}</th>
-                            {/each}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each plan.zones as from (from.id)}
-                            <tr>
-                                <th scope="row">
-                                    {#if zoneHref(from)}<a href={zoneHref(from)}>{from.name}</a>{:else}{zoneName(
-                                            from.id,
-                                        )}{/if}
-                                </th>
-                                {#each plan.zones as to (to.id)}
-                                    {@const count = plan.matrix.get(cell(from.id, to.id)) ?? 0}
-                                    <td
-                                        class:crossing={count > 0 && from.id !== to.id}
-                                        class:inward={count > 0 && to.rank > from.rank}
-                                    >
-                                        {count > 0 ? count : ''}
-                                    </td>
-                                {/each}
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-                <p class="muted">{t('netplan.matrixNote')}</p>
-            {/if}
-        </section>
-        <section aria-labelledby="netplan-flows">
-            <h2 id="netplan-flows">{t('netplan.flows')}</h2>
-            {#if plan.flows.length === 0}
-                <p>{t('netplan.noFlows')}</p>
-            {:else}
-                <table aria-labelledby="netplan-flows">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('netplan.interface')}</th>
-                            <th scope="col">{t('netplan.from')}</th>
-                            <th scope="col">{t('netplan.to')}</th>
-                            <th scope="col">{t('netplan.protocol')}</th>
-                            <th scope="col">{t('netplan.reach')}</th>
-                            <th scope="col">{t('netplan.rule')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each plan.flows as f (f.id)}
-                            <tr>
-                                <td><a href="#/interfaces/{f.id}">{f.name}</a></td>
-                                <td>{@render end(f.from)}</td>
-                                <td>{@render end(f.to)}</td>
-                                <td>{[f.protocol, f.ports].filter((x) => x !== null).join(', ') || '—'}</td>
-                                <td>
-                                    {#if f.reach === 'crosses'}
-                                        {f.crossings.map(([a, b]) => `${zoneName(a)} → ${zoneName(b)}`).join(', ')}
-                                        {#if f.intoHigherTrust}<strong class="inward-text">
-                                                {t('netplan.intoHigherTrust')}
-                                            </strong>{/if}
-                                    {:else}
-                                        <span class="muted">{t(`netplan.reach.${f.reach}`)}</span>
-                                    {/if}
-                                </td>
-                                <td>
-                                    {#each f.crossings as [a, b] (cell(a, b))}
-                                        {@const letting = covered.rules.get(crossingKey(f.id, a, b)) ?? []}
-                                        <div>
-                                            {#if letting.length === 0}
-                                                <strong>{t('netplan.noRule')}</strong>
-                                            {:else}
-                                                {#each letting as r, n (r.id)}{n > 0 ? ', ' : ''}<a
-                                                        href="#/firewall-rules/{r.id}"
-                                                    >
-                                                        {r.name}
-                                                    </a>{/each}
-                                            {/if}
-                                        </div>
+        <PageTabs
+            label={t('netplan.title')}
+            tabs={[
+                { id: 'zones', title: t('netplan.matrix') },
+                { id: 'flows', title: t('netplan.flows'), count: plan.flows.length },
+                { id: 'unneeded', title: t('netplan.unneeded'), count: covered.unneeded.length },
+                { id: 'unplaced', title: t('netplan.unplaced'), count: plan.unplaced.length },
+            ]}
+        >
+            {#snippet children(tab: string)}
+                {#if tab === 'zones'}
+                    {#if plan.zones.length === 0}
+                        <p>{t('netplan.empty')}</p>
+                    {:else}
+                        <table aria-label={t('netplan.matrix')} class="matrix">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('netplan.fromTo')}</th>
+                                    {#each plan.zones as to (to.id)}
+                                        <th scope="col">{zoneName(to.id)}</th>
                                     {/each}
-                                </td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="netplan-unneeded">
-            <h2 id="netplan-unneeded">{t('netplan.unneeded')}</h2>
-            <p class="muted">{t('netplan.unneededLead')}</p>
-            {#if covered.unneeded.length === 0}
-                <p>{t('netplan.unneededNone')}</p>
-            {:else}
-                <ul>
-                    {#each covered.unneeded as r (r.id)}
-                        <li><a href="#/firewall-rules/{r.id}">{r.name}</a> ({firewallName(r.firewall)})</li>
-                    {/each}
-                </ul>
-            {/if}
-        </section>
-        <section aria-labelledby="netplan-unplaced">
-            <h2 id="netplan-unplaced">{t('netplan.unplaced')}</h2>
-            {#if plan.unplaced.length === 0}
-                <p>{t('netplan.unplacedNone')}</p>
-            {:else}
-                <ul>
-                    {#each plan.unplaced as u (`${u.id} ${u.end}`)}
-                        <li>
-                            <a href="#/interfaces/{u.id}">{u.name}</a>: {t(`netplan.why.${u.reason}`, { end: u.end })}
-                        </li>
-                    {/each}
-                </ul>
-            {/if}
-            {#if plan.manual > 0}
-                <p class="muted">{t('netplan.manual', { count: String(plan.manual) })}</p>
-            {/if}
-        </section>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each plan.zones as from (from.id)}
+                                    <tr>
+                                        <th scope="row">
+                                            {#if zoneHref(from)}<a href={zoneHref(from)}>
+                                                    {from.name}
+                                                </a>{:else}{zoneName(from.id)}{/if}
+                                        </th>
+                                        {#each plan.zones as to (to.id)}
+                                            {@const count = plan.matrix.get(cell(from.id, to.id)) ?? 0}
+                                            <td
+                                                class:crossing={count > 0 && from.id !== to.id}
+                                                class:inward={count > 0 && to.rank > from.rank}
+                                            >
+                                                {count > 0 ? count : ''}
+                                            </td>
+                                        {/each}
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                        <p class="muted">{t('netplan.matrixNote')}</p>
+                    {/if}
+                {:else if tab === 'flows'}
+                    {#if plan.flows.length === 0}
+                        <p>{t('netplan.noFlows')}</p>
+                    {:else}
+                        <table aria-label={t('netplan.flows')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('netplan.interface')}</th>
+                                    <th scope="col">{t('netplan.from')}</th>
+                                    <th scope="col">{t('netplan.to')}</th>
+                                    <th scope="col">{t('netplan.protocol')}</th>
+                                    <th scope="col">{t('netplan.reach')}</th>
+                                    <th scope="col">{t('netplan.rule')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each plan.flows as f (f.id)}
+                                    <tr>
+                                        <td><a href="#/interfaces/{f.id}">{f.name}</a></td>
+                                        <td>{@render end(f.from)}</td>
+                                        <td>{@render end(f.to)}</td>
+                                        <td>{[f.protocol, f.ports].filter((x) => x !== null).join(', ') || '—'}</td>
+                                        <td>
+                                            {#if f.reach === 'crosses'}
+                                                {f.crossings
+                                                    .map(([a, b]) => `${zoneName(a)} → ${zoneName(b)}`)
+                                                    .join(', ')}
+                                                {#if f.intoHigherTrust}<strong class="inward-text">
+                                                        {t('netplan.intoHigherTrust')}
+                                                    </strong>{/if}
+                                            {:else}
+                                                <span class="muted">{t(`netplan.reach.${f.reach}`)}</span>
+                                            {/if}
+                                        </td>
+                                        <td>
+                                            {#each f.crossings as [a, b] (cell(a, b))}
+                                                {@const letting = covered.rules.get(crossingKey(f.id, a, b)) ?? []}
+                                                <div>
+                                                    {#if letting.length === 0}
+                                                        <strong>{t('netplan.noRule')}</strong>
+                                                    {:else}
+                                                        {#each letting as r, n (r.id)}{n > 0 ? ', ' : ''}<a
+                                                                href="#/firewall-rules/{r.id}"
+                                                            >
+                                                                {r.name}
+                                                            </a>{/each}
+                                                    {/if}
+                                                </div>
+                                            {/each}
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'unneeded'}
+                    <p class="muted">{t('netplan.unneededLead')}</p>
+                    {#if covered.unneeded.length === 0}
+                        <p>{t('netplan.unneededNone')}</p>
+                    {:else}
+                        <ul>
+                            {#each covered.unneeded as r (r.id)}
+                                <li><a href="#/firewall-rules/{r.id}">{r.name}</a> ({firewallName(r.firewall)})</li>
+                            {/each}
+                        </ul>
+                    {/if}
+                {:else if tab === 'unplaced'}
+                    {#if plan.unplaced.length === 0}
+                        <p>{t('netplan.unplacedNone')}</p>
+                    {:else}
+                        <ul>
+                            {#each plan.unplaced as u (`${u.id} ${u.end}`)}
+                                <li>
+                                    <a href="#/interfaces/{u.id}">{u.name}</a>: {t(`netplan.why.${u.reason}`, {
+                                        end: u.end,
+                                    })}
+                                </li>
+                            {/each}
+                        </ul>
+                    {/if}
+                    {#if plan.manual > 0}
+                        <p class="muted">{t('netplan.manual', { count: String(plan.manual) })}</p>
+                    {/if}
+                {/if}
+            {/snippet}
+        </PageTabs>
     {/if}
 </article>
 

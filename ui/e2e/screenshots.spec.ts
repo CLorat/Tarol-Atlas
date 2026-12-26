@@ -29,7 +29,7 @@ test('landscape', async ({ page }) => {
 
 test('protection needs', async ({ page }) => {
     await page.goto('/#/protection-needs');
-    await expect(page.getByRole('heading', { name: 'Technical systems', level: 2 })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /^Technical systems \(/ })).toBeVisible();
     await page.screenshot({ path: join(out, 'protection-needs.png'), fullPage: true });
 });
 

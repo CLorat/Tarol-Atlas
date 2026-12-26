@@ -37,6 +37,7 @@
         type VendorsRow,
     } from './api';
     import Incomplete from './Incomplete.svelte';
+    import PageTabs from './PageTabs.svelte';
     import { protectionNeeds, type Source } from './protection';
     import { en as texts } from './tarol/messages';
 
@@ -157,174 +158,178 @@
     {:else if !ready}
         <p aria-busy="true">{t('protection.loading')}</p>
     {:else}
-        <section aria-labelledby="protection-spaces">
-            <h2 id="protection-spaces">{t('protection.spaces')}</h2>
-            {#if p.spaces.length === 0}
-                <p>{t('protection.empty')}</p>
-            {:else}
-                <table aria-labelledby="protection-spaces">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('protection.name')}</th>
-                            <th scope="col">{t('protection.where.spaces')}</th>
-                            <th scope="col">{t('protection.level')}</th>
-                            <th scope="col">{t('protection.from')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each p.spaces as r (r.id)}
-                            <tr>
-                                <td><a href="#/spaces/{r.id}">{r.name}</a></td>
-                                <td>{r.where}</td>
-                                <td>{level(r.protection)}</td>
-                                <td>{@render from(r.neededBy, r.through)}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="protection-systems">
-            <h2 id="protection-systems">{t('protection.systems')}</h2>
-            {#if p.systems.length === 0}
-                <p>{t('protection.empty')}</p>
-            {:else}
-                <table aria-labelledby="protection-systems">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('protection.name')}</th>
-                            <th scope="col">{t('protection.where.systems')}</th>
-                            <th scope="col">{t('protection.confidentiality')}</th>
-                            <th scope="col">{t('protection.integrity')}</th>
-                            <th scope="col">{t('protection.availability')}</th>
-                            <th scope="col">{t('protection.from')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each p.systems as r (r.id)}
-                            <tr>
-                                <td><a href="#/technical-systems/{r.id}">{r.name}</a></td>
-                                <td>{r.where}</td>
-                                <td>{need(r.confidentiality)}</td>
-                                <td>{need(r.integrity)}</td>
-                                <td>{need(r.availability)}</td>
-                                <td>{@render from(r.neededBy, r.through, r.partOf)}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="protection-hosts">
-            <h2 id="protection-hosts">{t('protection.hosts')}</h2>
-            {#if p.hosts.length === 0}
-                <p>{t('protection.empty')}</p>
-            {:else}
-                <table aria-labelledby="protection-hosts">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('protection.name')}</th>
-                            <th scope="col">{t('protection.where.hosts')}</th>
-                            <th scope="col">{t('protection.confidentiality')}</th>
-                            <th scope="col">{t('protection.integrity')}</th>
-                            <th scope="col">{t('protection.availability')}</th>
-                            <th scope="col">{t('protection.from')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each p.hosts as r (r.id)}
-                            <tr>
-                                <td><a href="#/hosts/{r.id}">{r.name}</a></td>
-                                <td>{label(`enum.HostKind.${r.kind}`)}</td>
-                                <td>{need(r.confidentiality)}</td>
-                                <td>{need(r.integrity)}</td>
-                                <td>{need(r.availability)}</td>
-                                <td>
-                                    {@render from(
-                                        r.runs.map((x) => ({
-                                            process: t('protection.runs', { item: x.name, system: x.system }),
-                                        })),
-                                        r.through,
-                                    )}
-                                </td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="protection-equipment">
-            <h2 id="protection-equipment">{t('protection.equipment')}</h2>
-            <p>{t('protection.equipment.lead')}</p>
-            {#if p.equipment.length === 0}
-                <p>{t('protection.empty')}</p>
-            {:else}
-                <table aria-labelledby="protection-equipment">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('protection.name')}</th>
-                            <th scope="col">{t('protection.where.equipment')}</th>
-                            <th scope="col">{t('protection.confidentiality')}</th>
-                            <th scope="col">{t('protection.integrity')}</th>
-                            <th scope="col">{t('protection.availability')}</th>
-                            <th scope="col">{t('protection.from')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each p.equipment as r (r.id)}
-                            <tr>
-                                <td><a href="#/equipment/{r.id}">{r.name}</a></td>
-                                <td>{label(`enum.EquipmentKind.${r.kind}`)}</td>
-                                <td>{need(r.confidentiality)}</td>
-                                <td>{need(r.integrity)}</td>
-                                <td>{need(r.availability)}</td>
-                                <td>{@render from([], r.through)}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
-        <section aria-labelledby="protection-vendors">
-            <h2 id="protection-vendors">{t('protection.vendors')}</h2>
-            <p>{t('protection.vendors.lead')}</p>
-            {#if p.vendors.length === 0}
-                <p>{t('protection.empty')}</p>
-            {:else}
-                <table aria-labelledby="protection-vendors">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('protection.name')}</th>
-                            <th scope="col">{t('protection.where.vendors')}</th>
-                            <th scope="col">{t('protection.confidentiality')}</th>
-                            <th scope="col">{t('protection.integrity')}</th>
-                            <th scope="col">{t('protection.availability')}</th>
-                            <th scope="col">{t('protection.level')}</th>
-                            <th scope="col">{t('protection.covers')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each p.vendors as r (r.id)}
-                            <tr>
-                                <td><a href="#/vendors/{r.id}">{r.name}</a></td>
-                                <td>{r.kind}</td>
-                                <td>{need(r.confidentiality)}</td>
-                                <td>{need(r.integrity)}</td>
-                                <td>{need(r.availability)}</td>
-                                <td>{level(r.protection)}</td>
-                                <td>
-                                    {#if r.through.length === 0}
-                                        <span class="muted">{t('protection.coversNothing')}</span>
-                                    {:else}
-                                        {r.through.join(', ')}
-                                    {/if}
-                                </td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            {/if}
-        </section>
+        <PageTabs
+            label={t('protection.title')}
+            tabs={[
+                { id: 'spaces', title: t('protection.spaces'), count: p.spaces.length },
+                { id: 'systems', title: t('protection.systems'), count: p.systems.length },
+                { id: 'hosts', title: t('protection.hosts'), count: p.hosts.length },
+                { id: 'equipment', title: t('protection.equipment'), count: p.equipment.length },
+                { id: 'vendors', title: t('protection.vendors'), count: p.vendors.length },
+            ]}
+        >
+            {#snippet children(tab: string)}
+                {#if tab === 'spaces'}
+                    {#if p.spaces.length === 0}
+                        <p>{t('protection.empty')}</p>
+                    {:else}
+                        <table aria-label={t('protection.spaces')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('protection.name')}</th>
+                                    <th scope="col">{t('protection.where.spaces')}</th>
+                                    <th scope="col">{t('protection.level')}</th>
+                                    <th scope="col">{t('protection.from')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each p.spaces as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/spaces/{r.id}">{r.name}</a></td>
+                                        <td>{r.where}</td>
+                                        <td>{level(r.protection)}</td>
+                                        <td>{@render from(r.neededBy, r.through)}</td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'systems'}
+                    {#if p.systems.length === 0}
+                        <p>{t('protection.empty')}</p>
+                    {:else}
+                        <table aria-label={t('protection.systems')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('protection.name')}</th>
+                                    <th scope="col">{t('protection.where.systems')}</th>
+                                    <th scope="col">{t('protection.confidentiality')}</th>
+                                    <th scope="col">{t('protection.integrity')}</th>
+                                    <th scope="col">{t('protection.availability')}</th>
+                                    <th scope="col">{t('protection.from')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each p.systems as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/technical-systems/{r.id}">{r.name}</a></td>
+                                        <td>{r.where}</td>
+                                        <td>{need(r.confidentiality)}</td>
+                                        <td>{need(r.integrity)}</td>
+                                        <td>{need(r.availability)}</td>
+                                        <td>{@render from(r.neededBy, r.through, r.partOf)}</td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'hosts'}
+                    {#if p.hosts.length === 0}
+                        <p>{t('protection.empty')}</p>
+                    {:else}
+                        <table aria-label={t('protection.hosts')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('protection.name')}</th>
+                                    <th scope="col">{t('protection.where.hosts')}</th>
+                                    <th scope="col">{t('protection.confidentiality')}</th>
+                                    <th scope="col">{t('protection.integrity')}</th>
+                                    <th scope="col">{t('protection.availability')}</th>
+                                    <th scope="col">{t('protection.from')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each p.hosts as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/hosts/{r.id}">{r.name}</a></td>
+                                        <td>{label(`enum.HostKind.${r.kind}`)}</td>
+                                        <td>{need(r.confidentiality)}</td>
+                                        <td>{need(r.integrity)}</td>
+                                        <td>{need(r.availability)}</td>
+                                        <td>
+                                            {@render from(
+                                                r.runs.map((x) => ({
+                                                    process: t('protection.runs', { item: x.name, system: x.system }),
+                                                })),
+                                                r.through,
+                                            )}
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'equipment'}
+                    <p>{t('protection.equipment.lead')}</p>
+                    {#if p.equipment.length === 0}
+                        <p>{t('protection.empty')}</p>
+                    {:else}
+                        <table aria-label={t('protection.equipment')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('protection.name')}</th>
+                                    <th scope="col">{t('protection.where.equipment')}</th>
+                                    <th scope="col">{t('protection.confidentiality')}</th>
+                                    <th scope="col">{t('protection.integrity')}</th>
+                                    <th scope="col">{t('protection.availability')}</th>
+                                    <th scope="col">{t('protection.from')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each p.equipment as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/equipment/{r.id}">{r.name}</a></td>
+                                        <td>{label(`enum.EquipmentKind.${r.kind}`)}</td>
+                                        <td>{need(r.confidentiality)}</td>
+                                        <td>{need(r.integrity)}</td>
+                                        <td>{need(r.availability)}</td>
+                                        <td>{@render from([], r.through)}</td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {:else if tab === 'vendors'}
+                    <p>{t('protection.vendors.lead')}</p>
+                    {#if p.vendors.length === 0}
+                        <p>{t('protection.empty')}</p>
+                    {:else}
+                        <table aria-label={t('protection.vendors')}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{t('protection.name')}</th>
+                                    <th scope="col">{t('protection.where.vendors')}</th>
+                                    <th scope="col">{t('protection.confidentiality')}</th>
+                                    <th scope="col">{t('protection.integrity')}</th>
+                                    <th scope="col">{t('protection.availability')}</th>
+                                    <th scope="col">{t('protection.level')}</th>
+                                    <th scope="col">{t('protection.covers')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {#each p.vendors as r (r.id)}
+                                    <tr>
+                                        <td><a href="#/vendors/{r.id}">{r.name}</a></td>
+                                        <td>{r.kind}</td>
+                                        <td>{need(r.confidentiality)}</td>
+                                        <td>{need(r.integrity)}</td>
+                                        <td>{need(r.availability)}</td>
+                                        <td>{level(r.protection)}</td>
+                                        <td>
+                                            {#if r.through.length === 0}
+                                                <span class="muted">{t('protection.coversNothing')}</span>
+                                            {:else}
+                                                {r.through.join(', ')}
+                                            {/if}
+                                        </td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    {/if}
+                {/if}
+            {/snippet}
+        </PageTabs>
     {/if}
 </article>
 

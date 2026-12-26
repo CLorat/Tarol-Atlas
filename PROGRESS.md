@@ -150,6 +150,18 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁹ | **Tarol 0.8.0-beta.8**: every pin; the frameworks' code is that of beta.6, and the model and the typed client generate the same files | in review |
 | 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136); every pin at Tarol 0.8.0-beta.9 | in review |
 | 13¹¹ | **Tarol 0.8.0-beta.11 and Tarol Lens**: every pin (D-137); `npm run lens -- live .` shows Atlas beside its model with two editors, a viewer and a GLPI that answers what you choose, `npm run lens -- test .` plays the model's tests on the running host, in CI too (D-138) | in review |
+| 13¹² | **Windows and tabs**: every page opens in a browser window of its own and leads the app from there (D-139); *Protection needs*, *Network plan* and *Risks* have tabs, in the address and with windows of their own (D-140); every pin at Tarol 0.8.0-beta.12 | in review |
+
+### Step 13¹², windows and tabs (D-139, D-140) [verified in Chromium with Tarol 0.8.0-beta.12; Firefox and Safari unverified]
+
+* `App.svelte` passes `PageWindows` to `ScreenApp`: a button in the corner of every page. The diagrams' own links carry
+  `data-t-stay`; `Canvas.svelte` and `EditTable.svelte` use the window they stand in.
+* `PageTabs.svelte`: the parts of *Protection needs*, *Network plan* and *Risks* with their numbers of rows, the tab in the address.
+* `e2e/windows.spec.ts` (6): a page in its window leads the app and comes back; a tab in the address, without reading anything
+  again; a tab in its window stays there while its links lead the app; a tab of a page in a window goes into another one; a diagram fills its window and follows its size; a new row of an edit
+  table has the focus there. `a11y.spec.ts`: tabs, a window and the place of the page, axe clean. Ten deliberate breaks, one per
+  rule, each failed a test.
+* The tests of assets, suppliers, risks, network plan, firewall and VPN find their tables in the tabs.
 
 ### Step 13¹⁰, the menu (D-136) [verified with Tarol 0.8.0-beta.9]
 
