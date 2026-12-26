@@ -581,6 +581,7 @@ export interface AuditRow {
   field?: string | null;
   capturedAt?: string | null;
   device?: string | null;
+  client?: string | null;
   view?: string | null;
   code?: string | null;
 }
@@ -28842,6 +28843,11 @@ export const shapes = {
           optional: true,
         },
         device: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
+        client: {
           type: "text",
           nullable: true,
           optional: true,

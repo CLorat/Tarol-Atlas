@@ -107,6 +107,10 @@ jobs:
             --password "$GITHUB_TOKEN" --store-password-in-clear-text
           dotnet build net/Atlas.slnx -c Release
           dotnet test --solution net/Atlas.slnx -c Release --no-build
+      - name: The model's tests on the running host (Tarol Lens, D-138)
+        run: |
+          dotnet build net/Atlas.Host
+          npm run --silent lens -- test .
 
   ui:
     name: web app

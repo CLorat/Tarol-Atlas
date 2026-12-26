@@ -149,6 +149,7 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13⁸ | **Roll-forward**: a nightly workflow opens the pull request to a newer Tarol release (D-135); its `regenerate` commands run on a copy from 0.8.0-beta.6 to beta.8 [verified], the workflow on GitHub [unverified] until its first run on `main` | in review |
 | 13⁹ | **Tarol 0.8.0-beta.8**: every pin; the frameworks' code is that of beta.6, and the model and the typed client generate the same files | in review |
 | 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136); every pin at Tarol 0.8.0-beta.9 | in review |
+| 13¹¹ | **Tarol 0.8.0-beta.11 and Tarol Lens**: every pin (D-137); `npm run lens -- live .` shows Atlas beside its model with two editors, a viewer and a GLPI that answers what you choose, `npm run lens -- test .` plays the model's tests on the running host, in CI too (D-138) | in review |
 
 ### Step 13¹⁰, the menu (D-136) [verified with Tarol 0.8.0-beta.9]
 

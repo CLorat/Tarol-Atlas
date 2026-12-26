@@ -19,6 +19,7 @@ ADR-007 (in review).
 | `net/Atlas.Host` | the host (hand-written): PostgreSQL or in memory, sign-in by environment, the seed, the built app from `wwwroot` |
 | `ui/` | the web app: Tarol-Svelte's ScreenApp over the generated manifest (`src/lib/tarol`) and client (`src/lib/api.ts`) |
 | `seed/organisation.json` | a fictional logistics company, loaded through the generated commands |
+| `tarol-lens.json` | how Tarol Lens starts Atlas (D-138): the seeded host, the app, ada and ben (editors), vera (viewer), and the GLPI it plays; no secrets |
 | `.claude/skills/tarol-model` | the model skill, generated |
 
 ## Build, test, run
@@ -34,9 +35,17 @@ dotnet test --solution net/Atlas.slnx     # build with warnings as errors, the m
 cd ui && pnpm install && pnpm verify      # format, lint, typecheck, unit tests, build (500 kB chunk budget)
 pnpm api:generate                         # after a model change: OpenAPI from the host → src/lib/api.ts
 pnpm e2e                                  # Playwright on the seeded host (PW_CHROMIUM=<chromium> if needed)
+cd .. && npm run lens -- test .           # the model's tests again, on the running host: sign-in, access, the store, reactions, lists
 ```
 
-Run it in two terminals:
+See it run beside its model, with [Tarol Lens](https://github.com/CLorat/tarol-lens): two editors and a viewer on one stage, time that stands
+still, every change with what follows from it, and a GLPI that answers what you choose. Every part can stand in a window of its own.
+
+```bash
+npm run lens -- live .                    # http://lens.localhost:4800 (after `npm install` here and `pnpm install` in ui/)
+```
+
+Or run it alone, in two terminals:
 
 ```bash
 ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
