@@ -1,0 +1,22 @@
+name: Delete old branches
+
+# One time only (D-143): merging this file deletes the 175 old branches listed in .github/one-time/delete-old-branches.sh. All
+# are merged, or archived in Tarol-Atlas-Legacy. A branch that moved since is refused. Both files go again afterwards.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/delete-old-branches.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write # delete the branches with this job's token
+
+jobs:
+  delete:
+    name: delete old branches
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash .github/one-time/delete-old-branches.sh
