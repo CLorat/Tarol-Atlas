@@ -26,11 +26,11 @@
   27001 clauses 4 and 5). Business areas and sites are the organisation's building blocks; a **scope** is a decision that
   picks from them (§2.0, §3.6).
 * The first cycle, an IT landscape catalogue, is frozen on the branch
-  [`legacy/v1`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1) (see [docs/legacy.md](../legacy.md)). It is a
+  [`legacy/v1`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main) (see [docs/legacy.md](../legacy.md)). It is a
   **reference to reuse from deliberately**, not a base: §7 says what this cycle takes over and in which step. Decision
   numbers like "D-43" below are `legacy/v1`'s, in its
-  [`catalogue/docs/model.md`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/docs/model.md); "ADR-006" is
-  its [landscape-work ADR](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/adr/006-landscape-work.md).
+  [`catalogue/docs/model.md`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/docs/model.md); "ADR-006" is
+  its [landscape-work ADR](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/adr/006-landscape-work.md).
 * Numbering: experiences are **O-1 …**, questions **Q-1 …**. (`legacy/v1`'s ADR-005 also numbered questions O-1 …; outside
   this file, write "ADR-007 O-n".)
 
@@ -127,7 +127,7 @@ days." The same for vehicles ("needs 140 trailers; 132 in service").
 "Telematics platform down: 140 telematics boxes offline → 140 reefer trailers without tracking → Line haul **impaired**,
 Customer ETA **stopped**." It starts from an application, a device, a physical asset, a role ("Forklift operators HAM
 short"), a room and a training. `legacy/v1`'s impact page walked IT chains the same way (D-46,
-[`impact.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/impact.ts)).
+[`impact.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/impact.ts)).
 
 **O-10 Who owns each piece of a process.** A process's needs as a matrix: rows are the needed assets, columns the owner
 teams, so "for Line haul to run, HR, the garage, IT and Facility each own a part" is one look. This is the first answer an
@@ -262,7 +262,7 @@ Why no common `Asset` aggregate: every kind has its own life (a role is staffed,
 live) and its own commands. What they share (an owner team, a name, a lifecycle, due items, reviews, notes) is shared by
 convention, as in `legacy/v1` (D-43, D-47, D-51, D-57). The price: "a need points at one of six kinds" has no type in the
 language. A need names its asset by id beside typed optional references, as `legacy/v1`'s
-[Link](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/link.tarol) does for a component or a device
+[Link](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/link.tarol) does for a component or a device
 (D-63; §6).
 
 ### 3.3 The ownership and containment rule
@@ -380,7 +380,7 @@ Checked against the `tarol-model` skill and its
 | who owns each piece of a process (assets × owner teams) | no matrix view | a hand-written matrix | **Tarol-Svelte 45** (new) |
 
 No new Tarol-Net request is needed for the first steps. The numbers follow `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/upstream-suggestions.md) (Tarol-Language up to 22,
+[list](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/upstream-suggestions.md) (Tarol-Language up to 22,
 Tarol-Svelte up to 43). This cycle's [docs/upstream-suggestions.md](../upstream-suggestions.md) reserves them and the
 build step that first meets a gap writes it out there; what each will ask for:
 
@@ -391,21 +391,21 @@ Taken over means: read the `legacy/v1` part, take what still fits into a new mod
 
 | From `legacy/v1` | What is taken | Step (§10) |
 |---|---|---|
-| [`catalogue/`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1/catalogue) project layout, the model generator (`npm run model:generate`), the host, the CI jobs | the skeleton: Tarol-Net host, Tarol-Svelte app, generator, .NET and web jobs, Playwright | 1 |
-| [`team.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/team.tarol), `TeamCard.svelte` (D-42, D-44) | Team and Person, the contact card | 1 |
+| [`catalogue/`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main/catalogue) project layout, the model generator (`npm run model:generate`), the host, the CI jobs | the skeleton: Tarol-Net host, Tarol-Svelte app, generator, .NET and web jobs, Playwright | 1 |
+| [`team.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/team.tarol), `TeamCard.svelte` (D-42, D-44) | Team and Person, the contact card | 1 |
 | ADR-006's owner rule (D-43) | an owner team on every item, **required** here | 1 onward  |
 | the prototype's `process` (its C/I/A, RTO/RPO) and the closed PR #78 (P-21 … P-23) | process fields, needed/helpful, "Processes ask" | 6, 7 |
-| [`system.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/system.tarol) (D-8, D-34, D-35) | the application's core: name, owner, C/I/A, lifecycle, environment, data classification | 7 |
-| [`site.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/site.tarol) (D-24) | Site, without site connections; rooms follow in step 8 | 1 |
-| [`device.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/device.tarol) (D-62) | Device and device groups; links and network later | 9 |
-| [`link.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/link.tarol) (D-63) | the pattern for a reference to one of several kinds (Need, fitted in, Assessment) | 7, 9, 13 |
-| [`impact.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/impact.ts) (D-46) | the walk and its start-kind registry, re-pointed at needs and fitted in | 10 |
-| `TeamCard.svelte`, [`due.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/due.ts) (D-44, D-51) | holders of governance roles on contact cards; the first Due source: policies past review | 5 |
-| [`due.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/due.ts), [`questions.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/questions.ts) (D-50 … D-52) | the Due inbox and open questions as to-do lists | 11 |
-| [`ui/src/lib/import`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1/catalogue/ui/src/lib/import) (D-70 … D-73) | CSV/XLSX import, column mapping, preview, apply as commands | 12 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36), [`reports.ts`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/ui/src/lib/reports.ts) (D-74) | the regime as the seed of requirements with a source; the report layout for the scope statement | 3, 4 |
-| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/data.tarol) (D-36) | ComplianceRegime, grown into standard requirements with clauses and controls beneath them, and assessments | 13 |
-| [`review.tarol`](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/catalogue/model/review.tarol), My landscape, reports, activity, notes (D-45, D-47, D-56 … D-58, D-74 … D-76) | reviews per asset kind, My area, process sheet and coverage report, the activity feed, notes | 14, 15 |
+| [`system.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/system.tarol) (D-8, D-34, D-35) | the application's core: name, owner, C/I/A, lifecycle, environment, data classification | 7 |
+| [`site.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/site.tarol) (D-24) | Site, without site connections; rooms follow in step 8 | 1 |
+| [`device.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/device.tarol) (D-62) | Device and device groups; links and network later | 9 |
+| [`link.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/link.tarol) (D-63) | the pattern for a reference to one of several kinds (Need, fitted in, Assessment) | 7, 9, 13 |
+| [`impact.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/impact.ts) (D-46) | the walk and its start-kind registry, re-pointed at needs and fitted in | 10 |
+| `TeamCard.svelte`, [`due.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/due.ts) (D-44, D-51) | holders of governance roles on contact cards; the first Due source: policies past review | 5 |
+| [`due.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/due.ts), [`questions.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/questions.ts) (D-50 … D-52) | the Due inbox and open questions as to-do lists | 11 |
+| [`ui/src/lib/import`](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main/catalogue/ui/src/lib/import) (D-70 … D-73) | CSV/XLSX import, column mapping, preview, apply as commands | 12 |
+| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/data.tarol) (D-36), [`reports.ts`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/ui/src/lib/reports.ts) (D-74) | the regime as the seed of requirements with a source; the report layout for the scope statement | 3, 4 |
+| [`data.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/data.tarol) (D-36) | ComplianceRegime, grown into standard requirements with clauses and controls beneath them, and assessments | 13 |
+| [`review.tarol`](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/catalogue/model/review.tarol), My landscape, reports, activity, notes (D-45, D-47, D-56 … D-58, D-74 … D-76) | reviews per asset kind, My area, process sheet and coverage report, the activity feed, notes | 14, 15 |
 | hosts, components, subsystems, network, identity, continuity, operations, roadmap (D-23 … D-41, D-48, D-49, D-54, D-66 … D-69) | **not yet**: IT depth comes back when an IT process needs it (Q-5) | later |
 
 ## 8. What changes against `legacy/v1`'s thinking

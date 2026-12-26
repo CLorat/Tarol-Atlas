@@ -3,8 +3,8 @@
 An organisation as code: business areas, processes, the assets they need and who owns them, and the requirements that
 apply. Built on [Tarol](https://github.com/CLorat/Tarol-Net).
 
-This is the second product cycle, started on 2026-12-13. The first cycle, an IT landscape catalogue, is on the branch
-[`legacy/v1`](https://github.com/CLorat/Tarol-Atlas/tree/legacy/v1). The test site shows this cycle at atlas.lorat.eu
+This is the second product cycle, started on 2026-12-13. The first cycle, an IT landscape catalogue, is archived in
+[Tarol-Atlas-Legacy](https://github.com/CLorat/Tarol-Atlas-Legacy/tree/main). The test site shows this cycle at atlas.lorat.eu
 and the first at legacy.atlas.lorat.eu ([deploy/README.md](deploy/README.md)).
 
 Where the work stands: [PROGRESS.md](PROGRESS.md). Decisions: [docs/decisions.md](docs/decisions.md). The design starts with

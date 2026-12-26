@@ -1,6 +1,6 @@
 # Deploying Tarol Atlas
 
-> Cycle 2: the test site runs the new product from `main` (D-16), and the first cycle beside it from the branch `legacy/v1`
+> Cycle 2: the test site runs the new product from `main` (D-16), and the first cycle beside it from its last image
 > (`docs/legacy.md`). Since D-105 this repository only publishes the image; the private repository **CLorat/tarol-deploy**
 > deploys it. The new product's image with its PostgreSQL for your own machine is [atlas/](atlas/compose.yml) (D-15).
 
@@ -8,13 +8,13 @@
 |---|---|
 | `atlas/` | running the image with PostgreSQL on your own machine (D-15) |
 | `glpi/` | GLPI 12 with MariaDB for development and the tests, set up without a browser (D-44; [glpi/README.md](glpi/README.md)) |
-| `docker-compose.yml`, `atlas.service`, `atlas.env.example`, `install-windows-service.ps1` | the first cycle's Atlas server on your own host ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas/blob/legacy/v1/docs/operating.md) on `legacy/v1`) |
+| `docker-compose.yml`, `atlas.service`, `atlas.env.example`, `install-windows-service.ps1` | the first cycle's Atlas server on your own host ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/operating.md) on `legacy/v1`) |
 
 ## The test site
 
 The VM, its proxy, the stacks and every deploy live in **CLorat/tarol-deploy** (D-105; its `README.md`), with the one GitHub
 environment `development` and its secrets. This repository's CI publishes `tarol-atlas:sha-<commit>` and `:main` after a
-merge to `main` (legacy/v1: `v1-sha-<commit>` and `v1-main`); tarol-deploy deploys a new `:main` within the hour, at once
+merge to `main` (the first cycle's images are `v1-sha-<commit>` and `v1-main`; no new ones come); tarol-deploy deploys a new `:main` within the hour, at once
 when started by hand there, and rolls back by tag.
 
 * <https://atlas.dev.lorat.eu>: **Atlas** from `main`, signed in as one fixed test user (`test`, roles `viewer` and
@@ -23,7 +23,7 @@ when started by hand there, and rolls back by tag.
 * <https://glpi.dev.lorat.eu>: **GLPI 12** (D-44) with MariaDB, set up on every deploy by `provision.php` and
   `install-fields.sh`, which tarol-deploy takes from [glpi/](glpi/README.md) (its CI warns when they differ: change them
   here, then there).
-* <https://legacy.dev.lorat.eu>: the first cycle's catalogue from `legacy/v1`.
+* <https://legacy.dev.lorat.eu>: the first cycle's catalogue, from its last image `v1-main`.
 
 All ask for one shared user name and password first (basic auth at the proxy). Until D-105 this repository deployed itself
 to `atlas.lorat.eu`, `glpi.lorat.eu` and `legacy.atlas.lorat.eu` (`deploy/staging`, `deploy.yml`, `glpi-cleanup.yml`; in
