@@ -38,3 +38,15 @@ body {
         overflow: visible !important;
     }
 }
+
+/* a diagram in a window of its own (D-139) takes the height its title and text leave */
+.t-undocked .diagram:has(> .stage) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 2 * var(--t-space-4));
+}
+.t-undocked .diagram > .stage {
+    flex: 1;
+    height: auto;
+    min-height: 15rem;
+}

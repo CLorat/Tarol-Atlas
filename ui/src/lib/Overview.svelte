@@ -259,7 +259,7 @@
                     {/each}
                     {#each network.gaps as g (`${g.flowId}/${g.from}/${g.to}`)}
                         <li>
-                            <a href="#/network-plan">
+                            <a href="#/network-plan?part=flows">
                                 {t('overview.todo.flowWithoutRule', {
                                     flow: g.flowName,
                                     from: zoneName(g.from),

@@ -31,8 +31,8 @@ test('a site is divided into spaces, and a space into further spaces', async ({ 
 test('a space earns the level its needs require, of its kind at the process’s sites too, and of the spaces inside it', async ({
     page,
 }) => {
-    await page.goto('/#/protection-needs');
-    const spaces = page.locator('section', { has: page.getByRole('heading', { name: 'Spaces', level: 2 }) });
+    await page.goto('/#/protection-needs?part=spaces');
+    const spaces = page.getByRole('tabpanel', { name: /^Spaces \(/ });
     const line = (name: string) =>
         spaces.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
     await expect(line('HR offices')).toContainText('Restricted');
@@ -48,10 +48,8 @@ test('a space earns the level its needs require, of its kind at the process’s 
 });
 
 test('a technical system earns the highest needs of the processes that need it', async ({ page }) => {
-    await page.goto('/#/protection-needs');
-    const systems = page.locator('section', {
-        has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
-    });
+    await page.goto('/#/protection-needs?part=systems');
+    const systems = page.getByRole('tabpanel', { name: /^Technical systems \(/ });
     const tms = systems.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'TMS', exact: true }) });
     // D-23: each need sets C, I and A; Dispatch's brings confidentiality High, Line haul's and Dispatch's availability Very
     // high, Dangerous goods transport's integrity Very high
@@ -113,10 +111,8 @@ test('a space divided into active spaces is not retired', async ({ page }) => {
 });
 
 test('only systems relevant to ISO 27001 earn C, I and A, and systems are typed as data (D-42)', async ({ page }) => {
-    await page.goto('/#/protection-needs');
-    const systems = page.locator('section', {
-        has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
-    });
+    await page.goto('/#/protection-needs?part=systems');
+    const systems = page.getByRole('tabpanel', { name: /^Technical systems \(/ });
     const line = (name: string) =>
         systems.locator('tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
     // refrigeration isn't relevant by its type; the monitoring is, switched on for its cold-chain records
@@ -178,10 +174,8 @@ test('a large technical system consists of parts and earns their needs', async (
     await expect(parts).toContainText('Refrigeration controller');
     // the on-board units carry the ADR documents: dangerous goods transport needs their integrity very high, and so the
     // telematics they are part of earns it
-    await page.goto('/#/protection-needs');
-    const systems = page.locator('section', {
-        has: page.getByRole('heading', { name: 'Technical systems', level: 2 }),
-    });
+    await page.goto('/#/protection-needs?part=systems');
+    const systems = page.getByRole('tabpanel', { name: /^Technical systems \(/ });
     const telematics = systems
         .locator('tbody tr')
         .filter({ has: page.getByRole('link', { name: 'Telematics', exact: true }) });
@@ -281,8 +275,8 @@ test('hosts run applications and data stores, earn their protection and are due 
     await expect(row(page, 'TMS core')).toContainText('tms-app-02');
 
     // the physical host earns what the virtual machines on it earn from the TMS and the cold chain
-    await page.goto('/#/protection-needs');
-    const hosts = page.locator('section', { has: page.getByRole('heading', { name: 'Hosts', level: 2 }) });
+    await page.goto('/#/protection-needs?part=hosts');
+    const hosts = page.getByRole('tabpanel', { name: /^Hosts \(/ });
     const esx = hosts.locator('tbody tr').filter({ has: page.getByRole('link', { name: 'ham-esx-01', exact: true }) });
     await expect(esx.locator('td').nth(1)).toHaveText('Physical server');
     // D-70: an ESX server earns its cluster's, which earns what its virtual machines earn
@@ -310,8 +304,8 @@ test('equipment supplies power, network and storage, and earns what depends on i
     await row(page, 'ham-ups-01').getByRole('link', { name: 'ham-ups-01', exact: true }).first().click();
     await expect(page.getByRole('region', { name: 'Equipment that depends on it' })).toContainText('ham-pdu-a');
 
-    await page.goto('/#/protection-needs');
-    const section = page.locator('section', { has: page.getByRole('heading', { name: 'Equipment', level: 2 }) });
+    await page.goto('/#/protection-needs?part=equipment');
+    const section = page.getByRole('tabpanel', { name: /^Equipment \(/ });
     const ups = section
         .locator('tbody tr')
         .filter({ has: page.getByRole('link', { name: 'ham-ups-01', exact: true }) });

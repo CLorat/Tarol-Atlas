@@ -147,3 +147,15 @@ test('the network plan diagram', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
     await audit(page, 'zone matrix, a cell opened and picked');
 });
+
+test('a page with tabs, here and in its own window', async ({ page }) => {
+    await page.goto('/#/protection-needs?part=hosts');
+    await expect(page.getByRole('tabpanel', { name: /^Hosts/ })).toContainText('ham-esx-01');
+    await audit(page, 'protection needs');
+    const opens = page.waitForEvent('popup');
+    await page.getByRole('button', { name: 'Open this page in its own window' }).click();
+    const own = await opens;
+    await expect(own.getByRole('tabpanel', { name: /^Hosts/ })).toContainText('ham-esx-01');
+    await audit(own, 'protection needs in a window');
+    await audit(page, 'the place of a page in a window');
+});

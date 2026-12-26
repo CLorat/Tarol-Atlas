@@ -70,6 +70,8 @@
     let added = $state<string[]>([]);
     let counter = 0;
     let announce = $state('');
+    // the cells are looked for in the table, not in the document: the page can be in a window of its own (D-139)
+    let grid = $state<HTMLElement>();
 
     interface GridRow {
         readonly key: string;
@@ -302,7 +304,7 @@
         open = { key, column, text: typedText ?? textOf(key, column), value: shown(key)[column] };
         void start(key);
         void tick().then(() => {
-            const editor = document.querySelector<HTMLElement>(`[data-editor="${key}|${column}"]`);
+            const editor = grid?.querySelector<HTMLElement>(`[data-editor="${key}|${column}"]`);
             const input = editor instanceof HTMLFieldSetElement ? editor.querySelector('input') : editor;
             input?.focus();
             if (input instanceof HTMLInputElement && typedText === undefined) input.select();
@@ -311,7 +313,7 @@
 
     async function focusCell(key: string, column: string): Promise<void> {
         await tick();
-        document.querySelector<HTMLElement>(`[data-cell="${key}|${column}"]`)?.focus();
+        grid?.querySelector<HTMLElement>(`[data-cell="${key}|${column}"]`)?.focus();
     }
 
     function neighbour(key: string, column: string, move: 'down' | 'right' | 'left'): [string, string] {
@@ -419,7 +421,7 @@
         {/each}
     </datalist>
 {/each}
-<div class="grid" onpaste={paste}>
+<div class="grid" onpaste={paste} bind:this={grid}>
     <DataTable {columns} {rows} rowKey={(r: GridRow) => r.key} {caption} virtualizeAbove={400}>
         {#snippet cell(r: GridRow, c: Column)}
             {@const e = edits[r.key]}

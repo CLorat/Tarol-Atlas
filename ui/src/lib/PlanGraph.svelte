@@ -124,6 +124,7 @@
                                     {#if x}
                                         <a
                                             href={href(r.id, c.id)}
+                                            data-t-stay
                                             class="cell"
                                             class:inside={x.inside}
                                             class:norule={x.norule > 0}
@@ -180,7 +181,7 @@
                     <button type="button" aria-pressed={asList} onclick={() => (asList = !asList)}>
                         {t('graph.asList')}
                     </button>
-                    <a href="#/diagrams/network-plan" class="close">{t('graph.plan.close')}</a>
+                    <a href="#/diagrams/network-plan" data-t-stay class="close">{t('graph.plan.close')}</a>
                 </header>
                 {#if asList}
                     <EdgeList {scene} caption={t('graph.plan.list')} />

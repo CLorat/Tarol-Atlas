@@ -7,7 +7,15 @@
 -->
 <script lang="ts">
     import { createClient, type TokenProvider } from '@clorat/tarol-client';
-    import { detailRoute, hashQuery, ScreenApp, ScreenList, SearchBox, type SearchHit } from '@clorat/tarol-components';
+    import {
+        detailRoute,
+        hashQuery,
+        PageWindows,
+        ScreenApp,
+        ScreenList,
+        SearchBox,
+        type SearchHit,
+    } from '@clorat/tarol-components';
     import { Button, getMessages } from '@clorat/tarol-design';
     import { query, setTarol } from '@clorat/tarol-svelte';
     import { requests, rules, shapes } from './lib/api';
@@ -252,6 +260,7 @@
         }}
         {asides}
         navFold
+        windows={PageWindows}
         {icon}
     >
         {#snippet actions()}

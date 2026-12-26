@@ -188,7 +188,8 @@
     });
     $effect(() => {
         if (!viewport) return;
-        const r = new ResizeObserver(measure);
+        // the window the canvas is in, which can be one of the page's own (D-139): another one's observer never reports
+        const r = new (viewport.ownerDocument.defaultView ?? window).ResizeObserver(measure);
         r.observe(viewport);
         return () => {
             r.disconnect();

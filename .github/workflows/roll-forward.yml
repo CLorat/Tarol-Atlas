@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   tarol:
-    uses: CLorat/Tarol-Language/.github/workflows/roll-forward.yml@2435d02f7562a528e1a66369420ca8de1830acc9 # v0.8.0-beta.11
+    uses: CLorat/Tarol-Language/.github/workflows/roll-forward.yml@4e87bd6b64c5cb38c08cfdf55454787c873bc27e # v0.8.0-beta.12
     permissions:
       contents: write # the branch tarol/roll-forward
       pull-requests: write

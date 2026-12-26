@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 // each zone crossing through; the monitoring gateway's flow into the management network (the monitoring server is also in
 // it) has none; the old vendor access lets no flow through, serves no interface and was never reviewed.
 test('the network plan names the firewall rule for each crossing, and the crossing without one', async ({ page }) => {
-    await page.goto('/#/network-plan');
+    await page.goto('/#/network-plan?part=flows');
     const flows = page.getByRole('table', { name: 'Required flows' });
     await expect(flows.getByRole('row').filter({ hasText: 'Driver app to TMS' }).first()).toContainText(
         'Driver app to TMS',
@@ -14,7 +14,8 @@ test('the network plan names the firewall rule for each crossing, and the crossi
     const gateway = flows.getByRole('row').filter({ hasText: 'Gateway to monitoring server' });
     await expect(gateway).toContainText('OT to monitoring (MQTT)');
     await expect(gateway).toContainText('no rule');
-    await expect(page.getByRole('region', { name: 'Rules no flow needs' })).toContainText(
+    await page.getByRole('tab', { name: /^Rules no flow needs \(/ }).click();
+    await expect(page.getByRole('tabpanel', { name: /^Rules no flow needs \(/ })).toContainText(
         'Old vendor access (ham-fw-01)',
     );
 });

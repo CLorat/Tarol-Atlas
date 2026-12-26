@@ -50,10 +50,10 @@
         <h1>{t('graph.data.title')}</h1>
         <span class="proto">{t('graph.prototype')}</span>
         <nav aria-label={t('graph.data.tabs')}>
-            <a href="#/diagrams/data" aria-current={tab === 'systems' ? 'page' : undefined}>
+            <a href="#/diagrams/data" data-t-stay aria-current={tab === 'systems' ? 'page' : undefined}>
                 {t('graph.data.tabSystems')}
             </a>
-            <a href="#/diagrams/data/categories" aria-current={tab === 'categories' ? 'page' : undefined}>
+            <a href="#/diagrams/data/categories" data-t-stay aria-current={tab === 'categories' ? 'page' : undefined}>
                 {t('graph.data.tabCategories')}
             </a>
         </nav>
