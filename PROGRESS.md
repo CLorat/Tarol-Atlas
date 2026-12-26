@@ -151,6 +151,14 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹⁰ | **The menu by what people look for**: 34 entries in six groups that fold, the other 42 pages as tabs, the whole menu in the model (D-136); every pin at Tarol 0.8.0-beta.9 | in review |
 | 13¹¹ | **Tarol 0.8.0-beta.11 and Tarol Lens**: every pin (D-137); `npm run lens -- live .` shows Atlas beside its model with two editors, a viewer and a GLPI that answers what you choose, `npm run lens -- test .` plays the model's tests on the running host, in CI too (D-138) | in review |
 | 13¹² | **Windows and tabs**: every page opens in a browser window of its own and leads the app from there (D-139); *Protection needs*, *Network plan* and *Risks* have tabs, in the address and with windows of their own (D-140); every pin at Tarol 0.8.0-beta.12 | in review |
+| 13¹³ | **Tarol 0.8.0-beta.13**: every pin with Tarol Lens (D-141); the model and the typed client generate the same files | in review |
+
+### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
+
+* Every pin, Tarol Lens and the roll-forward workflow. The model and the typed client generate the same files as with beta.12.
+* A PostgreSQL database written by the version before is upgraded at the first start (store schema 9 to 10): the seed's 773 events, and
+  all 109 reads without parameters give the same content.
+* 560 server tests, 204 unit tests, 186 e2e tests; the lens plays 343 of the model's 376 tests, as before.
 
 ### Step 13¹², windows and tabs (D-139, D-140) [verified in Chromium with Tarol 0.8.0-beta.12; Firefox and Safari unverified]
 
