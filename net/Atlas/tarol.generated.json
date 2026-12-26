@@ -871,7 +871,7 @@
     "Teams/RenameTeam.Change.cs": "aeba86e489b0a442994cfbf28b08b0a1cce473f4649f76024b4020de983c223b",
     "Teams/ReportTeamTo.Change.cs": "e63975b0a44828558e2e29ec21dccf125fd10ac65101ee6d0f100db02e9a710e",
     "Teams/StopTeamReporting.Change.cs": "1e05221d677162c9edadaf3b788868563203bff9915211945a2b1a178be083af",
-    "Teams/Team.Aggregate.cs": "5bac8feed9bafea8d2f278c719197995e68a0a5b747f56b9f0aaa7e6698527ca",
+    "Teams/Team.Aggregate.cs": "b80836c43fb79cf9502f030eb9540ee4169bffad4fb5e1647ef7b109f83878ab",
     "Teams/Team.Errors.cs": "1947319c579ed34c0c6f11062fd37678abc3f2fc9eae7cf6f704b15d9c327e18",
     "Teams/Team.Events.cs": "2a7b4453fc5202b69b1b6a17bee7e78897bf86d7f99f36e48175f9a8076923ce",
     "Teams/Team.Upcasters.cs": "d4c5a63c374e3ba5c33bb336bffd67b94d4f0406ff3830757549f5c5c6a9fb78",

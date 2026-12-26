@@ -1,5 +1,5 @@
 /**
- * The menu's pictures: 24×24 outlines, taken over from legacy/v1. A screen names its picture in the model (`icon
+ * The menu's pictures: 24×24 outlines. A screen names its picture in the model (`icon
  * "site"`, Tarol-Language D-60), the app's own pages by these keys (overview, due, …).
  */
 const paths = {

@@ -1,21 +1,18 @@
 # Deploying Tarol Atlas
 
-> Cycle 2: the test site runs the new product from `main` (D-16); the first cycle left it on 2026-12-26 (D-144,
-> `docs/legacy.md`). Since D-105 this repository only publishes the image; the private repository **CLorat/tarol-deploy**
-> deploys it. The new product's image with its PostgreSQL for your own machine is [atlas/](atlas/compose.yml) (D-15).
+> The test site runs `main` (D-16). Since D-105 this repository only publishes the image; the private repository
+> **CLorat/tarol-deploy** deploys it. The image with its PostgreSQL for your own machine is [atlas/](atlas/compose.yml) (D-15).
 
 | Folder / file | For |
 |---|---|
 | `atlas/` | running the image with PostgreSQL on your own machine (D-15) |
 | `glpi/` | GLPI 12 with MariaDB for development and the tests, set up without a browser (D-44; [glpi/README.md](glpi/README.md)) |
-| `docker-compose.yml`, `atlas.service`, `atlas.env.example`, `install-windows-service.ps1` | the first cycle's Atlas server on your own host ([docs/operating.md](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/operating.md) on `legacy/v1`) |
 
 ## The test site
 
 The VM, its proxy, the stacks and every deploy live in **CLorat/tarol-deploy** (D-105; its `README.md`), with the one GitHub
 environment `development` and its secrets. This repository's CI publishes `tarol-atlas:sha-<commit>` and `:main` after a
-merge to `main` (the first cycle's images are `v1-sha-<commit>` and `v1-main`; no new ones come); tarol-deploy deploys a new `:main` within the hour, at once
-when started by hand there, and rolls back by tag.
+merge to `main`; tarol-deploy deploys a new `:main` within the hour, at once when started by hand there, and rolls back by tag.
 
 * <https://atlas.dev.lorat.eu>: **Atlas** from `main`, signed in as one fixed test user (`test`, roles `viewer` and
   `editor`; `Atlas__TestUser__…`). Its data stays in PostgreSQL on the VM across deploys; the seed is loaded only into an
@@ -25,7 +22,7 @@ when started by hand there, and rolls back by tag.
   here, then there).
 
 All ask for one shared user name and password first (basic auth at the proxy). Until D-105 this repository deployed itself
-to `atlas.lorat.eu`, `glpi.lorat.eu` and `legacy.atlas.lorat.eu` (`deploy/staging`, `deploy.yml`, `glpi-cleanup.yml`; in
+to `atlas.lorat.eu` and `glpi.lorat.eu` (`deploy/staging`, `deploy.yml`, `glpi-cleanup.yml`; in
 git's history); that VM is gone, and its data with it.
 
 ## Switching on Entra ID (later)

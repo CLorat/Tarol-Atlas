@@ -13,8 +13,8 @@ approve policies and chair reviews. Issues come back before risk (step 14); who 
 | # | What | Why now | Questions |
 |---|---|---|---|
 | 5a | **Scope approval**: a scope has a version, an approver and an approval day like a policy; changing what is in or out starts a new draft; the statement shows the version | ADR-007 Q-24, left out of step 4: "since when is FRA excluded, and who decided?" | Q-24 |
-| 5b | **Persistence** (done, D-15): the Npgsql event store and read models instead of memory, a container image, the seed only into an empty store | everything is lost on a restart today (D-8); the test site can't move to this cycle without it | — |
-| 5c | **Move the test site** to this cycle (done, D-16): Atlas with PostgreSQL at atlas.<domain> from `main`, the first cycle at legacy.<domain> from `legacy/v1` | the owner sees steps 1 … 5 | the parent |
+| 5b | **Persistence** (done, D-15): the Npgsql event store and read models instead of memory, a container image, the seed only into an empty store | everything is lost on a restart today (D-8); the test site can't run `main` without it | — |
+| 5c | **Move the test site** to `main` (done, D-16): Atlas with PostgreSQL at atlas.<domain> | the owner sees steps 1 … 5 | the parent |
 
 ## Then: from processes to assets (ADR-007 steps 6 … 10)
 

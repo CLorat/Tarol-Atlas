@@ -2,8 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// No chunk may pass 500 kB minified (Vite's own warning size, which only warns): the build fails, so CI does. Taken over from
-// legacy/v1, where the main chunk once went past it unnoticed.
+// No chunk may pass 500 kB minified (Vite's own warning size, which only warns): the build fails, so CI does.
 export const chunkBudget = 500_000;
 export function budget(limit = chunkBudget): Plugin {
     return {

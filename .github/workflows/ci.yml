@@ -8,7 +8,7 @@ name: CI
 # private repository CLorat/tarol-deploy deploys it to the test site (D-105, deploy/README.md).
 # Every image CI pulls comes from GHCR: Atlas's own, Microsoft's, or the mirror of the Docker Hub images
 # (ghcr.io/clorat/mirror, D-63), which the job "image mirror" fills first with what it lacks.
-# Actions are pinned to full SHAs, as on legacy/v1.
+# Actions are pinned to full SHAs.
 on:
   push:
     branches: [main, 'claude/**']
@@ -290,7 +290,6 @@ jobs:
           tag="sha-${GITHUB_SHA}"
           printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
           gunzip -c atlas-image.tar.gz | docker load
-          # legacy/v1 publishes its catalogue as v1-sha-<commit> and v1-main since this cycle took sha-… and main (D-16)
           for t in "$tag" main; do
             docker tag tarol-atlas "ghcr.io/clorat/tarol-atlas:$t"
             docker push --quiet "ghcr.io/clorat/tarol-atlas:$t"

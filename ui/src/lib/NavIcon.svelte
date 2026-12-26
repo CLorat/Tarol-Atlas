@@ -1,6 +1,6 @@
 <!--
-  A menu icon: a 24×24 outline drawn in the link's colour (AppShell sizes an svg in a navigation link to 1.25em), taken over
-  from legacy/v1. Decorative: the link's text names it, so it is hidden from assistive technology.
+  A menu icon: a 24×24 outline drawn in the link's colour (AppShell sizes an svg in a navigation link to 1.25em).
+  Decorative: the link's text names it, so it is hidden from assistive technology.
 -->
 <script lang="ts">
     import { iconPath, type IconName } from './icons';

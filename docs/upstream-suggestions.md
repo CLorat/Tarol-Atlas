@@ -1,8 +1,7 @@
 # Upstream suggestions
 
-What the frameworks lack for Atlas, written down instead of worked around. The numbers continue `legacy/v1`'s
-[list](https://github.com/CLorat/Tarol-Atlas-Legacy/blob/main/docs/upstream-suggestions.md) (Tarol-Net up to 14,
-Tarol-Language up to 22, Tarol-Svelte up to 43); [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
+What the frameworks lack for Atlas, written down instead of worked around. The list starts at 15;
+[ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
 Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 102.
 
 ## Where each one stands
@@ -771,7 +770,7 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 * **What happens:** a screen shows lists and views; the model has no word that draws rows as nodes and a reference between
   them as an edge **[verified by reading]** the screens reference (0.8.0-beta.2).
 * **Corrected (2026-12-24):** this entry said Tarol-Svelte has no graph component. It has one: `Graph`, `graphLayout` and
-  `graphEdgePath` in tarol-components with the skill `tarol-graph`, since 0.1.0-preview.13, built for Atlas's first cycle
+  `graphEdgePath` in tarol-components with the skill `tarol-graph`, since 0.1.0-preview.13, built for Atlas
   **[verified by reading]** (`packages/tarol-components/src/lib/Graph.svelte`, its changelog). It draws boxes and arrows in
   layers from left to right with zoom, pan and the arrows as a list. Atlas's five views were built without looking at it
   ([graph-views.md](graph-views.md) compares its own SVG, xyflow, elkjs and dagre), and nothing in `ui/src` imports it

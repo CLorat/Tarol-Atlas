@@ -2,7 +2,7 @@
   @component
   Atlas over the generated client: ScreenApp from the model's screens (navigation, routes, lists, detail pages and command
   forms of every aggregate), with the app's own overview as the start page and one search box. The route is the URL's hash
-  (#/sites, #/sites/<id>). Taken over from legacy/v1's catalogue shell, without its computed lists.
+  (#/sites, #/sites/<id>).
   The menu is the model's (D-136): the pages the app writes are screens there too, rendered here by their route.
 -->
 <script lang="ts">
