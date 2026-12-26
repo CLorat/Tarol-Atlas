@@ -30,6 +30,9 @@ work stands) and `docs/adr/` first; ADR-007 (organisation-driven landscape) is t
   with a `Justification`.
 * Every check (a guard, a list, a due rule) has a test that fails once on purpose. The catalogue shows to-do lists, columns
   and badges, never "findings".
+* A mistake somebody saw in the app becomes a test of the model first: do it again in `npm run lens -- live .`, correct the
+  recorded test to what should have happened, save it (`model/scenarios/`), and run `npm run model:generate`. The skill comes
+  with the package: `node_modules/@clorat/tarol-lens/skills/tarol-lens/SKILL.md`.
 * Verify, don't assume: run the tests, run the app, look at screenshots. Label claims **[verified]** / **[verified by
   reading]** / **[unverified]**.
 * No secrets in git. Do not add licence headers or change licensing (open decision).

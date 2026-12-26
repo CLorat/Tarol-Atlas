@@ -1,0 +1,55 @@
+{
+  "title": "Atlas",
+  "host": {
+    "run": "dotnet run --project net/Atlas.Host --no-launch-profile -v q",
+    "url": "http://127.0.0.1:5080",
+    "env": { "Atlas__Seed": "../../seed/organisation.json", "Atlas__Glpi__ClientId": "lens", "Atlas__Glpi__Password": "lens" }
+  },
+  "page": { "run": "npm --prefix ui run --silent dev -- --host 127.0.0.1", "url": "http://127.0.0.1:5174" },
+  "people": { "ada": ["editor"], "ben": ["editor"], "vera": ["viewer"] },
+  "systems": {
+    "glpi": {
+      "title": "GLPI",
+      "address": "Atlas__Glpi__Url",
+      "secret": "Atlas__Glpi__ClientSecret",
+      "receives": {
+        "GET /apirest.php/initSession": {
+          "title": "Sign Atlas in (older API)",
+          "answers": {
+            "An empty GLPI": { "status": 200, "body": { "session_token": "{id}" } },
+            "Refuses the sign-in": { "status": 401, "body": ["ERROR_GLPI_LOGIN", "Incorrect username or password"] },
+            "Out of order": { "status": 503 }
+          }
+        },
+        "POST /api.php/token": {
+          "title": "Sign Atlas in",
+          "answers": {
+            "An empty GLPI": { "status": 200, "body": { "access_token": "{id}", "expires_in": 3600 } },
+            "Refuses the sign-in": { "status": 401, "body": { "error": "invalid_grant" } },
+            "Out of order": { "status": 503 }
+          }
+        },
+        "GET /apirest.php/listSearchOptions/{type}": {
+          "title": "What a kind of item can be found by",
+          "answers": { "An empty GLPI": { "status": 200, "body": { "76665": { "name": "Atlas - Atlas id" } } }, "Out of order": { "status": 503 } }
+        },
+        "GET /apirest.php/search/{type}": {
+          "title": "Find an item by its Atlas id",
+          "answers": { "An empty GLPI": { "status": 200, "body": { "totalcount": 0 } }, "Out of order": { "status": 503 } }
+        },
+        "GET /api.php/v3.0/{area}/{kind}": {
+          "title": "Find an item by its code or name",
+          "answers": { "An empty GLPI": { "status": 200, "body": [] }, "Out of order": { "status": 503 } }
+        },
+        "GET /api.php/v3.0/Assets/Custom/{kind}": {
+          "title": "Find a type of Atlas's own",
+          "answers": { "An empty GLPI": { "status": 200, "body": [] }, "Out of order": { "status": 503 } }
+        },
+        "GET /apirest.php/killSession": {
+          "title": "Sign Atlas out",
+          "answers": { "An empty GLPI": { "status": 200, "body": true } }
+        }
+      }
+    }
+  }
+}
