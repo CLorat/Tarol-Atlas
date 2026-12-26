@@ -1,10 +1,11 @@
-// Screenshots for the documentation (docs/screenshots/). Runs only when asked: `SCREENSHOTS=1 pnpm e2e screenshots`.
+// Pictures of the pages, in test-results/screenshots; never committed (D-142). CI takes them on every run and keeps them as
+// its artifact `screenshots`; here they are taken when asked: `SCREENSHOTS=1 pnpm e2e screenshots`.
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const out = join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
+const out = join(import.meta.dirname, '..', 'test-results', 'screenshots');
 
-test.skip(!process.env['SCREENSHOTS'], 'set SCREENSHOTS=1 to write the documentation screenshots');
+test.skip(!process.env['SCREENSHOTS'], 'set SCREENSHOTS=1 to take the screenshots');
 test.use({ deviceScaleFactor: 2 });
 
 test('overview', async ({ page }) => {

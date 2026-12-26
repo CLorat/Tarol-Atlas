@@ -35,5 +35,7 @@ work stands) and `docs/adr/` first; ADR-007 (organisation-driven landscape) is t
   with the package: `node_modules/@clorat/tarol-lens/skills/tarol-lens/SKILL.md`.
 * Verify, don't assume: run the tests, run the app, look at screenshots. Label claims **[verified]** / **[verified by
   reading]** / **[unverified]**.
+* Never commit a screenshot (D-142): CI keeps them as its artifact `screenshots`; `SCREENSHOTS=1 pnpm e2e screenshots` in
+  `ui/` writes them to `ui/test-results/screenshots`.
 * No secrets in git. Do not add licence headers or change licensing (open decision).
 * Commits small, imperative subject, the body explains why.

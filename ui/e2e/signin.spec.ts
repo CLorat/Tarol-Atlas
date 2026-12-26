@@ -8,8 +8,8 @@ const tenant = '0b6a3f1e-5c2d-4e8f-9a7b-1c2d3e4f5a6b';
 const login = 'https://login.fake.test/';
 const issuer = `${login}${tenant}/v2.0`;
 const root = 'http://127.0.0.1:5174/';
-const out = join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
-// the documentation's screenshots at twice the pixels, as screenshots.spec.ts takes them
+const out = join(import.meta.dirname, '..', 'test-results', 'screenshots');
+// the screenshots at twice the pixels, as screenshots.spec.ts takes them
 if (process.env['SCREENSHOTS']) test.use({ deviceScaleFactor: 2 });
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 

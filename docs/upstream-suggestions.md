@@ -123,7 +123,7 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 
 * **Met in:** step 6′ (D-17, a regime's clauses).
 * **What happens:** a list sorts a text column by its characters, so `10.1` and `10.2` come before `4.1` **[verified]**
-  (`docs/screenshots/regime.png`).
+  (CI's screenshot `regime.png`).
 * **Suggestion:** a natural sort for a column (`sort natural`: digit runs compared as numbers), in the projection's order key.
 * **Meanwhile:** the clauses sort by text; the codes stay as their publishers write them.
 * **Checked (2026-12-24):** open: `sort natural` is no syntax **[verified]** (`tarol check`, 0.8.0-beta.2), and
@@ -363,7 +363,7 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 * **Meanwhile:** an interface has six optional ends (`fromDevice`, `fromApplication`, `fromDataStore`, `toDevice`, …), with
   guards that exactly one is set on each side (`OneSource`, `OneTarget`) and that the two differ (`SameComponent`). The
   interfaces list therefore shows six end columns, each mostly a dash, and is wider than the screen
-  (`docs/screenshots/interfaces.png`).
+  (CI's screenshot `interfaces.png`).
 * **Checked (2026-12-24):** open: `routedBy: Equipment | Host` is a parse error **[verified]** (0.8.0-beta.2).
 
 ### <a id="s42"></a>42. A guard can't read an optional reference's fields

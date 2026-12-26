@@ -50,6 +50,11 @@ jobs:
             done < <(grep -oE '\]\([^)]+\)' "$file" | sed -E 's/^\]\(//; s/\)$//')
           done < <(git ls-files '*.md')
           exit $status
+      - name: No picture is committed but the documents' own (D-142)
+        run: |
+          # each retaken picture stays in the history at its full size: CI keeps the screenshots as an artifact instead
+          extra=$(git ls-files | grep -iE '\.(png|jpe?g|gif|webp|mp4|webm)$' | grep -vE '^docs/screenshots/(graph/|glpi-)' || true)
+          [[ -z "$extra" ]] || { echo "::error::committed pictures (see AGENTS.md):"; echo "$extra"; exit 1; }
       - name: No image comes from Docker Hub; every mirror image is listed (D-63)
         run: deploy/mirror/check.test.sh
 
@@ -150,9 +155,17 @@ jobs:
       - name: Format, lint, typecheck, unit tests, build (500 kB chunk budget)
         working-directory: ui
         run: pnpm verify
-      - name: End-to-end and accessibility tests (seeded host, built app)
+      - name: End-to-end and accessibility tests with the screenshots (seeded host, built app)
         working-directory: ui
+        env:
+          SCREENSHOTS: '1'
         run: pnpm e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ui/test-results/screenshots
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

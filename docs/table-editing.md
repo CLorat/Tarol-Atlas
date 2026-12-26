@@ -1,5 +1,8 @@
 # Editing lists as tables (D-121)
 
+The pictures named here (`table-….png`) are in CI's artifact `screenshots`; `SCREENSHOTS=1 pnpm e2e screenshots` in `ui/`
+writes them to `ui/test-results/screenshots` (D-142).
+
 The owner (2026-12-21): *"I think we should be able to change some models where it makes sense in a table style manner. So
 for example for interfaces, so we are way faster with updating and such."*
 
@@ -48,7 +51,7 @@ they do for the forms:
   *How often*, they pick *Daily*, and one `Changed` event carries all three.
 * **Discard.** *Not saved → Discard my changes* drops a row's draft.
 
-Screenshot: [a refused cell](screenshots/table-interfaces-refused.png).
+Screenshot: a refused cell (`table-interfaces-refused.png`).
 
 ## 3. Relations in a cell
 
@@ -67,7 +70,7 @@ Screenshot: [a refused cell](screenshots/table-interfaces-refused.png).
 * **Paste** a range from a spreadsheet (tabs and line breaks, quoted cells as Excel and LibreOffice copy them) into a cell:
   the cells from there on are filled, column by column, and rows past the last are added as new rows. Each row is then sent
   as above; a cell that can't be read is marked and the rest of the row still goes. Screenshot:
-  [two rows pasted](screenshots/table-interfaces-paste.png): one added, one kept as a draft because a manual interface needs
+  two rows pasted (`table-interfaces-paste.png`): one added, one kept as a draft because a manual interface needs
   its frequency.
 
 ## 5. Concurrency
@@ -76,13 +79,13 @@ A list row carries no version, so a row's edit starts by reading the interface's
 Each command is sent with `If-Match`; a stale version (409 `Stream.VersionConflict`) shows under the row's name: *Someone
 else changed it while you edited. Yours are kept: save them again over theirs, or discard them.* *Save again* reads the view
 again and sends the draft on top of the new version, so only the cells the person changed are sent over someone else's.
-Screenshot: [a stale row](screenshots/table-interfaces-stale.png). Another person's change shows after *Reload*, as everywhere
+Screenshot: a stale row (`table-interfaces-stale.png`). Another person's change shows after *Reload*, as everywhere
 in Atlas (no push yet, upstream suggestion 46).
 
 ## 6. Roles
 
 The table is for those who may *Change* an interface (`editor`). The list page shows them *Edit as table*
-([screenshot](screenshots/table-interfaces-link.png)); a viewer sees the plain list, without the link, and
+(`table-interfaces-link.png`); a viewer sees the plain list, without the link, and
 `#/interfaces/table` shows them the plain list too. Hiding is cosmetic: the server refuses a viewer's command (403).
 
 ## 7. What the frameworks give, and what is missing
@@ -125,7 +128,7 @@ view. The default list page shows it too.
 * **T-2 Which list next? Yes, as recommended:** applications (TE3), then data categories (TE4), then firewall rules with paste
   (TE5). The interfaces table is merged first so the owner can try it while the others are built.
 * **T-3 Retire from the table? Yes:** a *Retire…* item in the row's menu, with a confirmation; built in TE2 (D-122,
-  [screenshot](screenshots/table-interfaces-retire.png)). The row's menu also opens the interface's page.
+  `table-interfaces-retire.png`). The row's menu also opens the interface's page.
 * **T-4 The purpose on the default list? Yes,** it stays there.
 
 ## 11. Applications, and one table for every list (TE3, D-123)
@@ -136,7 +139,7 @@ The table is now one component over a **spec per list** (`ui/src/lib/table/`): `
 list, several of a list, a name typed with suggestions), the command that owns each column, the creating command and the
 cells a new row needs. A further list is a spec and a page of about 50 lines.
 
-**Applications** (`#/applications/table`, *Edit as table* on *Applications*, [screenshot](screenshots/table-applications.png)):
+**Applications** (`#/applications/table`, *Edit as table* on *Applications*, `table-applications.png`):
 
 | Cell | Command | Event |
 |---|---|---|
@@ -155,7 +158,7 @@ Size: the app chunk grows by +6.3 kB (+1.7 kB gzip) over TE2 (272.96 → 279.29 
 
 ## 12. Data categories (TE4, D-124)
 
-`#/data-categories/table` (*Edit as table* on *Data categories*, [screenshot](screenshots/table-data-categories.png)):
+`#/data-categories/table` (*Edit as table* on *Data categories*, `table-data-categories.png`):
 
 | Cell | Command | Event |
 |---|---|---|
@@ -170,7 +173,7 @@ once all three are in, one `Classified` carries them. The description is not a c
 
 ## 13. Firewall rules, with paste (TE5, D-125)
 
-`#/firewall-rules/table` (*Edit as table* on *Firewall rules*, [screenshot](screenshots/table-firewall-rules.png)):
+`#/firewall-rules/table` (*Edit as table* on *Firewall rules*, `table-firewall-rules.png`):
 
 | Cell | Command | Event |
 |---|---|---|
@@ -196,7 +199,7 @@ removes rather than retires (`ending` in the spec).
 ## 14. Devices (D-126)
 
 The owner (2026-12-22): *"do hosts and devices as tables too"*. `#/devices/table` (*Edit as table* on *Devices*,
-[screenshot](screenshots/table-devices.png)):
+`table-devices.png`):
 
 | Cell | Command | Event |
 |---|---|---|
@@ -213,7 +216,7 @@ projection broken on purpose).
 
 ## 15. Hosts (D-127)
 
-`#/hosts/table` (*Edit as table* on *Hosts*, [screenshot](screenshots/table-hosts.png)):
+`#/hosts/table` (*Edit as table* on *Hosts*, `table-hosts.png`):
 
 | Cell | Command | Event |
 |---|---|---|
