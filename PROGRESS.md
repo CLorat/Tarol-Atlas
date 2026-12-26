@@ -159,9 +159,11 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 * `PageTabs.svelte`: the parts of *Protection needs*, *Network plan* and *Risks* with their numbers of rows, the tab in the address.
 * `e2e/windows.spec.ts` (6): a page in its window leads the app and comes back; a tab in the address, without reading anything
   again; a tab in its window stays there while its links lead the app; a tab of a page in a window goes into another one; a diagram fills its window and follows its size; a new row of an edit
-  table has the focus there. `a11y.spec.ts`: tabs, a window and the place of the page, axe clean. Ten deliberate breaks, one per
-  rule, each failed a test.
+  table has the focus there. `a11y.spec.ts`: tabs, a window and the place of the page, axe clean. Thirteen deliberate
+  breaks, one per rule, each failed a test.
 * The tests of assets, suppliers, risks, network plan, firewall and VPN find their tables in the tabs.
+* Every pin is at Tarol 0.8.0-beta.12, the first release with `PageWindows`. The model and the typed client generate the same
+  files as with beta.11.
 
 ### Step 13¹⁰, the menu (D-136) [verified with Tarol 0.8.0-beta.9]
 
