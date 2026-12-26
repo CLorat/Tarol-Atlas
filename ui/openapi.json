@@ -125987,6 +125987,12 @@
               "string"
             ]
           },
+          "client": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "view": {
             "type": [
               "null",
