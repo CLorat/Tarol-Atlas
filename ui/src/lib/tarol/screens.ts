@@ -5343,6 +5343,24 @@ export const screens = [
     icon: "vendor"
   },
   {
+    name: "ImportScreen",
+    context: "Atlas",
+    route: "/import",
+    title: "screen.ImportScreen",
+    reads: [],
+    actions: [],
+    roles: [
+      "editor",
+      "viewer"
+    ],
+    navigation: {
+      hidden: false,
+      group: "Settings"
+    },
+    code: true,
+    icon: "import"
+  },
+  {
     name: "GlpiLinksScreen",
     context: "Atlas",
     route: "/glpi",

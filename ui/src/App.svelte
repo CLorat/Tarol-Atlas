@@ -47,6 +47,7 @@
     import FirewallRuleTable from './lib/FirewallRuleTable.svelte';
     import HostTable from './lib/HostTable.svelte';
     import DeviceTable from './lib/DeviceTable.svelte';
+    import Import from './lib/import/Import.svelte';
     import SignInPage from './lib/SignInPage.svelte';
     import { access, type Account } from './lib/signin';
     import { app, reads, search } from './lib/tarol/screens';
@@ -198,6 +199,7 @@
         <ScreenList screen={applicationsList.screen} read={applicationsList.read} />
     {/if}
 {/snippet}
+{#snippet importPage()}<Import allowed={mayEdit('formTeam')} />{/snippet}
 {#snippet statementsPage()}<ScopeStatements />{/snippet}
 {#snippet statementPage(params: Readonly<Record<string, string>>)}<ScopeStatement id={params['id'] ?? ''} />{/snippet}
 
@@ -243,6 +245,7 @@
             '/processing-record': recordPage,
             '/scope-statements': statementsPage,
             '/scopes/:id/statement': statementPage,
+            '/import': importPage,
             '/interfaces/table': interfaceTablePage,
             '/applications/table': applicationTablePage,
             '/data-categories/table': categoryTablePage,

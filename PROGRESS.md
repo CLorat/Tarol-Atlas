@@ -155,6 +155,20 @@ deployed to the test site after every merge to `main` since step 5c (D-16), by C
 | 13¹⁴ | **Screenshots out of Git**: CI takes them on every run and keeps them as the artifact `screenshots`; CI refuses a committed picture (D-142) | done (#235) |
 | 13¹⁵ | **Old branches gone**: 175 old branches deleted here (D-143); a fresh clone is 227 MB instead of 1.8 GB | done (#236, #237) |
 | 13¹⁶ | **The first cycle removed**: off the test site (D-144), then its files, links and mentions here (D-145) | done |
+| 12 | **Import from an Excel workbook** (the owner, D-146): the page *Import* offers a workbook with a sheet per topic, checks a filled one in the browser against the model and what Atlas has, and takes it in as the editor's own commands ([docs/import.md](docs/import.md)) | in review |
+
+### Step 12, import from an Excel workbook (D-146) [verified in Chromium; the workbook in Microsoft Excel unverified]
+
+* `ui/src/lib/import`: the .xlsx read in the browser without a package, rows checked against the generated client's types and rules
+  and against Atlas's lists, then sent as the model's commands. The model has one new screen, *Import* (Settings); the backend is
+  unchanged. `tools/import-template` builds the empty workbook from the model (0.3 MB).
+* The seed's organisation as a filled workbook into an empty Atlas: 563 rows, 772 commands, none refused, 2 s. All 105 lists then
+  hold what the seeded Atlas holds, but for the old free text `vendor` of 20 items, which the workbook leaves out. The same
+  workbook again: 562 rows already there. The organisation's own row was sent again then; since then it is left too (unit and e2e test).
+* A workbook saved again by LibreOffice gives the same plan, and its formulas say what they should.
+* 239 rows wrong on purpose: each is a problem, or the hint of the workbook's own check where only cells together are wrong.
+* 24 unit tests, 3 e2e tests (axe clean). 21 deliberate breaks each failed a unit test.
+* Open: a workbook saved by Microsoft Excel **[unverified]**.
 
 ### Step 13¹³, Tarol 0.8.0-beta.13 (D-141) [verified]
 

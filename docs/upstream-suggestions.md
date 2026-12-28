@@ -2,11 +2,11 @@
 
 What the frameworks lack for Atlas, written down instead of worked around. The list starts at 15;
 [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
-Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 102.
+Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 103.
 
 ## Where each one stands
 
-The upgrade to Tarol 0.8.0-beta.4 (D-133) added 100 and 101; the others were not checked again on it, and its changelogs name none of them.
+The upgrade to Tarol 0.8.0-beta.4 (D-133) added 100 and 101, the import (D-146) 102; the others were not checked again on it, and its changelogs name none of them.
 
 Checked on 2026-12-24 against Tarol 0.8.0-beta.2 (Tarol-Net, Tarol-Language and Tarol-Svelte at the commits that ship it;
 step 13⁵): 53 open, 2 partly done, 17 done, 3 merged into another. None is obsolete. How each was
@@ -98,6 +98,7 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 | [99](#s99) | Net | The operations snapshot polls before the read-model tables exist | **open (found in this refactor)** | - |
 | [100](#s100) | Svelte | No text for `Text.Reserved` and `Text.Nul` | **open (0.8.0-beta.4)** | - |
 | [101](#s101) | Net | U+0000 in a text query is a 500 on PostgreSQL | **open (0.8.0-beta.4)** | - |
+| [102](#s102) | Net | Commands from a file: a dry run, names of what is there, every refusal | **open** | - |
 
 ## Tarol-Net: open
 
@@ -222,6 +223,19 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 * **Suggestion:** the snapshot waits for the read models to be prepared (or prepares the `projections` table itself, as
   `TarolStore.IsEmpty` does for the store since 54), or reads a missing table as "no lag yet" below `warn`.
 * **Meanwhile:** nothing to do in Atlas; one `warn` line on a first start is expected, like the `fail` line of 15.
+
+### <a id="s102"></a>102. Commands from a file: a dry run, names of what is there, every refusal
+
+**Asked by** the import (D-146). `SeedRunner` (Tarol.Changes) already turns a file of steps into commands, with names for the items
+made before. An import by a person needs three more things **[verified by reading, 0.8.0-beta.13]**:
+
+* names of items the store already has, not only of earlier steps in the same file;
+* a dry run that answers what each guard says and writes nothing;
+* every step's result: it throws at the first refusal, with the steps before it committed.
+
+**Until then** Atlas imports from the browser, through the same HTTP commands as the forms. What a guard refuses shows only when
+its command is sent. Reading a spreadsheet and matching its columns to a command's inputs (`ui/src/lib/import`) is general too, and
+could be Tarol-Svelte's counterpart to `csv.ts`, which only exports.
 
 ### <a id="s101"></a>101. U+0000 in a text query is a 500 on PostgreSQL
 
