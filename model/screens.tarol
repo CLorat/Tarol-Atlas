@@ -775,6 +775,15 @@ screen ManufacturersScreen {
   actions DefineMaker, RenameMaker, DescribeMaker, RetireMaker
 }
 
+/// The import workbook (D-146): checked against the model and Atlas, then taken in row by row as the editor's own changes.
+screen ImportScreen implemented in code {
+  route "/import"
+  title en "Import" de "Import"
+  navigation group "Settings"
+  icon "import"
+  shows Teams, Sites, BusinessProcesses, TechnicalSystems, Applications, Hosts, Requirements
+}
+
 /// Where each Atlas item stands in GLPI (D-47): what differs or was refused is a to-do; a sync run writes it.
 screen GlpiLinksScreen {
   route "/glpi"
