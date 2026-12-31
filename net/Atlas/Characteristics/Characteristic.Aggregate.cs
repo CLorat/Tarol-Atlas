@@ -19,21 +19,26 @@ public partial class Characteristic : AggregateRoot<Characteristic>
 
     public Result RenameCharacteristic(CharacteristicName name)
     {
-        if (State is CharacteristicState.Retired) return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
-        if (Name == name) return Result.Success();
+        if (State is CharacteristicState.Retired)
+            return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeCharacteristic(Option<Description> description)
     {
-        if (State is CharacteristicState.Retired) return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
+        if (State is CharacteristicState.Retired)
+            return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireCharacteristic()
     {
-        if (State is CharacteristicState.Retired) return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
-        if (State.RequireTransitionTo(CharacteristicState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is CharacteristicState.Retired)
+            return Error.Conflict(CharacteristicErrors.CharacteristicRetired);
+        if (State.RequireTransitionTo(CharacteristicState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

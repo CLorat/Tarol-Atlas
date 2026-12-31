@@ -38,16 +38,20 @@ public partial class GlpiSyncRun : AggregateRoot<GlpiSyncRun>
     /// <summary>The run went through every item; the counts are what it found.</summary>
     public Result FinishGlpiSync(DateTimeOffset finishedAt, SyncCount inSync, SyncCount differs, SyncCount refused)
     {
-        if (State is (GlpiSyncRunState.Finished or GlpiSyncRunState.Failed)) return Error.Conflict(GlpiSyncRunErrors.GlpiSyncRunOver);
-        if (State.RequireTransitionTo(GlpiSyncRunState.Finished).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is (GlpiSyncRunState.Finished or GlpiSyncRunState.Failed))
+            return Error.Conflict(GlpiSyncRunErrors.GlpiSyncRunOver);
+        if (State.RequireTransitionTo(GlpiSyncRunState.Finished).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Finished(finishedAt, inSync, differs, refused));
     }
 
     /// <summary>The run could not go through (GLPI unreachable, or not configured); the note says why.</summary>
     public Result FailGlpiSync(DateTimeOffset finishedAt, GlpiNote note)
     {
-        if (State is (GlpiSyncRunState.Finished or GlpiSyncRunState.Failed)) return Error.Conflict(GlpiSyncRunErrors.GlpiSyncRunOver);
-        if (State.RequireTransitionTo(GlpiSyncRunState.Failed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is (GlpiSyncRunState.Finished or GlpiSyncRunState.Failed))
+            return Error.Conflict(GlpiSyncRunErrors.GlpiSyncRunOver);
+        if (State.RequireTransitionTo(GlpiSyncRunState.Failed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Failed(finishedAt, note));
     }
 }

@@ -26,7 +26,8 @@ public partial class Regime : AggregateRoot<Regime>
 
     public static Result<Regime> AdoptRegime(Id<Team> owner, RegimeName name, RegimeKind kind, Option<RequirementReference> reference, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(RegimeErrors.RegimeOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RegimeErrors.RegimeOwnerDisbanded);
         var regime = new Regime(Id<Regime>.New(now));
         regime.Raise(new Adopted(owner, name, kind, reference, description));
         return regime;
@@ -34,29 +35,37 @@ public partial class Regime : AggregateRoot<Regime>
 
     public Result RenameRegime(RegimeName name)
     {
-        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
-        if (Name == name) return Result.Success();
+        if (State is RegimeState.Retired)
+            return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result ChangeRegime(RegimeKind kind, Option<RequirementReference> reference, Option<Description> description)
     {
-        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (State is RegimeState.Retired)
+            return Error.Conflict(RegimeErrors.RegimeRetired);
         return Raise(new Changed(kind, reference, description));
     }
 
     public Result ChangeRegimeOwner(Id<Team> owner, Team team)
     {
-        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(RegimeErrors.RegimeOwnerDisbanded);
+        if (State is RegimeState.Retired)
+            return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RegimeErrors.RegimeOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetireRegime()
     {
-        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
-        if (State.RequireTransitionTo(RegimeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is RegimeState.Retired)
+            return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (State.RequireTransitionTo(RegimeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
@@ -67,8 +76,10 @@ public partial class Regime : AggregateRoot<Regime>
     /// </summary>
     public Result SetRegimeThresholds(RpnThreshold actionRpn, RiskScore actionSeverity, RpnThreshold acceptableRpn)
     {
-        if (State is RegimeState.Retired) return Error.Conflict(RegimeErrors.RegimeRetired);
-        if (acceptableRpn >= actionRpn) return Invalid.Field("acceptableRpn", RegimeErrors.AcceptableNotBelowAction);
+        if (State is RegimeState.Retired)
+            return Error.Conflict(RegimeErrors.RegimeRetired);
+        if (acceptableRpn >= actionRpn)
+            return Invalid.Field("acceptableRpn", RegimeErrors.AcceptableNotBelowAction);
         return Raise(new ThresholdsSet(actionRpn, actionSeverity, acceptableRpn));
     }
 }

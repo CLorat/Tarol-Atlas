@@ -46,9 +46,12 @@ public partial class Risk : AggregateRoot<Risk>
 
     public static Result<Risk> IdentifyRisk(RiskTitle title, Option<RiskText> effect, Option<RiskText> cause, Option<Id<SpaceType>> spaceType, Option<Id<SystemType>> systemType, Option<Id<HostType>> hostType, Option<Id<EquipmentType>> equipmentType, Option<Id<DataStoreType>> dataStoreType, Option<Id<AccountType>> accountType, Option<Id<Characteristic>> characteristic, Option<Id<Space>> space, Option<Id<TechnicalSystem>> technicalSystem, Option<Id<Application>> application, Option<Id<Host>> host, Option<Id<Equipment>> equipment, Option<Id<DataStore>> dataStore, Option<Id<Account>> account, Option<Id<Vpn>> vpn, IReadOnlyList<Id<Regime>> regimes, Id<Team> owner, RiskScore severity, RiskScore occurrence, RiskScore detection, Team team, DateTimeOffset now)
     {
-        if ((spaceType.IsSome ? 1 : 0) + (systemType.IsSome ? 1 : 0) + (hostType.IsSome ? 1 : 0) + (equipmentType.IsSome ? 1 : 0) + (dataStoreType.IsSome ? 1 : 0) + (accountType.IsSome ? 1 : 0) + (characteristic.IsSome ? 1 : 0) + (space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) + (vpn.IsSome ? 1 : 0) != 1) return Invalid.Field("spaceType", RiskErrors.OneRiskTarget);
-        if (!regimes.Any()) return Invalid.Field("regimes", RiskErrors.NoRegime);
-        if (team.State != TeamState.Active) return Error.Conflict(RiskErrors.RiskOwnerDisbanded);
+        if ((spaceType.IsSome ? 1 : 0) + (systemType.IsSome ? 1 : 0) + (hostType.IsSome ? 1 : 0) + (equipmentType.IsSome ? 1 : 0) + (dataStoreType.IsSome ? 1 : 0) + (accountType.IsSome ? 1 : 0) + (characteristic.IsSome ? 1 : 0) + (space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) + (vpn.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("spaceType", RiskErrors.OneRiskTarget);
+        if (!regimes.Any())
+            return Invalid.Field("regimes", RiskErrors.NoRegime);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RiskErrors.RiskOwnerDisbanded);
         var risk = new Risk(Id<Risk>.New(now));
         risk.Raise(new Identified(title, effect, cause, spaceType, systemType, hostType, equipmentType, dataStoreType, accountType, characteristic, space, technicalSystem, application, host, equipment, dataStore, account, vpn, regimes, owner, severity, occurrence, detection));
         return risk;
@@ -57,29 +60,36 @@ public partial class Risk : AggregateRoot<Risk>
     /// <summary>Its failure mode, effect and cause.</summary>
     public Result DescribeRisk(RiskTitle title, Option<RiskText> effect, Option<RiskText> cause)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
         return Raise(new Described(title, effect, cause));
     }
 
     /// <summary>Severity, occurrence and detection before treatment.</summary>
     public Result ScoreRisk(RiskScore severity, RiskScore occurrence, RiskScore detection)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
         return Raise(new Scored(severity, occurrence, detection));
     }
 
     public Result ChangeRiskRegimes(IReadOnlyList<Id<Regime>> regimes)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (!regimes.Any()) return Invalid.Field("regimes", RiskErrors.NoRegime);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (!regimes.Any())
+            return Invalid.Field("regimes", RiskErrors.NoRegime);
         return Raise(new RegimesChanged(regimes));
     }
 
     public Result ChangeRiskOwner(Id<Team> owner, Team team)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(RiskErrors.RiskOwnerDisbanded);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RiskErrors.RiskOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -89,18 +99,24 @@ public partial class Risk : AggregateRoot<Risk>
     /// </summary>
     public Result TreatRisk(RiskTreatment treatment, Option<RiskText> treatmentNote)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (treatment == RiskTreatment.Accept) return Invalid.Field("treatment", RiskErrors.AcceptWithAccept);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (treatment == RiskTreatment.Accept)
+            return Invalid.Field("treatment", RiskErrors.AcceptWithAccept);
         return Raise(new Treated(treatment, treatmentNote));
     }
 
     /// <summary>Accept it (D-84): the role that accepts it, the day and why. Atlas keeps no names, so a role accepts (D-58 R-4).</summary>
     public Result AcceptRisk(Id<ManagementRole> acceptedBy, DateOnly acceptedOn, Option<RiskText> justification, ManagementRole managementRole, DateTimeOffset now)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (justification.IsNone) return Invalid.Field("justification", RiskErrors.AcceptanceUnjustified);
-        if (acceptedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("acceptedOn", RiskErrors.AcceptedAhead);
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(RiskErrors.AcceptorRetired);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (justification.IsNone)
+            return Invalid.Field("justification", RiskErrors.AcceptanceUnjustified);
+        if (acceptedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("acceptedOn", RiskErrors.AcceptedAhead);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(RiskErrors.AcceptorRetired);
         return Raise(new Accepted(RiskTreatment.Accept, acceptedBy, acceptedOn, justification));
     }
 
@@ -110,16 +126,21 @@ public partial class Risk : AggregateRoot<Risk>
     /// </summary>
     public Result ReduceRisk(IReadOnlyList<Id<Requirement>> reducedBy, RiskScore residualSeverity, RiskScore residualOccurrence, RiskScore residualDetection)
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (!reducedBy.Any()) return Invalid.Field("reducedBy", RiskErrors.NoReducingRequirement);
-        if (!(residualSeverity <= Severity && residualOccurrence <= Occurrence && residualDetection <= Detection)) return Invalid.Field("residualSeverity", RiskErrors.ResidualWorse);
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (!reducedBy.Any())
+            return Invalid.Field("reducedBy", RiskErrors.NoReducingRequirement);
+        if (!(residualSeverity <= Severity && residualOccurrence <= Occurrence && residualDetection <= Detection))
+            return Invalid.Field("residualSeverity", RiskErrors.ResidualWorse);
         return Raise(new Reduced(RiskTreatment.Reduce, reducedBy, residualSeverity, residualOccurrence, residualDetection));
     }
 
     public Result CloseRisk()
     {
-        if (State is RiskState.Closed) return Error.Conflict(RiskErrors.RiskClosed);
-        if (State.RequireTransitionTo(RiskState.Closed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is RiskState.Closed)
+            return Error.Conflict(RiskErrors.RiskClosed);
+        if (State.RequireTransitionTo(RiskState.Closed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Closed());
     }
 

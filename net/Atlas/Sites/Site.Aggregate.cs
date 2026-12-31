@@ -19,7 +19,8 @@ public partial class Site : AggregateRoot<Site>
 
     public static Result<Site> OpenSite(Id<Team> owner, SiteName name, IReadOnlyList<Id<SiteCategory>> categories, Option<Address> address, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(SiteErrors.OwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SiteErrors.OwnerDisbanded);
         var site = new Site(Id<Site>.New(now));
         site.Raise(new Opened(owner, name, categories, address, description));
         return site;
@@ -27,38 +28,47 @@ public partial class Site : AggregateRoot<Site>
 
     public Result RenameSite(SiteName name)
     {
-        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
-        if (Name == name) return Result.Success();
+        if (State is SiteState.Closed)
+            return Error.Conflict(SiteErrors.SiteClosed);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its address and description.</summary>
     public Result ChangeSite(Option<Address> address, Option<Description> description)
     {
-        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
+        if (State is SiteState.Closed)
+            return Error.Conflict(SiteErrors.SiteClosed);
         return Raise(new Changed(address, description));
     }
 
     /// <summary>What the site is used as: one or more site categories.</summary>
     public Result SetSiteCategories(IReadOnlyList<Id<SiteCategory>> categories)
     {
-        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
+        if (State is SiteState.Closed)
+            return Error.Conflict(SiteErrors.SiteClosed);
         return Raise(new CategoriesSet(categories));
     }
 
     /// <summary>Another team owns the site from now on.</summary>
     public Result ChangeSiteOwner(Id<Team> owner, Team team)
     {
-        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(SiteErrors.OwnerDisbanded);
+        if (State is SiteState.Closed)
+            return Error.Conflict(SiteErrors.SiteClosed);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SiteErrors.OwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result CloseSite()
     {
-        if (State is SiteState.Closed) return Error.Conflict(SiteErrors.SiteClosed);
-        if (State.RequireTransitionTo(SiteState.Closed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SiteState.Closed)
+            return Error.Conflict(SiteErrors.SiteClosed);
+        if (State.RequireTransitionTo(SiteState.Closed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Closed());
     }
 }

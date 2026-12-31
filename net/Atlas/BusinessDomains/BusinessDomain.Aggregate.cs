@@ -27,8 +27,10 @@ public partial class BusinessDomain : AggregateRoot<BusinessDomain>
     /// <summary>A subdomain of an active business domain, which is no subdomain itself: `Line haul` in `Transport`.</summary>
     public static Result<BusinessDomain> DefineSubdomain(Id<BusinessDomain> parent, BusinessDomainName name, Option<Description> description, BusinessDomain businessDomainAggregate, DateTimeOffset now)
     {
-        if (businessDomainAggregate.State != BusinessDomainState.Active) return Error.Conflict(BusinessDomainErrors.ParentDomainRetired);
-        if (businessDomainAggregate.Parent.IsSome) return Error.Conflict(BusinessDomainErrors.ParentIsSubdomain);
+        if (businessDomainAggregate.State != BusinessDomainState.Active)
+            return Error.Conflict(BusinessDomainErrors.ParentDomainRetired);
+        if (businessDomainAggregate.Parent.IsSome)
+            return Error.Conflict(BusinessDomainErrors.ParentIsSubdomain);
         var businessDomain = new BusinessDomain(Id<BusinessDomain>.New(now));
         businessDomain.Raise(new Defined(name, description, parent));
         return businessDomain;
@@ -36,24 +38,30 @@ public partial class BusinessDomain : AggregateRoot<BusinessDomain>
 
     public Result RenameBusinessDomain(BusinessDomainName name)
     {
-        if (State is BusinessDomainState.Retired) return Error.Conflict(BusinessDomainErrors.DomainRetired);
-        if (Name == name) return Result.Success();
+        if (State is BusinessDomainState.Retired)
+            return Error.Conflict(BusinessDomainErrors.DomainRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>What the domain does for the customer.</summary>
     public Result DescribeBusinessDomain(Option<Description> description)
     {
-        if (State is BusinessDomainState.Retired) return Error.Conflict(BusinessDomainErrors.DomainRetired);
+        if (State is BusinessDomainState.Retired)
+            return Error.Conflict(BusinessDomainErrors.DomainRetired);
         return Raise(new Described(description));
     }
 
     /// <summary>The domain is given up, once none of its subdomains is active.</summary>
     public Result RetireBusinessDomain(long businessDomainsCount)
     {
-        if (State is BusinessDomainState.Retired) return Error.Conflict(BusinessDomainErrors.DomainRetired);
-        if (State.RequireTransitionTo(BusinessDomainState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (businessDomainsCount > 0) return Error.Conflict(BusinessDomainErrors.HasActiveSubdomains);
+        if (State is BusinessDomainState.Retired)
+            return Error.Conflict(BusinessDomainErrors.DomainRetired);
+        if (State.RequireTransitionTo(BusinessDomainState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (businessDomainsCount > 0)
+            return Error.Conflict(BusinessDomainErrors.HasActiveSubdomains);
         return Raise(new Retired());
     }
 }

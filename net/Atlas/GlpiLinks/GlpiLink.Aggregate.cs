@@ -42,49 +42,56 @@ public partial class GlpiLink : AggregateRoot<GlpiLink>
     /// </summary>
     public Result RecordGlpiTickets(TicketCount openTickets)
     {
-        if (OpenTickets.IsSome && OpenTickets.GetValueOrThrow() == openTickets) return Result.Success();
+        if (OpenTickets.IsSome && OpenTickets.GetValueOrThrow() == openTickets)
+            return Result.Success();
         return Raise(new TicketsCounted(openTickets));
     }
 
     /// <summary>The sync opened or found the Change for a planned item and read its status (D-69); recorded only when something changed.</summary>
     public Result RecordGlpiChange(GlpiId change, GlpiChangeStatus changeStatus, bool changeDone)
     {
-        if (Change.IsSome && Change.GetValueOrThrow() == change && ChangeStatus.IsSome && ChangeStatus.GetValueOrThrow() == changeStatus && ChangeDone == changeDone) return Result.Success();
+        if (Change.IsSome && Change.GetValueOrThrow() == change && ChangeStatus.IsSome && ChangeStatus.GetValueOrThrow() == changeStatus && ChangeDone == changeDone)
+            return Result.Success();
         return Raise(new ChangeChecked(change, changeStatus, changeDone));
     }
 
     /// <summary>The impact relations the sync wrote for the item and still has a reason for (D-77).</summary>
     public Result RecordGlpiImpacts(IReadOnlyList<GlpiImpactRef> impacts)
     {
-        if (Impacts.SequenceEqual(impacts)) return Result.Success();
+        if (Impacts.SequenceEqual(impacts))
+            return Result.Success();
         return Raise(new ImpactsRecorded(impacts));
     }
 
     /// <summary>The item is no longer planned: its done Change is no longer a to-do (D-69). The Change stays on the link.</summary>
     public Result EndGlpiChangeWait()
     {
-        if (ChangeDone == false) return Result.Success();
+        if (ChangeDone == false)
+            return Result.Success();
         return Raise(new ChangeWaitEnded(false));
     }
 
     /// <summary>The sync wrote the item to GLPI, or found it the same as Atlas's.</summary>
     public Result RecordGlpiWrite(AtlasItemName name, Option<Id<Site>> site, Option<Id<Space>> space, GlpiId glpiId, GlpiFingerprint fingerprint, DateTimeOffset checkedAt)
     {
-        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.InSync && Fingerprint.IsSome && Fingerprint.GetValueOrThrow() == fingerprint && Name == name) return Result.Success();
+        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.InSync && Fingerprint.IsSome && Fingerprint.GetValueOrThrow() == fingerprint && Name == name)
+            return Result.Success();
         return Raise(new Written(site, space, name, glpiId, fingerprint, checkedAt, GlpiStatus.InSync, Option.None));
     }
 
     /// <summary>The item differs from GLPI: not there yet, or changed on either side. A dry run records only this.</summary>
     public Result RecordGlpiDifference(AtlasItemName name, Option<Id<Site>> site, Option<Id<Space>> space, Option<GlpiId> glpiId, GlpiNote note, DateTimeOffset checkedAt)
     {
-        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.Differs && Note.IsSome && Note.GetValueOrThrow() == note && Name == name) return Result.Success();
+        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.Differs && Note.IsSome && Note.GetValueOrThrow() == note && Name == name)
+            return Result.Success();
         return Raise(new Differed(site, space, name, glpiId, note, checkedAt, GlpiStatus.Differs));
     }
 
     /// <summary>GLPI refused the item; the note says why.</summary>
     public Result RecordGlpiRefusal(AtlasItemName name, Option<Id<Site>> site, Option<Id<Space>> space, GlpiNote note, DateTimeOffset checkedAt)
     {
-        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.Refused && Note.IsSome && Note.GetValueOrThrow() == note && Name == name) return Result.Success();
+        if (Status.IsSome && Status.GetValueOrThrow() == GlpiStatus.Refused && Note.IsSome && Note.GetValueOrThrow() == note && Name == name)
+            return Result.Success();
         return Raise(new Refused(site, space, name, note, checkedAt, GlpiStatus.Refused));
     }
 }

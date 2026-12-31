@@ -31,7 +31,8 @@ public partial class Equipment : AggregateRoot<Equipment>
 
     public static Result<Equipment> AddEquipment(EquipmentName name, EquipmentKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
         var equipment = new Equipment(Id<Equipment>.New(now));
         equipment.Raise(new Added(name, kind, vendor, model, space, owner, description));
         return equipment;
@@ -40,7 +41,8 @@ public partial class Equipment : AggregateRoot<Equipment>
     /// <summary>Equipment not yet in use (D-68); PutEquipmentIntoUse once it runs.</summary>
     public static Result<Equipment> PlanEquipment(EquipmentName name, EquipmentKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
         var equipment = new Equipment(Id<Equipment>.New(now));
         equipment.Raise(new Planned(name, kind, vendor, model, space, owner, description));
         return equipment;
@@ -48,28 +50,34 @@ public partial class Equipment : AggregateRoot<Equipment>
 
     public Result PutEquipmentIntoUse()
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (State.RequireTransitionTo(EquipmentState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (State.RequireTransitionTo(EquipmentState.InUse).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new PutIntoUse());
     }
 
     public Result RenameEquipment(EquipmentName name)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (Name == name) return Result.Success();
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its maker, model and what it is for.</summary>
     public Result ChangeEquipment(Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Description> description)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
         return Raise(new Changed(vendor, model, description));
     }
 
     public Result MoveEquipment(Option<Id<Space>> space)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
         return Raise(new Moved(space));
     }
 
@@ -79,8 +87,10 @@ public partial class Equipment : AggregateRoot<Equipment>
     /// </summary>
     public Result AssignEquipmentDependencies(IReadOnlyList<Id<Equipment>> dependsOn)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (DependsOn.SequenceEqual(dependsOn)) return Result.Success();
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (DependsOn.SequenceEqual(dependsOn))
+            return Result.Success();
         return Raise(new DependenciesAssigned(dependsOn));
     }
 
@@ -90,39 +100,51 @@ public partial class Equipment : AggregateRoot<Equipment>
     /// </summary>
     public Result PairEquipment(Id<Equipment> partner, Equipment equipment)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (equipment.Kind != Kind) return Invalid.Field("partner", EquipmentErrors.PartnerOtherKind);
-        if (equipment.State == EquipmentState.Retired) return Error.Conflict(EquipmentErrors.PartnerRetired);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (equipment.Kind != Kind)
+            return Invalid.Field("partner", EquipmentErrors.PartnerOtherKind);
+        if (equipment.State == EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.PartnerRetired);
         return Raise(new Paired(partner));
     }
 
     public Result UnpairEquipment()
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (RedundantWith.IsNone) return Result.Success();
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (RedundantWith.IsNone)
+            return Result.Success();
         return Raise(new Unpaired(default));
     }
 
     public Result ChangeEquipmentOwner(Id<Team> owner, Team team)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(EquipmentErrors.EquipmentOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetireEquipment()
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (State.RequireTransitionTo(EquipmentState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (State.RequireTransitionTo(EquipmentState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
     /// <summary>Who makes the equipment (D-91), from the manufacturers in use.</summary>
     public Result SetEquipmentMaker(Id<Maker> maker, Maker makerAggregate)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (makerAggregate.State != MakerState.Active)
+            return Error.Conflict(MakerErrors.MakerNotInUse);
         return Raise(new MakerSet(maker));
     }
 
@@ -132,23 +154,29 @@ public partial class Equipment : AggregateRoot<Equipment>
     /// </summary>
     public Result AssignEquipmentSegments(IReadOnlyList<Id<Segment>> segments)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (Segments.SequenceEqual(segments)) return Result.Success();
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (Segments.SequenceEqual(segments))
+            return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the equipment's kind.</summary>
     public Result SetEquipmentType(Id<EquipmentType> type, EquipmentType equipmentType)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
-        if (equipmentType.State != EquipmentTypeState.Active) return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
-        if (equipmentType.Behaviour != Kind) return Invalid.Field("type", EquipmentErrors.EquipmentTypeBehaviour);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (equipmentType.State != EquipmentTypeState.Active)
+            return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
+        if (equipmentType.Behaviour != Kind)
+            return Invalid.Field("type", EquipmentErrors.EquipmentTypeBehaviour);
         return Raise(new Typed(type));
     }
 
     public Result AssignEquipmentCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is EquipmentState.Retired) return Error.Conflict(EquipmentErrors.EquipmentRetired);
+        if (State is EquipmentState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 

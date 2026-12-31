@@ -25,28 +25,35 @@ public partial class SystemType : AggregateRoot<SystemType>
     /// <summary>What a system of this type is when it is added; the systems already added keep theirs (D-42).</summary>
     public Result SetSystemTypeIsoDefault(bool isoRelevant)
     {
-        if (State is SystemTypeState.Retired) return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
-        if (IsoRelevant == isoRelevant) return Result.Success();
+        if (State is SystemTypeState.Retired)
+            return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
+        if (IsoRelevant == isoRelevant)
+            return Result.Success();
         return Raise(new IsoDefaultSet(isoRelevant));
     }
 
     public Result RenameSystemType(SystemTypeName name)
     {
-        if (State is SystemTypeState.Retired) return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
-        if (Name == name) return Result.Success();
+        if (State is SystemTypeState.Retired)
+            return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeSystemType(Option<Description> description)
     {
-        if (State is SystemTypeState.Retired) return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
+        if (State is SystemTypeState.Retired)
+            return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireSystemType()
     {
-        if (State is SystemTypeState.Retired) return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
-        if (State.RequireTransitionTo(SystemTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SystemTypeState.Retired)
+            return Error.Conflict(SystemTypeErrors.SystemTypeRetired);
+        if (State.RequireTransitionTo(SystemTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

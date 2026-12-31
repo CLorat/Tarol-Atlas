@@ -17,8 +17,10 @@ public partial class Need : AggregateRoot<Need>
 
     public static Result<Need> RecordNeed(Id<BusinessProcess> process, Id<Space> space, NeedImportance importance, ProtectionLevel protection, Option<Description> note, BusinessProcess businessProcess, Space spaceAggregate, DateTimeOffset now)
     {
-        if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(NeedErrors.ProcessNotActive);
-        if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(NeedErrors.SpaceNotActive);
+        if (businessProcess.State != BusinessProcessState.Active)
+            return Error.Conflict(NeedErrors.ProcessNotActive);
+        if (spaceAggregate.State != SpaceState.Active)
+            return Error.Conflict(NeedErrors.SpaceNotActive);
         var need = new Need(Id<Need>.New(now));
         need.Raise(new Recorded(process, space, importance, protection, note));
         return need;
@@ -26,14 +28,17 @@ public partial class Need : AggregateRoot<Need>
 
     public Result ChangeNeed(NeedImportance importance, ProtectionLevel protection, Option<Description> note)
     {
-        if (State is NeedState.Dropped) return Error.Conflict(NeedErrors.NeedDropped);
+        if (State is NeedState.Dropped)
+            return Error.Conflict(NeedErrors.NeedDropped);
         return Raise(new Changed(importance, protection, note));
     }
 
     public Result DropNeed()
     {
-        if (State is NeedState.Dropped) return Error.Conflict(NeedErrors.NeedDropped);
-        if (State.RequireTransitionTo(NeedState.Dropped).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is NeedState.Dropped)
+            return Error.Conflict(NeedErrors.NeedDropped);
+        if (State.RequireTransitionTo(NeedState.Dropped).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Dropped());
     }
 }

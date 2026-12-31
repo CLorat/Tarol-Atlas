@@ -12,8 +12,10 @@ public partial class SpaceAccess : AggregateRoot<SpaceAccess>
 
     public static Result<SpaceAccess> GrantSpaceAccess(Id<ManagementRole> role, Id<Space> space, SpaceEntry admission, ManagementRole managementRole, Space spaceAggregate, DateTimeOffset now)
     {
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(SpaceAccessErrors.EntryRoleRetired);
-        if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(SpaceAccessErrors.EntrySpaceRetired);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(SpaceAccessErrors.EntryRoleRetired);
+        if (spaceAggregate.State != SpaceState.Active)
+            return Error.Conflict(SpaceAccessErrors.EntrySpaceRetired);
         var spaceAccess = new SpaceAccess(Id<SpaceAccess>.New(now));
         spaceAccess.Raise(new Granted(role, space, admission));
         return spaceAccess;
@@ -21,15 +23,19 @@ public partial class SpaceAccess : AggregateRoot<SpaceAccess>
 
     public Result ChangeSpaceAccess(SpaceEntry admission)
     {
-        if (State is SpaceAccessState.Withdrawn) return Error.Conflict(SpaceAccessErrors.SpaceAccessWithdrawn);
-        if (Admission == admission) return Result.Success();
+        if (State is SpaceAccessState.Withdrawn)
+            return Error.Conflict(SpaceAccessErrors.SpaceAccessWithdrawn);
+        if (Admission == admission)
+            return Result.Success();
         return Raise(new EntryChanged(admission));
     }
 
     public Result WithdrawSpaceAccess()
     {
-        if (State is SpaceAccessState.Withdrawn) return Error.Conflict(SpaceAccessErrors.SpaceAccessWithdrawn);
-        if (State.RequireTransitionTo(SpaceAccessState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SpaceAccessState.Withdrawn)
+            return Error.Conflict(SpaceAccessErrors.SpaceAccessWithdrawn);
+        if (State.RequireTransitionTo(SpaceAccessState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

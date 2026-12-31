@@ -20,22 +20,27 @@ public partial class NetworkZone : AggregateRoot<NetworkZone>
 
     public Result RenameNetworkZone(ZoneName name)
     {
-        if (State is NetworkZoneState.Retired) return Error.Conflict(NetworkZoneErrors.ZoneRetired);
-        if (Name == name) return Result.Success();
+        if (State is NetworkZoneState.Retired)
+            return Error.Conflict(NetworkZoneErrors.ZoneRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its trust level and what it is for.</summary>
     public Result ChangeNetworkZone(TrustLevel trust, Option<Description> description)
     {
-        if (State is NetworkZoneState.Retired) return Error.Conflict(NetworkZoneErrors.ZoneRetired);
+        if (State is NetworkZoneState.Retired)
+            return Error.Conflict(NetworkZoneErrors.ZoneRetired);
         return Raise(new Changed(trust, description));
     }
 
     public Result RetireNetworkZone()
     {
-        if (State is NetworkZoneState.Retired) return Error.Conflict(NetworkZoneErrors.ZoneRetired);
-        if (State.RequireTransitionTo(NetworkZoneState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is NetworkZoneState.Retired)
+            return Error.Conflict(NetworkZoneErrors.ZoneRetired);
+        if (State.RequireTransitionTo(NetworkZoneState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

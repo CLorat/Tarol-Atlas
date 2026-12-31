@@ -19,7 +19,8 @@ public partial class Communication : AggregateRoot<Communication>
 
     public static Result<Communication> AddCommunication(Id<Team> owner, CommunicationSubject subject, CommunicationAudience audience, CommunicationTiming timing, CommunicationChannel channel, IReadOnlyList<Id<Regime>> regimes, IReadOnlyList<Id<BusinessProcess>> processes, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(CommunicationErrors.CommunicationOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(CommunicationErrors.CommunicationOwnerDisbanded);
         var communication = new Communication(Id<Communication>.New(now));
         communication.Raise(new Added(owner, subject, audience, timing, channel, regimes, processes));
         return communication;
@@ -27,22 +28,28 @@ public partial class Communication : AggregateRoot<Communication>
 
     public Result ChangeCommunication(CommunicationSubject subject, CommunicationAudience audience, CommunicationTiming timing, CommunicationChannel channel, IReadOnlyList<Id<Regime>> regimes, IReadOnlyList<Id<BusinessProcess>> processes)
     {
-        if (State is CommunicationState.Retired) return Error.Conflict(CommunicationErrors.CommunicationRetired);
+        if (State is CommunicationState.Retired)
+            return Error.Conflict(CommunicationErrors.CommunicationRetired);
         return Raise(new Changed(subject, audience, timing, channel, regimes, processes));
     }
 
     public Result ChangeCommunicationOwner(Id<Team> owner, Team team)
     {
-        if (State is CommunicationState.Retired) return Error.Conflict(CommunicationErrors.CommunicationRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(CommunicationErrors.CommunicationOwnerDisbanded);
+        if (State is CommunicationState.Retired)
+            return Error.Conflict(CommunicationErrors.CommunicationRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(CommunicationErrors.CommunicationOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetireCommunication()
     {
-        if (State is CommunicationState.Retired) return Error.Conflict(CommunicationErrors.CommunicationRetired);
-        if (State.RequireTransitionTo(CommunicationState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is CommunicationState.Retired)
+            return Error.Conflict(CommunicationErrors.CommunicationRetired);
+        if (State.RequireTransitionTo(CommunicationState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

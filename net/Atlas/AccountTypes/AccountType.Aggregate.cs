@@ -20,21 +20,26 @@ public partial class AccountType : AggregateRoot<AccountType>
 
     public Result RenameAccountType(AccountTypeName name)
     {
-        if (State is AccountTypeState.Retired) return Error.Conflict(AccountErrors.AccountTypeNotInUse);
-        if (Name == name) return Result.Success();
+        if (State is AccountTypeState.Retired)
+            return Error.Conflict(AccountErrors.AccountTypeNotInUse);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeAccountType(Option<Description> description)
     {
-        if (State is AccountTypeState.Retired) return Error.Conflict(AccountErrors.AccountTypeNotInUse);
+        if (State is AccountTypeState.Retired)
+            return Error.Conflict(AccountErrors.AccountTypeNotInUse);
         return Raise(new Described(description));
     }
 
     public Result RetireAccountType()
     {
-        if (State is AccountTypeState.Retired) return Error.Conflict(AccountErrors.AccountTypeNotInUse);
-        if (State.RequireTransitionTo(AccountTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is AccountTypeState.Retired)
+            return Error.Conflict(AccountErrors.AccountTypeNotInUse);
+        if (State.RequireTransitionTo(AccountTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

@@ -35,8 +35,10 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
 
     public static Result<TechnicalSystem> AddTechnicalSystem(SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
-        if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        if (systemType.State != SystemTypeState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
         technicalSystem.Raise(new Added(name, type, vendor, Option.None, owner, description, default, units, systemType.IsoRelevant));
         return technicalSystem;
@@ -45,8 +47,10 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     /// <summary>Not yet in use, checked as AddTechnicalSystem checks (D-68); PutTechnicalSystemIntoUse once it is.</summary>
     public static Result<TechnicalSystem> PlanTechnicalSystem(SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, Team team, SystemType systemType, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
-        if (systemType.State != SystemTypeState.Active) return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        if (systemType.State != SystemTypeState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemTypeRetiredChosen);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
         technicalSystem.Raise(new Planned(name, type, vendor, Option.None, owner, description, default, units, systemType.IsoRelevant));
         return technicalSystem;
@@ -55,8 +59,10 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     /// <summary>A part of a technical system in use, a technical system itself: `Compressor set 1` of the `Cold store refrigeration`.</summary>
     public static Result<TechnicalSystem> AddSubsystem(Id<TechnicalSystem> parent, SystemName name, Id<SystemType> type, Option<Id<Vendor>> vendor, Id<Team> owner, Option<Description> description, Option<Units> units, TechnicalSystem technicalSystemAggregate, Team team, SystemType systemType, DateTimeOffset now)
     {
-        if (technicalSystemAggregate.State == TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.WholeRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        if (technicalSystemAggregate.State == TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.WholeRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         var technicalSystem = new TechnicalSystem(Id<TechnicalSystem>.New(now));
         technicalSystem.Raise(new Added(name, type, vendor, Option.None, owner, description, parent, units, systemType.IsoRelevant));
         return technicalSystem;
@@ -64,37 +70,45 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
 
     public Result RenameTechnicalSystem(SystemName name)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        if (Name == name) return Result.Success();
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its type, its vendor, what it is for. The vendor as noted before stays a note (D-43).</summary>
     public Result ChangeTechnicalSystem(Id<SystemType> type, Option<Id<Vendor>> vendor, Option<Description> description)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
         return Raise(new Changed(type, vendor, VendorText, description));
     }
 
     public Result ChangeTechnicalSystemOwner(Id<Team> owner, Team team)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(TechnicalSystemErrors.SystemOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>The space it stands in, fixed or mobile, or none (D-42): the telematics unit in the reefer trailers. Its owner stays.</summary>
     public Result LocateTechnicalSystem(Option<Id<Space>> location)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
         return Raise(new Located(location));
     }
 
     /// <summary>How many units of it are in use, or none (D-42). A system located in a fleet counts one per unit of the fleet instead.</summary>
     public Result CountTechnicalSystemUnits(Option<Units> units)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
         return Raise(new UnitsCounted(units));
     }
 
@@ -104,31 +118,39 @@ public partial class TechnicalSystem : AggregateRoot<TechnicalSystem>
     /// </summary>
     public Result SetTechnicalSystemIsoRelevance(bool isoRelevant)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        if (IsoRelevant == isoRelevant) return Result.Success();
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (IsoRelevant == isoRelevant)
+            return Result.Success();
         return Raise(new IsoRelevanceSet(isoRelevant));
     }
 
     /// <summary>No longer used, once no process needs it.</summary>
     public Result RetireTechnicalSystem(long systemNeedsCount)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        if (State.RequireTransitionTo(TechnicalSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (systemNeedsCount > 0) return Error.Conflict(TechnicalSystemErrors.StillNeeded);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State.RequireTransitionTo(TechnicalSystemState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (systemNeedsCount > 0)
+            return Error.Conflict(TechnicalSystemErrors.StillNeeded);
         return Raise(new Retired());
     }
 
     /// <summary>Planned, now in use (D-68).</summary>
     public Result PutTechnicalSystemIntoUse()
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
-        if (State.RequireTransitionTo(TechnicalSystemState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State.RequireTransitionTo(TechnicalSystemState.InUse).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new PutIntoUse());
     }
 
     public Result AssignTechnicalSystemCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is TechnicalSystemState.Retired) return Error.Conflict(TechnicalSystemErrors.SystemRetired);
+        if (State is TechnicalSystemState.Retired)
+            return Error.Conflict(TechnicalSystemErrors.SystemRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

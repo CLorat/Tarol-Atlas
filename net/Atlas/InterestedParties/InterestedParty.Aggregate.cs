@@ -17,7 +17,8 @@ public partial class InterestedParty : AggregateRoot<InterestedParty>
 
     public static Result<InterestedParty> AddInterestedParty(Id<Team> owner, PartyName name, PartyKind kind, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(InterestedPartyErrors.PartyOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(InterestedPartyErrors.PartyOwnerDisbanded);
         var interestedParty = new InterestedParty(Id<InterestedParty>.New(now));
         interestedParty.Raise(new Added(owner, name, kind, description));
         return interestedParty;
@@ -25,31 +26,40 @@ public partial class InterestedParty : AggregateRoot<InterestedParty>
 
     public Result RenameInterestedParty(PartyName name)
     {
-        if (State is InterestedPartyState.Retired) return Error.Conflict(InterestedPartyErrors.PartyRetired);
-        if (Name == name) return Result.Success();
+        if (State is InterestedPartyState.Retired)
+            return Error.Conflict(InterestedPartyErrors.PartyRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result ChangeInterestedParty(PartyKind kind, Option<Description> description)
     {
-        if (State is InterestedPartyState.Retired) return Error.Conflict(InterestedPartyErrors.PartyRetired);
+        if (State is InterestedPartyState.Retired)
+            return Error.Conflict(InterestedPartyErrors.PartyRetired);
         return Raise(new Changed(kind, description));
     }
 
     public Result ChangeInterestedPartyOwner(Id<Team> owner, Team team)
     {
-        if (State is InterestedPartyState.Retired) return Error.Conflict(InterestedPartyErrors.PartyRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(InterestedPartyErrors.PartyOwnerDisbanded);
+        if (State is InterestedPartyState.Retired)
+            return Error.Conflict(InterestedPartyErrors.PartyRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(InterestedPartyErrors.PartyOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>A party is no longer relevant once none of its requirements is in force.</summary>
     public Result RetireInterestedParty(long requirementsCount)
     {
-        if (State is InterestedPartyState.Retired) return Error.Conflict(InterestedPartyErrors.PartyRetired);
-        if (State.RequireTransitionTo(InterestedPartyState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (requirementsCount > 0) return Error.Conflict(InterestedPartyErrors.HasActiveRequirements);
+        if (State is InterestedPartyState.Retired)
+            return Error.Conflict(InterestedPartyErrors.PartyRetired);
+        if (State.RequireTransitionTo(InterestedPartyState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (requirementsCount > 0)
+            return Error.Conflict(InterestedPartyErrors.HasActiveRequirements);
         return Raise(new Retired());
     }
 }

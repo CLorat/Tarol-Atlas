@@ -14,8 +14,10 @@ public partial class DataProcessing : AggregateRoot<DataProcessing>
 
     public static Result<DataProcessing> RecordDataProcessing(Id<Application> application, Id<DataCategory> category, Option<UsePurpose> purpose, LegalBasis? basis, Option<RetentionPeriod> keptFor, Application applicationAggregate, DataCategory dataCategory, DateTimeOffset now)
     {
-        if (applicationAggregate.State == ApplicationState.Retired) return Error.Conflict(DataProcessingErrors.ProcessingApplicationRetired);
-        if (dataCategory.State != DataCategoryState.Active) return Error.Conflict(DataProcessingErrors.ProcessingCategoryRetired);
+        if (applicationAggregate.State == ApplicationState.Retired)
+            return Error.Conflict(DataProcessingErrors.ProcessingApplicationRetired);
+        if (dataCategory.State != DataCategoryState.Active)
+            return Error.Conflict(DataProcessingErrors.ProcessingCategoryRetired);
         var dataProcessing = new DataProcessing(Id<DataProcessing>.New(now));
         dataProcessing.Raise(new Recorded(application, category, purpose, basis.ToOption(), keptFor));
         return dataProcessing;
@@ -23,14 +25,17 @@ public partial class DataProcessing : AggregateRoot<DataProcessing>
 
     public Result ChangeDataProcessing(Option<UsePurpose> purpose, LegalBasis? basis, Option<RetentionPeriod> keptFor)
     {
-        if (State is DataProcessingState.Ended) return Error.Conflict(DataProcessingErrors.DataProcessingEnded);
+        if (State is DataProcessingState.Ended)
+            return Error.Conflict(DataProcessingErrors.DataProcessingEnded);
         return Raise(new Changed(purpose, basis.ToOption(), keptFor));
     }
 
     public Result EndDataProcessing()
     {
-        if (State is DataProcessingState.Ended) return Error.Conflict(DataProcessingErrors.DataProcessingEnded);
-        if (State.RequireTransitionTo(DataProcessingState.Ended).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataProcessingState.Ended)
+            return Error.Conflict(DataProcessingErrors.DataProcessingEnded);
+        if (State.RequireTransitionTo(DataProcessingState.Ended).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Ended());
     }
 }

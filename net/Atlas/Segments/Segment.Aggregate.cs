@@ -20,8 +20,10 @@ public partial class Segment : AggregateRoot<Segment>
 
     public static Result<Segment> AddSegment(SegmentName name, Id<NetworkZone> zone, Option<Id<Site>> site, Option<VlanId> vlan, Option<Subnet> subnet, Option<IpAddress> gateway, Id<Team> owner, Option<Description> description, NetworkZone networkZone, Team team, DateTimeOffset now)
     {
-        if (networkZone.State != NetworkZoneState.Active) return Error.Conflict(SegmentErrors.SegmentZoneRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(SegmentErrors.SegmentOwnerDisbanded);
+        if (networkZone.State != NetworkZoneState.Active)
+            return Error.Conflict(SegmentErrors.SegmentZoneRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SegmentErrors.SegmentOwnerDisbanded);
         var segment = new Segment(Id<Segment>.New(now));
         segment.Raise(new Added(name, zone, site, vlan, subnet, gateway, owner, description));
         return segment;
@@ -29,47 +31,60 @@ public partial class Segment : AggregateRoot<Segment>
 
     public Result RenameSegment(SegmentName name)
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        if (Name == name) return Result.Success();
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its site, VLAN, subnet, gateway and what it is for.</summary>
     public Result ChangeSegment(Option<Id<Site>> site, Option<VlanId> vlan, Option<Subnet> subnet, Option<IpAddress> gateway, Option<Description> description)
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
         return Raise(new Changed(site, vlan, subnet, gateway, description));
     }
 
     /// <summary>The zone it belongs to, e.g. once a network moves from the office zone to its own.</summary>
     public Result ChangeSegmentZone(Id<NetworkZone> zone, NetworkZone networkZone)
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        if (Zone == zone) return Result.Success();
-        if (networkZone.State != NetworkZoneState.Active) return Error.Conflict(SegmentErrors.SegmentZoneRetired);
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (Zone == zone)
+            return Result.Success();
+        if (networkZone.State != NetworkZoneState.Active)
+            return Error.Conflict(SegmentErrors.SegmentZoneRetired);
         return Raise(new Zoned(zone));
     }
 
     public Result ChangeSegmentOwner(Id<Team> owner, Team team)
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(SegmentErrors.SegmentOwnerDisbanded);
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SegmentErrors.SegmentOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetireSegment()
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        if (State.RequireTransitionTo(SegmentState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (State.RequireTransitionTo(SegmentState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
     /// <summary>The device that routes a segment (D-102): a router, a firewall, or a layer-3 switch.</summary>
     public Result RouteSegment(Id<Equipment> routedBy, Equipment equipment)
     {
-        if (State is SegmentState.Retired) return Error.Conflict(SegmentErrors.SegmentRetired);
-        if (!(equipment.Kind == EquipmentKind.Router || equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.Switch)) return Error.Conflict(SegmentErrors.SegmentRouterKind);
+        if (State is SegmentState.Retired)
+            return Error.Conflict(SegmentErrors.SegmentRetired);
+        if (!(equipment.Kind == EquipmentKind.Router || equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.Switch))
+            return Error.Conflict(SegmentErrors.SegmentRouterKind);
         return Raise(new Routed(routedBy));
     }
 }

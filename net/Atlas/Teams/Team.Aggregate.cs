@@ -38,7 +38,8 @@ public partial class Team : AggregateRoot<Team>
     /// </summary>
     public static Result<Team> FormSubTeam(Id<Team> partOf, TeamName name, Option<Description> description, Option<Id<ManagementRole>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule, Team teamAggregate, DateTimeOffset now)
     {
-        if (teamAggregate.State != TeamState.Active) return Error.Conflict(TeamErrors.ParentTeamDisbanded);
+        if (teamAggregate.State != TeamState.Active)
+            return Error.Conflict(TeamErrors.ParentTeamDisbanded);
         var team = new Team(Id<Team>.New(now));
         team.Raise(new FormedInside(name, description, lead, mail, chat, phone, onCall, onCallSchedule, partOf));
         return team;
@@ -50,31 +51,39 @@ public partial class Team : AggregateRoot<Team>
     /// </summary>
     public Result ReportTeamTo(Id<Team> reportsTo, Team team)
     {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
-        if (ReportsTo.IsSome && ReportsTo.GetValueOrThrow() == reportsTo) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(TeamErrors.ReportsToDisbanded);
+        if (State is TeamState.Disbanded)
+            return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (ReportsTo.IsSome && ReportsTo.GetValueOrThrow() == reportsTo)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(TeamErrors.ReportsToDisbanded);
         return Raise(new ReportingSet(reportsTo));
     }
 
     /// <summary>The team reports to no one (D-52): the top of the organigram.</summary>
     public Result StopTeamReporting()
     {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
-        if (ReportsTo.IsNone) return Result.Success();
+        if (State is TeamState.Disbanded)
+            return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (ReportsTo.IsNone)
+            return Result.Success();
         return Raise(new ReportingSet(default));
     }
 
     public Result RenameTeam(TeamName name)
     {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
-        if (Name == name) return Result.Success();
+        if (State is TeamState.Disbanded)
+            return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>The role that leads it, how to reach it and how it is on call.</summary>
     public Result ChangeTeam(Option<Description> description, Option<Id<ManagementRole>> lead, Option<MailAddress> mail, Option<ChatChannel> chat, Option<PhoneNumber> phone, Option<OnCallNote> onCall, Option<Url> onCallSchedule)
     {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (State is TeamState.Disbanded)
+            return Error.Conflict(TeamErrors.TeamDisbanded);
         return Raise(new Changed(description, lead, mail, chat, phone, onCall, onCallSchedule));
     }
 
@@ -84,9 +93,12 @@ public partial class Team : AggregateRoot<Team>
     /// </summary>
     public Result DisbandTeam(long sitesCount)
     {
-        if (State is TeamState.Disbanded) return Error.Conflict(TeamErrors.TeamDisbanded);
-        if (State.RequireTransitionTo(TeamState.Disbanded).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (sitesCount > 0) return Error.Conflict(TeamErrors.OwnsSites);
+        if (State is TeamState.Disbanded)
+            return Error.Conflict(TeamErrors.TeamDisbanded);
+        if (State.RequireTransitionTo(TeamState.Disbanded).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (sitesCount > 0)
+            return Error.Conflict(TeamErrors.OwnsSites);
         return Raise(new Disbanded());
     }
 }

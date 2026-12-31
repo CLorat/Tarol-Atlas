@@ -23,22 +23,27 @@ public partial class OperatingSystem : AggregateRoot<OperatingSystem>
 
     public Result RenameOperatingSystem(OperatingSystemName name)
     {
-        if (State is OperatingSystemState.Retired) return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
-        if (Name == name) return Result.Success();
+        if (State is OperatingSystemState.Retired)
+            return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its family and the day its support ends, e.g. once the vendor extends it.</summary>
     public Result ChangeOperatingSystem(OsFamily family, DateOnly? endOfSupport)
     {
-        if (State is OperatingSystemState.Retired) return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
+        if (State is OperatingSystemState.Retired)
+            return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
         return Raise(new Changed(family, endOfSupport.ToOption()));
     }
 
     public Result RetireOperatingSystem()
     {
-        if (State is OperatingSystemState.Retired) return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
-        if (State.RequireTransitionTo(OperatingSystemState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is OperatingSystemState.Retired)
+            return Error.Conflict(OperatingSystemErrors.OperatingSystemRetired);
+        if (State.RequireTransitionTo(OperatingSystemState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

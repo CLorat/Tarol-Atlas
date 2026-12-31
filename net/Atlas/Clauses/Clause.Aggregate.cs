@@ -20,7 +20,8 @@ public partial class Clause : AggregateRoot<Clause>
     /// <summary>A clause of a regime that is followed.</summary>
     public static Result<Clause> RecordClause(Id<Regime> regime, ClauseCode code, ClauseTitle title, Option<ClauseGroup> group, Option<Description> description, Regime regimeAggregate, DateTimeOffset now)
     {
-        if (regimeAggregate.State != RegimeState.Active) return Error.Conflict(ClauseErrors.RegimeNotFollowed);
+        if (regimeAggregate.State != RegimeState.Active)
+            return Error.Conflict(ClauseErrors.RegimeNotFollowed);
         var clause = new Clause(Id<Clause>.New(now));
         clause.Raise(new Recorded(regime, code, title, group, description));
         return clause;
@@ -28,7 +29,8 @@ public partial class Clause : AggregateRoot<Clause>
 
     public Result ChangeClause(ClauseCode code, ClauseTitle title, Option<ClauseGroup> group, Option<Description> description)
     {
-        if (State is ClauseState.Withdrawn) return Error.Conflict(ClauseErrors.ClauseWithdrawn);
+        if (State is ClauseState.Withdrawn)
+            return Error.Conflict(ClauseErrors.ClauseWithdrawn);
         return Raise(new Changed(code, title, group, description));
     }
 
@@ -38,15 +40,19 @@ public partial class Clause : AggregateRoot<Clause>
     /// </summary>
     public Result SetClauseApplicability(ClauseApplicability applicability, Option<Description> justification)
     {
-        if (State is ClauseState.Withdrawn) return Error.Conflict(ClauseErrors.ClauseWithdrawn);
-        if (!(applicability == ClauseApplicability.Applicable || justification.IsSome)) return Invalid.Field("justification", ClauseErrors.JustificationNeeded);
+        if (State is ClauseState.Withdrawn)
+            return Error.Conflict(ClauseErrors.ClauseWithdrawn);
+        if (!(applicability == ClauseApplicability.Applicable || justification.IsSome))
+            return Invalid.Field("justification", ClauseErrors.JustificationNeeded);
         return Raise(new ApplicabilitySet(applicability, justification));
     }
 
     public Result WithdrawClause()
     {
-        if (State is ClauseState.Withdrawn) return Error.Conflict(ClauseErrors.ClauseWithdrawn);
-        if (State.RequireTransitionTo(ClauseState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ClauseState.Withdrawn)
+            return Error.Conflict(ClauseErrors.ClauseWithdrawn);
+        if (State.RequireTransitionTo(ClauseState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

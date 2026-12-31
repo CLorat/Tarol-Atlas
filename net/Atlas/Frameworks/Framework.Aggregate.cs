@@ -20,22 +20,27 @@ public partial class Framework : AggregateRoot<Framework>
 
     public Result RenameFramework(FrameworkName name)
     {
-        if (State is FrameworkState.Retired) return Error.Conflict(FrameworkErrors.FrameworkRetired);
-        if (Name == name) return Result.Success();
+        if (State is FrameworkState.Retired)
+            return Error.Conflict(FrameworkErrors.FrameworkRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its family and the day its support ends, e.g. once the maintainer extends it.</summary>
     public Result ChangeFramework(FrameworkFamily family, DateOnly? endOfSupport)
     {
-        if (State is FrameworkState.Retired) return Error.Conflict(FrameworkErrors.FrameworkRetired);
+        if (State is FrameworkState.Retired)
+            return Error.Conflict(FrameworkErrors.FrameworkRetired);
         return Raise(new Changed(family, endOfSupport.ToOption()));
     }
 
     public Result RetireFramework()
     {
-        if (State is FrameworkState.Retired) return Error.Conflict(FrameworkErrors.FrameworkRetired);
-        if (State.RequireTransitionTo(FrameworkState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is FrameworkState.Retired)
+            return Error.Conflict(FrameworkErrors.FrameworkRetired);
+        if (State.RequireTransitionTo(FrameworkState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

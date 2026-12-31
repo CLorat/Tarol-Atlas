@@ -30,10 +30,14 @@ public partial class Vpn : AggregateRoot<Vpn>
 
     public static Result<Vpn> AddVpn(VpnName name, VpnKind kind, Id<Equipment> gateway, Option<Id<Equipment>> peerGateway, Option<Id<Vendor>> peerVendor, IReadOnlyList<Id<Segment>> segments, Option<Encryption> encryption, IReadOnlyList<Id<ManagementRole>> roles, bool mfa, Option<VpnClient> client, Id<Team> owner, Option<Description> description, Equipment equipment, Team team, DateTimeOffset now)
     {
-        if (!(kind == VpnKind.SiteToSite ? (peerGateway.IsSome ? 1 : 0) + (peerVendor.IsSome ? 1 : 0) == 1 : peerGateway.IsNone && peerVendor.IsNone)) return Invalid.Field("peerGateway", VpnErrors.OnePeer);
-        if (!(equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.Router)) return Error.Conflict(VpnErrors.NotAGateway);
-        if (equipment.State == EquipmentState.Retired) return Error.Conflict(VpnErrors.GatewayRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(VpnErrors.VpnOwnerDisbanded);
+        if (!(kind == VpnKind.SiteToSite ? (peerGateway.IsSome ? 1 : 0) + (peerVendor.IsSome ? 1 : 0) == 1 : peerGateway.IsNone && peerVendor.IsNone))
+            return Invalid.Field("peerGateway", VpnErrors.OnePeer);
+        if (!(equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.Router))
+            return Error.Conflict(VpnErrors.NotAGateway);
+        if (equipment.State == EquipmentState.Retired)
+            return Error.Conflict(VpnErrors.GatewayRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(VpnErrors.VpnOwnerDisbanded);
         var vpn = new Vpn(Id<Vpn>.New(now));
         vpn.Raise(new Added(name, kind, gateway, peerGateway, peerVendor, segments, encryption, roles, mfa, client, owner, description));
         return vpn;
@@ -41,31 +45,39 @@ public partial class Vpn : AggregateRoot<Vpn>
 
     public Result RenameVpn(VpnName name)
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
-        if (Name == name) return Result.Success();
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>A tunnel's other end, the segments routed, its encryption and description.</summary>
     public Result ChangeVpn(Option<Id<Equipment>> peerGateway, Option<Id<Vendor>> peerVendor, IReadOnlyList<Id<Segment>> segments, Option<Encryption> encryption, Option<Description> description)
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
-        if (!(Kind == VpnKind.SiteToSite ? (peerGateway.IsSome ? 1 : 0) + (peerVendor.IsSome ? 1 : 0) == 1 : peerGateway.IsNone && peerVendor.IsNone)) return Invalid.Field("peerGateway", VpnErrors.OnePeer);
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
+        if (!(Kind == VpnKind.SiteToSite ? (peerGateway.IsSome ? 1 : 0) + (peerVendor.IsSome ? 1 : 0) == 1 : peerGateway.IsNone && peerVendor.IsNone))
+            return Invalid.Field("peerGateway", VpnErrors.OnePeer);
         return Raise(new Changed(peerGateway, peerVendor, segments, encryption, description));
     }
 
     /// <summary>Who may connect through remote access, with which factor and client.</summary>
     public Result ChangeVpnAccess(IReadOnlyList<Id<ManagementRole>> roles, bool mfa, Option<VpnClient> client)
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
         return Raise(new AccessChanged(roles, mfa, client));
     }
 
     public Result ChangeVpnOwner(Id<Team> owner, Team team)
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(VpnErrors.VpnOwnerDisbanded);
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(VpnErrors.VpnOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -75,15 +87,19 @@ public partial class Vpn : AggregateRoot<Vpn>
     /// </summary>
     public Result ReviewVpn(DateOnly reviewedOn, ReviewDays reviewDays, DateTimeOffset now)
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
-        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", VpnErrors.VpnReviewedInTheFuture);
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("reviewedOn", VpnErrors.VpnReviewedInTheFuture);
         return Raise(new Reviewed(reviewedOn, reviewDays));
     }
 
     public Result RetireVpn()
     {
-        if (State is VpnState.Retired) return Error.Conflict(VpnErrors.VpnRetired);
-        if (State.RequireTransitionTo(VpnState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is VpnState.Retired)
+            return Error.Conflict(VpnErrors.VpnRetired);
+        if (State.RequireTransitionTo(VpnState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

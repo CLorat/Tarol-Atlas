@@ -37,9 +37,12 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     /// </summary>
     public static Result<BusinessProcess> DefineProcess(Id<BusinessArea> area, Id<Team> owner, ProcessName name, ProcessKind kind, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Regime>> regimes, BusinessArea businessArea, Team team, DateTimeOffset now)
     {
-        if (businessArea.State != BusinessAreaState.Active) return Error.Conflict(BusinessProcessErrors.AreaNotActive);
-        if (team.State != TeamState.Active) return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
-        if (!domains.Any()) return Error.Conflict(BusinessProcessErrors.NoDomain);
+        if (businessArea.State != BusinessAreaState.Active)
+            return Error.Conflict(BusinessProcessErrors.AreaNotActive);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
+        if (!domains.Any())
+            return Error.Conflict(BusinessProcessErrors.NoDomain);
         var businessProcess = new BusinessProcess(Id<BusinessProcess>.New(now));
         businessProcess.Raise(new Defined(area, owner, name, kind, domains, description, inputs, outputs, boundary, sites, regimes));
         return businessProcess;
@@ -47,45 +50,54 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
 
     public Result RenameProcess(ProcessName name)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (Name == name) return Result.Success();
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>What it is for, its inputs and results, where it starts and ends.</summary>
     public Result DescribeProcess(Option<Description> description, Option<ProcessInputs> inputs, Option<ProcessOutputs> outputs, Option<ProcessBoundary> boundary)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new Described(description, inputs, outputs, boundary));
     }
 
     /// <summary>Value-creating, management or supporting.</summary>
     public Result ClassifyProcess(ProcessKind kind)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (Kind == kind) return Result.Success();
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (Kind == kind)
+            return Result.Success();
         return Raise(new Classified(kind));
     }
 
     /// <summary>The business domains it supports: at least one.</summary>
     public Result SetProcessDomains(IReadOnlyList<Id<BusinessDomain>> domains)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (!domains.Any()) return Error.Conflict(BusinessProcessErrors.NoDomain);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (!domains.Any())
+            return Error.Conflict(BusinessProcessErrors.NoDomain);
         return Raise(new DomainsSet(domains));
     }
 
     /// <summary>The sites it runs at.</summary>
     public Result SetProcessSites(IReadOnlyList<Id<Site>> sites)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new SitesSet(sites));
     }
 
     /// <summary>The regimes it falls under (D-17): `Storage and cold chain` falls under ISO/IEC 27001, ISO 9001, EU GDP and TAPA FSR.</summary>
     public Result SetProcessRegimes(IReadOnlyList<Id<Regime>> regimes)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new RegimesSet(regimes));
     }
 
@@ -96,38 +108,48 @@ public partial class BusinessProcess : AggregateRoot<BusinessProcess>
     /// </summary>
     public Result SetProcessDeliveries(IReadOnlyList<Id<BusinessProcess>> deliversTo)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new DeliveriesSet(deliversTo));
     }
 
     /// <summary>Why the process processes personal data and on what legal basis (D-90, GDPR Art. 30 (1) b, Art. 6).</summary>
     public Result DescribeProcessing(Option<UsePurpose> purpose, LegalBasis? basis)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
         return Raise(new ProcessingDescribed(purpose, basis.ToOption()));
     }
 
     /// <summary>Into another active business area.</summary>
     public Result MoveProcess(Id<BusinessArea> area, BusinessArea businessArea)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (Area == area) return Result.Success();
-        if (businessArea.State != BusinessAreaState.Active) return Error.Conflict(BusinessProcessErrors.AreaNotActive);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (Area == area)
+            return Result.Success();
+        if (businessArea.State != BusinessAreaState.Active)
+            return Error.Conflict(BusinessProcessErrors.AreaNotActive);
         return Raise(new Moved(area));
     }
 
     public Result ChangeProcessOwner(Id<Team> owner, Team team)
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(BusinessProcessErrors.ProcessOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetireProcess()
     {
-        if (State is BusinessProcessState.Retired) return Error.Conflict(BusinessProcessErrors.ProcessRetired);
-        if (State.RequireTransitionTo(BusinessProcessState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is BusinessProcessState.Retired)
+            return Error.Conflict(BusinessProcessErrors.ProcessRetired);
+        if (State.RequireTransitionTo(BusinessProcessState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

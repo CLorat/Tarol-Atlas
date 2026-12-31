@@ -23,7 +23,8 @@ public partial class Objective : AggregateRoot<Objective>
 
     public static Result<Objective> SetObjective(Id<Team> owner, ObjectiveTitle title, Option<Description> description, Option<ObjectiveMeasure> measure, Option<ObjectiveTarget> target, Option<RoleText> plan, DateOnly dueOn, IReadOnlyList<Id<Regime>> regimes, IReadOnlyList<Id<BusinessProcess>> processes, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(ObjectiveErrors.ObjectiveOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ObjectiveErrors.ObjectiveOwnerDisbanded);
         var objective = new Objective(Id<Objective>.New(now));
         objective.Raise(new Set(owner, title, description, measure, target, plan, dueOn, regimes, processes));
         return objective;
@@ -32,29 +33,37 @@ public partial class Objective : AggregateRoot<Objective>
     /// <summary>Its title, measure, target, plan, day, regimes and processes, while it is open.</summary>
     public Result ChangeObjective(ObjectiveTitle title, Option<Description> description, Option<ObjectiveMeasure> measure, Option<ObjectiveTarget> target, Option<RoleText> plan, DateOnly dueOn, IReadOnlyList<Id<Regime>> regimes, IReadOnlyList<Id<BusinessProcess>> processes)
     {
-        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed)) return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
+        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed))
+            return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
         return Raise(new Changed(title, description, measure, target, plan, dueOn, regimes, processes));
     }
 
     public Result ChangeObjectiveOwner(Id<Team> owner, Team team)
     {
-        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed)) return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(ObjectiveErrors.ObjectiveOwnerDisbanded);
+        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed))
+            return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ObjectiveErrors.ObjectiveOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result AchieveObjective(Option<Description> outcome)
     {
-        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed)) return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
-        if (State.RequireTransitionTo(ObjectiveState.Achieved).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed))
+            return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
+        if (State.RequireTransitionTo(ObjectiveState.Achieved).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Achieved(outcome));
     }
 
     public Result MissObjective(Option<Description> outcome)
     {
-        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed)) return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
-        if (State.RequireTransitionTo(ObjectiveState.Missed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is (ObjectiveState.Achieved or ObjectiveState.Missed))
+            return Error.Conflict(ObjectiveErrors.ObjectiveClosed);
+        if (State.RequireTransitionTo(ObjectiveState.Missed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Missed(outcome));
     }
 }

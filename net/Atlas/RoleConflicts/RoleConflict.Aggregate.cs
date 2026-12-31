@@ -16,8 +16,10 @@ public partial class RoleConflict : AggregateRoot<RoleConflict>
 
     public static Result<RoleConflict> DeclareRoleConflict(Id<ManagementRole> role, Id<ManagementRole> other, RoleText reason, ManagementRole managementRole, DateTimeOffset now)
     {
-        if (role == other) return Invalid.Field("other", RoleConflictErrors.RoleConflictWithItself);
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(RoleConflictErrors.ConflictRoleRetired);
+        if (role == other)
+            return Invalid.Field("other", RoleConflictErrors.RoleConflictWithItself);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(RoleConflictErrors.ConflictRoleRetired);
         var roleConflict = new RoleConflict(Id<RoleConflict>.New(now));
         roleConflict.Raise(new Declared(role, other, reason));
         return roleConflict;
@@ -25,8 +27,10 @@ public partial class RoleConflict : AggregateRoot<RoleConflict>
 
     public Result WithdrawRoleConflict()
     {
-        if (State is RoleConflictState.Withdrawn) return Error.Conflict(RoleConflictErrors.RoleConflictWithdrawn);
-        if (State.RequireTransitionTo(RoleConflictState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is RoleConflictState.Withdrawn)
+            return Error.Conflict(RoleConflictErrors.RoleConflictWithdrawn);
+        if (State.RequireTransitionTo(RoleConflictState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

@@ -15,8 +15,10 @@ public partial class ApplicationAccess : AggregateRoot<ApplicationAccess>
 
     public static Result<ApplicationAccess> GrantApplicationAccess(Id<ManagementRole> role, Id<Application> application, AccessLevel level, ManagementRole managementRole, Application applicationAggregate, DateTimeOffset now)
     {
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ApplicationAccessErrors.AccessRoleRetired);
-        if (applicationAggregate.State != ApplicationState.InUse) return Error.Conflict(ApplicationAccessErrors.AccessApplicationRetired);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(ApplicationAccessErrors.AccessRoleRetired);
+        if (applicationAggregate.State != ApplicationState.InUse)
+            return Error.Conflict(ApplicationAccessErrors.AccessApplicationRetired);
         var applicationAccess = new ApplicationAccess(Id<ApplicationAccess>.New(now));
         applicationAccess.Raise(new Granted(role, application, level));
         return applicationAccess;
@@ -24,15 +26,19 @@ public partial class ApplicationAccess : AggregateRoot<ApplicationAccess>
 
     public Result ChangeApplicationAccess(AccessLevel level)
     {
-        if (State is ApplicationAccessState.Withdrawn) return Error.Conflict(ApplicationAccessErrors.ApplicationAccessWithdrawn);
-        if (Level == level) return Result.Success();
+        if (State is ApplicationAccessState.Withdrawn)
+            return Error.Conflict(ApplicationAccessErrors.ApplicationAccessWithdrawn);
+        if (Level == level)
+            return Result.Success();
         return Raise(new LevelChanged(level));
     }
 
     public Result WithdrawApplicationAccess()
     {
-        if (State is ApplicationAccessState.Withdrawn) return Error.Conflict(ApplicationAccessErrors.ApplicationAccessWithdrawn);
-        if (State.RequireTransitionTo(ApplicationAccessState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ApplicationAccessState.Withdrawn)
+            return Error.Conflict(ApplicationAccessErrors.ApplicationAccessWithdrawn);
+        if (State.RequireTransitionTo(ApplicationAccessState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

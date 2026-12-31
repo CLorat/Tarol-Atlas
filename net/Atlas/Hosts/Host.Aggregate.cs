@@ -41,8 +41,10 @@ public partial class Host : AggregateRoot<Host>
     /// <summary>The equipment a host depends on (D-74): its PDUs, the switches it is connected to, the SAN it stores on.</summary>
     public Result AssignHostDependencies(IReadOnlyList<Id<Equipment>> dependsOn)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (DependsOn.SequenceEqual(dependsOn)) return Result.Success();
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (DependsOn.SequenceEqual(dependsOn))
+            return Result.Success();
         return Raise(new DependenciesAssigned(dependsOn));
     }
 
@@ -53,12 +55,18 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public static Result<Host> AddHost(HostName name, HostKind kind, Option<Id<OperatingSystem>> operatingSystem, Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (!(kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
-        if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
-        if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
-        if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
-        if (!(kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
-        if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
+        if (!(kind != HostKind.Physical || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
+        if (!(kind != HostKind.Virtual || runsOn.IsSome))
+            return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
+        if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone))
+            return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
+        if (!(space.IsNone || kind == HostKind.Physical))
+            return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(kind != HostKind.Cluster || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(HostErrors.HostOwnerDisbanded);
         var host = new Host(Id<Host>.New(now));
         host.Raise(new Added(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
         return host;
@@ -67,12 +75,18 @@ public partial class Host : AggregateRoot<Host>
     /// <summary>A host not yet in use, as AddHost places it (D-68); PutHostIntoUse once it runs.</summary>
     public static Result<Host> PlanHost(HostName name, HostKind kind, Option<Id<OperatingSystem>> operatingSystem, Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region, Id<Team> owner, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (!(kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
-        if (!(kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
-        if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
-        if (!(space.IsNone || kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
-        if (!(kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
-        if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
+        if (!(kind != HostKind.Physical || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
+        if (!(kind != HostKind.Virtual || runsOn.IsSome))
+            return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
+        if (!(kind != HostKind.Cloud || runsOn.IsNone && space.IsNone))
+            return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
+        if (!(space.IsNone || kind == HostKind.Physical))
+            return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(kind != HostKind.Cluster || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(HostErrors.HostOwnerDisbanded);
         var host = new Host(Id<Host>.New(now));
         host.Raise(new Planned(name, kind, operatingSystem, runsOn, space, provider, Option.None, region, owner, description));
         return host;
@@ -80,15 +94,18 @@ public partial class Host : AggregateRoot<Host>
 
     public Result RenameHost(HostName name)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Name == name) return Result.Success();
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its operating system, e.g. after an upgrade, and what it is for.</summary>
     public Result ChangeHost(Option<Id<OperatingSystem>> operatingSystem, Option<Description> description)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
         return Raise(new Changed(operatingSystem, description));
     }
 
@@ -99,20 +116,29 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public Result MoveHost(Option<Id<Host>> runsOn, Option<Id<Space>> space, Option<Id<Vendor>> provider, Option<CloudRegion> region)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (!(Kind != HostKind.Physical || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
-        if (!(Kind != HostKind.Virtual || runsOn.IsSome)) return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
-        if (!(Kind != HostKind.Cloud || runsOn.IsNone && space.IsNone)) return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
-        if (!(space.IsNone || Kind == HostKind.Physical)) return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
-        if (!(Kind != HostKind.Cluster || runsOn.IsNone)) return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (!(Kind != HostKind.Physical || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.PhysicalRunsOnNothing);
+        if (!(Kind != HostKind.Virtual || runsOn.IsSome))
+            return Invalid.Field("runsOn", HostErrors.VirtualNeedsHost);
+        if (!(Kind != HostKind.Cloud || runsOn.IsNone && space.IsNone))
+            return Invalid.Field("runsOn", HostErrors.CloudIsNotPlaced);
+        if (!(space.IsNone || Kind == HostKind.Physical))
+            return Invalid.Field("space", HostErrors.OnlyPhysicalStands);
+        if (!(Kind != HostKind.Cluster || runsOn.IsNone))
+            return Invalid.Field("runsOn", HostErrors.ClusterIsNotPlaced);
         return Raise(new Moved(runsOn, space, provider, ProviderText, region));
     }
 
     public Result ChangeHostOwner(Id<Team> owner, Team team)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(HostErrors.HostOwnerDisbanded);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(HostErrors.HostOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -122,8 +148,10 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public Result RetireHost()
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (State.RequireTransitionTo(HostState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (State.RequireTransitionTo(HostState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
@@ -133,18 +161,24 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public Result JoinCluster(Id<Host> cluster, Host host)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Kind != HostKind.Physical) return Error.Conflict(HostErrors.MemberNotPhysical);
-        if (host.Kind != HostKind.Cluster) return Invalid.Field("cluster", HostErrors.MemberOfNoCluster);
-        if (host.State == HostState.Retired) return Error.Conflict(HostErrors.ClusterRetired);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (Kind != HostKind.Physical)
+            return Error.Conflict(HostErrors.MemberNotPhysical);
+        if (host.Kind != HostKind.Cluster)
+            return Invalid.Field("cluster", HostErrors.MemberOfNoCluster);
+        if (host.State == HostState.Retired)
+            return Error.Conflict(HostErrors.ClusterRetired);
         return Raise(new JoinedCluster(cluster));
     }
 
     /// <summary>A server leaves its cluster (D-70), e.g. before it is retired or moved to another task.</summary>
     public Result LeaveCluster()
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (MemberOf.IsNone) return Result.Success();
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (MemberOf.IsNone)
+            return Result.Success();
         return Raise(new LeftCluster(default));
     }
 
@@ -154,25 +188,32 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public Result NameClusterManager(Id<Application> manager, Application application)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Kind != HostKind.Cluster) return Error.Conflict(HostErrors.ManagedOnlyCluster);
-        if (application.State == ApplicationState.Retired) return Error.Conflict(HostErrors.ManagerRetired);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (Kind != HostKind.Cluster)
+            return Error.Conflict(HostErrors.ManagedOnlyCluster);
+        if (application.State == ApplicationState.Retired)
+            return Error.Conflict(HostErrors.ManagerRetired);
         return Raise(new ManagerNamed(manager));
     }
 
     /// <summary>The cluster's manager is no longer recorded (D-72).</summary>
     public Result DropClusterManager()
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (ManagedBy.IsNone) return Result.Success();
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (ManagedBy.IsNone)
+            return Result.Success();
         return Raise(new ManagerDropped(default));
     }
 
     /// <summary>A planned host is now in use (D-68).</summary>
     public Result PutHostIntoUse()
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (State.RequireTransitionTo(HostState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (State.RequireTransitionTo(HostState.InUse).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new PutIntoUse());
     }
 
@@ -182,30 +223,37 @@ public partial class Host : AggregateRoot<Host>
     /// </summary>
     public Result AssignHostSegments(IReadOnlyList<Id<Segment>> segments)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (Segments.SequenceEqual(segments)) return Result.Success();
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (Segments.SequenceEqual(segments))
+            return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 
     /// <summary>One IP address of a host, for documentation (D-95); nothing checks it against its segments' subnets.</summary>
     public Result SetHostAddress(Option<IpAddress> address)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
         return Raise(new AddressSet(address));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the host's kind.</summary>
     public Result SetHostType(Id<HostType> type, HostType hostType)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
-        if (hostType.State != HostTypeState.Active) return Error.Conflict(HostErrors.HostTypeNotInUse);
-        if (hostType.Behaviour != Kind) return Invalid.Field("type", HostErrors.HostTypeBehaviour);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
+        if (hostType.State != HostTypeState.Active)
+            return Error.Conflict(HostErrors.HostTypeNotInUse);
+        if (hostType.Behaviour != Kind)
+            return Invalid.Field("type", HostErrors.HostTypeBehaviour);
         return Raise(new Typed(type));
     }
 
     public Result AssignHostCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is HostState.Retired) return Error.Conflict(HostErrors.HostRetired);
+        if (State is HostState.Retired)
+            return Error.Conflict(HostErrors.HostRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

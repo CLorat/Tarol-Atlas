@@ -23,8 +23,10 @@ public partial class DataStore : AggregateRoot<DataStore>
 
     public static Result<DataStore> AddDataStore(Id<TechnicalSystem> system, ComponentName name, StoreKind kind, Option<StoreTechnology> technology, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
+        if (technicalSystem.State == TechnicalSystemState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
         var dataStore = new DataStore(Id<DataStore>.New(now));
         dataStore.Raise(new Added(system, name, kind, technology, owner, description));
         return dataStore;
@@ -33,8 +35,10 @@ public partial class DataStore : AggregateRoot<DataStore>
     /// <summary>Not yet in use, checked as AddDataStore checks (D-68); PutDataStoreIntoUse once it is.</summary>
     public static Result<DataStore> PlanDataStore(Id<TechnicalSystem> system, ComponentName name, StoreKind kind, Option<StoreTechnology> technology, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
+        if (technicalSystem.State == TechnicalSystemState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreSystemRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
         var dataStore = new DataStore(Id<DataStore>.New(now));
         dataStore.Raise(new Planned(system, name, kind, technology, owner, description));
         return dataStore;
@@ -42,15 +46,18 @@ public partial class DataStore : AggregateRoot<DataStore>
 
     public Result RenameDataStore(ComponentName name)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (Name == name) return Result.Success();
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its kind, what it runs on, what it holds.</summary>
     public Result ChangeDataStore(StoreKind kind, Option<StoreTechnology> technology, Option<Description> description)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
         return Raise(new Changed(kind, technology, description));
     }
 
@@ -60,16 +67,21 @@ public partial class DataStore : AggregateRoot<DataStore>
     /// </summary>
     public Result AssignDataStoreHosts(IReadOnlyList<Id<Host>> hosts)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (Hosts.SequenceEqual(hosts)) return Result.Success();
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (Hosts.SequenceEqual(hosts))
+            return Result.Success();
         return Raise(new HostsAssigned(hosts));
     }
 
     public Result ChangeDataStoreOwner(Id<Team> owner, Team team)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DataStoreErrors.DataStoreOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -79,16 +91,20 @@ public partial class DataStore : AggregateRoot<DataStore>
     /// </summary>
     public Result RetireDataStore()
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (State.RequireTransitionTo(DataStoreState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (State.RequireTransitionTo(DataStoreState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
     /// <summary>Planned, now in use (D-68).</summary>
     public Result PutDataStoreIntoUse()
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (State.RequireTransitionTo(DataStoreState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (State.RequireTransitionTo(DataStoreState.InUse).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new PutIntoUse());
     }
 
@@ -98,24 +114,31 @@ public partial class DataStore : AggregateRoot<DataStore>
     /// </summary>
     public Result SetDataStoreEngine(Id<Framework> engine, Framework framework)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (framework.State != FrameworkState.Active) return Error.Conflict(FrameworkErrors.EngineNotInUse);
-        if (framework.Family != FrameworkFamily.Database) return Invalid.Field("engine", FrameworkErrors.EngineNotADatabase);
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (framework.State != FrameworkState.Active)
+            return Error.Conflict(FrameworkErrors.EngineNotInUse);
+        if (framework.Family != FrameworkFamily.Database)
+            return Invalid.Field("engine", FrameworkErrors.EngineNotADatabase);
         return Raise(new EngineSet(engine));
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the data store's kind.</summary>
     public Result SetDataStoreType(Id<DataStoreType> type, DataStoreType dataStoreType)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
-        if (dataStoreType.State != DataStoreTypeState.Active) return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
-        if (dataStoreType.Behaviour != Kind) return Invalid.Field("type", DataStoreErrors.DataStoreTypeBehaviour);
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (dataStoreType.State != DataStoreTypeState.Active)
+            return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
+        if (dataStoreType.Behaviour != Kind)
+            return Invalid.Field("type", DataStoreErrors.DataStoreTypeBehaviour);
         return Raise(new Typed(type));
     }
 
     public Result AssignDataStoreCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is DataStoreState.Retired) return Error.Conflict(DataStoreErrors.DataStoreRetired);
+        if (State is DataStoreState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

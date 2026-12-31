@@ -14,8 +14,10 @@ public partial class DataStorage : AggregateRoot<DataStorage>
 
     public static Result<DataStorage> RecordDataStorage(Id<DataStore> dataStore, Id<DataCategory> category, Option<UsePurpose> purpose, LegalBasis? basis, Option<RetentionPeriod> keptFor, DataStore dataStoreAggregate, DataCategory dataCategory, DateTimeOffset now)
     {
-        if (dataStoreAggregate.State == DataStoreState.Retired) return Error.Conflict(DataStorageErrors.StorageDataStoreRetired);
-        if (dataCategory.State != DataCategoryState.Active) return Error.Conflict(DataStorageErrors.StorageCategoryRetired);
+        if (dataStoreAggregate.State == DataStoreState.Retired)
+            return Error.Conflict(DataStorageErrors.StorageDataStoreRetired);
+        if (dataCategory.State != DataCategoryState.Active)
+            return Error.Conflict(DataStorageErrors.StorageCategoryRetired);
         var dataStorage = new DataStorage(Id<DataStorage>.New(now));
         dataStorage.Raise(new Recorded(dataStore, category, purpose, basis.ToOption(), keptFor));
         return dataStorage;
@@ -23,14 +25,17 @@ public partial class DataStorage : AggregateRoot<DataStorage>
 
     public Result ChangeDataStorage(Option<UsePurpose> purpose, LegalBasis? basis, Option<RetentionPeriod> keptFor)
     {
-        if (State is DataStorageState.Ended) return Error.Conflict(DataStorageErrors.DataStorageEnded);
+        if (State is DataStorageState.Ended)
+            return Error.Conflict(DataStorageErrors.DataStorageEnded);
         return Raise(new Changed(purpose, basis.ToOption(), keptFor));
     }
 
     public Result EndDataStorage()
     {
-        if (State is DataStorageState.Ended) return Error.Conflict(DataStorageErrors.DataStorageEnded);
-        if (State.RequireTransitionTo(DataStorageState.Ended).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataStorageState.Ended)
+            return Error.Conflict(DataStorageErrors.DataStorageEnded);
+        if (State.RequireTransitionTo(DataStorageState.Ended).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Ended());
     }
 }

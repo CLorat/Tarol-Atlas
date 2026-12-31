@@ -19,8 +19,10 @@ public partial class DataCategory : AggregateRoot<DataCategory>
 
     public static Result<DataCategory> DefineDataCategory(DataCategoryName name, Option<Description> description, bool? personal, bool? special, IReadOnlyList<DataSubject> subjects, DateTimeOffset now)
     {
-        if (!(special is not null ? !special.Value || (personal is not null ? personal.Value : false) : true)) return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
-        if (!(personal is not null ? !personal.Value || subjects.Any() : true)) return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
+        if (!(special is not null ? !special.Value || (personal is not null ? personal.Value : false) : true))
+            return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
+        if (!(personal is not null ? !personal.Value || subjects.Any() : true))
+            return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
         var dataCategory = new DataCategory(Id<DataCategory>.New(now));
         dataCategory.Raise(new Defined(name, description, personal is not null ? personal.Value : false, special is not null ? special.Value : false, subjects));
         return dataCategory;
@@ -29,29 +31,37 @@ public partial class DataCategory : AggregateRoot<DataCategory>
     /// <summary>Whether it is personal data, of a special category (GDPR Art. 9), and whose (D-80).</summary>
     public Result ClassifyDataCategory(bool personal, bool special, IReadOnlyList<DataSubject> subjects)
     {
-        if (State is DataCategoryState.Retired) return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
-        if (!(!special || personal)) return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
-        if (!(!personal || subjects.Any())) return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
+        if (State is DataCategoryState.Retired)
+            return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
+        if (!(!special || personal))
+            return Invalid.Field("special", DataCategoryErrors.SpecialIsPersonal);
+        if (!(!personal || subjects.Any()))
+            return Invalid.Field("subjects", DataCategoryErrors.NoSubjects);
         return Raise(new Classified(personal, special, subjects));
     }
 
     public Result RenameDataCategory(DataCategoryName name)
     {
-        if (State is DataCategoryState.Retired) return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
-        if (Name == name) return Result.Success();
+        if (State is DataCategoryState.Retired)
+            return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeDataCategory(Option<Description> description)
     {
-        if (State is DataCategoryState.Retired) return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
+        if (State is DataCategoryState.Retired)
+            return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireDataCategory()
     {
-        if (State is DataCategoryState.Retired) return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
-        if (State.RequireTransitionTo(DataCategoryState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataCategoryState.Retired)
+            return Error.Conflict(DataCategoryErrors.DataCategoryRetired);
+        if (State.RequireTransitionTo(DataCategoryState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

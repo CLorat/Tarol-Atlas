@@ -20,21 +20,26 @@ public partial class HostType : AggregateRoot<HostType>
 
     public Result RenameHostType(HostTypeName name)
     {
-        if (State is HostTypeState.Retired) return Error.Conflict(HostErrors.HostTypeNotInUse);
-        if (Name == name) return Result.Success();
+        if (State is HostTypeState.Retired)
+            return Error.Conflict(HostErrors.HostTypeNotInUse);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeHostType(Option<Description> description)
     {
-        if (State is HostTypeState.Retired) return Error.Conflict(HostErrors.HostTypeNotInUse);
+        if (State is HostTypeState.Retired)
+            return Error.Conflict(HostErrors.HostTypeNotInUse);
         return Raise(new Described(description));
     }
 
     public Result RetireHostType()
     {
-        if (State is HostTypeState.Retired) return Error.Conflict(HostErrors.HostTypeNotInUse);
-        if (State.RequireTransitionTo(HostTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is HostTypeState.Retired)
+            return Error.Conflict(HostErrors.HostTypeNotInUse);
+        if (State.RequireTransitionTo(HostTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

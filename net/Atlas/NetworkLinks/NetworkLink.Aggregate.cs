@@ -28,10 +28,14 @@ public partial class NetworkLink : AggregateRoot<NetworkLink>
 
     public static Result<NetworkLink> ConnectLink(LinkName name, Id<Equipment> fromEquipment, Option<PortName> fromPort, Option<Id<Equipment>> toEquipment, Option<Id<Host>> toHost, Option<Id<Device>> toDevice, Option<PortName> toPort, LinkSpeed? speed, PortMode mode, IReadOnlyList<Id<Segment>> segments, LinkPurpose purpose, Option<Description> description, Equipment equipment, DateTimeOffset now)
     {
-        if ((toEquipment.IsSome ? 1 : 0) + (toHost.IsSome ? 1 : 0) + (toDevice.IsSome ? 1 : 0) != 1) return Invalid.Field("toEquipment", NetworkLinkErrors.OneOtherEnd);
-        if (!(mode != PortMode.Access || segments.Count <= 1)) return Invalid.Field("segments", NetworkLinkErrors.AccessCarriesOne);
-        if (!(equipment.Kind == EquipmentKind.Switch || equipment.Kind == EquipmentKind.Router || equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.LoadBalancer)) return Error.Conflict(NetworkLinkErrors.NotNetworkEquipment);
-        if (equipment.State == EquipmentState.Retired) return Error.Conflict(NetworkLinkErrors.LinkEquipmentRetired);
+        if ((toEquipment.IsSome ? 1 : 0) + (toHost.IsSome ? 1 : 0) + (toDevice.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("toEquipment", NetworkLinkErrors.OneOtherEnd);
+        if (!(mode != PortMode.Access || segments.Count <= 1))
+            return Invalid.Field("segments", NetworkLinkErrors.AccessCarriesOne);
+        if (!(equipment.Kind == EquipmentKind.Switch || equipment.Kind == EquipmentKind.Router || equipment.Kind == EquipmentKind.Firewall || equipment.Kind == EquipmentKind.LoadBalancer))
+            return Error.Conflict(NetworkLinkErrors.NotNetworkEquipment);
+        if (equipment.State == EquipmentState.Retired)
+            return Error.Conflict(NetworkLinkErrors.LinkEquipmentRetired);
         var networkLink = new NetworkLink(Id<NetworkLink>.New(now));
         networkLink.Raise(new Connected(name, fromEquipment, fromPort, toEquipment, toHost, toDevice, toPort, speed.ToOption(), mode, segments, purpose, description));
         return networkLink;
@@ -39,45 +43,56 @@ public partial class NetworkLink : AggregateRoot<NetworkLink>
 
     public Result RenameLink(LinkName name)
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
-        if (Name == name) return Result.Success();
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its ports, speed, purpose and description.</summary>
     public Result ChangeLink(Option<PortName> fromPort, Option<PortName> toPort, LinkSpeed? speed, LinkPurpose purpose, Option<Description> description)
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
         return Raise(new Changed(fromPort, toPort, speed.ToOption(), purpose, description));
     }
 
     /// <summary>Its mode and the VLANs it carries.</summary>
     public Result AssignLinkVlans(PortMode mode, IReadOnlyList<Id<Segment>> segments)
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
-        if (!(mode != PortMode.Access || segments.Count <= 1)) return Invalid.Field("segments", NetworkLinkErrors.AccessCarriesOne);
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (!(mode != PortMode.Access || segments.Count <= 1))
+            return Invalid.Field("segments", NetworkLinkErrors.AccessCarriesOne);
         return Raise(new VlansAssigned(mode, segments));
     }
 
     /// <summary>The link that backs it up (D-96). That it isn't paired with itself can't be checked (Tarol-Language 43).</summary>
     public Result PairLink(Id<NetworkLink> partner, NetworkLink networkLink)
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
-        if (networkLink.State != NetworkLinkState.Active) return Error.Conflict(NetworkLinkErrors.PartnerLinkRemoved);
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (networkLink.State != NetworkLinkState.Active)
+            return Error.Conflict(NetworkLinkErrors.PartnerLinkRemoved);
         return Raise(new Paired(partner));
     }
 
     public Result UnpairLink()
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
-        if (RedundantWith.IsNone) return Result.Success();
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (RedundantWith.IsNone)
+            return Result.Success();
         return Raise(new Unpaired(default));
     }
 
     public Result RemoveLink()
     {
-        if (State is NetworkLinkState.Removed) return Error.Conflict(NetworkLinkErrors.LinkRemoved);
-        if (State.RequireTransitionTo(NetworkLinkState.Removed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is NetworkLinkState.Removed)
+            return Error.Conflict(NetworkLinkErrors.LinkRemoved);
+        if (State.RequireTransitionTo(NetworkLinkState.Removed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Removed());
     }
 }

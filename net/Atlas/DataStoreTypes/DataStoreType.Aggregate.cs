@@ -20,21 +20,26 @@ public partial class DataStoreType : AggregateRoot<DataStoreType>
 
     public Result RenameDataStoreType(DataStoreTypeName name)
     {
-        if (State is DataStoreTypeState.Retired) return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
-        if (Name == name) return Result.Success();
+        if (State is DataStoreTypeState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeDataStoreType(Option<Description> description)
     {
-        if (State is DataStoreTypeState.Retired) return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
+        if (State is DataStoreTypeState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
         return Raise(new Described(description));
     }
 
     public Result RetireDataStoreType()
     {
-        if (State is DataStoreTypeState.Retired) return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
-        if (State.RequireTransitionTo(DataStoreTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DataStoreTypeState.Retired)
+            return Error.Conflict(DataStoreErrors.DataStoreTypeNotInUse);
+        if (State.RequireTransitionTo(DataStoreTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }
