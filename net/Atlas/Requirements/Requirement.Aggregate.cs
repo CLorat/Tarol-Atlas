@@ -47,9 +47,12 @@ public partial class Requirement : AggregateRoot<Requirement>
     /// </summary>
     public static Result<Requirement> RecordRequirement(Id<InterestedParty> party, Id<Team> owner, RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes, InterestedParty interestedParty, Team team, DateTimeOffset now)
     {
-        if (source == RequirementSource.Treatment) return Invalid.Field("source", RequirementErrors.PartyForTreatment);
-        if (interestedParty.State != InterestedPartyState.Active) return Error.Conflict(RequirementErrors.PartyNotActive);
-        if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
+        if (source == RequirementSource.Treatment)
+            return Invalid.Field("source", RequirementErrors.PartyForTreatment);
+        if (interestedParty.State != InterestedPartyState.Active)
+            return Error.Conflict(RequirementErrors.PartyNotActive);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
         var requirement = new Requirement(Id<Requirement>.New(now));
         requirement.Raise(new Recorded(party, owner, title, description, source, reference, addressed, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
         return requirement;
@@ -57,7 +60,8 @@ public partial class Requirement : AggregateRoot<Requirement>
 
     public Result ChangeRequirement(RequirementTitle title, Option<Description> description, RequirementSource source, Option<RequirementReference> reference, bool addressed, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes)
     {
-        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        if (State is RequirementState.Withdrawn)
+            return Error.Conflict(RequirementErrors.RequirementWithdrawn);
         return Raise(new Changed(title, description, source, reference, addressed, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
     }
 
@@ -67,7 +71,8 @@ public partial class Requirement : AggregateRoot<Requirement>
     /// </summary>
     public static Result<Requirement> RecordTreatmentRequirement(Id<Team> owner, RequirementTitle title, Option<Description> description, Option<RequirementReference> reference, Option<Id<Regime>> regime, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<SpaceType>> spaceTypes, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<SystemType>> systemTypes, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
         var requirement = new Requirement(Id<Requirement>.New(now));
         requirement.Raise(new RecordedFromTreatment(owner, title, description, RequirementSource.Treatment, reference, true, regime, areas, sites, spaces, spaceTypes, systems, systemTypes));
         return requirement;
@@ -76,7 +81,8 @@ public partial class Requirement : AggregateRoot<Requirement>
     /// <summary>The applications, hosts, data stores, equipment and service accounts it applies to (D-85).</summary>
     public Result LinkRequirementAssets(IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Equipment>> equipment, IReadOnlyList<Id<Account>> accounts)
     {
-        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        if (State is RequirementState.Withdrawn)
+            return Error.Conflict(RequirementErrors.RequirementWithdrawn);
         return Raise(new AssetsLinked(applications, hosts, dataStores, equipment, accounts));
     }
 
@@ -86,22 +92,28 @@ public partial class Requirement : AggregateRoot<Requirement>
     /// </summary>
     public Result CoverClauses(IReadOnlyList<Id<Clause>> clauses)
     {
-        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        if (State is RequirementState.Withdrawn)
+            return Error.Conflict(RequirementErrors.RequirementWithdrawn);
         return Raise(new ClausesCovered(clauses));
     }
 
     public Result ChangeRequirementOwner(Id<Team> owner, Team team)
     {
-        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
+        if (State is RequirementState.Withdrawn)
+            return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(RequirementErrors.RequirementOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result WithdrawRequirement()
     {
-        if (State is RequirementState.Withdrawn) return Error.Conflict(RequirementErrors.RequirementWithdrawn);
-        if (State.RequireTransitionTo(RequirementState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is RequirementState.Withdrawn)
+            return Error.Conflict(RequirementErrors.RequirementWithdrawn);
+        if (State.RequireTransitionTo(RequirementState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

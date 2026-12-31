@@ -36,15 +36,24 @@ public partial class Interface : AggregateRoot<Interface>
     /// <summary>An interface from one component to another, with what it carries.</summary>
     public static Result<Interface> AddInterface(InterfaceName name, TransferKind? kind, Option<Id<Device>> fromDevice, Option<Id<Application>> fromApplication, Option<Id<DataStore>> fromDataStore, Option<ExternalSystemName> fromExternal, Option<Id<Device>> toDevice, Option<Id<Application>> toApplication, Option<Id<DataStore>> toDataStore, Option<ExternalSystemName> toExternal, Option<Protocol> protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data, Option<Id<Team>> performedBy, Option<Id<ManagementRole>> performedByRole, TransferFrequency? frequency, Id<Team> owner, Team team, DateTimeOffset now)
     {
-        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
-        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
-        if (!(fromExternal.IsNone || toExternal.IsNone)) return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
-        if (!(protocol.IsSome || kind is not null && kind != TransferKind.Automatic)) return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
-        if (!(kind is null || kind == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome)) return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
-        if (!(kind is null || kind == TransferKind.Automatic || frequency is not null)) return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
-        if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true))) return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
-        if (!data.Any()) return Invalid.Field("data", InterfaceErrors.NoData);
-        if (team.State != TeamState.Active) return Error.Conflict(InterfaceErrors.InterfaceOwnerDisbanded);
+        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
+        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
+        if (!(fromExternal.IsNone || toExternal.IsNone))
+            return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
+        if (!(protocol.IsSome || kind is not null && kind != TransferKind.Automatic))
+            return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
+        if (!(kind is null || kind == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome))
+            return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
+        if (!(kind is null || kind == TransferKind.Automatic || frequency is not null))
+            return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
+        if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true)))
+            return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
+        if (!data.Any())
+            return Invalid.Field("data", InterfaceErrors.NoData);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(InterfaceErrors.InterfaceOwnerDisbanded);
         var @interface = new Interface(Id<Interface>.New(now));
         @interface.Raise(new Added(name, kind is not null ? kind.Value : TransferKind.Automatic, fromDevice, fromApplication, fromDataStore, fromExternal, toDevice, toApplication, toDataStore, toExternal, protocol, ports, purpose, data, performedBy, performedByRole, frequency.ToOption(), owner));
         return @interface;
@@ -52,27 +61,37 @@ public partial class Interface : AggregateRoot<Interface>
 
     public Result RenameInterface(InterfaceName name)
     {
-        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
-        if (Name == name) return Result.Success();
+        if (State is InterfaceState.Retired)
+            return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>How it moves its data, its protocol, ports, purpose, the data it carries, and who carries it out how often (D-79).</summary>
     public Result ChangeInterface(TransferKind? kind, Option<Protocol> protocol, Option<Ports> ports, InterfacePurpose purpose, IReadOnlyList<Id<DataCategory>> data, Option<Id<Team>> performedBy, Option<Id<ManagementRole>> performedByRole, TransferFrequency? frequency)
     {
-        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
-        if (!data.Any()) return Invalid.Field("data", InterfaceErrors.NoData);
-        if (!(protocol.IsSome || (kind is not null ? kind.Value : Kind) != TransferKind.Automatic)) return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
-        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome)) return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
-        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || frequency is not null)) return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
+        if (State is InterfaceState.Retired)
+            return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if (!data.Any())
+            return Invalid.Field("data", InterfaceErrors.NoData);
+        if (!(protocol.IsSome || (kind is not null ? kind.Value : Kind) != TransferKind.Automatic))
+            return Invalid.Field("protocol", InterfaceErrors.NoProtocol);
+        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || performedBy.IsSome || performedByRole.IsSome))
+            return Invalid.Field("performedBy", InterfaceErrors.NoPerformer);
+        if (!((kind is not null ? kind.Value : Kind) == TransferKind.Automatic || frequency is not null))
+            return Invalid.Field("frequency", InterfaceErrors.NoFrequency);
         return Raise(new Changed(kind is not null ? kind.Value : Kind, protocol, ports, purpose, data, performedBy, performedByRole, frequency.ToOption()));
     }
 
     public Result ChangeInterfaceOwner(Id<Team> owner, Team team)
     {
-        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(InterfaceErrors.InterfaceOwnerDisbanded);
+        if (State is InterfaceState.Retired)
+            return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(InterfaceErrors.InterfaceOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -83,18 +102,25 @@ public partial class Interface : AggregateRoot<Interface>
     /// </summary>
     public Result ReconnectInterface(Option<Id<Device>> fromDevice, Option<Id<Application>> fromApplication, Option<Id<DataStore>> fromDataStore, Option<ExternalSystemName> fromExternal, Option<Id<Device>> toDevice, Option<Id<Application>> toApplication, Option<Id<DataStore>> toDataStore, Option<ExternalSystemName> toExternal)
     {
-        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
-        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
-        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1) return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
-        if (!(fromExternal.IsNone || toExternal.IsNone)) return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
-        if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true))) return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
+        if (State is InterfaceState.Retired)
+            return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if ((fromDevice.IsSome ? 1 : 0) + (fromApplication.IsSome ? 1 : 0) + (fromDataStore.IsSome ? 1 : 0) + (fromExternal.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("fromDevice", InterfaceErrors.OneSource);
+        if ((toDevice.IsSome ? 1 : 0) + (toApplication.IsSome ? 1 : 0) + (toDataStore.IsSome ? 1 : 0) + (toExternal.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("toDevice", InterfaceErrors.OneTarget);
+        if (!(fromExternal.IsNone || toExternal.IsNone))
+            return Invalid.Field("toExternal", InterfaceErrors.BothExternal);
+        if (!((fromDevice.IsSome && toDevice.IsSome ? fromDevice.GetValueOrThrow() != toDevice.GetValueOrThrow() : true) && (fromApplication.IsSome && toApplication.IsSome ? fromApplication.GetValueOrThrow() != toApplication.GetValueOrThrow() : true) && (fromDataStore.IsSome && toDataStore.IsSome ? fromDataStore.GetValueOrThrow() != toDataStore.GetValueOrThrow() : true)))
+            return Invalid.Field("toDevice", InterfaceErrors.SameComponent);
         return Raise(new Reconnected(fromDevice, fromApplication, fromDataStore, fromExternal, toDevice, toApplication, toDataStore, toExternal));
     }
 
     public Result RetireInterface()
     {
-        if (State is InterfaceState.Retired) return Error.Conflict(InterfaceErrors.InterfaceRetired);
-        if (State.RequireTransitionTo(InterfaceState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is InterfaceState.Retired)
+            return Error.Conflict(InterfaceErrors.InterfaceRetired);
+        if (State.RequireTransitionTo(InterfaceState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

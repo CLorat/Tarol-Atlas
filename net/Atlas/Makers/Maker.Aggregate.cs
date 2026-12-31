@@ -22,21 +22,26 @@ public partial class Maker : AggregateRoot<Maker>
 
     public Result RenameMaker(MakerName name)
     {
-        if (State is MakerState.Retired) return Error.Conflict(MakerErrors.MakerRetired);
-        if (Name == name) return Result.Success();
+        if (State is MakerState.Retired)
+            return Error.Conflict(MakerErrors.MakerRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeMaker(Option<Description> description)
     {
-        if (State is MakerState.Retired) return Error.Conflict(MakerErrors.MakerRetired);
+        if (State is MakerState.Retired)
+            return Error.Conflict(MakerErrors.MakerRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireMaker()
     {
-        if (State is MakerState.Retired) return Error.Conflict(MakerErrors.MakerRetired);
-        if (State.RequireTransitionTo(MakerState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is MakerState.Retired)
+            return Error.Conflict(MakerErrors.MakerRetired);
+        if (State.RequireTransitionTo(MakerState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

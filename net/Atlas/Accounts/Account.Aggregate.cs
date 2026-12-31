@@ -28,8 +28,10 @@ public partial class Account : AggregateRoot<Account>
 
     public static Result<Account> AddAccount(AccountName name, AccountKind kind, AccountDirectory directory, Option<AccountSystem> system, Option<Id<Team>> owner, IReadOnlyList<Id<Application>> usedByApplications, IReadOnlyList<Id<Host>> usedByHosts, IReadOnlyList<Id<ManagementRole>> roles, bool rotatesItself, Option<RotationDays> rotationDays, Option<Description> description, DateTimeOffset now)
     {
-        if (!(directory != AccountDirectory.InSystem || system.IsSome)) return Invalid.Field("system", AccountErrors.NoAccountSystem);
-        if (!(rotatesItself || rotationDays.IsSome)) return Invalid.Field("rotationDays", AccountErrors.NoRotation);
+        if (!(directory != AccountDirectory.InSystem || system.IsSome))
+            return Invalid.Field("system", AccountErrors.NoAccountSystem);
+        if (!(rotatesItself || rotationDays.IsSome))
+            return Invalid.Field("rotationDays", AccountErrors.NoRotation);
         var account = new Account(Id<Account>.New(now));
         account.Raise(new Added(name, kind, directory, system, owner, usedByApplications, usedByHosts, roles, rotatesItself, rotationDays, description));
         return account;
@@ -37,53 +39,68 @@ public partial class Account : AggregateRoot<Account>
 
     public Result RenameAccount(AccountName name)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (Name == name) return Result.Success();
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its kind, where it lives, what uses it, the roles it holds and how it is rotated.</summary>
     public Result ChangeAccount(AccountKind kind, AccountDirectory directory, Option<AccountSystem> system, IReadOnlyList<Id<Application>> usedByApplications, IReadOnlyList<Id<Host>> usedByHosts, IReadOnlyList<Id<ManagementRole>> roles, bool rotatesItself, Option<RotationDays> rotationDays, Option<Description> description)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (!(directory != AccountDirectory.InSystem || system.IsSome)) return Invalid.Field("system", AccountErrors.NoAccountSystem);
-        if (!(rotatesItself || rotationDays.IsSome)) return Invalid.Field("rotationDays", AccountErrors.NoRotation);
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (!(directory != AccountDirectory.InSystem || system.IsSome))
+            return Invalid.Field("system", AccountErrors.NoAccountSystem);
+        if (!(rotatesItself || rotationDays.IsSome))
+            return Invalid.Field("rotationDays", AccountErrors.NoRotation);
         return Raise(new Changed(kind, directory, system, usedByApplications, usedByHosts, roles, rotatesItself, rotationDays, description));
     }
 
     public Result ChangeAccountOwner(Id<Team> owner, Team team)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(AccountErrors.AccountOwnerDisbanded);
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(AccountErrors.AccountOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RecordAccountRotation(DateOnly rotatedOn, DateTimeOffset now)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (rotatedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("rotatedOn", AccountErrors.RotatedInTheFuture);
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (rotatedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("rotatedOn", AccountErrors.RotatedInTheFuture);
         return Raise(new Rotated(rotatedOn));
     }
 
     public Result RetireAccount()
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (State.RequireTransitionTo(AccountState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (State.RequireTransitionTo(AccountState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
     /// <summary>Its type (D-83): one whose behaviour is the service account's kind.</summary>
     public Result SetAccountType(Id<AccountType> type, AccountType accountType)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
-        if (accountType.State != AccountTypeState.Active) return Error.Conflict(AccountErrors.AccountTypeNotInUse);
-        if (accountType.Behaviour != Kind) return Invalid.Field("type", AccountErrors.AccountTypeBehaviour);
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
+        if (accountType.State != AccountTypeState.Active)
+            return Error.Conflict(AccountErrors.AccountTypeNotInUse);
+        if (accountType.Behaviour != Kind)
+            return Invalid.Field("type", AccountErrors.AccountTypeBehaviour);
         return Raise(new Typed(type));
     }
 
     public Result AssignAccountCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is AccountState.Retired) return Error.Conflict(AccountErrors.AccountRetired);
+        if (State is AccountState.Retired)
+            return Error.Conflict(AccountErrors.AccountRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

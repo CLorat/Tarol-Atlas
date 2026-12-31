@@ -22,10 +22,14 @@ public partial class Fulfilment : AggregateRoot<Fulfilment>
     /// <summary>The first review of a requirement on an asset.</summary>
     public static Result<Fulfilment> RecordFulfilment(Id<Requirement> requirement, Option<Id<Space>> space, Option<Id<TechnicalSystem>> technicalSystem, Option<Id<Application>> application, Option<Id<Host>> host, Option<Id<Equipment>> equipment, Option<Id<DataStore>> dataStore, Option<Id<Account>> account, FulfilmentStatus status, DateOnly reviewedOn, Option<FulfilmentNote> note, Option<Url> evidence, ReviewDays reviewDays, Requirement requirementAggregate, DateTimeOffset now)
     {
-        if ((space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) != 1) return Invalid.Field("space", FulfilmentErrors.OneFulfilmentAsset);
-        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", FulfilmentErrors.ReviewedAhead);
-        if (!(note.IsSome || status == FulfilmentStatus.Fulfilled || status == FulfilmentStatus.NotApplicable)) return Invalid.Field("note", FulfilmentErrors.PartlyWithoutNote);
-        if (requirementAggregate.State != RequirementState.InForce) return Error.Conflict(FulfilmentErrors.FulfilmentRequirementWithdrawn);
+        if ((space.IsSome ? 1 : 0) + (technicalSystem.IsSome ? 1 : 0) + (application.IsSome ? 1 : 0) + (host.IsSome ? 1 : 0) + (equipment.IsSome ? 1 : 0) + (dataStore.IsSome ? 1 : 0) + (account.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("space", FulfilmentErrors.OneFulfilmentAsset);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("reviewedOn", FulfilmentErrors.ReviewedAhead);
+        if (!(note.IsSome || status == FulfilmentStatus.Fulfilled || status == FulfilmentStatus.NotApplicable))
+            return Invalid.Field("note", FulfilmentErrors.PartlyWithoutNote);
+        if (requirementAggregate.State != RequirementState.InForce)
+            return Error.Conflict(FulfilmentErrors.FulfilmentRequirementWithdrawn);
         var fulfilment = new Fulfilment(Id<Fulfilment>.New(now));
         fulfilment.Raise(new Recorded(requirement, space, technicalSystem, application, host, equipment, dataStore, account, status, reviewedOn, note, evidence, reviewDays));
         return fulfilment;
@@ -34,16 +38,21 @@ public partial class Fulfilment : AggregateRoot<Fulfilment>
     /// <summary>A later review: the status found, the day, a note, the evidence and the days to the next one.</summary>
     public Result ReviewFulfilment(FulfilmentStatus status, DateOnly reviewedOn, Option<FulfilmentNote> note, Option<Url> evidence, ReviewDays reviewDays, DateTimeOffset now)
     {
-        if (State is FulfilmentState.Withdrawn) return Error.Conflict(FulfilmentErrors.FulfilmentWithdrawn);
-        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", FulfilmentErrors.ReviewedAhead);
-        if (!(note.IsSome || status == FulfilmentStatus.Fulfilled || status == FulfilmentStatus.NotApplicable)) return Invalid.Field("note", FulfilmentErrors.PartlyWithoutNote);
+        if (State is FulfilmentState.Withdrawn)
+            return Error.Conflict(FulfilmentErrors.FulfilmentWithdrawn);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("reviewedOn", FulfilmentErrors.ReviewedAhead);
+        if (!(note.IsSome || status == FulfilmentStatus.Fulfilled || status == FulfilmentStatus.NotApplicable))
+            return Invalid.Field("note", FulfilmentErrors.PartlyWithoutNote);
         return Raise(new Reviewed(status, reviewedOn, note, evidence, reviewDays));
     }
 
     public Result WithdrawFulfilment()
     {
-        if (State is FulfilmentState.Withdrawn) return Error.Conflict(FulfilmentErrors.FulfilmentWithdrawn);
-        if (State.RequireTransitionTo(FulfilmentState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is FulfilmentState.Withdrawn)
+            return Error.Conflict(FulfilmentErrors.FulfilmentWithdrawn);
+        if (State.RequireTransitionTo(FulfilmentState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

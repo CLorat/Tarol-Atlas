@@ -23,7 +23,8 @@ public partial class Scope : AggregateRoot<Scope>
 
     public static Result<Scope> SetScope(Id<Team> owner, ScopeName name, Option<Description> statement, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(ScopeErrors.ScopeOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ScopeErrors.ScopeOwnerDisbanded);
         var scope = new Scope(Id<Scope>.New(now));
         scope.Raise(new Set(owner, name, statement));
         return scope;
@@ -31,72 +32,92 @@ public partial class Scope : AggregateRoot<Scope>
 
     public Result ChangeScope(ScopeName name, Option<Description> statement)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
         return Raise(new Changed(name, statement));
     }
 
     /// <summary>The business areas and sites the scope covers; none of them may be left out at the same time.</summary>
     public Result SetScopeBoundary(IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (areas.Any(a => ExcludedAreas.Any(x => x.Area == a))) return Error.Conflict(ScopeErrors.AlreadyLeftOut);
-        if (sites.Any(s => ExcludedSites.Any(x => x.Site == s))) return Error.Conflict(ScopeErrors.AlreadyLeftOut);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (areas.Any(a => ExcludedAreas.Any(x => x.Area == a)))
+            return Error.Conflict(ScopeErrors.AlreadyLeftOut);
+        if (sites.Any(s => ExcludedSites.Any(x => x.Site == s)))
+            return Error.Conflict(ScopeErrors.AlreadyLeftOut);
         return Raise(new BoundarySet(areas, sites));
     }
 
     public Result ExcludeArea(Id<BusinessArea> area, ExclusionReason reason)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (Areas.Any(a => a == area)) return Error.Conflict(ScopeErrors.AlreadyInScope);
-        if (ExcludedAreas.Any(x => x.Area == area)) return Error.Conflict(ScopeErrors.AlreadyExcluded);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (Areas.Any(a => a == area))
+            return Error.Conflict(ScopeErrors.AlreadyInScope);
+        if (ExcludedAreas.Any(x => x.Area == area))
+            return Error.Conflict(ScopeErrors.AlreadyExcluded);
         return Raise(new AreaExcluded(area, reason));
     }
 
     public Result RemoveAreaExclusion(Id<BusinessArea> area)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
         return Raise(new AreaExclusionRemoved(area));
     }
 
     public Result ExcludeSite(Id<Site> site, ExclusionReason reason)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (Sites.Any(s => s == site)) return Error.Conflict(ScopeErrors.AlreadyInScope);
-        if (ExcludedSites.Any(x => x.Site == site)) return Error.Conflict(ScopeErrors.AlreadyExcluded);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (Sites.Any(s => s == site))
+            return Error.Conflict(ScopeErrors.AlreadyInScope);
+        if (ExcludedSites.Any(x => x.Site == site))
+            return Error.Conflict(ScopeErrors.AlreadyExcluded);
         return Raise(new SiteExcluded(site, reason));
     }
 
     public Result RemoveSiteExclusion(Id<Site> site)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
         return Raise(new SiteExclusionRemoved(site));
     }
 
     public Result AddScopeInterface(InterfaceKind kind, Counterpart counterpart, Option<Description> description)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (Interfaces.Any(x => x.Counterpart == counterpart)) return Error.Conflict(ScopeErrors.InterfaceExists);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (Interfaces.Any(x => x.Counterpart == counterpart))
+            return Error.Conflict(ScopeErrors.InterfaceExists);
         return Raise(new InterfaceAdded(kind, counterpart, description));
     }
 
     public Result RemoveScopeInterface(Counterpart counterpart)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
         return Raise(new InterfaceRemoved(counterpart));
     }
 
     public Result ChangeScopeOwner(Id<Team> owner, Team team)
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(ScopeErrors.ScopeOwnerDisbanded);
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ScopeErrors.ScopeOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result WithdrawScope()
     {
-        if (State is ScopeState.Withdrawn) return Error.Conflict(ScopeErrors.ScopeWithdrawn);
-        if (State.RequireTransitionTo(ScopeState.Withdrawn).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ScopeState.Withdrawn)
+            return Error.Conflict(ScopeErrors.ScopeWithdrawn);
+        if (State.RequireTransitionTo(ScopeState.Withdrawn).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Withdrawn());
     }
 }

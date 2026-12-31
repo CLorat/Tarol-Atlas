@@ -27,28 +27,35 @@ public partial class SpaceType : AggregateRoot<SpaceType>
     /// <summary>Whether its spaces are racks (D-76): a rack stands inside a room, and GLPI holds it as a Rack.</summary>
     public Result SetSpaceTypeRack(bool rack)
     {
-        if (State is SpaceTypeState.Retired) return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
-        if (Rack == rack) return Result.Success();
+        if (State is SpaceTypeState.Retired)
+            return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
+        if (Rack == rack)
+            return Result.Success();
         return Raise(new RackSet(rack));
     }
 
     public Result RenameSpaceType(SpaceTypeName name)
     {
-        if (State is SpaceTypeState.Retired) return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
-        if (Name == name) return Result.Success();
+        if (State is SpaceTypeState.Retired)
+            return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeSpaceType(Option<Description> description)
     {
-        if (State is SpaceTypeState.Retired) return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
+        if (State is SpaceTypeState.Retired)
+            return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireSpaceType()
     {
-        if (State is SpaceTypeState.Retired) return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
-        if (State.RequireTransitionTo(SpaceTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SpaceTypeState.Retired)
+            return Error.Conflict(SpaceTypeErrors.SpaceTypeRetired);
+        if (State.RequireTransitionTo(SpaceTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

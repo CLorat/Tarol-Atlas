@@ -2656,7 +2656,7 @@ export interface JoinCluster {
 }
 
 /** Any JSON value */
-export type JsonNode = string | number | boolean | object | JsonNode[];
+export type JsonNode = string | number | boolean | Record<string, unknown> | JsonNode[];
 
 export type LeaveCluster = object;
 
@@ -11509,8 +11509,8 @@ export type TarolAuditQuery = {
   readonly streamType?: string | undefined;
   /** One field's rows */
   readonly field?: string | undefined;
-  /** One kind of row */
-  readonly kind?: "Created" | "Changed" | "Removed" | "Read" | "Denied" | undefined;
+  /** One kind of row; repeat it for several, e.g. Created, Changed and Removed for the changes only */
+  readonly kind?: readonly ("Created" | "Changed" | "Removed" | "Read" | "Denied")[] | undefined;
   /** Rows recorded at or after this time (RFC 3339) */
   readonly from?: string | undefined;
   /** Rows recorded at or before this time (RFC 3339) */
@@ -28884,8 +28884,11 @@ export const shapes = {
           optional: true,
         },
         kind: {
-          type: "enum",
-          values: ["Created", "Changed", "Removed", "Read", "Denied"],
+          type: "list",
+          of: {
+            type: "enum",
+            values: ["Created", "Changed", "Removed", "Read", "Denied"],
+          },
           optional: true,
         },
         from: {

@@ -31,9 +31,12 @@ public partial class Space : AggregateRoot<Space>
     /// </summary>
     public static Result<Space> AddSpace(Id<Site> site, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Option<Units> units, Site siteAggregate, Team team, SpaceType spaceType, DateTimeOffset now)
     {
-        if (siteAggregate.State != SiteState.Open) return Error.Conflict(SpaceErrors.SiteNotOpen);
-        if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
-        if (spaceType.Rack) return Invalid.Field("type", SpaceErrors.RackOutsideSpace);
+        if (siteAggregate.State != SiteState.Open)
+            return Error.Conflict(SpaceErrors.SiteNotOpen);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
+        if (spaceType.Rack)
+            return Invalid.Field("type", SpaceErrors.RackOutsideSpace);
         var space = new Space(Id<Space>.New(now));
         space.Raise(new Added(site, default, type, name, owner, description, spaceType.Mobility, units));
         return space;
@@ -42,9 +45,12 @@ public partial class Space : AggregateRoot<Space>
     /// <summary>A space inside an active space, at its site: `Cold store 1` in `Hall B`.</summary>
     public static Result<Space> AddSubSpace(Id<Space> parent, Id<SpaceType> type, SpaceName name, Id<Team> owner, Option<Description> description, Option<Units> units, Space spaceAggregate, Team team, SpaceType spaceType, DateTimeOffset now)
     {
-        if (spaceAggregate.State != SpaceState.Active) return Error.Conflict(SpaceErrors.ParentRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
-        if (!(spaceType.Mobility == Mobility.Fixed || spaceAggregate.Mobility == Mobility.Mobile)) return Error.Conflict(SpaceErrors.MobileInFixed);
+        if (spaceAggregate.State != SpaceState.Active)
+            return Error.Conflict(SpaceErrors.ParentRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
+        if (!(spaceType.Mobility == Mobility.Fixed || spaceAggregate.Mobility == Mobility.Mobile))
+            return Error.Conflict(SpaceErrors.MobileInFixed);
         var space = new Space(Id<Space>.New(now));
         space.Raise(new Added(spaceAggregate.Site, parent, type, name, owner, description, spaceType.Mobility, units));
         return space;
@@ -52,46 +58,58 @@ public partial class Space : AggregateRoot<Space>
 
     public Result RenameSpace(SpaceName name)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
-        if (Name == name) return Result.Success();
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its type, fixed like it or mobile like it, and description.</summary>
     public Result ChangeSpace(Id<SpaceType> type, Option<Description> description, SpaceType spaceType)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
-        if (spaceType.Mobility != Mobility) return Error.Conflict(SpaceErrors.MobilityDiffers);
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (spaceType.Mobility != Mobility)
+            return Error.Conflict(SpaceErrors.MobilityDiffers);
         return Raise(new Changed(type, description));
     }
 
     /// <summary>How many alike units the space stands for, or none for a single one (D-42).</summary>
     public Result CountFleet(Option<Units> units)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
         return Raise(new FleetCounted(units));
     }
 
     public Result ChangeSpaceOwner(Id<Team> owner, Team team)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(SpaceErrors.SpaceOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>The space is given up, once none of the spaces it is divided into is active.</summary>
     public Result RetireSpace(long spacesCount)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
-        if (State.RequireTransitionTo(SpaceState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (spacesCount > 0) return Error.Conflict(SpaceErrors.HasActiveSubSpaces);
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (State.RequireTransitionTo(SpaceState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (spacesCount > 0)
+            return Error.Conflict(SpaceErrors.HasActiveSubSpaces);
         return Raise(new Retired());
     }
 
     public Result AssignSpaceCharacteristics(IReadOnlyList<Id<Characteristic>> characteristics)
     {
-        if (State is SpaceState.Retired) return Error.Conflict(SpaceErrors.SpaceRetired);
+        if (State is SpaceState.Retired)
+            return Error.Conflict(SpaceErrors.SpaceRetired);
         return Raise(new CharacteristicsAssigned(characteristics));
     }
 }

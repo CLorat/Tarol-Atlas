@@ -5,7 +5,7 @@ namespace Atlas;
 [Projection("glpi-change-done-finding", Version = 1)]
 public sealed partial record GlpiChangeDoneFindingRow(Guid Id, bool ChangeDone, string Name, int? Change)
 {
-    public static GlpiChangeDoneFindingRow Empty(RecordedEvent r) => new(r.StreamId, default, "", null);
+    public static GlpiChangeDoneFindingRow Empty(RecordedEvent r) => new(r.StreamId, false, "", null);
     public GlpiChangeDoneFindingRow When(GlpiLink.ChangeChecked e) => this with { ChangeDone = e.ChangeDone, Change = e.Change.Value };
     public GlpiChangeDoneFindingRow When(GlpiLink.ChangeWaitEnded e) => this with { ChangeDone = e.ChangeDone };
     public GlpiChangeDoneFindingRow When(GlpiLink.Started e) => this with { Name = e.Name.Value };

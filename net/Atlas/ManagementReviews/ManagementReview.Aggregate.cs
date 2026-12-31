@@ -24,8 +24,10 @@ public partial class ManagementReview : AggregateRoot<ManagementReview>
 
     public static Result<ManagementReview> PlanManagementReview(ReviewTitle title, DateOnly plannedOn, Id<ManagementRole> chair, IReadOnlyList<Id<Regime>> regimes, ManagementRole managementRole, DateTimeOffset now)
     {
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
-        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(ManagementReviewErrors.ChairRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management))
+            return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
         var managementReview = new ManagementReview(Id<ManagementReview>.New(now));
         managementReview.Raise(new Planned(title, plannedOn, chair, regimes));
         return managementReview;
@@ -34,25 +36,33 @@ public partial class ManagementReview : AggregateRoot<ManagementReview>
     /// <summary>Another day, chair or regimes, while it is planned.</summary>
     public Result ReplanManagementReview(DateOnly plannedOn, Id<ManagementRole> chair, IReadOnlyList<Id<Regime>> regimes, ManagementRole managementRole)
     {
-        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(ManagementReviewErrors.ChairRetired);
-        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
+        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled))
+            return Error.Conflict(ManagementReviewErrors.ReviewClosed);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(ManagementReviewErrors.ChairRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management))
+            return Error.Conflict(ManagementReviewErrors.ChairNotManagement);
         return Raise(new Replanned(plannedOn, chair, regimes));
     }
 
     /// <summary>What was considered, decided and set in motion, on the day it was held (today or earlier).</summary>
     public Result HoldManagementReview(DateOnly heldOn, IReadOnlyList<Id<ManagementRole>> attendees, Option<Description> inputs, Option<Description> decisions, Option<Description> actions, DateTimeOffset now)
     {
-        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
-        if (State.RequireTransitionTo(ManagementReviewState.Held).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (heldOn > DateOnly.FromDateTime(now.UtcDateTime)) return Error.Conflict(ManagementReviewErrors.HeldInTheFuture);
+        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled))
+            return Error.Conflict(ManagementReviewErrors.ReviewClosed);
+        if (State.RequireTransitionTo(ManagementReviewState.Held).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (heldOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Error.Conflict(ManagementReviewErrors.HeldInTheFuture);
         return Raise(new Held(heldOn, attendees, inputs, decisions, actions));
     }
 
     public Result CancelManagementReview()
     {
-        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled)) return Error.Conflict(ManagementReviewErrors.ReviewClosed);
-        if (State.RequireTransitionTo(ManagementReviewState.Cancelled).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is (ManagementReviewState.Held or ManagementReviewState.Cancelled))
+            return Error.Conflict(ManagementReviewErrors.ReviewClosed);
+        if (State.RequireTransitionTo(ManagementReviewState.Cancelled).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Cancelled());
     }
 }

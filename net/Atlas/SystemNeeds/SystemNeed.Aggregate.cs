@@ -19,10 +19,14 @@ public partial class SystemNeed : AggregateRoot<SystemNeed>
 
     public static Result<SystemNeed> RecordSystemNeed(Id<BusinessProcess> process, Id<TechnicalSystem> technicalSystem, NeedImportance importance, ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<Description> note, BusinessProcess businessProcess, TechnicalSystem technicalSystemAggregate, DateTimeOffset now)
     {
-        if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(SystemNeedErrors.NeedingProcessNotActive);
-        if (technicalSystemAggregate.State == TechnicalSystemState.Retired) return Error.Conflict(SystemNeedErrors.SystemNotInUse);
-        if (!(technicalSystemAggregate.IsoRelevant || confidentiality is null && integrity is null && availability is null)) return Error.Conflict(SystemNeedErrors.NotIsoRelevant);
-        if (!(!technicalSystemAggregate.IsoRelevant || confidentiality is not null && integrity is not null && availability is not null)) return Error.Conflict(SystemNeedErrors.CiaRequired);
+        if (businessProcess.State != BusinessProcessState.Active)
+            return Error.Conflict(SystemNeedErrors.NeedingProcessNotActive);
+        if (technicalSystemAggregate.State == TechnicalSystemState.Retired)
+            return Error.Conflict(SystemNeedErrors.SystemNotInUse);
+        if (!(technicalSystemAggregate.IsoRelevant || confidentiality is null && integrity is null && availability is null))
+            return Error.Conflict(SystemNeedErrors.NotIsoRelevant);
+        if (!(!technicalSystemAggregate.IsoRelevant || confidentiality is not null && integrity is not null && availability is not null))
+            return Error.Conflict(SystemNeedErrors.CiaRequired);
         var systemNeed = new SystemNeed(Id<SystemNeed>.New(now));
         systemNeed.Raise(new Recorded(process, technicalSystem, importance, confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), note));
         return systemNeed;
@@ -34,14 +38,17 @@ public partial class SystemNeed : AggregateRoot<SystemNeed>
     /// </summary>
     public Result ChangeSystemNeed(NeedImportance importance, ProtectionNeed? confidentiality, ProtectionNeed? integrity, ProtectionNeed? availability, Option<Description> note)
     {
-        if (State is SystemNeedState.Dropped) return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
+        if (State is SystemNeedState.Dropped)
+            return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
         return Raise(new Changed(importance, confidentiality.ToOption(), integrity.ToOption(), availability.ToOption(), note));
     }
 
     public Result DropSystemNeed()
     {
-        if (State is SystemNeedState.Dropped) return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
-        if (State.RequireTransitionTo(SystemNeedState.Dropped).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SystemNeedState.Dropped)
+            return Error.Conflict(SystemNeedErrors.SystemNeedDropped);
+        if (State.RequireTransitionTo(SystemNeedState.Dropped).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Dropped());
     }
 }

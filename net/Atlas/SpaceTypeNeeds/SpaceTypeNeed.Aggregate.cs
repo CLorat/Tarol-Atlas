@@ -17,8 +17,10 @@ public partial class SpaceTypeNeed : AggregateRoot<SpaceTypeNeed>
 
     public static Result<SpaceTypeNeed> RecordSpaceTypeNeed(Id<BusinessProcess> process, Id<SpaceType> spaceType, NeedImportance importance, ProtectionLevel protection, Option<Description> note, BusinessProcess businessProcess, SpaceType spaceTypeAggregate, DateTimeOffset now)
     {
-        if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(SpaceTypeNeedErrors.TypeNeedProcessNotActive);
-        if (spaceTypeAggregate.State != SpaceTypeState.Active) return Error.Conflict(SpaceTypeNeedErrors.NeededSpaceTypeRetired);
+        if (businessProcess.State != BusinessProcessState.Active)
+            return Error.Conflict(SpaceTypeNeedErrors.TypeNeedProcessNotActive);
+        if (spaceTypeAggregate.State != SpaceTypeState.Active)
+            return Error.Conflict(SpaceTypeNeedErrors.NeededSpaceTypeRetired);
         var spaceTypeNeed = new SpaceTypeNeed(Id<SpaceTypeNeed>.New(now));
         spaceTypeNeed.Raise(new Recorded(process, spaceType, importance, protection, note));
         return spaceTypeNeed;
@@ -26,14 +28,17 @@ public partial class SpaceTypeNeed : AggregateRoot<SpaceTypeNeed>
 
     public Result ChangeSpaceTypeNeed(NeedImportance importance, ProtectionLevel protection, Option<Description> note)
     {
-        if (State is SpaceTypeNeedState.Dropped) return Error.Conflict(SpaceTypeNeedErrors.SpaceTypeNeedDropped);
+        if (State is SpaceTypeNeedState.Dropped)
+            return Error.Conflict(SpaceTypeNeedErrors.SpaceTypeNeedDropped);
         return Raise(new Changed(importance, protection, note));
     }
 
     public Result DropSpaceTypeNeed()
     {
-        if (State is SpaceTypeNeedState.Dropped) return Error.Conflict(SpaceTypeNeedErrors.SpaceTypeNeedDropped);
-        if (State.RequireTransitionTo(SpaceTypeNeedState.Dropped).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SpaceTypeNeedState.Dropped)
+            return Error.Conflict(SpaceTypeNeedErrors.SpaceTypeNeedDropped);
+        if (State.RequireTransitionTo(SpaceTypeNeedState.Dropped).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Dropped());
     }
 }

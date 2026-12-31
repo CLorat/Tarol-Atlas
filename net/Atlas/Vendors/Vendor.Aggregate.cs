@@ -21,8 +21,10 @@ public partial class Vendor : AggregateRoot<Vendor>
 
     public static Result<Vendor> AddVendor(VendorName name, Id<VendorKind> kind, Id<Team> owner, IReadOnlyList<Id<BusinessArea>> areas, bool personalData, Option<Description> description, VendorKind vendorKind, Team team, DateTimeOffset now)
     {
-        if (vendorKind.State != VendorKindState.Active) return Error.Conflict(VendorErrors.VendorKindRetiredChosen);
-        if (team.State != TeamState.Active) return Error.Conflict(VendorErrors.VendorOwnerDisbanded);
+        if (vendorKind.State != VendorKindState.Active)
+            return Error.Conflict(VendorErrors.VendorKindRetiredChosen);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(VendorErrors.VendorOwnerDisbanded);
         var vendor = new Vendor(Id<Vendor>.New(now));
         vendor.Raise(new Added(name, kind, owner, areas, personalData, description));
         return vendor;
@@ -30,33 +32,43 @@ public partial class Vendor : AggregateRoot<Vendor>
 
     public Result RenameVendor(VendorName name)
     {
-        if (State is VendorState.Ended) return Error.Conflict(VendorErrors.VendorEnded);
-        if (Name == name) return Result.Success();
+        if (State is VendorState.Ended)
+            return Error.Conflict(VendorErrors.VendorEnded);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its kind, the areas it serves, whether it processes personal data for us, what it supplies.</summary>
     public Result ChangeVendor(Id<VendorKind> kind, IReadOnlyList<Id<BusinessArea>> areas, bool personalData, Option<Description> description, VendorKind vendorKind)
     {
-        if (State is VendorState.Ended) return Error.Conflict(VendorErrors.VendorEnded);
-        if (vendorKind.State != VendorKindState.Active) return Error.Conflict(VendorErrors.VendorKindRetiredChosen);
+        if (State is VendorState.Ended)
+            return Error.Conflict(VendorErrors.VendorEnded);
+        if (vendorKind.State != VendorKindState.Active)
+            return Error.Conflict(VendorErrors.VendorKindRetiredChosen);
         return Raise(new Changed(kind, areas, personalData, description));
     }
 
     public Result ChangeVendorOwner(Id<Team> owner, Team team)
     {
-        if (State is VendorState.Ended) return Error.Conflict(VendorErrors.VendorEnded);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(VendorErrors.VendorOwnerDisbanded);
+        if (State is VendorState.Ended)
+            return Error.Conflict(VendorErrors.VendorEnded);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(VendorErrors.VendorOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>No longer a vendor, once no contract with it is in force.</summary>
     public Result EndVendor(long contractsCount)
     {
-        if (State is VendorState.Ended) return Error.Conflict(VendorErrors.VendorEnded);
-        if (State.RequireTransitionTo(VendorState.Ended).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (contractsCount > 0) return Error.Conflict(VendorErrors.StillUnderContract);
+        if (State is VendorState.Ended)
+            return Error.Conflict(VendorErrors.VendorEnded);
+        if (State.RequireTransitionTo(VendorState.Ended).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (contractsCount > 0)
+            return Error.Conflict(VendorErrors.StillUnderContract);
         return Raise(new Ended());
     }
 }

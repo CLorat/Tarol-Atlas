@@ -22,8 +22,10 @@ public partial class ProcessFlow : AggregateRoot<ProcessFlow>
     /// </summary>
     public static Result<ProcessFlow> RecordProcessFlow(Id<BusinessProcess> process, FlowDirection direction, FlowSubject subject, Option<Id<InterestedParty>> party, Option<Id<Vendor>> vendor, Option<Id<BusinessProcess>> counterpart, IReadOnlyList<Id<DataCategory>> categories, IReadOnlyList<Id<Application>> applications, Option<Description> description, BusinessProcess businessProcess, DateTimeOffset now)
     {
-        if ((party.IsSome ? 1 : 0) + (vendor.IsSome ? 1 : 0) + (counterpart.IsSome ? 1 : 0) != 1) return Invalid.Field("party", ProcessFlowErrors.OneCounterpart);
-        if (businessProcess.State != BusinessProcessState.Active) return Error.Conflict(ProcessFlowErrors.FlowProcessRetired);
+        if ((party.IsSome ? 1 : 0) + (vendor.IsSome ? 1 : 0) + (counterpart.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("party", ProcessFlowErrors.OneCounterpart);
+        if (businessProcess.State != BusinessProcessState.Active)
+            return Error.Conflict(ProcessFlowErrors.FlowProcessRetired);
         var processFlow = new ProcessFlow(Id<ProcessFlow>.New(now));
         processFlow.Raise(new Recorded(process, direction, subject, party, vendor, counterpart, categories, applications, description));
         return processFlow;
@@ -31,15 +33,19 @@ public partial class ProcessFlow : AggregateRoot<ProcessFlow>
 
     public Result ChangeProcessFlow(FlowSubject subject, Option<Id<InterestedParty>> party, Option<Id<Vendor>> vendor, Option<Id<BusinessProcess>> counterpart, IReadOnlyList<Id<DataCategory>> categories, IReadOnlyList<Id<Application>> applications, Option<Description> description)
     {
-        if (State is ProcessFlowState.Ended) return Error.Conflict(ProcessFlowErrors.FlowEnded);
-        if ((party.IsSome ? 1 : 0) + (vendor.IsSome ? 1 : 0) + (counterpart.IsSome ? 1 : 0) != 1) return Invalid.Field("party", ProcessFlowErrors.OneCounterpart);
+        if (State is ProcessFlowState.Ended)
+            return Error.Conflict(ProcessFlowErrors.FlowEnded);
+        if ((party.IsSome ? 1 : 0) + (vendor.IsSome ? 1 : 0) + (counterpart.IsSome ? 1 : 0) != 1)
+            return Invalid.Field("party", ProcessFlowErrors.OneCounterpart);
         return Raise(new Changed(subject, party, vendor, counterpart, categories, applications, description));
     }
 
     public Result EndProcessFlow()
     {
-        if (State is ProcessFlowState.Ended) return Error.Conflict(ProcessFlowErrors.FlowEnded);
-        if (State.RequireTransitionTo(ProcessFlowState.Ended).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ProcessFlowState.Ended)
+            return Error.Conflict(ProcessFlowErrors.FlowEnded);
+        if (State.RequireTransitionTo(ProcessFlowState.Ended).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Ended());
     }
 }

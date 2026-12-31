@@ -27,9 +27,12 @@ public partial class Policy : AggregateRoot<Policy>
 
     public static Result<Policy> DraftPolicy(Id<Team> owner, Id<ManagementRole> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, Team team, ManagementRole managementRole, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
-        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(PolicyErrors.ApproverNotManagement);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(PolicyErrors.ApproverRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management))
+            return Error.Conflict(PolicyErrors.ApproverNotManagement);
         var policy = new Policy(Id<Policy>.New(now));
         policy.Raise(new Drafted(owner, approver, title, description, document, reviewDays, requirements, areas, sites));
         return policy;
@@ -37,42 +40,56 @@ public partial class Policy : AggregateRoot<Policy>
 
     public Result ChangePolicy(Id<ManagementRole> approver, PolicyTitle title, Option<Description> description, Option<Url> document, ReviewDays reviewDays, IReadOnlyList<Id<Requirement>> requirements, IReadOnlyList<Id<BusinessArea>> areas, IReadOnlyList<Id<Site>> sites, ManagementRole managementRole)
     {
-        if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (managementRole.State != ManagementRoleState.Active) return Error.Conflict(PolicyErrors.ApproverRetired);
-        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management)) return Error.Conflict(PolicyErrors.ApproverNotManagement);
+        if (State is PolicyState.Retired)
+            return Error.Conflict(PolicyErrors.PolicyRetired);
+        if (managementRole.State != ManagementRoleState.Active)
+            return Error.Conflict(PolicyErrors.ApproverRetired);
+        if (!(managementRole.Kind.IsNone || managementRole.Kind.GetValueOrThrow() == RoleKind.Management))
+            return Error.Conflict(PolicyErrors.ApproverNotManagement);
         return Raise(new Changed(approver, title, description, document, reviewDays, requirements, areas, sites));
     }
 
     /// <summary>The approver approved this version on this day (today or earlier): the draft comes into force.</summary>
     public Result ApprovePolicy(PolicyVersion approvedVersion, DateOnly approvedOn, DateTimeOffset now)
     {
-        if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (State.RequireTransitionTo(PolicyState.InForce).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (approvedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Error.Conflict(PolicyErrors.ApprovedInTheFuture);
+        if (State is PolicyState.Retired)
+            return Error.Conflict(PolicyErrors.PolicyRetired);
+        if (State.RequireTransitionTo(PolicyState.InForce).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (approvedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Error.Conflict(PolicyErrors.ApprovedInTheFuture);
         return Raise(new Approved(approvedVersion, approvedOn));
     }
 
     /// <summary>A policy in force was reviewed and approved again, in the same or a new version: the next review period starts.</summary>
     public Result ReviewPolicy(PolicyVersion approvedVersion, DateOnly approvedOn, DateTimeOffset now)
     {
-        if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (State != PolicyState.InForce) return Error.Conflict(PolicyErrors.NotInForce);
-        if (approvedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Error.Conflict(PolicyErrors.ApprovedInTheFuture);
+        if (State is PolicyState.Retired)
+            return Error.Conflict(PolicyErrors.PolicyRetired);
+        if (State != PolicyState.InForce)
+            return Error.Conflict(PolicyErrors.NotInForce);
+        if (approvedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Error.Conflict(PolicyErrors.ApprovedInTheFuture);
         return Raise(new Reviewed(approvedVersion, approvedOn));
     }
 
     public Result ChangePolicyOwner(Id<Team> owner, Team team)
     {
-        if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
+        if (State is PolicyState.Retired)
+            return Error.Conflict(PolicyErrors.PolicyRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(PolicyErrors.PolicyOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result RetirePolicy()
     {
-        if (State is PolicyState.Retired) return Error.Conflict(PolicyErrors.PolicyRetired);
-        if (State.RequireTransitionTo(PolicyState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is PolicyState.Retired)
+            return Error.Conflict(PolicyErrors.PolicyRetired);
+        if (State.RequireTransitionTo(PolicyState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

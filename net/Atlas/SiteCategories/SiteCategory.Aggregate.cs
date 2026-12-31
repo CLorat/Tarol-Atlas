@@ -19,21 +19,26 @@ public partial class SiteCategory : AggregateRoot<SiteCategory>
 
     public Result RenameSiteCategory(SiteCategoryName name)
     {
-        if (State is SiteCategoryState.Retired) return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
-        if (Name == name) return Result.Success();
+        if (State is SiteCategoryState.Retired)
+            return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeSiteCategory(Option<Description> description)
     {
-        if (State is SiteCategoryState.Retired) return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
+        if (State is SiteCategoryState.Retired)
+            return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireSiteCategory()
     {
-        if (State is SiteCategoryState.Retired) return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
-        if (State.RequireTransitionTo(SiteCategoryState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is SiteCategoryState.Retired)
+            return Error.Conflict(SiteCategoryErrors.SiteCategoryRetired);
+        if (State.RequireTransitionTo(SiteCategoryState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

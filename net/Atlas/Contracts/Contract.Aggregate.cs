@@ -29,10 +29,14 @@ public partial class Contract : AggregateRoot<Contract>
 
     public static Result<Contract> ConcludeContract(Id<Vendor> vendor, ContractSubject subject, DateOnly starts, DateOnly? ends, Option<NoticeDays> noticeDays, bool autoRenews, bool dpa, IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Device>> devices, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<Space>> spaces, IReadOnlyList<Id<Requirement>> requirements, Id<Team> owner, Option<Description> description, Vendor vendorAggregate, Team team, DateTimeOffset now)
     {
-        if (vendorAggregate.State != VendorState.Active) return Error.Conflict(ContractErrors.VendorNotActive);
-        if (team.State != TeamState.Active) return Error.Conflict(ContractErrors.ContractOwnerDisbanded);
-        if (!(ends is null || ends > starts)) return Invalid.Field("ends", ContractErrors.EndsBeforeStart);
-        if (!(noticeDays.IsNone || ends is not null)) return Invalid.Field("noticeDays", ContractErrors.NoticeWithoutEnd);
+        if (vendorAggregate.State != VendorState.Active)
+            return Error.Conflict(ContractErrors.VendorNotActive);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ContractErrors.ContractOwnerDisbanded);
+        if (!(ends is null || ends > starts))
+            return Invalid.Field("ends", ContractErrors.EndsBeforeStart);
+        if (!(noticeDays.IsNone || ends is not null))
+            return Invalid.Field("noticeDays", ContractErrors.NoticeWithoutEnd);
         var contract = new Contract(Id<Contract>.New(now));
         contract.Raise(new Concluded(vendor, subject, starts, ends.ToOption(), noticeDays, autoRenews, dpa, systems, applications, dataStores, devices, hosts, spaces, requirements, owner, description));
         return contract;
@@ -41,41 +45,53 @@ public partial class Contract : AggregateRoot<Contract>
     /// <summary>Its subject, end, notice period and renewal, whether it includes a DPA, the requirements it answers.</summary>
     public Result ChangeContract(ContractSubject subject, DateOnly? ends, Option<NoticeDays> noticeDays, bool autoRenews, bool dpa, IReadOnlyList<Id<Requirement>> requirements, Option<Description> description)
     {
-        if (State is ContractState.Ended) return Error.Conflict(ContractErrors.ContractEnded);
-        if (!(ends is null || ends > Starts)) return Invalid.Field("ends", ContractErrors.EndsBeforeStart);
-        if (!(noticeDays.IsNone || ends is not null)) return Invalid.Field("noticeDays", ContractErrors.NoticeWithoutEnd);
+        if (State is ContractState.Ended)
+            return Error.Conflict(ContractErrors.ContractEnded);
+        if (!(ends is null || ends > Starts))
+            return Invalid.Field("ends", ContractErrors.EndsBeforeStart);
+        if (!(noticeDays.IsNone || ends is not null))
+            return Invalid.Field("noticeDays", ContractErrors.NoticeWithoutEnd);
         return Raise(new Changed(subject, ends.ToOption(), noticeDays, autoRenews, dpa, requirements, description));
     }
 
     /// <summary>What it covers: the technical systems, components, hosts and spaces.</summary>
     public Result SetContractCoverage(IReadOnlyList<Id<TechnicalSystem>> systems, IReadOnlyList<Id<Application>> applications, IReadOnlyList<Id<DataStore>> dataStores, IReadOnlyList<Id<Device>> devices, IReadOnlyList<Id<Host>> hosts, IReadOnlyList<Id<Space>> spaces)
     {
-        if (State is ContractState.Ended) return Error.Conflict(ContractErrors.ContractEnded);
+        if (State is ContractState.Ended)
+            return Error.Conflict(ContractErrors.ContractEnded);
         return Raise(new CoverageSet(systems, applications, dataStores, devices, hosts, spaces));
     }
 
     /// <summary>Renewed until a later day, by itself or by a new agreement; or open-ended from now on.</summary>
     public Result RenewContract(DateOnly? ends)
     {
-        if (State is ContractState.Ended) return Error.Conflict(ContractErrors.ContractEnded);
-        if (!(Ends.IsNone || ends is null || ends > Ends.GetValueOrThrow())) return Invalid.Field("ends", ContractErrors.RenewalNotLater);
-        if (!(NoticeDays.IsNone || ends is not null)) return Invalid.Field("ends", ContractErrors.NoticeWithoutEnd);
+        if (State is ContractState.Ended)
+            return Error.Conflict(ContractErrors.ContractEnded);
+        if (!(Ends.IsNone || ends is null || ends > Ends.GetValueOrThrow()))
+            return Invalid.Field("ends", ContractErrors.RenewalNotLater);
+        if (!(NoticeDays.IsNone || ends is not null))
+            return Invalid.Field("ends", ContractErrors.NoticeWithoutEnd);
         return Raise(new Renewed(ends.ToOption()));
     }
 
     public Result ChangeContractOwner(Id<Team> owner, Team team)
     {
-        if (State is ContractState.Ended) return Error.Conflict(ContractErrors.ContractEnded);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(ContractErrors.ContractOwnerDisbanded);
+        if (State is ContractState.Ended)
+            return Error.Conflict(ContractErrors.ContractEnded);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ContractErrors.ContractOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>Ended: given notice, run out or cancelled. What it covered stays; it is no longer the vendor's.</summary>
     public Result EndContract()
     {
-        if (State is ContractState.Ended) return Error.Conflict(ContractErrors.ContractEnded);
-        if (State.RequireTransitionTo(ContractState.Ended).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ContractState.Ended)
+            return Error.Conflict(ContractErrors.ContractEnded);
+        if (State.RequireTransitionTo(ContractState.Ended).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Ended());
     }
 }

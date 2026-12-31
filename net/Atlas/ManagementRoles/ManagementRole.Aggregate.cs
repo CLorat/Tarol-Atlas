@@ -44,7 +44,8 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     /// </summary>
     public static Result<ManagementRole> EstablishOperationalRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements, Id<Team> owner, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
         var managementRole = new ManagementRole(Id<ManagementRole>.New(now));
         managementRole.Raise(new EstablishedOperational(name, responsibilities, authorities, requirements, owner, RoleKind.Operational));
         return managementRole;
@@ -53,22 +54,28 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     /// <summary>The team that answers for the role and its grants (D-58 R-6).</summary>
     public Result ChangeRoleOwner(Id<Team> owner, Team team)
     {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        if (Owner.IsSome && Owner.GetValueOrThrow() == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
+        if (State is ManagementRoleState.Retired)
+            return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (Owner.IsSome && Owner.GetValueOrThrow() == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(ManagementRoleErrors.RoleOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     public Result ChangeRole(RoleName name, RoleText responsibilities, Option<RoleText> authorities, IReadOnlyList<Id<Requirement>> requirements)
     {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (State is ManagementRoleState.Retired)
+            return Error.Conflict(ManagementRoleErrors.RoleRetired);
         return Raise(new Changed(name, responsibilities, authorities, requirements));
     }
 
     public Result RetireRole()
     {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        if (State.RequireTransitionTo(ManagementRoleState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is ManagementRoleState.Retired)
+            return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (State.RequireTransitionTo(ManagementRoleState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
@@ -78,8 +85,10 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     /// </summary>
     public Result ReviewRoleAccess(DateOnly reviewedOn, ReviewDays reviewDays, DateTimeOffset now)
     {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", ManagementRoleErrors.ReviewedInTheFuture);
+        if (State is ManagementRoleState.Retired)
+            return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("reviewedOn", ManagementRoleErrors.ReviewedInTheFuture);
         return Raise(new AccessReviewed(reviewedOn, reviewDays));
     }
 
@@ -89,8 +98,10 @@ public partial class ManagementRole : AggregateRoot<ManagementRole>
     /// </summary>
     public Result RecordRoleHolders(HolderCount holders, DateTimeOffset holdersReadAt)
     {
-        if (State is ManagementRoleState.Retired) return Error.Conflict(ManagementRoleErrors.RoleRetired);
-        if (Holders.IsSome && Holders.GetValueOrThrow() == holders) return Result.Success();
+        if (State is ManagementRoleState.Retired)
+            return Error.Conflict(ManagementRoleErrors.RoleRetired);
+        if (Holders.IsSome && Holders.GetValueOrThrow() == holders)
+            return Result.Success();
         return Raise(new HoldersRead(holders, holdersReadAt));
     }
 }

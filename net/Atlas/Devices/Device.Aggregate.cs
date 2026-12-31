@@ -22,8 +22,10 @@ public partial class Device : AggregateRoot<Device>
 
     public static Result<Device> AddDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DeviceErrors.DeviceSystemRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
+        if (technicalSystem.State == TechnicalSystemState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceSystemRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
         var device = new Device(Id<Device>.New(now));
         device.Raise(new Added(system, name, kind, vendor, model, space, owner, description));
         return device;
@@ -32,8 +34,10 @@ public partial class Device : AggregateRoot<Device>
     /// <summary>Not yet in use, checked as AddDevice checks (D-68); PutDeviceIntoUse once it is.</summary>
     public static Result<Device> PlanDevice(Id<TechnicalSystem> system, ComponentName name, DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Id<Team> owner, Option<Description> description, TechnicalSystem technicalSystem, Team team, DateTimeOffset now)
     {
-        if (technicalSystem.State == TechnicalSystemState.Retired) return Error.Conflict(DeviceErrors.DeviceSystemRetired);
-        if (team.State != TeamState.Active) return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
+        if (technicalSystem.State == TechnicalSystemState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceSystemRetired);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
         var device = new Device(Id<Device>.New(now));
         device.Raise(new Planned(system, name, kind, vendor, model, space, owner, description));
         return device;
@@ -41,23 +45,29 @@ public partial class Device : AggregateRoot<Device>
 
     public Result RenameDevice(ComponentName name)
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (Name == name) return Result.Success();
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its kind, who makes it, its model, where it is, what it is for.</summary>
     public Result ChangeDevice(DeviceKind kind, Option<Manufacturer> vendor, Option<DeviceModel> model, Option<Id<Space>> space, Option<Description> description)
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
         return Raise(new Changed(kind, vendor, model, space, description));
     }
 
     public Result ChangeDeviceOwner(Id<Team> owner, Team team)
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(DeviceErrors.DeviceOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
@@ -67,32 +77,40 @@ public partial class Device : AggregateRoot<Device>
     /// </summary>
     public Result RetireDevice()
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (State.RequireTransitionTo(DeviceState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (State.RequireTransitionTo(DeviceState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 
     /// <summary>Planned, now in use (D-68).</summary>
     public Result PutDeviceIntoUse()
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (State.RequireTransitionTo(DeviceState.InUse).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (State.RequireTransitionTo(DeviceState.InUse).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new PutIntoUse());
     }
 
     /// <summary>Who makes the device (D-91), from the manufacturers in use.</summary>
     public Result SetDeviceMaker(Id<Maker> maker, Maker makerAggregate)
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (makerAggregate.State != MakerState.Active) return Error.Conflict(MakerErrors.MakerNotInUse);
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (makerAggregate.State != MakerState.Active)
+            return Error.Conflict(MakerErrors.MakerNotInUse);
         return Raise(new MakerSet(maker));
     }
 
     /// <summary>The segments a device is connected to (D-95): a scanner's in the warehouse's OT segment.</summary>
     public Result AssignDeviceSegments(IReadOnlyList<Id<Segment>> segments)
     {
-        if (State is DeviceState.Retired) return Error.Conflict(DeviceErrors.DeviceRetired);
-        if (Segments.SequenceEqual(segments)) return Result.Success();
+        if (State is DeviceState.Retired)
+            return Error.Conflict(DeviceErrors.DeviceRetired);
+        if (Segments.SequenceEqual(segments))
+            return Result.Success();
         return Raise(new SegmentsAssigned(segments));
     }
 }

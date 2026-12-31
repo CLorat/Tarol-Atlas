@@ -123427,16 +123427,19 @@
           {
             "name": "kind",
             "in": "query",
-            "description": "One kind of row",
+            "description": "One kind of row; repeat it for several, e.g. Created, Changed and Removed for the changes only",
             "schema": {
-              "enum": [
-                "Created",
-                "Changed",
-                "Removed",
-                "Read",
-                "Denied"
-              ],
-              "type": "string"
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Created",
+                  "Changed",
+                  "Removed",
+                  "Read",
+                  "Denied"
+                ],
+                "type": "string"
+              }
             }
           },
           {

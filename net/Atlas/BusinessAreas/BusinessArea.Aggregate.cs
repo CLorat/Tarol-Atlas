@@ -18,7 +18,8 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
 
     public static Result<BusinessArea> EstablishBusinessArea(Id<Team> owner, BusinessAreaName name, IReadOnlyList<Id<BusinessDomain>> domains, Option<Description> description, Team team, DateTimeOffset now)
     {
-        if (team.State != TeamState.Active) return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
+        if (team.State != TeamState.Active)
+            return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
         var businessArea = new BusinessArea(Id<BusinessArea>.New(now));
         businessArea.Raise(new Established(owner, name, domains, description));
         return businessArea;
@@ -26,39 +27,49 @@ public partial class BusinessArea : AggregateRoot<BusinessArea>
 
     public Result RenameBusinessArea(BusinessAreaName name)
     {
-        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
-        if (Name == name) return Result.Success();
+        if (State is BusinessAreaState.Retired)
+            return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>What it does; its owner team answers for it (no head, D-24).</summary>
     public Result ChangeBusinessArea(Option<Description> description)
     {
-        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        if (State is BusinessAreaState.Retired)
+            return Error.Conflict(BusinessAreaErrors.AreaRetired);
         return Raise(new Changed(description));
     }
 
     /// <summary>The business domains it serves: `IT` serves both, `Fleet garage` only Transport.</summary>
     public Result SetAreaDomains(IReadOnlyList<Id<BusinessDomain>> domains)
     {
-        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        if (State is BusinessAreaState.Retired)
+            return Error.Conflict(BusinessAreaErrors.AreaRetired);
         return Raise(new DomainsSet(domains));
     }
 
     public Result ChangeBusinessAreaOwner(Id<Team> owner, Team team)
     {
-        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
-        if (Owner == owner) return Result.Success();
-        if (team.State != TeamState.Active) return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
+        if (State is BusinessAreaState.Retired)
+            return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        if (Owner == owner)
+            return Result.Success();
+        if (team.State != TeamState.Active)
+            return Error.Conflict(BusinessAreaErrors.AreaOwnerDisbanded);
         return Raise(new OwnerChanged(owner));
     }
 
     /// <summary>The area is given up, once none of its processes is active.</summary>
     public Result RetireBusinessArea(long businessProcessesCount)
     {
-        if (State is BusinessAreaState.Retired) return Error.Conflict(BusinessAreaErrors.AreaRetired);
-        if (State.RequireTransitionTo(BusinessAreaState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
-        if (businessProcessesCount > 0) return Error.Conflict(BusinessAreaErrors.HasActiveProcesses);
+        if (State is BusinessAreaState.Retired)
+            return Error.Conflict(BusinessAreaErrors.AreaRetired);
+        if (State.RequireTransitionTo(BusinessAreaState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
+        if (businessProcessesCount > 0)
+            return Error.Conflict(BusinessAreaErrors.HasActiveProcesses);
         return Raise(new Retired());
     }
 }

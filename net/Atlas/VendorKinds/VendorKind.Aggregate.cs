@@ -19,21 +19,26 @@ public partial class VendorKind : AggregateRoot<VendorKind>
 
     public Result RenameVendorKind(VendorKindName name)
     {
-        if (State is VendorKindState.Retired) return Error.Conflict(VendorKindErrors.VendorKindRetired);
-        if (Name == name) return Result.Success();
+        if (State is VendorKindState.Retired)
+            return Error.Conflict(VendorKindErrors.VendorKindRetired);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeVendorKind(Option<Description> description)
     {
-        if (State is VendorKindState.Retired) return Error.Conflict(VendorKindErrors.VendorKindRetired);
+        if (State is VendorKindState.Retired)
+            return Error.Conflict(VendorKindErrors.VendorKindRetired);
         return Raise(new Described(description));
     }
 
     public Result RetireVendorKind()
     {
-        if (State is VendorKindState.Retired) return Error.Conflict(VendorKindErrors.VendorKindRetired);
-        if (State.RequireTransitionTo(VendorKindState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is VendorKindState.Retired)
+            return Error.Conflict(VendorKindErrors.VendorKindRetired);
+        if (State.RequireTransitionTo(VendorKindState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }

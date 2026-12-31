@@ -4,7 +4,7 @@ namespace Atlas;
 [Projection("glpi-links", Version = 5)]
 public sealed partial record GlpiLinksRow(Guid Id, [Sort] string Name, string Item, string GlpiType, int? GlpiId, Guid? Site, Guid? Space, DateTimeOffset CheckedAt, string? Note, GlpiStatus? Status, int? OpenTickets, int? Change, string? ChangeStatus, bool ChangeDone, string[] Impacts)
 {
-    public static GlpiLinksRow Empty(RecordedEvent r) => new(r.StreamId, "", "", "", null, null, null, default, null, null, null, null, null, default, []);
+    public static GlpiLinksRow Empty(RecordedEvent r) => new(r.StreamId, "", "", "", null, null, null, default, null, null, null, null, null, false, []);
     public GlpiLinksRow When(GlpiLink.TicketsCounted e) => this with { OpenTickets = e.OpenTickets.Value };
     public GlpiLinksRow When(GlpiLink.ImpactsRecorded e) => this with { Impacts = [.. e.Impacts.Select(static v => v.Value)] };
     public GlpiLinksRow When(GlpiLink.ChangeChecked e) => this with { Change = e.Change.Value, ChangeStatus = e.ChangeStatus.Value, ChangeDone = e.ChangeDone };

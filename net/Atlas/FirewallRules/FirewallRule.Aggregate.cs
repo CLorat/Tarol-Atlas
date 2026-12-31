@@ -30,10 +30,14 @@ public partial class FirewallRule : AggregateRoot<FirewallRule>
     /// <summary>A rule on a firewall (D-100), with the interfaces it serves.</summary>
     public static Result<FirewallRule> RecordFirewallRule(RuleName name, Id<Equipment> firewall, RuleAction action, RuleScope sourceScope, Option<Id<NetworkZone>> sourceZone, Option<Id<Segment>> sourceSegment, RuleScope destinationScope, Option<Id<NetworkZone>> destinationZone, Option<Id<Segment>> destinationSegment, Option<Ports> ports, Option<InterfacePurpose> purpose, IReadOnlyList<Id<Interface>> serves, Equipment equipment, DateTimeOffset now)
     {
-        if (!((sourceScope != RuleScope.InZone || sourceZone.IsSome && sourceSegment.IsNone) && (sourceScope != RuleScope.InSegment || sourceSegment.IsSome && sourceZone.IsNone) && (sourceScope == RuleScope.InZone || sourceScope == RuleScope.InSegment || sourceZone.IsNone && sourceSegment.IsNone))) return Invalid.Field("sourceScope", FirewallRuleErrors.SourceUnclear);
-        if (!((destinationScope != RuleScope.InZone || destinationZone.IsSome && destinationSegment.IsNone) && (destinationScope != RuleScope.InSegment || destinationSegment.IsSome && destinationZone.IsNone) && (destinationScope == RuleScope.InZone || destinationScope == RuleScope.InSegment || destinationZone.IsNone && destinationSegment.IsNone))) return Invalid.Field("destinationScope", FirewallRuleErrors.DestinationUnclear);
-        if (equipment.Kind != EquipmentKind.Firewall) return Error.Conflict(FirewallRuleErrors.NotAFirewall);
-        if (equipment.State == EquipmentState.Retired) return Error.Conflict(FirewallRuleErrors.RuleFirewallRetired);
+        if (!((sourceScope != RuleScope.InZone || sourceZone.IsSome && sourceSegment.IsNone) && (sourceScope != RuleScope.InSegment || sourceSegment.IsSome && sourceZone.IsNone) && (sourceScope == RuleScope.InZone || sourceScope == RuleScope.InSegment || sourceZone.IsNone && sourceSegment.IsNone)))
+            return Invalid.Field("sourceScope", FirewallRuleErrors.SourceUnclear);
+        if (!((destinationScope != RuleScope.InZone || destinationZone.IsSome && destinationSegment.IsNone) && (destinationScope != RuleScope.InSegment || destinationSegment.IsSome && destinationZone.IsNone) && (destinationScope == RuleScope.InZone || destinationScope == RuleScope.InSegment || destinationZone.IsNone && destinationSegment.IsNone)))
+            return Invalid.Field("destinationScope", FirewallRuleErrors.DestinationUnclear);
+        if (equipment.Kind != EquipmentKind.Firewall)
+            return Error.Conflict(FirewallRuleErrors.NotAFirewall);
+        if (equipment.State == EquipmentState.Retired)
+            return Error.Conflict(FirewallRuleErrors.RuleFirewallRetired);
         var firewallRule = new FirewallRule(Id<FirewallRule>.New(now));
         firewallRule.Raise(new Recorded(name, firewall, action, sourceScope, sourceZone, sourceSegment, destinationScope, destinationZone, destinationSegment, ports, purpose, serves));
         return firewallRule;
@@ -41,25 +45,32 @@ public partial class FirewallRule : AggregateRoot<FirewallRule>
 
     public Result RenameFirewallRule(RuleName name)
     {
-        if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (Name == name) return Result.Success();
+        if (State is FirewallRuleState.Removed)
+            return Error.Conflict(FirewallRuleErrors.RuleRemoved);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     /// <summary>Its action, source, destination, ports and purpose.</summary>
     public Result ChangeFirewallRule(RuleAction action, RuleScope sourceScope, Option<Id<NetworkZone>> sourceZone, Option<Id<Segment>> sourceSegment, RuleScope destinationScope, Option<Id<NetworkZone>> destinationZone, Option<Id<Segment>> destinationSegment, Option<Ports> ports, Option<InterfacePurpose> purpose)
     {
-        if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (!((sourceScope != RuleScope.InZone || sourceZone.IsSome && sourceSegment.IsNone) && (sourceScope != RuleScope.InSegment || sourceSegment.IsSome && sourceZone.IsNone) && (sourceScope == RuleScope.InZone || sourceScope == RuleScope.InSegment || sourceZone.IsNone && sourceSegment.IsNone))) return Invalid.Field("sourceScope", FirewallRuleErrors.SourceUnclear);
-        if (!((destinationScope != RuleScope.InZone || destinationZone.IsSome && destinationSegment.IsNone) && (destinationScope != RuleScope.InSegment || destinationSegment.IsSome && destinationZone.IsNone) && (destinationScope == RuleScope.InZone || destinationScope == RuleScope.InSegment || destinationZone.IsNone && destinationSegment.IsNone))) return Invalid.Field("destinationScope", FirewallRuleErrors.DestinationUnclear);
+        if (State is FirewallRuleState.Removed)
+            return Error.Conflict(FirewallRuleErrors.RuleRemoved);
+        if (!((sourceScope != RuleScope.InZone || sourceZone.IsSome && sourceSegment.IsNone) && (sourceScope != RuleScope.InSegment || sourceSegment.IsSome && sourceZone.IsNone) && (sourceScope == RuleScope.InZone || sourceScope == RuleScope.InSegment || sourceZone.IsNone && sourceSegment.IsNone)))
+            return Invalid.Field("sourceScope", FirewallRuleErrors.SourceUnclear);
+        if (!((destinationScope != RuleScope.InZone || destinationZone.IsSome && destinationSegment.IsNone) && (destinationScope != RuleScope.InSegment || destinationSegment.IsSome && destinationZone.IsNone) && (destinationScope == RuleScope.InZone || destinationScope == RuleScope.InSegment || destinationZone.IsNone && destinationSegment.IsNone)))
+            return Invalid.Field("destinationScope", FirewallRuleErrors.DestinationUnclear);
         return Raise(new Changed(action, sourceScope, sourceZone, sourceSegment, destinationScope, destinationZone, destinationSegment, ports, purpose));
     }
 
     /// <summary>The interfaces it serves (D-100).</summary>
     public Result AssignRuleInterfaces(IReadOnlyList<Id<Interface>> serves)
     {
-        if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (Serves.SequenceEqual(serves)) return Result.Success();
+        if (State is FirewallRuleState.Removed)
+            return Error.Conflict(FirewallRuleErrors.RuleRemoved);
+        if (Serves.SequenceEqual(serves))
+            return Result.Success();
         return Raise(new InterfacesAssigned(serves));
     }
 
@@ -69,15 +80,19 @@ public partial class FirewallRule : AggregateRoot<FirewallRule>
     /// </summary>
     public Result ReviewFirewallRule(DateOnly reviewedOn, ReviewDays reviewDays, DateTimeOffset now)
     {
-        if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime)) return Invalid.Field("reviewedOn", FirewallRuleErrors.RuleReviewedInTheFuture);
+        if (State is FirewallRuleState.Removed)
+            return Error.Conflict(FirewallRuleErrors.RuleRemoved);
+        if (reviewedOn > DateOnly.FromDateTime(now.UtcDateTime))
+            return Invalid.Field("reviewedOn", FirewallRuleErrors.RuleReviewedInTheFuture);
         return Raise(new Reviewed(reviewedOn, reviewDays));
     }
 
     public Result RemoveFirewallRule()
     {
-        if (State is FirewallRuleState.Removed) return Error.Conflict(FirewallRuleErrors.RuleRemoved);
-        if (State.RequireTransitionTo(FirewallRuleState.Removed).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is FirewallRuleState.Removed)
+            return Error.Conflict(FirewallRuleErrors.RuleRemoved);
+        if (State.RequireTransitionTo(FirewallRuleState.Removed).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Removed());
     }
 }

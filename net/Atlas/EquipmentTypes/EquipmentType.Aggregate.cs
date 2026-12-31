@@ -20,21 +20,26 @@ public partial class EquipmentType : AggregateRoot<EquipmentType>
 
     public Result RenameEquipmentType(EquipmentTypeName name)
     {
-        if (State is EquipmentTypeState.Retired) return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
-        if (Name == name) return Result.Success();
+        if (State is EquipmentTypeState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
+        if (Name == name)
+            return Result.Success();
         return Raise(new Renamed(name));
     }
 
     public Result DescribeEquipmentType(Option<Description> description)
     {
-        if (State is EquipmentTypeState.Retired) return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
+        if (State is EquipmentTypeState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
         return Raise(new Described(description));
     }
 
     public Result RetireEquipmentType()
     {
-        if (State is EquipmentTypeState.Retired) return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
-        if (State.RequireTransitionTo(EquipmentTypeState.Retired).TryGetValue(out Violation? notAllowed)) return notAllowed;
+        if (State is EquipmentTypeState.Retired)
+            return Error.Conflict(EquipmentErrors.EquipmentTypeNotInUse);
+        if (State.RequireTransitionTo(EquipmentTypeState.Retired).TryGetValue(out Violation? notAllowed))
+            return notAllowed;
         return Raise(new Retired());
     }
 }
