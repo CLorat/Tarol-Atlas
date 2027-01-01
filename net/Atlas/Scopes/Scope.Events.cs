@@ -28,22 +28,25 @@ public partial class Scope
         Sites = e.Sites;
     }
 
-    public sealed record AreaExcluded(Id<BusinessArea> Area, ExclusionReason Reason) : Event;
+    public sealed record AreaExcluded([property: AuditItem] Id<BusinessArea> Area, ExclusionReason Reason) : Event;
     private void On(AreaExcluded e) => ExcludedAreas = [.. ExcludedAreas, new ExcludedArea(e.Area, e.Reason)];
 
-    public sealed record AreaExclusionRemoved(Id<BusinessArea> Area) : Event;
+    [AuditRemoved]
+    public sealed record AreaExclusionRemoved([property: AuditItem] Id<BusinessArea> Area) : Event;
     private void On(AreaExclusionRemoved e) => ExcludedAreas = [.. ExcludedAreas.Where(x => !(x.Area == e.Area))];
 
-    public sealed record SiteExcluded(Id<Site> Site, ExclusionReason Reason) : Event;
+    public sealed record SiteExcluded([property: AuditItem] Id<Site> Site, ExclusionReason Reason) : Event;
     private void On(SiteExcluded e) => ExcludedSites = [.. ExcludedSites, new ExcludedSite(e.Site, e.Reason)];
 
-    public sealed record SiteExclusionRemoved(Id<Site> Site) : Event;
+    [AuditRemoved]
+    public sealed record SiteExclusionRemoved([property: AuditItem] Id<Site> Site) : Event;
     private void On(SiteExclusionRemoved e) => ExcludedSites = [.. ExcludedSites.Where(x => !(x.Site == e.Site))];
 
-    public sealed record InterfaceAdded(InterfaceKind Kind, Counterpart Counterpart, Option<Description> Description) : Event;
+    public sealed record InterfaceAdded(InterfaceKind Kind, [property: AuditItem] Counterpart Counterpart, Option<Description> Description) : Event;
     private void On(InterfaceAdded e) => Interfaces = [.. Interfaces, new ScopeInterface(e.Kind, e.Counterpart, e.Description)];
 
-    public sealed record InterfaceRemoved(Counterpart Counterpart) : Event;
+    [AuditRemoved]
+    public sealed record InterfaceRemoved([property: AuditItem] Counterpart Counterpart) : Event;
     private void On(InterfaceRemoved e) => Interfaces = [.. Interfaces.Where(x => !(x.Counterpart == e.Counterpart))];
 
     public sealed record OwnerChanged(Id<Team> Owner) : Event;

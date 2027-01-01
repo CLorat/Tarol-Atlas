@@ -9,27 +9,27 @@ importers:
   .:
     dependencies:
       '@clorat/tarol-client':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17
       '@clorat/tarol-components':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
       '@clorat/tarol-design':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
       '@clorat/tarol-oidc':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17
       '@clorat/tarol-svelte':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.1)
       '@clorat/tarol-codegen':
-        specifier: 0.8.0-beta.15
-        version: 0.8.0-beta.15
+        specifier: 0.8.0-beta.17
+        version: 0.8.0-beta.17
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0)
@@ -93,28 +93,33 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@clorat/tarol-client@0.8.0-beta.15':
-    resolution: {integrity: sha512-bo/0CRFpnKOZjHu9wJDCDLS2eEcmegn/kXrp79V4e5iTESAo7CeywOR5G4TEs1fUWABK9141/Kd9SSYbsawF8g==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-client/0.8.0-beta.15/21a0bfeaeb33666964bb0ed2f751a7ac28fd9fb0}
+  '@clorat/tarol-client@0.8.0-beta.17':
+    resolution: {integrity: sha512-c2izYa80KAQhl1TLpftIub8S4a2M0E4EbPAsDnyy8w0alyppOLi5Oj8MNiBHZQtdPKG8t6VNLGOgbMWOgKS5zQ==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-client/0.8.0-beta.17/dd3e866de3daf075c6cd7beb77a3cb3cfa0650da}
 
-  '@clorat/tarol-codegen@0.8.0-beta.15':
-    resolution: {integrity: sha512-NbGkN50zJ7NppsGZrgwgV/9709UN1gpuVXjq2fsHYyRgR3MZKOIQInIJuWRXmZTp0yXaHCsdBprAj/8OTlIsTw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-codegen/0.8.0-beta.15/e5dbb378ace20aad7213b39f5d772d72e1bd5a45}
+  '@clorat/tarol-codegen@0.8.0-beta.17':
+    resolution: {integrity: sha512-d1mSUPAyo/qHm3bBKYbpB7iiVj78EdcndLB1uc22s7b92c31eI9Y4dbAU5DFqCs5r2g56DbKGpHUAgVNVoQIdA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-codegen/0.8.0-beta.17/cf33eb27c8ef9a6b8192ebc68da5ff43391f2bd6}
     hasBin: true
 
-  '@clorat/tarol-components@0.8.0-beta.15':
-    resolution: {integrity: sha512-s+4WrB93fTkp8gCCaLTpKLbOeacy+pXdP3x6Bc37KlEHucUVgAzKhlKmrrEo/NJd9ZNBGK/jQw/wMVMgKfqHKw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-components/0.8.0-beta.15/9846450194cdd1578c77385ba4e3733a7893360e}
+  '@clorat/tarol-components@0.8.0-beta.17':
+    resolution: {integrity: sha512-huTa8Zik7c65HXE9ANrhxhEgqPoT/fsRRtEOFHsenDtil8tC02nRGTfKYZCzbpQAKRn98yg1lgR+tvvSWQT6iA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-components/0.8.0-beta.17/42aac21eb74f01ed018859d2f4f12872dd66c594}
     peerDependencies:
       svelte: ^5.58.0
 
-  '@clorat/tarol-design@0.8.0-beta.15':
-    resolution: {integrity: sha512-STm8TblzehpL46ONhARfzvfLzTu5MWPOSCVTKz3hY4nIRZmxY6vKwRkT+NV+VowZoi5xmYYzA3RuqhQfRGzOtA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-design/0.8.0-beta.15/103fb0e09be0aef166d9704da51eda585e52d189}
+  '@clorat/tarol-design@0.8.0-beta.17':
+    resolution: {integrity: sha512-i4Ej1r00lxPDJNkhI7Y6U+uf14Erhnn34iWF1ZOUhxfr6yo8RwmguDI9v85Te1fGvmZnRX6qMGVT6+eVWFm2mw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-design/0.8.0-beta.17/6dc5f97e6cd78e8be1b9ab28e09795edf4fb932e}
     peerDependencies:
       svelte: ^5.58.0
 
-  '@clorat/tarol-oidc@0.8.0-beta.15':
-    resolution: {integrity: sha512-oA3A3ngqI5M6POG/9SMwSJJl4kbKZIL5+3pMsTMww7VRe+JehK3FXLr1IY25K048vryt2fuY60NAITtxdvCQ/w==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-oidc/0.8.0-beta.15/f4168e17e23005c0bc951e023d140211fd1f1a9e}
+  '@clorat/tarol-oidc@0.8.0-beta.17':
+    resolution: {integrity: sha512-1RlBgoqDyWJIZiU8lJFiioeM3diBWLQYVhx8bSnfUV8ItDPrSaCN0CUdxzovSFs73WfRrd/WBWxC5h/IQv38Tw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-oidc/0.8.0-beta.17/f43a426499b634e1189a3638cd01de08cea4f473}
 
-  '@clorat/tarol-svelte@0.8.0-beta.15':
-    resolution: {integrity: sha512-SUBwSnjxH3Ncbe0LXrWMaq44uciqB0DF5RGq07wTJyNCKYNMXh8QwJ5RHmqhZmZtjxTx8wus563VRuNTB38n+g==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-svelte/0.8.0-beta.15/9d6064cd58e40d82e47d6e665d7f26bd24abf9f3}
+  '@clorat/tarol-richtext@0.8.0-beta.17':
+    resolution: {integrity: sha512-KIczTKOnUf9NIqqtsnpJu7RqBIQcCdH5hy3rCeBlW2xPrXtRiB3qQoYaT0OV0S/gDpPg4lyigHk3+aIKj5+/bw==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-richtext/0.8.0-beta.17/3eaf0c72725cff9ce8a1cce54cd2cf474a8d0beb}
+    peerDependencies:
+      svelte: ^5.58.0
+
+  '@clorat/tarol-svelte@0.8.0-beta.17':
+    resolution: {integrity: sha512-cFL2h1gYXs/MrSsqMivFfqkX5RLmRUjL/RMyaLyFUkbNQEf9hECVgDOHhpdKQEzKPAacpRf9/hvA14u/jUpsKA==, tarball: https://npm.pkg.github.com/download/@clorat/tarol-svelte/0.8.0-beta.17/c6b9fbdc34369dee834a8f06e6f4bcac5ff22e4c}
     peerDependencies:
       svelte: ^5.58.0
 
@@ -1133,29 +1138,35 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@clorat/tarol-client@0.8.0-beta.15': {}
+  '@clorat/tarol-client@0.8.0-beta.17': {}
 
-  '@clorat/tarol-codegen@0.8.0-beta.15': {}
+  '@clorat/tarol-codegen@0.8.0-beta.17': {}
 
-  '@clorat/tarol-components@0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+  '@clorat/tarol-components@0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
     dependencies:
-      '@clorat/tarol-client': 0.8.0-beta.15
-      '@clorat/tarol-design': 0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))
-      '@clorat/tarol-svelte': 0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      '@clorat/tarol-client': 0.8.0-beta.17
+      '@clorat/tarol-design': 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      '@clorat/tarol-richtext': 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      '@clorat/tarol-svelte': 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
       svelte: 5.59.2(@typescript-eslint/types@8.74.0)
 
-  '@clorat/tarol-design@0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+  '@clorat/tarol-design@0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
     dependencies:
       svelte: 5.59.2(@typescript-eslint/types@8.74.0)
 
-  '@clorat/tarol-oidc@0.8.0-beta.15':
+  '@clorat/tarol-oidc@0.8.0-beta.17':
     dependencies:
-      '@clorat/tarol-client': 0.8.0-beta.15
+      '@clorat/tarol-client': 0.8.0-beta.17
       oauth4webapi: 3.8.9
 
-  '@clorat/tarol-svelte@0.8.0-beta.15(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+  '@clorat/tarol-richtext@0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
     dependencies:
-      '@clorat/tarol-client': 0.8.0-beta.15
+      '@clorat/tarol-design': 0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))
+      svelte: 5.59.2(@typescript-eslint/types@8.74.0)
+
+  '@clorat/tarol-svelte@0.8.0-beta.17(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+    dependencies:
+      '@clorat/tarol-client': 0.8.0-beta.17
       svelte: 5.59.2(@typescript-eslint/types@8.74.0)
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0)':

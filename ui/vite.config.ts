@@ -42,7 +42,8 @@ export default defineConfig({
             output: {
                 codeSplitting: {
                     groups: [
-                        { name: 'framework', test: /node_modules/ },
+                        // only what the page needs at its start: Tarol's editor of formatted texts loads when a form has such a field
+                        { name: 'framework', test: /node_modules/, tags: ['$initial'] },
                         { name: 'client', test: /src[\\/]lib[\\/]api\.ts/ },
                         { name: 'model', test: /src[\\/]lib[\\/]tarol[\\/]/ },
                     ],
