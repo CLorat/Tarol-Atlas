@@ -2,16 +2,17 @@
   @component
   The change history of one item, beside its fields on the detail page (D-132): every change with its time, who made it and
   the values before and after, newest first, from `/api/history`. The list, its labels (the model's `event.…`, `field.…`
-  and `enum.…` texts) and its loading, empty and error states are Tarol-Svelte's `ChangeHistory`. An id in a value is named
-  by the item it refers to: the lists of those aggregates are read once the history shows such an id, whole, and only those.
+  and `enum.…` texts) and its loading, empty and error states are Tarol-Svelte's `ChangeHistory`. An id in a value, or of the
+  entry of a list a change is about (the site a scope leaves out), is named by the item it refers to: the lists of those
+  aggregates are read once the history shows such an id, whole, and only those.
 -->
 <script lang="ts">
     import { readAll } from '@clorat/tarol-client';
     import { batchLabels, ChangeHistory } from '@clorat/tarol-components';
     import { getMessages } from '@clorat/tarol-design';
     import { changeHistory, getTarol, type ReadRequest } from '@clorat/tarol-svelte';
-    import { limits, requests } from './api';
-    import { referencedIds, rowNames } from './history';
+    import { limits, requests, shapes } from './api';
+    import { idNames, rowNames } from './history';
     import { fieldEnums } from './tarol/messages';
     import { pickers, reads } from './tarol/screens';
 
@@ -43,14 +44,8 @@
             return rows.ok ? rowNames(rows.value.items, picker.label) : new Map<string, string>();
         })());
     const label = batchLabels(async (ids) => {
-        const out: Record<string, string> = {};
+        const out = await idNames(ids, history.items, reads, shapes.reads, namesOf);
         if (self && ids.includes(self.id)) out[self.id] = self.name;
-        const referenced = referencedIds(history.items, reads);
-        for (const i of ids) {
-            const aggregate = referenced.get(i);
-            const name = aggregate === undefined ? undefined : (await namesOf(aggregate)).get(i);
-            if (name !== undefined) out[i] = name;
-        }
         return out;
     });
 </script>

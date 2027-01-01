@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     historyReaders,
+    idNames,
+    itemIds,
     mayReadHistory,
     referencedIds,
     referencesOf,
@@ -9,6 +11,7 @@ import {
     type ChangedValues,
     type Reads,
 } from './history';
+import { shapes } from './api';
 import { reads as model } from './tarol/screens';
 
 const a = '01a2a980-14e7-7b4b-9cee-b95125f0f2fc';
@@ -20,9 +23,10 @@ const reads: Reads = {
     siteDetails: { kind: 'view', aggregate: 'Site', references: { owner: 'Team' } },
     sites: { kind: 'list', aggregate: 'Site' },
 };
-const change = (event: string, fields: ChangedValues['fields']): ChangedValues => ({
+const change = (event: string, fields: ChangedValues['fields'], item: string | null = null): ChangedValues => ({
     streamType: 'host',
     event,
+    item,
     fields,
 });
 const field = (name: string, before: unknown, after: unknown): ChangedValues['fields'][number] => ({
@@ -83,6 +87,43 @@ describe('the history on the detail pages', () => {
             streamType: 'technical_system',
         };
         expect([...referencedIds([typed], model)]).toEqual([[b, 'SystemType']]);
+    });
+
+    it('names the business area and the site a scope leaves out, whose ids are the items of the changes', async () => {
+        const scope = (event: string, item: string | null, fields: ChangedValues['fields']): ChangedValues => ({
+            streamType: 'scope',
+            event,
+            item,
+            fields,
+        });
+        const reason = [field('reason', null, 'No customer data.')];
+        const changes = [
+            scope('scope.area_excluded', a, reason),
+            // a removal has no field: the item is all it says
+            scope('scope.site_exclusion_removed', b, []),
+            // an item named by a text, and an event about the scope itself
+            scope('scope.interface_added', 'Pharma customers', reason),
+            scope('scope.withdrawn', null, []),
+        ];
+        // the model: the ids in a scope's lists are business areas' and sites'; its owner, a team, is in no list
+        const items = itemIds(changes, model, shapes.reads);
+        expect([...items.keys()]).toEqual([a, b]);
+        for (const aggregates of items.values()) expect([...aggregates].sort()).toEqual(['BusinessArea', 'Site']);
+
+        const rows: Record<string, Map<string, string>> = {
+            BusinessArea: new Map([[a, 'Fleet garage']]),
+            Site: new Map([[b, 'HAM-W']]),
+        };
+        const namesOf = (aggregate: string) => Promise.resolve(rows[aggregate] ?? new Map<string, string>());
+        // an id that no list has keeps its id
+        expect(await idNames([a, b, c], changes, model, shapes.reads, namesOf)).toEqual({
+            [a]: 'Fleet garage',
+            [b]: 'HAM-W',
+        });
+    });
+
+    it('knows no aggregate for the item of an aggregate without a list of references', () => {
+        expect([...itemIds([change('host.noted', [], a)], reads, {})]).toEqual([]);
     });
 
     it("names rows by the picker's label, where it is a text", () => {

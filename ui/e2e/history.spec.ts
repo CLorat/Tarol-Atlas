@@ -35,6 +35,17 @@ test('a viewer reads how a host came to be, ids named', async ({ browser }) => {
     await context.close();
 });
 
+test("a scope's history names the business area and the site it leaves out", async ({ page }) => {
+    await page.goto('/#/scopes');
+    await page.getByRole('link', { name: 'Nordwind Logistik', exact: true }).first().click();
+    const history = page.getByRole('list', { name: 'Change history' });
+    // the entry starts with the item it is about; the row has its id only
+    const entry = (text: string) => history.locator('> li', { hasText: text }).locator('strong');
+    await expect(entry('Business area left out')).toHaveText('Fleet garage: Business area left out');
+    await expect(entry('Site left out')).toHaveText('HAM-W: Site left out');
+    await expect(history).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+});
+
 test("an editor's change joins the history with who made it and the values before and after", async ({ page }) => {
     const made = await page.request.post('/api/characteristics', {
         data: { name, description: 'Made by the history test.' },

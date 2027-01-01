@@ -2,11 +2,11 @@
 
 What the frameworks lack for Atlas, written down instead of worked around. The list starts at 15;
 [ADR-007](adr/007-organisation-driven-landscape.md) (§6) reserves Tarol-Language 23 … 26 and
-Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 103.
+Tarol-Svelte 44 … 45 and writes them out here in the step that first meets them. The next free number is 104.
 
 ## Where each one stands
 
-The upgrade to Tarol 0.8.0-beta.4 (D-133) added 100 and 101, the import (D-146) 102; the others were not checked again on it, and its changelogs name none of them.
+The upgrade to Tarol 0.8.0-beta.4 (D-133) added 100 and 101, the import (D-146) 102, the history's items on 0.8.0-beta.17 103; the others were not checked again on it, and its changelogs name none of them.
 
 Checked on 2026-12-24 against Tarol 0.8.0-beta.2 (Tarol-Net, Tarol-Language and Tarol-Svelte at the commits that ship it;
 step 13⁵): 53 open, 2 partly done, 17 done, 3 merged into another. None is obsolete. How each was
@@ -99,6 +99,7 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 | [100](#s100) | Svelte | No text for `Text.Reserved` and `Text.Nul` | **open (0.8.0-beta.4)** | - |
 | [101](#s101) | Net | U+0000 in a text query is a 500 on PostgreSQL | **open (0.8.0-beta.4)** | - |
 | [102](#s102) | Net | Commands from a file: a dry run, names of what is there, every refusal | **open** | - |
+| [103](#s103) | Net | A history row says an item's id, not whose it is | **open (0.8.0-beta.17)** | - |
 
 ## Tarol-Net: open
 
@@ -223,6 +224,24 @@ no id upstream (counted before 100 and 101), which is the next thing to do with 
 * **Suggestion:** the snapshot waits for the read models to be prepared (or prepares the `projections` table itself, as
   `TarolStore.IsEmpty` does for the store since 54), or reads a missing table as "no lag yet" below `warn`.
 * **Meanwhile:** nothing to do in Atlas; one `warn` line on a first start is expected, like the `fail` line of 15.
+
+### <a id="s103"></a>103. A history row says an item's id, not whose it is
+
+* **Met in:** the move to 0.8.0-beta.17 (the business area and the site a scope leaves out, on its page).
+* **What happens:** since beta.16 an event's `[AuditItem]` member is the row's `item` and no field any more. For
+  `SiteExcluded([property: AuditItem] Id<Site> Site, …)` the row is `event: "scope.site_excluded"`, `field: "reason"`,
+  `item: "<uuid>"` **[verified]** (`/api/history` on the seeded host). The event's type knows that it is a `Site`, and
+  neither the row (`item` is a plain string in the OpenAPI document) nor the generated manifest says so: `app.reads` has the
+  references `areas`, `sites` and `owner` of `Scope`, and none for the members of `excludedAreas` and `excludedSites`.
+  `ChangeHistory` starts the entry with the id, unless the app's `label(id)` names it, and that is given the id alone.
+* **Suggestion:** Tarol.Audit: the row says the aggregate of an item that is an `Id<T>` (`itemType: "site"`, written like
+  `streamType`), from the event's type. Or Tarol-Language writes it into the manifest, by event (`items:
+  {"scope.site_excluded": "Site"}`), which needs no change of the log. Tarol-Svelte then hands it to `label` with the change
+  (point 2 of [96](#s96)).
+* **Meanwhile:** `itemIds` in `ui/src/lib/history.ts` takes the aggregates that the ids inside the aggregate's own lists
+  refer to, from the generated `shapes.reads` (for a scope: business areas and sites), and the one whose list has the id names
+  it. A name is never another item's, as an id is given once; the cost is reading each of these lists, whole. An item that is
+  in no list a read shows keeps its id. It goes once the row or the manifest says the aggregate.
 
 ### <a id="s102"></a>102. Commands from a file: a dry run, names of what is there, every refusal
 

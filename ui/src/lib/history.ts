@@ -1,6 +1,6 @@
 // The change history on the detail pages (D-132): which pages get it, who is offered it, and which aggregate an id in a
 // changed value belongs to, so the page can name it. The list itself is Tarol-Svelte's (`changeHistory`, `ChangeHistory`).
-import { changeOwner } from '@clorat/tarol-components';
+import { changeOwner, type FieldShape } from '@clorat/tarol-components';
 import type { Change } from '@clorat/tarol-svelte';
 
 /**
@@ -46,8 +46,8 @@ export function referencesOf(reads: Reads, aggregate: string): Readonly<Record<s
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** What `referencedIds` reads of a change. */
-export type ChangedValues = Pick<Change, 'event' | 'streamType' | 'fields'>;
+/** What the lookups below read of a change. */
+export type ChangedValues = Pick<Change, 'event' | 'streamType' | 'item' | 'fields'>;
 
 /**
  * The ids in the changes' values, each with the aggregate it refers to: a changed member that the model's reads know as
@@ -74,6 +74,66 @@ export function referencedIds(changes: readonly ChangedValues[], reads: Reads): 
         for (const f of c.fields) {
             walk(f.before, references[f.field], references);
             walk(f.after, references[f.field], references);
+        }
+    }
+    return out;
+}
+
+/** What `history.ts` reads of the generated `shapes.reads`: the members of each read. */
+export type ReadShapes = Readonly<
+    Record<string, { readonly fields?: Readonly<Record<string, FieldShape>> | undefined } | undefined>
+>;
+
+/** The aggregates that the ids inside an aggregate's lists refer to, from all of its reads: of a list's ids, and of its records' members. */
+function listedAggregates(reads: Reads, shapes: ReadShapes, aggregate: string): string[] {
+    const out = new Set<string>();
+    const walk = (shape: FieldShape, listed: boolean): void => {
+        if (listed && shape.type === 'id' && shape.id !== undefined) out.add(shape.id);
+        if (shape.of) walk(shape.of, true);
+        for (const f of Object.values(shape.fields ?? {})) walk(f, listed);
+    };
+    for (const [request, r] of Object.entries(reads))
+        if (r.aggregate === aggregate) for (const f of Object.values(shapes[request]?.fields ?? {})) walk(f, false);
+    return [...out];
+}
+
+/**
+ * The ids of the items the changes are about, each with the aggregates it can belong to. A row says an item's id and not
+ * whose it is (upstream suggestion 103), but an item is an entry of one of its aggregate's lists: a scope's are business
+ * areas and sites. The one whose rows have the id is the item's, as an id is never given twice.
+ */
+export function itemIds(
+    changes: readonly ChangedValues[],
+    reads: Reads,
+    shapes: ReadShapes,
+): Map<string, readonly string[]> {
+    const out = new Map<string, readonly string[]>();
+    for (const c of changes) {
+        if (c.item === null || !uuid.test(c.item) || out.has(c.item)) continue;
+        const aggregates = listedAggregates(reads, shapes, changeOwner(c));
+        if (aggregates.length > 0) out.set(c.item, aggregates);
+    }
+    return out;
+}
+
+/** The names of those ids that the changes' values and items say, by id; `namesOf` reads the names of an aggregate's rows. */
+export async function idNames(
+    ids: readonly string[],
+    changes: readonly ChangedValues[],
+    reads: Reads,
+    shapes: ReadShapes,
+    namesOf: (aggregate: string) => Promise<ReadonlyMap<string, string>>,
+): Promise<Record<string, string>> {
+    const referenced = referencedIds(changes, reads);
+    const items = itemIds(changes, reads, shapes);
+    const out: Record<string, string> = {};
+    for (const id of ids) {
+        const aggregate = referenced.get(id);
+        for (const a of aggregate === undefined ? (items.get(id) ?? []) : [aggregate]) {
+            const name = (await namesOf(a)).get(id);
+            if (name === undefined) continue;
+            out[id] = name;
+            break;
         }
     }
     return out;
