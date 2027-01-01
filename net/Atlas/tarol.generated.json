@@ -634,7 +634,7 @@
     "Scopes/RemoveSiteExclusion.Change.cs": "adb53d1c481bce418fe35091a73d298e078a9616e2c6ba4980a1be6464d5b016",
     "Scopes/Scope.Aggregate.cs": "5a269e11f9e4a8a29d95e6206328ce5790c88efe8f5a84da655f0fc80692cdca",
     "Scopes/Scope.Errors.cs": "db9894719b87f996d4231305c378210cbd514ad80da16b685dc112af59a38e66",
-    "Scopes/Scope.Events.cs": "2907a6b3099dceb14365feed096a55c17df112c98b8b5b565b702cc6b3fa7076",
+    "Scopes/Scope.Events.cs": "7d93861985b0fd9e5344e4dfa64eef798f23915dc2cb4eaabae1ef357503c843",
     "Scopes/Scope.Upcasters.cs": "1fe7ae7545731d747324cdd410eb24b0a4e016e092f104123c3ab91e5cddb175",
     "Scopes/ScopeDetails.View.cs": "ea26a3becb2a06c560d7af1d2e089203ffb2ac1fd51036372231c0d50074548f",
     "Scopes/ScopeState.Lifecycle.cs": "502249ff41feb1530fbdc4ab2b61cae2652a992bbe4f1bbf8e294812c24c65db",

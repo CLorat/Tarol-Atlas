@@ -20,7 +20,9 @@ public static class AtlasAudit
         ArgumentNullException.ThrowIfNull(audit);
         // version 2: the log was rebuilt from the feed once, so the stored events of the aggregates added in D-37 are in it
         // too (reads and denials are kept); the set of aggregates is the same since
-        audit.Version = 2;
+        // version 3: since Tarol 0.8.0-beta.16 an entry names the item it is about (a scope's interface, exclusion), and a
+        // value is compared with that item's own, no longer with the item before it; stored entries are rebuilt so too
+        audit.Version = 3;
         audit.AddModule(GeneratedModule.Module).Remove<Issue>().Remove<Person>();
     }
 }
