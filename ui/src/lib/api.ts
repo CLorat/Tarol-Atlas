@@ -579,6 +579,7 @@ export interface AuditRow {
   after: JsonNode | null;
   event?: string | null;
   field?: string | null;
+  item?: string | null;
   capturedAt?: string | null;
   device?: string | null;
   client?: string | null;
@@ -11509,6 +11510,8 @@ export type TarolAuditQuery = {
   readonly streamType?: string | undefined;
   /** One field's rows */
   readonly field?: string | undefined;
+  /** The rows of one item of a list inside the object, as a row's item names it */
+  readonly item?: string | undefined;
   /** One kind of row; repeat it for several, e.g. Created, Changed and Removed for the changes only */
   readonly kind?: readonly ("Created" | "Changed" | "Removed" | "Read" | "Denied")[] | undefined;
   /** Rows recorded at or after this time (RFC 3339) */
@@ -28837,6 +28840,11 @@ export const shapes = {
           nullable: true,
           optional: true,
         },
+        item: {
+          type: "text",
+          nullable: true,
+          optional: true,
+        },
         capturedAt: {
           type: "datetime",
           nullable: true,
@@ -28880,6 +28888,10 @@ export const shapes = {
           optional: true,
         },
         field: {
+          type: "text",
+          optional: true,
+        },
+        item: {
           type: "text",
           optional: true,
         },

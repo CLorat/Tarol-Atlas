@@ -123425,6 +123425,14 @@
             }
           },
           {
+            "name": "item",
+            "in": "query",
+            "description": "The rows of one item of a list inside the object, as a row\u0027s item names it",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "description": "One kind of row; repeat it for several, e.g. Created, Changed and Removed for the changes only",
@@ -125972,6 +125980,12 @@
             ]
           },
           "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "item": {
             "type": [
               "null",
               "string"

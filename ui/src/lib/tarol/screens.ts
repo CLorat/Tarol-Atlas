@@ -199,77 +199,110 @@ export const screens = [
         request: "renameProcess",
         label: "command.RenameProcess",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ClassifyProcess",
         request: "classifyProcess",
         label: "command.ClassifyProcess",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetProcessDomains",
         request: "setProcessDomains",
         label: "command.SetProcessDomains",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeProcess",
         request: "describeProcess",
         label: "command.DescribeProcess",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetProcessSites",
         request: "setProcessSites",
         label: "command.SetProcessSites",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetProcessRegimes",
         request: "setProcessRegimes",
         label: "command.SetProcessRegimes",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetProcessDeliveries",
         request: "setProcessDeliveries",
         label: "command.SetProcessDeliveries",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeProcessing",
         request: "describeProcessing",
         label: "command.DescribeProcessing",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "MoveProcess",
         request: "moveProcess",
         label: "command.MoveProcess",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeProcessOwner",
         request: "changeProcessOwner",
         label: "command.ChangeProcessOwner",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireProcess",
         request: "retireProcess",
         label: "command.RetireProcess",
         aggregate: "BusinessProcess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -363,14 +396,20 @@ export const screens = [
         request: "changeProcessFlow",
         label: "command.ChangeProcessFlow",
         aggregate: "ProcessFlow",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "EndProcessFlow",
         request: "endProcessFlow",
         label: "command.EndProcessFlow",
         aggregate: "ProcessFlow",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -427,35 +466,50 @@ export const screens = [
         request: "renameBusinessArea",
         label: "command.RenameBusinessArea",
         aggregate: "BusinessArea",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeBusinessArea",
         request: "changeBusinessArea",
         label: "command.ChangeBusinessArea",
         aggregate: "BusinessArea",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetAreaDomains",
         request: "setAreaDomains",
         label: "command.SetAreaDomains",
         aggregate: "BusinessArea",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeBusinessAreaOwner",
         request: "changeBusinessAreaOwner",
         label: "command.ChangeBusinessAreaOwner",
         aggregate: "BusinessArea",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireBusinessArea",
         request: "retireBusinessArea",
         label: "command.RetireBusinessArea",
         aggregate: "BusinessArea",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -518,21 +572,30 @@ export const screens = [
         request: "renameBusinessDomain",
         label: "command.RenameBusinessDomain",
         aggregate: "BusinessDomain",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeBusinessDomain",
         request: "describeBusinessDomain",
         label: "command.DescribeBusinessDomain",
         aggregate: "BusinessDomain",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireBusinessDomain",
         request: "retireBusinessDomain",
         label: "command.RetireBusinessDomain",
         aggregate: "BusinessDomain",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -629,35 +692,50 @@ export const screens = [
         request: "renameTeam",
         label: "command.RenameTeam",
         aggregate: "Team",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeTeam",
         request: "changeTeam",
         label: "command.ChangeTeam",
         aggregate: "Team",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ReportTeamTo",
         request: "reportTeamTo",
         label: "command.ReportTeamTo",
         aggregate: "Team",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "StopTeamReporting",
         request: "stopTeamReporting",
         label: "command.StopTeamReporting",
         aggregate: "Team",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DisbandTeam",
         request: "disbandTeam",
         label: "command.DisbandTeam",
         aggregate: "Team",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -714,35 +792,50 @@ export const screens = [
         request: "renameSite",
         label: "command.RenameSite",
         aggregate: "Site",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ChangeSite",
         request: "changeSite",
         label: "command.ChangeSite",
         aggregate: "Site",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "SetSiteCategories",
         request: "setSiteCategories",
         label: "command.SetSiteCategories",
         aggregate: "Site",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ChangeSiteOwner",
         request: "changeSiteOwner",
         label: "command.ChangeSiteOwner",
         aggregate: "Site",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "CloseSite",
         request: "closeSite",
         label: "command.CloseSite",
         aggregate: "Site",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       }
     ],
     roles: [
@@ -805,42 +898,60 @@ export const screens = [
         request: "renameSpace",
         label: "command.RenameSpace",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeSpace",
         request: "changeSpace",
         label: "command.ChangeSpace",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "CountFleet",
         request: "countFleet",
         label: "command.CountFleet",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeSpaceOwner",
         request: "changeSpaceOwner",
         label: "command.ChangeSpaceOwner",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireSpace",
         request: "retireSpace",
         label: "command.RetireSpace",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "AssignSpaceCharacteristics",
         request: "assignSpaceCharacteristics",
         label: "command.AssignSpaceCharacteristics",
         aggregate: "Space",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -905,14 +1016,20 @@ export const screens = [
         request: "changeNeed",
         label: "command.ChangeNeed",
         aggregate: "Need",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DropNeed",
         request: "dropNeed",
         label: "command.DropNeed",
         aggregate: "Need",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -969,14 +1086,20 @@ export const screens = [
         request: "changeSpaceTypeNeed",
         label: "command.ChangeSpaceTypeNeed",
         aggregate: "SpaceTypeNeed",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DropSpaceTypeNeed",
         request: "dropSpaceTypeNeed",
         label: "command.DropSpaceTypeNeed",
         aggregate: "SpaceTypeNeed",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1033,28 +1156,40 @@ export const screens = [
         request: "renameVendor",
         label: "command.RenameVendor",
         aggregate: "Vendor",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeVendor",
         request: "changeVendor",
         label: "command.ChangeVendor",
         aggregate: "Vendor",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeVendorOwner",
         request: "changeVendorOwner",
         label: "command.ChangeVendorOwner",
         aggregate: "Vendor",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "EndVendor",
         request: "endVendor",
         label: "command.EndVendor",
         aggregate: "Vendor",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1118,35 +1253,50 @@ export const screens = [
         request: "changeContract",
         label: "command.ChangeContract",
         aggregate: "Contract",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetContractCoverage",
         request: "setContractCoverage",
         label: "command.SetContractCoverage",
         aggregate: "Contract",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RenewContract",
         request: "renewContract",
         label: "command.RenewContract",
         aggregate: "Contract",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeContractOwner",
         request: "changeContractOwner",
         label: "command.ChangeContractOwner",
         aggregate: "Contract",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "EndContract",
         request: "endContract",
         label: "command.EndContract",
         aggregate: "Contract",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1203,21 +1353,30 @@ export const screens = [
         request: "renameVendorKind",
         label: "command.RenameVendorKind",
         aggregate: "VendorKind",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeVendorKind",
         request: "describeVendorKind",
         label: "command.DescribeVendorKind",
         aggregate: "VendorKind",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireVendorKind",
         request: "retireVendorKind",
         label: "command.RetireVendorKind",
         aggregate: "VendorKind",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1288,7 +1447,10 @@ export const screens = [
         request: "putTechnicalSystemIntoUse",
         label: "command.PutTechnicalSystemIntoUse",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "AddSubsystem",
@@ -1302,56 +1464,88 @@ export const screens = [
         request: "renameTechnicalSystem",
         label: "command.RenameTechnicalSystem",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeTechnicalSystem",
         request: "changeTechnicalSystem",
         label: "command.ChangeTechnicalSystem",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "LocateTechnicalSystem",
         request: "locateTechnicalSystem",
         label: "command.LocateTechnicalSystem",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "CountTechnicalSystemUnits",
         request: "countTechnicalSystemUnits",
         label: "command.CountTechnicalSystemUnits",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetTechnicalSystemIsoRelevance",
         request: "setTechnicalSystemIsoRelevance",
         label: "command.SetTechnicalSystemIsoRelevance",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeTechnicalSystemOwner",
         request: "changeTechnicalSystemOwner",
         label: "command.ChangeTechnicalSystemOwner",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireTechnicalSystem",
         request: "retireTechnicalSystem",
         label: "command.RetireTechnicalSystem",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignTechnicalSystemCharacteristics",
         request: "assignTechnicalSystemCharacteristics",
         label: "command.AssignTechnicalSystemCharacteristics",
         aggregate: "TechnicalSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -1415,14 +1609,20 @@ export const screens = [
         request: "changeSystemNeed",
         label: "command.ChangeSystemNeed",
         aggregate: "SystemNeed",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DropSystemNeed",
         request: "dropSystemNeed",
         label: "command.DropSystemNeed",
         aggregate: "SystemNeed",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1512,63 +1712,98 @@ export const screens = [
         request: "putApplicationIntoUse",
         label: "command.PutApplicationIntoUse",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "RenameApplication",
         request: "renameApplication",
         label: "command.RenameApplication",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeApplication",
         request: "changeApplication",
         label: "command.ChangeApplication",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetApplicationMaker",
         request: "setApplicationMaker",
         label: "command.SetApplicationMaker",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignApplicationHosts",
         request: "assignApplicationHosts",
         label: "command.AssignApplicationHosts",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignApplicationFrameworks",
         request: "assignApplicationFrameworks",
         label: "command.AssignApplicationFrameworks",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeApplicationOwner",
         request: "changeApplicationOwner",
         label: "command.ChangeApplicationOwner",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireApplication",
         request: "retireApplication",
         label: "command.RetireApplication",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignApplicationCharacteristics",
         request: "assignApplicationCharacteristics",
         label: "command.AssignApplicationCharacteristics",
         aggregate: "Application",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -1657,63 +1892,98 @@ export const screens = [
         request: "putDataStoreIntoUse",
         label: "command.PutDataStoreIntoUse",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "RenameDataStore",
         request: "renameDataStore",
         label: "command.RenameDataStore",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeDataStore",
         request: "changeDataStore",
         label: "command.ChangeDataStore",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetDataStoreEngine",
         request: "setDataStoreEngine",
         label: "command.SetDataStoreEngine",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignDataStoreHosts",
         request: "assignDataStoreHosts",
         label: "command.AssignDataStoreHosts",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeDataStoreOwner",
         request: "changeDataStoreOwner",
         label: "command.ChangeDataStoreOwner",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireDataStore",
         request: "retireDataStore",
         label: "command.RetireDataStore",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetDataStoreType",
         request: "setDataStoreType",
         label: "command.SetDataStoreType",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignDataStoreCharacteristics",
         request: "assignDataStoreCharacteristics",
         label: "command.AssignDataStoreCharacteristics",
         aggregate: "DataStore",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -1769,35 +2039,50 @@ export const screens = [
         request: "renameInterface",
         label: "command.RenameInterface",
         aggregate: "Interface",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeInterface",
         request: "changeInterface",
         label: "command.ChangeInterface",
         aggregate: "Interface",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeInterfaceOwner",
         request: "changeInterfaceOwner",
         label: "command.ChangeInterfaceOwner",
         aggregate: "Interface",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ReconnectInterface",
         request: "reconnectInterface",
         label: "command.ReconnectInterface",
         aggregate: "Interface",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireInterface",
         request: "retireInterface",
         label: "command.RetireInterface",
         aggregate: "Interface",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -1867,105 +2152,164 @@ export const screens = [
         request: "putHostIntoUse",
         label: "command.PutHostIntoUse",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "RenameHost",
         request: "renameHost",
         label: "command.RenameHost",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeHost",
         request: "changeHost",
         label: "command.ChangeHost",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "MoveHost",
         request: "moveHost",
         label: "command.MoveHost",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "JoinCluster",
         request: "joinCluster",
         label: "command.JoinCluster",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "LeaveCluster",
         request: "leaveCluster",
         label: "command.LeaveCluster",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "NameClusterManager",
         request: "nameClusterManager",
         label: "command.NameClusterManager",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "DropClusterManager",
         request: "dropClusterManager",
         label: "command.DropClusterManager",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeHostOwner",
         request: "changeHostOwner",
         label: "command.ChangeHostOwner",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireHost",
         request: "retireHost",
         label: "command.RetireHost",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignHostDependencies",
         request: "assignHostDependencies",
         label: "command.AssignHostDependencies",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignHostSegments",
         request: "assignHostSegments",
         label: "command.AssignHostSegments",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetHostAddress",
         request: "setHostAddress",
         label: "command.SetHostAddress",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetHostType",
         request: "setHostType",
         label: "command.SetHostType",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignHostCharacteristics",
         request: "assignHostCharacteristics",
         label: "command.AssignHostCharacteristics",
         aggregate: "Host",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -2035,49 +2379,76 @@ export const screens = [
         request: "putDeviceIntoUse",
         label: "command.PutDeviceIntoUse",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "RenameDevice",
         request: "renameDevice",
         label: "command.RenameDevice",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeDevice",
         request: "changeDevice",
         label: "command.ChangeDevice",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetDeviceMaker",
         request: "setDeviceMaker",
         label: "command.SetDeviceMaker",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignDeviceSegments",
         request: "assignDeviceSegments",
         label: "command.AssignDeviceSegments",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeDeviceOwner",
         request: "changeDeviceOwner",
         label: "command.ChangeDeviceOwner",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireDevice",
         request: "retireDevice",
         label: "command.RetireDevice",
         aggregate: "Device",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -2147,91 +2518,142 @@ export const screens = [
         request: "putEquipmentIntoUse",
         label: "command.PutEquipmentIntoUse",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "RenameEquipment",
         request: "renameEquipment",
         label: "command.RenameEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeEquipment",
         request: "changeEquipment",
         label: "command.ChangeEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetEquipmentMaker",
         request: "setEquipmentMaker",
         label: "command.SetEquipmentMaker",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "MoveEquipment",
         request: "moveEquipment",
         label: "command.MoveEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignEquipmentDependencies",
         request: "assignEquipmentDependencies",
         label: "command.AssignEquipmentDependencies",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "PairEquipment",
         request: "pairEquipment",
         label: "command.PairEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "UnpairEquipment",
         request: "unpairEquipment",
         label: "command.UnpairEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignEquipmentSegments",
         request: "assignEquipmentSegments",
         label: "command.AssignEquipmentSegments",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "ChangeEquipmentOwner",
         request: "changeEquipmentOwner",
         label: "command.ChangeEquipmentOwner",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "RetireEquipment",
         request: "retireEquipment",
         label: "command.RetireEquipment",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "SetEquipmentType",
         request: "setEquipmentType",
         label: "command.SetEquipmentType",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       },
       {
         operation: "AssignEquipmentCharacteristics",
         request: "assignEquipmentCharacteristics",
         label: "command.AssignEquipmentCharacteristics",
         aggregate: "Equipment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned",
+          "InUse"
+        ]
       }
     ],
     roles: [
@@ -2287,49 +2709,70 @@ export const screens = [
         request: "renameAccount",
         label: "command.RenameAccount",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeAccount",
         request: "changeAccount",
         label: "command.ChangeAccount",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeAccountOwner",
         request: "changeAccountOwner",
         label: "command.ChangeAccountOwner",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RecordAccountRotation",
         request: "recordAccountRotation",
         label: "command.RecordAccountRotation",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireAccount",
         request: "retireAccount",
         label: "command.RetireAccount",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetAccountType",
         request: "setAccountType",
         label: "command.SetAccountType",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "AssignAccountCharacteristics",
         request: "assignAccountCharacteristics",
         label: "command.AssignAccountCharacteristics",
         aggregate: "Account",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2460,42 +2903,60 @@ export const screens = [
         request: "renameSegment",
         label: "command.RenameSegment",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeSegment",
         request: "changeSegment",
         label: "command.ChangeSegment",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeSegmentZone",
         request: "changeSegmentZone",
         label: "command.ChangeSegmentZone",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RouteSegment",
         request: "routeSegment",
         label: "command.RouteSegment",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeSegmentOwner",
         request: "changeSegmentOwner",
         label: "command.ChangeSegmentOwner",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireSegment",
         request: "retireSegment",
         label: "command.RetireSegment",
         aggregate: "Segment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2551,21 +3012,30 @@ export const screens = [
         request: "renameNetworkZone",
         label: "command.RenameNetworkZone",
         aggregate: "NetworkZone",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeNetworkZone",
         request: "changeNetworkZone",
         label: "command.ChangeNetworkZone",
         aggregate: "NetworkZone",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireNetworkZone",
         request: "retireNetworkZone",
         label: "command.RetireNetworkZone",
         aggregate: "NetworkZone",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2622,42 +3092,60 @@ export const screens = [
         request: "renameLink",
         label: "command.RenameLink",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeLink",
         request: "changeLink",
         label: "command.ChangeLink",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "AssignLinkVlans",
         request: "assignLinkVlans",
         label: "command.AssignLinkVlans",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "PairLink",
         request: "pairLink",
         label: "command.PairLink",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "UnpairLink",
         request: "unpairLink",
         label: "command.UnpairLink",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RemoveLink",
         request: "removeLink",
         label: "command.RemoveLink",
         aggregate: "NetworkLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2713,49 +3201,70 @@ export const screens = [
         request: "renameWanLink",
         label: "command.RenameWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeWanLink",
         request: "changeWanLink",
         label: "command.ChangeWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "TerminateWanLink",
         request: "terminateWanLink",
         label: "command.TerminateWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "PairWanLink",
         request: "pairWanLink",
         label: "command.PairWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "UnpairWanLink",
         request: "unpairWanLink",
         label: "command.UnpairWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeWanLinkOwner",
         request: "changeWanLinkOwner",
         label: "command.ChangeWanLinkOwner",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireWanLink",
         request: "retireWanLink",
         label: "command.RetireWanLink",
         aggregate: "WanLink",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2812,42 +3321,60 @@ export const screens = [
         request: "renameVpn",
         label: "command.RenameVpn",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeVpn",
         request: "changeVpn",
         label: "command.ChangeVpn",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeVpnAccess",
         request: "changeVpnAccess",
         label: "command.ChangeVpnAccess",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeVpnOwner",
         request: "changeVpnOwner",
         label: "command.ChangeVpnOwner",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ReviewVpn",
         request: "reviewVpn",
         label: "command.ReviewVpn",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireVpn",
         request: "retireVpn",
         label: "command.RetireVpn",
         aggregate: "Vpn",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -2904,35 +3431,50 @@ export const screens = [
         request: "renameFirewallRule",
         label: "command.RenameFirewallRule",
         aggregate: "FirewallRule",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeFirewallRule",
         request: "changeFirewallRule",
         label: "command.ChangeFirewallRule",
         aggregate: "FirewallRule",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "AssignRuleInterfaces",
         request: "assignRuleInterfaces",
         label: "command.AssignRuleInterfaces",
         aggregate: "FirewallRule",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ReviewFirewallRule",
         request: "reviewFirewallRule",
         label: "command.ReviewFirewallRule",
         aggregate: "FirewallRule",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RemoveFirewallRule",
         request: "removeFirewallRule",
         label: "command.RemoveFirewallRule",
         aggregate: "FirewallRule",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -3020,35 +3562,50 @@ export const screens = [
         request: "linkRequirementAssets",
         label: "command.LinkRequirementAssets",
         aggregate: "Requirement",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "CoverClauses",
         request: "coverClauses",
         label: "command.CoverClauses",
         aggregate: "Requirement",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "ChangeRequirement",
         request: "changeRequirement",
         label: "command.ChangeRequirement",
         aggregate: "Requirement",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "ChangeRequirementOwner",
         request: "changeRequirementOwner",
         label: "command.ChangeRequirementOwner",
         aggregate: "Requirement",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "WithdrawRequirement",
         request: "withdrawRequirement",
         label: "command.WithdrawRequirement",
         aggregate: "Requirement",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       }
     ],
     roles: [
@@ -3104,14 +3661,20 @@ export const screens = [
         request: "reviewFulfilment",
         label: "command.ReviewFulfilment",
         aggregate: "Fulfilment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "WithdrawFulfilment",
         request: "withdrawFulfilment",
         label: "command.WithdrawFulfilment",
         aggregate: "Fulfilment",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -3192,35 +3755,50 @@ export const screens = [
         request: "renameRegime",
         label: "command.RenameRegime",
         aggregate: "Regime",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeRegime",
         request: "changeRegime",
         label: "command.ChangeRegime",
         aggregate: "Regime",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeRegimeOwner",
         request: "changeRegimeOwner",
         label: "command.ChangeRegimeOwner",
         aggregate: "Regime",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetRegimeThresholds",
         request: "setRegimeThresholds",
         label: "command.SetRegimeThresholds",
         aggregate: "Regime",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireRegime",
         request: "retireRegime",
         label: "command.RetireRegime",
         aggregate: "Regime",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -3276,21 +3854,30 @@ export const screens = [
         request: "changeClause",
         label: "command.ChangeClause",
         aggregate: "Clause",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "SetClauseApplicability",
         request: "setClauseApplicability",
         label: "command.SetClauseApplicability",
         aggregate: "Clause",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       },
       {
         operation: "WithdrawClause",
         request: "withdrawClause",
         label: "command.WithdrawClause",
         aggregate: "Clause",
-        kind: "change"
+        kind: "change",
+        states: [
+          "InForce"
+        ]
       }
     ],
     roles: [
@@ -3366,70 +3953,100 @@ export const screens = [
         request: "changeScope",
         label: "command.ChangeScope",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetScopeBoundary",
         request: "setScopeBoundary",
         label: "command.SetScopeBoundary",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ExcludeArea",
         request: "excludeArea",
         label: "command.ExcludeArea",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RemoveAreaExclusion",
         request: "removeAreaExclusion",
         label: "command.RemoveAreaExclusion",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ExcludeSite",
         request: "excludeSite",
         label: "command.ExcludeSite",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RemoveSiteExclusion",
         request: "removeSiteExclusion",
         label: "command.RemoveSiteExclusion",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "AddScopeInterface",
         request: "addScopeInterface",
         label: "command.AddScopeInterface",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RemoveScopeInterface",
         request: "removeScopeInterface",
         label: "command.RemoveScopeInterface",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeScopeOwner",
         request: "changeScopeOwner",
         label: "command.ChangeScopeOwner",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "WithdrawScope",
         request: "withdrawScope",
         label: "command.WithdrawScope",
         aggregate: "Scope",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -3522,56 +4139,80 @@ export const screens = [
         request: "describeRisk",
         label: "command.DescribeRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ScoreRisk",
         request: "scoreRisk",
         label: "command.ScoreRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ChangeRiskRegimes",
         request: "changeRiskRegimes",
         label: "command.ChangeRiskRegimes",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ChangeRiskOwner",
         request: "changeRiskOwner",
         label: "command.ChangeRiskOwner",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "TreatRisk",
         request: "treatRisk",
         label: "command.TreatRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "AcceptRisk",
         request: "acceptRisk",
         label: "command.AcceptRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ReduceRisk",
         request: "reduceRisk",
         label: "command.ReduceRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "CloseRisk",
         request: "closeRisk",
         label: "command.CloseRisk",
         aggregate: "Risk",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       }
     ],
     roles: [
@@ -3683,14 +4324,20 @@ export const screens = [
         request: "changeDataProcessing",
         label: "command.ChangeDataProcessing",
         aggregate: "DataProcessing",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Processed"
+        ]
       },
       {
         operation: "EndDataProcessing",
         request: "endDataProcessing",
         label: "command.EndDataProcessing",
         aggregate: "DataProcessing",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Processed"
+        ]
       }
     ],
     roles: [
@@ -3747,14 +4394,20 @@ export const screens = [
         request: "changeDataStorage",
         label: "command.ChangeDataStorage",
         aggregate: "DataStorage",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Stored"
+        ]
       },
       {
         operation: "EndDataStorage",
         request: "endDataStorage",
         label: "command.EndDataStorage",
         aggregate: "DataStorage",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Stored"
+        ]
       }
     ],
     roles: [
@@ -3811,28 +4464,40 @@ export const screens = [
         request: "renameDataCategory",
         label: "command.RenameDataCategory",
         aggregate: "DataCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeDataCategory",
         request: "describeDataCategory",
         label: "command.DescribeDataCategory",
         aggregate: "DataCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ClassifyDataCategory",
         request: "classifyDataCategory",
         label: "command.ClassifyDataCategory",
         aggregate: "DataCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireDataCategory",
         request: "retireDataCategory",
         label: "command.RetireDataCategory",
         aggregate: "DataCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -3914,35 +4579,54 @@ export const screens = [
         request: "changePolicy",
         label: "command.ChangePolicy",
         aggregate: "Policy",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Draft",
+          "InForce"
+        ]
       },
       {
         operation: "ApprovePolicy",
         request: "approvePolicy",
         label: "command.ApprovePolicy",
         aggregate: "Policy",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Draft"
+        ]
       },
       {
         operation: "ReviewPolicy",
         request: "reviewPolicy",
         label: "command.ReviewPolicy",
         aggregate: "Policy",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Draft",
+          "InForce"
+        ]
       },
       {
         operation: "ChangePolicyOwner",
         request: "changePolicyOwner",
         label: "command.ChangePolicyOwner",
         aggregate: "Policy",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Draft",
+          "InForce"
+        ]
       },
       {
         operation: "RetirePolicy",
         request: "retirePolicy",
         label: "command.RetirePolicy",
         aggregate: "Policy",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Draft",
+          "InForce"
+        ]
       }
     ],
     roles: [
@@ -3998,28 +4682,40 @@ export const screens = [
         request: "changeObjective",
         label: "command.ChangeObjective",
         aggregate: "Objective",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "ChangeObjectiveOwner",
         request: "changeObjectiveOwner",
         label: "command.ChangeObjectiveOwner",
         aggregate: "Objective",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "AchieveObjective",
         request: "achieveObjective",
         label: "command.AchieveObjective",
         aggregate: "Objective",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       },
       {
         operation: "MissObjective",
         request: "missObjective",
         label: "command.MissObjective",
         aggregate: "Objective",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Open"
+        ]
       }
     ],
     roles: [
@@ -4082,21 +4778,30 @@ export const screens = [
         request: "replanManagementReview",
         label: "command.ReplanManagementReview",
         aggregate: "ManagementReview",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "HoldManagementReview",
         request: "holdManagementReview",
         label: "command.HoldManagementReview",
         aggregate: "ManagementReview",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       },
       {
         operation: "CancelManagementReview",
         request: "cancelManagementReview",
         label: "command.CancelManagementReview",
         aggregate: "ManagementReview",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Planned"
+        ]
       }
     ],
     roles: [
@@ -4153,21 +4858,30 @@ export const screens = [
         request: "changeCommunication",
         label: "command.ChangeCommunication",
         aggregate: "Communication",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeCommunicationOwner",
         request: "changeCommunicationOwner",
         label: "command.ChangeCommunicationOwner",
         aggregate: "Communication",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireCommunication",
         request: "retireCommunication",
         label: "command.RetireCommunication",
         aggregate: "Communication",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4238,28 +4952,40 @@ export const screens = [
         request: "changeRole",
         label: "command.ChangeRole",
         aggregate: "ManagementRole",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeRoleOwner",
         request: "changeRoleOwner",
         label: "command.ChangeRoleOwner",
         aggregate: "ManagementRole",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ReviewRoleAccess",
         request: "reviewRoleAccess",
         label: "command.ReviewRoleAccess",
         aggregate: "ManagementRole",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireRole",
         request: "retireRole",
         label: "command.RetireRole",
         aggregate: "ManagementRole",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4315,14 +5041,20 @@ export const screens = [
         request: "changeApplicationAccess",
         label: "command.ChangeApplicationAccess",
         aggregate: "ApplicationAccess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Granted"
+        ]
       },
       {
         operation: "WithdrawApplicationAccess",
         request: "withdrawApplicationAccess",
         label: "command.WithdrawApplicationAccess",
         aggregate: "ApplicationAccess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Granted"
+        ]
       }
     ],
     roles: [
@@ -4379,14 +5111,20 @@ export const screens = [
         request: "changeSpaceAccess",
         label: "command.ChangeSpaceAccess",
         aggregate: "SpaceAccess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Granted"
+        ]
       },
       {
         operation: "WithdrawSpaceAccess",
         request: "withdrawSpaceAccess",
         label: "command.WithdrawSpaceAccess",
         aggregate: "SpaceAccess",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Granted"
+        ]
       }
     ],
     roles: [
@@ -4443,7 +5181,10 @@ export const screens = [
         request: "withdrawRoleConflict",
         label: "command.WithdrawRoleConflict",
         aggregate: "RoleConflict",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Declared"
+        ]
       }
     ],
     roles: [
@@ -4516,28 +5257,40 @@ export const screens = [
         request: "renameInterestedParty",
         label: "command.RenameInterestedParty",
         aggregate: "InterestedParty",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeInterestedParty",
         request: "changeInterestedParty",
         label: "command.ChangeInterestedParty",
         aggregate: "InterestedParty",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeInterestedPartyOwner",
         request: "changeInterestedPartyOwner",
         label: "command.ChangeInterestedPartyOwner",
         aggregate: "InterestedParty",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireInterestedParty",
         request: "retireInterestedParty",
         label: "command.RetireInterestedParty",
         aggregate: "InterestedParty",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4593,28 +5346,40 @@ export const screens = [
         request: "renameSystemType",
         label: "command.RenameSystemType",
         aggregate: "SystemType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeSystemType",
         request: "describeSystemType",
         label: "command.DescribeSystemType",
         aggregate: "SystemType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetSystemTypeIsoDefault",
         request: "setSystemTypeIsoDefault",
         label: "command.SetSystemTypeIsoDefault",
         aggregate: "SystemType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireSystemType",
         request: "retireSystemType",
         label: "command.RetireSystemType",
         aggregate: "SystemType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4670,21 +5435,30 @@ export const screens = [
         request: "renameEquipmentType",
         label: "command.RenameEquipmentType",
         aggregate: "EquipmentType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeEquipmentType",
         request: "describeEquipmentType",
         label: "command.DescribeEquipmentType",
         aggregate: "EquipmentType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireEquipmentType",
         request: "retireEquipmentType",
         label: "command.RetireEquipmentType",
         aggregate: "EquipmentType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4741,21 +5515,30 @@ export const screens = [
         request: "renameHostType",
         label: "command.RenameHostType",
         aggregate: "HostType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeHostType",
         request: "describeHostType",
         label: "command.DescribeHostType",
         aggregate: "HostType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireHostType",
         request: "retireHostType",
         label: "command.RetireHostType",
         aggregate: "HostType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4812,21 +5595,30 @@ export const screens = [
         request: "renameDataStoreType",
         label: "command.RenameDataStoreType",
         aggregate: "DataStoreType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeDataStoreType",
         request: "describeDataStoreType",
         label: "command.DescribeDataStoreType",
         aggregate: "DataStoreType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireDataStoreType",
         request: "retireDataStoreType",
         label: "command.RetireDataStoreType",
         aggregate: "DataStoreType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4883,21 +5675,30 @@ export const screens = [
         request: "renameAccountType",
         label: "command.RenameAccountType",
         aggregate: "AccountType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeAccountType",
         request: "describeAccountType",
         label: "command.DescribeAccountType",
         aggregate: "AccountType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireAccountType",
         request: "retireAccountType",
         label: "command.RetireAccountType",
         aggregate: "AccountType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -4954,21 +5755,30 @@ export const screens = [
         request: "renameCharacteristic",
         label: "command.RenameCharacteristic",
         aggregate: "Characteristic",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeCharacteristic",
         request: "describeCharacteristic",
         label: "command.DescribeCharacteristic",
         aggregate: "Characteristic",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireCharacteristic",
         request: "retireCharacteristic",
         label: "command.RetireCharacteristic",
         aggregate: "Characteristic",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5025,21 +5835,30 @@ export const screens = [
         request: "renameSiteCategory",
         label: "command.RenameSiteCategory",
         aggregate: "SiteCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeSiteCategory",
         request: "describeSiteCategory",
         label: "command.DescribeSiteCategory",
         aggregate: "SiteCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireSiteCategory",
         request: "retireSiteCategory",
         label: "command.RetireSiteCategory",
         aggregate: "SiteCategory",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5095,28 +5914,40 @@ export const screens = [
         request: "renameSpaceType",
         label: "command.RenameSpaceType",
         aggregate: "SpaceType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "SetSpaceTypeRack",
         request: "setSpaceTypeRack",
         label: "command.SetSpaceTypeRack",
         aggregate: "SpaceType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeSpaceType",
         request: "describeSpaceType",
         label: "command.DescribeSpaceType",
         aggregate: "SpaceType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireSpaceType",
         request: "retireSpaceType",
         label: "command.RetireSpaceType",
         aggregate: "SpaceType",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5173,21 +6004,30 @@ export const screens = [
         request: "renameOperatingSystem",
         label: "command.RenameOperatingSystem",
         aggregate: "OperatingSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeOperatingSystem",
         request: "changeOperatingSystem",
         label: "command.ChangeOperatingSystem",
         aggregate: "OperatingSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireOperatingSystem",
         request: "retireOperatingSystem",
         label: "command.RetireOperatingSystem",
         aggregate: "OperatingSystem",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5243,21 +6083,30 @@ export const screens = [
         request: "renameFramework",
         label: "command.RenameFramework",
         aggregate: "Framework",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "ChangeFramework",
         request: "changeFramework",
         label: "command.ChangeFramework",
         aggregate: "Framework",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireFramework",
         request: "retireFramework",
         label: "command.RetireFramework",
         aggregate: "Framework",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5314,21 +6163,30 @@ export const screens = [
         request: "renameMaker",
         label: "command.RenameMaker",
         aggregate: "Maker",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "DescribeMaker",
         request: "describeMaker",
         label: "command.DescribeMaker",
         aggregate: "Maker",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       },
       {
         operation: "RetireMaker",
         request: "retireMaker",
         label: "command.RetireMaker",
         aggregate: "Maker",
-        kind: "change"
+        kind: "change",
+        states: [
+          "Active"
+        ]
       }
     ],
     roles: [
@@ -5476,7 +6334,7 @@ export function actions(screen: Screen, roles: readonly string[]): Screen['actio
   return screen.actions.filter(a => may(a.request as Operation, roles));
 }
 
-/** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's visible columns, and the columns that refer to another aggregate. */
+/** Per read (keys as tarol-codegen's `requests`): its aggregate, a list's columns (`hidden`: in the row, not in the default list), and the columns that refer to another aggregate. */
 export const reads = {
   accountDetails: {
     kind: "view",
